@@ -530,7 +530,30 @@ impl PlaceMap {
                 cx.emit(MapEvent::Selected(handle.clone()));
                 cx.notify();
             }));
-        marker.into_any_element()
+        if !self.compact {
+            return marker.into_any_element();
+        }
+        // The sheet's map names its places, few of them: the first part of the title, beside the marker.
+        let name = place.title.split(',').next().unwrap_or_default().trim();
+        div()
+            .child(
+                div()
+                    .absolute()
+                    .left(px((x + width / 2. + 5.) as f32))
+                    .top(px((y - 10.) as f32))
+                    .px_1p5()
+                    .rounded(px(5.))
+                    .bg(rgb(0xffffff))
+                    .shadow_sm()
+                    .text_size(px(12.))
+                    .line_height(px(20.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::INK))
+                    .whitespace_nowrap()
+                    .child(name.to_owned()),
+            )
+            .child(marker)
+            .into_any_element()
     }
 
     fn render_legend(&self, cx: &mut Context<Self>) -> AnyElement {

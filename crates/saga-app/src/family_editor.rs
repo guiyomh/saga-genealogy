@@ -1,36 +1,39 @@
-//! The family editor (D17): port of gramps/gui/editors/editfamily.py (`EditFamily`): the father, the mother, the relationship type, Private, the tags and the Gramps ID; the children (`ChildEmbedList`: add a new or an existing child, remove, move up and down) with each child's relationship to the father and to the mother (`EditChildRef`, editchildref.py) and the columns of `ChildModel`; the tabs events, citations, attributes (`FamilyAttrEmbedList`), notes, media (`GalleryTab`) and LDS ordinances (`FamilyLdsEmbedList`) as counted sections. The events open in the D7 editor.
+//! The page that edits a union, or adds the parents or a spouse of someone, in place of their sheet: what Gramps' `EditFamily` (gramps/gui/editors/editfamily.py) edits in its main page and its tabs of children, events and notes, with the events written on the page itself (`crate::event_block`). The user's design of 2026-12-25 (`port/notes.md`, M9). Everything is saved in one transaction (`saga_usecases::family_form`).
 //!
-//! A parent or child is chosen among the tree's people, or made new: the new person goes through the person editor, with the name Gramps guesses (`EditFamily.add_father_clicked`, `add_mother_clicked`, `ChildEmbedList.add_button_clicked`), and comes back here when saved. "Sort by birth" of the mockup orders the children by `ChildModel.column_birth_sort` (`saga_usecases::edit::children_by_birth`).
+//! A parent or child is chosen among the tree's people, or made new: the new person goes through their own page, with the name Gramps guesses (`EditFamily.add_father_clicked`, `add_mother_clicked`, `ChildEmbedList.add_button_clicked`), and comes back here when saved. The relationships of a child are those of `EditChildRef` (editchildref.py); "Sort by birth" follows `ChildModel.column_birth_sort`.
+//!
+//! The ID, the tags, the attributes, the citations, the gallery and the LDS ordinances of the family are kept and not shown.
+//!
+//! The drawing is in `crate::family_editor_view`.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
-use gpui::{Context, Entity, EventEmitter, FontWeight, Role, Window, div, prelude::*, px, rgb};
-use gpui_component::input::{Input, InputState};
-use saga_db::dbconst::ObjKey;
+use gpui::{AnyElement, App, Context, Entity, EventEmitter, FocusHandle, ScrollHandle, Window};
+use gpui_component::input::InputState;
+use saga_date::date::Date;
 use saga_db::generic::DbGeneric;
-use saga_model::attribute::Attribute;
-use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
 use saga_model::childreftype::ChildRefType;
+use saga_model::datebase::DateBase;
+use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
-use saga_model::eventref::EventRef;
+use saga_model::eventtype::EventType;
 use saga_model::family::Family;
-use saga_model::familyreltype::FamilyRelType;
-use saga_model::ldsord::LdsOrd;
-use saga_model::mediaref::MediaRef;
-use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
+use saga_usecases::event_form::EventForm;
+use saga_usecases::family_form::{self, FamilyForm, UnionKind};
 
-use crate::editor::{
-    EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, chip, date_text,
-    error_banner, frame, header, label, link, matches, parse_date, ref_section, section_card,
-    summary, text_input, two_columns, value,
+use crate::editor::{EditorEvent, text_input, value};
+use crate::event_block::{
+    Choices, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event, not_chosen,
+    note_rows, refresh_notes,
 };
+use crate::form_page::{Entry, FormPage};
 use crate::i18n::{gramps, tr};
 use crate::reorder::move_child;
-use crate::theme;
+use crate::sheet::PersonCard;
 
 /// A slot of the family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -40,57 +43,43 @@ pub enum Slot {
     Child,
 }
 
-/// What the family editor asks besides saving.
+/// What the page asks besides saving.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum FamilyRequest {
-    /// Make a new person for the slot, in the person editor.
+    /// Make a new person for the slot, on their own page.
     NewPerson(Slot),
-    /// A father or mother was chosen: check for an existing family with the same parents (`check_for_existing_family`).
-    ParentChosen,
-    /// Open the D7 editor on one of the family's events, or on a new one.
-    Event(Option<Handle>),
-    /// A child was added: the workspace reads its columns (`refresh_children`).
-    ChildAdded,
+    /// Someone was put in a slot: the workspace reads what the page shows of them ([`FamilyEditor::refresh_members`]) and, for a parent, checks for an existing family with the same parents (`check_for_existing_family`).
+    Chosen(Slot),
 }
 
-/// The columns of a child in `ChildModel`: name, gender, birth and death dates, Gramps ID, and the birth sort key.
-#[derive(Debug, Clone, PartialEq, Default)]
-pub struct ChildRow {
-    pub gender: String,
-    pub birth: String,
-    pub death: String,
-    pub saga_id: String,
+/// What the page shows of someone of the family.
+#[derive(Debug, Clone)]
+pub struct Member {
+    pub card: PersonCard,
+    pub given: String,
+    pub occupation: Option<String>,
+    pub birth: Option<Date>,
     pub birth_sort: i64,
 }
 
-/// The columns of a child.
-pub fn child_row(db: &DbGeneric, handle: &str) -> ChildRow {
-    let Ok(person) = db.get_person_from_handle(handle) else {
-        return ChildRow::default();
-    };
-    let date = |found: Option<saga_calc::utils_db::FallbackEvent>| {
-        found
-            .map(|f| date_text(saga_model::datebase::DateBase::get_date_object(&f.event)))
-            .unwrap_or_default()
-    };
-    ChildRow {
-        gender: saga_usecases::labels::gender_name(person.get_gender()),
-        birth: date(
-            saga_calc::utils_db::get_birth_or_fallback(db, &person, None)
-                .ok()
-                .flatten(),
-        ),
-        death: date(
-            saga_calc::utils_db::get_death_or_fallback(db, &person, None)
-                .ok()
-                .flatten(),
-        ),
-        saga_id: person.get_saga_id().cloned().unwrap_or_default(),
+fn member(db: &DbGeneric, handle: &str) -> Option<Member> {
+    let person = db.get_person_from_handle(handle).ok()?;
+    let name = &person.primary_name;
+    let given = [name.get_call_name(), name.get_first_name()]
+        .into_iter()
+        .find(|s| !s.trim().is_empty())
+        .unwrap_or_default()
+        .to_owned();
+    Some(Member {
+        card: crate::sheet::card(db, &person),
+        given,
+        occupation: crate::sheet::occupations(db, &person).into_iter().next(),
+        birth: crate::life::birth_of(db, &person).map(|e| e.get_date_object().clone()),
         birth_sort: saga_usecases::edit::birth_sort_value(db, &person),
-    }
+    })
 }
 
-/// The relationships of a child to a parent, in the order a click goes through them (`ChildRefType`).
+/// The relationships of a child to a parent offered by the page (`ChildRefType`).
 pub const CHILD_RELATIONS: [i32; 7] = [
     ChildRefType::BIRTH,
     ChildRefType::ADOPTED,
@@ -101,93 +90,182 @@ pub const CHILD_RELATIONS: [i32; 7] = [
     ChildRefType::NONE,
 ];
 
-/// The relationship after `current` in [`CHILD_RELATIONS`]; a custom one goes to Birth.
-pub fn next_relation(current: &ChildRefType) -> ChildRefType {
-    let next = CHILD_RELATIONS
-        .iter()
-        .position(|v| *v == current.value() && !current.is_custom())
-        .map_or(ChildRefType::BIRTH, |i| {
-            CHILD_RELATIONS[(i + 1) % CHILD_RELATIONS.len()]
-        });
-    ChildRefType::from_value(next)
+/// The types offered for the other events of a union. A separation, for which Gramps has no type, comes at [`SEPARATION`], and a name of one's own after them.
+pub const EVENT_TYPES: [i32; 10] = [
+    EventType::ENGAGEMENT,
+    EventType::MARR_BANNS,
+    EventType::MARR_CONTR,
+    EventType::MARR_LIC,
+    EventType::MARR_SETTL,
+    EventType::MARRIAGE,
+    EventType::RESIDENCE,
+    EventType::DIV_FILING,
+    EventType::DIVORCE,
+    EventType::ANNULMENT,
+];
+
+/// Before the divorce.
+const SEPARATION: usize = 7;
+
+/// The types offered for the other events: those of Gramps, a separation, and one with a name of its own.
+pub(crate) fn event_types() -> Vec<EventType> {
+    let mut types: Vec<EventType> = EVENT_TYPES.map(EventType::from_value).to_vec();
+    let separation = EventType::from_parts(EventType::CUSTOM, &tr("Separation"));
+    types.insert(SEPARATION, separation);
+    types.push(EventType::from_parts(EventType::CUSTOM, ""));
+    types
 }
 
-fn attr_get(a: &Attribute) -> Vec<String> {
-    vec![a.r#type.to_string(), a.value.clone()]
-}
-fn attr_set(a: &mut Attribute, v: &[String]) {
-    a.r#type = AttributeType::from_string(v[0].trim());
-    a.value = v[1].clone();
-}
-fn lds_get(o: &LdsOrd) -> Vec<String> {
-    vec![date_text(&o.date), o.get_temple().to_owned()]
-}
-fn lds_set(o: &mut LdsOrd, v: &[String]) {
-    o.date = parse_date(&v[0]);
-    o.set_temple(v[1].trim());
-}
-fn add_attribute(this: &mut FamilyEditor, window: &mut Window, cx: &mut Context<FamilyEditor>) {
-    this.attributes.push(Attribute::new(), None, window, cx);
-}
-fn add_lds(this: &mut FamilyEditor, window: &mut Window, cx: &mut Context<FamilyEditor>) {
-    // `EditFamilyLdsOrd`: a family has only the sealing to a spouse.
-    let mut ord = LdsOrd::new();
-    ord.set_type(LdsOrd::SEAL_TO_SPOUSE);
-    let label = ord.type2str();
-    this.lds.push(ord, Some(label), window, cx);
+/// The union, first of the blocks; the other events follow.
+pub const UNION: usize = 0;
+
+/// The menus of the page.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Menu {
+    /// The type of a block.
+    Type(usize),
+    /// The type of the event to add.
+    Add,
+    /// The relationship of a child to their father, or to their mother.
+    Relation { child: usize, father: bool },
 }
 
-/// The family editor.
+/// The page.
 pub struct FamilyEditor {
     base: Family,
     /// The family is new (`added`): not in the tree yet.
     added: bool,
-    /// The tree's people, "Surname, Given (ID)", for the pickers.
-    people: Vec<(Handle, String)>,
+    /// The page adds the parents of someone: their cards say who is the father and who the mother.
+    pub(crate) parents: bool,
     pub father: Option<(Handle, String)>,
     pub mother: Option<(Handle, String)>,
-    pub relationship: i32,
+    /// The parents whose field shows although someone is chosen.
+    pub(crate) changing: Vec<Slot>,
     pub private: bool,
     /// The children in order: their reference and label.
     pub children: Vec<(ChildRef, String)>,
-    rows: HashMap<Handle, ChildRow>,
+    /// The child whose relationships show.
+    pub(crate) open_child: Option<usize>,
+    members: HashMap<Handle, Member>,
     father_query: Entity<InputState>,
     mother_query: Entity<InputState>,
     child_query: Entity<InputState>,
-    saga_id: Entity<InputState>,
-    events: Vec<(Handle, String)>,
-    /// The events removed in the editor, kept out when the events are read again.
-    removed_events: HashSet<Handle>,
-    tags: TagField,
-    /// Citations, notes and media.
-    refs: Vec<RefList>,
-    pub attributes: FieldRows<Attribute>,
-    pub lds: FieldRows<LdsOrd>,
-    open: HashSet<&'static str>,
+    /// The type of the union, and what the tree says of it: an untouched type is saved as it is.
+    union_kind: UnionKind,
+    union_before: (UnionKind, String),
+    /// The union, then the other events.
+    pub blocks: Vec<EventBlock>,
+    /// The number of blocks made, for the names of their elements.
+    made: usize,
+    pub(crate) choices: Choices,
+    pub(crate) notes: Vec<NoteRow>,
+    pub(crate) menu: Option<Menu>,
     title: String,
     error: Option<(String, String)>,
+    /// What the link before the bar says: where it goes back.
+    pub back: String,
+    /// Whether "Save and add another" is offered.
+    pub another: bool,
+    pub scroll: ScrollHandle,
+    pub(crate) focus: FocusHandle,
+    /// What the page showed when it opened, to say whether something changed.
+    opened: String,
 }
 
 impl EventEmitter<EditorEvent> for FamilyEditor {}
 impl EventEmitter<FamilyRequest> for FamilyEditor {}
-impl EventEmitter<SectionRequest> for FamilyEditor {}
+impl EventEmitter<OpenEvent> for FamilyEditor {}
+impl EventEmitter<OpenNote> for FamilyEditor {}
 
-impl Sections for FamilyEditor {
-    fn ref_lists(&mut self) -> &mut Vec<RefList> {
-        &mut self.refs
+impl EventPage for FamilyEditor {
+    fn blocks(&self) -> &[EventBlock] {
+        &self.blocks
     }
-    fn tag_field(&mut self) -> &mut TagField {
-        &mut self.tags
+    fn blocks_mut(&mut self) -> &mut [EventBlock] {
+        &mut self.blocks
+    }
+    fn choices(&self) -> &Choices {
+        &self.choices
+    }
+    fn has_event(&self, person: &Handle) -> bool {
+        [&self.father, &self.mother]
+            .into_iter()
+            .flatten()
+            .any(|(handle, _)| handle == person)
+    }
+    fn type_line(&self, block: usize, cx: &mut Context<Self>) -> Option<AnyElement> {
+        Some(self.render_type(block, cx))
+    }
+    fn can_delete(&self, block: usize) -> bool {
+        block != UNION
+    }
+    fn delete_block(&mut self, block: usize, cx: &mut Context<Self>) {
+        self.menu = None;
+        if self.blocks[block].is_known() {
+            self.blocks[block].remove = true;
+        } else {
+            self.blocks.remove(block);
+        }
+        cx.notify();
     }
 }
 
-/// The relationship types offered, in `FamilyRelType`'s order.
-pub const RELATIONSHIPS: [i32; 4] = [
-    FamilyRelType::MARRIED,
-    FamilyRelType::UNMARRIED,
-    FamilyRelType::CIVIL_UNION,
-    FamilyRelType::UNKNOWN,
-];
+impl FormPage for FamilyEditor {
+    const ID: &'static str = "family";
+
+    fn title(&self) -> String {
+        self.title.clone()
+    }
+    fn error(&self) -> Option<&(String, String)> {
+        self.error.as_ref()
+    }
+    fn is_private(&self) -> bool {
+        self.private
+    }
+    fn set_private(&mut self, private: bool, cx: &mut Context<Self>) {
+        self.private = private;
+        cx.notify();
+    }
+    fn back_label(&self) -> String {
+        self.back.clone()
+    }
+    fn is_changed(&self, cx: &App) -> bool {
+        self.opened != self.state(cx)
+    }
+    fn adds_another(&self) -> bool {
+        self.another
+    }
+    fn focus(&self) -> &FocusHandle {
+        &self.focus
+    }
+    fn scroll(&self) -> &ScrollHandle {
+        &self.scroll
+    }
+    fn go_to(&mut self, section: usize, cx: &mut Context<Self>) {
+        if let Some(block) = section
+            .checked_sub(1)
+            .filter(|b| *b < self.blocks.len() && !self.blocks[*b].remove)
+        {
+            self.set_open(block, true, cx);
+        }
+        self.scroll.scroll_to_top_of_item(section);
+        cx.notify();
+    }
+    fn entries(&self, cx: &App) -> Vec<Entry> {
+        let mut entries = vec![Entry::new(0, self.couple_title())];
+        entries.extend(self.blocks.iter().enumerate().map(|(i, block)| Entry {
+            section: i + 1,
+            title: block.title(),
+            light: Some(block.light(cx)),
+        }));
+        // After the blocks comes the line that adds one.
+        let next = self.blocks.len() + 2;
+        let children = format!("{} · {}", gramps("Children"), self.children.len());
+        entries.push(Entry::new(next, children));
+        entries.push(Entry::new(next + 1, gramps("Notes")));
+        entries
+    }
+}
 
 /// A person's label in the pickers: "Surname, Given (ID)".
 pub fn person_label(db: &DbGeneric, handle: &str) -> String {
@@ -206,7 +284,7 @@ pub fn person_label(db: &DbGeneric, handle: &str) -> String {
 }
 
 impl FamilyEditor {
-    /// An editor of `family`, of the tree or new; `people` are the tree's, labelled.
+    /// A page for `family`, of the tree or new; `people` are the tree's, labelled.
     pub fn new(
         db: &DbGeneric,
         mut family: Family,
@@ -221,134 +299,170 @@ impl FamilyEditor {
             family.handle = Some(saga_db::id::create_id());
         }
         let slot = |h: Option<&Handle>| h.map(|h| (h.clone(), person_label(db, h)));
-        let children = family
+        let father = slot(family.get_father_handle());
+        let mother = slot(family.get_mother_handle());
+        let children: Vec<(ChildRef, String)> = family
             .get_child_ref_list()
             .iter()
             .filter_map(|r| Some((r.clone(), person_label(db, r.r#ref.as_ref()?))))
             .collect();
-        let mut citations = RefList::new(
-            db,
-            ObjKey::Citation,
-            tr("Source Citations"),
-            &family.citation_list,
-            window,
-            cx,
-        );
-        citations.note_type = 0;
-        let mut notes = RefList::new(
-            db,
-            ObjKey::Note,
-            gramps("Notes"),
-            &family.note_list,
-            window,
-            cx,
-        );
-        notes.note_type = NoteType::FAMILY;
-        let media: Vec<Handle> = family
-            .media_list
-            .iter()
-            .filter_map(|r| r.r#ref.clone())
-            .collect();
-        let gallery = RefList::new(db, ObjKey::Media, tr("Gallery"), &media, window, cx);
-        let lds_labels = family.lds_ord_list.iter().map(LdsOrd::type2str).collect();
+        let mut events = family_form::events_of(db, &family);
+        let union = family_form::union_event(&family, &events).map(|i| events.remove(i));
+        let (union_kind, name) = family_form::kind_of(&family, union.as_ref());
+        let search = tr("Search a person");
         let mut editor = FamilyEditor {
-            father: slot(family.get_father_handle()),
-            mother: slot(family.get_mother_handle()),
-            relationship: family.get_relationship().value(),
+            parents: added && !children.is_empty() && father.is_none() && mother.is_none(),
+            father,
+            mother,
+            changing: Vec::new(),
             private: family.private,
             children,
-            rows: HashMap::new(),
-            father_query: text_input(window, cx, "", tr("Search a person")),
-            mother_query: text_input(window, cx, "", tr("Search a person")),
-            child_query: text_input(window, cx, "", tr("Search a person")),
-            saga_id: text_input(
-                window,
-                cx,
-                family.get_saga_id().map(String::as_str).unwrap_or_default(),
-                gramps("ID"),
-            ),
-            events: Vec::new(),
-            removed_events: HashSet::new(),
-            tags: TagField::new(db, &family.tag_list, window, cx),
-            refs: vec![citations, notes, gallery],
-            attributes: FieldRows::new(
-                vec![gramps("Attribute"), gramps("Value")],
-                &family.attribute_list,
-                None,
-                attr_get,
-                attr_set,
-                window,
-                cx,
-            ),
-            lds: FieldRows::new(
-                vec![gramps("Date"), gramps("Temple")],
-                &family.lds_ord_list,
-                Some(lds_labels),
-                lds_get,
-                lds_set,
-                window,
-                cx,
-            ),
-            open: HashSet::new(),
-            people,
+            open_child: None,
+            members: HashMap::new(),
+            father_query: text_input(window, cx, "", search.clone()),
+            mother_query: text_input(window, cx, "", search),
+            child_query: text_input(window, cx, "", tr("Search a person to add")),
+            union_kind,
+            union_before: (union_kind, name.clone()),
+            blocks: Vec::new(),
+            made: 0,
+            choices: Choices::new(db, people),
+            notes: note_rows(db, &family.note_list, window, cx),
+            menu: None,
             title,
             error: None,
+            back: tr("‹ Back"),
+            another: added,
+            scroll: ScrollHandle::new(),
+            focus: cx.focus_handle(),
+            opened: String::new(),
             base: family,
             added,
         };
-        editor.refresh_events(db);
-        editor.refresh_children(db);
+        let event = union.unwrap_or_else(|| {
+            let mut event = Event::new();
+            event.set_type(family_form::event_type_of(union_kind, &name));
+            event
+        });
+        let mut block = EventBlock::new(db, event, None, "family-union".into(), &[], window, cx);
+        block.heading = Some(tr("Union"));
+        block.open = true;
+        // The field of the name is that of the union: the relationship of the family says it.
+        block
+            .custom
+            .update(cx, |s, cx| s.set_value(name, window, cx));
+        editor.blocks.push(block);
+        for event in events {
+            editor.push_event(db, event, window, cx);
+        }
+        if editor.notes.is_empty() {
+            editor.add_note(window, cx);
+        }
+        editor.refresh_members(db);
+        editor.opened = editor.state(cx);
         editor
     }
 
-    /// Reload the family's events from the tree, after the D7 editor saved one; the events removed here stay out.
-    pub fn refresh_events(&mut self, db: &DbGeneric) {
-        if let Some(handle) = &self.base.handle
-            && !self.added
-            && let Ok(family) = db.get_family_from_handle(handle)
-        {
-            let refs: Vec<EventRef> = family
-                .get_event_ref_list()
-                .iter()
-                .filter(|r| {
-                    r.r#ref
-                        .as_ref()
-                        .is_none_or(|h| !self.removed_events.contains(h))
-                })
-                .cloned()
-                .collect();
-            self.base.set_event_ref_list(refs);
-        }
-        self.events = self
-            .base
-            .get_event_ref_list()
+    fn push_event(
+        &mut self,
+        db: &DbGeneric,
+        event: Event,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let key = format!("family-event-{}", self.made);
+        self.made += 1;
+        self.blocks
+            .push(EventBlock::new(db, event, None, key, &[], window, cx));
+    }
+
+    /// What the page would save, as text to compare.
+    pub fn state(&self, cx: &App) -> String {
+        let typed: Vec<String> = self
+            .blocks
             .iter()
-            .filter_map(|r| {
-                let handle = r.r#ref.clone()?;
-                let event = db.get_event_from_handle(&handle).ok()?;
-                let date = date_text(saga_model::datebase::DateBase::get_date_object(&event));
-                Some((
-                    handle,
-                    format!("{} {date}", event.get_type()).trim().to_owned(),
-                ))
-            })
+            .map(|b| &b.who)
+            .chain([&self.father_query, &self.mother_query, &self.child_query])
+            .map(|field| value(field, cx))
+            .collect();
+        format!("{:?} {typed:?}", self.form(cx))
+    }
+
+    /// Reload the family's events from the tree, after the event editor saved one or it was deleted. What was typed here stays.
+    pub fn refresh_events(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<Self>) {
+        let changed = self.is_changed(cx);
+        if let Some(handle) = self.handle()
+            && let Ok(family) = db.get_family_from_handle(&handle)
+        {
+            self.base
+                .set_event_ref_list(family.get_event_ref_list().clone());
+        }
+        let mut events = family_form::events_of(db, &self.base);
+        for (i, block) in self.blocks.iter_mut().enumerate() {
+            if !block.is_known() {
+                continue;
+            }
+            let found = events
+                .iter()
+                .position(|e| e.handle == block.base.handle)
+                .map(|at| events.remove(at));
+            // The name of a union is that of its family: it does not follow its event.
+            let name = value(&block.custom, cx);
+            block.refresh(db, found, window, cx);
+            if i == UNION {
+                block
+                    .custom
+                    .update(cx, |s, cx| s.set_value(name, window, cx));
+            }
+        }
+        if !self.blocks[UNION].is_known() {
+            let name = value(&self.blocks[UNION].custom, cx);
+            let kind = family_form::event_type_of(self.union_kind, &name);
+            self.blocks[UNION].base.set_type(kind);
+        }
+        // A block whose event is gone goes; the union stays, empty.
+        let mut index = 0;
+        self.blocks.retain(|block| {
+            index += 1;
+            index == 1 || block.is_known() || block.always
+        });
+        for event in events {
+            self.push_event(db, event, window, cx);
+        }
+        self.menu = None;
+        if !changed {
+            self.opened = self.state(cx);
+        }
+        cx.notify();
+    }
+
+    /// Reload the notes the note editor saved: those that were not changed here.
+    pub fn refresh_notes(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<Self>) {
+        let changed = self.is_changed(cx);
+        let rows = self
+            .blocks
+            .iter_mut()
+            .flat_map(|b| b.notes.iter_mut())
+            .chain(self.notes.iter_mut());
+        refresh_notes(rows, db, window, cx);
+        if !changed {
+            self.opened = self.state(cx);
+        }
+        cx.notify();
+    }
+
+    /// Read what the page shows of the people of the family.
+    pub fn refresh_members(&mut self, db: &DbGeneric) {
+        let handles: Vec<Handle> = self.in_family().into_iter().cloned().collect();
+        self.members = handles
+            .into_iter()
+            .filter_map(|h| Some((h.clone(), member(db, &h)?)))
             .collect();
     }
 
-    /// Read the columns of the children (`ChildModel`).
-    pub fn refresh_children(&mut self, db: &DbGeneric) {
-        for (r, _) in &self.children {
-            if let Some(h) = &r.r#ref
-                && !self.rows.contains_key(h)
-            {
-                self.rows.insert(h.clone(), child_row(db, h));
-            }
-        }
-    }
-
-    /// The columns of a child, once read.
-    pub fn child_row(&self, handle: &str) -> Option<&ChildRow> {
-        self.rows.get(handle)
+    /// What the page shows of someone of the family.
+    pub fn member(&self, handle: &str) -> Option<&Member> {
+        self.members.get(handle)
     }
 
     /// The family's handle, once in the tree.
@@ -366,9 +480,28 @@ impl FamilyEditor {
         cx.notify();
     }
 
-    /// The refusal of the last save.
-    pub fn error(&self) -> Option<&(String, String)> {
-        self.error.as_ref()
+    pub(crate) fn couple_title(&self) -> String {
+        if self.parents {
+            tr("The parents")
+        } else {
+            tr("The couple")
+        }
+    }
+
+    pub(crate) fn parent(&self, slot: Slot) -> Option<&(Handle, String)> {
+        match slot {
+            Slot::Father => self.father.as_ref(),
+            Slot::Mother => self.mother.as_ref(),
+            Slot::Child => None,
+        }
+    }
+
+    pub(crate) fn query(&self, slot: Slot) -> &Entity<InputState> {
+        match slot {
+            Slot::Father => &self.father_query,
+            Slot::Mother => &self.mother_query,
+            Slot::Child => &self.child_query,
+        }
     }
 
     /// Put a person in a slot: father, mother, or a new last child.
@@ -378,6 +511,12 @@ impl FamilyEditor {
         person: Option<(Handle, String)>,
         cx: &mut Context<Self>,
     ) {
+        // Someone just made is offered by the fields too.
+        if let Some(new) = &person
+            && !self.choices.people.iter().any(|(h, _)| *h == new.0)
+        {
+            self.choices.people.push(new.clone());
+        }
         match slot {
             Slot::Father => self.father = person,
             Slot::Mother => self.mother = person,
@@ -391,13 +530,33 @@ impl FamilyEditor {
                     let mut child_ref = ChildRef::new();
                     child_ref.r#ref = Some(handle);
                     self.children.push((child_ref, label));
-                    cx.emit(FamilyRequest::ChildAdded);
                 }
             }
         }
-        if slot != Slot::Child {
-            cx.emit(FamilyRequest::ParentChosen);
-        }
+        self.changing.retain(|s| *s != slot);
+        cx.emit(FamilyRequest::Chosen(slot));
+        cx.notify();
+    }
+
+    /// Choose someone in the list under a field, and empty it.
+    pub(crate) fn choose_person(
+        &mut self,
+        slot: Slot,
+        person: (Handle, String),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.query(slot)
+            .clone()
+            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        self.set_person(slot, Some(person), cx);
+    }
+
+    /// Write a field that searches a person, as typing would.
+    pub fn search(&mut self, slot: Slot, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.query(slot)
+            .clone()
+            .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
         cx.notify();
     }
 
@@ -405,14 +564,26 @@ impl FamilyEditor {
     pub fn remove_child(&mut self, index: usize, cx: &mut Context<Self>) {
         if index < self.children.len() {
             self.children.remove(index);
+            self.close_child();
             cx.notify();
         }
+    }
+
+    fn close_child(&mut self) {
+        self.open_child = None;
+        self.menu = None;
     }
 
     /// Move the child at `from` to `to` (`move_child`).
     pub fn move_child(&mut self, from: usize, to: usize, cx: &mut Context<Self>) {
         if from >= self.children.len() || to >= self.children.len() {
             return;
+        }
+        self.menu = None;
+        if self.open_child == Some(from) {
+            self.open_child = Some(to);
+        } else {
+            self.open_child = None;
         }
         let refs: Vec<ChildRef> = self.children.iter().map(|(r, _)| r.clone()).collect();
         let moved = move_child(&refs, from, to);
@@ -433,104 +604,202 @@ impl FamilyEditor {
 
     /// "Sort by birth": the children by the birth sort key of `ChildModel`, stable.
     pub fn sort_by_birth(&mut self, cx: &mut Context<Self>) {
-        let rows = &self.rows;
+        self.close_child();
+        let members = &self.members;
         self.children.sort_by_key(|(r, _)| {
             r.r#ref
                 .as_ref()
-                .and_then(|h| rows.get(h))
-                .map_or(0, |row| row.birth_sort)
+                .and_then(|h| members.get(h))
+                .map_or(0, |m| m.birth_sort)
         });
         cx.notify();
     }
 
-    /// The next relationship of the child at `index` to its father (`father`) or mother (`EditChildRef`).
-    pub fn cycle_relation(&mut self, index: usize, father: bool, cx: &mut Context<Self>) {
-        if let Some((r, _)) = self.children.get_mut(index) {
-            if father {
-                r.set_father_relation(next_relation(r.get_father_relation()));
-            } else {
-                r.set_mother_relation(next_relation(r.get_mother_relation()));
-            }
-            cx.notify();
-        }
-    }
-
-    /// Set the relationships of the child at `index` (`EditChildRef`).
-    pub fn set_relations(
+    /// Set the relationship of the child at `index` to their father (`father`) or mother (`EditChildRef`).
+    pub fn set_relation(
         &mut self,
         index: usize,
-        father: ChildRefType,
-        mother: ChildRefType,
+        father: bool,
+        relation: ChildRefType,
         cx: &mut Context<Self>,
     ) {
         if let Some((r, _)) = self.children.get_mut(index) {
-            r.set_father_relation(father);
-            r.set_mother_relation(mother);
-            cx.notify();
+            if father {
+                r.set_father_relation(relation);
+            } else {
+                r.set_mother_relation(relation);
+            }
+        }
+        self.menu = None;
+        cx.notify();
+    }
+
+    /// The type of the union.
+    pub fn union_kind(&self) -> UnionKind {
+        self.union_kind
+    }
+
+    /// Choose the type of the union.
+    pub fn set_union_kind(&mut self, kind: UnionKind, cx: &mut Context<Self>) {
+        self.union_kind = kind;
+        self.menu = None;
+        cx.notify();
+    }
+
+    /// Choose the type of another event.
+    pub fn set_event_kind(
+        &mut self,
+        block: usize,
+        kind: EventType,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.blocks[block].set_kind(kind, window, cx);
+        self.menu = None;
+        cx.notify();
+    }
+
+    /// Write the name of a type of one's own, as typing would.
+    pub fn set_type_name(
+        &mut self,
+        block: usize,
+        name: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.blocks[block]
+            .custom
+            .update(cx, |s, cx| s.set_value(name.to_owned(), window, cx));
+        cx.notify();
+    }
+
+    /// Add an event of a type, unfolded.
+    pub fn add_event(&mut self, kind: EventType, window: &mut Window, cx: &mut Context<Self>) {
+        let key = format!("family-event-{}", self.made);
+        self.made += 1;
+        let base = blank_event(EventType::UNKNOWN);
+        let mut block = EventBlock::blank(base, None, key, &[], window, cx);
+        block.set_kind(kind, window, cx);
+        block.always = true;
+        block.open = true;
+        self.blocks.push(block);
+        self.menu = None;
+        cx.notify();
+    }
+
+    /// Add a note to the family.
+    pub(crate) fn add_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let hint = tr("What you know, what is left to look for");
+        self.notes.push(NoteRow::new(None, hint, window, cx));
+        cx.notify();
+    }
+
+    /// Write the text of the last note, the empty one of a family without notes.
+    pub fn set_new_note(&mut self, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some(note) = self.notes.last() {
+            note.text
+                .update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
         }
     }
 
-    /// Choose the relationship type.
-    pub fn set_relationship(&mut self, value: i32, cx: &mut Context<Self>) {
-        self.relationship = value;
-        cx.notify();
-    }
-
-    /// Remove one of the family's events (`EventEmbedList.del_button_clicked`).
-    pub fn remove_event(&mut self, handle: &Handle, cx: &mut Context<Self>) {
-        self.removed_events.insert(handle.clone());
-        self.events.retain(|(h, _)| h != handle);
-        let refs: Vec<EventRef> = self
-            .base
-            .get_event_ref_list()
+    /// The block of an event of the family.
+    pub fn block_of(&self, event: &str) -> Option<usize> {
+        self.blocks
             .iter()
-            .filter(|r| r.r#ref.as_ref() != Some(handle))
-            .cloned()
-            .collect();
-        self.base.set_event_ref_list(refs);
-        cx.notify();
+            .position(|b| b.base.handle.as_deref() == Some(event))
     }
 
-    /// The family as the editor shows it.
-    pub fn family(&self, cx: &gpui::App) -> Family {
+    fn union_touched(&self, cx: &App) -> bool {
+        let (kind, name) = &self.union_before;
+        self.union_kind != *kind
+            || (*kind == UnionKind::Other && value(&self.blocks[UNION].custom, cx) != *name)
+    }
+
+    /// Whether a block needs a name for its type, and has none.
+    fn is_unnamed(&self, block: usize, cx: &App) -> bool {
+        let block_ = &self.blocks[block];
+        let own = if block == UNION {
+            self.union_kind == UnionKind::Other && self.union_touched(cx)
+        } else {
+            // A type without a name in the tree stays as it is.
+            let before = block_.base.get_type();
+            block_.kind.is_custom()
+                && !(block_.kind == *before && before.custom_string().is_empty())
+        };
+        own && !block_.remove && value(&block_.custom, cx).trim().is_empty()
+    }
+
+    /// Why the page cannot be saved yet, and in which part: a type without its name, or a name typed that is neither chosen nor made.
+    pub fn unfinished(&self, cx: &App) -> Option<(usize, String, String)> {
+        for (slot, section) in [
+            (Slot::Father, 0),
+            (Slot::Mother, 0),
+            (Slot::Child, self.blocks.len() + 2),
+        ] {
+            let name = value(self.query(slot), cx);
+            if !name.trim().is_empty() {
+                let (title, text) = not_chosen(name.trim());
+                return Some((section, title, text));
+            }
+        }
+        if let Some(block) = (0..self.blocks.len()).find(|i| self.is_unnamed(*i, cx)) {
+            return Some((
+                block + 1,
+                tr("The type has no name yet"),
+                tr("Write the name of this type, or choose another one in the list."),
+            ));
+        }
+        self.unfinished_block(cx)
+            .map(|(block, title, text)| (block + 1, title, text))
+    }
+
+    /// The family as the page shows it, without its events and new notes.
+    pub fn family(&self, cx: &App) -> Family {
         let mut family = self.base.clone();
         family.set_father_handle(self.father.as_ref().map(|(h, _)| h.clone()));
         family.set_mother_handle(self.mother.as_ref().map(|(h, _)| h.clone()));
-        family.set_relationship(FamilyRelType::from_value(self.relationship));
         family.set_child_ref_list(self.children.iter().map(|(r, _)| r.clone()).collect());
         family.private = self.private;
-        family.tag_list = self.tags.chosen.clone();
-        family.citation_list = self.refs[0].handles();
-        family.note_list = self.refs[1].handles();
-        let old = std::mem::take(&mut family.media_list);
-        family.media_list = self.refs[2]
-            .handles()
-            .into_iter()
-            .map(|h| {
-                old.iter()
-                    .find(|r| r.r#ref.as_ref() == Some(&h))
-                    .cloned()
-                    .unwrap_or_else(|| MediaRef {
-                        r#ref: Some(h),
-                        ..Default::default()
-                    })
-            })
-            .collect();
-        family.attribute_list = self.attributes.items(cx);
-        family.lds_ord_list = self.lds.items(cx);
-        let gid = value(&self.saga_id, cx);
-        family.set_saga_id((!gid.trim().is_empty()).then(|| gid.trim().to_owned()));
+        if self.union_touched(cx) {
+            let name = value(&self.blocks[UNION].custom, cx);
+            family.set_relationship(family_form::relation_of(self.union_kind, &name));
+        }
         family
     }
 
-    fn toggle(&mut self, key: &'static str) {
-        if !self.open.remove(key) {
-            self.open.insert(key);
+    /// The event of the union. Its type follows that of the union; an engagement is an event even without a date, for the family itself cannot say it.
+    fn union_form(&self, cx: &App) -> Option<EventForm> {
+        let block = &self.blocks[UNION];
+        let touched = self.union_touched(cx);
+        let engaged = touched && self.union_kind == UnionKind::Engagement;
+        let mut form = block
+            .form(&self.choices, cx)
+            .or_else(|| engaged.then(EventForm::default))?;
+        let kind = if touched {
+            let name = value(&block.custom, cx);
+            family_form::event_type_of(self.union_kind, &name)
+        } else {
+            block.base.get_type().clone()
+        };
+        form.event.set_type(kind);
+        Some(form)
+    }
+
+    /// Everything the page saves.
+    pub fn form(&self, cx: &App) -> FamilyForm {
+        let others = self.blocks[UNION + 1..]
+            .iter()
+            .filter_map(|b| b.form(&self.choices, cx));
+        FamilyForm {
+            family: self.family(cx),
+            events: self.union_form(cx).into_iter().chain(others).collect(),
+            notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
+            wording: crate::tools::normalize_wording(),
         }
     }
 
-    /// The people a picker leaves out: those already in the family.
-    fn in_family(&self) -> Vec<&Handle> {
+    /// The people of the family: a picker leaves them out.
+    pub(crate) fn in_family(&self) -> Vec<&Handle> {
         self.father
             .iter()
             .chain(self.mother.iter())
@@ -539,366 +808,27 @@ impl FamilyEditor {
             .collect()
     }
 
-    fn render_picker(&self, slot: Slot, cx: &mut Context<Self>) -> impl IntoElement {
-        let (name, query, key) = match slot {
-            Slot::Father => ("father", &self.father_query, tr("Father/partner1")),
-            Slot::Mother => ("mother", &self.mother_query, tr("Mother/partner2")),
-            Slot::Child => ("child", &self.child_query, tr("Existing child…")),
-        };
-        let current = match slot {
-            Slot::Father => self.father.clone(),
-            Slot::Mother => self.mother.clone(),
-            Slot::Child => None,
-        };
-        let skip = self.in_family();
-        let found: Vec<(Handle, String)> = matches(&self.people, &value(query, cx), 12)
-            .into_iter()
-            .filter(|(h, _)| !skip.contains(&h))
-            .take(6)
-            .cloned()
-            .collect();
-        let mut list = div().flex().flex_col();
-        for (i, (handle, text)) in found.into_iter().enumerate() {
-            let choice = (handle, text.clone());
-            let query = query.clone();
-            list = list.child(
-                div()
-                    .id(gpui::ElementId::Name(format!("{name}-match-{i}").into()))
-                    .role(Role::ListBoxOption)
-                    .aria_label(text.clone())
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .text_sm()
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.set_person(slot, Some(choice.clone()), cx);
-                        query.update(cx, |s, cx| s.set_value(String::new(), window, cx));
-                    }))
-                    .child(text),
-            );
-        }
-        div()
-            .flex_1()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(label(key))
-            .when(slot != Slot::Child, |d| {
-                d.child(
-                    div()
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .child(
-                            div()
-                                .flex_1()
-                                .text_sm()
-                                .text_color(rgb(if current.is_some() {
-                                    theme::INK
-                                } else {
-                                    theme::MUTED
-                                }))
-                                .child(
-                                    current
-                                        .as_ref()
-                                        .map_or_else(|| tr("Nobody"), |(_, l)| l.clone()),
-                                ),
-                        )
-                        .when(current.is_some(), |d| {
-                            d.child(link(format!("{name}-clear"), tr("Remove")).on_click(
-                                cx.listener(move |this, _, _, cx| this.set_person(slot, None, cx)),
-                            ))
-                        }),
-                )
-            })
-            .child(Input::new(query))
-            .child(list)
-            .child(
-                link(
-                    format!("{name}-new"),
-                    if slot == Slot::Child {
-                        tr("New child…")
-                    } else {
-                        tr("New person…")
-                    },
-                )
-                .on_click(cx.listener(move |_, _, _, cx| cx.emit(FamilyRequest::NewPerson(slot)))),
-            )
-    }
-
-    fn render_children(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let count = self.children.len();
-        // Fixed columns that do not shrink: a narrow editor scrolls the table sideways.
-        let cell = |text: String, w: f32| div().w(px(w)).flex_none().text_sm().child(text);
-        let head = |text: String, w: f32| {
-            div()
-                .w(px(w))
-                .flex_none()
-                .text_size(px(11.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(rgb(theme::MUTED))
-                .child(text)
-        };
-        let mut table = div()
-            .id("family-children")
-            .role(Role::List)
-            .overflow_x_scroll()
-            .flex()
-            .flex_col()
-            .gap_1()
-            .child(
-                div()
-                    .flex()
-                    .gap_2()
-                    .px_2()
-                    .child(head("#".into(), 18.))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w(px(120.))
-                            .child(head(gramps("Name"), 120.)),
-                    )
-                    .child(head(gramps("Gender"), 50.))
-                    .child(head(tr("Paternal"), 70.))
-                    .child(head(tr("Maternal"), 70.))
-                    .child(head(tr("Birth Date"), 80.))
-                    .child(head(tr("Death Date"), 80.))
-                    .child(head(gramps("ID"), 80.))
-                    .child(div().w(px(90.))),
-            );
-        for (i, (child_ref, text)) in self.children.iter().enumerate() {
-            let row = child_ref
-                .r#ref
-                .as_ref()
-                .and_then(|h| self.rows.get(h))
-                .cloned()
-                .unwrap_or_default();
-            table =
-                table.child(
-                    div()
-                        .id(("family-child", i))
-                        .role(Role::ListItem)
-                        .aria_label(text.clone())
-                        .flex()
-                        .items_center()
-                        .gap_2()
-                        .px_2()
-                        .py_1()
-                        .rounded_md()
-                        .bg(rgb(theme::BG))
-                        .child(cell(format!("{}", i + 1), 18.))
-                        .child(div().flex_1().min_w(px(120.)).text_sm().child(text.clone()))
-                        .child(cell(row.gender, 50.))
-                        .child(
-                            div().w(px(70.)).child(
-                                link(
-                                    format!("child-frel-{i}"),
-                                    child_ref.get_father_relation().to_string(),
-                                )
-                                .on_click(cx.listener(
-                                    move |this, _, _, cx| this.cycle_relation(i, true, cx),
-                                )),
-                            ),
-                        )
-                        .child(
-                            div().w(px(70.)).child(
-                                link(
-                                    format!("child-mrel-{i}"),
-                                    child_ref.get_mother_relation().to_string(),
-                                )
-                                .on_click(cx.listener(
-                                    move |this, _, _, cx| this.cycle_relation(i, false, cx),
-                                )),
-                            ),
-                        )
-                        .child(cell(row.birth, 80.))
-                        .child(cell(row.death, 80.))
-                        .child(cell(row.saga_id, 80.))
-                        .child(
-                            div()
-                                .w(px(90.))
-                                .flex()
-                                .gap_2()
-                                .when(i > 0, |d| {
-                                    d.child(link(format!("child-up-{i}"), "↑".into()).on_click(
-                                        cx.listener(move |this, _, _, cx| {
-                                            this.move_child(i, i - 1, cx)
-                                        }),
-                                    ))
-                                })
-                                .when(i + 1 < count, |d| {
-                                    d.child(link(format!("child-down-{i}"), "↓".into()).on_click(
-                                        cx.listener(move |this, _, _, cx| {
-                                            this.move_child(i, i + 1, cx)
-                                        }),
-                                    ))
-                                })
-                                .child(link(format!("child-remove-{i}"), tr("Remove")).on_click(
-                                    cx.listener(move |this, _, _, cx| this.remove_child(i, cx)),
-                                )),
-                        ),
-                );
-        }
-        div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_3()
-                    .child(label(format!("{} · {count}", gramps("Children"))))
-                    .child(div().flex_1())
-                    .child(
-                        link("children-sort", tr("Sort by birth"))
-                            .on_click(cx.listener(|this, _, _, cx| this.sort_by_birth(cx))),
-                    ),
-            )
-            .child(table)
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr(
-                        "Click a relationship to the father or mother to change it: Birth, Adopted, Stepchild, Sponsored, Foster, Unknown…",
-                    )),
-            )
-    }
-
-    fn render_right(&self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let mut events = div().flex().flex_col().gap_1();
-        if !self.added {
-            for (i, (handle, line)) in self.events.iter().enumerate() {
-                let open = handle.clone();
-                let gone = handle.clone();
-                events = events.child(
-                    div()
-                        .flex()
-                        .gap_2()
-                        .child(div().flex_1().child(
-                            link(format!("family-event-{i}"), line.clone()).on_click(cx.listener(
-                                move |_, _, _, cx| {
-                                    cx.emit(FamilyRequest::Event(Some(open.clone())))
-                                },
-                            )),
-                        ))
-                        .child(
-                            link(format!("family-event-remove-{i}"), tr("Remove")).on_click(
-                                cx.listener(move |this, _, _, cx| this.remove_event(&gone, cx)),
-                            ),
-                        ),
-                );
+    /// After the preview of a date: the day of the week and, for the union, the ages of the couple.
+    pub(crate) fn date_note(&self, block: usize, cx: &App) -> String {
+        let date = self.blocks[block].date.read(cx).date(cx);
+        let mut parts: Vec<String> = crate::date_input::weekday(&date).into_iter().collect();
+        if block == UNION {
+            let ages: Vec<String> = [&self.father, &self.mother]
+                .into_iter()
+                .flatten()
+                .filter_map(|(h, _)| self.members.get(h)?.birth.as_ref())
+                .filter_map(|birth| crate::life::age(birth, &date))
+                .collect();
+            match ages.as_slice() {
+                [one] => parts.push(tr("aged %s").replace("%s", one)),
+                [one, two] => parts.push(
+                    tr("aged %(one)s and %(two)s")
+                        .replace("%(one)s", one)
+                        .replace("%(two)s", two),
+                ),
+                _ => {}
             }
-            events = events.child(
-                link("family-event-new", tr("Add an event…"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(FamilyRequest::Event(None)))),
-            );
-        } else {
-            events = events.child(
-                div()
-                    .text_sm()
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("Save the family to add its events.")),
-            );
         }
-        let attributes = self.attributes.render(
-            "attributes",
-            |this: &mut Self| &mut this.attributes,
-            Some(add_attribute),
-            cx,
-        );
-        let lds = self
-            .lds
-            .render("lds", |this: &mut Self| &mut this.lds, Some(add_lds), cx);
-        div()
-            .flex()
-            .flex_col()
-            .gap_3()
-            .child(label(tr("Attached to the family")))
-            .child(section_card(
-                "events",
-                gramps("Events"),
-                summary(self.events.iter().map(|(_, l)| l.as_str())),
-                self.events.len(),
-                self.open.contains("events"),
-                |this: &mut Self| this.toggle("events"),
-                Some(events.into_any_element()),
-                cx,
-            ))
-            .child(ref_section(&self.refs[0], 0, cx))
-            .child(section_card(
-                "attributes",
-                gramps("Attributes"),
-                self.attributes.summary(cx),
-                self.attributes.len(),
-                self.open.contains("attributes"),
-                |this: &mut Self| this.toggle("attributes"),
-                Some(attributes),
-                cx,
-            ))
-            .child(ref_section(&self.refs[1], 1, cx))
-            .child(ref_section(&self.refs[2], 2, cx))
-            .child(section_card(
-                "lds",
-                tr("LDS"),
-                self.lds.summary(cx),
-                self.lds.len(),
-                self.open.contains("lds"),
-                |this: &mut Self| this.toggle("lds"),
-                Some(lds),
-                cx,
-            ))
-            .into_any_element()
-    }
-}
-
-impl Render for FamilyEditor {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let mut relationships = div().flex().flex_wrap().gap_2();
-        for value in RELATIONSHIPS {
-            relationships = relationships.child(
-                chip(
-                    format!("relationship-{value}"),
-                    FamilyRelType::from_value(value).to_string(),
-                    self.relationship == value,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| this.set_relationship(value, cx))),
-            );
-        }
-        let left = div()
-            .flex()
-            .flex_col()
-            .gap_4()
-            .children(error_banner(&self.error))
-            .child(
-                div()
-                    .flex()
-                    .gap_6()
-                    .child(self.render_picker(Slot::Father, cx))
-                    .child(self.render_picker(Slot::Mother, cx)),
-            )
-            .child(label(tr("Relationship type")))
-            .child(relationships)
-            .child(self.render_children(cx))
-            .child(self.render_picker(Slot::Child, cx))
-            .child(self.tags.render(cx))
-            .into_any_element();
-        let right = self.render_right(cx);
-        let head = header(
-            self.private,
-            &self.saga_id,
-            |this: &mut Self| this.private = !this.private,
-            cx,
-        );
-        frame(
-            self.title.clone(),
-            head,
-            two_columns(left, right),
-            self.added,
-            cx,
-        )
+        parts.join(" · ")
     }
 }

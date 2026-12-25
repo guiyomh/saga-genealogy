@@ -20,7 +20,7 @@ Duplicates mostly come from an import, or appear when two branches meet. Saga lo
 
 The parents, spouses and children of both people are attached to the one that stays, and the name not kept becomes an alternate name.
 
-To merge two people Saga did not pair, open the sheet of one of them and click **Merge with…**. This is sometimes needed: "Jean-Baptiste" and "Jean Baptiste", for example, are not always paired.
+To merge two people Saga did not pair, open the sheet of one of them, click **•••**, then **Merge with…**. This is sometimes needed: "Jean-Baptiste" and "Jean Baptiste", for example, are not always paired.
 
 **Two people of the same name are not always the same person.** In the past, a child was often given the name of a brother or sister who died young. When in doubt, do not merge.
 

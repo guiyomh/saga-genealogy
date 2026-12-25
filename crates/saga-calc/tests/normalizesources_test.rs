@@ -1,7 +1,8 @@
 //! The "Normalise sources" tool, a Saga addition (`saga_calc::tool::normalizesources`), on synthetic links and a synthetic tree.
 
 use saga_calc::tool::normalizesources::{
-    RegisterKind, TRANSACTION, Wording, apply, build_plan, find_urls, parse_link,
+    RegisterKind, TRANSACTION, Wording, apply, build_plan, cite_link, find_urls, link_source,
+    parse_link,
 };
 use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;
@@ -391,4 +392,38 @@ fn the_provisional_title_comes_from_the_records() {
             "Archives départementales du Morbihan — Soissons, 1789–1792".to_owned(),
         ]
     );
+}
+
+/// A link pasted by the user: what it cites is shown before anything is written, then the site, the register, the view and the link are kept as a run of the tool keeps them, so that a run after it finds nothing to do.
+#[test]
+fn a_pasted_link_is_cited_as_a_run_does() {
+    let wording = Wording::default();
+    let shown = link_source(ARK_A, &wording).unwrap();
+    assert_eq!(
+        shown.register.as_deref(),
+        Some("ark:/15049/vta0000000000a1")
+    );
+    assert_eq!(shown.page, "view 13");
+    let other = link_source(UNKNOWN, &wording).unwrap();
+    assert_eq!((other.site.as_str(), other.register), ("example.org", None));
+    assert_eq!(link_source("A family book", &wording), None);
+
+    let mut db = DbGeneric::new();
+    let cited = db
+        .with_txn("cite", |db, trans| {
+            assert_eq!(
+                cite_link(db, "no link", wording.clone(), None, trans)?,
+                None
+            );
+            let first = cite_link(db, ARK_A, wording.clone(), Some("Laon, 1893"), trans)?;
+            // Another host and another view of the same register.
+            let second = cite_link(db, ARK_A2, wording.clone(), None, trans)?;
+            Ok::<_, saga_db::generic::DbError>([first.unwrap(), second.unwrap()])
+        })
+        .unwrap();
+    assert_eq!(cited[0].source_handle, cited[1].source_handle);
+    assert_eq!(cited[1].page, "view 27");
+    assert_eq!(db.get_number_of_sources(), 1);
+    assert_eq!(db.get_number_of_repositories(), 1);
+    assert!(build_plan(&db, wording).unwrap().moves.is_empty());
 }

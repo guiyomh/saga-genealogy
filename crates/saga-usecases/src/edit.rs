@@ -104,7 +104,7 @@ pub fn data_has_changed<T: BaseObject>(
 }
 
 /// The object as the database holds it: `EditPrimary.original`.
-fn original_of<T: DbObject + BasicPrimaryObject>(db: &DbGeneric, obj: &T) -> Option<T> {
+pub(crate) fn original_of<T: DbObject + BasicPrimaryObject>(db: &DbGeneric, obj: &T) -> Option<T> {
     let handle = obj.get_handle()?;
     db.get_from_handle(handle).ok()
 }
@@ -455,15 +455,19 @@ fn fix_parent_handles(
     Ok(())
 }
 
-/// `EditFamily.save`. A new family carries the handle its editor gave it (`_local_init`); `original` is the family as the database holds it, `None` for a new one.
-pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
-    let original = original_of(db, family);
+/// The checks of `EditFamily.save` before its transaction; a new family without anything is refused, unless `filled` says that something comes with it.
+pub(crate) fn check_family(
+    db: &DbGeneric,
+    family: &Family,
+    new: bool,
+    filled: bool,
+) -> Result<(), SaveError> {
     let child_list: Vec<Handle> = family
         .get_child_ref_list()
         .iter()
         .filter_map(|r| r.r#ref.clone())
         .collect();
-    let label = |db: &DbGeneric, handle: &Handle| {
+    let label = |handle: &Handle| {
         person_of(db, Some(handle))
             .map(|p| format!("{} [{}]", person_name(&p), gid(&p)))
             .unwrap_or_default()
@@ -475,7 +479,7 @@ pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
         return Err(dialog(
             tr("A father cannot be his own child"),
             tr("%s is listed as both the father and child of the family.")
-                .replace("%s", &label(db, father)),
+                .replace("%s", &label(father)),
         ));
     }
     if let Some(mother) = family
@@ -485,11 +489,10 @@ pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
         return Err(dialog(
             tr("A mother cannot be her own child"),
             tr("%s is listed as both the mother and child of the family.")
-                .replace("%s", &label(db, mother)),
+                .replace("%s", &label(mother)),
         ));
     }
-    let empty = Family::default();
-    if original.is_none() && object_is_empty(family, &empty) {
+    if new && !filled && object_is_empty(family, &Family::default()) {
         return Err(dialog(
             tr("Cannot save family"),
             tr("No data exists for this family. Please enter data or cancel the edit."),
@@ -501,73 +504,100 @@ pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
             duplicate_text(&id, None),
         ));
     }
+    Ok(())
+}
+
+/// The writes of `EditFamily.save` for a new family, in its transaction.
+pub(crate) fn write_new_family(
+    db: &mut DbGeneric,
+    family: &mut Family,
+    trans: &mut saga_db::DbTxn,
+) -> Result<(), DbError> {
     let handle = family.handle.clone().unwrap_or_default();
+    for parent in [
+        family.get_father_handle().cloned(),
+        family.get_mother_handle().cloned(),
+    ] {
+        if let Some(mut person) = person_of(db, parent.as_ref()) {
+            person.add_family_handle(handle.clone());
+            db.commit(&mut person, trans, None);
+        }
+    }
+    for child_ref in family.get_child_ref_list().clone() {
+        if let Some(mut child) = person_of(db, child_ref.r#ref.as_ref()) {
+            child.add_parent_family_handle(handle.clone());
+            db.commit(&mut child, trans, None);
+        }
+    }
+    db.add(family, trans, true)?;
+    Ok(())
+}
+
+/// The writes of `EditFamily.save` for a family of the tree, in its transaction; `original` is the family as the database held it.
+pub(crate) fn write_family(
+    db: &mut DbGeneric,
+    family: &mut Family,
+    original: &Family,
+    trans: &mut saga_db::DbTxn,
+) -> Result<(), DbError> {
+    let handle = family.handle.clone().unwrap_or_default();
+    fix_parent_handles(
+        db,
+        &handle,
+        original.get_father_handle(),
+        family.get_father_handle(),
+        trans,
+    )?;
+    fix_parent_handles(
+        db,
+        &handle,
+        original.get_mother_handle(),
+        family.get_mother_handle(),
+        trans,
+    )?;
+    // Gramps compares the child references by identity: every child of the original is removed, then every child of the edited family added (`port/notes.md`, M7).
+    let removed: Vec<ChildRef> = original.get_child_ref_list().clone();
+    for child_ref in &removed {
+        if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+            person.remove_parent_family_handle(&handle);
+            db.commit(&mut person, trans, None);
+        }
+    }
+    for child_ref in family.get_child_ref_list().clone() {
+        if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+            person.add_parent_family_handle(handle.clone());
+            db.commit(&mut person, trans, None);
+        }
+    }
+    if object_is_empty(family, &Family::default()) {
+        db.remove_family_relationships(&handle, trans)?;
+    } else {
+        if gid(family).is_empty() {
+            let gid = db.find_next_saga_id(ObjKey::Family)?;
+            family.db_set_saga_id(gid);
+        }
+        db.commit(family, trans, None);
+    }
+    Ok(())
+}
+
+/// `EditFamily.save`. A new family carries the handle its editor gave it (`_local_init`); `original` is the family as the database holds it, `None` for a new one.
+pub fn save_family(db: &mut DbGeneric, family: &mut Family) -> Saved {
+    let original = original_of(db, family);
+    check_family(db, family, original.is_none(), false)?;
     match original {
         None => {
             let msg = tr("Add Family");
             db.with_txn(&msg, |db, trans| {
-                for parent in [
-                    family.get_father_handle().cloned(),
-                    family.get_mother_handle().cloned(),
-                ] {
-                    if let Some(mut person) = person_of(db, parent.as_ref()) {
-                        person.add_family_handle(handle.clone());
-                        db.commit(&mut person, trans, None);
-                    }
-                }
-                for child_ref in family.get_child_ref_list().clone() {
-                    if let Some(mut child) = person_of(db, child_ref.r#ref.as_ref()) {
-                        child.add_parent_family_handle(handle.clone());
-                        db.commit(&mut child, trans, None);
-                    }
-                }
-                db.add(family, trans, true)?;
+                write_new_family(db, family, trans)?;
                 Ok(Some(msg.clone()))
             })
         }
-        Some(original) if data_has_changed(db, family, Some(&original), &empty) => {
-            db.with_txn(&tr("Edit Family"), |db, trans| {
-                fix_parent_handles(
-                    db,
-                    &handle,
-                    original.get_father_handle(),
-                    family.get_father_handle(),
-                    trans,
-                )?;
-                fix_parent_handles(
-                    db,
-                    &handle,
-                    original.get_mother_handle(),
-                    family.get_mother_handle(),
-                    trans,
-                )?;
-                // Gramps compares the child references by identity: every child of the original is removed, then every child of the edited family added (`port/notes.md`, M7).
-                let removed: Vec<ChildRef> = original.get_child_ref_list().clone();
-                for child_ref in &removed {
-                    if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
-                        person.remove_parent_family_handle(&handle);
-                        db.commit(&mut person, trans, None);
-                    }
-                }
-                for child_ref in family.get_child_ref_list().clone() {
-                    if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
-                        person.add_parent_family_handle(handle.clone());
-                        db.commit(&mut person, trans, None);
-                    }
-                }
-                if object_is_empty(family, &empty) {
-                    db.remove_family_relationships(&handle, trans)?;
-                } else {
-                    if gid(family).is_empty() {
-                        let gid = db.find_next_saga_id(ObjKey::Family)?;
-                        family.db_set_saga_id(gid);
-                    }
-                    db.commit(family, trans, None);
-                }
-                let msg = trans.get_description().to_owned();
-                Ok(Some(msg))
-            })
-        }
+        Some(original) if data_has_changed(db, family, Some(&original), &Family::default()) => db
+            .with_txn(&tr("Edit Family"), |db, trans| {
+                write_family(db, family, &original, trans)?;
+                Ok(Some(trans.get_description().to_owned()))
+            }),
         Some(_) => Ok(None),
     }
 }
@@ -842,36 +872,6 @@ pub fn save_place(db: &mut DbGeneric, place: &mut Place) -> Saved {
         &tr("Add Place (%s)").replace("%s", &title),
         &tr("Edit Place (%s)").replace("%s", &title),
     )
-}
-
-/// The event a block makes, with the name of the new place it needs, if any.
-pub struct VitalEvent {
-    pub event: saga_model::event::Event,
-    pub new_place: Option<String>,
-}
-
-/// The birth or death of a new person, from the person editor's blocks (a Saga addition): its new place first, then the event, each in its own transaction as Gramps' editors opened from the person editor save them; the person gets a primary reference to the event, saved with the person.
-pub fn save_vital_event(
-    db: &mut DbGeneric,
-    person: &mut Person,
-    vital: VitalEvent,
-) -> Result<(), SaveError> {
-    let mut event = vital.event;
-    if let Some(name) = vital.new_place {
-        let mut place = Place::new();
-        let mut place_name = saga_model::placename::PlaceName::new();
-        place_name.set_value(name);
-        place.set_name(place_name);
-        save_place(db, &mut place)?;
-        if let Some(handle) = place.handle.clone() {
-            saga_model::placebase::PlaceBase::set_place_handle(&mut event, handle);
-        }
-    }
-    save_event(db, &mut event)?;
-    let mut event_ref = saga_model::eventref::EventRef::new();
-    event_ref.r#ref = event.handle.clone();
-    saga_model::eventbase::EventBase::add_event_ref(person, event_ref);
-    Ok(())
 }
 
 /// `editplacename.validate_iso`. Gramps checks the code with `pycountry` when it is installed and accepts any code otherwise; Saga has no ISO 639 table and accepts any code (`port/notes.md`, M7).
