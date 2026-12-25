@@ -6,6 +6,7 @@
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`): the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
+//! - "Compare with another tree", a Saga addition, in `crate::compare_view`;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction;
 //! - plain screens for the rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py: the text of their `OkDialog`), "Merge Citations" (mergecitations.py) and the "Relationship Calculator" (relcalc.py).
@@ -42,6 +43,8 @@ use saga_model::baseobj::Handle;
 use saga_model::sagatype::SagaType;
 use saga_net::wikidata::WikidataLookup;
 
+use crate::compare::CompareSource;
+use crate::compare_view::CompareState;
 use crate::editor::{button, chip, label, text_input};
 use crate::i18n::{gramps, tr};
 use crate::session::Tree;
@@ -90,6 +93,12 @@ pub enum ToolRequest {
     GeneanetRead(PathBuf),
     /// Add these images of the file read.
     GeneanetAdd(Vec<Choice>),
+    /// "Compare with another tree": read it and compare it with the user's.
+    CompareRead(CompareSource),
+    /// Compare again, after the user's answers or a change of the tree.
+    CompareAgain,
+    /// Add what is ticked.
+    CompareAdd,
     /// "Normalise sources from web links": compute the preview.
     NormalizePreview,
     /// Write this plan.
@@ -128,6 +137,9 @@ impl ToolRequest {
             ToolRequest::RelCalc(_) => ToolId::RelCalc,
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
             ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
+            ToolRequest::CompareRead(_) | ToolRequest::CompareAgain | ToolRequest::CompareAdd => {
+                ToolId::CompareTrees
+            }
             ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
                 ToolId::NormalizeSources
             }
@@ -155,6 +167,9 @@ impl ToolRequest {
             ToolRequest::RecordsMerge(_) => tr(tools::RECORDS_TRANSACTION),
             ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
             ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
+            ToolRequest::CompareRead(_) => tr("Reading the other tree"),
+            ToolRequest::CompareAgain => tr("Comparing the two trees"),
+            ToolRequest::CompareAdd => tr("Adding to your tree"),
             ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
             ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
             ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
@@ -228,7 +243,7 @@ enum VerifyItem {
 
 /// The Tools section.
 pub struct ToolsView {
-    workspace: WeakEntity<Workspace>,
+    pub(crate) workspace: WeakEntity<Workspace>,
     pub screen: Screen,
     pub running: Option<Running>,
     /// "Make a backup of the tree first".
@@ -259,6 +274,8 @@ pub struct ToolsView {
     /// The file of "Add the images from Geneanet".
     pub geneanet: Option<GeneanetModel>,
     geneanet_scroll: UniformListScrollHandle,
+    /// "Compare with another tree".
+    pub compare: CompareState,
     /// What the preview's panel lists.
     pub normalize_tab: NormalizeTab,
     normalize_scroll: UniformListScrollHandle,
@@ -319,6 +336,7 @@ impl ToolsView {
             records_scroll: UniformListScrollHandle::new(),
             geneanet: None,
             geneanet_scroll: UniformListScrollHandle::new(),
+            compare: CompareState::new(window, cx),
             normalize: None,
             normalize_tab: NormalizeTab::Preview,
             normalize_scroll: UniformListScrollHandle::new(),
@@ -352,6 +370,7 @@ impl ToolsView {
         self.unused = None;
         self.records = None;
         self.geneanet = None;
+        self.compare.reset();
         self.normalize = None;
         self.places = None;
         self.places_lookup = None;
@@ -827,6 +846,60 @@ pub fn run(
                 Err(error) => fail(view, format!("{error:?}"), cx),
             }
         }
+        ToolRequest::CompareRead(source) => {
+            match saga_usecases::comparetrees::read(
+                &source.file,
+                source.folder.as_deref(),
+                Box::new(saga_db::user::NoUser),
+            ) {
+                Ok(theirs) => {
+                    let found = theirs.compare(&tree.db, &Default::default());
+                    view.update(cx, |v, cx| {
+                        v.compare.read(theirs, source.owner, found);
+                        v.errors.remove(&tool);
+                        cx.notify();
+                    });
+                }
+                Err(failure) => {
+                    let text = crate::compare_view::failure(&failure);
+                    fail(view, format!("{}: {text}", source.file.display()), cx)
+                }
+            }
+        }
+        ToolRequest::CompareAgain => view.update(cx, |v, cx| {
+            if let Some(model) = &mut v.compare.model {
+                let found = model.theirs.compare(&tree.db, &model.answers);
+                model.compared(found);
+                cx.notify();
+            }
+        }),
+        ToolRequest::CompareAdd => {
+            let done = view.update(cx, |v, _| {
+                let model = v.compare.model.as_mut()?;
+                if tree.readonly || model.stale {
+                    return None;
+                }
+                let (choice, _) = model.choice();
+                let (theirs, owner) = (model.theirs.clone(), model.owner.clone());
+                let found = &model.found;
+                let done =
+                    saga_usecases::comparetrees::add(&mut tree.db, &theirs, found, &choice, &owner);
+                if let Ok(Some((added, _))) = &done {
+                    model.taken(&choice);
+                    v.compare.done = Some(*added);
+                    v.compare.just_added = true;
+                }
+                Some(done)
+            });
+            match done {
+                None | Some(Ok(None)) => {}
+                Some(Ok(Some((_, name)))) => outcome.changed = Some(name),
+                Some(Err(SaveError::Dialog { title, text })) => {
+                    fail(view, format!("{title}: {text}"), cx)
+                }
+                Some(Err(error)) => fail(view, format!("{error:?}"), cx),
+            }
+        }
         ToolRequest::NormalizePreview => match build_plan(&tree.db, normalize_wording()) {
             Ok(plan) => view.update(cx, |v, cx| {
                 v.normalize = Some(NormalizeModel::new(plan));
@@ -907,13 +980,13 @@ pub fn run(
 // ---- Drawing --------------------------------------------------------------
 
 /// What the screens show of the open tree.
-struct TreeInfo {
-    title: String,
-    people: usize,
-    readonly: bool,
-    path: PathBuf,
+pub(crate) struct TreeInfo {
+    pub(crate) title: String,
+    pub(crate) people: usize,
+    pub(crate) readonly: bool,
+    pub(crate) path: PathBuf,
     /// The active person: handle and name.
-    active: Option<(Handle, String)>,
+    pub(crate) active: Option<(Handle, String)>,
 }
 
 /// Why a file of "Add the images from Geneanet" cannot be read, for the user.
@@ -939,7 +1012,7 @@ fn with_years(name: String, (birth, death): (i64, i64)) -> String {
     }
 }
 
-fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
     let id = id.into();
     let selector = id.to_string();
     div()
@@ -955,7 +1028,7 @@ fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .border_color(rgb(theme::LINE))
 }
 
-fn muted(text: String) -> gpui::Div {
+pub(crate) fn muted(text: String) -> gpui::Div {
     div()
         .text_size(px(13.))
         .text_color(rgb(theme::MUTED))
@@ -963,7 +1036,7 @@ fn muted(text: String) -> gpui::Div {
 }
 
 /// A banner: orange for a warning, green for a note.
-fn banner(warning: bool, title: Option<String>, text: String) -> gpui::Div {
+pub(crate) fn banner(warning: bool, title: Option<String>, text: String) -> gpui::Div {
     div()
         .flex()
         .flex_col()
@@ -1017,7 +1090,7 @@ pub(crate) fn checkbox(
 }
 
 /// A small button of a list's header.
-fn small(id: impl Into<SharedString>, text: String) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn small(id: impl Into<SharedString>, text: String) -> gpui::Stateful<gpui::Div> {
     let id = id.into();
     let selector = id.to_string();
     div()
@@ -1037,7 +1110,7 @@ fn small(id: impl Into<SharedString>, text: String) -> gpui::Stateful<gpui::Div>
 }
 
 /// The header cells of a table, with their widths as fractions.
-fn header(columns: &[(String, f32)]) -> gpui::Div {
+pub(crate) fn header(columns: &[(String, f32)]) -> gpui::Div {
     let mut row = div()
         .flex()
         .px_3()
@@ -1208,7 +1281,7 @@ impl ToolsView {
         body.into_any_element()
     }
 
-    fn render_heading(&self, tool: ToolId, aside: Option<String>) -> gpui::Div {
+    pub(crate) fn render_heading(&self, tool: ToolId, aside: Option<String>) -> gpui::Div {
         div()
             .flex()
             .items_end()
@@ -1235,7 +1308,7 @@ impl ToolsView {
             .when_some(aside, |d, aside| d.child(muted(aside)))
     }
 
-    fn render_progress(&self) -> Option<gpui::Div> {
+    pub(crate) fn render_progress(&self) -> Option<gpui::Div> {
         let running = self.running.as_ref()?;
         let steps = (running.steps > 1).then(|| {
             tr("step %(step)d of %(steps)d")
@@ -1282,15 +1355,18 @@ impl ToolsView {
         )
     }
 
-    /// The tree changed: the duplicate records shown are looked for again, with the ticks kept.
+    /// The tree changed: the duplicate records shown are looked for again, with the ticks kept; the comparison with another tree is made again when it is shown.
     pub fn refresh_records(&mut self, db: &saga_db::generic::DbGeneric, cx: &mut Context<Self>) {
         if let Some(model) = &self.records {
             self.records = Some(model.refreshed(duplicaterecords::find(db)));
             cx.notify();
         }
+        if self.compare.tree_changed() {
+            cx.notify();
+        }
     }
 
-    fn error_banner(&self, tool: ToolId) -> Option<gpui::Div> {
+    pub(crate) fn error_banner(&self, tool: ToolId) -> Option<gpui::Div> {
         self.errors.get(&tool).map(|error| {
             banner(
                 true,
@@ -3954,7 +4030,7 @@ impl ToolsView {
 }
 
 impl Render for ToolsView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         let info = self.tree_info(cx);
         let tree = info.as_ref().map(|info| info.path.clone());
         if tree != self.for_tree {
@@ -3975,6 +4051,7 @@ impl Render for ToolsView {
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
                 ToolId::Geneanet => self.render_geneanet(info, cx),
+                ToolId::CompareTrees => self.render_compare(info, window, cx),
                 ToolId::RelCalc => self.render_relcalc(info, cx),
                 ToolId::FindDuplicates => self.render_overview(cx),
                 _ => self.render_simple(tool, info, cx),

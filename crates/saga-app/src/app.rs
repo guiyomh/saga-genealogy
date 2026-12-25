@@ -171,6 +171,7 @@ pub fn run(tree: Option<PathBuf>) {
             Some(code) => crate::i18n::init_language(&code),
             None => crate::i18n::init(),
         }
+        crate::i18n::use_date_format();
         init(cx);
         crate::dock::show_logo();
         cx.set_global(asked);

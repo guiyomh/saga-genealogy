@@ -247,10 +247,23 @@ pub struct WebImage {
     pub checksum: String,
 }
 
-/// Write an image into the media folder, in the folder of its site as the images of records ([`record_image::image_path`]), named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number.
+/// [`write_image_in`] the folder of the image's site, as the images of records ([`record_image::image_folder`]).
 pub(crate) fn write_image(
     paths: &MediaPaths,
     url: &str,
+    title: &str,
+    extension: &str,
+    checksum: &str,
+    write: impl Fn(&Path) -> std::io::Result<()>,
+) -> std::io::Result<PathBuf> {
+    let folder = record_image::image_folder(url);
+    write_image_in(paths, &folder, title, extension, checksum, write)
+}
+
+/// Write an image into a folder of the media folder, named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number.
+pub(crate) fn write_image_in(
+    paths: &MediaPaths,
+    folder: &str,
     title: &str,
     extension: &str,
     checksum: &str,
@@ -270,7 +283,7 @@ pub(crate) fn write_image(
             1 => format!("{stem}.{extension}"),
             n => format!("{stem} ({n}).{extension}"),
         };
-        let file = record_image::image_path(paths, url, &name);
+        let file = record_image::path_in(paths, folder, &name);
         if !file.exists() {
             if let Some(dir) = file.parent() {
                 std::fs::create_dir_all(dir)?;
