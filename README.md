@@ -74,6 +74,12 @@ In **Reports**, choose a chart, a sheet or a list, and export it as PDF. **+ New
 
 [Reports, charts and books](docs/guide/en/reports-and-books.md)
 
+### Ask an AI assistant
+
+Connect Claude Code to your tree: it searches for what you ask, reads the image of a record and prepares corrections, which you accept or refuse. It is optional, and what it reads is sent to the company that runs it. Version 0.1.0 does not have this yet.
+
+[Work with an AI assistant](docs/guide/en/ai-assistant.md)
+
 ### Protect your work
 
 Saga saves each change at once, and makes a backup when you close a tree that has changed. Still, copy your tree and your images to another disk from time to time.

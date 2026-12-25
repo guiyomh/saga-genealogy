@@ -1,0 +1,43 @@
+// Write the recording that the tests of Saga read, made by the extension's own code: `just extension-fixture`. The family is invented.
+const { writeFileSync } = require("node:fs");
+const { join } = require("node:path");
+const lib = require("../lib.js");
+
+const deposits = "//gw.geneanet.org/public/img/media/deposits/aa/bb";
+const actes = "//www.geneanet.org/public/img/actes/pictures/aa/bb";
+const media = (doc_id, doc_part_id, doc_type, doc_title, doc_date, original) => ({ doc_id, doc_part_id, doc_type, doc_title, doc_date, doc_images: { original } });
+
+const birth = media(10, 0, "acte", "Acte de naissance", "18720405", `${actes}/10/10.jpg`);
+const marriage = media(11, 0, "acte", "Acte de mariage", "18950601", `${actes}/11/11.jpg`);
+const portrait = media(12, 200, "media_portrait", "Jean en 1900", "19000000", `${deposits}/200/normal.jpg?t=1`);
+const group = media(13, 300, "media_photogroupe", "IMAG1", null, `${deposits}/300/normal.jpg?t=2`);
+const lost = media(14, 400, "media_autre", "Perdu", null, `${deposits}/400/normal.jpg`);
+const school = media(15, 500, "media_autre", "École", null, `${deposits}/500/normal.jpg`);
+const wrongYear = media(17, 0, "acte", "Acte de mariage", "18130317", `${actes}/17/17.jpg`);
+const stranger = media(16, 600, "media_autre", "Voisin", null, `${deposits}/600/normal.jpg`);
+
+const person = (index, firstname, lastname, more, list) => ({
+  tree: "exemple",
+  person: { index, n: lastname.toLowerCase(), p: firstname.toLowerCase(), oc: 0, firstname, lastname, sex: "", ...more },
+  media: list,
+});
+
+const people = [
+  person(1, "Jean", "DURAND", { birth: "/1872/4/5#", father: { n: "durand", p: "paul" }, spouses: [{ n: "petit", p: "lea" }], portrait: `http:${deposits}/200/medium.jpg?t=1` }, [birth, marriage, group, portrait, lost]),
+  person(2, "Léa", "PETIT", { spouses: [{ n: "durand", p: "jean" }] }, [marriage, group, wrongYear]),
+  person(3, "Zoé", "DURAND", {}, [school]),
+  person(4, "Ulysse", "INCONNU", {}, [stranger]),
+  person(5, "Paul", "DURAND", {}, []),
+].map(lib.personOf);
+
+const images = [...new Set(people.flatMap((p) => p.media.map((m) => m.key)))].map((key) => ({
+  key,
+  state: key === "14-400" ? "failed" : "done",
+  type: "image/jpeg",
+  blob: new Blob([`JPEG of ${key}`]),
+}));
+
+lib
+  .archive(people, images, new Date("2026-12-25T12:00:00Z"))
+  .arrayBuffer()
+  .then((bytes) => writeFileSync(join(__dirname, "../../../crates/saga-calc/tests/data/geneanet.tar"), new Uint8Array(bytes)));

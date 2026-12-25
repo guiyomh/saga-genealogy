@@ -1,0 +1,68 @@
+{
+  "name": {
+    "message": "Geneanet vers Saga"
+  },
+  "description": {
+    "message": "Emporte dans Saga les photos et les actes de votre propre arbre Geneanet, avec les personnes concernées."
+  },
+  "intro": {
+    "message": "Démarrez, puis cliquez sur les personnes de votre arbre Geneanet : leurs photos et leurs actes sont gardés au fur et à mesure."
+  },
+  "start": {
+    "message": "Démarrer"
+  },
+  "recording": {
+    "message": "Enregistrement en cours. Personnes vues : $1."
+  },
+  "recorded": {
+    "message": "Personnes enregistrées : $1."
+  },
+  "finishing": {
+    "message": "Le fichier sera enregistré quand les dernières images seront là."
+  },
+  "images": {
+    "message": "Images : $1 sur $2"
+  },
+  "finish": {
+    "message": "Terminer et enregistrer le fichier"
+  },
+  "saveNow": {
+    "message": "Enregistrer sans attendre"
+  },
+  "save": {
+    "message": "Enregistrer le fichier"
+  },
+  "resume": {
+    "message": "Continuer l'enregistrement"
+  },
+  "erase": {
+    "message": "Tout effacer"
+  },
+  "eraseYes": {
+    "message": "Oui, effacer les personnes et les images"
+  },
+  "eraseNo": {
+    "message": "Les garder"
+  },
+  "retry": {
+    "message": "Réessayer"
+  },
+  "howTo": {
+    "message": "Une pause de 1 à 5 secondes sépare deux images. Vous pouvez continuer à naviguer."
+  },
+  "otherTree": {
+    "message": "Ce n'est pas votre arbre, ou vous n'êtes pas connecté à Geneanet : rien n'est gardé."
+  },
+  "refused": {
+    "message": "Geneanet a refusé une image ($1). Plus rien n'est demandé. Attendez avant de réessayer."
+  },
+  "failing": {
+    "message": "Plusieurs images de suite ont échoué ($1). Plus rien n'est demandé."
+  },
+  "failed": {
+    "message": "Images impossibles à télécharger : $1."
+  },
+  "notSaved": {
+    "message": "Le fichier n'a pas pu être enregistré : $1"
+  }
+}

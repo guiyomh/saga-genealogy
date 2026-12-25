@@ -74,6 +74,12 @@ Dans **Rapports**, choisissez un arbre, une fiche ou une liste, et exportez-le e
 
 [Rapports, arbres et livres](docs/guide/fr/rapports-et-livres.md)
 
+### Demander à un assistant IA
+
+Reliez Claude Code à votre arbre : il y cherche ce que vous demandez, lit l'image d'un acte et prépare des corrections, que vous acceptez ou refusez. C'est facultatif, et ce qu'il lit est envoyé à l'entreprise qui le fait fonctionner. La version 0.1.0 ne contient pas encore cette fonction.
+
+[Travailler avec un assistant IA](docs/guide/fr/assistant-ia.md)
+
 ### Protéger votre travail
 
 Saga enregistre chaque changement aussitôt, et fait une sauvegarde quand vous fermez un arbre modifié. Copiez tout de même de temps en temps votre arbre et vos images sur un autre disque.

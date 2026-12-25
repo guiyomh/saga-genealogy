@@ -45,6 +45,8 @@ Your tree stays on your computer. Saga goes to the Internet only to:
 - look places up on Wikidata, with their name and code only;
 - download the reading model, if you ask for it.
 
+If you connect an [AI assistant](ai-assistant.md) to your tree yourself, what it reads, images included, is sent to the company that runs it.
+
 ## A problem, an idea?
 
 Write to us on the [issues page](https://github.com/guiyomh/saga-genealogy/issues). Do not attach your tree: that page is public.

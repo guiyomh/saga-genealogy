@@ -6,6 +6,7 @@ pub mod check;
 pub mod duplicaterecords;
 pub mod finddupes;
 pub mod findloop;
+pub mod geneanet;
 pub mod mergecitations;
 pub mod normalizenames;
 pub mod normalizeplaces;

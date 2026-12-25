@@ -1,6 +1,6 @@
 //! The Tools section (D23 to D27): the windows of the tools of gramps/plugins/tool/ over `saga_calc::tool`.
 //!
-//! The rail's Tools entry shows seven tools grouped by what one comes to do (`crate::tools::grouped`), each with its name and description: Saga's own list, by decision of the user (`port/notes.md`, M9). A tool opens its screen beside the list. The screens port the windows of the tools:
+//! The rail's Tools entry shows nine tools grouped by what one comes to do (`crate::tools::grouped`), each with its name and description: Saga's own list, by decision of the user (`port/notes.md`, M9). A tool opens its screen beside the list. The screens port the windows of the tools:
 //! - D23 and D24, "Check and Repair Database" (gramps/plugins/tool/check.py, `Check` and `CheckReport`): Saga's own course (`crate::repair`): the list of the verifications, Verify, which changes nothing, the corrections proposed one by one, then, once the user agrees, a backup, the corrections, the three rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py), and the list of what was done;
 //! - D25, "Verify the Data" (gramps/plugins/tool/verify.py and verify.glade, `Verify` and `VerifyResults`): the options with Gramps' defaults, the warnings grouped by message with their marks, kept between runs (`load_ignored`, `save_ignored`); a double click opens the person or family;
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`), run and shown with "Verify the Data": the rows, Open the family, Show in the tree;
@@ -19,12 +19,14 @@ use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
 use gpui::{
-    App, ClickEvent, ClipboardItem, Context, Entity, EventEmitter, FontWeight, Role, SharedString,
-    UniformListScrollHandle, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
+    App, ClickEvent, ClipboardItem, Context, Entity, EventEmitter, FontWeight, PathPromptOptions,
+    Role, SharedString, UniformListScrollHandle, WeakEntity, Window, div, prelude::*, px, rgb,
+    uniform_list,
 };
 use saga_calc::tool::check::{Checked, Finding, verify};
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
+use saga_calc::tool::geneanet::{self, Action, Place, ReadError, Recording};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
 use saga_calc::tool::normalizesources::{self, NormalizePlan, TRANSACTION, build_plan};
@@ -44,12 +46,15 @@ use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
 use crate::tools::{
-    self, NamesModel, NormalizeModel, NormalizeRow, NormalizeTab, PlacesModel, PlacesRow,
-    PlacesTab, RecordsModel, RecordsRow, ToolId, UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel,
-    VerifyModel, lookup_progress, normalize_wording, places_options, unused_key, verify_key,
+    self, GeneanetModel, GeneanetRow, NamesModel, NormalizeModel, NormalizeRow, NormalizeTab,
+    PlacesModel, PlacesRow, PlacesTab, RecordsModel, RecordsRow, ToolId, UNUSED_DEFAULTS,
+    UNUSED_LABELS, UnusedModel, VerifyModel, lookup_progress, normalize_wording, places_options,
+    unused_key, verify_key,
 };
 use crate::{fonts, repair, theme};
+use saga_usecases::edit::SaveError;
 use saga_usecases::exchange::type_name;
+use saga_usecases::geneanet::Choice;
 
 /// A step of a tool's run, done by [`run`].
 #[derive(Debug, Clone, PartialEq)]
@@ -78,6 +83,10 @@ pub enum ToolRequest {
     NamesPreview(names::Options),
     /// Write the changes, but those left out.
     NamesApply(names::Options, names::Excluded),
+    /// "Add the images from Geneanet": read this file and find its people.
+    GeneanetRead(PathBuf),
+    /// Add these images of the file read.
+    GeneanetAdd(Vec<Choice>),
     /// "Normalise sources from web links": compute the preview.
     NormalizePreview,
     /// Write this plan.
@@ -113,6 +122,7 @@ impl ToolRequest {
             ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
             ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
+            ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
             ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
                 ToolId::NormalizeSources
             }
@@ -135,6 +145,8 @@ impl ToolRequest {
             ToolRequest::RecordsMerge(_) => tr(tools::RECORDS_TRANSACTION),
             ToolRequest::NamesPreview(_) => tr("Reading the names of the tree"),
             ToolRequest::NamesApply(..) => tr(tools::NAMES_TRANSACTION),
+            ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
+            ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
             ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
             ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
             ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
@@ -242,6 +254,9 @@ pub struct ToolsView {
     pub records: Option<RecordsModel>,
     pub records_kind: GroupKind,
     records_scroll: UniformListScrollHandle,
+    /// The file of "Add the images from Geneanet".
+    pub geneanet: Option<GeneanetModel>,
+    geneanet_scroll: UniformListScrollHandle,
     /// What the preview's panel lists.
     pub normalize_tab: NormalizeTab,
     normalize_scroll: UniformListScrollHandle,
@@ -292,6 +307,8 @@ impl ToolsView {
             records: None,
             records_kind: GroupKind::Same,
             records_scroll: UniformListScrollHandle::new(),
+            geneanet: None,
+            geneanet_scroll: UniformListScrollHandle::new(),
             normalize: None,
             normalize_tab: NormalizeTab::Preview,
             normalize_scroll: UniformListScrollHandle::new(),
@@ -324,6 +341,7 @@ impl ToolsView {
         self.loop_selected = None;
         self.unused = None;
         self.records = None;
+        self.geneanet = None;
         self.normalize = None;
         self.names = None;
         self.places = None;
@@ -781,6 +799,50 @@ pub fn run(
                 Err(error) => fail(view, error.to_string(), cx),
             }
         }
+        ToolRequest::GeneanetRead(file) => {
+            let read = std::fs::read(&file).map_err(|error| error.to_string());
+            match read.and_then(|bytes| Recording::read(bytes).map_err(unreadable)) {
+                Ok(recording) => {
+                    let people = geneanet::plan(&tree.db, &recording);
+                    view.update(cx, |v, cx| {
+                        v.geneanet = Some(GeneanetModel::new(Arc::new(recording), people));
+                        v.messages.remove(&tool);
+                        v.errors.remove(&tool);
+                        cx.notify();
+                    });
+                }
+                Err(error) => fail(view, format!("{}: {error}", file.display()), cx),
+            }
+        }
+        ToolRequest::GeneanetAdd(choices) => {
+            let model = view.read(cx).geneanet.clone();
+            let Some(model) = model.filter(|_| !tree.readonly && !choices.is_empty()) else {
+                return outcome;
+            };
+            match saga_usecases::geneanet::add(&mut tree.db, &model.recording, &choices) {
+                Ok(None) => {}
+                Ok(Some((count, name))) => {
+                    outcome.changed = Some(name);
+                    let people = geneanet::plan(&tree.db, &model.recording);
+                    view.update(cx, |v, cx| {
+                        v.geneanet = Some(model.refreshed(people));
+                        v.messages.insert(
+                            tool,
+                            (
+                                tr("Images added"),
+                                tr("%d images added to the tree. Edit > Undo takes it all back.")
+                                    .replace("%d", &count.to_string()),
+                            ),
+                        );
+                        cx.notify();
+                    });
+                }
+                Err(SaveError::Dialog { title, text }) => {
+                    fail(view, format!("{title}: {text}"), cx)
+                }
+                Err(error) => fail(view, format!("{error:?}"), cx),
+            }
+        }
         ToolRequest::NormalizePreview => match build_plan(&tree.db, normalize_wording()) {
             Ok(plan) => view.update(cx, |v, cx| {
                 v.normalize = Some(NormalizeModel::new(plan));
@@ -872,6 +934,29 @@ pub(crate) fn muted(text: String) -> gpui::Div {
         .text_size(px(13.))
         .text_color(rgb(theme::MUTED))
         .child(text)
+}
+
+/// Why a file of "Add the images from Geneanet" cannot be read, for the user.
+fn unreadable(error: ReadError) -> String {
+    tr(match error {
+        ReadError::NotARecording => "This is not a file of Saga's Firefox extension.",
+        ReadError::Damaged => {
+            "The file is damaged or incomplete: save it again from the extension."
+        }
+        ReadError::TooRecent => "A more recent extension saved this file: update Saga to read it.",
+    })
+}
+
+/// "Jean Durand (1872–1939)", with the years that are known.
+fn with_years(name: String, (birth, death): (i64, i64)) -> String {
+    let year = |year: i64| match year {
+        0 => String::new(),
+        year => year.to_string(),
+    };
+    match (birth, death) {
+        (0, 0) => name,
+        _ => format!("{name} ({}–{})", year(birth), year(death)),
+    }
 }
 
 /// A banner: orange for a warning, green for a note.
@@ -3067,6 +3152,278 @@ impl ToolsView {
             .collect()
     }
 
+    /// "Choose the file…": the platform's file dialog, then the file read.
+    fn choose_geneanet_file(&mut self, cx: &mut Context<Self>) {
+        let paths = cx.prompt_for_paths(PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: false,
+            prompt: Some(SharedString::from(tr("Open"))),
+        });
+        cx.spawn(async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await
+                && let Some(path) = paths.into_iter().next()
+            {
+                let _ = this.update(cx, |this, cx| {
+                    this.request(vec![ToolRequest::GeneanetRead(path)], cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// "Add the images from Geneanet": Choose the file, the people with who they are in the tree and their images with their tick boxes, and Add.
+    fn render_geneanet(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
+        let tool = ToolId::Geneanet;
+        let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
+        let intro = card("geneanet-intro")
+            .py_3()
+            .child(div().text_size(px(15.)).child(tool.description()))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .child(div().flex_1().min_w_0().child(muted(tr(
+                        "Nothing is written until you add the images, and this tool asks nothing of Geneanet. A record goes to the source of its event, a photo to the person.",
+                    ))))
+                    .child(
+                        button(
+                            "geneanet-choose",
+                            tr("Choose the file…"),
+                            self.geneanet.is_none(),
+                        )
+                        .flex_none()
+                        .on_click(cx.listener(|this, _, _, cx| this.choose_geneanet_file(cx))),
+                    ),
+            );
+        let mut column = div()
+            .flex()
+            .flex_col()
+            .flex_1()
+            .min_h_0()
+            .gap_4()
+            .child(self.render_heading(tool, None))
+            .children(self.error_banner(tool))
+            .child(intro);
+        if running {
+            return column.children(self.render_progress()).into_any_element();
+        }
+        if let Some((title, text)) = self.messages.get(&tool) {
+            column = column.child(banner(false, Some(title.clone()), text.clone()));
+        }
+        let Some(model) = &self.geneanet else {
+            return column.into_any_element();
+        };
+        let (found, to_choose, missing) = model.counts();
+        column = column.child(muted(
+            tr("People found: %(found)d. To choose: %(choose)d. Not in the tree: %(missing)d.")
+                .replace("%(found)d", &found.to_string())
+                .replace("%(choose)d", &to_choose.to_string())
+                .replace("%(missing)d", &missing.to_string()),
+        ));
+        let count = model.rows().len();
+        let mut panel = card("geneanet-results")
+            .flex_1()
+            .min_h(px(320.))
+            .p_0()
+            .gap_0();
+        panel = if count == 0 {
+            panel.child(div().flex_1().p_5().child(muted(tr("None."))))
+        } else {
+            panel.child(
+                uniform_list(
+                    "geneanet-rows",
+                    count,
+                    cx.processor(|this, range: Range<usize>, _window, cx| {
+                        this.render_geneanet_rows(range, cx)
+                    }),
+                )
+                .track_scroll(&self.geneanet_scroll)
+                .flex_1(),
+            )
+        };
+        let choices = model.choices();
+        let enabled = !choices.is_empty() && !info.readonly;
+        panel = panel.child(
+            div()
+                .flex()
+                .items_center()
+                .gap_3()
+                .px_3()
+                .py_3()
+                .border_t_1()
+                .border_color(rgb(0xeef0ed))
+                .child(div().flex_1().min_w_0().child(muted(format!(
+                    "{} {}",
+                    tr("Images ticked: %d.").replace("%d", &choices.len().to_string()),
+                    tr("Adding them is one change, which Edit > Undo takes back.")
+                ))))
+                .child(
+                    button("geneanet-add", tr("Add"), enabled)
+                        .flex_none()
+                        .when(!enabled, |d| d.opacity(0.45))
+                        .on_click(cx.listener(move |this, _, _, cx| {
+                            if enabled {
+                                this.request(vec![ToolRequest::GeneanetAdd(choices.clone())], cx);
+                            }
+                        })),
+                ),
+        );
+        column.child(panel).into_any_element()
+    }
+
+    fn render_geneanet_rows(
+        &self,
+        range: Range<usize>,
+        cx: &mut Context<Self>,
+    ) -> Vec<gpui::AnyElement> {
+        let Some(model) = &self.geneanet else {
+            return Vec::new();
+        };
+        let rows = model.rows();
+        range
+            .filter_map(|index| rows.get(index).map(|row| (index, *row)))
+            .map(|(index, row)| {
+                let (GeneanetRow::Person(p)
+                | GeneanetRow::Candidate(p, _)
+                | GeneanetRow::Image(p, _)) = row;
+                let person = &model.people[p];
+                let seen = &model.recording.people[person.seen];
+                let candidate = model.candidate(p);
+                let line = div()
+                    .id(SharedString::from(format!("geneanet-row-{index}")))
+                    .w_full()
+                    .h(px(ROW))
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .px_3()
+                    .border_b_1()
+                    .border_color(rgb(0xeef0ed))
+                    .text_size(px(14.));
+                let tick = |on: bool| {
+                    checkbox(format!("geneanet-tick-{index}"), String::new(), on).on_click(
+                        cx.listener(move |this, _, _, cx| {
+                            if let Some(model) = &mut this.geneanet {
+                                model.toggle(row);
+                                cx.notify();
+                            }
+                        }),
+                    )
+                };
+                // Where there is nothing to tick, the texts stay in line.
+                let blank = || div().size(px(16.)).flex_none();
+                match row {
+                    GeneanetRow::Person(_) => {
+                        let years = (
+                            seen.birth.map_or(0, |(year, ..)| year),
+                            seen.death.map_or(0, |(year, ..)| year),
+                        );
+                        let who = match candidate {
+                            Some(c) if person.sure => format!("{} · {}", c.name, c.saga_id),
+                            Some(_) => String::new(),
+                            None if person.candidates.is_empty() => tr("Not in the tree"),
+                            None => tr("Choose who it is"),
+                        };
+                        let open = candidate.is_some_and(|c| c.images.iter().any(|i| i.is_open()));
+                        line.bg(rgb(0xfbfbf9))
+                            .child(if open {
+                                tick(model.person_ticked(p)).into_any_element()
+                            } else {
+                                blank().into_any_element()
+                            })
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(with_years(seen.name(), years)),
+                            )
+                            .child(muted(who).flex_none())
+                            .when_some(candidate, |line, c| {
+                                let handle = c.person.clone();
+                                line.child(
+                                    small(format!("geneanet-open-{index}"), tr("Open"))
+                                        .flex_none()
+                                        .on_click(cx.listener(move |_, _, _, cx| {
+                                            cx.emit(ToolsEvent::Open(
+                                                ObjKey::Person,
+                                                handle.clone(),
+                                            ))
+                                        })),
+                                )
+                            })
+                    }
+                    GeneanetRow::Candidate(_, c) => {
+                        let candidate = &person.candidates[c];
+                        let handle = candidate.person.clone();
+                        line.pl(px(32.))
+                            .child(tick(model.is_chosen(p, c)))
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .child(with_years(candidate.name.clone(), candidate.years)),
+                            )
+                            .child(muted(candidate.saga_id.clone()).flex_none())
+                            .child(
+                                small(format!("geneanet-open-{index}"), tr("Open"))
+                                    .flex_none()
+                                    .on_click(cx.listener(move |_, _, _, cx| {
+                                        cx.emit(ToolsEvent::Open(ObjKey::Person, handle.clone()))
+                                    })),
+                            )
+                    }
+                    GeneanetRow::Image(_, i) => {
+                        let Some(planned) = candidate.and_then(|c| c.images.get(i)) else {
+                            return line.into_any_element();
+                        };
+                        let image = &seen.images[planned.image];
+                        let title = match image.title.as_str() {
+                            "" => tr("Image"),
+                            title => title.to_owned(),
+                        };
+                        let place = match &planned.place {
+                            Place::Person => tr("On the person"),
+                            Place::Event { kind, .. } => tr("On the event: %s").replace("%s", kind),
+                        };
+                        let note = match planned.action {
+                            Action::Nothing => tr("already there"),
+                            Action::NoFile => tr("not downloaded by the extension"),
+                            _ if planned.other_date => tr("another year on Geneanet: %s")
+                                .replace("%s", &image.date.map_or(0, |(y, ..)| y).to_string()),
+                            _ if planned.other_image => tr("has another image already"),
+                            Action::Replace(_) => tr("replaces the image of the web"),
+                            Action::Link(_) => tr("already in the tree, linked here"),
+                            Action::Add => String::new(),
+                        };
+                        let mut held = vec![place, note];
+                        held.retain(|text| !text.is_empty());
+                        line.pl(px(32.))
+                            .child(if planned.is_open() {
+                                tick(model.ticked(p, i)).into_any_element()
+                            } else {
+                                blank().into_any_element()
+                            })
+                            .child(
+                                div()
+                                    .flex_1()
+                                    .min_w_0()
+                                    .truncate()
+                                    .when(!planned.is_open(), |d| d.opacity(0.6))
+                                    .child(title),
+                            )
+                            .child(muted(held.join(" · ")).flex_none())
+                    }
+                }
+                .into_any_element()
+            })
+            .collect()
+    }
+
     /// "Normalise places": what is sent to Wikidata, Use only the answers kept, Preview, the lookup's progress, the numbers of what Apply writes, the hierarchy with its tick boxes, the places left alone, Copy the preview and Apply.
     fn render_places(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
         let tool = ToolId::NormalizePlaces;
@@ -3681,6 +4038,7 @@ impl Render for ToolsView {
                 ToolId::RemoveUnused => self.render_unused(info, cx),
                 ToolId::NormalizeNames => self.render_names(info, cx),
                 ToolId::NormalizeSources => self.render_normalize(info, cx),
+                ToolId::Geneanet => self.render_geneanet(info, cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
                 ToolId::FindDuplicates => self.render_overview(cx),

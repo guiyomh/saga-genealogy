@@ -1,0 +1,68 @@
+{
+  "name": {
+    "message": "Geneanet to Saga"
+  },
+  "description": {
+    "message": "Takes the photos and records of your own Geneanet tree to Saga, with the people they belong to."
+  },
+  "intro": {
+    "message": "Start, then click the people of your tree on Geneanet: their photos and records are kept as you go."
+  },
+  "start": {
+    "message": "Start"
+  },
+  "recording": {
+    "message": "Recording: $1 people seen."
+  },
+  "recorded": {
+    "message": "People recorded: $1."
+  },
+  "finishing": {
+    "message": "The file will be saved when the last images are there."
+  },
+  "images": {
+    "message": "Images: $1 of $2"
+  },
+  "finish": {
+    "message": "Finish and save the file"
+  },
+  "saveNow": {
+    "message": "Save without waiting"
+  },
+  "save": {
+    "message": "Save the file"
+  },
+  "resume": {
+    "message": "Record more people"
+  },
+  "erase": {
+    "message": "Erase everything"
+  },
+  "eraseYes": {
+    "message": "Yes, erase the people and the images"
+  },
+  "eraseNo": {
+    "message": "Keep them"
+  },
+  "retry": {
+    "message": "Try again"
+  },
+  "howTo": {
+    "message": "There is a pause of 1 to 5 seconds between two images. You may go on browsing."
+  },
+  "otherTree": {
+    "message": "This is not your tree, or you are not signed in to Geneanet: nothing is kept."
+  },
+  "refused": {
+    "message": "Geneanet refused an image ($1). Nothing more is asked. Wait before trying again."
+  },
+  "failing": {
+    "message": "Several images failed in a row ($1). Nothing more is asked."
+  },
+  "failed": {
+    "message": "Images that could not be downloaded: $1."
+  },
+  "notSaved": {
+    "message": "The file could not be saved: $1"
+  }
+}

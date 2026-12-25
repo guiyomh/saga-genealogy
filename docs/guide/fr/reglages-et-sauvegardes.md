@@ -45,6 +45,8 @@ Votre arbre reste sur votre ordinateur. Saga ne va sur Internet que pour :
 - chercher des lieux sur Wikidata, avec leur nom et leur code seulement ;
 - télécharger le modèle de lecture, si vous le demandez.
 
+Si vous reliez vous-même un [assistant IA](assistant-ia.md) à votre arbre, ce qu'il lit, images comprises, est envoyé à l'entreprise qui le fait fonctionner.
+
 ## Un problème, une idée ?
 
 Écrivez-nous sur la [page des tickets](https://github.com/guiyomh/saga-genealogy/issues). Ne joignez pas votre arbre : cette page est publique.

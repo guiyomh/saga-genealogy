@@ -2,7 +2,7 @@
 
 [Guide](README.md) · [English](../en/tidy-after-import.md)
 
-Un fichier GEDCOM apporte souvent des noms écrits de plusieurs façons, des sources en désordre et des lieux écrits d'un seul tenant. Trois outils y mettent de l'ordre. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois.
+Un fichier GEDCOM apporte souvent des noms écrits de plusieurs façons, des sources en désordre et des lieux écrits d'un seul tenant. Trois outils y mettent de l'ordre. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois. Un quatrième outil du même groupe, **Ajouter les images de Geneanet**, est expliqué dans [Récupérer vos images de Geneanet](actes-et-medias.md#récupérer-vos-images-de-geneanet).
 
 ## Corriger les noms
 

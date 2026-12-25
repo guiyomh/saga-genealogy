@@ -2954,9 +2954,6 @@ msgstr "L'application est une seule modification, qu'Édition > Annuler défait.
 msgid "Copy the preview"
 msgstr "Copier l'aperçu"
 
-msgid "Apply"
-msgstr "Appliquer"
-
 msgid "Sources removed"
 msgstr "Sources supprimées"
 
@@ -5942,6 +5939,114 @@ msgstr "Rien à corriger"
 #. Saga: "Repair the tree"
 msgid "Before: %s"
 msgstr "Avant : %s"
+
+#. Saga: add the images from Geneanet
+msgid "Add the images from Geneanet"
+msgstr "Ajouter les images de Geneanet"
+
+#. Saga: add the images from Geneanet
+msgid "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there."
+msgstr "Ajoute aux personnes de votre arbre les photos et les actes que vous avez déposés sur Geneanet, à partir du fichier que l'extension Firefox de Saga enregistre pendant que vous y consultez votre arbre."
+
+#. Saga: add the images from Geneanet
+msgid "Looking for the people of the file in the tree"
+msgstr "Recherche des personnes du fichier dans l'arbre"
+
+#. Saga: add the images from Geneanet
+msgid "Adding the images"
+msgstr "Ajout des images"
+
+#. Saga: add the images from Geneanet
+msgid "Images added"
+msgstr "Images ajoutées"
+
+#. Saga: add the images from Geneanet
+msgid "%d images added to the tree. Edit > Undo takes it all back."
+msgstr "%d images ajoutées à l'arbre. Édition > Annuler défait le tout."
+
+#. Saga: add the images from Geneanet
+msgid "Add the images from Geneanet (%d)"
+msgstr "Ajouter les images de Geneanet (%d)"
+
+#. Saga: add the images from Geneanet
+msgid "Could not write the image"
+msgstr "Impossible d'enregistrer l'image"
+
+#. Saga: add the images from Geneanet
+msgid "Nothing is written until you add the images, and this tool asks nothing of Geneanet. A record goes to the source of its event, a photo to the person."
+msgstr "Rien n'est écrit tant que vous n'ajoutez pas les images, et cet outil ne demande rien à Geneanet. Un acte va à la source de son événement, une photo à la personne."
+
+#. Saga: add the images from Geneanet
+msgid "Choose the file…"
+msgstr "Choisir le fichier…"
+
+#. Saga: add the images from Geneanet
+msgid "People found: %(found)d. To choose: %(choose)d. Not in the tree: %(missing)d."
+msgstr "Personnes trouvées : %(found)d. À choisir : %(choose)d. Absentes de l'arbre : %(missing)d."
+
+#. Saga: add the images from Geneanet
+msgid "Images ticked: %d."
+msgstr "Images cochées : %d."
+
+#. Saga: add the images from Geneanet
+msgid "Adding them is one change, which Edit > Undo takes back."
+msgstr "L'ajout est une seule modification, que Édition > Annuler défait."
+
+#. Saga: add the images from Geneanet
+msgid "Not in the tree"
+msgstr "Absent de l'arbre"
+
+#. Saga: add the images from Geneanet
+msgid "Choose who it is"
+msgstr "Choisissez de qui il s'agit"
+
+#. Saga: add the images from Geneanet
+msgid "On the person"
+msgstr "Sur la personne"
+
+#. Saga: add the images from Geneanet
+msgid "On the event: %s"
+msgstr "Sur l'événement : %s"
+
+#. Saga: add the images from Geneanet
+msgid "already there"
+msgstr "déjà là"
+
+#. Saga: add the images from Geneanet
+msgid "not downloaded by the extension"
+msgstr "non téléchargée par l'extension"
+
+#. Saga: add the images from Geneanet
+msgid "has another image already"
+msgstr "a déjà une autre image"
+
+#. Saga: add the images from Geneanet
+msgid "replaces the image of the web"
+msgstr "remplace l'image du web"
+
+#. Saga: add the images from Geneanet
+msgid "already in the tree, linked here"
+msgstr "déjà dans l'arbre, reliée ici"
+
+#. Saga: add the images from Geneanet
+msgid "This is not a file of Saga's Firefox extension."
+msgstr "Ce n'est pas un fichier de l'extension Firefox de Saga."
+
+#. Saga: add the images from Geneanet
+msgid "The file is damaged or incomplete: save it again from the extension."
+msgstr "Le fichier est abîmé ou incomplet : enregistrez-le à nouveau depuis l'extension."
+
+#. Saga: add the images from Geneanet
+msgid "A more recent extension saved this file: update Saga to read it."
+msgstr "Une extension plus récente a enregistré ce fichier : mettez Saga à jour pour le lire."
+
+#. Saga: add the images from Geneanet
+msgid "Image"
+msgstr "Image"
+
+#. Saga: add the images from Geneanet
+msgid "another year on Geneanet: %s"
+msgstr "autre année sur Geneanet : %s"
 
 #. Saga: the person sheet
 msgid "%d years"

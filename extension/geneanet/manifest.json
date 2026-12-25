@@ -1,0 +1,28 @@
+{
+  "manifest_version": 2,
+  "name": "__MSG_name__",
+  "description": "__MSG_description__",
+  "version": "0.1.0",
+  "default_locale": "en",
+  "browser_specific_settings": {
+    "gecko": { "id": "geneanet@saga-genealogy", "strict_min_version": "128.0" }
+  },
+  "permissions": [
+    "downloads",
+    "storage",
+    "unlimitedStorage",
+    "https://gw.geneanet.org/*",
+    "https://www.geneanet.org/*"
+  ],
+  "background": { "scripts": ["lib.js", "store.js", "background.js"], "persistent": true },
+  "browser_action": {
+    "default_title": "__MSG_name__",
+    "default_popup": "popup.html",
+    "default_icon": { "16": "icon.png", "32": "icon.png", "48": "icon.png" }
+  },
+  "icons": { "48": "icon.png", "128": "icon.png" },
+  "content_scripts": [
+    { "matches": ["https://gw.geneanet.org/*"], "js": ["page.js"], "world": "MAIN", "run_at": "document_idle" },
+    { "matches": ["https://gw.geneanet.org/*"], "js": ["content.js"], "run_at": "document_idle" }
+  ]
+}
