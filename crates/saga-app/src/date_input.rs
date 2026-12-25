@@ -4,8 +4,8 @@
 
 use gpui::{
     AnyElement, App, Context, Entity, FontWeight, InteractiveElement, IntoElement, ParentElement,
-    Render, SharedString, StatefulInteractiveElement, Styled, Window, anchored, deferred, div,
-    prelude::FluentBuilder, px, rgb, svg,
+    Render, SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder,
+    px, rgb,
 };
 use gpui_component::input::{Input, InputState};
 use saga_date::date::{Calendar, Date, DateVal, Dmy, Modifier, NewYear, Quality, SetArgs};
@@ -13,6 +13,7 @@ use saga_date::datestrings::DateStrings;
 
 use crate::editor::{text_input, value};
 use crate::i18n::tr;
+use crate::menu;
 use crate::theme;
 
 /// The kind of a date, as the menu offers it.
@@ -358,7 +359,7 @@ enum Menu {
 /// The date field.
 pub struct DateInput {
     /// The prefix of the field's element ids.
-    id: &'static str,
+    id: SharedString,
     kind: Kind,
     quality: Quality,
     calendar: Calendar,
@@ -385,7 +386,12 @@ fn parse_number(text: &str) -> i64 {
 }
 
 impl DateInput {
-    pub fn new(date: &Date, id: &'static str, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    pub fn new(
+        date: &Date,
+        id: impl Into<SharedString>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut fields = Fields::of(date);
         // `EditDate`: the calendar of the preferences, for new dates only.
         if date.is_empty() {
@@ -398,7 +404,7 @@ impl DateInput {
             }
         }
         DateInput {
-            id,
+            id: id.into(),
             kind: fields.kind,
             quality: fields.quality,
             calendar: fields.calendar,
@@ -558,33 +564,8 @@ impl DateInput {
         menu: Menu,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
-        let id = format!("{}-{key}", self.id);
-        div()
-            .id(SharedString::from(id.clone()))
-            .debug_selector(move || id.clone())
-            .flex()
-            .items_center()
-            .justify_between()
-            .gap_2()
-            .h(px(36.))
-            .px_3()
-            .rounded_md()
-            .border_1()
-            .border_color(rgb(theme::LINE))
-            .bg(rgb(theme::PANEL))
-            .text_size(px(14.))
-            .text_color(rgb(theme::INK))
-            .cursor_pointer()
-            .hover(|d| d.bg(rgb(theme::HOVER)))
+        menu::button(format!("{}-{key}", self.id), text)
             .on_click(cx.listener(move |this, _, _, cx| this.toggle(menu, cx)))
-            .child(div().truncate().child(text))
-            .child(
-                svg()
-                    .path(crate::assets::icon("chevron-down"))
-                    .size(px(14.))
-                    .flex_none()
-                    .text_color(rgb(theme::MUTED)),
-            )
     }
 
     /// An open menu: its items, under its button.
@@ -594,74 +575,13 @@ impl DateInput {
         items: Vec<(bool, AnyElement)>,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let mut list = div()
-            .id(SharedString::from(format!("{}-{key}-menu", self.id)))
-            .occlude()
-            .min_w(px(180.))
-            .max_h(px(320.))
-            .overflow_y_scroll()
-            .p_1()
-            .flex()
-            .flex_col()
-            .rounded(px(10.))
-            .bg(rgb(theme::PANEL))
-            .border_1()
-            .border_color(rgb(theme::LINE))
-            .shadow_lg()
-            .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+        let list = menu::list(format!("{}-{key}-menu", self.id), items).on_mouse_down_out(
+            cx.listener(|this, _, _, cx| {
                 this.open = None;
                 cx.notify();
-            }));
-        for (on, item) in items {
-            list = list.child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        div()
-                            .w(px(14.))
-                            .text_color(rgb(theme::ACCENT))
-                            .child(if on { "✓" } else { "" }),
-                    )
-                    .child(item),
-            );
-        }
-        div()
-            .absolute()
-            .top_full()
-            .left_0()
-            .child(
-                deferred(
-                    anchored()
-                        .anchor(gpui::Anchor::TopLeft)
-                        .snap_to_window()
-                        .child(div().mt_1().child(list)),
-                )
-                .with_priority(1),
-            )
-            .into_any_element()
-    }
-
-    /// An item of a menu.
-    fn item(&self, id: String, label: String) -> gpui::Stateful<gpui::Div> {
-        let selector = id.clone();
-        div()
-            .id(SharedString::from(id))
-            .debug_selector(move || selector.clone())
-            .flex_1()
-            .px_2()
-            .py_1()
-            .rounded_md()
-            .text_size(px(14.))
-            .text_color(rgb(theme::INK))
-            .cursor_pointer()
-            .hover(|d| d.bg(rgb(theme::HOVER)))
-            .child(if label.is_empty() {
-                "—".to_owned()
-            } else {
-                label
-            })
+            }),
+        );
+        menu::under(list)
     }
 
     fn kind_menu(&self, cx: &mut Context<Self>) -> AnyElement {
@@ -674,8 +594,7 @@ impl DateInput {
             .enumerate()
             .map(|(i, kind)| {
                 let on = kind == self.kind;
-                let item = self
-                    .item(format!("{}-kind-{i}", self.id), kind.label())
+                let item = menu::item(format!("{}-kind-{i}", self.id), kind.label())
                     .on_click(
                         cx.listener(move |this, _, window, cx| this.set_kind(kind, window, cx)),
                     )
@@ -691,15 +610,14 @@ impl DateInput {
             .into_iter()
             .map(|calendar| {
                 let on = calendar == self.calendar;
-                let item = self
-                    .item(
-                        format!("{}-calendar-{}", self.id, calendar.code()),
-                        calendar_label(calendar),
-                    )
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.set_calendar(calendar, window, cx)
-                    }))
-                    .into_any_element();
+                let item = menu::item(
+                    format!("{}-calendar-{}", self.id, calendar.code()),
+                    calendar_label(calendar),
+                )
+                .on_click(
+                    cx.listener(move |this, _, window, cx| this.set_calendar(calendar, window, cx)),
+                )
+                .into_any_element();
                 (on, item)
             })
             .collect();
@@ -718,8 +636,7 @@ impl DateInput {
             .enumerate()
             .map(|(m, name)| {
                 let month = m as i64;
-                let item = self
-                    .item(format!("{}-{half}-month-{m}", self.id), name)
+                let item = menu::item(format!("{}-{half}-month-{m}", self.id), name)
                     .on_click(cx.listener(move |this, _, _, cx| this.set_month(stop, month, cx)))
                     .into_any_element();
                 (month == current, item)

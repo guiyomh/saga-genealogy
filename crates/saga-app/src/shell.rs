@@ -31,10 +31,12 @@ use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
 use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
+use crate::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
 use crate::family_editor::{FamilyEditor, FamilyRequest, Slot};
 use crate::family_view;
+use crate::form_page::FormPage;
 use crate::i18n::{gramps, tr};
 use crate::image_batch::{self, ImageBatch, Problem, Report, Wanted};
 use crate::list_view::{ListEvent, ListModel, ListView};
@@ -44,7 +46,7 @@ use crate::merge_view::{
 };
 use crate::note_editor::NoteEditor;
 use crate::pedigree::Pedigree;
-use crate::person_editor::{OpenEvent, OpenNote, PersonEditor};
+use crate::person_editor::PersonEditor;
 use crate::reading::ReadingEvent;
 use crate::record_editor::{
     AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
@@ -2520,7 +2522,7 @@ impl Workspace {
         let Some(tree) = &self.tree else {
             return;
         };
-        if let Some((block, title, text)) = editor.read(cx).unfinished(cx) {
+        if let Some((block, title, text)) = editor.read(cx).unfinished_block(cx) {
             return editor.update(cx, |e, cx| {
                 e.set_error(title, text, cx);
                 e.go_to(crate::person_editor::section_of(block), cx);

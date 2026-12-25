@@ -16,9 +16,11 @@ use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit::{SaveError, empty_person};
+use saga_usecases::event_form::{
+    EventForm, NewCitation, NewParticipant, NoteForm, Who, participants, split_name,
+};
 use saga_usecases::person_form::{
-    BAPTISM_TYPES, BIRTH_TYPES, BURIAL_TYPES, DEATH_TYPES, EventForm, NewCitation, NewParticipant,
-    NoteForm, PersonForm, Who, find_event, participants, save, split_name,
+    BAPTISM_TYPES, BIRTH_TYPES, BURIAL_TYPES, DEATH_TYPES, PersonForm, find_event, save,
 };
 
 const LINK: &str = "https://archives.aisne.fr/ark:/63271/vta5241/daogrp/0/45";

@@ -1,11 +1,11 @@
-//! The state of a vital event on the page that edits a person (`crate::person_editor`): its date, its place, its sources, the people present and its notes, and the [`EventForm`] they give. A Saga addition: Gramps edits an event in a window of its own (`EditEventRef`).
+//! The state of an event on a page that edits a person (`crate::person_editor`): its date, its place, its sources, the people present and its notes, and the [`EventForm`] they give. A Saga addition: Gramps edits an event in a window of its own (`EditEventRef`).
 //!
 //! What a field holds is what is saved: a place or a source that the tree does not have is made, and the page says so under the field.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use gpui::{App, AppContext, Context, Entity, Window};
+use gpui::{App, AppContext, Context, Entity, EventEmitter, SharedString, Window};
 use gpui_component::input::{InputEvent, InputState, TextareaState};
 use saga_calc::tool::normalizesources::{self, LinkSource};
 use saga_db::generic::DbGeneric;
@@ -19,14 +19,195 @@ use saga_model::note::Note;
 use saga_model::person::Person;
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
-use saga_usecases::person_form::{
+use saga_usecases::event_form::{
     self, EventForm, NewCitation, NewParticipant, NoteForm, Participant, Who,
 };
+use saga_usecases::person_form;
 
 use crate::date_input::{DateInput, Fields};
 use crate::editor::{text_input, value};
 use crate::i18n::{gramps, tr};
-use crate::person_editor::PersonEditor;
+
+/// A page asks to open the event editor on one of its events, or on a new one: every field of an event is there.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpenEvent(pub Option<Handle>);
+
+/// A page asks to open one of its notes in the note editor.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OpenNote(pub Handle);
+
+/// A page with event blocks: it draws them with `crate::form_page`.
+pub trait EventPage: Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + 'static {
+    fn blocks(&self) -> &[EventBlock];
+    fn blocks_mut(&mut self) -> &mut [EventBlock];
+    fn choices(&self) -> &Choices;
+    /// Whether someone cannot be added to the people present: they have the event already.
+    fn has_event(&self, person: &Handle) -> bool;
+
+    /// Unfold a block, or fold it.
+    fn set_open(&mut self, block: usize, open: bool, cx: &mut Context<Self>) {
+        self.blocks_mut()[block].set_open(open, cx);
+        cx.notify();
+    }
+
+    /// Write a block's date, as typed text; the block unfolds.
+    fn set_date(&mut self, block: usize, text: &str, window: &mut Window, cx: &mut Context<Self>) {
+        self.set_open(block, true, cx);
+        let date = self.blocks()[block].date.clone();
+        date.update(cx, |date, cx| date.set_text(text, window, cx));
+    }
+
+    /// Write a block's place, source or person present, as typing would; the block unfolds.
+    fn set_block_field(
+        &mut self,
+        block: usize,
+        field: &str,
+        text: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.set_open(block, true, cx);
+        let block = &mut self.blocks_mut()[block];
+        let state = match field {
+            "place" => &block.place,
+            "source" => &block.source,
+            _ => {
+                block.show_people = true;
+                &block.who
+            }
+        };
+        state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
+        cx.notify();
+    }
+
+    /// Choose a block's place in the list.
+    fn choose_place(
+        &mut self,
+        block: usize,
+        place: (Handle, String),
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let block = &mut self.blocks_mut()[block];
+        let title = place.1.clone();
+        block.chosen = Some(place);
+        block
+            .place
+            .update(cx, |s, cx| s.set_value(title, window, cx));
+        cx.notify();
+    }
+
+    /// Add a source to a block, and empty the field.
+    fn add_source(
+        &mut self,
+        block: usize,
+        source: NewSource,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let page = text_input(window, cx, "", tr("Page, view, number…"));
+        let block = &mut self.blocks_mut()[block];
+        block.new_sources.push(NewSourceRow { source, page });
+        block.more_source = false;
+        block
+            .source
+            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        cx.notify();
+    }
+
+    /// The link in a block's source field becomes a source.
+    fn take_link(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(block) = self.blocks().iter().position(|b| b.key == key) else {
+            return;
+        };
+        let text = value(&self.blocks()[block].source, cx);
+        if is_link(&text)
+            && let Some(source) = source_named(&text, self.choices())
+        {
+            self.add_source(block, source, window, cx);
+        }
+    }
+
+    /// "Paste a link": the text of the clipboard goes in the source field, and a link becomes a source.
+    fn paste_source(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
+            return;
+        };
+        self.set_block_field(block, "source", text.trim(), window, cx);
+        let key = self.blocks()[block].key.clone();
+        self.take_link(&key, window, cx);
+    }
+
+    /// Add images of the record to a block.
+    fn add_images(
+        &mut self,
+        block: usize,
+        images: Vec<std::path::PathBuf>,
+        cx: &mut Context<Self>,
+    ) {
+        self.blocks_mut()[block].images.extend(images);
+        cx.notify();
+    }
+
+    /// Choose the images of a block's record.
+    fn ask_images(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let paths = cx.prompt_for_paths(gpui::PathPromptOptions {
+            files: true,
+            directories: false,
+            multiple: true,
+            prompt: Some(tr("Add").into()),
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(Ok(Some(paths))) = paths.await {
+                let _ = this.update(cx, |this, cx| this.add_images(block, paths, cx));
+            }
+        })
+        .detach();
+    }
+
+    /// Add someone to a block's event, with the role chosen, and empty the field.
+    fn add_presence(
+        &mut self,
+        block: usize,
+        who: Who,
+        name: String,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let block = &mut self.blocks_mut()[block];
+        block.add_presence(who, name);
+        block
+            .who
+            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
+        cx.notify();
+    }
+
+    /// Add a note to a block's event.
+    fn add_block_note(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
+        let row = NoteRow::new(None, tr("Add a note"), window, cx);
+        self.blocks_mut()[block].notes.push(row);
+        cx.notify();
+    }
+
+    /// Why the page cannot be saved yet: a name typed among the people present, that is neither chosen nor made.
+    fn unfinished_block(&self, cx: &App) -> Option<(usize, String, String)> {
+        self.blocks().iter().enumerate().find_map(|(i, block)| {
+            let name = value(&block.who, cx).trim().to_owned();
+            (!name.is_empty()).then(|| {
+                let (title, text) = not_chosen(&name);
+                (i, title, text)
+            })
+        })
+    }
+}
+
+/// What is said of a name typed in a field that takes someone of a list.
+pub fn not_chosen(name: &str) -> (String, String) {
+    (
+        tr("“%s” is not chosen yet").replace("%s", name),
+        tr("Choose this person in the list under the field, or empty the field."),
+    )
+}
 
 /// What the tree offers to the fields, read once when the page opens.
 pub struct Choices {
@@ -98,13 +279,13 @@ pub struct NoteRow {
 
 impl NoteRow {
     /// A row for `note`, or for a new one.
-    pub fn new(
+    pub fn new<P: 'static>(
         note: Option<(Handle, Note)>,
         placeholder: String,
         window: &mut Window,
-        cx: &mut Context<PersonEditor>,
+        cx: &mut Context<P>,
     ) -> Self {
-        let plain = note.as_ref().is_none_or(|(_, n)| person_form::is_plain(n));
+        let plain = note.as_ref().is_none_or(|(_, n)| event_form::is_plain(n));
         let (handle, original) = match note {
             Some((handle, note)) => (Some(handle), note.get()),
             None => (None, String::new()),
@@ -139,11 +320,11 @@ impl NoteRow {
 }
 
 /// The rows of the notes of an object.
-pub fn note_rows(
+pub fn note_rows<P: 'static>(
     db: &DbGeneric,
     notes: &[Handle],
     window: &mut Window,
-    cx: &mut Context<PersonEditor>,
+    cx: &mut Context<P>,
 ) -> Vec<NoteRow> {
     notes
         .iter()
@@ -265,10 +446,19 @@ pub enum Light {
     Sourced,
 }
 
-/// A vital event of the page.
+/// An event of a type, with nothing in it.
+pub fn blank_event(kind: i32) -> Event {
+    let mut event = Event::new();
+    event.set_type(EventType::from_value(kind));
+    event
+}
+
+/// An event of the page.
 pub struct EventBlock {
     /// What its elements are named after.
-    pub key: &'static str,
+    pub key: SharedString,
+    /// The person whose event it is, who is not among the people present.
+    owner: Option<Handle>,
     pub types: &'static [i32],
     pub base: Event,
     pub open: bool,
@@ -297,20 +487,18 @@ pub struct EventBlock {
 }
 
 impl EventBlock {
-    pub fn new(
+    /// A block for `base`, an event of the tree or a blank one; `owner` is the person whose event it is.
+    pub fn new<P: EventPage>(
         db: &DbGeneric,
-        person: &Person,
-        key: &'static str,
+        base: Event,
+        owner: Option<&Handle>,
+        key: String,
         types: &'static [i32],
         window: &mut Window,
-        cx: &mut Context<PersonEditor>,
+        cx: &mut Context<P>,
     ) -> Self {
-        let base = person_form::find_event(db, person, types).unwrap_or_else(|| {
-            let mut event = Event::new();
-            event.set_type(EventType::from_value(types[0]));
-            event
-        });
-        let date = cx.new(|cx| DateInput::new(base.get_date_object(), key, window, cx));
+        let key = SharedString::from(key);
+        let date = cx.new(|cx| DateInput::new(base.get_date_object(), key.clone(), window, cx));
         cx.observe(&date, |_, _, cx| cx.notify()).detach();
         let source = text_input(
             window,
@@ -318,12 +506,13 @@ impl EventBlock {
             "",
             tr("Paste the link of the record, or search a source"),
         );
+        let field = key.clone();
         cx.subscribe_in(
             &source,
             window,
-            move |this: &mut PersonEditor, _, event: &InputEvent, window, cx| {
+            move |this: &mut P, _, event: &InputEvent, window, cx| {
                 if matches!(event, InputEvent::Blur | InputEvent::PressEnter { .. }) {
-                    this.take_link(key, window, cx);
+                    this.take_link(&field, window, cx);
                 }
             },
         )
@@ -331,6 +520,7 @@ impl EventBlock {
         let is_death = types == person_form::DEATH_TYPES;
         let mut block = EventBlock {
             key,
+            owner: owner.cloned(),
             types,
             open: false,
             date_before: date.read(cx).fields(cx),
@@ -357,7 +547,7 @@ impl EventBlock {
             death: is_death.then_some(DeathState::NotKnown),
             base,
         };
-        block.load(db, person, window, cx);
+        block.load(db, window, cx);
         // What is known shows at once; a baptism or a burial, less often edited, on demand.
         block.open = block.is_known()
             && (types == person_form::BIRTH_TYPES || types == person_form::DEATH_TYPES);
@@ -365,18 +555,12 @@ impl EventBlock {
     }
 
     /// Show the event `base` in the fields.
-    fn load(
-        &mut self,
-        db: &DbGeneric,
-        person: &Person,
-        window: &mut Window,
-        cx: &mut Context<PersonEditor>,
-    ) {
+    fn load<P: 'static>(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<P>) {
         let date = self.base.get_date_object().clone();
         self.date.update(cx, |d, cx| d.set_date(&date, window, cx));
         self.date_before = self.date.read(cx).fields(cx);
         self.load_place(db, window, cx);
-        self.load_lists(db, person);
+        self.load_lists(db);
         self.notes = note_rows(db, &self.base.note_list, window, cx);
         if self.death.is_some() {
             self.death = Some(match (self.is_known(), date.is_empty()) {
@@ -387,7 +571,7 @@ impl EventBlock {
         }
     }
 
-    fn load_place(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<PersonEditor>) {
+    fn load_place<P: 'static>(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<P>) {
         let handle = self.base.get_place_handle().clone();
         self.chosen = db
             .get_place_from_handle(&handle)
@@ -403,36 +587,39 @@ impl EventBlock {
             .update(cx, |s, cx| s.set_value(title, window, cx));
     }
 
-    fn load_lists(&mut self, db: &DbGeneric, person: &Person) {
+    fn load_lists(&mut self, db: &DbGeneric) {
         self.citations = self
             .base
             .get_citation_list()
             .iter()
             .filter_map(|h| citation_row(db, h))
             .collect();
-        self.participants = match (&self.base.handle, &person.handle) {
-            (Some(event), Some(person)) => person_form::participants(db, event, person),
-            _ => Vec::new(),
+        self.participants = match &self.base.handle {
+            Some(event) => {
+                event_form::participants(db, event, self.owner.as_deref().unwrap_or_default())
+            }
+            None => Vec::new(),
         };
     }
 
-    /// The event editor saved this event, or it was deleted: take what the tree has now, but keep the date and the place typed here.
-    pub fn refresh(
+    /// The event editor saved this event, or it was deleted: take `found`, what the tree has now, but keep the date and the place typed here.
+    pub fn refresh<P: 'static>(
         &mut self,
         db: &DbGeneric,
-        person: &Person,
+        found: Option<Event>,
         window: &mut Window,
-        cx: &mut Context<PersonEditor>,
+        cx: &mut Context<P>,
     ) {
-        let found = person_form::find_event(db, person, self.types);
         if found.as_ref() == Some(&self.base) {
             return;
         }
         let Some(event) = found else {
             if self.is_known() {
-                self.base = Event::new();
-                self.base.set_type(EventType::from_value(self.types[0]));
-                self.load(db, person, window, cx);
+                self.base = match self.types.first() {
+                    Some(kind) => blank_event(*kind),
+                    None => blank_event(self.base.get_type().value()),
+                };
+                self.load(db, window, cx);
             }
             return;
         };
@@ -448,7 +635,7 @@ impl EventBlock {
         if !place_typed {
             self.load_place(db, window, cx);
         }
-        self.load_lists(db, person);
+        self.load_lists(db);
         if new {
             self.open = true;
             if self.death.is_some() {

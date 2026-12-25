@@ -27,22 +27,16 @@ use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit;
-use saga_usecases::person_form::{self, EventForm, PersonForm, Who};
+use saga_usecases::event_form::{self, EventForm};
+use saga_usecases::person_form::{self, PersonForm};
 
 use crate::editor::{EditorEvent, text_input, value};
 use crate::event_block::{
-    Choices, DeathState, EventBlock, NewSource, NewSourceRow, NoteRow, is_link, note_rows,
-    source_named,
+    Choices, DeathState, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event,
+    note_rows,
 };
+use crate::form_page::{Entry, FormPage};
 use crate::i18n::{gramps, tr};
-
-/// The person editor asks to open the event editor on one of the person's events, or on a new one: every field of an event is there.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OpenEvent(pub Option<Handle>);
-
-/// The person editor asks to open one of the person's notes in the note editor.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct OpenNote(pub Handle);
 
 /// One row of the attributes.
 pub(crate) struct AttributeRow {
@@ -136,6 +130,76 @@ impl EventEmitter<EditorEvent> for PersonEditor {}
 impl EventEmitter<OpenEvent> for PersonEditor {}
 impl EventEmitter<OpenNote> for PersonEditor {}
 
+impl FormPage for PersonEditor {
+    const ID: &'static str = "person";
+
+    fn title(&self) -> String {
+        self.title.clone()
+    }
+    fn error(&self) -> Option<&(String, String)> {
+        self.error.as_ref()
+    }
+    fn is_private(&self) -> bool {
+        self.private
+    }
+    fn set_private(&mut self, private: bool, cx: &mut Context<Self>) {
+        self.private = private;
+        cx.notify();
+    }
+    fn back_label(&self) -> String {
+        if self.from_sheet {
+            tr("‹ Back to the sheet")
+        } else {
+            tr("‹ Back")
+        }
+    }
+    fn is_changed(&self, cx: &App) -> bool {
+        self.opened != self.state(cx)
+    }
+    fn adds_another(&self) -> bool {
+        self.added
+    }
+    fn focus(&self) -> &FocusHandle {
+        &self.focus
+    }
+    fn scroll(&self) -> &ScrollHandle {
+        &self.scroll
+    }
+    fn go_to(&mut self, section: usize, cx: &mut Context<Self>) {
+        if let Some(block) = section.checked_sub(1).filter(|b| *b < self.blocks.len()) {
+            self.set_open(block, true, cx);
+        }
+        self.scroll.scroll_to_top_of_item(section);
+        cx.notify();
+    }
+    fn entries(&self, cx: &App) -> Vec<Entry> {
+        let mut entries = vec![Entry::new(0, tr("Civil status"))];
+        entries.extend(self.blocks.iter().enumerate().map(|(i, block)| Entry {
+            section: section_of(i),
+            title: block.title(),
+            light: Some(block.light(cx)),
+        }));
+        entries.push(Entry::new(SECTION_NOTES, gramps("Notes")));
+        entries.push(Entry::new(SECTION_ATTRIBUTES, gramps("Attributes")));
+        entries
+    }
+}
+
+impl EventPage for PersonEditor {
+    fn blocks(&self) -> &[EventBlock] {
+        &self.blocks
+    }
+    fn blocks_mut(&mut self) -> &mut [EventBlock] {
+        &mut self.blocks
+    }
+    fn choices(&self) -> &Choices {
+        &self.choices
+    }
+    fn has_event(&self, person: &Handle) -> bool {
+        self.base.handle.as_ref() == Some(person)
+    }
+}
+
 fn primary_surname(name: &Name) -> Surname {
     name.get_surname_list()
         .iter()
@@ -214,7 +278,12 @@ impl PersonEditor {
             .collect();
         let mut blocks: Vec<EventBlock> = KINDS
             .iter()
-            .map(|(key, types)| EventBlock::new(db, &person, key, types, window, cx))
+            .map(|(key, types)| {
+                let base = person_form::find_event(db, &person, types)
+                    .unwrap_or_else(|| blank_event(types[0]));
+                let owner = person.handle.as_ref();
+                EventBlock::new(db, base, owner, format!("person-{key}"), types, window, cx)
+            })
             .collect();
         blocks[BIRTH].open |= added;
         let notes = note_rows(db, person.note_list(), window, cx);
@@ -255,7 +324,7 @@ impl PersonEditor {
             editor.add_occupation(window, cx);
         }
         if editor.notes.is_empty() {
-            editor.add_note(None, window, cx);
+            editor.add_note(window, cx);
         }
         editor.opened = editor.state(cx);
         editor
@@ -278,186 +347,16 @@ impl PersonEditor {
         format!("{:?} {typed:?}", self.form(cx))
     }
 
-    /// Whether the page holds something the tree does not.
-    pub fn is_changed(&self, cx: &App) -> bool {
-        self.opened != self.state(cx)
-    }
-
-    /// Show a part of the page, its block unfolded.
-    pub fn go_to(&mut self, section: usize, cx: &mut Context<Self>) {
-        if let Some(block) = section.checked_sub(1).filter(|b| *b < self.blocks.len()) {
-            self.set_open(block, true, cx);
-        }
-        self.scroll.scroll_to_top_of_item(section);
-        cx.notify();
-    }
-
-    /// Unfold a block, or fold it.
-    pub fn set_open(&mut self, block: usize, open: bool, cx: &mut Context<Self>) {
-        self.blocks[block].set_open(open, cx);
-        cx.notify();
-    }
-
     /// Say whether the person is dead.
     pub fn set_death(&mut self, state: DeathState, cx: &mut Context<Self>) {
         self.blocks[DEATH].death = Some(state);
         cx.notify();
     }
 
-    /// Write a block's date, as typed text; the block unfolds.
-    pub fn set_date(
-        &mut self,
-        block: usize,
-        text: &str,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.set_open(block, true, cx);
-        self.blocks[block]
-            .date
-            .update(cx, |date, cx| date.set_text(text, window, cx));
-    }
-
-    /// Write a block's place, source or person present, as typing would; the block unfolds.
-    pub fn set_block_field(
-        &mut self,
-        block: usize,
-        field: &str,
-        text: &str,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        self.set_open(block, true, cx);
-        let block = &mut self.blocks[block];
-        let state = match field {
-            "place" => &block.place,
-            "source" => &block.source,
-            _ => {
-                block.show_people = true;
-                &block.who
-            }
-        };
-        state.update(cx, |s, cx| s.set_value(text.to_owned(), window, cx));
-        cx.notify();
-    }
-
-    /// Choose a block's place in the list.
-    pub(crate) fn choose_place(
-        &mut self,
-        block: usize,
-        place: (Handle, String),
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let block = &mut self.blocks[block];
-        let title = place.1.clone();
-        block.chosen = Some(place);
-        block
-            .place
-            .update(cx, |s, cx| s.set_value(title, window, cx));
-        cx.notify();
-    }
-
-    /// Add a source to a block, and empty the field.
-    pub(crate) fn add_source(
-        &mut self,
-        block: usize,
-        source: NewSource,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let page = text_input(window, cx, "", tr("Page, view, number…"));
-        let block = &mut self.blocks[block];
-        block.new_sources.push(NewSourceRow { source, page });
-        block.more_source = false;
-        block
-            .source
-            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
-        cx.notify();
-    }
-
-    /// The link in a block's source field becomes a source.
-    pub(crate) fn take_link(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(block) = self.blocks.iter().position(|b| b.key == key) else {
-            return;
-        };
-        let text = value(&self.blocks[block].source, cx);
-        if is_link(&text)
-            && let Some(source) = source_named(&text, &self.choices)
-        {
-            self.add_source(block, source, window, cx);
-        }
-    }
-
-    /// "Paste a link": the text of the clipboard goes in the source field, and a link becomes a source.
-    pub fn paste_source(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
-            return;
-        };
-        self.set_block_field(block, "source", text.trim(), window, cx);
-        self.take_link(self.blocks[block].key, window, cx);
-    }
-
-    /// Add images of the record to a block.
-    pub fn add_images(
-        &mut self,
-        block: usize,
-        images: Vec<std::path::PathBuf>,
-        cx: &mut Context<Self>,
-    ) {
-        self.blocks[block].images.extend(images);
-        cx.notify();
-    }
-
-    /// Choose the images of a block's record.
-    pub(crate) fn ask_images(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
-        let paths = cx.prompt_for_paths(gpui::PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr("Add").into()),
-        });
-        cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Ok(Some(paths))) = paths.await {
-                let _ = this.update(cx, |this, cx| this.add_images(block, paths, cx));
-            }
-        })
-        .detach();
-    }
-
-    /// Add someone to a block's event, with the role chosen, and empty the field.
-    pub(crate) fn add_presence(
-        &mut self,
-        block: usize,
-        who: Who,
-        name: String,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let block = &mut self.blocks[block];
-        block.add_presence(who, name);
-        block
-            .who
-            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
-        cx.notify();
-    }
-
-    /// Add a note to the person, or to a block's event.
-    pub(crate) fn add_note(
-        &mut self,
-        block: Option<usize>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let hint = match block {
-            Some(_) => tr("Add a note"),
-            None => tr("What you know, what is left to look for"),
-        };
-        let row = NoteRow::new(None, hint, window, cx);
-        match block {
-            Some(block) => self.blocks[block].notes.push(row),
-            None => self.notes.push(row),
-        }
+    /// Add a note to the person.
+    pub(crate) fn add_note(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        let hint = tr("What you know, what is left to look for");
+        self.notes.push(NoteRow::new(None, hint, window, cx));
         cx.notify();
     }
 
@@ -467,21 +366,10 @@ impl PersonEditor {
         cx.notify();
     }
 
-    /// The refusal of the last save.
-    pub fn error(&self) -> Option<&(String, String)> {
-        self.error.as_ref()
-    }
-
     /// Set the gender.
     pub fn set_gender(&mut self, gender: i64, cx: &mut Context<Self>) {
         self.gender = gender;
         self.should_guess_gender = false;
-        cx.notify();
-    }
-
-    /// Make the person's record private, or public.
-    pub fn set_private(&mut self, private: bool, cx: &mut Context<Self>) {
-        self.private = private;
         cx.notify();
     }
 
@@ -584,7 +472,8 @@ impl PersonEditor {
             self.base.death_ref_index = person.death_ref_index;
         }
         for block in &mut self.blocks {
-            block.refresh(db, &self.base, window, cx);
+            let found = person_form::find_event(db, &self.base, block.types);
+            block.refresh(db, found, window, cx);
         }
         if !changed {
             self.opened = self.state(cx);
@@ -613,7 +502,7 @@ impl PersonEditor {
                     .update(cx, |s, cx| s.set_value(note.get(), window, cx));
             }
             row.original = note.get();
-            row.plain = person_form::is_plain(&note);
+            row.plain = event_form::is_plain(&note);
         }
         if !changed {
             self.opened = self.state(cx);
@@ -733,20 +622,6 @@ impl PersonEditor {
             notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
             wording: crate::tools::normalize_wording(),
         }
-    }
-
-    /// Why the page cannot be saved yet: a name typed among the people present, that is neither chosen nor made.
-    pub fn unfinished(&self, cx: &App) -> Option<(usize, String, String)> {
-        self.blocks.iter().enumerate().find_map(|(i, block)| {
-            let name = value(&block.who, cx).trim().to_owned();
-            (!name.is_empty()).then(|| {
-                (
-                    i,
-                    tr("“%s” is not chosen yet").replace("%s", &name),
-                    tr("Choose this person in the list under the field, or empty the field."),
-                )
-            })
-        })
     }
 }
 
