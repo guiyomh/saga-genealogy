@@ -11,7 +11,7 @@ Status: draft, written on 2026-12-24 while stage 8 was being finished, at the us
 - **The example tree** is in the packages, so the button of the welcome screen works in an installed Saga.
 - **The licences of the libraries** are in the packages, as `THIRD-PARTY.txt`, made from `Cargo.lock` by `packaging/licenses/third-party.py`. A library without any licence text to give stops the packaging.
 - **Continuous integration**: `.github/workflows/package.yml` makes the packages and opens files with the installed application, when the packaging changes. It publishes nothing.
-- **The release**: `.github/workflows/release.yml`, run by hand, makes the packages, tries them, and puts them with their sums in a draft release on GitHub, which only those who can write to the repository see. Publishing the draft, on GitHub's page, creates the tag. Its text is `packaging/release-notes.md`.
+- **The release**: `.github/workflows/release.yml`, run by hand, tests the three systems, makes the packages, tries them, and puts them with their sums in a draft release on GitHub, which only those who can write to the repository see. Publishing the draft, on GitHub's page, creates the tag. Its text is `packaging/release-notes.md`.
 - **Version 0.1.0** (`Cargo.toml`), on the splash screen and in About, with the commit in the packages. The settings of the earlier version are copied (`saga_calc::config`, `bring_former_version`).
 
 The icons of macOS and Windows are drawn from the SVG files by `packaging/icons/make-icns.py` and `make-ico.py`, to run again when the logo changes.

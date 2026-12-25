@@ -15,9 +15,9 @@ You need a recent stable Rust toolchain, Python 3, git, [cargo-deny](https://git
 The application is built on [GPUI](https://gpui.rs) and gpui-component, which need:
 
 - on macOS, Xcode with its Metal Toolchain, which compiles the shaders (`xcodebuild -downloadComponent MetalToolchain`);
-- on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType. The list continuous integration installs is in `.github/workflows/ci.yml`.
+- on Linux, the development packages of X11, Wayland, xkbcommon, fontconfig and FreeType. The list continuous integration installs is in `.github/workflows/tests.yml`.
 
-On Windows, the code compiles, but Saga is not supported.
+On Windows, it needs nothing more than the Rust toolchain and the Microsoft C++ build tools that Rust asks for.
 
 Fetch the pinned Gramps reference into `upstream/` with `just fetch-upstream`, or by hand. It is never committed:
 
@@ -55,12 +55,32 @@ python3 port/tools/po-check.py
 python3 port/tools/layers-check.py
 ```
 
-Continuous integration does not build or test Saga when a pull request only changes Markdown files and `docs/` (`.github/code-changed.sh`).
+## Continuous integration
+
+![What starts each workflow, and what it runs](docs/images/ci-triggers.png)
+
+| Workflow | File in `.github/workflows/` | When it runs |
+|---|---|---|
+| CI | `ci.yml` | Each push to a pull request or to `main`. A new push to a pull request stops the run of the last one |
+| Three systems | `platforms.yml` | Each night when `main` has changed since the last night that passed, or by hand |
+| Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand |
+| Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
+
+A pull request is tested on Linux only. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
+
+The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`).
+
+![The steps of the tests](docs/images/ci-tests.png)
+
+These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
+
+![How the installers are made and tried on each system](docs/images/ci-installers.png)
 
 ## Build the packages
 
 - **macOS**, on a Mac with an Apple processor: `packaging/macos/bundle.sh` makes `target/package/Saga.app`; with `--dmg`, it makes a disk image too.
 - **Debian and Ubuntu**: `packaging/linux/deb.sh` makes a `.deb` package in `target/package/`.
+- **Windows**, in Git Bash with [NSIS](https://nsis.sourceforge.io) installed: `packaging/windows/installer.sh` makes an installer in `target/package/`.
 
 ## Find your way around
 

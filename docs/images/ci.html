@@ -1,0 +1,29 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0}body{font:17px/1.4 system-ui,"DejaVu Sans",sans-serif;color:#1f2937;background:#fff;width:1400px}
+section{padding:44px 48px}h1{font-size:30px;margin-bottom:6px}.sub{color:#5b6472;margin-bottom:28px}
+.row{display:grid;grid-template-columns:330px 44px 210px 44px 1fr;align-items:center;margin-bottom:18px}
+.b{border:2px solid;border-radius:10px;padding:12px 16px}.t{border-color:#c98a1b;background:#fdf6e7}.w{border-color:#3a5fa8;background:#eef3fc;font-weight:700}
+.w small,.t small{display:block;font-weight:400;color:#5b6472;font-size:14px}
+.a{text-align:center;font-size:26px;color:#5b6472}.steps{display:flex;align-items:center;gap:10px}.steps .a{flex:none}
+.T{border-color:#2f7d4f;background:#ebf6ef}.P{border-color:#8a4a9e;background:#f7eefa}.D{border-color:#6b7280;background:#f3f4f6}
+.s{flex:1}.s b{display:block}.s span{font-size:15px;color:#434b57}
+.flow{display:flex;align-items:stretch;gap:8px}.flow .b{flex:1}.flow .a{align-self:center}.flow b{display:block;margin-bottom:4px}.flow span{font-size:15px;color:#434b57}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}.cols h2{font-size:20px;margin-bottom:12px;text-align:center}
+.v .b{margin-bottom:0}.v .a{line-height:1.2;font-size:22px}.v .b b{display:block}.v .b{min-height:98px;font-size:15px}.v b{font-size:17px}
+.note{margin-top:22px;color:#434b57}
+</style>
+<!-- The diagrams of CONTRIBUTING.md. To change one, edit this page and save each section as a picture again: ci-triggers.png, ci-tests.png, ci-installers.png, at twice the size. -->
+<section id="s1"><h1>What starts what</h1><p class="sub">The green and purple boxes are detailed in the next two diagrams.</p>
+<div class="row"><div class="b t">Push to a pull request or to main</div><div class="a">→</div><div class="b w">CI</div><div class="a">→</div><div class="steps"><div class="b T s"><b>Tests</b><span>Linux only</span></div><div class="b D s"><b>Quick checks</b><span>licences of the dependencies, port ledger</span></div></div></div>
+<div class="row"><div class="b t">Each night, if main has changed<small>or by hand on a branch</small></div><div class="a">→</div><div class="b w">Three systems</div><div class="a">→</div><div class="steps"><div class="b T s"><b>Tests</b><span>Linux, macOS and Windows</span></div></div></div>
+<div class="row"><div class="b t">Pull request that changes packaging/<small>or by hand</small></div><div class="a">→</div><div class="b w">Packages</div><div class="a">→</div><div class="steps"><div class="b P s"><b>Installers</b><span>Linux, macOS and Windows: made, tried, then thrown away</span></div></div></div>
+<div class="row" style="margin:0"><div class="b t">By hand, for a release</div><div class="a">→</div><div class="b w">Release</div><div class="a">→</div><div class="steps"><div class="b T s"><b>Tests</b><span>the 3 systems</span></div><div class="a">→</div><div class="b P s"><b>Installers</b><span>the 3 systems</span></div><div class="a">→</div><div class="b D s"><b>Draft</b><span>release on GitHub</span></div></div></div>
+</section>
+<section id="s2"><h1>What the tests are</h1><p class="sub">The same steps on each system. If one fails, the run is red.</p>
+<div class="flow"><div class="b D"><b>Prepare</b><span>Install Rust and the graphics libraries, restore the cache, fetch Gramps, whose example trees the tests read</span></div><div class="a">→</div><div class="b T"><b>Formatting</b><span>The code follows Rust's layout rules (cargo fmt)</span></div><div class="a">→</div><div class="b T"><b>Code analysis</b><span>No warning about known mistakes or clumsy code (clippy)</span></div><div class="a">→</div><div class="b T"><b>Automated tests</b><span>The tests of every part of Saga (cargo test)</span></div></div>
+<p class="note">The automated tests take most of the time. Linux is the fastest system, Windows the slowest.</p></section>
+<section id="s3"><h1>What the installers are</h1><p class="sub">Saga is built, packaged, then really installed and tried on a GitHub machine.</p>
+<div class="cols v"><div><h2>Linux</h2><div class="b P"><b>Make</b>The .deb package for Debian and Ubuntu</div><div class="a">↓</div><div class="b P"><b>Install</b>The package installs and the saga command starts</div><div class="a">↓</div><div class="b P"><b>Check</b>.saga files belong to Saga. The window is not opened.</div></div>
+<div><h2>macOS</h2><div class="b P"><b>Make</b>Saga.app and its .dmg disk image</div><div class="a">↓</div><div class="b P"><b>Install</b>The image opens and holds the application, and Saga.app is copied to Applications</div><div class="a">↓</div><div class="b P"><b>Check</b>Opening a .saga file opens it in Saga, then a second one too</div></div>
+<div><h2>Windows</h2><div class="b P"><b>Make</b>The setup.exe installer</div><div class="a">↓</div><div class="b P"><b>Install</b>The installer succeeds and the saga command starts</div><div class="a">↓</div><div class="b P"><b>Check</b>A .saga file opens in a window of Saga, then uninstalling leaves nothing</div></div></div>
+<p class="note">These trials do not run the tests above: a release runs both.</p></section></html>
