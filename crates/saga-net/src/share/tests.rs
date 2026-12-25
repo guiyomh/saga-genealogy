@@ -1,0 +1,324 @@
+use std::io::{self, Read, Write};
+use std::net::{TcpListener, TcpStream};
+use std::path::PathBuf;
+use std::sync::mpsc::{Receiver, channel};
+use std::sync::{Arc, Mutex};
+use std::time::Duration;
+
+use super::client::{Entry, GuestEvent, Membership, Visit};
+use super::server::{Guest, Host, HostEvent};
+use super::{ShareError, parse_address, show_address};
+
+const WAIT: Duration = Duration::from_secs(20);
+
+struct Shared {
+    host: Arc<Host>,
+    events: Receiver<HostEvent>,
+    tree: Arc<Mutex<Vec<u8>>>,
+}
+
+fn share(guests: Vec<Guest>) -> Shared {
+    let tree = Arc::new(Mutex::new(vec![7; 200_000]));
+    let (tx, events) = channel();
+    let tx = Mutex::new(tx);
+    let read = Arc::clone(&tree);
+    let host = Host::start(
+        "Anne",
+        "Famille Moreau",
+        guests,
+        0,
+        Box::new(move || Ok(read.lock().unwrap().clone())),
+        Box::new(move |event| {
+            let _ = tx.lock().unwrap().send(event);
+        }),
+    )
+    .unwrap();
+    Shared { host, events, tree }
+}
+
+impl Shared {
+    fn address(&self) -> String {
+        format!("127.0.0.1:{}", self.host.port())
+    }
+
+    fn invite(&self) -> String {
+        self.host.invite("Marie").unwrap();
+        self.host.guests().last().unwrap().code.clone().unwrap()
+    }
+
+    fn until(&self, wanted: &HostEvent) {
+        while self.events.recv_timeout(WAIT).unwrap() != *wanted {}
+    }
+}
+
+struct Guesting {
+    visit: Visit,
+    events: Receiver<GuestEvent>,
+    dir: PathBuf,
+}
+
+impl Drop for Guesting {
+    fn drop(&mut self) {
+        let _ = std::fs::remove_dir_all(&self.dir);
+    }
+}
+
+fn join(entry: Entry, name: &str) -> Guesting {
+    static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+    let n = NEXT.fetch_add(1, std::sync::atomic::Ordering::SeqCst);
+    let dir = std::env::temp_dir().join(format!("saga-share-{}-{n}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let (tx, events) = channel();
+    let visit = Visit::start(
+        entry,
+        name,
+        &dir,
+        Box::new(move |event| {
+            let _ = tx.send(event);
+        }),
+    );
+    Guesting { visit, events, dir }
+}
+
+fn with_code(shared: &Shared, code: &str) -> Guesting {
+    let (address, code) = (shared.address(), code.to_owned());
+    join(Entry::Code { address, code }, "Marie-Anne")
+}
+
+impl Guesting {
+    fn next<T>(&self, pick: impl Fn(GuestEvent) -> Option<T>) -> T {
+        loop {
+            if let Some(found) = pick(self.events.recv_timeout(WAIT).unwrap()) {
+                return found;
+            }
+        }
+    }
+
+    fn tree(&self) -> Vec<u8> {
+        self.next(|event| match event {
+            GuestEvent::Tree(path) => Some(std::fs::read(path).unwrap()),
+            _ => None,
+        })
+    }
+
+    fn member(&self) -> Membership {
+        self.next(|event| match event {
+            GuestEvent::Member(member) if !member.host.is_empty() => Some(member),
+            _ => None,
+        })
+    }
+
+    fn end(&self) -> ShareError {
+        self.next(|event| match event {
+            GuestEvent::Ended(error) => Some(error),
+            _ => None,
+        })
+    }
+}
+
+#[test]
+fn a_guest_joins_with_a_code_then_comes_back_without_it() {
+    let shared = share(Vec::new());
+    let code = shared.invite();
+    // As a person types it.
+    let guest = with_code(
+        &shared,
+        &format!(" {} ", code.to_lowercase().replace('-', "")),
+    );
+    assert_eq!(guest.tree(), vec![7; 200_000]);
+    let member = guest.member();
+    assert_eq!((&*member.title, &*member.host), ("Famille Moreau", "Anne"));
+    shared.until(&HostEvent::Joined("Marie-Anne".to_owned()));
+    assert_eq!(shared.host.people(), ["Anne", "Marie-Anne"]);
+    let state = shared.host.guests().remove(0);
+    assert!(state.online && state.code.is_none() && !state.blocked);
+    guest.visit.leave();
+    shared.until(&HostEvent::Left("Marie-Anne".to_owned()));
+
+    // The code serves once.
+    assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
+
+    // Both sides keep what they need, over a restart.
+    let guests: Vec<Guest> = shared.host.saved_guests();
+    let guests = guests
+        .iter()
+        .map(|g| Guest::from_json(&g.to_json()).unwrap());
+    let mut again = share(guests.collect());
+    shared.host.stop();
+    again.tree = Arc::clone(&again.tree);
+    let mut saved = member.to_json();
+    saved["address"] = again.address().into();
+    let guest = join(
+        Entry::Member(Membership::from_json(&saved).unwrap()),
+        "Marie",
+    );
+    assert_eq!(guest.tree().len(), 200_000);
+    again.until(&HostEvent::Joined("Marie".to_owned()));
+}
+
+#[test]
+fn a_change_reaches_the_guests() {
+    let shared = share(Vec::new());
+    let guest = with_code(&shared, &shared.invite());
+    guest.tree();
+    *shared.tree.lock().unwrap() = b"changed".to_vec();
+    shared.host.changed();
+    assert_eq!(guest.tree(), b"changed");
+}
+
+#[test]
+fn stopping_and_revoking_end_the_visits() {
+    let shared = share(Vec::new());
+    let (one, two) = (shared.invite(), shared.invite());
+    let first = with_code(&shared, &one);
+    first.tree();
+    let second = with_code(&shared, &two);
+    second.tree();
+    let member = first.member();
+    let id = shared.host.guests()[0].id.clone();
+    shared.host.revoke(&id);
+    assert_eq!(first.end(), ShareError::Revoked);
+    assert_eq!(join(Entry::Member(member), "x").end(), ShareError::Revoked);
+    shared.host.stop();
+    assert_eq!(second.end(), ShareError::Stopped);
+}
+
+#[test]
+fn a_code_is_blocked_after_five_wrong_tries() {
+    let shared = share(Vec::new());
+    let code = shared.invite();
+    let last = if code.ends_with('2') { "3" } else { "2" };
+    let wrong = format!("{}{last}", &code[..code.len() - 1]);
+    for _ in 0..5 {
+        assert_eq!(with_code(&shared, &wrong).end(), ShareError::Code);
+    }
+    let state = shared.host.guests().remove(0);
+    assert!(state.blocked && state.code.is_none());
+    assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
+    shared.host.renew(&state.id).unwrap();
+    let code = shared.host.guests()[0].code.clone().unwrap();
+    with_code(&shared, &code).tree();
+}
+
+/// A server that stops answering, and comes back at the same address.
+#[test]
+fn a_lost_connection_comes_back() {
+    let shared = share(Vec::new());
+    let relay = Relay::start(shared.address());
+    let code = shared.invite();
+    let address = relay.address.clone();
+    let guest = join(Entry::Code { address, code }, "Marie");
+    guest.tree();
+    relay.cut();
+    guest.next(|event| matches!(event, GuestEvent::Waiting(_)).then_some(()));
+    guest.tree();
+}
+
+/// Nobody who listens sees the code, the names or the tree.
+#[test]
+fn nothing_passes_in_clear() {
+    let shared = share(Vec::new());
+    *shared.tree.lock().unwrap() = b"Famille Moreau, un secret".repeat(10);
+    let relay = Relay::start(shared.address());
+    let code = shared.invite();
+    let address = relay.address.clone();
+    let guest = join(
+        Entry::Code {
+            address,
+            code: code.clone(),
+        },
+        "Marie-Anne",
+    );
+    guest.tree();
+    let seen = relay.seen.lock().unwrap().clone();
+    assert!(seen.len() > 1000);
+    let (first, second) = code.split_once('-').unwrap();
+    let found = |text: &str| seen.windows(text.len()).any(|w| w == text.as_bytes());
+    // The first half only names the invitation.
+    assert!(found(first));
+    for text in [second, "Marie-Anne", "Moreau", "secret", "HTTP"] {
+        assert!(!found(text), "{text}");
+    }
+}
+
+#[test]
+fn a_stranger_gets_nothing() {
+    let shared = share(Vec::new());
+    for greeting in [&b"GET / HTTP/1.1\r\n\r\n"[..], b"\x00\x02xx", b""] {
+        let mut stream = TcpStream::connect(shared.address()).unwrap();
+        stream.write_all(greeting).unwrap();
+        stream.shutdown(std::net::Shutdown::Write).unwrap();
+        let mut answer = Vec::new();
+        let _ = stream.read_to_end(&mut answer);
+        assert!(answer.is_empty());
+    }
+    let mut stream = TcpStream::connect(shared.address()).unwrap();
+    stream.write_all(b"\x00\x08SAGA\xff\xffcK").unwrap();
+    let mut answer = Vec::new();
+    let _ = stream.read_to_end(&mut answer);
+    assert_eq!(answer, [0, 1, 1]);
+}
+
+#[test]
+fn the_addresses_people_type() {
+    assert_eq!(
+        parse_address(" 192.168.1.20 ").unwrap(),
+        "192.168.1.20:41790"
+    );
+    assert_eq!(parse_address("192.168.1.20:80").unwrap(), "192.168.1.20:80");
+    assert_eq!(parse_address("mac.local").unwrap(), "mac.local:41790");
+    assert_eq!(parse_address("fe80::1").unwrap(), "[fe80::1]:41790");
+    for wrong in ["", "  ", "http://a", "a b", "a:b", ":80"] {
+        assert_eq!(parse_address(wrong), None, "{wrong}");
+    }
+    assert_eq!(show_address("192.168.1.20:41790"), "192.168.1.20");
+    assert_eq!(show_address("192.168.1.20:80"), "192.168.1.20:80");
+}
+
+/// Passes the bytes between a guest and a server, keeps them, and can cut the connections.
+struct Relay {
+    address: String,
+    seen: Arc<Mutex<Vec<u8>>>,
+    streams: Arc<Mutex<Vec<TcpStream>>>,
+}
+
+impl Relay {
+    fn start(to: String) -> Self {
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let relay = Relay {
+            address: listener.local_addr().unwrap().to_string(),
+            seen: Arc::default(),
+            streams: Arc::default(),
+        };
+        let (seen, streams) = (Arc::clone(&relay.seen), Arc::clone(&relay.streams));
+        std::thread::spawn(move || {
+            for guest in listener.incoming() {
+                let (guest, server) = (guest.unwrap(), TcpStream::connect(&to).unwrap());
+                for (from, into) in [(&guest, &server), (&server, &guest)] {
+                    let mut from = from.try_clone().unwrap();
+                    let mut into = into.try_clone().unwrap();
+                    let seen = Arc::clone(&seen);
+                    std::thread::spawn(move || -> io::Result<()> {
+                        let mut buffer = [0; 4096];
+                        loop {
+                            let n = from.read(&mut buffer)?;
+                            seen.lock().unwrap().extend(&buffer[..n]);
+                            if n == 0 {
+                                return into.shutdown(std::net::Shutdown::Both);
+                            }
+                            into.write_all(&buffer[..n])?;
+                        }
+                    });
+                }
+                streams.lock().unwrap().extend([guest, server]);
+            }
+        });
+        relay
+    }
+
+    fn cut(&self) {
+        for stream in self.streams.lock().unwrap().drain(..) {
+            let _ = stream.shutdown(std::net::Shutdown::Both);
+        }
+    }
+}

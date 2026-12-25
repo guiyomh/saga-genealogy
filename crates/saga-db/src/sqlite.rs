@@ -199,6 +199,15 @@ impl SqliteStorage {
         Ok(Self::from_connection(copy))
     }
 
+    /// The bytes of the file of the tree at `path`, as it is after its last committed transaction, whoever has it open ([`Self::snapshot`]): written to another file, they are the same tree.
+    pub fn bytes(path: &Path) -> Result<Vec<u8>, DbError> {
+        let mut copy = Self::snapshot(path)?;
+        let conn = copy.conn.as_mut();
+        let conn = conn.ok_or_else(|| DbError::Storage(path.display().to_string()))?;
+        let data = conn.serialize(rusqlite::MAIN_DB).map_err(storage_error)?;
+        Ok(data.to_vec())
+    }
+
     fn from_connection(conn: Connection) -> Self {
         Self {
             conn: Some(conn),

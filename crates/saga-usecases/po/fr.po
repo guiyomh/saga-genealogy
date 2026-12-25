@@ -5943,3 +5943,235 @@ msgstr "Ajouter les parents de %s"
 #. Saga: the changes of an AI assistant
 msgid "Attach %s"
 msgstr "Joindre %s"
+
+#. Saga: a tree shared between computers
+msgid "Their first name"
+msgstr "Son prénom"
+
+msgid "This address is not complete."
+msgstr "Cette adresse n'est pas complète."
+
+msgid "The other computer has another version of Saga. Install the same one on both."
+msgstr "L'autre ordinateur a une autre version de Saga. Installez la même sur les deux."
+
+msgid "This code does not open the tree. Check it, or ask for a new one: a code serves only once."
+msgstr "Ce code n'ouvre pas l'arbre. Vérifiez-le, ou demandez-en un nouveau : un code ne sert qu'une fois."
+
+msgid "You are not invited to this tree any more. Ask for a new code."
+msgstr "Vous n'avez plus accès à cet arbre. Demandez un nouveau code."
+
+msgid "The tree is not shared any more."
+msgstr "L'arbre n'est plus partagé."
+
+msgid "The other computer does not answer."
+msgstr "L'autre ordinateur ne répond pas."
+
+msgid "The tree could not be read: %s"
+msgstr "L'arbre n'a pas pu être lu : %s"
+
+msgid "Type your name: the others see it."
+msgstr "Indiquez votre nom : les autres le voient."
+
+msgid "%s has joined your tree"
+msgstr "%s a rejoint votre arbre"
+
+msgid "%s is no longer connected"
+msgstr "%s n'est plus en ligne"
+
+msgid "Type the first name of the person to invite."
+msgstr "Indiquez le prénom de la personne à inviter."
+
+msgid "Type the code you were given."
+msgstr "Saisissez le code qu'on vous a donné."
+
+msgid "Join another tree without saving?"
+msgstr "Rejoindre un autre arbre sans enregistrer ?"
+
+msgid "Join without saving"
+msgstr "Rejoindre sans enregistrer"
+
+msgid "You are connected. You can read the whole tree."
+msgstr "Connexion réussie. Vous pouvez consulter tout l'arbre."
+
+msgid "The tree has just changed: it is up to date here."
+msgstr "L'arbre vient de changer : il est à jour ici."
+
+msgid "Collaboration"
+msgstr "Collaboration"
+
+msgid "You are sharing"
+msgstr "Vous partagez"
+
+msgid "Manage"
+msgstr "Gérer"
+
+msgid "Offline, read only"
+msgstr "Hors connexion, lecture seule"
+
+msgid "At %s's"
+msgstr "Chez %s"
+
+msgid "Leave"
+msgstr "Quitter"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Join"
+msgstr "Rejoindre"
+
+msgid "Nothing shared"
+msgstr "Aucun partage"
+
+msgid "The computer of %s does not answer any more"
+msgstr "L'ordinateur de %s ne répond plus"
+
+msgid "Saga reconnects by itself."
+msgstr "Saga se reconnecte tout seul."
+
+msgid "You are in the tree of %s"
+msgstr "Vous êtes dans l'arbre de %s"
+
+msgid "You can read it, not change it yet"
+msgstr "Vous pouvez le consulter, pas encore le modifier"
+
+msgid "Try again"
+msgstr "Réessayer"
+
+msgid "Your name"
+msgstr "Votre nom"
+
+msgid "The others see you under this name"
+msgstr "Les autres vous verront sous ce nom"
+
+msgid "Share %s"
+msgstr "Partager %s"
+
+msgid "The people you invite open this tree from their own computer, on the same network."
+msgstr "Les personnes que vous invitez ouvriront cet arbre depuis leur ordinateur, sur le même réseau."
+
+msgid "Stop sharing?"
+msgstr "Arrêter le partage ?"
+
+msgid "Nobody can open %s from another computer any more."
+msgstr "Plus personne ne pourra ouvrir %s depuis un autre ordinateur."
+
+msgid "The people you invited can come back without a code the next time you share this tree."
+msgstr "Les personnes invitées pourront revenir sans code la prochaine fois que vous partagerez cet arbre."
+
+msgid "Stop sharing"
+msgstr "Arrêter le partage"
+
+msgid "Shown by Saga on the other computer"
+msgstr "Affichée dans Saga sur l'autre ordinateur"
+
+msgid "Your code"
+msgstr "Votre code"
+
+msgid "Asked the first time only"
+msgstr "Demandé la première fois seulement"
+
+msgid "Your tree %s closes here, and loses nothing. You find it again in the recent trees."
+msgstr "Votre arbre %s se fermera ici, sans rien perdre. Vous le retrouverez dans les arbres récents."
+
+msgid "Join a shared tree"
+msgstr "Rejoindre un arbre partagé"
+
+msgid "The person who shares their tree gives you the address and the code."
+msgstr "L'adresse et le code vous sont donnés par la personne qui partage son arbre."
+
+msgid "The other computer does not answer yet. Check that the tree is shared there, that both computers are on the same network, and the address. Saga keeps trying."
+msgstr "L'autre ordinateur ne répond pas encore. Vérifiez que l'arbre y est partagé, que les deux ordinateurs sont sur le même réseau, et l'adresse. Saga continue d'essayer."
+
+msgid "macOS may ask whether Saga can access the local network: answer “Allow”. Saga then connects by itself."
+msgstr "macOS peut demander si Saga peut accéder au réseau local : répondez « Autoriser ». Saga se connecte ensuite tout seul."
+
+msgid "Connecting to %s…"
+msgstr "Connexion à %s…"
+
+msgid "Saga is trying to reach the other computer."
+msgstr "Saga essaie de joindre l'autre ordinateur."
+
+msgid "You are not in the tree of %s any more"
+msgstr "Vous n'êtes plus dans l'arbre de %s"
+
+msgid "%s has stopped sharing"
+msgstr "%s a arrêté le partage"
+
+msgid "Your access was taken away. To come back, ask for a new code."
+msgstr "Votre accès a été retiré. Pour revenir, demandez un nouveau code."
+
+msgid "You cannot open %s for the moment."
+msgstr "Vous ne pouvez plus ouvrir %s pour le moment."
+
+msgid "Back to the welcome screen"
+msgstr "Retour à l'accueil"
+
+msgid "Address to give the others"
+msgstr "Adresse à donner aux autres"
+
+msgid "No network: connect this computer"
+msgstr "Pas de réseau : connectez cet ordinateur"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "%s (you)"
+msgstr "%s (vous)"
+
+msgid "The name the others see"
+msgstr "Le nom que les autres voient"
+
+msgid "Change my name"
+msgstr "Changer de nom"
+
+msgid "Invite someone"
+msgstr "Inviter quelqu'un"
+
+msgid "Create their code"
+msgstr "Créer son code"
+
+msgid "A person you invite sees the whole tree, living people and private records included. They cannot change it yet, nor see the photos."
+msgstr "Une personne invitée voit tout l'arbre, y compris les personnes vivantes et les fiches privées. Elle ne peut pas encore le modifier, ni voir les photos."
+
+msgid "Sharing of %s"
+msgstr "Partage de %s"
+
+msgid "Open to the people you invited, as long as this tree stays open here."
+msgstr "Ouvert aux personnes invitées, tant que cet arbre reste ouvert ici."
+
+msgid "Trees of other computers"
+msgstr "Arbres d'autres ordinateurs"
+
+msgid "Connected"
+msgstr "En ligne"
+
+msgid "Wrong code typed too often: give a new one"
+msgstr "Trop de codes faux : donnez-en un nouveau"
+
+msgid "Not connected yet, with this code:"
+msgstr "Première visite avec ce code :"
+
+msgid "Not connected"
+msgstr "Hors ligne"
+
+msgid "Take the access of %s away"
+msgstr "Retirer l'accès de %s"
+
+msgid "New code"
+msgstr "Nouveau code"
+
+msgid "Remove %s from this list"
+msgstr "Retirer %s de cette liste"
+
+msgid "At %s's, on another computer"
+msgstr "Chez %s, sur un autre ordinateur"
+
+msgid "Join…"
+msgstr "Rejoindre…"
+
+msgid "A tree shared by another computer"
+msgstr "Un arbre partagé par un autre ordinateur"
+
+msgid "The connection is back, and the tree is up to date."
+msgstr "Connexion rétablie, l'arbre est à jour."

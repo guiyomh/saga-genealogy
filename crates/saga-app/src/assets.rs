@@ -100,6 +100,12 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "report-chart",
     "report-book",
     "report-text",
+    "share",
+    "join",
+    "offline",
+    "screen",
+    "close",
+    "info",
 ];
 
 /// The asset source of the application.

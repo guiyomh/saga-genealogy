@@ -455,13 +455,15 @@ pub struct Workspace {
     /// The progress of the import or export running on a background thread.
     job: Option<Arc<Progress>>,
     /// The tree an import is writing into: the window closed it for the time of the import, and opens it again after.
-    importing: Option<PathBuf>,
+    pub(crate) importing: Option<PathBuf>,
     /// The list screens built so far (D12 to D16), by section.
     lists: HashMap<Section, Entity<ListView>>,
     /// The civil status filter of the person list (D1): only the people whose vital events are sourced so.
     sourcing_filter: Option<Sourcing>,
     /// The welcome screen's state and the dialog over the window (D8, D28, D29, D31; `crate::welcome`).
     pub(crate) welcome: Entity<welcome::Welcome>,
+    /// The tree shared with other computers, or the one joined on another (`crate::collaboration`).
+    pub(crate) collaboration: crate::collaboration::Collaboration,
     /// The Tools section (D23 to D27).
     tools: Entity<ToolsView>,
     /// The Reports section (`crate::reports_view`).
@@ -567,6 +569,7 @@ impl Workspace {
             }
         }
         let welcome = welcome::Welcome::new(window, cx);
+        let collaboration = crate::collaboration::Collaboration::new(window, cx);
         let workspace = cx.weak_entity();
         let reports = cx.new(|_| ReportsView::new(workspace.clone()));
         let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
@@ -594,6 +597,7 @@ impl Workspace {
                 this.autobackup();
             }
             this.close_current();
+            this.end_collaboration();
             async {}
         })
         .detach();
@@ -609,6 +613,7 @@ impl Workspace {
             association_form: None,
             preferences: None,
             viewport_width: 1280.,
+            collaboration,
             tree: None,
             opening: None,
             filtered: Vec::new(),
@@ -801,8 +806,9 @@ impl Workspace {
                     return None;
                 }
                 let path = tree.path.clone();
-                self.close_current();
+                // First, for the sharing of the tree to go on (`close_current`).
                 self.importing = Some(path.clone());
+                self.close_current();
                 self.status = SharedString::default();
                 self.refresh_exchange(cx);
                 Some(Target::Open(path))
@@ -5430,6 +5436,7 @@ impl Workspace {
     /// Replace the open tree.
     pub fn set_tree(&mut self, tree: Tree, window: &mut Window, cx: &mut Context<Self>) {
         self.close_current();
+        self.keep_sharing_only(&tree.path);
         self.show_image_batch(cx);
         self.show_web_batch(cx);
         // The lists hold the rows, the selection and the rules of the tree just closed.
@@ -5542,6 +5549,7 @@ impl Workspace {
 
     /// Remember the active person in the tree's metadata, then close the tree.
     fn close_current(&mut self) {
+        let leaves = self.tree.is_some() && self.importing.is_none();
         if let Some(mut tree) = self.tree.take() {
             if let Some(active) = &self.selected
                 && !tree.readonly
@@ -5549,6 +5557,9 @@ impl Workspace {
                 settings::set_active_person(&mut tree.db, active);
             }
             tree.close();
+        }
+        if leaves {
+            self.tree_left();
         }
         // A batch of images stops with its tree.
         self.image_batch = None;
@@ -5603,7 +5614,7 @@ impl Workspace {
     }
 
     /// Whether an editor, shown or kept as a draft, holds something that opening another tree would lose; never when the preferences say not to ask.
-    fn has_unsaved_input(&self, cx: &gpui::App) -> bool {
+    pub(crate) fn has_unsaved_input(&self, cx: &gpui::App) -> bool {
         !crate::preferences::get_bool("interface.dont-ask")
             && self
                 .editors
@@ -5910,7 +5921,8 @@ impl Workspace {
                     .when(!folded, |d| d.child(section.label())),
             );
         }
-        rail
+        rail.child(div().flex_1().min_h(px(18.)))
+            .child(self.render_collaboration_box(folded, cx))
     }
 
     /// The tree being opened on a background thread, if any.
@@ -6691,6 +6703,7 @@ impl Render for Workspace {
             .flex_col()
             .bg(rgb(theme::BG))
             .font_family(fonts::TEXT)
+            .children(self.render_collaboration_band(cx))
             .child(
                 div()
                     .flex()
@@ -6736,6 +6749,7 @@ impl Render for Workspace {
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
             .children(self.preferences.clone())
+            .children(self.render_collaboration_overlay(cx))
     }
 }
 

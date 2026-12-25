@@ -3,6 +3,11 @@ name: Packages
 # Makes the packages and tries them, without publishing them. It takes long: only when the packaging changes, by hand, or for a release (release.yml).
 on:
   workflow_dispatch:
+    inputs:
+      keep:
+        description: Keep the packages as artifacts, to try a branch
+        type: boolean
+        default: false
   workflow_call:
     inputs:
       keep:
@@ -32,7 +37,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Saga shows the branch it was built from; a release has none.
-      - if: inputs.keep
+      - if: inputs.keep && github.ref == 'refs/heads/main'
         run: git checkout --detach
       - uses: dtolnay/rust-toolchain@stable
       - run: xcodebuild -downloadComponent MetalToolchain
@@ -88,7 +93,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       # Saga shows the branch it was built from; a release has none.
-      - if: inputs.keep
+      - if: inputs.keep && github.ref == 'refs/heads/main'
         run: git checkout --detach
       - uses: dtolnay/rust-toolchain@stable
       - run: |
@@ -129,7 +134,7 @@ jobs:
           git config --global core.longpaths true
       - uses: actions/checkout@v4
       # Saga shows the branch it was built from; a release has none.
-      - if: inputs.keep
+      - if: inputs.keep && github.ref == 'refs/heads/main'
         run: git checkout --detach
       - uses: dtolnay/rust-toolchain@stable
       - name: NSIS, which makes the installer
