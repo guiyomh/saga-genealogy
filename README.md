@@ -52,7 +52,7 @@ Saga is a free program for Mac, Windows and Linux to build your family tree and 
 
 ### Remove duplicates
 
-In **Tools**, **Find Possible Duplicate People** proposes pairs that look alike. You compare them side by side, choose what to keep, and merge. A mistake? Undo it. **Find duplicate records** does the same for records.
+In **Tools**, **Duplicate people** proposes pairs that look alike. You compare them side by side, choose what to keep, and merge. A mistake? Undo it. **Duplicate records** does the same for records.
 
 ![Two people compared before a merge](docs/guide/images/en/merge-people.webp)
 

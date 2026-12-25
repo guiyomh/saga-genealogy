@@ -1,7 +1,7 @@
 //! The model of the Tools section (D23 to D27), without GPUI: the tools Saga ports and their categories, the report of "Check and Repair Database" as cards, the backup made before it, the marks of "Verify the Data" and "Remove Unused Objects", and the file where the marks of "Verify the Data" are kept.
 //!
 //! What each tool computes or repairs is `saga_calc::tool`'s; this module ports what Gramps' windows add around it:
-//! - the Tools dialog (gramps/gui/plug/_dialogs.py, `PluginDialog.build_plugin_tree`, with `tool_categories` of gramps/gui/plug/tool.py and the registrations of gramps/plugins/tool/tools.gpr.py): the categories in the order of their keys, the tools of each by name;
+//! - the list of the tools, Saga's own since M9 (Gramps has the Tools dialog of gramps/gui/plug/_dialogs.py and the registrations of gramps/plugins/tool/tools.gpr.py);
 //! - `CheckReport` of gramps/plugins/tool/check.py, whose text [`report_cards`] splits into cards;
 //! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
@@ -10,7 +10,7 @@
 //! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
 //! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
-//! Deviations are recorded in `port/notes.md`, M7, batch 12.
+//! Deviations are recorded in `port/notes.md`, M7, batch 12, and M9.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -35,176 +35,106 @@ use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
 
 // ---- The tools and their categories ------------------------------------
 
-/// The categories of `tool_categories` (gramps/gui/plug/tool.py).
+/// The groups of the Tools section, by what one comes to do: Saga's own, in place of the categories of `tool_categories` (gramps/gui/plug/tool.py), by decision of the user (`port/notes.md`, M9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Category {
-    Debug,
-    Analysis,
-    Processing,
-    Repair,
-    RevisionControl,
-    Utilities,
+    Duplicates,
+    Tidy,
+    Control,
 }
 
 impl Category {
-    /// The first item of the category's pair, by which the Tools dialog sorts its categories.
-    pub fn key(self) -> &'static str {
-        match self {
-            Category::Debug => "ToolDebug",
-            Category::Analysis => "ToolAnExp",
-            Category::Processing => "ToolProc",
-            Category::Repair => "ToolRep",
-            Category::RevisionControl => "ToolRev",
-            Category::Utilities => "ToolUtil",
-        }
-    }
-
     /// The category's name.
     pub fn label(self) -> String {
         tr(match self {
-            Category::Debug => "Debug",
-            Category::Analysis => "Analysis and Exploration",
-            Category::Processing => "Family Tree Processing",
-            Category::Repair => "Family Tree Repair",
-            Category::RevisionControl => "Revision Control",
-            Category::Utilities => "Utilities",
+            Category::Duplicates => "Duplicates",
+            Category::Tidy => "Tidy after an import",
+            Category::Control => "Check the tree",
         })
     }
 }
 
-/// The tools of gramps/plugins/tool/ that Saga ports (`saga_calc::tool`).
+/// The tools of the Tools section, over `saga_calc::tool`. Two of them do the work of several tools of Gramps; "Merge Citations" is not offered, and the Relationship Calculator is on the person sheet (`crate::relationship_view`): decision of the user (`port/notes.md`, M9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ToolId {
+    /// Gramps' "Find Possible Duplicate People".
     FindDuplicates,
-    MergeCitations,
-    Check,
-    Rebuild,
-    RebuildRefMap,
-    RebuildGenderStat,
-    RemoveUnused,
-    RelCalc,
-    Verify,
-    FindLoop,
-    /// "Normalise sources from web links", a Saga addition.
-    NormalizeSources,
-    /// "Normalise places", a Saga addition.
-    NormalizePlaces,
-    /// "Find duplicate records", a Saga addition.
+    /// "Duplicate records", a Saga addition.
     DuplicateRecords,
+    /// "Tidy the sources", a Saga addition.
+    NormalizeSources,
+    /// "Tidy the places", a Saga addition.
+    NormalizePlaces,
+    /// Gramps' "Verify the Data" and "Find database loop".
+    Verify,
+    /// Gramps' "Remove Unused Objects".
+    RemoveUnused,
+    /// Gramps' "Check and Repair Database", then its "Rebuild Secondary Indexes", "Rebuild Reference Maps" and "Rebuild Gender Statistics".
+    Check,
 }
 
-/// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
+/// What the Tools section shows of a tool: its name, description (msgids) and category.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ToolInfo {
     pub id: ToolId,
-    pub saga_id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
     pub category: Category,
 }
 
-/// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 13] = [
+/// The tools, in the order they are shown.
+pub const TOOLS: [ToolInfo; 7] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
-        saga_id: "dupfind",
-        name: "Find Possible Duplicate People",
-        description: "Searches the entire database, looking for individual entries that may represent the same person.",
-        category: Category::Processing,
-    },
-    ToolInfo {
-        id: ToolId::MergeCitations,
-        saga_id: "mergecitations",
-        name: "Merge Citations",
-        description: "Searches the entire database, looking for citations that have the same Volume/Page, Date and Confidence.",
-        category: Category::Processing,
+        name: "Duplicate people",
+        description: "Finds the people who may be the same person, and lets you compare them and merge them pair by pair.",
+        category: Category::Duplicates,
     },
     ToolInfo {
         id: ToolId::DuplicateRecords,
-        saga_id: "duplicaterecords",
-        name: "Find duplicate records",
+        name: "Duplicate records",
         description: "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose.",
-        category: Category::Processing,
+        category: Category::Duplicates,
     },
     ToolInfo {
         id: ToolId::NormalizeSources,
-        saga_id: "normalizesources",
-        name: "Normalise sources from web links",
+        name: "Tidy the sources",
         description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
-        category: Category::Processing,
+        category: Category::Tidy,
     },
     ToolInfo {
         id: ToolId::NormalizePlaces,
-        saga_id: "normalizeplaces",
-        name: "Normalise places",
+        name: "Tidy the places",
         description: "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates.",
-        category: Category::Processing,
-    },
-    ToolInfo {
-        id: ToolId::Check,
-        saga_id: "check",
-        name: "Check and Repair Database",
-        description: "Checks the database for integrity problems, fixing the problems that it can",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::Rebuild,
-        saga_id: "rebuild",
-        name: "Rebuild Secondary Indexes",
-        description: "Rebuilds secondary indexes",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RebuildRefMap,
-        saga_id: "rebuild_refmap",
-        name: "Rebuild Reference Maps",
-        description: "Rebuilds reference maps",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RebuildGenderStat,
-        saga_id: "rebuild_genstats",
-        name: "Rebuild Gender Statistics",
-        description: "Rebuilds gender statistics for name gender guessing...",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RemoveUnused,
-        saga_id: "remove_unused",
-        name: "Remove Unused Objects",
-        description: "Removes unused objects from the database",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RelCalc,
-        saga_id: "relcalc",
-        name: "Relationship Calculator",
-        description: "Calculates the relationship between two people",
-        category: Category::Utilities,
+        category: Category::Tidy,
     },
     ToolInfo {
         id: ToolId::Verify,
-        saga_id: "verify",
-        name: "Verify the Data",
-        description: "Verifies the data against user-defined tests",
-        category: Category::Utilities,
+        name: "Find inconsistencies",
+        description: "Lists what seems impossible or rare, such as a death before a birth, and the people who would be their own ancestor. Changes nothing.",
+        category: Category::Control,
     },
     ToolInfo {
-        id: ToolId::FindLoop,
-        saga_id: "loop",
-        name: "Find database loop",
-        description: "Searches the entire database, looking for a possible loop.",
-        category: Category::Utilities,
+        id: ToolId::RemoveUnused,
+        name: "Remove unused items",
+        description: "Lists the events, sources, places, media and notes that nothing in the tree uses, and removes those you choose.",
+        category: Category::Control,
+    },
+    ToolInfo {
+        id: ToolId::Check,
+        name: "Repair the tree",
+        description: "Looks for broken links and missing objects in the file of the tree, fixes what it can, then rebuilds its indexes.",
+        category: Category::Control,
     },
 ];
 
 impl ToolId {
-    /// The tool's registration.
+    /// What the section shows of the tool.
     pub fn info(self) -> &'static ToolInfo {
         TOOLS
             .iter()
             .find(|info| info.id == self)
-            .expect("every tool is registered")
+            .expect("every tool is in the list")
     }
 
     /// The tool's name.
@@ -221,17 +151,12 @@ impl ToolId {
     pub fn icon(self) -> &'static str {
         match self {
             ToolId::FindDuplicates => "tool-duplicates",
-            ToolId::MergeCitations | ToolId::DuplicateRecords => "tool-merge",
+            ToolId::DuplicateRecords => "tool-merge",
             ToolId::NormalizeSources => "tool-links",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
-            ToolId::Rebuild => "tool-rebuild",
-            ToolId::RebuildRefMap => "tool-refmap",
-            ToolId::RebuildGenderStat => "tool-genderstats",
             ToolId::RemoveUnused => "tool-unused",
-            ToolId::RelCalc => "tool-relcalc",
             ToolId::Verify => "tool-verify",
-            ToolId::FindLoop => "tool-loop",
         }
     }
 
@@ -239,34 +164,18 @@ impl ToolId {
     pub fn category(self) -> Category {
         self.info().category
     }
-
-    /// Whether Gramps runs the tool as a `BatchTool`, which asks about the undo history first.
-    pub fn is_batch(self) -> bool {
-        matches!(self, ToolId::Check | ToolId::MergeCitations)
-    }
 }
 
-/// `build_plugin_tree`: the categories that have a tool, sorted by their key (each new category goes in front of the previous ones, after a reverse sort), and the tools of each sorted by translated name.
+/// The categories with the tools of each, in the order of [`TOOLS`].
 pub fn grouped() -> Vec<(Category, Vec<ToolId>)> {
-    let mut categories: Vec<Category> = Vec::new();
+    let mut groups: Vec<(Category, Vec<ToolId>)> = Vec::new();
     for info in &TOOLS {
-        if !categories.contains(&info.category) {
-            categories.push(info.category);
+        match groups.last_mut() {
+            Some((category, tools)) if *category == info.category => tools.push(info.id),
+            _ => groups.push((info.category, vec![info.id])),
         }
     }
-    categories.sort_by_key(|c| c.key());
-    categories
-        .into_iter()
-        .map(|category| {
-            let mut tools: Vec<ToolId> = TOOLS
-                .iter()
-                .filter(|info| info.category == category)
-                .map(|info| info.id)
-                .collect();
-            tools.sort_by_key(|id| id.name());
-            (category, tools)
-        })
-        .collect()
+    groups
 }
 
 // ---- Check and repair --------------------------------------------------

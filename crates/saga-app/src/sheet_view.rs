@@ -1665,6 +1665,8 @@ pub struct SheetFrame {
     pub in_tree: Option<Navigate>,
     /// "Reports": the Reports section, on this person.
     pub reports: Option<Navigate>,
+    /// "Relationship with…": the Relationship Calculator, about this person.
+    pub relationship: Option<Navigate>,
     pub name_form: Option<(Option<usize>, AnyElement)>,
     /// The open association form, with the index of the association it edits.
     pub association_form: Option<(Option<usize>, AnyElement)>,
@@ -1703,11 +1705,12 @@ fn header_button(id: &'static str, primary: bool) -> Stateful<gpui::Div> {
         })
 }
 
-/// The actions of the header, as D1 draws them: "Show in the tree", "Edit", and "Add…" with its menu; under them, "Merge with…", "Set Home Person" and "Delete Person…".
+/// The actions of the header, as D1 draws them: "Show in the tree", "Edit", and "Add…" with its menu; under them, "Relationship with…", "Merge with…", "Set Home Person" and "Delete Person…".
 fn render_actions(
     sheet: &PersonSheet,
     in_tree: Option<Navigate>,
     reports: Option<Navigate>,
+    relationship: Option<Navigate>,
     edit: Option<&SheetEdit>,
 ) -> impl IntoElement {
     let link = |id: &'static str, text: String, on_click: Navigate| {
@@ -1743,6 +1746,13 @@ fn render_actions(
         );
     }
     let mut links = div().flex().justify_end().gap_1();
+    if let Some(relationship) = relationship {
+        links = links.child(link(
+            "sheet-relationship",
+            tr("Relationship with…"),
+            relationship,
+        ));
+    }
     if let Some(edit) = edit {
         buttons = buttons
             .child(
@@ -1901,6 +1911,7 @@ pub fn render(
     let SheetFrame {
         in_tree,
         reports,
+        relationship,
         name_form,
         association_form,
         width,
@@ -1932,7 +1943,7 @@ pub fn render(
                         .min_w(px(300.))
                         .child(render_header(sheet, photo(sheet, media))),
                 )
-                .child(render_actions(sheet, in_tree, reports, edit)),
+                .child(render_actions(sheet, in_tree, reports, relationship, edit)),
         )
         // Under the photo's width and its gap: aligned with the name.
         .child(div().pl(px(108.)).child(render_badges(sheet, nav)))

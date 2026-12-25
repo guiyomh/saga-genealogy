@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): the tools grouped as Gramps' Tools dialog groups them, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, "Find database loop", each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's seven tools in their groups, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -9,8 +9,8 @@ use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::tools::{
-    self, Category, CheckOutcome, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel,
-    backup_name, report_cards,
+    self, CheckOutcome, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
+    report_cards,
 };
 use saga_app::tools_view::{Screen, ToolRequest};
 use saga_calc::tool::check::check;
@@ -44,50 +44,38 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// `build_plugin_tree`: the categories by key (Family Tree Processing, Family Tree Repair, Utilities), the tools of each by name.
+/// Saga's own list, by decision of the user: seven tools in three groups, in a chosen order.
 #[test]
-fn tools_are_grouped_as_gramps_groups_them() {
+fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
-    let grouped: Vec<(Category, Vec<String>)> = tools::grouped()
+    let grouped: Vec<(String, Vec<String>)> = tools::grouped()
         .into_iter()
-        .map(|(c, tools)| (c, tools.into_iter().map(ToolId::name).collect()))
+        .map(|(c, tools)| (c.label(), tools.into_iter().map(ToolId::name).collect()))
         .collect();
+    let group = |label: &str, tools: &[&str]| {
+        (
+            label.to_owned(),
+            tools.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>(),
+        )
+    };
     assert_eq!(
         grouped,
         vec![
-            (
-                Category::Processing,
-                vec![
-                    "Find Possible Duplicate People".to_owned(),
-                    "Find duplicate records".to_owned(),
-                    "Merge Citations".to_owned(),
-                    "Normalise places".to_owned(),
-                    "Normalise sources from web links".to_owned(),
-                ]
+            group("Duplicates", &["Duplicate people", "Duplicate records"]),
+            group(
+                "Tidy after an import",
+                &["Tidy the sources", "Tidy the places"]
             ),
-            (
-                Category::Repair,
-                vec![
-                    "Check and Repair Database".to_owned(),
-                    "Rebuild Gender Statistics".to_owned(),
-                    "Rebuild Reference Maps".to_owned(),
-                    "Rebuild Secondary Indexes".to_owned(),
-                    "Remove Unused Objects".to_owned(),
-                ]
-            ),
-            (
-                Category::Utilities,
-                vec![
-                    "Find database loop".to_owned(),
-                    "Relationship Calculator".to_owned(),
-                    "Verify the Data".to_owned(),
+            group(
+                "Check the tree",
+                &[
+                    "Find inconsistencies",
+                    "Remove unused items",
+                    "Repair the tree"
                 ]
             ),
         ]
     );
-    assert_eq!(Category::Repair.label(), "Family Tree Repair");
-    assert!(ToolId::Check.is_batch() && ToolId::MergeCitations.is_batch());
-    assert!(!ToolId::RemoveUnused.is_batch());
 }
 
 #[test]
@@ -317,12 +305,8 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         ToolId::Check,
         ToolId::Verify,
         ToolId::RemoveUnused,
-        ToolId::Rebuild,
-        ToolId::RebuildRefMap,
-        ToolId::RebuildGenderStat,
-        ToolId::MergeCitations,
-        ToolId::RelCalc,
         ToolId::NormalizeSources,
+        ToolId::NormalizePlaces,
         ToolId::DuplicateRecords,
     ] {
         let button = cx
@@ -332,18 +316,147 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         cx.run_until_parked();
         assert_eq!(tools.read_with(&cx, |v, _| v.screen), Screen::Tool(tool));
     }
-    // "Find database loop" runs as it opens, as Gramps' window does.
-    let button = cx.debug_bounds("tool-FindLoop").unwrap();
+    // "Duplicate people" opens the duplicates screen.
+    let button = cx.debug_bounds("tool-FindDuplicates").unwrap();
     cx.simulate_click(button.center(), Modifiers::none());
-    cx.executor()
-        .advance_clock(std::time::Duration::from_millis(100));
     cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.duplicates_shown()));
+}
+
+/// "Find inconsistencies" looks for the loops too, and shows them above the warnings.
+#[gpui::test]
+async fn inconsistencies_show_the_loops(cx: &mut TestAppContext) {
+    use saga_model::childref::ChildRef;
+    let dir = TempDir::new("tools-loops");
+    tools::set_marks_dir(Some(dir.file("marks")));
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let run = |cx: &mut VisualTestContext| {
+        for step in tools.read_with(cx, |v, _| v.verify_steps()) {
+            assert!(workspace.update(cx, |ws, cx| ws.run_tool_step(step, cx)));
+        }
+    };
+    run(&mut cx);
+    assert_eq!(tools.read_with(&cx, |v, _| v.loops.clone()), Some(vec![]));
+    assert!(tools.read_with(&cx, |v, _| v.verify.is_some()));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("loop-none").is_some());
+
+    // Another tree, with a father who is his own child.
+    let path = example_saga(&dir.file("loop.saga"));
+    {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        let mut family: Family = db
+            .iter_objects::<Family>()
+            .flatten()
+            .find(|f| f.get_father_handle().is_some())
+            .unwrap();
+        let mut child = ChildRef::new();
+        child.r#ref = family.get_father_handle().cloned();
+        family.add_child_ref(child);
+        let mut trans = db.transaction_begin("loop", false);
+        db.commit(&mut family, &mut trans, None);
+        db.transaction_commit(&mut trans).unwrap();
+        db.close().unwrap();
+    }
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    cx.run_until_parked();
+    assert!(tools.read_with(&cx, |v, _| v.loops.is_none()));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
+    run(&mut cx);
     let expected = workspace.read_with(&cx, |ws, _| FindLoop::run(&ws.tree().unwrap().db).unwrap());
-    tools.read_with(&cx, |v, _| {
-        assert_eq!(v.screen, Screen::Tool(ToolId::FindLoop));
-        assert!(v.running.is_none());
-        assert_eq!(v.loops.as_ref(), Some(&expected));
+    assert!(!expected.is_empty());
+    assert_eq!(tools.read_with(&cx, |v, _| v.loops.clone()), Some(expected));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("loop-row-0").is_some());
+    assert!(cx.debug_bounds("loop-none").is_none());
+    assert!(cx.debug_bounds("verify-mark-all").is_some());
+    tools::set_marks_dir(None);
+}
+
+/// "Relationship with…" on the person sheet: the relationships of the person chosen, then back to the sheet.
+#[gpui::test]
+async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-relationship");
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let (home, father) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let home = db.get_default_handle().unwrap();
+        let person = db.get_person_from_handle(&home).unwrap();
+        let family = person.get_parent_family_handle_list().first().unwrap();
+        let family = db.get_family_from_handle(family).unwrap();
+        (home, family.get_father_handle().unwrap().clone())
     });
+    workspace.update(&mut cx, |ws, cx| {
+        ws.set_section(Section::Person, cx);
+        ws.select(&home, cx);
+    });
+    cx.run_until_parked();
+    let link = cx.debug_bounds("sheet-relationship").expect("the link");
+    cx.simulate_click(link.center(), Modifiers::none());
+    cx.run_until_parked();
+    let view = workspace
+        .read_with(&cx, |ws, _| ws.relationship_view().cloned())
+        .expect("the screen");
+    assert!(cx.debug_bounds("relcalc-person-0").is_some());
+    view.update(&mut cx, |v, cx| v.choose(father.clone(), cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        let result = v.result.as_ref().unwrap();
+        assert_eq!(v.person, home);
+        assert_eq!(result.other.handle, father);
+        assert!(!result.lines.is_empty());
+    });
+    let back = cx.debug_bounds("relationship-back").unwrap();
+    cx.simulate_click(back.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
+    assert!(cx.debug_bounds("sheet-relationship").is_some());
+    // Another section, or another person, leaves the screen too.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_relationship(&home, window, cx)
+    });
+    workspace.update(&mut cx, |ws, cx| ws.select(&father, cx));
+    assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
+}
+
+/// "Repair the tree" rebuilds the indexes after the check: the gender statistics, wrong before, are those of the people again, and stay so once the tree is closed.
+#[gpui::test]
+async fn repair_rebuilds_the_indexes(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-rebuild");
+    let path = example_saga(&dir.file("example.saga"));
+    let expected = {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        saga_calc::tool::rebuildgenderstat::rebuild_gender_stat(&mut db).unwrap();
+        let right = db.gender_stats.stats.clone();
+        db.gender_stats.clear_stats();
+        let mut trans = db.transaction_begin("empty", false);
+        db.transaction_commit(&mut trans).unwrap();
+        db.close().unwrap();
+        right
+    };
+    assert!(!expected.is_empty());
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    tools::set_file_env(Some(file_env()));
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let stats = |ws: &Workspace| ws.tree().unwrap().db.gender_stats.stats.clone();
+    assert!(workspace.read_with(&cx, |ws, _| stats(ws)).is_empty());
+    tools.update(&mut cx, |v, _| v.backup = false);
+    for step in tools.read_with(&cx, |v, _| v.check_steps()) {
+        assert!(workspace.update(&mut cx, |ws, cx| ws.run_tool_step(step, cx)));
+    }
+    assert!(tools.read_with(&cx, |v, _| v.check.as_ref().unwrap().rebuilt));
+    assert_eq!(workspace.read_with(&cx, |ws, _| stats(ws)), expected);
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+    let db = DbGeneric::load(&path, true).unwrap();
+    assert_eq!(db.gender_stats.stats, expected);
+    tools::set_file_env(None);
 }
 
 /// Check and repair from the window: the backup first, then the report; the backup is a Gramps XML file next to the tree.
@@ -355,7 +468,14 @@ async fn check_and_repair_backs_up_then_reports(cx: &mut TestAppContext) {
     tools::set_file_env(Some(file_env()));
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
     let steps = tools.read_with(&cx, |v, _| v.check_steps());
-    assert_eq!(steps, vec![ToolRequest::Backup, ToolRequest::Check]);
+    assert_eq!(
+        steps,
+        vec![
+            ToolRequest::Backup,
+            ToolRequest::Check,
+            ToolRequest::Rebuild
+        ]
+    );
     for step in steps {
         assert!(workspace.update(&mut cx, |ws, cx| ws.run_tool_step(step, cx)));
     }

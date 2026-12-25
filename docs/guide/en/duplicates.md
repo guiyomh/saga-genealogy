@@ -6,7 +6,7 @@ Duplicates mostly come from an import, or appear when two branches meet. Saga lo
 
 ## Duplicate people
 
-1. Open **Tools**, then **Find Possible Duplicate People**.
+1. Open **Tools**, then **Duplicate people**.
 2. Keep the **Low** threshold to find the most pairs, then click **Run the search**. **High** shows only the strongest matches.
 3. Choose a pair. The panel on the right says why Saga proposes it: what is the same, and what differs.
 
@@ -28,7 +28,7 @@ To merge two people Saga did not pair, open the sheet of one of them and click *
 
 One record can be cited several times: for the birth, for the father, for the mother…
 
-1. Open **Tools**, then **Find duplicate records**, and click **Search**.
+1. Open **Tools**, then **Duplicate records**, and click **Search**.
 2. Go through the tabs:
 
 | Tab | What it shows |
@@ -42,8 +42,6 @@ One record can be cited several times: for the birth, for the father, for the mo
 3. Tick the citations that really are the same record, then click **Merge**. Their notes, images and links go to the first one ticked.
 
 ![Duplicate records](../images/en/duplicate-records.webp)
-
-Prefer this tool to **Merge Citations**, which merges at once, without a preview, all the citations of the same source and page.
 
 ## Go back
 

@@ -309,10 +309,6 @@ msgstr "Tous les seconds indices ont été reconstruits."
 msgid "An object is unused when no person, family, event or other object refers to it. Nothing is marked when the results open: mark what to remove. For a media object, only its record is removed, never the file on the disk."
 msgstr "Un objet est inutilisé quand aucune personne, famille, événement ou autre objet ne le cite. Rien n'est marqué à l'ouverture des résultats : marquez ce qu'il faut supprimer. Pour un média, seule la fiche est supprimée, jamais le fichier sur le disque."
 
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Analysis and Exploration"
-msgstr "Analyse et exploration"
-
 msgid "After the merge"
 msgstr "Après la fusion"
 
@@ -718,10 +714,6 @@ msgstr "Liens enfant–famille et conjoint–famille"
 msgid "Copy the report"
 msgstr "Copier le rapport"
 
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Debug"
-msgstr "Déboguer"
-
 msgid "Children are always combined."
 msgstr "Les enfants sont toujours réunis."
 
@@ -809,10 +801,6 @@ msgstr "copie téléchargée"
 
 msgid "Drop a file here to import it into a new tree"
 msgstr "Déposez un fichier ici pour l'importer dans un nouvel arbre"
-
-#. Gramps: gramps/plugins/tool/mergecitations.glade
-msgid "Don't merge if citation has notes"
-msgstr "Ne pas fusionner si la citation a des notes"
 
 msgid "Done in %s s"
 msgstr "Terminé en %s s"
@@ -967,14 +955,6 @@ msgstr "fichier introuvable"
 msgid "Family ID"
 msgstr "Identifiant de la famille"
 
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Family Tree Processing"
-msgstr "Modification de l'arbre familial"
-
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Family Tree Repair"
-msgstr "Réparation de l'arbre familial"
-
 msgid "Filter"
 msgstr "Filtrer"
 
@@ -1023,10 +1003,6 @@ msgstr "GEDCOM, Gramps XML, GeneWeb"
 #. Gramps: gramps/plugins/tool/rebuildgenderstat.py
 msgid "Gender statistics for name gender guessing have been rebuilt."
 msgstr "Les statistiques du prénom d'après le genre ont été reconstruites."
-
-#. Gramps: gramps/plugins/tool/rebuildgenderstat.py
-msgid "Gender statistics rebuilt"
-msgstr "Statistiques du prénom d'après le genre reconstruites"
 
 #. Gramps' translation
 msgid "Genealogical Symbols"
@@ -1688,10 +1664,6 @@ msgstr "Arbres récents"
 msgid "Rebuilding gender statistics for name gender guessing..."
 msgstr "Reconstruction des statistiques du prénom d'après le genre..."
 
-#. Gramps: gramps/plugins/tool/rebuild.py
-msgid "Rebuilding secondary indexes..."
-msgstr "Reconstruire les seconds indices..."
-
 msgid "References to missing people, families, events, places, sources, citations, repositories, media, notes and tags"
 msgstr "Références vers des personnes, familles, événements, lieux, sources, citations, dépôts, médias, notes et étiquettes absents"
 
@@ -1784,10 +1756,6 @@ msgstr "Dépôts où la trouver"
 msgid "Search a repository"
 msgstr "Chercher un dépôt"
 
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Revision Control"
-msgstr "Contrôle de révision"
-
 msgid "Run again"
 msgstr "Relancer"
 
@@ -1824,10 +1792,6 @@ msgstr "Recherche des dépôts"
 #. Gramps: gramps/plugins/tool/removeunused.glade
 msgid "Search for sources"
 msgstr "Recherche des sources"
-
-#. Gramps: gramps/plugins/tool/rebuild.py
-msgid "Secondary indexes rebuilt"
-msgstr "Seconds indices reconstruits"
 
 #. Gramps: gramps/plugins/tool/relcalc.glade
 msgid "Select a person to determine the relationship"
@@ -2236,10 +2200,6 @@ msgstr "Version %s · aucun arbre ouvert"
 
 msgid "What may have happened"
 msgstr "Ce qui a pu se passer"
-
-#. Gramps: gramps/gui/plug/tool.py
-msgid "Utilities"
-msgstr "Utilitaires"
 
 #. Gramps: gramps/plugins/tool/finddupes.glade
 msgid "Use soundex codes"
@@ -3926,6 +3886,74 @@ msgstr "Voir aux archives"
 #. Saga
 msgid "Details"
 msgstr "Détails"
+
+#. Saga
+msgid "Duplicate people"
+msgstr "Personnes en double"
+
+#. Saga
+msgid "Finds the people who may be the same person, and lets you compare them and merge them pair by pair."
+msgstr "Trouve les personnes qui n'en font peut-être qu'une, et vous laisse les comparer et les fusionner paire par paire."
+
+#. Saga
+msgid "Duplicate records"
+msgstr "Actes en double"
+
+#. Saga
+msgid "Tidy the sources"
+msgstr "Ranger les sources"
+
+#. Saga
+msgid "Tidy the places"
+msgstr "Ranger les lieux"
+
+#. Saga
+msgid "Find inconsistencies"
+msgstr "Chercher les incohérences"
+
+#. Saga
+msgid "Lists what seems impossible or rare, such as a death before a birth, and the people who would be their own ancestor. Changes nothing."
+msgstr "Signale ce qui paraît impossible ou rare, comme un décès avant une naissance, et les personnes qui seraient leur propre ancêtre. Ne modifie rien."
+
+#. Saga
+msgid "Remove unused items"
+msgstr "Supprimer les éléments inutilisés"
+
+#. Saga
+msgid "Lists the events, sources, places, media and notes that nothing in the tree uses, and removes those you choose."
+msgstr "Liste les évènements, sources, lieux, médias et notes que rien n'utilise dans l'arbre, et supprime ceux que vous choisissez."
+
+#. Saga
+msgid "Repair the tree"
+msgstr "Réparer l'arbre"
+
+#. Saga
+msgid "Looks for broken links and missing objects in the file of the tree, fixes what it can, then rebuilds its indexes."
+msgstr "Cherche les liens cassés et les objets manquants dans le fichier de l'arbre, corrige ce qui peut l'être, puis reconstruit ses index."
+
+#. Saga
+msgid "Duplicates"
+msgstr "Doublons"
+
+#. Saga
+msgid "Tidy after an import"
+msgstr "Ranger après un import"
+
+#. Saga
+msgid "Check the tree"
+msgstr "Contrôler l'arbre"
+
+#. Saga
+msgid "Rebuilding the indexes of the tree"
+msgstr "Reconstruction des index de l'arbre"
+
+#. Saga
+msgid "The indexes of the tree were rebuilt."
+msgstr "Les index de l'arbre ont été reconstruits."
+
+#. Saga
+msgid "Relationship with…"
+msgstr "Lien de parenté avec…"
 
 #. Saga
 msgid "Find duplicate records"

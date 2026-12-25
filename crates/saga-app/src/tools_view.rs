@@ -1,14 +1,13 @@
 //! The Tools section (D23 to D27): the windows of the tools of gramps/plugins/tool/ over `saga_calc::tool`.
 //!
-//! The rail's Tools entry shows the tools Saga ports, grouped by Gramps' tool categories as the Tools dialog groups them (gramps/gui/plug/_dialogs.py, `PluginDialog.build_plugin_tree`; `crate::tools::grouped`), each with its Gramps name and description; a tool opens its screen beside the list. The screens port the windows of the tools:
-//! - D23 and D24, "Check and Repair Database" (gramps/plugins/tool/check.py, `Check` and `CheckReport`): what it checks, the question `BatchTool` asks (gramps/gui/plug/tool.py) shown as a warning, the backup made first (a Saga addition: `ViewManager.__backup` of gramps/gui/viewmanager.py), Run, the progress step by step, then the report as cards, with Copy the report;
+//! The rail's Tools entry shows seven tools grouped by what one comes to do (`crate::tools::grouped`), each with its name and description: Saga's own list, by decision of the user (`port/notes.md`, M9). A tool opens its screen beside the list. The screens port the windows of the tools:
+//! - D23 and D24, "Check and Repair Database" (gramps/plugins/tool/check.py, `Check` and `CheckReport`): what it checks, the question `BatchTool` asks (gramps/gui/plug/tool.py) shown as a warning, the backup made first (a Saga addition: `ViewManager.__backup` of gramps/gui/viewmanager.py), Run, the progress step by step, then the report as cards, with Copy the report; the three rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py) run after the check;
 //! - D25, "Verify the Data" (gramps/plugins/tool/verify.py and verify.glade, `Verify` and `VerifyResults`): the options with Gramps' defaults, the warnings grouped by message with their marks, kept between runs (`load_ignored`, `save_ignored`); a double click opens the person or family;
-//! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`): the rows, Open the family, Show in the tree;
+//! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`), run and shown with "Verify the Data": the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
-//! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction;
-//! - plain screens for the rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py: the text of their `OkDialog`), "Merge Citations" (mergecitations.py) and the "Relationship Calculator" (relcalc.py).
+//! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction.
 //!
 //! The work runs in the workspace (`crate::shell`), on the window's thread since `DbGeneric` is not `Send`, one step at a time with a pause between steps so that the progress draws; this view shows the state and says what the user asked ([`ToolsEvent`]). [`run`] does one step on the open tree. Deviations are recorded in `port/notes.md`, M7, batch 12.
 
@@ -22,11 +21,8 @@ use gpui::{
     App, ClickEvent, ClipboardItem, Context, Entity, EventEmitter, FontWeight, Role, SharedString,
     UniformListScrollHandle, WeakEntity, Window, div, prelude::*, px, rgb, uniform_list,
 };
-use gpui_component::input::{Input, InputState};
-use saga_calc::relationship::get_relationship_calculator;
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
-use saga_calc::tool::mergecitations::{FIELDS_LABELS, merge_citations, merged_message};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
 use saga_calc::tool::normalizesources::{self, NormalizePlan, TRANSACTION, build_plan};
 use saga_calc::tool::rebuild::rebuild;
@@ -40,7 +36,7 @@ use saga_model::baseobj::Handle;
 use saga_model::sagatype::SagaType;
 use saga_net::wikidata::WikidataLookup;
 
-use crate::editor::{button, chip, label, text_input};
+use crate::editor::{button, chip, label};
 use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
@@ -67,16 +63,8 @@ pub enum ToolRequest {
     FindUnused([bool; 7]),
     /// `RemoveUnused.do_remove` of these rows.
     RemoveUnused(Vec<UnusedRow>),
+    /// The three rebuilds of Gramps, after the check: the secondary indexes, the reference maps, the gender statistics.
     Rebuild,
-    RebuildRefMap,
-    RebuildGenderStat,
-    /// "Merge Citations" with its options: the matching (`fields`) and "Don't merge if citation has notes".
-    MergeCitations {
-        fields: i64,
-        dont_merge_notes: bool,
-    },
-    /// The Relationship Calculator's text for this person against the active one.
-    RelCalc(Handle),
     /// "Find duplicate records": look for them.
     RecordsSearch,
     /// Merge each list of citations into its first one.
@@ -108,15 +96,9 @@ impl ToolRequest {
     /// The tool the step belongs to.
     pub fn tool(&self) -> ToolId {
         match self {
-            ToolRequest::Backup | ToolRequest::Check => ToolId::Check,
-            ToolRequest::Verify(_) => ToolId::Verify,
-            ToolRequest::FindLoop => ToolId::FindLoop,
+            ToolRequest::Backup | ToolRequest::Check | ToolRequest::Rebuild => ToolId::Check,
+            ToolRequest::Verify(_) | ToolRequest::FindLoop => ToolId::Verify,
             ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
-            ToolRequest::Rebuild => ToolId::Rebuild,
-            ToolRequest::RebuildRefMap => ToolId::RebuildRefMap,
-            ToolRequest::RebuildGenderStat => ToolId::RebuildGenderStat,
-            ToolRequest::MergeCitations { .. } => ToolId::MergeCitations,
-            ToolRequest::RelCalc(_) => ToolId::RelCalc,
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
             ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
                 ToolId::NormalizeSources
@@ -134,13 +116,7 @@ impl ToolRequest {
             ToolRequest::FindLoop => tr("Looking for possible loop for each person"),
             ToolRequest::FindUnused(_) => tr("Looking for unused objects"),
             ToolRequest::RemoveUnused(_) => gramps("Remove unused objects"),
-            ToolRequest::Rebuild => tr("Rebuilding secondary indexes..."),
-            ToolRequest::RebuildRefMap => gramps("Rebuilding reference maps..."),
-            ToolRequest::RebuildGenderStat => {
-                tr("Rebuilding gender statistics for name gender guessing...")
-            }
-            ToolRequest::MergeCitations { .. } => tr("Looking for citation fields"),
-            ToolRequest::RelCalc(_) => String::new(),
+            ToolRequest::Rebuild => tr("Rebuilding the indexes of the tree"),
             ToolRequest::RecordsSearch => tr("Looking for duplicate records"),
             ToolRequest::RecordsMerge(_) => tr(tools::RECORDS_TRANSACTION),
             ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
@@ -193,6 +169,8 @@ pub struct Running {
 pub struct CheckDone {
     /// The outcome, or the error that stopped the tool.
     pub outcome: Result<CheckOutcome, String>,
+    /// Whether the indexes were rebuilt after the check.
+    pub rebuilt: bool,
     pub took: Duration,
 }
 
@@ -236,8 +214,6 @@ pub struct ToolsView {
     pub unused_options: [bool; 7],
     pub unused: Option<UnusedModel>,
     unused_scroll: UniformListScrollHandle,
-    pub merge_fields: i64,
-    pub merge_dont_notes: bool,
     /// The preview of "Normalise sources from web links".
     pub normalize: Option<NormalizeModel>,
     /// The groups of "Find duplicate records", and the kind shown.
@@ -259,12 +235,6 @@ pub struct ToolsView {
     pub places_maker: LookupMaker,
     /// The text Gramps shows at the end of the simple tools: title and message, by tool.
     pub messages: HashMap<ToolId, (String, String)>,
-    relcalc_filter: Entity<InputState>,
-    /// The people matching the filter, with the filter they match.
-    relcalc_matches: (String, Vec<(Handle, String)>),
-    pub relcalc_other: Option<Handle>,
-    /// The relationships of the chosen person to the active one (`crate::relcalc`).
-    pub relcalc_result: Option<crate::relcalc::RelResult>,
     /// The error that stopped the last run, by tool.
     pub errors: HashMap<ToolId, String>,
     /// The tree the results belong to: another tree forgets them.
@@ -274,12 +244,7 @@ pub struct ToolsView {
 impl EventEmitter<ToolsEvent> for ToolsView {}
 
 impl ToolsView {
-    pub fn new(
-        workspace: WeakEntity<Workspace>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) -> Self {
-        // `MergeCitationsOptions.options_dict` and `VerifyOptions`: Gramps' defaults.
+    pub fn new(workspace: WeakEntity<Workspace>) -> Self {
         ToolsView {
             workspace,
             screen: Screen::Overview,
@@ -297,8 +262,6 @@ impl ToolsView {
             unused_options: UNUSED_DEFAULTS,
             unused: None,
             unused_scroll: UniformListScrollHandle::new(),
-            merge_fields: 1,
-            merge_dont_notes: false,
             records: None,
             records_kind: GroupKind::Same,
             records_scroll: UniformListScrollHandle::new(),
@@ -312,10 +275,6 @@ impl ToolsView {
             places_offline: false,
             places_maker: wikidata_maker(),
             messages: HashMap::new(),
-            relcalc_filter: text_input(window, cx, "", tr("Filter by name or ID")),
-            relcalc_matches: (String::from("\u{0}"), Vec::new()),
-            relcalc_other: None,
-            relcalc_result: None,
             errors: HashMap::new(),
             for_tree: None,
         }
@@ -338,21 +297,16 @@ impl ToolsView {
         self.places = None;
         self.places_lookup = None;
         self.messages.clear();
-        self.relcalc_other = None;
-        self.relcalc_result = None;
         self.errors.clear();
     }
 
-    /// Open a tool's screen. "Find Possible Duplicate People" opens D10 instead; "Find database loop" runs at once, as Gramps' window does.
+    /// Open a tool's screen. "Find Possible Duplicate People" opens D10 instead.
     pub fn open(&mut self, tool: ToolId, cx: &mut Context<Self>) {
         if tool == ToolId::FindDuplicates {
             cx.emit(ToolsEvent::FindDuplicates);
             return;
         }
         self.screen = Screen::Tool(tool);
-        if tool == ToolId::FindLoop && self.loops.is_none() && self.running.is_none() {
-            self.request(vec![ToolRequest::FindLoop], cx);
-        }
         cx.notify();
     }
 
@@ -374,13 +328,21 @@ impl ToolsView {
         cx.notify();
     }
 
-    /// The steps of Run for "Check and Repair Database": the backup first when asked.
+    /// The steps of Run for "Repair the tree": the backup first when asked, the check, then the rebuilds.
     pub fn check_steps(&self) -> Vec<ToolRequest> {
+        let mut steps = vec![ToolRequest::Check, ToolRequest::Rebuild];
         if self.backup {
-            vec![ToolRequest::Backup, ToolRequest::Check]
-        } else {
-            vec![ToolRequest::Check]
+            steps.insert(0, ToolRequest::Backup);
         }
+        steps
+    }
+
+    /// The steps of Run for "Find inconsistencies": the loops, then the rules of "Verify the Data".
+    pub fn verify_steps(&self) -> Vec<ToolRequest> {
+        vec![
+            ToolRequest::FindLoop,
+            ToolRequest::Verify(self.verify_options.clone()),
+        ]
     }
 
     /// A step starts: the progress says so.
@@ -577,11 +539,10 @@ impl ToolsView {
     }
 }
 
-/// Run one step on the open tree and show its result in the view. `active` is the active person (the Relationship Calculator's).
+/// Run one step on the open tree and show its result in the view.
 pub fn run(
     view: &Entity<ToolsView>,
     tree: &mut Tree,
-    active: Option<&str>,
     request: ToolRequest,
     cx: &mut App,
 ) -> StepOutcome {
@@ -614,9 +575,11 @@ pub fn run(
             ) {
                 outcome.changed = Some(ToolId::Check.name());
             }
+            outcome.go_on = outcome.changed.is_some();
             view.update(cx, |v, cx| {
                 v.check = Some(CheckDone {
                     outcome: result.map_err(|e| tools::error_text(&e)),
+                    rebuilt: false,
                     took: v.took(),
                 });
                 cx.notify();
@@ -670,53 +633,23 @@ pub fn run(
                 Err(error) => fail(view, error.to_string(), cx),
             }
         }
-        ToolRequest::Rebuild | ToolRequest::RebuildRefMap | ToolRequest::RebuildGenderStat => {
+        ToolRequest::Rebuild => {
             if tree.readonly {
                 return outcome;
             }
-            let (result, title, text) = match request {
-                ToolRequest::Rebuild => (
-                    rebuild(&mut tree.db),
-                    "Secondary indexes rebuilt",
-                    "All secondary indexes have been rebuilt.",
-                ),
-                ToolRequest::RebuildRefMap => (
-                    rebuild_ref_map(&mut tree.db),
-                    "Reference maps rebuilt",
-                    "All reference maps have been rebuilt.",
-                ),
-                _ => (
-                    rebuild_gender_stat(&mut tree.db),
-                    "Gender statistics rebuilt",
-                    "Gender statistics for name gender guessing have been rebuilt.",
-                ),
-            };
+            // The gender statistics last: the rebuild of the secondary indexes reads them back from the file.
+            let result = rebuild(&mut tree.db)
+                .and_then(|_| rebuild_ref_map(&mut tree.db))
+                .and_then(|_| rebuild_gender_stat(&mut tree.db));
             match result {
                 Ok(_) => {
                     outcome.changed = Some(tool.name());
                     view.update(cx, |v, cx| {
-                        v.messages.insert(tool, (tr(title), tr(text)));
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-        ToolRequest::MergeCitations {
-            fields,
-            dont_merge_notes,
-        } => {
-            if tree.readonly {
-                return outcome;
-            }
-            match merge_citations(&mut tree.db, fields, dont_merge_notes) {
-                Ok(count) => {
-                    outcome.changed = Some(tool.name());
-                    view.update(cx, |v, cx| {
-                        v.merge_fields = fields;
-                        v.merge_dont_notes = dont_merge_notes;
-                        v.messages
-                            .insert(tool, (tr("Number of merges done"), merged_message(count)));
+                        let took = v.took();
+                        if let Some(done) = &mut v.check {
+                            done.rebuilt = true;
+                            done.took = took;
+                        }
                         cx.notify();
                     });
                 }
@@ -820,21 +753,6 @@ pub fn run(
                 Err(error) => fail(view, error.to_string(), cx),
             }
         }
-        ToolRequest::RelCalc(other) => {
-            let result = (|| -> Result<crate::relcalc::RelResult, saga_calc::tool::ToolError> {
-                let person = tree.db.get_person_from_handle(active.unwrap_or_default())?;
-                let other = tree.db.get_person_from_handle(&other)?;
-                let mut calculator = get_relationship_calculator(false, None);
-                crate::relcalc::compute(&tree.db, &mut calculator, &person, &other)
-            })();
-            match result {
-                Ok(result) => view.update(cx, |v, cx| {
-                    v.relcalc_result = Some(result);
-                    cx.notify();
-                }),
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
     }
     if !view.read(cx).errors.is_empty() {
         outcome.go_on = false;
@@ -850,11 +768,9 @@ struct TreeInfo {
     people: usize,
     readonly: bool,
     path: PathBuf,
-    /// The active person: handle and name.
-    active: Option<(Handle, String)>,
 }
 
-fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
+pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
     let id = id.into();
     let selector = id.to_string();
     div()
@@ -870,7 +786,7 @@ fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .border_color(rgb(theme::LINE))
 }
 
-fn muted(text: String) -> gpui::Div {
+pub(crate) fn muted(text: String) -> gpui::Div {
     div()
         .text_size(px(13.))
         .text_color(rgb(theme::MUTED))
@@ -878,7 +794,7 @@ fn muted(text: String) -> gpui::Div {
 }
 
 /// A banner: orange for a warning, green for a note.
-fn banner(warning: bool, title: Option<String>, text: String) -> gpui::Div {
+pub(crate) fn banner(warning: bool, title: Option<String>, text: String) -> gpui::Div {
     div()
         .flex()
         .flex_col()
@@ -977,19 +893,11 @@ impl ToolsView {
         let workspace = self.workspace.upgrade()?;
         let workspace = workspace.read(cx);
         let tree = workspace.tree()?;
-        let active = workspace.selected().and_then(|handle| {
-            let person = tree.db.get_person_from_handle(handle).ok()?;
-            let name = saga_calc::display_name::displayer()
-                .display(&person)
-                .unwrap_or_default();
-            Some((handle.to_owned(), name))
-        });
         Some(TreeInfo {
             title: tree.title.clone(),
             people: tree.people.len(),
             readonly: tree.readonly,
             path: tree.path.clone(),
-            active,
         })
     }
 
@@ -1403,6 +1311,9 @@ impl ToolsView {
             Err(error) => report = report.child(muted(error.clone())),
             Ok(CheckOutcome::ReadOnly) => {}
         }
+        if done.rebuilt {
+            report = report.child(muted(tr("The indexes of the tree were rebuilt.")));
+        }
         report.child(div().flex().pt_3().child(div().flex_1()).child(
             button("check-close", tr("Close"), false).on_click(cx.listener(|this, _, _, cx| {
                 this.check = None;
@@ -1529,11 +1440,18 @@ impl ToolsView {
             menu_label("_Run")
         };
         let run = button("verify-run", run_label, true).on_click(cx.listener(|this, _, _, cx| {
-            let options = this.verify_options.clone();
-            this.request(vec![ToolRequest::Verify(options)], cx);
+            let steps = this.verify_steps();
+            this.request(steps, cx);
         }));
-        let results = self.render_verify_results(running, cx);
-        let _ = info;
+        let results = div()
+            .flex_1()
+            .min_w_0()
+            .min_h_0()
+            .flex()
+            .flex_col()
+            .gap_4()
+            .when(!running, |d| d.children(self.render_loops(info, cx)))
+            .child(self.render_verify_results(running, cx));
         div()
             .flex()
             .flex_col()
@@ -1559,7 +1477,12 @@ impl ToolsView {
         running: bool,
         cx: &mut Context<Self>,
     ) -> gpui::Stateful<gpui::Div> {
-        let mut panel = card("verify-results").flex_1().min_w_0().p_0().gap_0();
+        let mut panel = card("verify-results")
+            .flex_1()
+            .min_w_0()
+            .min_h_0()
+            .p_0()
+            .gap_0();
         if running {
             return panel.p_5().children(self.render_progress());
         }
@@ -1751,47 +1674,35 @@ impl ToolsView {
             .collect()
     }
 
-    fn render_loops(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let tool = ToolId::FindLoop;
-        let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
-        let aside = self.loops.as_ref().map(|rows| {
-            let loops = rows
-                .iter()
-                .map(|r| r.loop_number.as_str())
-                .collect::<HashSet<_>>()
-                .len();
-            tr("%(people)d people searched · %(loops)d loops")
-                .replace("%(people)d", &info.people.to_string())
-                .replace("%(loops)d", &loops.to_string())
-        });
-        let mut column = div()
-            .flex()
-            .flex_col()
-            .gap_4()
-            .child(self.render_heading(tool, aside))
-            .children(self.error_banner(tool));
-        if running {
-            return column.children(self.render_progress()).into_any_element();
-        }
-        let Some(rows) = &self.loops else {
-            return column
-                .child(
-                    div().child(button("loop-run", menu_label("_Run"), true).on_click(
-                        cx.listener(|this, _, _, cx| this.request(vec![ToolRequest::FindLoop], cx)),
-                    )),
-                )
-                .into_any_element();
-        };
+    /// The loops found with the inconsistencies: a line when there is none, else a warning, the rows of Gramps' list, and what to do with the one chosen.
+    fn render_loops(&self, info: &TreeInfo, cx: &mut Context<Self>) -> Option<gpui::Div> {
+        let rows = self.loops.as_ref()?;
+        let block = div().flex().flex_col().flex_none().gap_3();
         if rows.is_empty() {
-            return column
-                .child(
-                    card("loop-none").child(tr("No loop was found: no one is their own ancestor.")),
-                )
-                .into_any_element();
+            return Some(
+                block.child(
+                    div()
+                        .debug_selector(|| "loop-none".to_owned())
+                        .child(banner(
+                            false,
+                            None,
+                            tr("No loop was found: no one is their own ancestor."),
+                        )),
+                ),
+            );
         }
-        column = column.child(banner(
+        let loops = rows
+            .iter()
+            .map(|r| r.loop_number.as_str())
+            .collect::<HashSet<_>>()
+            .len();
+        let block = block.child(banner(
             true,
-            None,
+            Some(
+                tr("%(people)d people searched · %(loops)d loops")
+                    .replace("%(people)d", &info.people.to_string())
+                    .replace("%(loops)d", &loops.to_string()),
+            ),
             tr("A loop makes a person their own ancestor. It is almost always a wrong link, often after a merge or an import."),
         ));
         let columns = [
@@ -1802,7 +1713,12 @@ impl ToolsView {
             (gramps("Child"), 0.27),
             (tr("Family ID"), 0.2),
         ];
-        let mut table = card("loop-table").p_0().gap_0().child(header(&columns));
+        let mut table = card("loop-table")
+            .p_0()
+            .gap_0()
+            .max_h(px(240.))
+            .overflow_y_scroll()
+            .child(header(&columns));
         for (index, row) in rows.iter().enumerate() {
             let selected = self.loop_selected == Some(index);
             let family = row.family_id.clone();
@@ -1858,41 +1774,32 @@ impl ToolsView {
             );
         }
         let selected = self.loop_selected.and_then(|i| rows.get(i)).cloned();
-        column
-            .child(table)
-            .when_some(selected, |d, row| {
-                let family = row.family_id.clone();
-                let child = row.child_id.clone();
-                d.child(
-                    div()
-                        .flex()
-                        .gap_3()
-                        .child(
-                            button(
-                                "loop-open-family",
-                                tr("Open the family %s").replace("%s", &row.family_id),
-                                true,
-                            )
-                            .on_click(cx.listener(
-                                move |_, _, _, cx| cx.emit(ToolsEvent::OpenFamily(family.clone())),
-                            )),
+        Some(block.child(table).when_some(selected, |d, row| {
+            let family = row.family_id.clone();
+            let child = row.child_id.clone();
+            d.child(
+                div()
+                    .flex()
+                    .gap_3()
+                    .child(
+                        button(
+                            "loop-open-family",
+                            tr("Open the family %s").replace("%s", &row.family_id),
+                            true,
                         )
-                        .child(
-                            button("loop-show-tree", tr("Show in the tree"), false).on_click(
-                                cx.listener(move |_, _, _, cx| {
-                                    cx.emit(ToolsEvent::ShowInTree(child.clone()))
-                                }),
-                            ),
-                        )
-                        .child(div().flex_1())
-                        .child(button("loop-run-again", tr("Run again"), false).on_click(
-                            cx.listener(|this, _, _, cx| {
-                                this.request(vec![ToolRequest::FindLoop], cx)
+                        .on_click(cx.listener(move |_, _, _, cx| {
+                            cx.emit(ToolsEvent::OpenFamily(family.clone()))
+                        })),
+                    )
+                    .child(
+                        button("loop-show-tree", tr("Show in the tree"), false).on_click(
+                            cx.listener(move |_, _, _, cx| {
+                                cx.emit(ToolsEvent::ShowInTree(child.clone()))
                             }),
-                        )),
-                )
-            })
-            .into_any_element()
+                        ),
+                    ),
+            )
+        }))
     }
 
     fn render_unused(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
@@ -3153,443 +3060,6 @@ impl ToolsView {
             })
             .collect()
     }
-
-    /// The screens of the rebuilds and of "Merge Citations": the description, the options, Run, and the text Gramps shows at the end.
-    fn render_simple(
-        &self,
-        tool: ToolId,
-        info: &TreeInfo,
-        cx: &mut Context<Self>,
-    ) -> gpui::AnyElement {
-        let running = self.running.as_ref().is_some_and(|r| r.tool == tool);
-        let mut body = card("simple-card")
-            .max_w(px(760.))
-            .child(div().text_size(px(15.)).child(tool.description()));
-        if tool == ToolId::MergeCitations {
-            body = body.child(muted(tr(
-                "Notes, media objects and data-items of matching citations will be combined.",
-            )));
-            let mut choices = div().flex().flex_wrap().gap_2();
-            for (value, msgid) in FIELDS_LABELS {
-                choices = choices.child(
-                    chip(
-                        format!("merge-fields-{value}"),
-                        tr(msgid),
-                        self.merge_fields == value,
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.merge_fields = value;
-                        cx.notify();
-                    })),
-                );
-            }
-            body = body
-                .child(label(tr("Match Threshold")))
-                .child(choices)
-                .child(
-                    checkbox(
-                        "merge-notes",
-                        tr("Don't merge if citation has notes"),
-                        self.merge_dont_notes,
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.merge_dont_notes = !this.merge_dont_notes;
-                        cx.notify();
-                    })),
-                );
-        }
-        if running {
-            body = body.children(self.render_progress());
-        } else {
-            if tool.is_batch() {
-                body = body.child(self.undo_warning(info));
-            }
-            let enabled = !info.readonly;
-            body = body.child(
-                div().child(
-                    button("simple-run", menu_label("_Run"), true)
-                        .when(!enabled, |d| d.opacity(0.5))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            if !enabled {
-                                return;
-                            }
-                            let step = match tool {
-                                ToolId::Rebuild => ToolRequest::Rebuild,
-                                ToolId::RebuildRefMap => ToolRequest::RebuildRefMap,
-                                ToolId::RebuildGenderStat => ToolRequest::RebuildGenderStat,
-                                _ => ToolRequest::MergeCitations {
-                                    fields: this.merge_fields,
-                                    dont_merge_notes: this.merge_dont_notes,
-                                },
-                            };
-                            this.request(vec![step], cx);
-                        })),
-                ),
-            );
-        }
-        if let Some((title, text)) = self.messages.get(&tool) {
-            body = body.child(banner(false, Some(title.clone()), text.clone()));
-        }
-        div()
-            .flex()
-            .flex_col()
-            .gap_4()
-            .child(self.render_heading(tool, None))
-            .children(self.error_banner(tool))
-            .child(body)
-            .into_any_element()
-    }
-
-    /// A person of the result, as a card with the gender's edge; a click opens their sheet.
-    fn relcalc_card(
-        &self,
-        id: String,
-        person: &crate::sheet::PersonCard,
-        strong: bool,
-        cx: &mut Context<Self>,
-    ) -> impl IntoElement + use<> {
-        let handle = person.handle.clone();
-        let workspace = self.workspace.clone();
-        div()
-            .id(SharedString::from(id))
-            .role(Role::Link)
-            .aria_label(format!("{} {}", person.name, person.years))
-            .w(px(250.))
-            .flex_none()
-            .flex()
-            .flex_col()
-            .px_3()
-            .py_1p5()
-            .rounded(px(10.))
-            .bg(rgb(if strong {
-                theme::ACCENT_TINT
-            } else {
-                crate::sheet_view::colors::SUBTLE
-            }))
-            .border_l_3()
-            .border_color(rgb(theme::gender_color(person.gender)))
-            .cursor_pointer()
-            .hover(|d| d.bg(rgb(theme::HOVER)))
-            .on_click(cx.listener(move |_, _, _, cx| {
-                if let Some(workspace) = workspace.upgrade() {
-                    workspace.update(cx, |ws, cx| {
-                        ws.set_section(crate::shell::Section::Person, cx);
-                        ws.select(&handle, cx);
-                    });
-                }
-            }))
-            .child(
-                div()
-                    .text_size(px(14.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .text_color(rgb(theme::INK))
-                    .line_clamp(2)
-                    .child(person.name.clone()),
-            )
-            .when(!person.years.is_empty(), |d| {
-                d.child(
-                    div()
-                        .text_size(px(12.))
-                        .text_color(rgb(theme::MUTED))
-                        .child(person.years.clone()),
-                )
-            })
-    }
-
-    /// The result: for each relationship, the relationship in large, Gramps' sentence, then the two lines of ancestors meeting at the common ancestor (a Saga addition).
-    fn render_relcalc_result(&self, active_name: &str, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let Some(result) = &self.relcalc_result else {
-            return div()
-                .id("relcalc-result")
-                .flex_1()
-                .flex()
-                .flex_col()
-                .items_center()
-                .justify_center()
-                .gap_2()
-                .py_10()
-                .text_color(rgb(theme::MUTED))
-                .child(div().text_size(px(34.)).child("⚯"))
-                .child(
-                    div().text_size(px(14.)).child(
-                        tr("Choose a person in the list to see how they are related to %s.")
-                            .replace("%s", active_name),
-                    ),
-                )
-                .into_any_element();
-        };
-        let mut body = div().id("relcalc-result").flex().flex_col().gap_6().pt_2();
-        if result.lines.is_empty() {
-            body = body.child(
-                div()
-                    .text_size(px(15.))
-                    .text_color(rgb(theme::INK))
-                    .child(result.text.trim().to_owned()),
-            );
-        }
-        let sentences: Vec<&str> = result.text.lines().collect();
-        for (i, line) in result.lines.iter().enumerate() {
-            let mut relationship = line.relationship.clone();
-            if let Some(first) = relationship.chars().next() {
-                relationship = first
-                    .to_uppercase()
-                    .chain(relationship.chars().skip(1))
-                    .collect();
-            }
-            let mut block = div()
-                .flex()
-                .flex_col()
-                .gap_3()
-                .when(i > 0, |d| {
-                    d.pt_5().border_t_1().border_color(rgb(theme::LINE))
-                })
-                .child(
-                    div()
-                        .id(SharedString::from(format!("relcalc-relationship-{i}")))
-                        .font_family(fonts::TITLE)
-                        .text_size(px(26.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::ACCENT))
-                        .child(relationship),
-                )
-                .children(sentences.get(i).map(|sentence| {
-                    div()
-                        .text_size(px(14.))
-                        .text_color(rgb(crate::sheet_view::colors::TEXT_2))
-                        .child(sentence.trim().to_owned())
-                }));
-            if let Some(ancestor) = line.line_a.last() {
-                let generations = |n: usize| {
-                    if n == 1 {
-                        tr("1 generation")
-                    } else {
-                        tr("%d generations").replace("%d", &n.to_string())
-                    }
-                };
-                let column =
-                    |key: &str, people: &[crate::sheet::PersonCard], cx: &mut Context<Self>| {
-                        let mut column = div().flex().flex_col().items_center();
-                        // From just below the common ancestor down to the person.
-                        for (g, person) in people.iter().rev().skip(1).enumerate() {
-                            column = column
-                                .child(div().w(px(2.)).h(px(14.)).bg(rgb(theme::LINE)))
-                                .child(
-                                    div()
-                                        .flex()
-                                        .items_center()
-                                        .gap_2()
-                                        .child(
-                                            div()
-                                                .w(px(28.))
-                                                .text_right()
-                                                .text_size(px(11.))
-                                                .text_color(rgb(theme::MUTED))
-                                                .child(format!("+{}", g + 1)),
-                                        )
-                                        .child(self.relcalc_card(
-                                            format!("relcalc-{i}-{key}-{g}"),
-                                            person,
-                                            g + 2 == people.len(),
-                                            cx,
-                                        ))
-                                        .child(div().w(px(28.))),
-                                );
-                        }
-                        column
-                    };
-                let ends = div()
-                    .flex()
-                    .justify_center()
-                    .gap_2()
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(
-                        [
-                            (line.line_a.len() > 1).then(|| {
-                                format!(
-                                    "{} : {}",
-                                    result.active.name,
-                                    generations(line.line_a.len() - 1)
-                                )
-                            }),
-                            (line.line_b.len() > 1).then(|| {
-                                format!(
-                                    "{} : {}",
-                                    result.other.name,
-                                    generations(line.line_b.len() - 1)
-                                )
-                            }),
-                        ]
-                        .into_iter()
-                        .flatten()
-                        .collect::<Vec<_>>()
-                        .join(" · "),
-                    );
-                let direct = line.line_a.len() == 1 || line.line_b.len() == 1;
-                block = block.child(
-                    div()
-                        .id(SharedString::from(format!("relcalc-lines-{i}")))
-                        .flex()
-                        .flex_col()
-                        .items_center()
-                        .gap_1()
-                        .p_4()
-                        .rounded(px(12.))
-                        .border_1()
-                        .border_color(rgb(theme::LINE))
-                        .child(label(if direct {
-                            tr("Direct line")
-                        } else if line.common.len() > 1 {
-                            tr("Common ancestors")
-                        } else {
-                            tr("Common ancestor")
-                        }))
-                        .child(
-                            div()
-                                .pt_1()
-                                .flex()
-                                .gap_2()
-                                .children(line.common.iter().enumerate().map(|(k, person)| {
-                                    self.relcalc_card(
-                                        format!("relcalc-{i}-common-{k}"),
-                                        person,
-                                        true,
-                                        cx,
-                                    )
-                                }))
-                                .when(line.common.is_empty(), |d| {
-                                    d.child(self.relcalc_card(
-                                        format!("relcalc-{i}-common-0"),
-                                        ancestor,
-                                        true,
-                                        cx,
-                                    ))
-                                }),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .justify_center()
-                                .items_start()
-                                .gap_8()
-                                .child(column("a", &line.line_a, cx))
-                                .child(column("b", &line.line_b, cx)),
-                        )
-                        .child(div().pt_2().child(ends)),
-                );
-            }
-            body = body.child(block);
-        }
-        body.into_any_element()
-    }
-
-    fn render_relcalc(&mut self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let tool = ToolId::RelCalc;
-        let heading = self.render_heading(tool, None);
-        let Some((_, active_name)) = info.active.clone() else {
-            return div()
-                .flex()
-                .flex_col()
-                .gap_4()
-                .child(heading)
-                .child(banner(
-                    true,
-                    Some(tr("Active person has not been set")),
-                    tr("You must select an active person for this tool to work properly."),
-                ))
-                .into_any_element();
-        };
-        let filter = crate::editor::value(&self.relcalc_filter, cx).to_lowercase();
-        if self.relcalc_matches.0 != filter {
-            let matches = self
-                .workspace
-                .upgrade()
-                .and_then(|w| {
-                    w.read(cx).tree().map(|tree| {
-                        tree.people
-                            .iter()
-                            .filter(|row| filter.is_empty() || row.search.contains(&filter))
-                            .take(200)
-                            .map(|row| {
-                                (
-                                    row.row.handle.clone(),
-                                    format!("{} · {}", row.label, row.row.saga_id),
-                                )
-                            })
-                            .collect()
-                    })
-                })
-                .unwrap_or_default();
-            self.relcalc_matches = (filter, matches);
-        }
-        let mut people = div()
-            .id("relcalc-people")
-            .flex()
-            .flex_col()
-            .flex_1()
-            .min_h_0()
-            .overflow_y_scroll();
-        for (index, (handle, text)) in self.relcalc_matches.1.iter().enumerate() {
-            let selected = self.relcalc_other.as_ref() == Some(handle);
-            let handle = handle.clone();
-            people = people.child(
-                div()
-                    .id(SharedString::from(format!("relcalc-person-{index}")))
-                    .px_2()
-                    .py_1()
-                    .rounded(px(6.))
-                    .text_size(px(14.))
-                    .cursor_pointer()
-                    .when(selected, |d| d.bg(rgb(theme::ACCENT_TINT)))
-                    .when(!selected, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        // `on_apply_clicked` runs on each change of the selection.
-                        this.relcalc_other = Some(handle.clone());
-                        this.request(vec![ToolRequest::RelCalc(handle.clone())], cx);
-                    }))
-                    .child(text.clone()),
-            );
-        }
-        let title = tr("Relationship to %(person_name)s").replace("%(person_name)s", &active_name);
-        div()
-            .flex()
-            .flex_col()
-            .flex_1()
-            .min_h_0()
-            .gap_4()
-            .child(heading)
-            .children(self.error_banner(tool))
-            .child(
-                div()
-                    .flex()
-                    .flex_1()
-                    .min_h_0()
-                    .gap_4()
-                    .child(
-                        card("relcalc-list")
-                            .w(px(360.))
-                            .flex_none()
-                            .child(label(tr("Select a person to determine the relationship")))
-                            .child(Input::new(&self.relcalc_filter))
-                            .child(people),
-                    )
-                    .child(
-                        card("relcalc-text")
-                            .flex_1()
-                            .min_w_0()
-                            .overflow_y_scroll()
-                            .child(
-                                div()
-                                    .font_family(fonts::TITLE)
-                                    .text_size(px(18.))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(title),
-                            )
-                            .child(self.render_relcalc_result(&active_name, cx)),
-                    ),
-            )
-            .into_any_element()
-    }
 }
 
 impl Render for ToolsView {
@@ -3608,14 +3078,11 @@ impl Render for ToolsView {
             (Screen::Tool(tool), Some(info)) => match tool {
                 ToolId::Check => self.render_check(info, cx),
                 ToolId::Verify => self.render_verify(info, cx),
-                ToolId::FindLoop => self.render_loops(info, cx),
                 ToolId::RemoveUnused => self.render_unused(info, cx),
                 ToolId::NormalizeSources => self.render_normalize(info, cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
-                ToolId::RelCalc => self.render_relcalc(info, cx),
                 ToolId::FindDuplicates => self.render_overview(cx),
-                _ => self.render_simple(tool, info, cx),
             },
         };
         div()

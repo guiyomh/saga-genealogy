@@ -17,7 +17,7 @@ L'écran d'accueil propose de partir d'un arbre vide, d'ouvrir un arbre existant
 
    ![La fiche d'une nouvelle personne](../images/fr/new-person.webp)
 
-Cette première personne devient la **souche de l'arbre** : c'est à partir d'elle que Saga compte les numéros Sosa et les liens de parenté. Pour en choisir une autre, ouvrez sa fiche et cliquez sur **Définir comme souche**.
+Cette première personne devient la **souche de l'arbre** : c'est à partir d'elle que Saga compte les numéros Sosa et les liens de parenté. Pour en choisir une autre, ouvrez sa fiche et cliquez sur **Définir comme souche**. **Lien de parenté avec…**, sur la même fiche, dit comment cette personne est parente de n'importe quelle autre de l'arbre.
 
 ## Ajouter la famille
 

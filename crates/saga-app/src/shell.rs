@@ -49,6 +49,7 @@ use crate::reading::ReadingEvent;
 use crate::record_editor::{
     AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
 };
+use crate::relationship_view::{RelationshipEvent, RelationshipView};
 use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
@@ -463,6 +464,8 @@ pub struct Workspace {
     pub(crate) welcome: Entity<welcome::Welcome>,
     /// The Tools section (D23 to D27).
     tools: Entity<ToolsView>,
+    /// "Relationship with…" of the person sheet, when open.
+    relationship: Option<Entity<RelationshipView>>,
     /// The Reports section (`crate::reports_view`).
     reports: Entity<ReportsView>,
     /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
@@ -568,7 +571,7 @@ impl Workspace {
         let welcome = welcome::Welcome::new(window, cx);
         let workspace = cx.weak_entity();
         let reports = cx.new(|_| ReportsView::new(workspace.clone()));
-        let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
+        let tools = cx.new(|_| ToolsView::new(workspace));
         cx.subscribe_in(&tools, window, |this, _, event: &ToolsEvent, window, cx| {
             this.tools_event(event, window, cx);
         })
@@ -649,6 +652,7 @@ impl Workspace {
             lists,
             sourcing_filter: None,
             welcome,
+            relationship: None,
             tools,
             reports,
             merges: Merges::default(),
@@ -3338,6 +3342,7 @@ impl Workspace {
     pub fn set_section(&mut self, section: Section, cx: &mut Context<Self>) {
         if self.section_enabled(section) && (self.tree.is_some() || section.without_tree()) {
             self.merges.dupes_shown = false;
+            self.relationship = None;
             self.section = section;
             self.refresh_section(cx);
         }
@@ -4267,13 +4272,48 @@ impl Workspace {
         }
     }
 
+    /// "Relationship with…" from the person sheet: the Relationship Calculator about this person, in place of the sheet.
+    pub fn open_relationship(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(name) = self
+            .tree
+            .as_ref()
+            .and_then(|tree| tree.db.get_person_from_handle(person).ok())
+            .map(|p| {
+                saga_calc::display_name::displayer()
+                    .display(&p)
+                    .unwrap_or_default()
+            })
+        else {
+            return;
+        };
+        let workspace = cx.entity().downgrade();
+        let person = person.to_owned();
+        let view = cx.new(|cx| RelationshipView::new(workspace, person, name, window, cx));
+        cx.subscribe(&view, |this, _, event: &RelationshipEvent, cx| {
+            this.relationship = None;
+            if let RelationshipEvent::Show(handle) = event {
+                this.select(handle, cx);
+            }
+            cx.notify();
+        })
+        .detach();
+        let filter = view.read(cx).filter.clone();
+        filter.update(cx, |state, cx| state.focus(window, cx));
+        self.relationship = Some(view);
+        cx.notify();
+    }
+
+    /// The "Relationship with…" screen, when open.
+    pub fn relationship_view(&self) -> Option<&Entity<RelationshipView>> {
+        self.relationship.as_ref()
+    }
+
     /// Run one step of a tool on the open tree, at once (the tests run tools so): whether the next step may run.
     pub fn run_tool_step(&mut self, step: ToolRequest, cx: &mut Context<Self>) -> bool {
-        let active = self.selected.clone();
         let Some(tree) = &mut self.tree else {
             return false;
         };
-        let outcome = crate::tools_view::run(&self.tools, tree, active.as_deref(), step, cx);
+        let outcome = crate::tools_view::run(&self.tools, tree, step, cx);
         if let Some(message) = outcome.changed {
             self.changed(Some(message), cx);
         }
@@ -4767,6 +4807,7 @@ impl Workspace {
         if self.selected.as_deref() != Some(handle) {
             self.name_form = None;
             self.association_form = None;
+            self.relationship = None;
         }
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
@@ -6361,6 +6402,13 @@ impl Workspace {
                                 this.reports.update(cx, |view, cx| view.show_overview(cx));
                             }))
                         };
+                        let relationship: Navigate = {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.sheet_add_open = false;
+                                this.open_relationship(&person, window, cx)
+                            }))
+                        };
                         let writable = self.tree.as_ref().is_some_and(|t| !t.readonly);
                         let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
                         let media = MediaNav {
@@ -6376,6 +6424,7 @@ impl Workspace {
                             sheet_view::SheetFrame {
                                 in_tree: Some(in_tree),
                                 reports: Some(reports),
+                                relationship: Some(relationship),
                                 name_form,
                                 association_form,
                                 width: self.content_width(),
@@ -6450,7 +6499,14 @@ impl Render for Workspace {
                         && self.section != Section::Tools
                         && self.section != Section::Reports
                         && !self.section.is_list(),
-                    |d| d.child(self.render_person(cx)),
+                    |d| match self
+                        .relationship
+                        .clone()
+                        .filter(|_| self.section == Section::Person)
+                    {
+                        Some(view) => d.child(view),
+                        None => d.child(self.render_person(cx)),
+                    },
                 )
                 .into_any_element()
         } else {

@@ -8,7 +8,7 @@ Un fichier GEDCOM apporte souvent des sources en désordre et des lieux écrits 
 
 Après un import, chaque acte peut être devenu une source à part, dont le titre contient un lien vers le site des archives. L'outil en fait une bibliothèque rangée : un dépôt par service d'archives, une source par registre, une citation par acte.
 
-1. Ouvrez **Outils**, puis **Normaliser les sources à partir des liens web**.
+1. Ouvrez **Outils**, puis **Ranger les sources**.
 2. Cliquez sur **Aperçu**.
 3. Décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
 
@@ -22,7 +22,7 @@ Faites ce rangement **avant** de [télécharger les images des actes](actes-et-m
 
 « Laon, 02408, Aisne, Picardie, France » est un seul texte. L'outil en fait des lieux emboîtés (Laon, dans l'Aisne, en France), retrouve les communes sur Wikidata avec leur nom officiel et leurs coordonnées, et réunit les lieux en double.
 
-1. Ouvrez **Outils**, puis **Normaliser les lieux**.
+1. Ouvrez **Outils**, puis **Ranger les lieux**.
 2. Demandez l'aperçu. Il faut Internet ; seuls les noms et les codes des lieux sont envoyés à Wikidata, jamais les personnes.
 3. Vérifiez les fusions douteuses, décochées au départ, puis cliquez sur **Appliquer**.
 
@@ -30,6 +30,8 @@ Les lieux qui ont des coordonnées apparaissent ensuite sur une carte, dans **Li
 
 ## Vérifier l'arbre
 
-- **Vérifier les données** signale ce qui paraît impossible ou rare : une mère de 70 ans, un décès avant une naissance.
-- **Rechercher une boucle dans la base de données** trouve les personnes qui seraient leur propre ancêtre.
-- **Vérifier et réparer la base de données** corrige les liens cassés. Laissez cochée la sauvegarde qu'il propose de faire avant.
+Dans **Outils**, sous **Contrôler l'arbre** :
+
+- **Chercher les incohérences** signale ce qui paraît impossible ou rare : une mère de 70 ans, un décès avant une naissance, quelqu'un qui serait son propre ancêtre. Il ne modifie rien.
+- **Supprimer les éléments inutilisés** liste les évènements, sources, lieux, médias et notes que plus rien n'utilise, et supprime ceux que vous choisissez.
+- **Réparer l'arbre** corrige les liens cassés et reconstruit les index du fichier. Laissez cochée la sauvegarde qu'il propose de faire avant.
