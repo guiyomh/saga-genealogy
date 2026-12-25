@@ -231,10 +231,14 @@ struct PrivateDir(PathBuf);
 impl PrivateDir {
     fn new() -> std::io::Result<Self> {
         let path = std::env::temp_dir().join(format!("saga-verify-{}", create_id()));
-        let mut builder = std::fs::DirBuilder::new();
         #[cfg(unix)]
-        std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-        builder.create(&path)?;
+        {
+            use std::os::unix::fs::DirBuilderExt;
+            std::fs::DirBuilder::new().mode(0o700).create(&path)?;
+        }
+        // Elsewhere, the temporary folder is already the user's own.
+        #[cfg(not(unix))]
+        std::fs::create_dir(&path)?;
         Ok(PrivateDir(path))
     }
 }
