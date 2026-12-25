@@ -309,7 +309,10 @@ fn test_tool_check() {
     let example =
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/data.gramps");
     let tree = format!("{TREE_NAME}_check");
+    // Each run writes the list of recent trees, by which `-O` finds one: two at a time, one loses what the other wrote.
+    let guard = control.lock.lock().unwrap_or_else(|e| e.into_inner());
     let out = control.call(&["-C", &tree, "--import", example.to_str().expect("utf-8")]);
+    drop(guard);
     assert_eq!(out.status.code(), Some(0), "the tree is created: {out:?}");
     control.cli(
         &[
