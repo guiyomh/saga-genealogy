@@ -44,8 +44,20 @@ pub(crate) fn safe_name(name: &str) -> String {
     }
 }
 
+/// The folder of the images of `link`, in the media folder: the name of its archive.
+pub(crate) fn image_folder(link: &str) -> String {
+    site_of(link)
+        .map(|site| site.name.to_owned())
+        .unwrap_or_else(|| tr("Records"))
+}
+
 /// Where the image of `link` is kept: `<media base>/<archive>/<file name>`; the folder of the tree when the base path cannot be expanded.
 pub fn image_path(paths: &MediaPaths, link: &str, file_name: &str) -> PathBuf {
+    path_in(paths, &image_folder(link), file_name)
+}
+
+/// `<media base>/<folder>/<file name>`, as [`image_path`].
+pub(crate) fn path_in(paths: &MediaPaths, folder: &str, file_name: &str) -> PathBuf {
     let base = saga_db::file::expand_media_path(
         paths.mediapath.as_deref(),
         paths.save_path.as_deref(),
@@ -54,11 +66,8 @@ pub fn image_path(paths: &MediaPaths, link: &str, file_name: &str) -> PathBuf {
     .ok()
     .or_else(|| paths.save_path.clone())
     .unwrap_or_else(|| ".".to_owned());
-    let folder = site_of(link)
-        .map(|site| site.name.to_owned())
-        .unwrap_or_else(|| tr("Records"));
     Path::new(&base)
-        .join(safe_name(&folder))
+        .join(safe_name(folder))
         .join(safe_name(file_name))
 }
 

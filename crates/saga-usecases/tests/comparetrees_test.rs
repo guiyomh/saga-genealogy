@@ -1,0 +1,382 @@
+//! "Compare with another tree", a Saga addition: what the tree of someone else says more (`saga_calc::tool::comparetrees`), and adding what the user chose (`saga_usecases::comparetrees`). Both trees are of an invented family (`crates/saga-calc/tests/data/compare-mine.ged` and `compare-theirs.ged`).
+
+mod common;
+
+use std::path::{Path, PathBuf};
+
+use common::TempDir;
+use saga_calc::tool::comparetrees::{
+    Answers, Category, Change, Comparison, Field, Link, Offer, Row, Side,
+};
+use saga_db::DbGeneric;
+use saga_db::user::NoUser;
+use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::family::Family;
+use saga_model::person::Person;
+use saga_model::place::Place;
+use saga_model::placeref::PlaceRef;
+use saga_model::src::Source;
+use saga_usecases::comparetrees::{Choice, OtherTree, add, of_name, read};
+
+fn data(name: &str) -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../saga-calc/tests/data")
+        .join(name)
+}
+
+/// The user's tree, whose Vertou is in the Loire-Atlantique.
+fn tree(dir: &TempDir) -> DbGeneric {
+    let path = dir.file("tree.saga");
+    DbGeneric::create(&path, "tree").unwrap().close().unwrap();
+    saga_usecases::exchange::import_into_tree(&path, &data("compare-mine.ged"), Box::new(NoUser))
+        .unwrap();
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let mut vertou = db.iter_objects::<Place>().next().unwrap().unwrap();
+    db.with_txn("places", |db, trans| -> Result<(), saga_db::DbError> {
+        let mut department = Place::new();
+        department.name.value = "Loire-Atlantique".to_owned();
+        department.code = "44".to_owned();
+        let outer = db.add(&mut department, trans, true)?;
+        vertou.name.value = "Vertou".to_owned();
+        vertou.placeref_list = vec![PlaceRef {
+            r#ref: Some(outer),
+            ..PlaceRef::default()
+        }];
+        db.commit(&mut vertou, trans, None);
+        Ok(())
+    })
+    .unwrap();
+    db
+}
+
+fn theirs(dir: &TempDir) -> OtherTree {
+    let photos = dir.file("photos/old");
+    std::fs::create_dir_all(&photos).unwrap();
+    std::fs::write(photos.join("jean.jpg"), b"an image").unwrap();
+    read(
+        &data("compare-theirs.ged"),
+        Some(&dir.file("photos")),
+        Box::new(NoUser),
+    )
+    .unwrap()
+}
+
+fn side<'a>(list: &'a [Side], name: &str) -> &'a Side {
+    list.iter()
+        .find(|s| s.name.to_lowercase() == name.to_lowercase())
+        .unwrap_or_else(|| panic!("{name} is not in {:?}", names(list)))
+}
+
+fn names(list: &[Side]) -> Vec<&str> {
+    list.iter().map(|s| s.name.as_str()).collect()
+}
+
+fn row(side: &Side, wanted: impl Fn(&Field) -> bool) -> &Row {
+    side.rows.iter().find(|r| wanted(&r.field)).unwrap()
+}
+
+/// Everything ticked at first for the people of both trees, and these people.
+fn choice(comparison: &Comparison, people: &[&str]) -> Choice {
+    let mut choice = Choice::default();
+    let new = comparison
+        .absent
+        .iter()
+        .filter(|s| people.contains(&s.name.as_str()));
+    choice.people = new.clone().map(|s| s.theirs.clone()).collect();
+    for row in comparison.common.iter().chain(new).flat_map(|s| &s.rows) {
+        if let (true, Offer::Take(id)) = (row.default, &row.offer) {
+            choice.rows.insert(id.clone());
+        }
+    }
+    choice
+}
+
+fn person(db: &DbGeneric, given: &str, birth: i64) -> Person {
+    db.iter_objects::<Person>()
+        .filter_map(Result::ok)
+        .find(|p| {
+            p.primary_name.first_name == given
+                && p.get_birth_ref().is_none_or(|r| {
+                    let event: Event = db.get_from_handle(r.r#ref.as_ref().unwrap()).unwrap();
+                    (event.date.get_year() - birth).abs() < 3
+                })
+        })
+        .unwrap()
+}
+
+fn events(db: &DbGeneric, person: &Person) -> Vec<(String, String, String)> {
+    person
+        .event_ref_list
+        .iter()
+        .map(|r| {
+            let event: Event = db.get_from_handle(r.r#ref.as_ref().unwrap()).unwrap();
+            (
+                event.r#type.to_string(),
+                saga_model::datebase::get_date(&event),
+                saga_usecases::labels::place_of(db, &event),
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn says_what_the_other_tree_has_more() {
+    let dir = TempDir::new("compare");
+    let (db, theirs) = (tree(&dir), theirs(&dir));
+    assert_eq!(theirs.author(), "Paul Girard");
+    let found = theirs.compare(&db, &Answers::default());
+    assert_eq!(
+        names(&found.common),
+        ["Auguste Moreau", "Jean Moreau", "Rosalie Moreau"]
+    );
+    // Louis and Marie: nothing but relatives, who are among the absent.
+    assert_eq!(found.same, 2);
+    let jean = side(&found.common, "Jean Moreau");
+    let birth = row(jean, |f| matches!(f, Field::Date(12, _)));
+    assert_eq!((birth.change, birth.default), (Change::Refine, true));
+    assert_eq!(birth.source, "Registres de Vertou, acte n° 27");
+    let place = row(jean, |f| matches!(f, Field::Place(12, _)));
+    assert_eq!(place.mine, "Vertou, Loire-Atlantique");
+    assert_eq!(place.theirs, "la Barbinière, Vertou, Loire-Atlantique");
+    assert_eq!((place.change, place.default), (Change::Refine, false));
+    let death = row(jean, |f| matches!(f, Field::Place(13, _)));
+    assert_eq!(death.theirs, "Nantes, Loire-Atlantique");
+    assert_eq!(death.written, "NANTES (44)");
+    assert_eq!(death.new_place.as_deref(), Some("Loire-Atlantique"));
+    // Two dates of marriage: the user's stays unless they ask for both.
+    let marriage = row(jean, |f| matches!(f, Field::Date(1, _)));
+    assert_eq!((marriage.change, marriage.default), (Change::Differ, false));
+    assert!(
+        !jean
+            .rows
+            .iter()
+            .any(|r| matches!(r.field, Field::Place(1, _)))
+    );
+    let media: Vec<(&str, bool)> = jean
+        .rows
+        .iter()
+        .filter(|r| r.category == Category::Media)
+        .map(|r| (r.theirs.as_str(), r.offer != Offer::NoFile))
+        .collect();
+    assert_eq!(
+        media,
+        [
+            ("Jean Moreau", true),
+            ("Jean en 1900", true),
+            ("Perdue", false)
+        ]
+    );
+    let family: Vec<(Link, bool, bool)> = jean
+        .rows
+        .iter()
+        .filter_map(|r| match r.field {
+            Field::Relative(link, _) => Some((
+                link,
+                r.offer == Offer::Same,
+                matches!(r.offer, Offer::Person(_)),
+            )),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(
+        family,
+        [
+            (Link::Father, true, false),
+            (Link::Mother, false, true),
+            (Link::Sibling, false, true),
+            // Pierre is to confirm.
+            (Link::Sibling, false, false),
+            (Link::Sibling, true, false),
+            (Link::Spouse, true, false),
+            (Link::Child, true, false),
+            (Link::Child, false, true),
+        ]
+    );
+    // Those around, the closest first; nobody links Anne to the user's people.
+    assert_eq!(
+        names(&found.absent),
+        [
+            "Jeanne Bossis",
+            "François Moreau",
+            "Louis Moreau",
+            "Mathurin Bossis"
+        ]
+    );
+    let jeanne = side(&found.absent, "Jeanne Bossis");
+    assert_eq!(
+        jeanne.relation,
+        Some((Link::Mother, "Jean Moreau".to_owned()))
+    );
+    let death = row(jeanne, |f| matches!(f, Field::Date(13, _)));
+    assert_eq!(
+        (death.written.as_str(), death.theirs.as_str()),
+        ("ABT 1879", "about 1879")
+    );
+    assert_eq!(found.doubts.len(), 1);
+    assert_eq!(found.doubts[0].names.1, "Pierre Moreau");
+}
+
+#[test]
+fn an_answer_puts_the_person_with_the_common_or_the_absent() {
+    let dir = TempDir::new("compare-answers");
+    let (db, theirs) = (tree(&dir), theirs(&dir));
+    let doubt = theirs.compare(&db, &Answers::default()).doubts[0].clone();
+    let pair = (doubt.theirs.clone(), doubt.mine.clone());
+    let same = Answers {
+        same: vec![pair.clone()],
+        ..Answers::default()
+    };
+    let found = theirs.compare(&db, &same);
+    assert!(found.doubts.is_empty());
+    assert_eq!(found.pairs[&doubt.theirs], doubt.mine);
+    let different = Answers {
+        different: [pair].into(),
+        ..Answers::default()
+    };
+    let found = theirs.compare(&db, &different);
+    assert!(found.doubts.is_empty());
+    assert!(names(&found.absent).contains(&"Pierre Moreau"));
+    let unknown = Answers {
+        unknown: [doubt.theirs.clone()].into(),
+        ..Answers::default()
+    };
+    let found = theirs.compare(&db, &unknown);
+    assert!(found.doubts.is_empty() && !names(&found.absent).contains(&"Pierre Moreau"));
+}
+
+#[test]
+fn adds_what_is_ticked_in_one_change() {
+    let dir = TempDir::new("compare-add");
+    let (mut db, theirs) = (tree(&dir), theirs(&dir));
+    let found = theirs.compare(&db, &Answers::default());
+    let mut choice = choice(&found, &["Jeanne Bossis", "François Moreau"]);
+    // The other date of the marriage too.
+    let jean = side(&found.common, "Jean Moreau");
+    if let Offer::Take(id) = &row(jean, |f| matches!(f, Field::Date(1, _))).offer {
+        choice.rows.insert(id.clone());
+    }
+    let (added, name) = add(&mut db, &theirs, &found, &choice, "Paul Girard")
+        .unwrap()
+        .unwrap();
+    assert_eq!((added.people, added.images), (2, 2));
+    assert_eq!(name, "Take from the family tree of Paul Girard");
+    let jean = person(&db, "Jean", 1842);
+    assert_eq!(
+        events(&db, &jean),
+        [
+            (
+                "Birth".into(),
+                "1842-03-14".into(),
+                "Vertou, Loire-Atlantique".into()
+            ),
+            (
+                "Death".into(),
+                "1911-11-02".into(),
+                "Nantes, Loire-Atlantique".into()
+            ),
+            ("Occupation".into(), "1870".into(), String::new()),
+        ]
+    );
+    assert_eq!((jean.note_list.len(), jean.media_list.len()), (1, 2));
+    // The new mother and the new brother are in the family the user had.
+    let family: Family = db.get_from_handle(&jean.parent_family_list[0]).unwrap();
+    let jeanne = person(&db, "Jeanne", 1815);
+    assert_eq!(family.mother_handle, jeanne.handle);
+    assert_eq!(jeanne.family_list, jean.parent_family_list);
+    let francois = person(&db, "François", 1845);
+    assert_eq!(francois.parent_family_list, jean.parent_family_list);
+    assert_eq!(family.child_ref_list.len(), 3);
+    // The user's date of the marriage stays, the other one is beside it.
+    let union: Family = db.get_from_handle(&jean.family_list[0]).unwrap();
+    let marriages: Vec<i64> = union
+        .event_ref_list
+        .iter()
+        .map(|r| {
+            let event: Event = db.get_from_handle(r.r#ref.as_ref().unwrap()).unwrap();
+            event.date.get_day()
+        })
+        .collect();
+    assert_eq!(marriages, [9, 6]);
+    // One Rezé, one Nantes, both in the user's department.
+    let mut places: Vec<String> = db
+        .iter_objects::<Place>()
+        .map(|p| p.unwrap().name.value)
+        .collect();
+    places.sort();
+    assert_eq!(places, ["Loire-Atlantique", "Nantes", "Rezé", "Vertou"]);
+    // All of it cites the other tree, with a low confidence.
+    let birth: Event = db
+        .get_from_handle(jean.get_birth_ref().unwrap().r#ref.as_ref().unwrap())
+        .unwrap();
+    let cited: Vec<(String, String, i64)> = birth
+        .citation_list
+        .iter()
+        .map(|h| {
+            let citation: Citation = db.get_from_handle(h).unwrap();
+            let source: Source = db
+                .get_from_handle(citation.source_handle.as_ref().unwrap())
+                .unwrap();
+            (source.title, citation.page, citation.confidence)
+        })
+        .collect();
+    assert_eq!(
+        cited,
+        [
+            ("Registres de Vertou".to_owned(), "acte n° 27".to_owned(), 2),
+            (
+                "Family tree of Paul Girard".to_owned(),
+                "Registres de Vertou, acte n° 27".to_owned(),
+                1
+            ),
+        ]
+    );
+    assert!(
+        dir.file("Family tree of Paul Girard/Jean Moreau.jpg")
+            .is_file()
+    );
+    // Compared again, what was taken is not offered twice.
+    let again = theirs.compare(&db, &Answers::default());
+    let jean_again = side(&again.common, "Jean Moreau");
+    let ticked: Vec<&Row> = jean_again.rows.iter().filter(|r| r.default).collect();
+    assert!(ticked.is_empty(), "{ticked:#?}");
+    assert_eq!(names(&again.absent), ["Louis Moreau", "Mathurin Bossis"]);
+    // And one Undo takes it all back.
+    let people = db.get_number_of(saga_db::dbconst::ObjKey::Person);
+    db.undo().unwrap();
+    assert_eq!(
+        db.get_number_of(saga_db::dbconst::ObjKey::Person),
+        people - 2
+    );
+    assert_eq!(db.iter_objects::<Place>().count(), 2);
+}
+
+#[test]
+fn french_elides_before_a_vowel() {
+    assert_eq!(of_name("Arbre de %s", "Paul"), "Arbre de Paul");
+    assert_eq!(of_name("Arbre de %s", "Élise"), "Arbre d’Élise");
+}
+
+/// Run by hand: how long a tree of 2,000 people takes.
+#[test]
+#[ignore]
+fn compares_a_large_tree_quickly() {
+    let dir = TempDir::new("compare-large");
+    let path = common::example_saga(&dir.file("example.saga"));
+    let db = DbGeneric::load(&path, true).unwrap();
+    let theirs = read(&path, None, Box::new(NoUser)).unwrap();
+    let start = std::time::Instant::now();
+    let found = theirs.compare(&db, &Answers::default());
+    println!(
+        "{:?}: {} pairs, {} common, {} absent, {} doubts",
+        start.elapsed(),
+        found.pairs.len(),
+        found.common.len(),
+        found.absent.len(),
+        found.doubts.len()
+    );
+    for side in found.common.iter().take(5) {
+        println!("{side:#?}");
+    }
+}

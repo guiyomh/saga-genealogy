@@ -1071,38 +1071,10 @@ impl<'a> GedcomWriter<'a> {
 
     /// `_date`.
     fn date(&mut self, level: usize, date: &Date) {
-        self.datewritten = true;
-        let start = date.get_start_date();
-        if start != Date::EMPTY {
-            let cal = date.get_calendar().code();
-            let mod_ = date.get_modifier();
-            let quality = if mod_ == Modifier::None {
-                date.get_quality().code()
-            } else {
-                -1
-            };
-            let m = mod_.code();
-            let val = if mod_ == Modifier::Span {
-                format!(
-                    "FROM {} TO {}",
-                    make_gedcom_date(start, cal, m, -1),
-                    make_gedcom_date(date.get_stop_date(), cal, m, -1)
-                )
-            } else if mod_ == Modifier::Range {
-                format!(
-                    "BET {} AND {}",
-                    make_gedcom_date(start, cal, m, -1),
-                    make_gedcom_date(date.get_stop_date(), cal, m, -1)
-                )
-            } else {
-                make_gedcom_date(start, cal, m, quality)
-            };
-            self.w(level, "DATE", &val);
-        } else if !date.get_text().is_empty() {
-            let text = date.get_text().to_owned();
+        let text = gedcom_date(date);
+        self.datewritten = text.is_some();
+        if let Some(text) = text {
             self.w(level, "DATE", &text);
-        } else {
-            self.datewritten = false;
         }
     }
 
@@ -1401,6 +1373,36 @@ pub fn export_data_with_user(
             errors: vec![format!("{}\n{err}", tr("GEDCOM Export failed"))],
         },
     }
+}
+
+/// A date as `_date` writes it in a GEDCOM file, "ABT 1879"; `None` for no date.
+pub fn gedcom_date(date: &Date) -> Option<String> {
+    let start = date.get_start_date();
+    if start == Date::EMPTY {
+        return Some(date.get_text().to_owned()).filter(|text| !text.is_empty());
+    }
+    let cal = date.get_calendar().code();
+    let modifier = date.get_modifier();
+    let quality = if modifier == Modifier::None {
+        date.get_quality().code()
+    } else {
+        -1
+    };
+    let m = modifier.code();
+    let half = |half, quality| make_gedcom_date(half, cal, m, quality);
+    Some(match modifier {
+        Modifier::Span => format!(
+            "FROM {} TO {}",
+            half(start, -1),
+            half(date.get_stop_date(), -1)
+        ),
+        Modifier::Range => format!(
+            "BET {} AND {}",
+            half(start, -1),
+            half(date.get_stop_date(), -1)
+        ),
+        _ => half(start, quality),
+    })
 }
 
 #[cfg(test)]

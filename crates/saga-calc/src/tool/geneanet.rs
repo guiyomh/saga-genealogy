@@ -315,11 +315,11 @@ pub struct PlannedPerson {
     pub sure: bool,
 }
 
-fn names(person: &Person) -> impl Iterator<Item = &Name> {
+pub(super) fn names(person: &Person) -> impl Iterator<Item = &Name> {
     std::iter::once(&person.primary_name).chain(&person.alternate_names)
 }
 
-fn name_key(name: &Name) -> String {
+pub(super) fn name_key(name: &Name) -> String {
     key(&format!("{} {}", name.first_name, name.get_surname()))
 }
 
@@ -331,7 +331,7 @@ fn bears(db: &dyn ReadDb, person: Option<&Handle>, relative: &Relative) -> bool 
 }
 
 /// The years of birth and death, 0 when not known.
-fn years(db: &dyn ReadDb, person: &Person) -> (i64, i64) {
+pub(super) fn years(db: &dyn ReadDb, person: &Person) -> (i64, i64) {
     let birth = get_birth_or_fallback(db, person, None).ok().flatten();
     let death = get_death_or_fallback(db, person, None).ok().flatten();
     let year = |found: Option<crate::utils_db::FallbackEvent>| {
@@ -484,7 +484,7 @@ impl Known {
 }
 
 /// The addresses of a media object: its path, and those its attributes keep once a file took its place ("Web address").
-fn addresses(media: &Media) -> impl Iterator<Item = &str> {
+pub(super) fn addresses(media: &Media) -> impl Iterator<Item = &str> {
     std::iter::once(media.path.as_str())
         .chain(media.attribute_list.iter().map(|a| a.value.as_str()))
         .filter(|text| crate::remotemedia::is_remote(text))

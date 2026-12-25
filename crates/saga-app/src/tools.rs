@@ -97,6 +97,8 @@ pub enum ToolId {
     DuplicateRecords,
     /// "Add the images from Geneanet", a Saga addition.
     Geneanet,
+    /// "Compare with another tree", a Saga addition.
+    CompareTrees,
 }
 
 /// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
@@ -110,7 +112,7 @@ pub struct ToolInfo {
 }
 
 /// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 14] = [
+pub const TOOLS: [ToolInfo; 15] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         saga_id: "dupfind",
@@ -137,6 +139,13 @@ pub const TOOLS: [ToolInfo; 14] = [
         saga_id: "geneanet",
         name: "Add the images from Geneanet",
         description: "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there.",
+        category: Category::Processing,
+    },
+    ToolInfo {
+        id: ToolId::CompareTrees,
+        saga_id: "comparetrees",
+        name: "Compare with another tree",
+        description: "Shows what someone else's tree has more than yours, and adds what you choose.",
         category: Category::Processing,
     },
     ToolInfo {
@@ -237,6 +246,7 @@ impl ToolId {
             ToolId::MergeCitations | ToolId::DuplicateRecords => "tool-merge",
             ToolId::NormalizeSources => "tool-links",
             ToolId::Geneanet => "media",
+            ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
             ToolId::Rebuild => "tool-rebuild",
