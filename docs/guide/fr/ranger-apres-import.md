@@ -4,15 +4,15 @@
 
 Un fichier GEDCOM apporte souvent des noms écrits de plusieurs façons, des sources en désordre et des lieux écrits d'un seul tenant. Trois outils y mettent de l'ordre. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois.
 
-## Ranger les noms
+## Corriger les noms
 
 Un import mélange souvent « MOREAU », « Moreau » et « moreau ». L'outil les écrit tous de la même façon.
 
-1. Ouvrez **Outils**, puis **Ranger les noms**.
+1. Ouvrez **Outils**, puis **Corriger les noms**.
 2. Pour les noms, puis pour les prénoms, choisissez **Capitale + minuscules**, **MAJUSCULES**, **minuscules** ou **Ne pas changer**.
 3. Cliquez sur **Aperçu**, décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
 
-![L'aperçu des noms rangés](../images/fr/tidy-names.webp)
+![L'aperçu des noms corrigés](../images/fr/correct-names.webp)
 
 Avec **Capitale + minuscules**, « DE LA TOUR » devient « de La Tour », et « McDonald » reste tel quel. Un accent absent des majuscules ne revient pas : « HELENE » devient « Helene ».
 

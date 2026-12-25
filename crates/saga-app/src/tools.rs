@@ -8,7 +8,7 @@
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`RecordsModel`] over `saga_calc::tool::duplicaterecords`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
-//! - the preview of "Tidy the names", a Saga addition ([`NamesModel`] over `saga_calc::tool::normalizenames`);
+//! - the preview of "Correct the names", a Saga addition ([`NamesModel`] over `saga_calc::tool::normalizenames`);
 //! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
 //! Deviations are recorded in `port/notes.md`, M7, batch 12, and M9.
@@ -63,7 +63,7 @@ pub enum ToolId {
     FindDuplicates,
     /// "Duplicate records", a Saga addition.
     DuplicateRecords,
-    /// "Tidy the names", a Saga addition.
+    /// "Correct the names", a Saga addition.
     NormalizeNames,
     /// "Tidy the sources", a Saga addition.
     NormalizeSources,
@@ -102,7 +102,7 @@ pub const TOOLS: [ToolInfo; 8] = [
     },
     ToolInfo {
         id: ToolId::NormalizeNames,
-        name: "Tidy the names",
+        name: "Correct the names",
         description: "Writes all the surnames and given names in one way: in uppercase, in lowercase, or with a capital then lowercase.",
         category: Category::Tidy,
     },
@@ -891,12 +891,12 @@ impl RecordsModel {
     }
 }
 
-// ---- Tidy the names ----------------------------------------------------
+// ---- Correct the names ----------------------------------------------------
 
-/// The name of the transaction of "Tidy the names".
-pub const NAMES_TRANSACTION: &str = "Tidy the names";
+/// The name of the transaction of "Correct the names".
+pub const NAMES_TRANSACTION: &str = "Correct the names";
 
-/// The preview of "Tidy the names": the writings to change, and those unticked.
+/// The preview of "Correct the names": the writings to change, and those unticked.
 #[derive(Debug, Clone, PartialEq)]
 pub struct NamesModel {
     pub options: normalizenames::Options,

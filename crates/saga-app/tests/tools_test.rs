@@ -64,7 +64,7 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
             group("Duplicates", &["Duplicate people", "Duplicate records"]),
             group(
                 "Tidy after an import",
-                &["Tidy the names", "Tidy the sources", "Tidy the places"]
+                &["Correct the names", "Tidy the sources", "Tidy the places"]
             ),
             group(
                 "Check the tree",
@@ -427,9 +427,9 @@ async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) 
     assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
 }
 
-/// "Tidy the names" from the window: the preview writes nothing, a choice changed makes it again, an unticked writing is left out, Apply writes the rest in one change that Edit > Undo takes back.
+/// "Correct the names" from the window: the preview writes nothing, a choice changed makes it again, an unticked writing is left out, Apply writes the rest in one change that Edit > Undo takes back.
 #[gpui::test]
-async fn tidy_names_previews_then_applies(cx: &mut TestAppContext) {
+async fn correct_names_previews_then_applies(cx: &mut TestAppContext) {
     use saga_calc::tool::normalizenames::{Case, Options, Part, find};
     let dir = TempDir::new("tools-names");
     let path = example_saga(&dir.file("example.saga"));

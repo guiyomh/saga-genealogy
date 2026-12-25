@@ -1,4 +1,4 @@
-//! "Tidy the names": write the surnames and the given names in one way, a Saga addition (user's request, 2026-12-25; `port/notes.md`, M9). Gramps has no such tool.
+//! "Correct the names": write the surnames and the given names in one way, a Saga addition (user's request, 2026-12-25; `port/notes.md`, M9). Gramps has no such tool.
 //!
 //! A GEDCOM file often mixes "MOREAU", "Moreau" and "moreau". [`find`] writes nothing: it gives each writing to change with what it becomes and the people who bear it. [`apply`] writes the changes kept, in one transaction, so one undo takes everything back.
 //!

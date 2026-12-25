@@ -1,4 +1,4 @@
-//! "Tidy the names", a Saga addition (`saga_calc::tool::normalizenames`), on synthetic names.
+//! "Correct the names", a Saga addition (`saga_calc::tool::normalizenames`), on synthetic names.
 
 use saga_calc::tool::normalizenames::{Case, Excluded, Options, Part, apply, find, write_as};
 use saga_db::generic::DbGeneric;

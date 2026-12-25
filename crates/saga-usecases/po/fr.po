@@ -3897,8 +3897,8 @@ msgid "Duplicate records"
 msgstr "Actes en double"
 
 #. Saga
-msgid "Tidy the names"
-msgstr "Ranger les noms"
+msgid "Correct the names"
+msgstr "Corriger les noms"
 
 #. Saga
 msgid "Writes all the surnames and given names in one way: in uppercase, in lowercase, or with a capital then lowercase."

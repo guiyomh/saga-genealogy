@@ -7,7 +7,7 @@
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
-//! - "Tidy the names", a Saga addition (`saga_calc::tool::normalizenames`): how to write the surnames and the given names, then each writing that changes with what it becomes, with a tick box; Apply writes what is ticked in one undoable transaction;
+//! - "Correct the names", a Saga addition (`saga_calc::tool::normalizenames`): how to write the surnames and the given names, then each writing that changes with what it becomes, with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction.
 //!
 //! The work runs in the workspace (`crate::shell`), on the window's thread since `DbGeneric` is not `Send`, one step at a time with a pause between steps so that the progress draws; this view shows the state and says what the user asked ([`ToolsEvent`]). [`run`] does one step on the open tree. Deviations are recorded in `port/notes.md`, M7, batch 12.
@@ -72,7 +72,7 @@ pub enum ToolRequest {
     RecordsSearch,
     /// Merge each list of citations into its first one.
     RecordsMerge(Vec<Vec<Handle>>),
-    /// "Tidy the names": compute the preview.
+    /// "Correct the names": compute the preview.
     NamesPreview(names::Options),
     /// Write the changes, but those left out.
     NamesApply(names::Options, names::Excluded),
@@ -233,7 +233,7 @@ pub struct ToolsView {
     /// What the preview's panel lists.
     pub normalize_tab: NormalizeTab,
     normalize_scroll: UniformListScrollHandle,
-    /// How "Tidy the names" writes them, its preview, and the part shown.
+    /// How "Correct the names" writes them, its preview, and the part shown.
     pub names_options: names::Options,
     pub names: Option<NamesModel>,
     pub names_part: Part,
@@ -2526,7 +2526,7 @@ impl ToolsView {
             .collect()
     }
 
-    /// Ask for the preview of "Tidy the names" with the options shown.
+    /// Ask for the preview of "Correct the names" with the options shown.
     fn preview_names(&mut self, cx: &mut Context<Self>) {
         self.request(vec![ToolRequest::NamesPreview(self.names_options)], cx);
     }
@@ -2546,7 +2546,7 @@ impl ToolsView {
         cx.notify();
     }
 
-    /// "Tidy the names": how to write each part, Preview, the writings that change with their tick boxes, Apply. A choice changed after the preview makes it again.
+    /// "Correct the names": how to write each part, Preview, the writings that change with their tick boxes, Apply. A choice changed after the preview makes it again.
     fn render_names(&self, info: &TreeInfo, cx: &mut Context<Self>) -> gpui::AnyElement {
         let tool = ToolId::NormalizeNames;
         let running = self.running.as_ref().is_some_and(|r| r.tool == tool);

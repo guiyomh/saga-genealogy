@@ -4,15 +4,15 @@
 
 A GEDCOM file often brings names written in several ways, untidy sources, and places written as one piece of text. Three tools put them in order. Each shows a preview: nothing is written before you click **Apply**, and everything is undone in one go.
 
-## Tidy the names
+## Correct the names
 
 An import often mixes "MOREAU", "Moreau" and "moreau". The tool writes them all in one way.
 
-1. Open **Tools**, then **Tidy the names**.
+1. Open **Tools**, then **Correct the names**.
 2. For the surnames, then for the given names, choose **Capital + lowercase**, **UPPERCASE**, **lowercase** or **Do not change**.
 3. Click **Preview**, untick what you want to leave as it is, then click **Apply**.
 
-![The preview of the tidied names](../images/en/tidy-names.webp)
+![The preview of the corrected names](../images/en/correct-names.webp)
 
 With **Capital + lowercase**, "DE LA TOUR" becomes "de La Tour", and "McDonald" stays as it is. An accent missing in capitals does not come back: "HELENE" becomes "Helene".
 
