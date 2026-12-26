@@ -11,7 +11,16 @@ permissions:
   contents: read
 
 jobs:
+  # First, since the rest takes an hour: a version that the changelogs do not tell of stops here.
+  notes:
+    name: Release notes
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: packaging/release-notes.py >> "$GITHUB_STEP_SUMMARY"
+
   tests:
+    needs: notes
     name: Rust
     uses: ./.github/workflows/tests.yml
 
@@ -50,7 +59,8 @@ jobs:
             true) gh release delete "$tag" --yes ;;
             false) echo "$tag is published already: give Cargo.toml a new version" >&2; exit 1 ;;
           esac
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Saga $version" --notes-file packaging/release-notes.md packages/* SHA256SUMS
+          packaging/release-notes.py "$version" > notes.md
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Saga $version" --notes-file notes.md packages/* SHA256SUMS
       - name: Delete the artifacts, which anyone signed in to GitHub could download
         if: always()
         run: |

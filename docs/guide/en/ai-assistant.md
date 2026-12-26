@@ -6,7 +6,7 @@ You can ask an assistant such as Claude to search your tree, read the image of a
 
 This is optional: unless you set it up, Saga sends nothing to an assistant.
 
-> **Version 0.1.0 does not have this yet.** It will come with the next one.
+> Since version 0.2.0.
 
 ## What the assistant can do
 

@@ -1,0 +1,61 @@
+# What is new in Saga
+
+**English** · [Français](CHANGELOG.fr.md)
+
+What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
+
+## 0.2.0 (December 2026)
+
+Your trees, settings and filters of version 0.1.0 are kept as they are.
+
+### Working with others
+
+- **Work together on one tree.** One computer shares its tree, and the others at home join it with an address and a code. Everyone sees at once what the others change, and a record being edited is locked for them. All the computers need the same version of Saga.
+- **Compare with another tree.** Saga reads a cousin's tree, shows what it has that yours does not, and adds only what you tick.
+- **Ask an AI assistant.** Claude Code can search your tree, read the image of a record and prepare corrections, which you accept or refuse. It is optional, and what it reads is sent to the company that runs it.
+
+### People and unions
+
+- The sheet of a person is a single page: family, life, places, photos and records, and link with the home person.
+- A person is edited on a single page, and so is a union. To cite a record, paste its web address.
+- **With history** shows the wars, epidemics and revolutions the person lived through, from Wikidata.
+- Tags are added from the sheet. The title, the nickname, the attributes and the private mark now show there.
+
+### Tree and map
+
+- The tree can also stand upright, or become a **Wheel** of ancestors, and **Search for a person…** finds someone in it.
+- In **Places**, the **Migrations** tab shows where your ancestors lived, year after year.
+
+### Tidying and checking
+
+- The list of tools is shorter, and sorted by what you want to do.
+- **Correct the names** writes all the names the same way, such as "MOREAU" and "moreau" as "Moreau".
+- Several places can be merged, deleted or moved at once, and Saga proposes those that look alike.
+- **Repair the tree** shows each correction before making it, and copies the tree first.
+- **Add the images from Geneanet** puts in your tree the photos and records kept by Saga's Firefox extension. The extension is installed apart, see the guide.
+
+### Images, reports and settings
+
+- Every image opens in the same viewer, which can also turn it.
+- The reports are sorted by subject: one person, their ancestors, their descendants, one family, the whole tree.
+- The Preferences are in six pages.
+- Dates are written with the month in letters, "9 June 1893", until you choose another format.
+- Undo, Redo and a menu are at the foot of the left column, which was missed most on Windows and Linux.
+
+### Safer
+
+- A backup is now a `.saga` tree that you open directly. Saga keeps the last ten automatic backups of each tree and deletes the older ones.
+- An import goes into a new tree, unless you choose the open one; Saga then makes a copy of it first.
+- Before a deletion, Saga asks a single question, which names what you delete and what uses it.
+
+### Fixed
+
+- Closing the window with its button left the tree locked and made no backup.
+- The date format chosen in the Preferences was forgotten at the next start.
+- The age at death was rounded up: someone who died at 73 years and 7 months was "74 years" old.
+- The list of languages showed only eight of them. They are all there, and the one you chose is ticked.
+- The filters of the lists did not find a name written without its accents or in another order.
+
+## 0.1.0 (24 December 2026)
+
+The first version, for Mac, Windows and Linux: build a tree or import one, find the duplicates, keep the records and their images, print trees, sheets and family books.

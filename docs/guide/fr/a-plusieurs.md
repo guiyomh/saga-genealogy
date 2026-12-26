@@ -4,7 +4,7 @@
 
 Deux personnes ou plus peuvent modifier le même arbre en même temps, chacune sur son ordinateur. L'un des ordinateurs garde l'arbre et le partage. Les autres le rejoignent par le réseau de la maison.
 
-> **La version 0.1.0 ne contient pas encore cette fonction.** Elle arrivera avec la suivante.
+> Depuis la version 0.2.0.
 
 ## Ce qu'il vous faut
 
