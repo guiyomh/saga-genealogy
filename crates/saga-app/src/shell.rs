@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use gpui::{
     AnyElement, Context, Div, Entity, FontWeight, PathPromptOptions, PromptLevel, Role,
     ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, div, prelude::*, px,
-    rgb, svg, uniform_list,
+    anchored, deferred, rgb, svg, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
@@ -377,6 +377,8 @@ pub struct Workspace {
     sheet_add_open: bool,
     /// Whether the menu "•••" of the sheet is open.
     sheet_more_open: bool,
+    /// The menu at the foot of the rail is open.
+    rail_menu_open: bool,
     /// Whether the life on the sheet shows the events of the close family.
     sheet_with_family: bool,
     /// Where the sheet is scrolled: back at its top when another person is shown.
@@ -604,6 +606,7 @@ impl Workspace {
             list_collapsed: false,
             sheet_add_open: false,
             sheet_more_open: false,
+            rail_menu_open: false,
             sheet_with_family: true,
             sheet_associations: Default::default(),
             sheet_scroll: gpui::ScrollHandle::new(),
@@ -6026,7 +6029,158 @@ impl Workspace {
                     .when(!folded, |d| d.child(section.label())),
             );
         }
-        rail
+        rail.child(div().flex_1()).child(self.render_rail_foot(cx))
+    }
+
+    /// The foot of the rail: Undo, Redo and a menu with the Preferences, the tree's name, Close and About. On Linux and Windows Saga has no menu bar, so these were reachable by their shortcuts only (a Saga addition, `port/notes.md`, M9).
+    fn render_rail_foot(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let folded = self.rail_collapsed;
+        let (undo, redo) = self.undo_labels();
+        let step = |id: &'static str, icon: &str, label: Option<String>, fallback: String| {
+            let enabled = label.is_some();
+            let label = label.unwrap_or(fallback).replace('_', "");
+            let tip = label.clone();
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::Button)
+                .aria_label(label)
+                .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                .size(px(28.))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_md()
+                .when(enabled, |d| {
+                    d.cursor_pointer().hover(|d| d.bg(rgb(theme::HOVER)))
+                })
+                .child(
+                    svg()
+                        .path(crate::assets::icon(icon))
+                        .size(px(16.))
+                        .text_color(rgb(if enabled { theme::INK } else { theme::LINE })),
+                )
+        };
+        let item = |id: &'static str, text: String, enabled: bool| {
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::MenuItem)
+                .aria_label(text.clone())
+                .px_3()
+                .py_1p5()
+                .rounded(px(8.))
+                .text_size(px(14.))
+                .text_color(rgb(if enabled { theme::INK } else { theme::LINE }))
+                .when(enabled, |d| {
+                    d.cursor_pointer().hover(|d| d.bg(rgb(theme::HOVER)))
+                })
+                .child(text)
+        };
+        let can_rename = self.tree.as_ref().is_some_and(|t| !t.readonly) && !self.busy();
+        let has_tree = self.tree.is_some();
+        let menu = self.rail_menu_open.then(|| {
+            let menu = div()
+                .id("rail-menu")
+                .debug_selector(|| "rail-menu".to_owned())
+                .occlude()
+                .role(Role::Menu)
+                .w(px(240.))
+                .p_1p5()
+                .flex()
+                .flex_col()
+                .rounded(px(12.))
+                .bg(rgb(theme::PANEL))
+                .border_1()
+                .border_color(rgb(theme::LINE))
+                .shadow_lg()
+                .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                    this.rail_menu_open = false;
+                    cx.notify();
+                }))
+                .child(
+                    item("rail-menu-preferences", tr("Preferences…"), true).on_click(
+                        cx.listener(|this, _, window, cx| {
+                            this.rail_menu_open = false;
+                            this.open_preferences(window, cx);
+                        }),
+                    ),
+                )
+                .child(
+                    item("rail-menu-rename", tr("Rename Family Tree…"), can_rename).on_click(
+                        cx.listener(move |this, _, window, cx| {
+                            if can_rename {
+                                this.rail_menu_open = false;
+                                this.rename_dialog(window, cx);
+                            }
+                        }),
+                    ),
+                )
+                .child(
+                    item("rail-menu-close", tr("Close the tree"), has_tree).on_click(
+                        cx.listener(move |this, _, _, cx| {
+                            if has_tree {
+                                this.rail_menu_open = false;
+                                this.close_tree(cx);
+                            }
+                        }),
+                    ),
+                )
+                .child(div().my_1().h(px(1.)).bg(rgb(theme::LINE)))
+                .child(
+                    item("rail-menu-about", tr("About Saga"), true).on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.rail_menu_open = false;
+                            this.show_about(cx);
+                        },
+                    )),
+                );
+            div().absolute().bottom_full().left_0().child(
+                deferred(
+                    anchored()
+                        .anchor(gpui::Anchor::BottomLeft)
+                        .snap_to_window()
+                        .child(div().mb_1().child(menu)),
+                )
+                .with_priority(1),
+            )
+        });
+        div()
+            .id("rail-foot")
+            .w_full()
+            .flex()
+            .when(folded, |d| d.flex_col())
+            .items_center()
+            .gap_1()
+            .child(
+                step("rail-undo", "undo", undo, tr("Undo")).on_click(cx.listener(
+                    |this, _, window, cx| this.undo(window, cx),
+                )),
+            )
+            .child(
+                step("rail-redo", "redo", redo, tr("Redo")).on_click(cx.listener(
+                    |this, _, window, cx| this.redo(window, cx),
+                )),
+            )
+            .when(!folded, |d| d.child(div().flex_1()))
+            .child(
+                div()
+                    .relative()
+                    .child(
+                        step(
+                            "rail-more",
+                            "more",
+                            Some(tr("Preferences, tree, About")),
+                            String::new(),
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.rail_menu_open = !this.rail_menu_open;
+                            cx.notify();
+                        })),
+                    )
+                    .children(menu),
+            )
     }
 
     /// The tree being opened on a background thread, if any.

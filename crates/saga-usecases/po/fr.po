@@ -6927,3 +6927,9 @@ msgstr "Un import dans l'arbre ouvert ne s'annule pas. Saga fait d'abord une cop
 
 msgid "Your tree as it was before the import is kept in %s."
 msgstr "Votre arbre tel qu'il était avant l'import est gardé dans %s."
+
+msgid "Close the tree"
+msgstr "Fermer l'arbre"
+
+msgid "Preferences, tree, About"
+msgstr "Préférences, arbre, À propos"

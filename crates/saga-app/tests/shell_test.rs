@@ -3,7 +3,7 @@
 mod common;
 
 use common::{TempDir, example_saga};
-use gpui::{AppContext, TestAppContext, VisualTestContext};
+use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{ListItem, Section, Workspace};
 use saga_app::splash::Splash;
@@ -335,4 +335,23 @@ async fn delete_undo_redo(cx: &mut TestAppContext) {
     workspace.update_in(&mut cx, |ws, window, cx| ws.redo(window, cx));
     cx.run_until_parked();
     workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2156));
+
+    // The foot of the rail: Undo and Redo as buttons, for the systems without a menu bar.
+    let click = |cx: &mut VisualTestContext, selector: &'static str| {
+        let point = cx.debug_bounds(selector).expect(selector).center();
+        cx.simulate_click(point, Modifiers::none());
+        cx.run_until_parked();
+    };
+    click(&mut cx, "rail-undo");
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2157));
+    click(&mut cx, "rail-redo");
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2156));
+    // Its menu: closed until asked for, then Close closes the tree.
+    assert!(cx.debug_bounds("rail-menu").is_none());
+    click(&mut cx, "rail-more");
+    assert!(cx.debug_bounds("rail-menu-preferences").is_some());
+    assert!(cx.debug_bounds("rail-menu-about").is_some());
+    click(&mut cx, "rail-menu-close");
+    assert!(cx.debug_bounds("rail-menu").is_none());
+    workspace.read_with(&cx, |ws, _| assert!(ws.tree().is_none()));
 }
