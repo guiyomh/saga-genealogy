@@ -802,7 +802,7 @@ fn part(id: &'static str, title: String, actions: Vec<AnyElement>) -> Stateful<g
         .child(part_title(title, actions))
 }
 
-fn icon(name: &str, size: f32, color: u32) -> impl IntoElement {
+pub(crate) fn icon(name: &str, size: f32, color: u32) -> impl IntoElement {
     svg()
         .path(crate::assets::icon(name))
         .size(px(size))
