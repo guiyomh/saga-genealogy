@@ -14,7 +14,7 @@ use super::wikidata::{
 };
 use super::{AreaKind, Category, HistoryEvent};
 use crate::tool::normalizeplaces::{Level, SEARCH_LANGUAGES, level};
-use crate::tool::wikidata::Entity;
+use crate::tool::wikidata::{Entity, LookupStatus};
 
 /// Why Wikidata gave no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -27,6 +27,8 @@ pub enum SourceError {
 
 /// What [`fetch`] asks of Wikidata.
 pub trait HistorySource {
+    /// Where to say what it does: the requests, the one under way, the pauses.
+    fn watch(&mut self, _status: LookupStatus) {}
     /// The answer of the query service to a question, as JSON.
     fn sparql(&mut self, query: &str) -> Result<Value, SourceError>;
     /// The items whose label or alias may be `name`, searched in `language`.

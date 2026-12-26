@@ -292,13 +292,9 @@ pub struct ToolsView {
     pub places_offline: bool,
     /// Makes the lookup.
     pub places_maker: LookupMaker,
-    /// "Preload the history of the places": the areas of the tree with what the tables have, the search that runs (where it is at, what stops it, the number of its areas) and what the last one did.
+    /// "Preload the history of the places": the areas of the tree with what the tables have, the search that runs and what the last one did.
     pub history: Option<Vec<crate::history::AreaRow>>,
-    history_job: Option<(
-        crate::history::Progress,
-        Arc<std::sync::atomic::AtomicBool>,
-        usize,
-    )>,
+    history_job: Option<crate::history::Job>,
     pub history_outcome: Option<Result<saga_calc::history::fetch::Outcome, String>>,
     /// The text Gramps shows at the end of the simple tools: title and message, by tool.
     pub messages: HashMap<ToolId, (String, String)>,
@@ -404,8 +400,8 @@ impl ToolsView {
         self.history = self.workspace.upgrade().and_then(|workspace| {
             let workspace = workspace.read(cx);
             let tree = workspace.tree()?;
-            let store = saga_calc::history::store::Store::open(&workspace.history_path).ok()?;
-            Some(crate::history::tree_rows(&tree.db, &store))
+            let mut store = saga_calc::history::store::Store::open(&workspace.history_path).ok()?;
+            Some(crate::history::tree_rows(&tree.db, &mut store))
         });
     }
 
@@ -416,8 +412,8 @@ impl ToolsView {
 
     /// Stop the search after the area it is at.
     pub fn stop_history(&mut self, cx: &mut Context<Self>) {
-        if let Some((_, stop, _)) = &self.history_job {
-            stop.store(true, std::sync::atomic::Ordering::Relaxed);
+        if let Some(job) = &self.history_job {
+            job.stop();
         }
         cx.notify();
     }
@@ -444,15 +440,12 @@ impl ToolsView {
         if areas.is_empty() {
             return;
         }
-        let progress = crate::history::Progress::default();
-        let stop = Arc::new(std::sync::atomic::AtomicBool::new(false));
-        self.history_job = Some((progress.clone(), stop.clone(), areas.len()));
+        let job = crate::history::Job::default();
+        self.history_job = Some(job.clone());
         self.history_outcome = None;
         let (tx, rx) = std::sync::mpsc::channel();
         std::thread::spawn(move || {
-            let _ = tx.send(crate::history::search(
-                &path, &maker, &areas, false, &progress, &stop,
-            ));
+            let _ = tx.send(crate::history::search(&path, &maker, &areas, false, &job));
         });
         cx.spawn(async move |this, cx| {
             let mut seen = 0;
@@ -465,7 +458,7 @@ impl ToolsView {
                             let at = this
                                 .history_job
                                 .as_ref()
-                                .and_then(|(at, ..)| at.lock().ok().map(|at| at.0))
+                                .map(|job| job.status.lock().done)
                                 .unwrap_or_default();
                             if at != seen {
                                 seen = at;
@@ -503,6 +496,17 @@ impl ToolsView {
             .child(muted(tr(
                 "Saga sends Wikidata the code of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees.",
             )));
+        let flat = |row: &crate::history::AreaRow| {
+            matches!(row.area, saga_calc::history::places::AreaRef::Name { .. })
+        };
+        if rows.iter().any(flat) {
+            intro = intro.child(
+                muted(tr(
+                    "Some of these names come from places written on one line: the tool “Tidy the places” puts them in order.",
+                ))
+                .debug_selector(|| "history-flat".to_owned()),
+            );
+        }
         let name = |area: &saga_calc::history::places::AreaRef| {
             if area.name().is_empty() {
                 tr("World")
@@ -510,51 +514,13 @@ impl ToolsView {
                 area.name().to_owned()
             }
         };
-        if let Some((at, stop, total)) = &self.history_job {
-            let (done, current) = at.lock().map(|at| at.clone()).unwrap_or_default();
-            let stopping = stop.load(std::sync::atomic::Ordering::Relaxed);
-            let current = if current.is_empty() {
-                tr("World")
-            } else {
-                current
-            };
-            intro =
-                intro.child(
-                    div()
-                        .debug_selector(|| "history-progress".to_owned())
-                        .flex()
-                        .items_center()
-                        .gap_3()
-                        .child(
-                            div()
-                                .flex_1()
-                                .min_w_0()
-                                .flex()
-                                .flex_col()
-                                .gap_1()
-                                .child(
-                                    div().text_size(px(14.)).child(
-                                        tr("%(done)d of %(total)d places searched · %(name)s…")
-                                            .replace("%(done)d", &done.to_string())
-                                            .replace("%(total)d", &total.to_string())
-                                            .replace("%(name)s", &current),
-                                    ),
-                                )
-                                .child(
-                                    div().h(px(6.)).rounded_full().bg(rgb(theme::LINE)).child(
-                                        div().h_full().rounded_full().bg(rgb(theme::ACCENT)).w(
-                                            gpui::relative(done as f32 / (*total).max(1) as f32),
-                                        ),
-                                    ),
-                                ),
-                        )
-                        .child(
-                            button("history-stop", tr("Stop"), false)
-                                .flex_none()
-                                .when(stopping, |d| d.opacity(0.5))
-                                .on_click(cx.listener(|this, _, _, cx| this.stop_history(cx))),
-                        ),
-                );
+        if let Some(job) = &self.history_job {
+            intro = intro.child(history_progress(
+                "history",
+                &job.progress(),
+                job.stopping(),
+                Box::new(cx.listener(|this, _, _, cx| this.stop_history(cx))),
+            ));
         } else {
             let text = match to_search {
                 0 => tr("Every place of this tree has been searched."),
@@ -635,7 +601,7 @@ impl ToolsView {
         let searching = self
             .history_job
             .as_ref()
-            .and_then(|(at, ..)| at.lock().ok().map(|at| at.1.clone()));
+            .map(|job| job.status.lock().current.clone());
         let mut table = card("history-table").p_0().gap_0().child(header(&columns));
         for (index, row) in rows.iter().take(SHOWN).enumerate() {
             let kind = match row.area.kind() {
@@ -1324,6 +1290,83 @@ pub(crate) fn muted(text: String) -> gpui::Div {
         .text_size(px(13.))
         .text_color(rgb(theme::MUTED))
         .child(text)
+}
+
+/// A search of history that runs, on the sheet and in the preloading tool, as "Normalise places" shows its lookup: where it stands, the bar, why it waits, and "Stop".
+pub(crate) fn history_progress(
+    id: &str,
+    progress: &crate::tools::LookupProgress,
+    stopping: bool,
+    on_stop: crate::sheet_view::Navigate,
+) -> gpui::Div {
+    let selector = format!("{id}-progress");
+    let waits = progress.pause.is_some();
+    div()
+        .debug_selector(move || selector.clone())
+        .flex()
+        .items_center()
+        .gap_3()
+        .child(
+            div()
+                .flex_1()
+                .min_w_0()
+                .flex()
+                .flex_col()
+                .gap_1p5()
+                .child(
+                    div()
+                        .flex()
+                        .justify_between()
+                        .gap_3()
+                        .text_size(px(14.))
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("{id}-progress-title")))
+                                .role(Role::Status)
+                                .min_w_0()
+                                .truncate()
+                                .child(progress.title.clone()),
+                        )
+                        .child(muted(progress.counts.clone()).flex_none()),
+                )
+                .child(
+                    div()
+                        .id(SharedString::from(format!("{id}-progress-bar")))
+                        .role(Role::ProgressIndicator)
+                        .h(px(6.))
+                        .w_full()
+                        .rounded_full()
+                        .bg(rgb(theme::LINE))
+                        .child(
+                            div()
+                                .h_full()
+                                .rounded_full()
+                                .bg(rgb(if waits { 0xc9a227 } else { theme::ACCENT }))
+                                .w(gpui::relative(progress.share)),
+                        ),
+                )
+                .children(
+                    progress
+                        .pause
+                        .clone()
+                        .or_else(|| progress.working.clone())
+                        .map(|text| muted(text).when(waits, |d| d.text_color(rgb(0x8a6d00)))),
+                ),
+        )
+        .child(
+            button(
+                SharedString::from(format!("{id}-stop")),
+                if stopping {
+                    tr("Stopping…")
+                } else {
+                    tr("Stop")
+                },
+                false,
+            )
+            .flex_none()
+            .when(stopping, |d| d.opacity(0.5))
+            .on_click(on_stop),
+        )
 }
 
 /// Why a file of "Add the images from Geneanet" cannot be read, for the user.

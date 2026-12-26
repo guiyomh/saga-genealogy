@@ -2,8 +2,8 @@
 
 mod common;
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
@@ -14,7 +14,7 @@ use saga_calc::tool::wikidata::{Claim, Entity as Item, Rank};
 use serde_json::{Value, json};
 
 /// Wikidata: the United States are Q30, they have one war, and the world one pandemic.
-struct FakeWikidata(Arc<AtomicUsize>);
+struct FakeWikidata(Arc<AtomicUsize>, Arc<Mutex<()>>);
 
 fn row(id: &str, name: &str, start: &str, end: &str, battles: &str) -> Value {
     json!({
@@ -30,6 +30,8 @@ fn row(id: &str, name: &str, start: &str, end: &str, battles: &str) -> Value {
 impl HistorySource for FakeWikidata {
     fn sparql(&mut self, query: &str) -> Result<Value, SourceError> {
         self.0.fetch_add(1, Ordering::Relaxed);
+        // A test holds the gate to keep a question under way.
+        drop(self.1.lock());
         let rows = if query.contains("Q12184") {
             vec![row(
                 "Q486633",
@@ -123,7 +125,8 @@ async fn open(
     let tables = dir.file("history.sqlite");
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.history_path = tables;
-        ws.history_source = Arc::new(move || Box::new(FakeWikidata(counter.clone())));
+        ws.history_source =
+            Arc::new(move || Box::new(FakeWikidata(counter.clone(), Arc::default())));
         ws.set_tree(tree, window, cx);
     });
     cx.run_until_parked();
@@ -227,11 +230,16 @@ async fn the_tool_preloads_the_history_of_the_tree(cx: &mut TestAppContext) {
     use saga_app::tools::ToolId;
     let (workspace, mut cx, _dir, requests) = open(cx, "history-tool").await;
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    workspace.update(&mut cx, |ws, cx| {
+        ws.set_section(saga_app::shell::Section::Tools, cx)
+    });
     tools.update(&mut cx, |v, cx| v.open(ToolId::History, cx));
     cx.run_until_parked();
     let rows = tools.read_with(&cx, |v, _| v.history.clone().unwrap());
     // The world first, then the countries, then the regions; nothing was asked to list them.
     assert_eq!(rows[0].people, None);
+    // The example tree has flat places: the tool says which one puts them in order.
+    assert!(cx.debug_bounds("history-flat").is_some());
     let usa = rows
         .iter()
         .position(|row| row.area.name() == "USA")
@@ -242,6 +250,10 @@ async fn the_tool_preloads_the_history_of_the_tree(cx: &mut TestAppContext) {
     assert_eq!(requests.load(Ordering::Relaxed), 0);
 
     tools.update(&mut cx, |v, cx| v.search_history(cx));
+    cx.run_until_parked();
+    assert!(tools.read_with(&cx, |v, _| v.history_running()));
+    assert!(cx.debug_bounds("history-progress").is_some());
+    assert!(cx.debug_bounds("history-stop").is_some());
     for _ in 0..2000 {
         if tools.read_with(&cx, |v, _| !v.history_running()) {
             break;
@@ -289,4 +301,90 @@ async fn the_tool_preloads_the_history_of_the_tree(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(tools.read_with(&cx, |v, _| !v.history_running()));
     assert_eq!(requests.load(Ordering::Relaxed), asked);
+}
+
+/// While Wikidata answers, the sheet shows the search as a running tool: the bar, and "Stop", which ends it after the place it is at and keeps what was found.
+#[gpui::test]
+async fn the_sheet_shows_the_search_and_stops_it(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, requests) = open(cx, "history-stop").await;
+    let gate = Arc::new(Mutex::new(()));
+    let (counter, held) = (requests.clone(), gate.clone());
+    workspace.update(&mut cx, |ws, _| {
+        ws.history_source = Arc::new(move || Box::new(FakeWikidata(counter.clone(), held.clone())));
+    });
+    click(&mut cx, "sheet-with-history");
+    let closed = gate.lock().unwrap();
+    click(&mut cx, "sheet-history-search");
+    assert!(cx.debug_bounds("sheet-history-searching").is_some());
+    assert!(cx.debug_bounds("sheet-history-progress").is_some());
+    assert!(cx.debug_bounds("sheet-history-ask").is_none());
+    // The first question, that of the world, is under way.
+    for _ in 0..1000 {
+        if requests.load(Ordering::Relaxed) > 0 {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    click(&mut cx, "sheet-history-stop");
+    assert!(workspace.read_with(&cx, |ws, _| ws.history_running()));
+    drop(closed);
+    for _ in 0..1000 {
+        if workspace.read_with(&cx, |ws, _| !ws.history_running()) {
+            break;
+        }
+        cx.background_executor
+            .advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    assert!(cx.debug_bounds("sheet-history-searching").is_none());
+    // The world was answered and is kept; the country was not asked, and still can be.
+    let history = workspace.read_with(&cx, |ws, _| ws.sheet_history().cloned().unwrap());
+    assert_eq!(requests.load(Ordering::Relaxed), 1);
+    assert_eq!(history.lines.len(), 1);
+    assert!(history.missing_names.starts_with("USA"));
+    assert!(cx.debug_bounds("sheet-history-ask").is_some());
+}
+
+/// The progress line of a search says the places done, the one it is at, and why nothing moves: a pause, or a question Wikidata works on.
+#[test]
+fn the_search_says_where_it_stands_and_why_it_waits() {
+    use saga_app::history::search_progress;
+    use saga_calc::tool::wikidata::{LookupState, PauseReason};
+    use std::time::{Duration, Instant};
+    saga_app::i18n::init_language("en_US");
+    let start = Instant::now();
+    let mut state = LookupState {
+        done: 1,
+        total: 4,
+        current: "France".to_owned(),
+        requests: 2,
+        asked: Some(start),
+        ..LookupState::default()
+    };
+    let line = search_progress(&state, start + Duration::from_secs(1));
+    assert_eq!(line.title, "1 of 4 places searched · France…");
+    assert_eq!(line.counts, "2 requests sent, 0 answers from the cache");
+    assert_eq!((line.share, line.pause, line.working), (0.25, None, None));
+    let line = search_progress(&state, start + Duration::from_secs(42));
+    assert!(line.working.unwrap().contains("for 42 s"));
+    state.asked = None;
+    state.attempt = 2;
+    state.pause = Some((start + Duration::from_secs(12), PauseReason::SlowDown));
+    let line = search_progress(&state, start);
+    assert_eq!(
+        line.pause.as_deref(),
+        Some("Wikidata asks to slow down: pause, attempt 2 of 6 in 12 s")
+    );
+    assert_eq!(line.working, None);
+    // The world has no name, and the bar shows from the start.
+    let line = search_progress(
+        &LookupState {
+            total: 3,
+            ..LookupState::default()
+        },
+        start,
+    );
+    assert_eq!(line.title, "0 of 3 places searched · World…");
+    assert!(line.share > 0.);
 }

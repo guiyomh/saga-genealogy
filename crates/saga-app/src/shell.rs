@@ -7,7 +7,6 @@
 use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
-use std::sync::atomic::AtomicBool;
 use std::sync::{Arc, mpsc};
 use std::time::{Duration, Instant};
 
@@ -383,8 +382,8 @@ pub struct Workspace {
     sheet_with_history: bool,
     sheet_history: Option<crate::history::SheetHistory>,
     history_open: Option<String>,
-    /// A search of history on Wikidata that runs: where it is at, what stops it, and the number of its areas.
-    history_job: Option<(crate::history::Progress, Arc<AtomicBool>, usize)>,
+    /// A search of history on Wikidata that runs.
+    history_job: Option<crate::history::Job>,
     /// Why the last search ended early.
     history_error: Option<String>,
     /// What answers the searches, and where the tables are: Wikidata and Saga's data directory, or a test's.
@@ -5454,17 +5453,14 @@ impl Workspace {
         if areas.is_empty() {
             return;
         }
-        let progress = crate::history::Progress::default();
-        let stop = Arc::new(AtomicBool::new(false));
-        self.history_job = Some((progress.clone(), stop.clone(), areas.len()));
+        let job = crate::history::Job::default();
+        self.history_job = Some(job.clone());
         self.history_error = None;
         let path = self.history_path.clone();
         let maker = self.history_source.clone();
         let (tx, rx) = mpsc::channel();
         std::thread::spawn(move || {
-            let _ = tx.send(crate::history::search(
-                &path, &maker, &areas, again, &progress, &stop,
-            ));
+            let _ = tx.send(crate::history::search(&path, &maker, &areas, again, &job));
         });
         cx.spawn_in(window, async move |this, cx| {
             let result = loop {
@@ -5495,6 +5491,19 @@ impl Workspace {
             });
         })
         .detach();
+        cx.notify();
+    }
+
+    /// Whether a search of history runs from the sheet.
+    pub fn history_running(&self) -> bool {
+        self.history_job.is_some()
+    }
+
+    /// Stop the search of history after the place it is at: what was found is kept.
+    fn stop_history(&mut self, cx: &mut Context<Self>) {
+        if let Some(job) = &self.history_job {
+            job.stop();
+        }
         cx.notify();
     }
 
@@ -7370,14 +7379,15 @@ impl Workspace {
                                 this.search_history(again, window, cx);
                             }))
                         };
-                        let history_searching = self.history_job.as_ref().map(|(at, _, total)| {
-                            let (done, name) = at.lock().map(|at| at.clone()).unwrap_or_default();
-                            let name = if name.is_empty() { tr("World") } else { name };
-                            tr("%(name)s (%(done)d of %(total)d)")
-                                .replace("%(name)s", &name)
-                                .replace("%(done)d", &(done + 1).to_string())
-                                .replace("%(total)d", &total.to_string())
-                        });
+                        let stop_history = || -> Navigate {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.stop_history(cx);
+                            }))
+                        };
+                        let history_searching = self
+                            .history_job
+                            .as_ref()
+                            .map(|job| (job.progress(), job.stopping()));
                         let paths = self.tree.as_ref().map(|t| MediaPaths::of(&t.db));
                         let thumb = |line: &sheet::MediaLine| {
                             document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
@@ -7414,6 +7424,7 @@ impl Workspace {
                                     hide: &hide_history,
                                     search: &search_history,
                                     searching: history_searching,
+                                    stop: &stop_history,
                                     error: self.history_error.clone(),
                                 },
                                 scroll: &self.sheet_scroll,

@@ -636,8 +636,10 @@ pub struct HistoryFrame<'a> {
     pub hide: &'a dyn Fn(String) -> Navigate,
     /// Asks Wikidata: for what is missing, or again for everything.
     pub search: &'a dyn Fn(bool) -> Navigate,
-    /// What a running search is at.
-    pub searching: Option<String>,
+    /// Where a running search stands, and whether it was asked to stop.
+    pub searching: Option<(crate::tools::LookupProgress, bool)>,
+    /// Stops the running search.
+    pub stop: &'a dyn Fn() -> Navigate,
     /// Why the last search ended early.
     pub error: Option<String>,
 }
@@ -1493,11 +1495,21 @@ fn history_foot(frame: &HistoryFrame) -> Option<gpui::Div> {
     let data = frame.data?;
     let mut foot = div().flex().flex_col().gap_2().pt_1();
     let mut any = false;
-    if let Some(at) = &frame.searching {
+    if let Some((progress, stopping)) = &frame.searching {
         any = true;
         foot = foot.child(
-            small_text(tr("Searching Wikidata… %s").replace("%s", at))
-                .debug_selector(|| "sheet-history-searching".to_owned()),
+            div()
+                .debug_selector(|| "sheet-history-searching".to_owned())
+                .px_4()
+                .py_3()
+                .rounded(px(10.))
+                .bg(rgb(HISTORY_TINT))
+                .child(crate::tools_view::history_progress(
+                    "sheet-history",
+                    progress,
+                    *stopping,
+                    (frame.stop)(),
+                )),
         );
     } else if !data.missing_names.is_empty() || (data.asked.is_none() && !data.missing.is_empty()) {
         any = true;

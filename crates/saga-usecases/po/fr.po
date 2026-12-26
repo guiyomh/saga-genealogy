@@ -7546,11 +7546,8 @@ msgstr "Lire sur Wikipédia ↗"
 msgid "Hide this event"
 msgstr "Masquer cet évènement"
 
-msgid "Searching Wikidata… %s"
-msgstr "Recherche sur Wikidata… %s"
-
-msgid "%(name)s (%(done)d of %(total)d)"
-msgstr "%(name)s (%(done)d sur %(total)d)"
+msgid "Wikidata has been working on the answer for %d s: a country can take several minutes."
+msgstr "Wikidata prépare sa réponse depuis %d s : un pays peut demander plusieurs minutes."
 
 msgid "The history of the world has not been searched yet."
 msgstr "L’histoire du monde n’a pas encore été cherchée."
@@ -7586,8 +7583,11 @@ msgstr "Demande à Wikidata, une fois pour toutes, les guerres, les épidémies 
 msgid "Saga sends Wikidata the code of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees."
 msgstr "Saga envoie à Wikidata le code de ces lieux, jamais le nom ni les dates des personnes. Les réponses sont gardées sur cet ordinateur, pour tous vos arbres."
 
+msgid "Some of these names come from places written on one line: the tool “Tidy the places” puts them in order."
+msgstr "Certains de ces noms viennent de lieux écrits sur une seule ligne : l’outil « Ranger les lieux » les met en ordre."
+
 msgid "%(done)d of %(total)d places searched · %(name)s…"
-msgstr "%(done)d lieux cherchés sur %(total)d · %(name)s…"
+msgstr "Lieux cherchés : %(done)d sur %(total)d · %(name)s…"
 
 msgid "Every place of this tree has been searched."
 msgstr "Tous les lieux de cet arbre ont été cherchés."

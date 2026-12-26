@@ -145,11 +145,114 @@ fn a_person_s_visits_come_from_their_events_and_their_families() {
     );
 }
 
+fn lines(db: &DbGeneric, resolved: &dyn Fn(&AreaRef) -> Option<String>) -> Vec<(AreaRef, usize)> {
+    tree_areas(db, resolved)
+        .unwrap()
+        .into_iter()
+        .map(|line| (line.area, line.people))
+        .collect()
+}
+
+/// A person with an event at each of `places`.
+fn person_at(db: &mut DbGeneric, places: &[&str]) {
+    let mut trans = db.transaction_begin("person", false);
+    let mut person = Person::new();
+    for title in places {
+        let handle = place(db, &mut trans, title, PlaceType::UNKNOWN, "", None);
+        person
+            .event_ref_list
+            .push(event(db, &mut trans, 1900, &handle));
+    }
+    db.add_person(&mut person, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+}
+
+/// A place put in order and a flat title that name the same area make one line, and a person who has both counts once.
+#[test]
+fn an_item_and_a_name_are_one_line() {
+    let (mut db, jeanne) = tree();
+    person_at(&mut db, &["Guise, AISNE, France", "Vervins, Aisne, France"]);
+    // Jeanne has Laon, put in order, and now Guise, flat.
+    let mut trans = db.transaction_begin("jeanne", false);
+    let guise = place(
+        &mut db,
+        &mut trans,
+        "Guise, Aisne, France",
+        PlaceType::UNKNOWN,
+        "",
+        None,
+    );
+    let mut person = db.get_person_from_handle(&jeanne).unwrap();
+    person
+        .event_ref_list
+        .push(event(&mut db, &mut trans, 1895, &guise));
+    db.commit_person(&mut person, &mut trans, None);
+    db.transaction_commit(&mut trans).unwrap();
+    assert_eq!(
+        lines(&db, &|_| None),
+        [
+            (name(AreaKind::Country, "Belgique"), 1),
+            (item(AreaKind::Country, "Q142", "France"), 3),
+            (item(AreaKind::Region, "Q3093", "Aisne"), 3),
+            (name(AreaKind::Region, "Province de Liège"), 1),
+        ]
+    );
+}
+
+/// A name written otherwise joins the item the tables found it to be.
+#[test]
+fn a_resolved_name_joins_its_item() {
+    let (mut db, _) = tree();
+    person_at(&mut db, &["Guise, Aisne, Frankreich"]);
+    let resolved = |area: &AreaRef| (area.name() == "Frankreich").then(|| "Q142".to_owned());
+    let names = |lines: Vec<(AreaRef, usize)>| -> Vec<String> {
+        lines
+            .iter()
+            .map(|(area, people)| format!("{} {people}", area.name()))
+            .collect()
+    };
+    assert_eq!(
+        names(lines(&db, &|_| None)),
+        [
+            "Belgique 1",
+            "France 2",
+            "Frankreich 1",
+            "Aisne 3",
+            "Province de Liège 1"
+        ]
+    );
+    assert_eq!(
+        names(lines(&db, &resolved)),
+        ["Belgique 1", "France 3", "Aisne 3", "Province de Liège 1"]
+    );
+}
+
+/// A postal or INSEE code in a title is no country and no region.
+#[test]
+fn a_code_is_no_area() {
+    let mut db = DbGeneric::new();
+    person_at(
+        &mut db,
+        &[
+            "Guémené, Morbihan, France (56160)",
+            "Urvillers, 02691 Aisne, France",
+        ],
+    );
+    assert_eq!(
+        lines(&db, &|_| None),
+        [
+            (name(AreaKind::Country, "France"), 1),
+            (name(AreaKind::Region, "Aisne"), 1),
+            (name(AreaKind::Region, "Morbihan"), 1),
+        ]
+    );
+}
+
 #[test]
 fn the_areas_of_a_tree_count_their_people() {
     let (db, _) = tree();
     assert_eq!(
-        tree_areas(&db).unwrap(),
+        lines(&db, &|_| None),
         [
             (name(AreaKind::Country, "Belgique"), 1),
             (item(AreaKind::Country, "Q142", "France"), 2),

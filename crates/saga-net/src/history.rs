@@ -3,7 +3,7 @@
 //! [`WikidataLookup`] answers what [`saga_calc::history::fetch::fetch`] asks ([`HistorySource`]) with the requests, the pauses and the User-Agent it already has for the places. A question names a place by its item and nothing of the people who lived there. The answers are not kept here: they go to the tables of `saga_calc::history::store`.
 
 use saga_calc::history::fetch::{HistorySource, SourceError};
-use saga_calc::tool::wikidata::{Entity, LookupError, PlaceLookup};
+use saga_calc::tool::wikidata::{Entity, LookupError, LookupStatus, PlaceLookup};
 use serde_json::Value;
 
 use crate::wikidata::{SPARQL, WikidataLookup};
@@ -21,6 +21,10 @@ fn too_heavy(error: &LookupError) -> bool {
 }
 
 impl HistorySource for WikidataLookup {
+    fn watch(&mut self, status: LookupStatus) {
+        PlaceLookup::watch(self, status);
+    }
+
     fn sparql(&mut self, query: &str) -> Result<Value, SourceError> {
         if self.offline {
             return Err(SourceError::Stopped("offline".to_owned()));

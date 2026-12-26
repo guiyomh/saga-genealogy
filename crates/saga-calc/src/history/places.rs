@@ -13,7 +13,7 @@ use saga_model::sagatype::SagaType;
 use super::store::{Store, StoreError};
 use super::{AreaKind, Stop, WORLD};
 use crate::ReadDb;
-use crate::tool::normalizeplaces::{WIKIDATA_URL, key, split_title};
+use crate::tool::normalizeplaces::{WIKIDATA_URL, is_code, key, split_title};
 
 /// An area a person lived in, as the tree names it.
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
@@ -86,6 +86,17 @@ fn place_name(place: &Place) -> String {
     }
 }
 
+/// A field of a title without the postal or INSEE code it starts with: "02691 Aisne" is Aisne, and "56160" names nothing.
+fn without_code(field: &str) -> Option<String> {
+    let field = field.trim();
+    let name = match field.split_once(char::is_whitespace) {
+        Some((code, rest)) if is_code(code) => rest.trim(),
+        None if is_code(field) => "",
+        _ => field,
+    };
+    (!name.is_empty()).then(|| name.to_owned())
+}
+
 /// The areas and the items of a place: read up the places that enclose it, else in its title.
 fn areas_of(db: &dyn ReadDb, handle: &str) -> Result<(Vec<AreaRef>, Vec<String>), DbError> {
     let mut country = None;
@@ -134,7 +145,11 @@ fn areas_of(db: &dyn ReadDb, handle: &str) -> Result<(Vec<AreaRef>, Vec<String>)
         && let Some(parsed) = split_title(&place_name(place))
     {
         // A flat place: "Laon, 02000, Aisne, Picardie, France".
-        let mut fields = parsed.context;
+        let mut fields: Vec<String> = parsed
+            .context
+            .iter()
+            .filter_map(|field| without_code(field))
+            .collect();
         if let Some(name) = fields.pop() {
             country = Some(AreaRef::Name {
                 kind: AreaKind::Country,
@@ -201,39 +216,90 @@ pub fn visits(db: &dyn ReadDb, person: &Person) -> Result<Vec<Visit>, DbError> {
     visits_of(db, person, &mut BTreeMap::new())
 }
 
-/// The areas the people of a tree lived in, each with the number of those people: the countries first, then the regions, by name. The world is not in it.
-pub fn tree_areas(db: &dyn ReadDb) -> Result<Vec<(AreaRef, usize)>, DbError> {
+/// An area the people of a tree lived in: one line, however the places write it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AreaLine {
+    pub area: AreaRef,
+    /// The names read in titles that are this area too.
+    pub names: Vec<AreaRef>,
+    /// The number of people who have an event there, each counted once.
+    pub people: usize,
+}
+
+/// The areas the people of a tree lived in: the countries first, then the regions, by name. The world is not in it. `resolved` gives the item a name was found to be, when it is known.
+///
+/// An item and a name are one line when the name was found to be that item, or, when it was never looked up, when they are written alike and no other item is; the item wins.
+pub fn tree_areas(
+    db: &dyn ReadDb,
+    resolved: &dyn Fn(&AreaRef) -> Option<String>,
+) -> Result<Vec<AreaLine>, DbError> {
+    struct Line {
+        area: AreaRef,
+        id: Option<String>,
+        keys: BTreeSet<String>,
+        names: Vec<AreaRef>,
+        people: BTreeSet<usize>,
+    }
     let mut cache = BTreeMap::new();
-    let mut people: BTreeMap<AreaRef, usize> = BTreeMap::new();
-    for person in db.iter_people() {
-        let person = person?;
-        let areas: BTreeSet<AreaRef> = visits_of(db, &person, &mut cache)?
+    let mut found: BTreeMap<AreaRef, BTreeSet<usize>> = BTreeMap::new();
+    for (index, person) in db.iter_people().enumerate() {
+        for area in visits_of(db, &person?, &mut cache)?
             .into_iter()
             .flat_map(|v| v.areas)
-            .collect();
-        for area in areas {
-            *people.entry(area).or_default() += 1;
+        {
+            found.entry(area).or_default().insert(index);
         }
     }
-    // One line for an area written in several ways: the item wins over the name, the most people over the others.
-    let mut lines: Vec<(AreaRef, usize)> = Vec::new();
-    for (area, count) in people {
-        let same = lines.iter_mut().find(|(other, _)| match (other, &area) {
-            (AreaRef::Item { id: a, .. }, AreaRef::Item { id: b, .. }) => a == b,
-            (AreaRef::Name { .. }, AreaRef::Name { .. }) => {
-                other.kind() == area.kind() && other.name_key() == area.name_key()
+    // The items come before the names (the order of `AreaRef`), so a name finds the lines of all the items.
+    let mut lines: Vec<Line> = Vec::new();
+    for (area, people) in found {
+        let id = match &area {
+            AreaRef::Item { id, .. } => Some(id.clone()),
+            AreaRef::Name { .. } => resolved(&area),
+        };
+        let name_key = area.name_key();
+        let same: Vec<usize> = lines
+            .iter()
+            .enumerate()
+            .filter(|(_, line)| match (&line.id, &id) {
+                (Some(a), Some(b)) => a == b,
+                _ => line.area.kind() == area.kind() && line.keys.contains(&name_key),
+            })
+            .map(|(index, _)| index)
+            .collect();
+        match same[..] {
+            [index] => {
+                let line = &mut lines[index];
+                line.keys.insert(name_key);
+                line.people.extend(people);
+                if matches!(area, AreaRef::Name { .. }) {
+                    line.names.push(area);
+                }
             }
-            _ => false,
-        });
-        match same {
-            Some((_, total)) => *total += count,
-            None => lines.push((area, count)),
+            _ => lines.push(Line {
+                area,
+                id,
+                keys: BTreeSet::from([name_key]),
+                names: Vec::new(),
+                people,
+            }),
         }
     }
     lines.sort_by(|a, b| {
-        (a.0.kind(), key(a.0.name()), &a.0).cmp(&(b.0.kind(), key(b.0.name()), &b.0))
+        (a.area.kind(), key(a.area.name()), &a.area).cmp(&(
+            b.area.kind(),
+            key(b.area.name()),
+            &b.area,
+        ))
     });
-    Ok(lines)
+    Ok(lines
+        .into_iter()
+        .map(|line| AreaLine {
+            area: line.area,
+            names: line.names,
+            people: line.people.len(),
+        })
+        .collect())
 }
 
 /// What the tables say of the areas of a person.

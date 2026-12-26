@@ -5,18 +5,21 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
+use std::time::{Duration, Instant};
 
 use saga_calc::ReadDb;
 use saga_calc::history::fetch::{HistorySource, Outcome, fetch};
-use saga_calc::history::places::{AreaRef, Known, item, known, tree_areas, visits};
+use saga_calc::history::places::{AreaLine, AreaRef, Known, item, known, tree_areas, visits};
 use saga_calc::history::store::Store;
 use saga_calc::history::{AreaEvents, AreaKind, HistoryEvent, Shown, WORLD, Ymd, select};
+use saga_calc::tool::wikidata::{LookupState, LookupStatus};
 use saga_date::Date;
 use saga_model::person::Person;
 use saga_net::wikidata::WikidataLookup;
 
 use crate::i18n::tr;
 use crate::life::{age_span, birth_of, bounds, death_of};
+use crate::tools::LookupProgress;
 
 /// A line of history on the timeline.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -285,20 +288,71 @@ pub fn wikidata_source() -> SourceMaker {
     })
 }
 
-/// What a search says while it runs: the areas done, and the name of the one it is at.
-pub type Progress = Arc<std::sync::Mutex<(usize, String)>>;
+/// A search that runs, for the sheet and for the preloading tool: where it stands, and what stops it.
+#[derive(Debug, Clone, Default)]
+pub struct Job {
+    pub status: LookupStatus,
+    stop: Arc<AtomicBool>,
+}
 
-/// Ask for `areas` and keep the answers in the tables at `path`: to call on a thread of its own. `stop` ends it after the area it is at.
+impl Job {
+    /// End the search after the area it is at.
+    pub fn stop(&self) {
+        self.stop.store(true, Ordering::Relaxed);
+    }
+
+    pub fn stopping(&self) -> bool {
+        self.stop.load(Ordering::Relaxed)
+    }
+
+    /// What its progress line says now.
+    pub fn progress(&self) -> LookupProgress {
+        search_progress(&self.status.lock(), Instant::now())
+    }
+}
+
+/// How long a request runs before the progress line says that Wikidata is at work.
+const SLOW: Duration = Duration::from_secs(3);
+
+/// What the progress line of a search says of `state` at `now`: the areas done and the one it is at, the requests, and why nothing moves (a pause Wikidata asks for, or a question it works on, which can take a minute).
+pub fn search_progress(state: &LookupState, now: Instant) -> LookupProgress {
+    let name = if state.current.is_empty() {
+        tr("World")
+    } else {
+        state.current.clone()
+    };
+    let working = state
+        .asked
+        .map(|asked| now.saturating_duration_since(asked))
+        .filter(|since| *since >= SLOW)
+        .map(|since| {
+            tr("Wikidata has been working on the answer for %d s: a country can take several minutes.")
+                .replace("%d", &since.as_secs().to_string())
+        });
+    LookupProgress {
+        title: tr("%(done)d of %(total)d places searched · %(name)s…")
+            .replace("%(done)d", &state.done.to_string())
+            .replace("%(total)d", &state.total.to_string())
+            .replace("%(name)s", &name),
+        counts: crate::tools::counts_text(state),
+        pause: crate::tools::pause_text(state, now),
+        working,
+        share: (state.done as f32 / state.total.max(1) as f32).clamp(0.05, 1.),
+    }
+}
+
+/// Ask for `areas` and keep the answers in the tables at `path`: to call on a thread of its own. `job` says where it stands and stops it.
 pub fn search(
     path: &std::path::Path,
     maker: &SourceMaker,
     areas: &[AreaRef],
     again: bool,
-    progress: &Progress,
-    stop: &AtomicBool,
+    job: &Job,
 ) -> Result<Outcome, String> {
     let mut store = Store::open(path).map_err(|e| e.to_string())?;
     let mut source = maker();
+    source.watch(job.status.clone());
+    job.status.lock().total = areas.len();
     let now = saga_db::clock::time() as i64;
     fetch(
         &mut store,
@@ -307,10 +361,11 @@ pub fn search(
         again,
         now,
         &mut |index, area| {
-            if let Ok(mut state) = progress.lock() {
-                *state = (index, area.name().to_owned());
-            }
-            !stop.load(Ordering::Relaxed)
+            let mut state = job.status.lock();
+            state.done = index;
+            state.current = area.name().to_owned();
+            drop(state);
+            !job.stopping()
         },
     )
     .map_err(|e| e.to_string())
@@ -345,8 +400,27 @@ impl AreaRow {
     }
 }
 
+/// Keep the item of the names that the tree itself says, so that nobody asks Wikidata for them and the sheets of flat places find the history of their area.
+fn learn_names(lines: &[AreaLine], store: &mut Store) {
+    let now = saga_db::clock::time() as i64;
+    for line in lines {
+        let AreaRef::Item { id, .. } = &line.area else {
+            continue;
+        };
+        for name in &line.names {
+            if let Ok(None) = item(store, name) {
+                let _ = store.save_name(name.kind(), &name.name_key(), Some(id), now);
+            }
+        }
+    }
+}
+
 /// The areas of a tree with what the tables have of each, the world first: no request is made.
-pub fn tree_rows(db: &dyn ReadDb, store: &Store) -> Vec<AreaRow> {
+pub fn tree_rows(db: &dyn ReadDb, store: &mut Store) -> Vec<AreaRow> {
+    let lines =
+        tree_areas(db, &|area| item(store, area).ok().flatten().flatten()).unwrap_or_default();
+    learn_names(&lines, store);
+    let store = &*store;
     let now = saga_db::clock::time() as i64;
     let state = |area: &AreaRef| match item(store, area) {
         Ok(Some(Some(id))) => match store.request(&id) {
@@ -366,11 +440,11 @@ pub fn tree_rows(db: &dyn ReadDb, store: &Store) -> Vec<AreaRow> {
         area: world,
         people: None,
     }];
-    for (area, people) in tree_areas(db).unwrap_or_default() {
+    for line in lines {
         rows.push(AreaRow {
-            state: state(&area),
-            area,
-            people: Some(people),
+            state: state(&line.area),
+            area: line.area,
+            people: Some(line.people),
         });
     }
     rows

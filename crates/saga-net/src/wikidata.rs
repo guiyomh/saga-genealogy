@@ -143,6 +143,7 @@ impl WikidataLookup {
             let mut state = self.status.lock();
             state.pause = Some((Instant::now() + wait, reason));
             state.attempt = attempt;
+            state.asked = None;
         }
         std::thread::sleep(wait);
         self.status.lock().pause = None;
@@ -154,6 +155,12 @@ impl WikidataLookup {
         url: &str,
         params: &[(&str, &str)],
     ) -> Result<Value, LookupError> {
+        let answer = self.ask(url, params);
+        self.status.lock().asked = None;
+        answer
+    }
+
+    fn ask(&mut self, url: &str, params: &[(&str, &str)]) -> Result<Value, LookupError> {
         let mut attempt = 0;
         loop {
             if let Some(last) = self.last {
@@ -164,7 +171,11 @@ impl WikidataLookup {
             }
             self.last = Some(Instant::now());
             self.requests += 1;
-            self.status.lock().requests += 1;
+            {
+                let mut state = self.status.lock();
+                state.requests += 1;
+                state.asked = Some(Instant::now());
+            }
             let mut request = self.agent().get(url).header(
                 "Accept",
                 "application/sparql-results+json, application/json",
