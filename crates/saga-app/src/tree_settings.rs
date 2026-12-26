@@ -1,6 +1,6 @@
 //! The settings of the tree view: the view's own configuration file, as Gramps' pedigree view keeps them (`PageView.init_config` of gramps/gui/views/pageview.py registers a manager named after the view, `Ancestry_pedigreeview`, in the configuration directory; `PedigreeView.CONFIGSETTINGS` and `config_panel` of gramps/plugins/view/pedigreeview.py list them).
 //!
-//! Saga draws "Show images", "Show marriage data", "Show unknown people", "Show tags" and the tree size (the generations). It keeps "Tree style" and "Tree direction" in the file but does not draw Gramps' compact and expanded styles nor the other directions yet; its own extended style, which adds the person's brothers, sisters and spouses, is a Saga setting of the same file (see `port/notes.md`, M7).
+//! Saga draws "Show images", "Show marriage data", "Show unknown people", "Show tags" and the tree size (the generations). It draws two of the four values of "Tree direction": left to right, and bottom to top, which also stands for top to bottom; a direction it does not draw stays in the file until the user chooses another. It keeps "Tree style" in the file but does not draw Gramps' compact and expanded styles; its own extended style, which adds the person's brothers, sisters and spouses, and its wheel are Saga settings of the same file (see `port/notes.md`, M7).
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -10,8 +10,8 @@ use saga_calc::configmanager::{ManagerOverride, SharedManager};
 /// The name of the view's manager: `PageView.ident`, the category and the view's id.
 pub const IDENT: &str = "Ancestry_pedigreeview";
 
-/// Gramps' `PedigreeView.CONFIGSETTINGS`, then Saga's extended style.
-const SETTINGS: [(&str, Setting); 8] = [
+/// Gramps' `PedigreeView.CONFIGSETTINGS`, then Saga's extended style and wheel.
+const SETTINGS: [(&str, Setting); 11] = [
     ("interface.pedview-tree-size", Setting::Int(5)),
     ("interface.pedview-layout", Setting::Int(0)),
     ("interface.pedview-show-images", Setting::Bool(true)),
@@ -20,7 +20,49 @@ const SETTINGS: [(&str, Setting); 8] = [
     ("interface.pedview-tree-direction", Setting::Int(2)),
     ("interface.pedview-show-unknown-people", Setting::Bool(true)),
     ("interface.pedview-saga-extended", Setting::Bool(false)),
+    ("interface.pedview-saga-wheel", Setting::Bool(false)),
+    ("interface.pedview-saga-wheel-full", Setting::Bool(false)),
+    ("interface.pedview-saga-wheel-colors", Setting::Int(0)),
 ];
+
+/// Gramps' tree directions: vertical to the bottom, vertical to the top, horizontal to the right, horizontal to the left.
+const DIRECTION: &str = "interface.pedview-tree-direction";
+const BOTTOM_TO_TOP: i64 = 1;
+const LEFT_TO_RIGHT: i64 = 2;
+
+/// Whether a direction of the file is a vertical one.
+fn is_vertical(direction: i64) -> bool {
+    (0..LEFT_TO_RIGHT).contains(&direction)
+}
+
+/// The colours of the wheel.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum WheelColors {
+    /// A colour for each grandparent's line.
+    #[default]
+    Lines,
+    /// A colour for each generation.
+    Generations,
+    /// The colours of men and women.
+    Genders,
+}
+
+impl WheelColors {
+    pub const ALL: [WheelColors; 3] = [
+        WheelColors::Lines,
+        WheelColors::Generations,
+        WheelColors::Genders,
+    ];
+
+    /// Its value in the file.
+    fn index(self) -> i64 {
+        match self {
+            WheelColors::Lines => 0,
+            WheelColors::Generations => 1,
+            WheelColors::Genders => 2,
+        }
+    }
+}
 
 #[derive(Clone, Copy)]
 enum Setting {
@@ -39,6 +81,13 @@ pub struct TreeSettings {
     pub show_tags: bool,
     /// Saga's extended style: the brothers, sisters and spouses beside the person.
     pub extended: bool,
+    /// The ancestors above the person, rather than on their right.
+    pub vertical: bool,
+    /// The ancestors in a wheel, rather than in a tree.
+    pub wheel: bool,
+    /// The wheel is a full circle, rather than a half.
+    pub full_circle: bool,
+    pub colors: WheelColors,
 }
 
 impl Default for TreeSettings {
@@ -51,6 +100,10 @@ impl Default for TreeSettings {
             show_unknown: true,
             show_tags: false,
             extended: false,
+            vertical: false,
+            wheel: false,
+            full_circle: false,
+            colors: WheelColors::Lines,
         }
     }
 }
@@ -107,6 +160,13 @@ impl TreeSettings {
             show_unknown: flag("interface.pedview-show-unknown-people", d.show_unknown),
             show_tags: flag("interface.pedview-show-tags", d.show_tags),
             extended: flag("interface.pedview-saga-extended", d.extended),
+            vertical: is_vertical(int(DIRECTION, LEFT_TO_RIGHT)),
+            wheel: flag("interface.pedview-saga-wheel", d.wheel),
+            full_circle: flag("interface.pedview-saga-wheel-full", d.full_circle),
+            colors: WheelColors::ALL
+                .into_iter()
+                .find(|c| c.index() == int("interface.pedview-saga-wheel-colors", 0))
+                .unwrap_or_default(),
         }
     }
 
@@ -123,6 +183,22 @@ impl TreeSettings {
         let _ = m.set("interface.pedview-show-unknown-people", self.show_unknown);
         let _ = m.set("interface.pedview-show-tags", self.show_tags);
         let _ = m.set("interface.pedview-saga-extended", self.extended);
+        let _ = m.set("interface.pedview-saga-wheel", self.wheel);
+        let _ = m.set("interface.pedview-saga-wheel-full", self.full_circle);
+        let _ = m.set("interface.pedview-saga-wheel-colors", self.colors.index());
+        let direction = m
+            .get(DIRECTION)
+            .ok()
+            .and_then(|v| v.as_int())
+            .unwrap_or(LEFT_TO_RIGHT);
+        if is_vertical(direction) != self.vertical {
+            let direction = if self.vertical {
+                BOTTOM_TO_TOP
+            } else {
+                LEFT_TO_RIGHT
+            };
+            let _ = m.set(DIRECTION, direction);
+        }
         if FILE.load(Ordering::Relaxed) {
             let _ = m.save(None, None);
         }

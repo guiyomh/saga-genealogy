@@ -1218,3 +1218,209 @@ async fn tags_from_the_sheet_and_the_union(cx: &mut TestAppContext) {
     let shown: &'static str = Box::leak(format!("family-tag-{had}").into_boxed_str());
     assert!(cx.debug_bounds(shown).is_some());
 }
+
+/// The search of the tree's toolbar: a person on show is marked with their line to the centre and previewed, another one becomes the centre, from the keyboard as from a click.
+#[gpui::test]
+async fn the_tree_finds_a_person(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "overlay-tree-find").await;
+    workspace.update(&mut cx, |ws, cx| {
+        ws.set_section(Section::Tree, cx);
+        ws.index_now(cx);
+    });
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    let (index, card) = tree_view.read_with(&cx, |view, _| {
+        let boxes = &view.pedigree().unwrap().boxes;
+        let index = (3..7).find(|&i| boxes[i].is_some()).expect("a grandparent");
+        (index, boxes[index].as_ref().unwrap().card.clone())
+    });
+    tree_view.update_in(&mut cx, |view, window, cx| {
+        view.set_query(&card.name.to_uppercase(), window, cx)
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("tree-found").is_some());
+    tree_view.read_with(&cx, |view, _| {
+        let first = &view.found()[0];
+        assert_eq!((first.slot, &first.handle), (Some(index), &card.handle));
+        assert!(first.detail.contains("grand"), "{}", first.detail);
+    });
+    click(&mut cx, "tree-found-0");
+    assert!(cx.debug_bounds("tree-found").is_none());
+    assert!(cx.debug_bounds("tree-halo").is_some());
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.marked(), Some(card.handle.as_str()));
+        assert_eq!(view.preview().unwrap().card.handle, card.handle);
+    });
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.selected(), Some(home.as_str())));
+
+    // Someone the tree does not show: the second row, reached with the arrow, once the first is not enough.
+    tree_view.update_in(&mut cx, |view, window, cx| {
+        view.set_query("smith", window, cx)
+    });
+    cx.run_until_parked();
+    let (row, handle) = tree_view.read_with(&cx, |view, _| {
+        let found = view.found();
+        let row = found.iter().position(|f| f.slot.is_none()).expect("others");
+        assert!(found[..row].iter().all(|f| f.slot.is_some()));
+        assert!(found[row..].iter().all(|f| f.slot.is_none()));
+        (row, found[row].handle.clone())
+    });
+    let field = cx.debug_bounds("tree-search").unwrap().center();
+    cx.simulate_click(field, Modifiers::none());
+    cx.run_until_parked();
+    for _ in 0..row {
+        cx.simulate_keystrokes("down");
+    }
+    cx.simulate_keystrokes("enter");
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.selected(), Some(handle.as_str()))
+    });
+    tree_view.read_with(&cx, |view, _| {
+        assert!(!view.finding());
+        assert_eq!(view.marked(), None);
+    });
+
+    // Escape empties the field; nothing found says so.
+    tree_view.update_in(&mut cx, |view, window, cx| {
+        view.set_query("zzzz", window, cx)
+    });
+    cx.run_until_parked();
+    assert!(tree_view.read_with(&cx, |view, _| view.finding() && view.found().is_empty()));
+    cx.simulate_keystrokes("escape");
+    cx.run_until_parked();
+    assert!(!tree_view.read_with(&cx, |view, _| view.finding()));
+}
+
+/// "Vertical" puts the ancestors above the person and their children under them; the whole tree is in sight after each change of direction.
+#[gpui::test]
+async fn the_tree_stands_upright(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "overlay-tree-vertical").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    // Three generations are read on any window.
+    tree_view.update(&mut cx, |_, cx| cx.emit(TreeEvent::Generations(3)));
+    cx.run_until_parked();
+    let boxes = tree_view.read_with(&cx, |view, _| {
+        let boxes = &view.pedigree().unwrap().boxes;
+        (0..boxes.len())
+            .filter(|&i| boxes[i].is_some())
+            .collect::<Vec<_>>()
+    });
+    assert!(boxes.contains(&1) && boxes.contains(&2));
+    let in_sight = |cx: &mut VisualTestContext| {
+        let surface = cx.debug_bounds("tree-surface").unwrap();
+        for i in &boxes {
+            let at = cx.debug_bounds(format!("box-{i}").leak()).unwrap();
+            assert!(
+                surface.contains(&at.origin) && surface.contains(&at.bottom_right()),
+                "box {i}: {at:?} in {surface:?}"
+            );
+        }
+    };
+    in_sight(&mut cx);
+    let (root, father) = (
+        cx.debug_bounds("box-0").unwrap(),
+        cx.debug_bounds("box-1").unwrap(),
+    );
+    assert!(father.left() > root.right());
+
+    click(&mut cx, "tree-settings");
+    click(&mut cx, "tree-vertical");
+    in_sight(&mut cx);
+    let (root, father, mother) = (
+        cx.debug_bounds("box-0").unwrap(),
+        cx.debug_bounds("box-1").unwrap(),
+        cx.debug_bounds("box-2").unwrap(),
+    );
+    assert!(father.bottom() < root.top() && mother.bottom() < root.top());
+    assert!(father.right() < mother.left());
+    let child = cx.debug_bounds("tree-child-0").expect("a child");
+    assert!(child.top() > root.bottom());
+    click(&mut cx, "tree-style-extended");
+    let (sibling, spouse) = (
+        cx.debug_bounds("tree-sibling-0").unwrap(),
+        cx.debug_bounds("tree-spouse-0").unwrap(),
+    );
+    let root = cx.debug_bounds("box-0").unwrap();
+    assert!(sibling.right() < root.left() && spouse.left() > root.right());
+
+    // Moved away, then the whole tree again.
+    tree_view.update(&mut cx, |view, cx| {
+        for _ in 0..5 {
+            view.zoom_by(1.2, cx);
+        }
+        view.reset_view(cx);
+    });
+    cx.run_until_parked();
+    in_sight(&mut cx);
+}
+
+/// The wheel: a click on a wedge previews its person, a double click centres on them, a right click opens the menu, and Print opens the fan chart with the same shape.
+#[gpui::test]
+async fn the_wheel_answers_as_the_tree(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "overlay-wheel").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    click(&mut cx, "tree-mode-wheel");
+    assert!(cx.debug_bounds("box-0").is_none());
+    assert!(tree_view.read_with(&cx, |view, _| view.has_wheel_picture()));
+    let at = |cx: &mut VisualTestContext, i: usize| {
+        cx.debug_bounds(format!("wedge-{i}").leak())
+            .unwrap_or_else(|| panic!("wedge {i}"))
+            .center()
+    };
+    let person = |cx: &VisualTestContext, i: usize| {
+        tree_view.read_with(cx, |view, _| {
+            view.pedigree().unwrap().boxes[i]
+                .as_ref()
+                .map(|b| b.card.handle.clone())
+        })
+    };
+    let father = person(&cx, 1).unwrap();
+    let point = at(&mut cx, 1);
+    cx.simulate_click(point, Modifiers::none());
+    cx.run_until_parked();
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.preview().unwrap().card.handle, father)
+    });
+
+    // The full circle, from the settings: every wedge answers for its person.
+    click(&mut cx, "tree-settings");
+    click(&mut cx, "wheel-full");
+    click(&mut cx, "wheel-genders");
+    click(&mut cx, "tree-settings");
+    tree_view.read_with(&cx, |view, _| {
+        let settings = view.settings();
+        assert!(settings.wheel && settings.full_circle);
+        let wheel = view.wheel().unwrap();
+        for &i in wheel.slots() {
+            let (x, y) = wheel.middle_of(i).unwrap();
+            assert_eq!(wheel.slot_at(x, y), Some(i));
+        }
+        let (x, y, _) = wheel.outside_of(0, 10_000.).unwrap();
+        assert_eq!(wheel.slot_at(x, y), None);
+    });
+    let mother = person(&cx, 2).unwrap();
+    let point = at(&mut cx, 2);
+    cx.simulate_mouse_down(point, gpui::MouseButton::Right, Modifiers::none());
+    cx.run_until_parked();
+    tree_view.read_with(&cx, |view, _| {
+        assert_eq!(view.menu().unwrap().handle, mother)
+    });
+    click(&mut cx, "menu-centre");
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.selected(), Some(mother.as_str()))
+    });
+
+    click(&mut cx, "tree-print");
+    workspace.read_with(&cx, |ws, cx| {
+        assert_eq!(ws.section(), Section::Reports);
+        let reports = ws.reports_view().read(cx);
+        assert_eq!(reports.screen, Some("fan_chart"));
+        let circle = reports.form.as_ref().unwrap().option("circle").unwrap();
+        assert_eq!(circle.get_value().as_int(), Some(0));
+    });
+}
