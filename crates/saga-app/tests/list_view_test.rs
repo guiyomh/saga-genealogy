@@ -422,7 +422,7 @@ async fn place_list_map_tab(cx: &mut TestAppContext) {
     view.update(&mut cx, |v, cx| {
         v.map_cache = dir.0.join("tiles");
         v.map_download = false;
-        assert_eq!(v.model().tabs().len(), 3);
+        assert_eq!(v.model().tabs().len(), 4);
         v.set_tab(2, cx);
         v.load(db, false, cx);
     });
@@ -532,4 +532,110 @@ async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
     cx.simulate_click(marker.center(), gpui::Modifiers::none());
     cx.run_until_parked();
     assert!(events.borrow().is_empty());
+}
+
+/// The "Migrations" tab shows the branches of the home person: without filters nor detail panel, at the last year; a branch is hidden by a click, "Density" counts the events, "Play" starts again from the first year and stops at the last; another person can be chosen. No tile is downloaded.
+#[gpui::test]
+async fn place_list_migrations_tab(cx: &mut TestAppContext) {
+    use saga_app::migration_view::{MigrationEvent, Mode};
+    use saga_app::place_list::PlaceList;
+    init(cx);
+    let dir = TempDir::new("migrations-tab");
+    let path = example_saga(&dir.file("example.saga"));
+    let tree = session::open_tree(&path, true).unwrap();
+    let db: &'static DbGeneric = Box::leak(Box::new(tree.db));
+    let window = cx
+        .update(|cx| {
+            let options = gpui::WindowOptions {
+                window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
+                    gpui::Point::default(),
+                    gpui::size(gpui::px(1400.), gpui::px(1000.)),
+                ))),
+                ..Default::default()
+            };
+            cx.open_window(options, |window, cx| {
+                cx.new(|cx| ListView::new(Box::new(PlaceList::default()), window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let list = window.root(&mut cx).unwrap();
+    list.update(&mut cx, |v, cx| {
+        v.map_cache = dir.0.join("tiles");
+        v.map_download = false;
+        v.set_tab(3, cx);
+        v.load(db, false, cx);
+    });
+    cx.run_until_parked();
+    let view = list.read_with(&cx, |v, _| v.migrations().cloned().expect("the tab"));
+    assert!(cx.debug_bounds("list-columns").is_none());
+    let home = db.get_default_handle().unwrap();
+    let (last, all) = view.read_with(&cx, |v, _| {
+        assert_eq!(v.shown().person, home);
+        assert!(v.shown().data.branches.len() > 1);
+        let last = v.shown().data.years().unwrap().1;
+        assert!(v.year() > last);
+        (v.year(), v.events().values().sum::<usize>())
+    });
+    assert!(all > 0);
+
+    // Hidden, a branch takes its events off the map; shown again, they come back.
+    let with_events = view.read_with(&cx, |v, _| {
+        let mut branches = v.shown().data.branches.iter();
+        branches.position(|b| !b.events.is_empty()).unwrap()
+    });
+    let selector: &'static str =
+        Box::leak(format!("migrations-branch-{with_events}").into_boxed_str());
+    for expected in [false, true] {
+        let row = cx.debug_bounds(selector).expect("the branch");
+        cx.simulate_click(row.center(), gpui::Modifiers::none());
+        cx.run_until_parked();
+        view.read_with(&cx, |v, _| {
+            assert_eq!(v.events().values().sum::<usize>() == all, expected);
+        });
+    }
+
+    let density = cx.debug_bounds("migrations-density").expect("density");
+    cx.simulate_click(density.center(), gpui::Modifiers::none());
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| assert_eq!(v.mode, Mode::Density));
+
+    let play = cx.debug_bounds("migrations-play").expect("play");
+    cx.simulate_click(play.center(), gpui::Modifiers::none());
+    view.read_with(&cx, |v, _| {
+        assert!(v.is_playing());
+        assert!(v.year() < last);
+    });
+    cx.executor()
+        .advance_clock(std::time::Duration::from_secs(1));
+    cx.run_until_parked();
+    let first = view.read_with(&cx, |v, _| v.shown().data.years().unwrap().0);
+    view.read_with(&cx, |v, _| assert!(v.is_playing() && v.year() < last));
+    for _ in 0..(last - first + 20) {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(100));
+        cx.run_until_parked();
+    }
+    view.read_with(&cx, |v, _| {
+        assert!(!v.is_playing());
+        assert_eq!(v.year(), last);
+    });
+
+    // Another person: the list asks for the tree, then shows them, and keeps them on another tab.
+    let other = view.read_with(&cx, |v, _| v.shown().data.branches[0].root.clone());
+    view.update(&mut cx, |_, cx| {
+        cx.emit(MigrationEvent::Choose(other.clone()))
+    });
+    cx.run_until_parked();
+    for tab in [3, 0, 3] {
+        list.update(&mut cx, |v, cx| {
+            if v.model().tab() != tab {
+                v.set_tab(tab, cx);
+            }
+            v.load(db, false, cx);
+        });
+        cx.run_until_parked();
+    }
+    view.read_with(&cx, |v, _| assert_eq!(v.shown().person, other));
 }
