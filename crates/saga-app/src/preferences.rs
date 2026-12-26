@@ -393,6 +393,7 @@ fn saga_manager() -> saga_calc::configmanager::SharedManager {
     {
         let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
         let _ = m.register("preferences.language", "");
+        let _ = m.register("preferences.date-format-chosen", false);
         if FILE.load(Ordering::Relaxed) {
             let _ = m.init();
         }
@@ -411,6 +412,26 @@ pub fn chosen_language() -> Option<String> {
         .ok()
         .and_then(|v| v.as_str().map(str::to_owned))
         .filter(|code| !code.is_empty())
+}
+
+/// The date format Saga writes dates in: the one chosen in the preferences; until one is chosen, the day, the month in letters and the year ("21 juin 1855"), where Gramps starts with the ISO form (`port/notes.md`, M9). `None` when the language has no such format: Gramps' default stays.
+pub fn date_format() -> Option<usize> {
+    let stored = usize::try_from(get_int("preferences.date-format")).ok();
+    let chosen = {
+        let manager = saga_manager();
+        let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+        m.get("preferences.date-format-chosen")
+            .map(|v| v.truth())
+            .unwrap_or(false)
+    };
+    if chosen || stored != Some(0) {
+        return stored;
+    }
+    let formats = saga_date::datehandler::get_date_formats(&saga_i18n::English);
+    formats
+        .iter()
+        .position(|name| name == "Day Month Year" || name == "Jour Mois Année")
+        .or(stored)
 }
 
 fn set_language(code: Option<&str>) {
@@ -708,6 +729,14 @@ impl Preferences {
     /// The date format chosen (`preferences.date-format`, then `_dateutils.set_format`).
     pub fn set_date_format(&mut self, index: usize, cx: &mut Context<Self>) {
         set("preferences.date-format", index as i64);
+        {
+            let manager = saga_manager();
+            let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+            let _ = m.set("preferences.date-format-chosen", true);
+            if FILE.load(Ordering::Relaxed) {
+                let _ = m.save(None, None);
+            }
+        }
         saga_date::datehandler::set_format(index);
         cx.emit(PreferencesEvent::Changed);
         cx.notify();
@@ -936,7 +965,7 @@ impl Preferences {
         let nums: Vec<i64> = names.iter().map(|(n, _)| *n).collect();
         let preview = self.tree.as_ref().and_then(|t| t.home.clone());
         let dates = saga_date::datehandler::get_date_formats(saga_i18n::glocale().as_ref());
-        let date_format = get_int("preferences.date-format") as usize;
+        let date_format = date_format().unwrap_or_default();
         let today = saga_date::datehandler::display(&saga_date::date::Date::from_ymd(1867, 4, 22));
         let places: Vec<String> = saga_calc::display_place::displayer()
             .get_formats()

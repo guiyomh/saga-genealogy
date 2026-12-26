@@ -202,7 +202,7 @@ fn save(editor: &Entity<impl gpui::EventEmitter<EditorEvent>>, cx: &mut VisualTe
     cx.run_until_parked();
 }
 
-/// Undo the last change through Edit > Undo, after checking its label.
+/// Undo the last change through Undo, after checking its label.
 fn undo(workspace: &Entity<Workspace>, cx: &mut VisualTestContext, label: &str) {
     assert_eq!(
         workspace.read_with(cx, |ws, _| ws.undo_labels().0),

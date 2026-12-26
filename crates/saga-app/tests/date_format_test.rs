@@ -9,6 +9,10 @@ fn the_date_format_chosen_is_used_at_the_next_start() {
     i18n::init_language("fr_FR");
     let date = Date::from_ymd(1867, 4, 22);
     assert_eq!(display(&date), "1867-04-22");
+    // Until a format is chosen, Saga writes the month in letters, in the lists as on the sheet.
+    i18n::use_date_format();
+    assert_eq!(display(&date), "22 avril 1867");
+    assert_eq!(saga_app::preferences::date_format(), Some(2));
     saga_app::preferences::set("preferences.date-format", 3_i64);
     i18n::use_date_format();
     assert_eq!(display(&date), "22 avril 1867");

@@ -281,7 +281,7 @@ fn app_init_runs(cx: &mut TestAppContext) {
     });
 }
 
-/// Deleting the active person removes them from the list and shows another; Edit > Undo, labelled from the transaction, brings them back and Redo deletes them again.
+/// Deleting the active person removes them from the list and shows another; Undo, labelled from the transaction, brings them back and Redo deletes them again.
 #[gpui::test]
 async fn delete_undo_redo(cx: &mut TestAppContext) {
     init(cx);

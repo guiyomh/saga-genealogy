@@ -301,7 +301,7 @@ fn with_workspace(
     });
 }
 
-/// The menu bar: Saga, File, Edit, View, Go (Gramps' navigation menu), Window, Help. Rebuilt when the recent trees change, and after each change of the tree: Edit > Undo and Redo name the transaction they undo or redo, as Gramps' `undo_callback` and `redo_callback` set them.
+/// The menu bar: Saga, File, Edit, View, Go (Gramps' navigation menu), Window, Help. Rebuilt when the recent trees change, and after each change of the tree: Undo and Redo name the transaction they undo or redo, as Gramps' `undo_callback` and `redo_callback` set them.
 pub fn set_menus(cx: &mut App) {
     let workspace = cx
         .try_global::<SagaApp>()

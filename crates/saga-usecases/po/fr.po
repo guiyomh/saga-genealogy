@@ -169,7 +169,7 @@ msgstr "Une citation renvoie à la page d'une source qui prouve un fait."
 
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "A family with these parents already exists in the database. If you save, you will create a duplicate family. It is recommended that you cancel the editing of this window, and select the existing family"
-msgstr "Une famille avec ces parents existe déjà dans la base de données. Si vous l'enregistrez, vous créerez une famille dupliquée. Il est recommandé d'annuler l'édition de cette fenêtre et de sélectionner la famille existante"
+msgstr "Une famille avec ces parents existe déjà dans la base de données. Si vous l'enregistrez, vous créerez une famille dupliquée. Il est recommandé d'annuler la modification et de sélectionner la famille existante"
 
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "A father cannot be his own child"
@@ -237,7 +237,7 @@ msgstr "Ajouter une famille"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Add Media Object (%s)"
-msgstr "Ajouter le medium (%s)"
+msgstr "Ajouter le média (%s)"
 
 #. Gramps: gramps/gui/editors/editnote.py
 msgid "Add Note"
@@ -429,11 +429,11 @@ msgstr "Bordure couple divorcé"
 
 #. Gramps: gramps/gui/dbman.py
 msgid "Break lock"
-msgstr "Enlever le verrou"
+msgstr "Retirer le verrou"
 
 #. Gramps: gramps/gui/dbman.py
 msgid "Break the lock on the '%s' database?"
-msgstr "Enlever le verrou sur la base de données « %s » ?"
+msgstr "Retirer le verrou de la base de données « %s » ?"
 
 #. gramps/gui/configure.py
 msgid "Buried"
@@ -485,11 +485,11 @@ msgstr "Impossible d'enregistrer cet article. L'identifiant existe déjà."
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Cannot save media object"
-msgstr "Impossible d'enregistrer le medium"
+msgstr "Impossible d'enregistrer le média"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Cannot save media object. ID already exists."
-msgstr "Impossible d'enregistrer le medium. L'identifiant existe déjà."
+msgstr "Impossible d'enregistrer le média. L'identifiant existe déjà."
 
 #. Gramps: gramps/gui/editors/editnote.py
 msgid "Cannot save note"
@@ -756,7 +756,7 @@ msgstr "Ligne directe"
 
 #. gramps/gui/configure.py
 msgid "Display Name Editor"
-msgstr "Édition de l'affichage des noms"
+msgstr "Modifier l'affichage des noms"
 
 #. Gramps' translation
 msgid "Display Options"
@@ -789,7 +789,7 @@ msgstr "Déposez un fichier ici pour l'importer dans un nouvel arbre"
 
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Double-click on a row to view/edit data"
-msgstr "Double-cliquez sur une ligne pour afficher/éditer les données"
+msgstr "Double-cliquez sur une ligne pour afficher/modifier les données"
 
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "Duplicate Family"
@@ -800,59 +800,59 @@ msgstr "doublon ?"
 
 #. Gramps: gramps/gui/editors/editcitation.py
 msgid "Edit Citation"
-msgstr "Éditer une citation"
+msgstr "Modifier la citation"
 
 #. Gramps: gramps/gui/editors/editcitation.py
 msgid "Edit Citation (%s)"
-msgstr "Édition de la citation (%s)"
+msgstr "Modifier la citation (%s)"
 
 #. Gramps: gramps/gui/editors/editevent.py
 msgid "Edit Event (%s)"
-msgstr "Éditer l'évènement (%s)"
+msgstr "Modifier l'évènement (%s)"
 
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "Edit Family"
-msgstr "Éditer la famille"
+msgstr "Modifier la famille"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Edit Media Object (%s)"
-msgstr "Éditer le medium (%s)"
+msgstr "Modifier le média (%s)"
 
 #. Gramps: gramps/gui/editors/editnote.py
 msgid "Edit Note"
-msgstr "Éditer la note"
+msgstr "Modifier la note"
 
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "Edit Person"
-msgstr "Éditeur d'individu"
+msgstr "Modifier la personne"
 
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "Edit Person (%s)"
-msgstr "Éditeur d'individu (%s)"
+msgstr "Modifier la personne (%s)"
 
 #. Gramps: gramps/gui/editors/editplace.py
 msgid "Edit Place"
-msgstr "Éditer le lieu"
+msgstr "Modifier le lieu"
 
 #. Gramps: gramps/gui/editors/editplace.py
 msgid "Edit Place (%s)"
-msgstr "Éditer le lieu (%s)"
+msgstr "Modifier le lieu (%s)"
 
 #. Gramps: gramps/gui/editors/editrepository.py
 msgid "Edit Repository"
-msgstr "Éditer le dépôt"
+msgstr "Modifier le dépôt"
 
 #. Gramps: gramps/gui/editors/editrepository.py
 msgid "Edit Repository (%s)"
-msgstr "Éditeur de dépôt (%s)"
+msgstr "Modifier le dépôt (%s)"
 
 #. Gramps: gramps/gui/editors/editsource.py
 msgid "Edit Source"
-msgstr "Éditer la source"
+msgstr "Modifier la source"
 
 #. Gramps: gramps/gui/editors/editsource.py
 msgid "Edit Source (%s)"
-msgstr "Éditer la source (%s)"
+msgstr "Modifier la source (%s)"
 
 msgid "Edit the association"
 msgstr "Modifier l'association"
@@ -1001,14 +1001,14 @@ msgstr "parrain, témoin, ami…"
 
 #. Gramps: gramps/gui/dbman.py
 msgid "Saga believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
-msgstr "Saga pense que cette base de données est déjà en cours d'édition. Vous ne pouvez pas l'éditer tant qu'elle est verrouillée. Si personne ne l'édite vous pouvez enlever le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous édite effectivement cette base de données et que vous enlevez le verrou, vous allez probablement la corrompre."
+msgstr "Saga pense que cette base de données est déjà en cours de modification. Vous ne pouvez pas la modifier tant qu'elle est verrouillée. Si personne ne la modifie, vous pouvez retirer le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous modifie effectivement cette base de données et que vous retirez le verrou, vous allez probablement la corrompre."
 
 msgid "Hierarchy"
 msgstr "Hiérarchie"
 
 #. Saga's own text (D9)
 msgid "Home person"
-msgstr "Personne de référence"
+msgstr "Souche"
 
 msgid "Home person of the tree"
 msgstr "Souche de l'arbre"
@@ -1167,7 +1167,7 @@ msgstr "Peut-être"
 
 #. Gramps' translation
 msgid "Media Object"
-msgstr "Objet medium"
+msgstr "Média"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "Media: %s"
@@ -1378,31 +1378,31 @@ msgstr "Aucune citation pour l'instant"
 
 #. Gramps: gramps/gui/editors/editevent.py
 msgid "No data exists for this event. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour cet évènement. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour cet évènement. Veuillez entrer une donnée ou annuler la modification."
 
 #. Gramps: gramps/gui/editors/editfamily.py
 msgid "No data exists for this family. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour cette famille. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour cette famille. Veuillez entrer une donnée ou annuler la modification."
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "No data exists for this media object. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour cet objet medium. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour ce média. Veuillez entrer une donnée ou annuler la modification."
 
 #. Gramps: gramps/gui/editors/editnote.py
 msgid "No data exists for this note. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour cette note. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour cette note. Veuillez entrer une donnée ou annuler la modification."
 
 #. Gramps: gramps/gui/editors/editperson.py
 msgid "No data exists for this person. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour cet individu. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour cet individu. Veuillez entrer une donnée ou annuler la modification."
 
 #. Gramps: gramps/gui/editors/editrepository.py
 msgid "No data exists for this repository. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour ce dépôt. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour ce dépôt. Veuillez entrer une donnée ou annuler la modification."
 
 #. Gramps: gramps/gui/editors/editsource.py
 msgid "No data exists for this source. Please enter data or cancel the edit."
-msgstr "Aucune donnée n'existe pour cette source. Veuillez entrer une donnée ou annuler l'édition."
+msgstr "Aucune donnée n'existe pour cette source. Veuillez entrer une donnée ou annuler la modification."
 
 msgid "No date"
 msgstr "Pas de date"
@@ -1412,7 +1412,7 @@ msgstr "Aucun événement pour l'instant"
 
 #. Saga's own text (D9)
 msgid "No home person"
-msgstr "Aucune personne de référence"
+msgstr "Aucune souche"
 
 msgid "No media yet"
 msgstr "Aucun média pour l'instant"
@@ -1555,7 +1555,7 @@ msgstr "Format du lieu"
 
 #. gramps/gui/editors/editplaceformat.py
 msgid "Place Format Editor"
-msgstr "Éditeur de format du lieu"
+msgstr "Modifier le format du lieu"
 
 msgid "Places are where events happen, from a country down to a house."
 msgstr "Les lieux sont l'endroit où se passent les événements, du pays jusqu'à la maison."
@@ -1642,7 +1642,7 @@ msgstr "Se souvenir du dernier arbre familial"
 
 #. Gramps: gramps/gui/editors/displaytabs/buttontab.py
 msgid "Remove"
-msgstr "Enlever"
+msgstr "Retirer"
 
 #. Gramps: gramps/gui/dbman.py
 msgid "Remove Family Tree"
@@ -1916,7 +1916,7 @@ msgid "Start of the file"
 msgstr "Début du fichier"
 
 msgid "Start with yourself or with the ancestor you know best: Saga will make this person the home person, and the tree will grow from them."
-msgstr "Commencez par vous-même ou par l'ancêtre que vous connaissez le mieux : Saga en fera la personne de référence, et l'arbre partira d'elle."
+msgstr "Commencez par vous-même ou par l'ancêtre que vous connaissez le mieux : Saga en fera la souche de l'arbre, et l'arbre partira d'elle."
 
 #. Column of the recent trees on the welcome screen (D8); Gramps' catalogue gives the place type
 msgid "State"
@@ -2045,13 +2045,13 @@ msgstr "Le nom de l'étiquette ne peut pas être vide"
 
 #. Gramps: gramps/gui/editors/editmedia.py
 msgid "There is no media matching the current path value!"
-msgstr "Il n'y a aucun objet medium correspondant à ce chemin !"
+msgstr "Il n'y a aucun média correspondant à ce chemin !"
 
 msgid "The media path of the tree names %s, which is not set: the media files cannot be found."
 msgstr "Le chemin des médias de l'arbre cite %s, qui n'est pas défini : les fichiers des médias sont introuvables."
 
-msgid "The removal is one change, which Edit > Undo takes back."
-msgstr "La suppression est une seule modification, qu'Édition > Annuler défait."
+msgid "The removal is one change, which Undo takes back."
+msgstr "La suppression est une seule modification, qu'Annuler défait."
 
 msgid "The tool stopped on an error"
 msgstr "L'outil s'est arrêté sur une erreur"
@@ -2164,7 +2164,7 @@ msgid "Without volume/page"
 msgstr "Sans volume/page"
 
 msgid "Without source"
-msgstr "Sans source"
+msgstr "À sourcer"
 
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Women"
@@ -2190,7 +2190,7 @@ msgstr "Vous tentez d'utiliser le chemin « %(path)s ». Ce chemin n'existe pa
 
 #. Gramps' translation
 msgid "You must either select a person or Cancel the edit"
-msgstr "Vous devriez plutôt sélectionner un individu ou annuler l'édition"
+msgstr "Vous devriez plutôt sélectionner un individu ou annuler la modification"
 
 #. Gramps: gramps/gui/editors/editplace.py
 msgid "You must enter a name before saving."
@@ -2316,7 +2316,7 @@ msgid "Civil status partly sourced"
 msgstr "État civil partiellement sourcé"
 
 msgid "Civil status without source"
-msgstr "État civil sans source"
+msgstr "État civil à sourcer"
 
 msgid "Clear Menu"
 msgstr "Effacer le menu"
@@ -2472,7 +2472,7 @@ msgid "Help"
 msgstr "Aide"
 
 msgid "home person"
-msgstr "personne de référence"
+msgstr "souche"
 
 msgid "I0042 — go to an ID"
 msgstr "I0042 — aller à un identifiant"
@@ -2598,10 +2598,10 @@ msgid "No region"
 msgstr "Pas de zone"
 
 msgid "no source"
-msgstr "sans source"
+msgstr "à sourcer"
 
 msgid "No source"
-msgstr "Sans source"
+msgstr "À sourcer"
 
 msgid "No source."
 msgstr "Aucune source."
@@ -2909,8 +2909,8 @@ msgstr "Recherche des liens web dans les sources"
 msgid "Normalise sources"
 msgstr "Normaliser les sources"
 
-msgid "%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Edit > Undo takes it all back."
-msgstr "%(repositories)d dépôts et %(sources)d sources créés, %(moved)d citations déplacées, %(copies)d citations créées, %(removed)d sources supprimées. Édition > Annuler défait le tout."
+msgid "%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Undo takes it all back."
+msgstr "%(repositories)d dépôts et %(sources)d sources créés, %(moved)d citations déplacées, %(copies)d citations créées, %(removed)d sources supprimées. Annuler défait le tout."
 
 msgid "Sources normalised"
 msgstr "Sources normalisées"
@@ -2948,8 +2948,8 @@ msgstr "Aucune source n'a de lien web que l'outil reconnaît."
 msgid "Untick a repository or a register to leave it out: the sources with a link to it are left as they are."
 msgstr "Décochez un dépôt ou un registre pour le laisser de côté : les sources qui y renvoient restent telles quelles."
 
-msgid "Applying is one change, which Edit > Undo takes back."
-msgstr "L'application est une seule modification, qu'Édition > Annuler défait."
+msgid "Applying is one change, which Undo takes back."
+msgstr "L'application est une seule modification, qu'Annuler défait."
 
 msgid "Copy the preview"
 msgstr "Copier l'aperçu"
@@ -3059,8 +3059,8 @@ msgstr "plusieurs conviennent : %s"
 msgid "Places normalised"
 msgstr "Lieux normalisés"
 
-msgid "%(created)d places created, %(changed)d changed, %(merged)d merged. Edit > Undo takes it all back."
-msgstr "%(created)d lieux créés, %(changed)d modifiés, %(merged)d fusionnés. Édition > Annuler revient sur le tout."
+msgid "%(created)d places created, %(changed)d changed, %(merged)d merged. Undo takes it all back."
+msgstr "%(created)d lieux créés, %(changed)d modifiés, %(merged)d fusionnés. Annuler revient sur le tout."
 
 msgid "Looking up the INSEE, NIS and postal codes on Wikidata"
 msgstr "Recherche des codes INSEE, NIS et postaux sur Wikidata"
@@ -3869,8 +3869,8 @@ msgid "Names written"
 msgstr "Noms réécrits"
 
 #. Saga
-msgid "%d people changed. Edit > Undo takes it all back."
-msgstr "Personnes modifiées : %d. Édition > Annuler défait le tout."
+msgid "%d people changed. Undo takes it all back."
+msgstr "Personnes modifiées : %d. Annuler défait le tout."
 
 #. Saga
 msgid "Surnames"
@@ -4037,8 +4037,8 @@ msgid "%d citations will be merged into another."
 msgstr "Citations à fusionner dans une autre : %d."
 
 #. Saga
-msgid "Merging is one change, which Edit > Undo takes back."
-msgstr "La fusion est une seule modification, qu'Édition > Annuler défait."
+msgid "Merging is one change, which Undo takes back."
+msgstr "La fusion est une seule modification, qu'Annuler défait."
 
 #. Saga
 msgid "No person"
@@ -4057,8 +4057,8 @@ msgid "Duplicate records merged"
 msgstr "Actes en double fusionnés"
 
 #. Saga
-msgid "%d citations merged into another. Edit > Undo takes it all back."
-msgstr "Citations fusionnées dans une autre : %d. Édition > Annuler défait tout."
+msgid "%d citations merged into another. Undo takes it all back."
+msgstr "Citations fusionnées dans une autre : %d. Annuler défait tout."
 
 #. Saga
 msgid "Saved as: %s"
@@ -4146,7 +4146,7 @@ msgstr "Vous pouvez fermer cette fenêtre et continuer à travailler. Si vous qu
 
 #. Saga: the model that reads records
 msgid "Remove the model? To read a record again, it will have to be downloaded again."
-msgstr "Enlever le modèle ? Pour lire à nouveau un acte, il faudra le télécharger de nouveau."
+msgstr "Supprimer le modèle ? Pour lire à nouveau un acte, il faudra le télécharger de nouveau."
 
 #. Saga: the model that reads records
 msgid "Reading is not available on this computer."
@@ -5961,8 +5961,8 @@ msgid "Images added"
 msgstr "Images ajoutées"
 
 #. Saga: add the images from Geneanet
-msgid "%d images added to the tree. Edit > Undo takes it all back."
-msgstr "%d images ajoutées à l'arbre. Édition > Annuler défait le tout."
+msgid "%d images added to the tree. Undo takes it all back."
+msgstr "%d images ajoutées à l'arbre. Annuler défait le tout."
 
 #. Saga: add the images from Geneanet
 msgid "Add the images from Geneanet (%d)"
@@ -5989,8 +5989,8 @@ msgid "Images ticked: %d."
 msgstr "Images cochées : %d."
 
 #. Saga: add the images from Geneanet
-msgid "Adding them is one change, which Edit > Undo takes back."
-msgstr "L'ajout est une seule modification, que Édition > Annuler défait."
+msgid "Adding them is one change, which Undo takes back."
+msgstr "L'ajout est une seule modification, qu'Annuler défait."
 
 #. Saga: add the images from Geneanet
 msgid "Not in the tree"
@@ -6192,7 +6192,7 @@ msgstr "État civil partiel"
 
 #. Saga: the person sheet
 msgid "Civil status unsourced"
-msgstr "État civil sans source"
+msgstr "État civil à sourcer"
 
 #. Saga: the person sheet
 msgid "Link with the home person"
@@ -6264,7 +6264,7 @@ msgstr "À rechercher"
 
 #. Saga: the person sheet
 msgid "With a source"
-msgstr "Avec source"
+msgstr "Sourcé"
 
 #. Saga: the person sheet
 msgid "Uncles and aunts"
@@ -6610,8 +6610,8 @@ msgstr "%(file)s, %(people)d personnes. Le fichier reste à part : seul ce que v
 msgid "Added to your tree: %s."
 msgstr "Ajouté à votre arbre : %s."
 
-msgid "Edit > Undo takes it all back."
-msgstr "Édition > Annuler défait le tout."
+msgid "Undo takes it all back."
+msgstr "Annuler défait le tout."
 
 msgid "Undo what was added"
 msgstr "Annuler l'ajout"

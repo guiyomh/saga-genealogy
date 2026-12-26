@@ -1096,7 +1096,7 @@ pub fn children_by_birth(db: &DbGeneric, refs: &[ChildRef]) -> Vec<ChildRef> {
 
 // ---- Undo and redo ----------------------------------------------------
 
-/// The label of Edit > Undo: `_("_Undo %s") % transaction.get_description()` of gramps/gen/db/generic.py, without the mnemonic; `None` when there is nothing to undo.
+/// The label of Undo: `_("_Undo %s") % transaction.get_description()` of gramps/gen/db/generic.py, without the mnemonic; `None` when there is nothing to undo.
 pub fn undo_label(db: &DbGeneric) -> Option<String> {
     db.get_undodb().last_undo().map(|txn| {
         gramps("_Undo %s")

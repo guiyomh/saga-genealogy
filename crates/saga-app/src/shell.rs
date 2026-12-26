@@ -770,7 +770,7 @@ impl Workspace {
         .detach();
     }
 
-    /// The question before an import into the open tree, which Edit > Undo does not take back: on "Import", a copy of the tree is made first, as before a repair, and the import runs only when the copy is there (a Saga addition, `port/notes.md`, M9: Gramps imports at once).
+    /// The question before an import into the open tree, which Undo does not take back: on "Import", a copy of the tree is made first, as before a repair, and the import runs only when the copy is there (a Saga addition, `port/notes.md`, M9: Gramps imports at once).
     fn confirm_import_into_tree(
         &mut self,
         file: PathBuf,
@@ -5284,7 +5284,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The labels of Edit > Undo and Edit > Redo, `None` when there is nothing to undo or redo.
+    /// The labels of Undo and Edit > Redo, `None` when there is nothing to undo or redo.
     pub fn undo_labels(&self) -> (Option<String>, Option<String>) {
         match &self.tree {
             Some(tree) if !tree.readonly => {
@@ -5294,7 +5294,7 @@ impl Workspace {
         }
     }
 
-    /// Edit > Undo.
+    /// Undo.
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tree) = &mut self.tree else {
             return;
