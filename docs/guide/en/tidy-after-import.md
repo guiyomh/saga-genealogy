@@ -40,6 +40,18 @@ Do this **before** you [download the images of records](records-and-media.md): i
 
 Places with coordinates then appear on a map, in **Places** and on people's sheets.
 
+## Follow the family's migrations
+
+Once the places are tidy, Saga can show where your ancestors lived, year after year. Open **Places**, then the **Migrations** tab.
+
+- Saga starts from the home person of the tree. **Change…** chooses someone else.
+- Each grandparent has a branch and a colour. Click a branch to hide it.
+- **Play** runs through the years; you can also move the slider.
+- **Journeys** links the homes of a branch, from father to father (through the mother when the father is not known). A full circle marks where the branch lives that year, an empty circle a place it has left.
+- **Density** shows where the events of all the ancestors are concentrated.
+
+Only the events with a date and a place with coordinates are on the map. Saga says how many are not.
+
 ## Check the tree
 
 In **Tools**, under **Check the tree**:

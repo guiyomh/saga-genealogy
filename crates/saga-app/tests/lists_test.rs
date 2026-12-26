@@ -225,7 +225,7 @@ fn places_hierarchy_and_list() {
     english();
     let db = example_db();
     let mut model = PlaceList::default();
-    assert_eq!(model.tabs(), ["Hierarchy", "List", "Map"]);
+    assert_eq!(model.tabs(), ["Hierarchy", "List", "Map", "Migrations"]);
     assert_eq!(
         titles(&model),
         [

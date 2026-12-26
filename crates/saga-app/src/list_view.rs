@@ -22,6 +22,7 @@ use saga_usecases::delete::class_label;
 use crate::empty_state::{self, EmptyState};
 use crate::i18n::{gramps, tr};
 use crate::image_batch::BatchLine;
+use crate::migration_view::{MigrationEvent, MigrationView, Shown};
 use crate::osm_map::{self, TileId};
 use crate::{fonts, theme};
 
@@ -247,6 +248,10 @@ pub trait ListModel {
     /// The tab shown is a map of the rows (places): the places that have coordinates, by handle; `None` for a table.
     fn map_places(&self, _db: &DbGeneric) -> Option<HashMap<Handle, crate::place_map::MapPlace>> {
         None
+    }
+    /// The tab shown is not of rows: where the ancestors of a person lived (places, `crate::migration_view`).
+    fn shows_migrations(&self) -> bool {
+        false
     }
     /// The fields of Gramps' sidebar filter of the tab shown, the choices of "+ Rule".
     fn rule_fields(&self) -> Vec<String> {
@@ -898,6 +903,9 @@ pub struct ListView {
     /// The map of the tab, when it is one, and the places it may show.
     map: Option<Entity<crate::place_map::PlaceMap>>,
     map_places: Option<HashMap<Handle, crate::place_map::MapPlace>>,
+    /// The tab of the migrations, once shown, and the person chosen there; the home person otherwise.
+    migrations: Option<Entity<MigrationView>>,
+    migrations_of: Option<Handle>,
 }
 
 impl EventEmitter<ListEvent> for ListView {}
@@ -969,6 +977,8 @@ impl ListView {
             map_download: true,
             map: None,
             map_places: None,
+            migrations: None,
+            migrations_of: None,
         }
     }
 
@@ -1000,6 +1010,7 @@ impl ListView {
             self.state.rows = rows;
             self.state.hierarchy = self.model.hierarchy();
             self.map_places = self.model.map_places(db);
+            self.load_migrations(db, cx);
             self.loaded = true;
             self.generation += 1;
             self.make_thumbnails(cx);
@@ -1129,6 +1140,57 @@ impl ListView {
             });
         })
         .detach();
+    }
+
+    /// Give the tab of the migrations the ancestors of its person, when it is the one shown.
+    fn load_migrations(&mut self, db: &DbGeneric, cx: &mut Context<Self>) {
+        if !self.model.shows_migrations() {
+            if let Some(view) = &self.migrations {
+                view.update(cx, |view, cx| view.pause(cx));
+            }
+            return;
+        }
+        let person = self
+            .migrations_of
+            .clone()
+            .filter(|h| db.has_handle(ObjKey::Person, h))
+            .or_else(|| db.get_default_handle())
+            .and_then(|h| db.get_person_from_handle(&h).ok());
+        let shown = Shown {
+            name: person
+                .as_ref()
+                .and_then(|p| saga_calc::display_name::displayer().display(p).ok())
+                .unwrap_or_default(),
+            data: person
+                .as_ref()
+                .and_then(|p| p.handle.as_deref())
+                .map(|h| saga_calc::migrations::collect(db, h))
+                .unwrap_or_default(),
+            person: person.and_then(|p| p.handle).unwrap_or_default(),
+            people: saga_usecases::merge::people_choices(db, ""),
+        };
+        let view = match &self.migrations {
+            Some(view) => view.clone(),
+            None => {
+                let (cache, download) = (self.map_cache.clone(), self.map_download);
+                let view = cx.new(|cx| MigrationView::new(cache, download, cx));
+                cx.subscribe(&view, |this, _, event: &MigrationEvent, cx| {
+                    let MigrationEvent::Choose(person) = event;
+                    this.migrations_of = Some(person.clone());
+                    this.invalidate();
+                    cx.emit(ListEvent::Reload);
+                })
+                .detach();
+                self.migrations = Some(view.clone());
+                view
+            }
+        };
+        view.update(cx, |view, cx| view.show(shown, cx));
+    }
+
+    /// The tab of the migrations, once shown.
+    pub fn migrations(&self) -> Option<&Entity<MigrationView>> {
+        self.migrations.as_ref()
     }
 
     /// The map of the tab, when it is one: made the first time, given the places of the rows kept, in their order.
@@ -1304,6 +1366,8 @@ impl ListView {
         self.images_ready = 0;
         self.selected = None;
         self.detail = None;
+        self.migrations = None;
+        self.migrations_of = None;
         self.loaded = false;
         self.rules.clear();
         self.state.keep = None;
@@ -1506,7 +1570,9 @@ impl ListView {
     fn render_header(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let tabs = self.model.tabs();
         let current = self.model.tab();
-        let actions: Vec<(String, ListEvent)> = if self.writable {
+        // The migrations are not rows: nothing to add, filter or count.
+        let rows = !self.model.shows_migrations();
+        let actions: Vec<(String, ListEvent)> = if self.writable && rows {
             self.model
                 .new_actions(self.selected_row())
                 .iter()
@@ -1539,15 +1605,17 @@ impl ListView {
                             .text_color(rgb(theme::INK))
                             .child(self.model.title()),
                     )
-                    .child(
-                        div()
-                            .id("list-count")
-                            .text_size(px(14.))
-                            .text_color(rgb(theme::MUTED))
-                            .child(count),
-                    )
+                    .when(rows, |d| {
+                        d.child(
+                            div()
+                                .id("list-count")
+                                .text_size(px(14.))
+                                .text_color(rgb(theme::MUTED))
+                                .child(count),
+                        )
+                    })
                     .child(div().flex_1())
-                    .when(!self.model.grid(), |d| {
+                    .when(!self.model.grid() && rows, |d| {
                         d.child(
                             div()
                                 .id("list-columns")
@@ -1630,43 +1698,45 @@ impl ListView {
                         })),
                 )
             })
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .flex_wrap()
-                    .children(
-                        self.model
-                            .filters()
-                            .into_iter()
-                            .enumerate()
-                            .map(|(i, label)| {
-                                crate::editor::chip(
-                                    SharedString::from(format!("list-filter-{i}")),
-                                    label,
-                                    self.state.filter == i,
-                                )
-                                .on_click(cx.listener(
-                                    move |this, _, _, cx| {
-                                        this.state.set_filter(i);
-                                        cx.notify();
-                                    },
-                                ))
-                            }),
-                    )
-                    .children(self.render_rules(cx))
-                    // Among the filters, which wrap: the first line has no room beside the detail panel.
-                    .children(self.render_download_images(cx))
-                    .children(self.render_tag_records(cx))
-                    .child(div().flex_1())
-                    .child(
-                        div().w(px(240.)).child(
-                            Input::new(&self.filter)
-                                .prefix(div().text_color(rgb(theme::MUTED)).child("⌕")),
+            .when(rows, |d| {
+                d.child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap_2()
+                        .flex_wrap()
+                        .children(
+                            self.model
+                                .filters()
+                                .into_iter()
+                                .enumerate()
+                                .map(|(i, label)| {
+                                    crate::editor::chip(
+                                        SharedString::from(format!("list-filter-{i}")),
+                                        label,
+                                        self.state.filter == i,
+                                    )
+                                    .on_click(cx.listener(
+                                        move |this, _, _, cx| {
+                                            this.state.set_filter(i);
+                                            cx.notify();
+                                        },
+                                    ))
+                                }),
+                        )
+                        .children(self.render_rules(cx))
+                        // Among the filters, which wrap: the first line has no room beside the detail panel.
+                        .children(self.render_download_images(cx))
+                        .children(self.render_tag_records(cx))
+                        .child(div().flex_1())
+                        .child(
+                            div().w(px(240.)).child(
+                                Input::new(&self.filter)
+                                    .prefix(div().text_color(rgb(theme::MUTED)).child("⌕")),
+                            ),
                         ),
-                    ),
-            )
+                )
+            })
     }
 
     /// "Download the images (12)", when rows ticked have images to download and no batch runs; "Download the web images (149)" in the media list.
@@ -2868,6 +2938,11 @@ impl Render for ListView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.ensure_tiles(cx);
         let empty = self.loaded && self.state.rows.is_empty();
+        let migrations = self
+            .migrations
+            .clone()
+            .filter(|_| self.model.shows_migrations());
+        let detail = !empty && migrations.is_none();
         let body = if empty {
             let state = self.model.empty();
             let writable = self.writable;
@@ -2887,7 +2962,9 @@ impl Render for ListView {
         } else {
             let grid = self.model.grid();
             let map = self.sync_map(cx);
-            let content = if let Some(map) = map {
+            let content = if let Some(view) = migrations {
+                view.into_any_element()
+            } else if let Some(map) = map {
                 div()
                     .flex_1()
                     .min_w_0()
@@ -2953,6 +3030,6 @@ impl Render for ListView {
             .min_w_0()
             .h_full()
             .child(body)
-            .when(!empty, |d| d.child(self.render_detail(cx)))
+            .when(detail, |d| d.child(self.render_detail(cx)))
     }
 }

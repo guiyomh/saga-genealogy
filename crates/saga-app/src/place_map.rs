@@ -224,8 +224,37 @@ pub enum MapEvent {
     Expand,
 }
 
+/// Where a point of the world falls on the map drawn.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Projection {
+    pub zoom: u8,
+    /// The map's top left corner, in pixels of the world map at `zoom`.
+    pub left: f64,
+    pub top: f64,
+    /// The size of the map, in pixels.
+    pub width: f64,
+    pub height: f64,
+}
+
+impl Projection {
+    /// The position of a point, in pixels from the map's top left corner.
+    pub fn point(&self, lat: f64, long: f64) -> (f64, f64) {
+        let (x, y) = osm_map::world(lat, long, self.zoom);
+        (x * TILE - self.left, y * TILE - self.top)
+    }
+}
+
+/// What another screen draws over the tiles in place of the markers (`crate::migration_view`).
+#[derive(Clone)]
+pub struct Layer {
+    /// The latitudes and longitudes the map is framed on.
+    pub points: Vec<(f64, f64)>,
+    pub draw: Rc<dyn Fn(&Projection) -> AnyElement>,
+}
+
 /// The map of the tree's places.
 pub struct PlaceMap {
+    layer: Option<Layer>,
     /// The places shown, the order of the list's rows.
     places: Vec<MapPlace>,
     selected: Option<Handle>,
@@ -263,6 +292,7 @@ impl EventEmitter<MapEvent> for PlaceMap {}
 impl PlaceMap {
     pub fn new() -> Self {
         Self {
+            layer: None,
             places: Vec::new(),
             selected: None,
             hidden: HashSet::new(),
@@ -303,6 +333,18 @@ impl PlaceMap {
         }
         self.places = places;
         self.selected = selected;
+        cx.notify();
+    }
+
+    /// Draw this over the tiles.
+    pub fn set_layer(&mut self, layer: Layer, cx: &mut Context<Self>) {
+        self.layer = Some(layer);
+        cx.notify();
+    }
+
+    /// Frame the map again when it is next drawn.
+    pub fn reframe(&mut self, cx: &mut Context<Self>) {
+        self.framed = false;
         cx.notify();
     }
 
@@ -350,7 +392,10 @@ impl PlaceMap {
             f64::from(f32::from(size.width)),
             f64::from(f32::from(size.height)),
         );
-        let points: Vec<(f64, f64)> = self.shown().map(|p| (p.lat, p.long)).collect();
+        let points: Vec<(f64, f64)> = match &self.layer {
+            Some(layer) => layer.points.clone(),
+            None => self.shown().map(|p| (p.lat, p.long)).collect(),
+        };
         let (zoom, x, y) = fit_within(&points, width, height, if self.compact { 11 } else { 14 });
         self.zoom = zoom;
         self.centre = (x, y);
@@ -727,15 +772,18 @@ impl Render for PlaceMap {
         } else {
             Vec::new()
         };
-        let left = self.centre.0 - width / 2.;
-        let top = self.centre.1 - height / 2.;
-        let zoom = self.zoom;
+        let view = Projection {
+            zoom: self.zoom,
+            left: self.centre.0 - width / 2.,
+            top: self.centre.1 - height / 2.,
+            width,
+            height,
+        };
         let mut markers = Vec::new();
         let mut selected = None;
         if ready {
             for place in self.shown() {
-                let (x, y) = osm_map::world(place.lat, place.long, zoom);
-                let (x, y) = (x * TILE - left, y * TILE - top);
+                let (x, y) = view.point(place.lat, place.long);
                 if x < -40. || y < -40. || x > width + 40. || y > height + 40. {
                     continue;
                 }
@@ -844,6 +892,12 @@ impl Render for PlaceMap {
                 }
             }))
             .children(
+                self.layer
+                    .as_ref()
+                    .filter(|_| ready)
+                    .map(|layer| (layer.draw)(&view)),
+            )
+            .children(
                 markers
                     .into_iter()
                     .chain(selected)
@@ -865,7 +919,7 @@ impl Render for PlaceMap {
                     .child(tr(osm_map::ATTRIBUTION))
                     .on_click(|_, _, cx| cx.open_url(osm_map::COPYRIGHT_URL)),
             )
-            .when(self.places.is_empty(), |d| {
+            .when(self.places.is_empty() && self.layer.is_none(), |d| {
                 d.child(
                     div()
                         .absolute()
