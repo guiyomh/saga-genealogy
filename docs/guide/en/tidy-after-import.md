@@ -61,6 +61,8 @@ On a person's sheet, tick **With history**, beside **With their family**: **Thei
 
 The answers are kept on your computer, for all your trees: a country or a region is asked only once, whoever the person is. To search everything at once, open **Tools**, then **Preload the history of the places**: the tool lists the countries and regions of the tree, asks for them one by one without rushing Wikidata, and stops when you click **Stop**. What is found is kept.
 
+While it searches, on the sheet as in the tool, Saga shows the places already searched, a progress bar and the **Stop** button, which acts at the end of the place it is at. Wikidata limits what each computer may ask: when it asks to slow down, Saga says so and waits the time asked before it goes on. If the wait asked is longer than two minutes, the search stops and the message gives that wait: run it again later, it goes on from where it was.
+
 The history comes from Wikidata, which anyone can correct: it is richer for some countries than for others, and a war fought far from the country may be missing. Saga knows the country and the region of a place tidied by **Tidy the places**; for a place left as one piece of text, it reads the country at the end of the text.
 
 ## Check the tree

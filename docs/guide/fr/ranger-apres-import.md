@@ -61,6 +61,8 @@ Sur la fiche d'une personne, cochez **Avec l'histoire**, à côté de **Avec sa 
 
 Les réponses sont gardées sur votre ordinateur, pour tous vos arbres : un pays ou un département n'est demandé qu'une fois, quelle que soit la personne. Pour tout chercher d'un coup, ouvrez **Outils**, puis **Précharger l'histoire des lieux** : l'outil liste les pays et les régions de l'arbre, les demande un par un sans presser Wikidata, et s'arrête quand vous cliquez sur **Arrêter**. Ce qui est trouvé reste acquis.
 
+Pendant la recherche, sur la fiche comme dans l'outil, Saga montre les lieux déjà cherchés, une barre d'avancement et le bouton **Arrêter**, qui agit à la fin du lieu en cours. Wikidata limite ce que chaque ordinateur peut demander : quand il demande de ralentir, Saga l'écrit et attend le temps indiqué avant de reprendre. Si l'attente demandée dépasse deux minutes, la recherche s'arrête et le message donne ce délai : relancez-la plus tard, elle reprend où elle en était.
+
 L'histoire vient de Wikidata, que chacun peut corriger : elle est plus riche pour certains pays que pour d'autres, et une guerre menée loin du pays peut manquer. Saga connaît le pays et la région d'un lieu rangé par **Ranger les lieux** ; pour un lieu resté en un seul texte, il lit le pays à la fin du texte.
 
 ## Vérifier l'arbre
