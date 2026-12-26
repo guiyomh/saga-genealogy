@@ -26,13 +26,13 @@ Dans les Préférences, page **Général**, décochez **Suivre la langue du syst
 
 ## Choisir l'écriture des noms et des dates
 
-Dans les Préférences, page **Données**, choisissez comment s'affichent les noms et les dates, par exemple `9 juin 1893` au lieu de `1893-06-09`.
+Dans les Préférences, page **Données**, choisissez comment s'affichent les noms et les dates. Tant que vous ne choisissez rien, Saga écrit les dates avec le mois en lettres, `9 juin 1893`, dans les listes comme sur les fiches ; vous pouvez préférer `1893-06-09` ou `09/06/1893`.
 
-## « Enlever le verrou ? »
+## « Retirer le verrou ? »
 
 Saga verrouille un arbre pendant qu'il est ouvert, avec un petit fichier `.sagalock` posé à côté. Si l'ordinateur s'est arrêté brusquement, le verrou reste, et Saga vous interroge à l'ouverture suivante.
 
-- Si l'arbre n'est ouvert nulle part ailleurs, choisissez **Enlever le verrou**.
+- Si l'arbre n'est ouvert nulle part ailleurs, choisissez **Retirer le verrou**.
 - S'il est ouvert dans une autre fenêtre ou sur un autre ordinateur, choisissez **Annuler** : l'ouvrir deux fois peut l'abîmer.
 
 ## Ce que Saga envoie sur Internet

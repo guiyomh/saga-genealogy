@@ -56,7 +56,7 @@ The extension keeps nothing of other people's trees. It waits 1 to 5 seconds bet
 2. Check the people found. When several have the same name, say who it is.
 3. Untick what you do not want, then click **Add**.
 
-A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Edit > Undo** takes the whole addition back.
+A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Undo** takes the whole addition back.
 
 ## Add your photographs and documents
 

@@ -29,4 +29,4 @@ Saga écrit les dates et les lieux à votre façon : « VERTOU (44) » devient v
 
 ## Vérifier
 
-Chaque ajout cite « Arbre de… » comme source, avec une confiance faible : un arbre n'est pas un acte. Cherchez l'acte, puis remplacez cette source. **Édition > Annuler** défait tout l'ajout.
+Chaque ajout cite « Arbre de… » comme source, avec une confiance faible : un arbre n'est pas un acte. Cherchez l'acte, puis remplacez cette source. **Annuler** défait tout l'ajout.

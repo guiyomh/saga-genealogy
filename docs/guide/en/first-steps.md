@@ -90,11 +90,15 @@ In the tree, a click shows a preview, a double click centres on the person, and 
 
 In **Search**, type words in any order: name, place, year. `Moreau 18*` finds the Moreaus and the events of the years 1800 to 1899. **Sounds like** also finds similar spellings of a name.
 
+The filter at the top of each list (people, events, places, sources…) reads a text the same way: the words in any order, with or without accents and capitals. When nothing matches, the list shows **No result**.
+
 ![A search in the tree](../images/en/search.webp)
 
 ## Make mistakes safely
 
 Every change can be undone, a merge or a deletion included, as long as the tree stays open. There are two exceptions: an import into the open tree cannot be undone, and a few repair tools clear the history, after warning you.
+
+Before it deletes anything, Saga asks a single question: it names what you delete, for example **Delete “Register of Rosult”?**, and says what uses it in the tree.
 
 | Action | Mac | Linux |
 |---|---|---|
@@ -109,4 +113,4 @@ Every change can be undone, a merge or a deletion included, as long as the tree 
 | Close the tree | ⌘W | Ctrl+W |
 | Preferences | ⌘, | Ctrl+, |
 
-On Linux, Saga has no menu bar: where a text of Saga says "Edit > Undo", use Ctrl+Z.
+At the foot of the left column, two arrows undo and redo the last change, and the **•••** button opens **Preferences…**, **Rename Family Tree…**, **Close the tree** and **About Saga**. On Linux and Windows, where Saga has no menu bar, this is where you find them.

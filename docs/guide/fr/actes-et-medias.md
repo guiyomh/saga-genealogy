@@ -56,7 +56,7 @@ L'extension ne garde rien des arbres des autres. Elle attend de 1 à 5 secondes 
 2. Vérifiez les personnes trouvées. Quand plusieurs portent le même nom, dites de qui il s'agit.
 3. Décochez ce que vous ne voulez pas, puis cliquez sur **Ajouter**.
 
-Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Édition > Annuler** défait tout l'ajout.
+Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Annuler** défait tout l'ajout.
 
 ## Ajouter vos photos et documents
 

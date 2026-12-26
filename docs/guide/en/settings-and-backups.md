@@ -26,7 +26,7 @@ In the Preferences, on the **General** page, untick **Follow the system's langua
 
 ## Choose how names and dates are written
 
-In the Preferences, on the **Data** page, choose how names and dates are shown, for example `9 June 1893` instead of `1893-06-09`.
+In the Preferences, on the **Data** page, choose how names and dates are shown. Until you choose, Saga writes dates with the month in letters, `9 June 1893`, in the lists as on the sheets; you may prefer `1893-06-09`.
 
 ## "Break lock?"
 
