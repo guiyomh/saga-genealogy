@@ -47,7 +47,7 @@ Once the places are tidy, Saga can show where your ancestors lived, year after y
 - Saga starts from the home person of the tree. **Change…** chooses someone else.
 - Each grandparent has a branch and a colour. Click a branch to hide it.
 - **Play** runs through the years; you can also move the slider.
-- **Journeys** links the homes of a branch, from father to father (through the mother when the father is not known), with a thick line, then through the parent down to the person: that is where the branches meet. The thin lines are the moves of its other ancestors. A full circle marks where the branch lives that year, an empty circle a place it has left.
+- **Journeys** links the homes of a branch, from father to father (through the mother when the father is not known), with a thick line, then through the parent down to the person: that is where the branches meet. From there on, a single dark line and a circle of their colours stand for them all. The thin lines are the moves of its other ancestors. A full circle marks where the branch lives that year, an empty circle a place it has left.
 - **Density** shows where the events of all the ancestors are concentrated.
 
 Only the events with a date and a place with coordinates are on the map. Saga says how many are not.

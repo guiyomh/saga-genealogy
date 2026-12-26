@@ -580,6 +580,22 @@ async fn place_list_migrations_tab(cx: &mut TestAppContext) {
     });
     assert!(all > 0);
 
+    // A move that several branches share, the parents' or the person's, is one line.
+    view.read_with(&cx, |v, _| {
+        let mut moves = std::collections::HashMap::new();
+        for branch in &v.shown().data.branches {
+            for pair in branch.stops.windows(2) {
+                let key = (pair[0].spot, pair[1].spot, pair[1].from);
+                *moves.entry(key).or_insert(0) += 1;
+            }
+        }
+        let lines = v.main_lines();
+        let shared = moves.values().filter(|&&n| n > 1).count();
+        assert!(shared > 0, "the branches meet");
+        assert_eq!(lines.len(), moves.len());
+        assert_eq!(lines.iter().filter(|&&joined| joined).count(), shared);
+    });
+
     // Hidden, a branch takes its events off the map; shown again, they come back.
     let with_own_events = view.read_with(&cx, |v, _| {
         // The events of the parents and of the person belong to several branches: take one with its own.

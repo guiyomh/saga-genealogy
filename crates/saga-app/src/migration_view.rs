@@ -2,6 +2,7 @@
 //!
 //! A Saga addition (`port/notes.md`, M9), after the user's mockup of 2026-12-26; what it draws comes from `saga_calc::migrations`. The map is that of the "Map" tab (`crate::place_map::PlaceMap`), given a layer in place of its markers. A slider chooses the year, "Play" runs through them; "Journeys" draws each branch from one home to the next, in its colour, the line of the fathers thick and the others thin, "Density" how many events took place where. A click on a branch hides it.
 
+use std::collections::hash_map::Entry;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -25,8 +26,12 @@ use crate::{editor, fonts, theme};
 const COLORS: [u32; 4] = [0x0f6a62, 0x1e5fa8, 0xb4560f, 0x6a4a9c];
 /// How far the line between two places bends, a share of its length, so that the branches do not hide one another.
 const BENDS: [f64; 4] = [-0.16, 0.14, -0.14, 0.12];
+/// The line that several branches follow together, once they have met.
+const JOINED: u32 = theme::INK;
 /// A line is drawn during the years before the branch arrives.
 const TRAVEL: i64 = 15;
+/// The width of the circle of a home that several branches share, in pixels, the largest.
+const HOME: f64 = 24.;
 /// How long "Play" takes from the first year to the last.
 const PLAY: Duration = Duration::from_secs(14);
 
@@ -97,7 +102,7 @@ fn progress(from: &Stop, to: &Stop, year: i64) -> f64 {
     (year - leaves).max(0) as f64 / (to.from - leaves).max(1) as f64
 }
 
-/// A home drawn as a dot, for one branch.
+/// A branch at one of its homes; those that share it share one circle.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Dot {
     color: u32,
@@ -109,7 +114,7 @@ struct Dot {
 #[derive(Default)]
 struct Drawing {
     routes: Vec<Route>,
-    /// By spot, a dot per branch.
+    /// By spot, the branches that have it for a home.
     homes: BTreeMap<usize, Vec<Dot>>,
     /// By spot, the homes of the other lines only: their colour, and how far the longest move from or to them goes, in kilometres.
     others: BTreeMap<usize, (u32, f64)>,
@@ -296,6 +301,13 @@ impl MigrationView {
         spots
     }
 
+    /// The thick lines drawn, each with whether several branches share it.
+    pub fn main_lines(&self) -> Vec<bool> {
+        let routes = self.drawing().routes;
+        let main = routes.iter().filter(|r| r.main);
+        main.map(|r| r.color == JOINED).collect()
+    }
+
     fn drawing(&self) -> Drawing {
         if self.mode == Mode::Density {
             return Drawing {
@@ -304,6 +316,7 @@ impl MigrationView {
             };
         }
         let mut drawing = Drawing::default();
+        let mut joined = HashMap::new();
         let spots = &self.shown.data.spots;
         for (i, branch) in self.branches() {
             let color = COLORS[i % COLORS.len()];
@@ -336,7 +349,19 @@ impl MigrationView {
                 if let Some(before) = s.checked_sub(1).map(|b| &branch.stops[b]) {
                     let part = progress(before, stop, self.year);
                     if part > 0. {
-                        drawing.routes.push(route(before, stop, part, true));
+                        // The same move the same year is that of descendants whom the branches share.
+                        let line = joined.entry((before.spot, stop.spot, stop.from));
+                        match line {
+                            Entry::Occupied(line) => {
+                                let line: &mut Route = &mut drawing.routes[*line.get()];
+                                line.part = line.part.max(part);
+                                line.color = JOINED;
+                            }
+                            Entry::Vacant(line) => {
+                                line.insert(drawing.routes.len());
+                                drawing.routes.push(route(before, stop, part, true));
+                            }
+                        }
                     }
                 }
                 if stop.from <= self.year {
@@ -460,7 +485,7 @@ impl MigrationView {
             )
             .child(muted(match self.mode {
                 Mode::Journeys => tr(
-                    "The thick line follows a branch from one home to the next, from father to father, down to the person. The thin lines are the moves of its other ancestors.",
+                    "The thick line follows a branch from one home to the next, from father to father, down to the person. The thin lines are the moves of its other ancestors. Once branches have met, a single dark line and a circle of their colours stand for them all.",
                 ),
                 Mode::Density => tr(
                     "The larger the spot, the more events of the ancestors took place there: births, marriages, deaths.",
@@ -754,6 +779,64 @@ fn dot(diameter: f32, color: u32, full: bool) -> gpui::Div {
         .bg(rgb(if full { color } else { theme::PANEL }))
 }
 
+/// The circle of a home: full in the colours of the branches that live there, else empty in those of the branches that left.
+fn home(dots: &[Dot]) -> AnyElement {
+    let here = dots.iter().any(|d| d.here);
+    let colors: Vec<u32> = dots
+        .iter()
+        .filter(|d| d.here == here)
+        .map(|d| d.color)
+        .collect();
+    let diameter = match (here, colors.len()) {
+        (true, 1) => 18.,
+        (true, _) => HOME as f32,
+        (false, _) => 14.,
+    };
+    if let [color] = colors[..] {
+        return dot(diameter, color, here).into_any_element();
+    }
+    canvas(
+        |_, _, _| {},
+        move |bounds, _, window, _| {
+            let (centre, radius) = (bounds.center(), diameter / 2.);
+            let sector = std::f32::consts::TAU / colors.len() as f32;
+            for (i, &color) in colors.iter().enumerate() {
+                let mut path = PathBuilder::fill();
+                path.move_to(centre);
+                const STEPS: usize = 24;
+                for step in 0..=STEPS {
+                    // From the left, so that two branches are one above the other.
+                    let angle =
+                        sector * (i as f32 + step as f32 / STEPS as f32) - std::f32::consts::PI;
+                    path.line_to(
+                        centre + point(px(radius * angle.cos()), px(radius * angle.sin())),
+                    );
+                }
+                path.close();
+                if let Ok(path) = path.build() {
+                    window.paint_path(path, rgb(color));
+                }
+            }
+            if !here {
+                let inner = px(radius - 3.);
+                window.paint_quad(
+                    gpui::fill(
+                        gpui::Bounds::new(
+                            centre - point(inner, inner),
+                            size(inner * 2., inner * 2.),
+                        ),
+                        rgb(theme::PANEL),
+                    )
+                    .corner_radii(inner),
+                );
+            }
+        },
+    )
+    .flex_none()
+    .size(px(diameter))
+    .into_any_element()
+}
+
 /// The points of the line from `a` to `b`, bent to one side, up to `part` of it.
 fn curve(a: (f64, f64), b: (f64, f64), bend: f64, part: f64) -> Vec<(f64, f64)> {
     let middle = (
@@ -776,17 +859,16 @@ fn heat_radius(events: usize) -> f64 {
     (18. + 9. * (events as f64).sqrt()).min(110.)
 }
 
-/// Where a label can go around its place, past dots `half` pixels wide on each side: under, above, to the right, to the left, then in the corners; the first that covers no other label and stays on the map.
+/// Where a label can go around its place, past its circle: under, above, to the right, to the left, then in the corners; the first that covers no other label and stays on the map.
 fn label_place(
     taken: &[[f64; 4]],
     at: (f64, f64),
     width: f64,
-    half: f64,
     view: &Projection,
 ) -> Option<[f64; 4]> {
     const HEIGHT: f64 = 20.;
-    let (left, right) = (at.0 - half - 3. - width, at.0 + half + 3.);
-    let (above, under) = (at.1 - 12. - HEIGHT, at.1 + 12.);
+    let (left, right) = (at.0 - HOME / 2. - 1. - width, at.0 + HOME / 2. + 1.);
+    let (above, under) = (at.1 - HOME / 2. - 1. - HEIGHT, at.1 + HOME / 2. + 1.);
     [
         (at.0 - width / 2., under),
         (at.0 - width / 2., above),
@@ -853,17 +935,16 @@ fn render_layer(
     let mut taken: Vec<[f64; 4]> = drawing
         .homes
         .iter()
-        .map(|(&spot, dots)| {
-            let ((x, y), half) = (at(spot), dots.len() as f64 * 9.);
-            [x - half, y - 9., x + half, y + 9.]
+        .map(|(&spot, _)| {
+            let ((x, y), half) = (at(spot), HOME / 2.);
+            [x - half, y - half, x + half, y + half]
         })
         .collect();
     let mut labels = Vec::new();
     for (spot, rank, _) in named {
         let name = &spots[spot].name;
         let width = name.chars().count() as f64 * 7.2 + 12.;
-        let half = drawing.homes.get(&spot).map_or(1, Vec::len) as f64 * 9.;
-        if let Some(place) = label_place(&taken, at(spot), width, half, view) {
+        if let Some(place) = label_place(&taken, at(spot), width, view) {
             taken.push(place);
             labels.push((name.clone(), place, rank == 0));
         }
@@ -941,21 +1022,16 @@ fn render_layer(
         .children(drawing.homes.iter().map(|(&spot, dots)| {
             let (x, y) = at(spot);
             let name = spots[spot].name.clone();
-            let width = dots.len() as f64 * 18.;
             div()
                 .id(SharedString::from(format!("migrations-home-{spot}")))
                 .absolute()
-                .left(px((x - width / 2.) as f32))
-                .top(px((y - 9.) as f32))
-                .w(px(width as f32))
-                .h(px(18.))
+                .left(px((x - HOME / 2.) as f32))
+                .top(px((y - HOME / 2.) as f32))
+                .size(px(HOME as f32))
                 .flex()
                 .items_center()
                 .justify_center()
-                .children(
-                    dots.iter()
-                        .map(|d| dot(if d.here { 18. } else { 14. }, d.color, d.here)),
-                )
+                .child(home(dots))
                 .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
         }))
         .children(drawing.heat.iter().map(|(&spot, &events)| {
