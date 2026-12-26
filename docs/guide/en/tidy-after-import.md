@@ -34,11 +34,21 @@ Do this **before** you [download the images of records](records-and-media.md): i
 
 "Laon, 02408, Aisne, Picardie, France" is one piece of text. The tool turns it into nested places (Laon, in the Aisne, in France), finds the communes on Wikidata with their official name and coordinates, and joins duplicate places.
 
-1. Open **Tools**, then **Tidy the places**.
+1. Open **Places**, then click **Tidy the places**, above the list. The tool is also in **Tools**.
 2. Ask for the preview. This needs the Internet; only the names and codes of the places are sent to Wikidata, never the people.
 3. Check the doubtful merges, which start unticked, then click **Apply**.
 
 Places with coordinates then appear on a map, in **Places** and on people's sheets.
+
+### Finish by hand, from the list of places
+
+The **Used by** column says what each place is used for. The **To tidy** filter shows the places still in one piece of text, and **Unused** those that nothing uses. Tick some places: a bar appears under the list.
+
+- **Merge…** joins the places ticked into one. Choose the one to keep: what used the others uses it, and it takes the type, the code and the coordinates it lacks. The names that go become its "other names", unless you untick the box. A place is not merged with one that contains it.
+- **Delete…** only deletes the places that nothing uses. The others stay, and Saga says what uses them.
+- **Put in…** puts the places ticked in another one, for a hamlet or a farm that Wikidata does not know.
+
+**Undo** takes it all back at once.
 
 ## Follow the family's migrations
 

@@ -2,11 +2,12 @@
 //!
 //! The hierarchy puts each place under the place of its first reference (`PlaceTreeModel.add_row`), or at the top when that place is missing. The map tab of the mockup is not built (no map in v1).
 //!
-//! Saga additions (`port/notes.md`, M7, batch 10): the quick filters (cities, municipalities, parishes, without coordinates, without event) and the detail panel (the enclosing places, the other names, the places it encloses, what uses it).
+//! Saga additions (`port/notes.md`, M7, batch 10, and M9, "Several places at once"): the quick filters (to tidy, unused, without coordinates), the "Used by" column, the rows ticked and what is done with them (`crate::places_view`), and the detail panel (the enclosing places, the other names, the places it encloses, what uses it).
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use saga_calc::filters::{GenericFilter, Namespace};
+use saga_calc::tool::normalizeplaces::is_flat;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -14,7 +15,7 @@ use saga_model::datebase::DateBase;
 use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
 use saga_model::primaryobj::BasicPrimaryObject;
-use saga_model::sagatype::SagaType;
+use saga_usecases::places::Uses;
 
 use crate::empty_state::EmptyState;
 use crate::event_list::PlaceTexts;
@@ -29,15 +30,15 @@ use crate::note_list::type_xml;
 #[derive(Default)]
 pub struct PlaceList {
     tab: usize,
+    /// The places "Tidy the places" looks at, and those that nothing uses, counted by the last load.
+    to_tidy: usize,
+    unused: usize,
 }
 
 /// The model of this list: the rail entry is enabled.
 pub fn model() -> Option<Box<dyn ListModel>> {
     Some(Box::new(PlaceList::default()))
 }
-
-/// The quick filters' place types, after "All types".
-const TYPES: [i32; 3] = [PlaceType::CITY, PlaceType::MUNICIPALITY, PlaceType::PARISH];
 
 /// `coord_formats` of gramps/gen/utils/place.py.
 const COORD_FORMATS: [&str; 5] = ["DEG", "DEG-:", "D.D4", "D.D8", "RT90"];
@@ -80,28 +81,21 @@ pub fn coordinate_key(value: &str, lat: bool) -> String {
     }
 }
 
-/// The handles of the places events refer to, read from the events' raw data.
-fn places_with_events(db: &DbGeneric) -> HashSet<Handle> {
-    db.iter_raw_data(ObjKey::Event)
-        .filter_map(|(_, value)| value.get("place")?.as_str().map(str::to_owned))
-        .filter(|h| !h.is_empty())
-        .collect()
-}
-
 impl PlaceList {
     fn row(
         db: &DbGeneric,
         display: &saga_calc::display_place::PlaceDisplay,
         tags: &HashMap<Handle, String>,
-        with_events: &HashSet<Handle>,
         types: &mut list_view::TypeTexts,
         place: &Place,
     ) -> Option<Row> {
         let handle = place.handle.clone()?;
-        let value = place.place_type.value();
-        let mut tests = TYPES.map(|t| t == value).to_vec();
-        tests.push(place.lat.is_empty() || place.long.is_empty());
-        tests.push(!with_events.contains(&handle));
+        let uses = Uses::of(db, &handle);
+        let tests = [
+            is_flat(place, uses.places > 0),
+            uses.total() == 0,
+            place.lat.is_empty() || place.long.is_empty(),
+        ];
         Some(Row {
             cells: vec![
                 place.name.get_value().to_owned(),
@@ -116,6 +110,7 @@ impl PlaceList {
                 private_text(place.private),
                 tag_names(tags, &place.tag_list),
                 change_text(place.change),
+                uses.text(),
             ],
             keys: vec![
                 String::new(),
@@ -128,6 +123,7 @@ impl PlaceList {
                 String::new(),
                 String::new(),
                 change_key(place.change),
+                format!("{:08}", uses.total()),
             ],
             flags: list_view::flags(&tests),
             handle,
@@ -219,7 +215,7 @@ impl ListModel for PlaceList {
         ObjKey::Place
     }
 
-    /// `PlaceBaseView.COLUMNS` in the order of `columns.rank`, with `columns.visible` and `columns.size`.
+    /// `PlaceBaseView.COLUMNS` in the order of `columns.rank`, with `columns.visible` and `columns.size`, then "Used by", a Saga addition.
     fn columns(&self) -> Vec<Column> {
         vec![
             Column::new(gramps("Name"), None),
@@ -232,15 +228,29 @@ impl ListModel for PlaceList {
             Column::hidden(gramps("Private"), Some(40.)),
             Column::hidden(gramps("Tags"), Some(100.)),
             Column::hidden(tr("Last Changed"), Some(150.)),
+            Column::new(tr("Used by"), Some(215.)),
         ]
     }
 
     fn filters(&self) -> Vec<String> {
-        let mut out = vec![tr("All types")];
-        out.extend(TYPES.iter().map(|&t| PlaceType::from_value(t).to_string()));
-        out.push(tr("Without coordinates"));
-        out.push(tr("Without event"));
-        out
+        vec![
+            tr("All types"),
+            tr("To tidy (%d)").replace("%d", &self.to_tidy.to_string()),
+            tr("Unused (%d)").replace("%d", &self.unused.to_string()),
+            tr("Without coordinates"),
+        ]
+    }
+
+    fn checkable(&self) -> bool {
+        self.tab < 2
+    }
+
+    fn checks_alone(&self) -> bool {
+        true
+    }
+
+    fn places_to_tidy(&self) -> Option<usize> {
+        Some(self.to_tidy)
     }
 
     fn hierarchy(&self) -> bool {
@@ -249,15 +259,16 @@ impl ListModel for PlaceList {
 
     fn load(&mut self, db: &DbGeneric) -> Vec<Row> {
         let tags = tag_map(db);
-        let with_events = places_with_events(db);
         let places = PlaceTexts::new(db);
         let display = saga_calc::display_place::displayer();
         let mut types = list_view::TypeTexts::default();
         let rows: Vec<Row> = places
             .places()
-            .filter_map(|p| Self::row(db, &display, &tags, &with_events, &mut types, p))
+            .filter_map(|p| Self::row(db, &display, &tags, &mut types, p))
             .collect();
         drop(display);
+        let count = |filter: usize| rows.iter().filter(|r| r.flags & (1 << filter) != 0).count();
+        (self.to_tidy, self.unused) = (count(1), count(2));
         if self.tab != 0 {
             return rows;
         }

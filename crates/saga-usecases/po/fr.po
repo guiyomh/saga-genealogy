@@ -77,7 +77,7 @@ msgid "1 child"
 msgstr "1 enfant"
 
 msgid "1 event"
-msgstr "1 événement"
+msgstr "1 évènement"
 
 msgid "1 generation"
 msgstr "1 génération"
@@ -6292,7 +6292,6 @@ msgid "on their mother's side"
 msgstr "du côté maternel"
 
 #. Saga: the person sheet
-msgctxt "button"
 msgid "Edit"
 msgstr "Modifier"
 
@@ -7724,3 +7723,123 @@ msgstr "… et %d autres"
 
 msgid "History"
 msgstr "Histoire"
+
+msgid "To tidy (%d)"
+msgstr "À ranger (%d)"
+
+msgid "Unused (%d)"
+msgstr "Inutilisés (%d)"
+
+msgid "1 other record"
+msgstr "1 autre fiche"
+
+msgid "%d other records"
+msgstr "%d autres fiches"
+
+msgid "contains 1 place"
+msgstr "contient 1 lieu"
+
+msgid "contains %d places"
+msgstr "contient %d lieux"
+
+msgid "Cannot merge places"
+msgstr "Impossible de fusionner ces lieux"
+
+msgid "A place and one that contains it cannot be merged."
+msgstr "Un lieu et celui qui le contient ne peuvent pas être fusionnés."
+
+msgid "Merge %(count)d places into “%(name)s”"
+msgstr "Fusionner %(count)d lieux en « %(name)s »"
+
+msgid "Delete the place “%s”"
+msgstr "Supprimer le lieu « %s »"
+
+msgid "Delete %d places"
+msgstr "Supprimer %d lieux"
+
+msgid "Cannot move the places"
+msgstr "Impossible de déplacer ces lieux"
+
+msgid "A place cannot be inside itself."
+msgstr "Un lieu ne peut pas être dans lui-même."
+
+msgid "One of these places is in another one at given dates: change it in its editor."
+msgstr "L'un de ces lieux est dans un autre à des dates précises : modifiez-le dans sa fiche."
+
+msgid "Put a place in “%s”"
+msgstr "Placer un lieu dans « %s »"
+
+msgid "Put %(count)d places in “%(name)s”"
+msgstr "Placer %(count)d lieux dans « %(name)s »"
+
+msgid "This place is used in the tree: it is not deleted. Tick another one to merge them."
+msgstr "Ce lieu sert dans l'arbre : il ne se supprime pas. Cochez-en un autre pour les fusionner."
+
+msgid "These places are used in the tree: they can be merged, not deleted."
+msgstr "Ces lieux servent dans l'arbre : ils se fusionnent, mais ne se suppriment pas."
+
+msgid "Nothing in the tree uses what is ticked."
+msgstr "Rien dans l'arbre n'utilise ce qui est coché."
+
+msgid "Places ticked: %(all)d. Used by nothing, so free to delete: %(unused)d."
+msgstr "Lieux cochés : %(all)d. Sans aucun usage, donc supprimables : %(unused)d."
+
+msgid "1 place ticked"
+msgstr "1 lieu coché"
+
+msgid "%d places ticked"
+msgstr "%d lieux cochés"
+
+msgid "Delete the unused (%d)…"
+msgstr "Supprimer les inutilisés (%d)…"
+
+msgid "One of them is in another place at given dates: that is changed in its editor."
+msgstr "L'un d'eux est dans un autre lieu à des dates précises : cela se change dans sa fiche."
+
+msgid "Merge…"
+msgstr "Fusionner…"
+
+msgid "Put in…"
+msgstr "Placer dans…"
+
+msgid "none"
+msgstr "aucune"
+
+msgid "Name of the place"
+msgstr "Nom du lieu"
+
+msgid "Merge %d places"
+msgstr "Fusionner %d lieux"
+
+msgid "Delete %d places?"
+msgstr "Supprimer %d lieux ?"
+
+msgid "Put “%s” in…"
+msgstr "Placer « %s » dans…"
+
+msgid "Put %d places in…"
+msgstr "Placer %d lieux dans…"
+
+msgid "Keep the names that go as other names"
+msgstr "Garder les écritures disparues comme « autres noms »"
+
+msgid "Which place to keep? The others go, and what used them uses this one."
+msgstr "Quel lieu garder ? Les autres disparaissent, et tout ce qui les citait cite celui-ci."
+
+msgid "Not deleted, because the tree uses them:"
+msgstr "Ne seront pas supprimés, car ils servent :"
+
+msgid "For what Wikidata does not know: a hamlet, a farm, a parish."
+msgstr "Utile pour ce que Wikidata ne connaît pas : un lieu-dit, une ferme, une paroisse."
+
+msgid "Put in this place"
+msgstr "Placer"
+
+msgid "Undo takes it all back at once."
+msgstr "Annuler remet tout en place, en une fois."
+
+msgid "Nothing in the tree uses them."
+msgstr "Rien dans l'arbre ne les utilise."
+
+msgid "Do nothing"
+msgstr "Ne rien faire"

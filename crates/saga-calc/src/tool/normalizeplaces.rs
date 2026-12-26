@@ -10,7 +10,6 @@ use icu_normalizer::DecomposingNormalizerBorrowed;
 use saga_date::Date;
 use saga_date::date::{DateVal, Modifier, SetArgs};
 use saga_db::DbError;
-use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_db::txn::DbTxn;
 use saga_model::baseobj::Handle;
@@ -24,7 +23,8 @@ use saga_model::urltype::UrlType;
 
 use super::normalizesources::Existing;
 use super::wikidata::{Entity, LookupError, LookupStatus, PlaceLookup, Rank, Stage, Ymd};
-use crate::merge::{MergeError, replace_reference};
+use crate::merge::MergeError;
+use crate::merge::mergeplacequery::redirect_place;
 
 // ---- Splitting a flat title -------------------------------------------------
 
@@ -246,6 +246,11 @@ fn item_of(place: &Place) -> Option<String> {
     })
 }
 
+/// Whether the tool looks at a place: in no hierarchy (no enclosing place, enclosing none), and without a Wikidata link.
+pub fn is_flat(place: &Place, encloses: bool) -> bool {
+    !encloses && place.placeref_list.is_empty() && item_of(place).is_none()
+}
+
 /// Read the tree: the places that are in no hierarchy (no enclosing place, enclosing none) and hold no Wikidata link, and the places that hold one.
 pub fn collect(db: &DbGeneric) -> Result<Collected, DbError> {
     let mut collected = Collected::default();
@@ -261,11 +266,8 @@ pub fn collect(db: &DbGeneric) -> Result<Collected, DbError> {
             collected.by_item.entry(item).or_insert(me);
             continue;
         }
-        if !place.placeref_list.is_empty() {
-            continue;
-        }
         let backlinks = db.find_backlink_handles(&handle, None);
-        if backlinks.iter().any(|(class, _)| class == "Place") {
+        if !is_flat(place, backlinks.iter().any(|(class, _)| class == "Place")) {
             continue;
         }
         let text = if place.name.value.trim().is_empty() {
@@ -1798,13 +1800,7 @@ fn merge_into(
     titanic.name = phoenix.name.clone();
     titanic.placeref_list.clear();
     phoenix.merge(&titanic);
-    db.commit(&mut phoenix, trans, None);
-    for (class_name, handle) in db.find_backlink_handles(gone, None) {
-        replace_reference(db, &class_name, &handle, trans, "Place", gone, keep, true)
-            .map_err(db_error)?;
-    }
-    db.remove(ObjKey::Place, gone, trans);
-    Ok(())
+    redirect_place(db, &mut phoenix, gone, trans).map_err(db_error)
 }
 
 // ---- Suggesting ------------------------------------------------------------------

@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::Path;
 
 use common::{TempDir, example_db, example_saga};
-use gpui::{AppContext, TestAppContext, VisualTestContext};
+use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::event_list::EventList;
 use saga_app::list_view::{ListEvent, ListModel, ListState, Row};
 use saga_app::media_list::MediaList;
@@ -238,10 +238,11 @@ fn places_hierarchy_and_list() {
             "Longitude",
             "Private",
             "Tags",
-            "Last Changed"
+            "Last Changed",
+            "Used by"
         ]
     );
-    assert_eq!(shown(&model), ["Name", "ID", "Type", "Code"]);
+    assert_eq!(shown(&model), ["Name", "ID", "Type", "Code", "Used by"]);
     assert!(model.hierarchy());
     let rows = model.load(&db);
     assert_eq!(rows.len(), db.get_number_of_places());
@@ -332,27 +333,34 @@ fn places_filters_and_rules() {
         model.filters(),
         [
             "All types",
-            "City",
-            "Municipality",
-            "Parish",
-            "Without coordinates",
-            "Without event"
+            "To tidy (0)",
+            "Unused (0)",
+            "Without coordinates"
         ]
     );
     let rows = model.load(&db);
+    let used = rows
+        .iter()
+        .find(|r| r.cells[2] == "P0860")
+        .map(|r| r.cells[10].clone());
+    assert_eq!(used.as_deref(), Some("4 events"));
     let mut st = state(rows, false);
-    st.set_filter(4);
+    st.set_filter(3);
     assert!(st.visible.iter().any(|&i| st.rows[i].cells[2] == "P0896"));
     assert!(!st.visible.iter().any(|&i| st.rows[i].cells[2] == "P0860"));
-    st.set_filter(5);
-    for &i in &st.visible {
-        assert!(
-            db.find_backlink_handles(&st.rows[i].handle, Some(&["Event"]))
-                .is_empty()
-        );
+    // The unused places: nothing refers to them. Those to tidy: neither in a place nor enclosing one.
+    st.set_filter(2);
+    for row in &st.rows {
+        let shown = st.visible.iter().any(|&i| st.rows[i].handle == row.handle);
+        let users = db.find_backlink_handles(&row.handle, None);
+        assert_eq!(shown, users.is_empty(), "{:?}", row.cells);
+        assert_eq!(row.cells[10] == "nothing", shown);
     }
     st.set_filter(1);
-    assert!(st.visible.iter().all(|&i| st.rows[i].cells[3] == "City"));
+    for &i in &st.visible {
+        let place = db.get_place_from_handle(&st.rows[i].handle).unwrap();
+        assert!(place.placeref_list.is_empty());
+    }
 
     let filter = model
         .rule_filter(&[(1, "Gainesville".into()), (2, "City".into())])
@@ -715,6 +723,120 @@ async fn lists_in_the_workspace(cx: &mut TestAppContext) {
         assert!(!v.state.hierarchy);
         assert_eq!(v.state.visible.len(), v.state.rows.len());
     });
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+}
+
+/// Several places at once, in the window: ticking takes the place alone, the bar says what can be done, each dialog does it in one transaction that Undo takes back, and "Tidy the places" opens the tool with a way back.
+#[gpui::test]
+async fn several_places_at_once(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+    let dir = TempDir::new("several-places");
+    let path = common::example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Places, cx));
+    cx.run_until_parked();
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let point = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(point, Modifiers::none());
+        cx.run_until_parked();
+    };
+    let places = workspace.read_with(&cx, |ws, _| ws.list(Section::Places).unwrap().clone());
+    let count = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_places())
+    };
+    let before = count(&cx);
+
+    // A country has places in it: its box takes it alone, and it can be put in another place, not deleted.
+    assert!(cx.debug_bounds("places-bar").is_none());
+    click(&mut cx, "list-check-0");
+    places.read_with(&cx, |v, _| {
+        assert_eq!(v.checked_handles().len(), 1);
+        assert!(v.places_choice.unused.is_empty() && !v.places_choice.can_merge());
+    });
+    assert!(cx.debug_bounds("places-bar").is_some());
+    click(&mut cx, "places-delete");
+    workspace.read_with(&cx, |ws, _| assert!(ws.places_dialog().is_none()));
+    click(&mut cx, "places-untick");
+    assert!(cx.debug_bounds("places-bar").is_none());
+
+    // Merge two cities, which enclose nothing.
+    let two: Vec<String> = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        ["P0860", "P0896"]
+            .map(|id| {
+                db.get_place_from_saga_id(id)
+                    .unwrap()
+                    .unwrap()
+                    .handle
+                    .unwrap()
+            })
+            .to_vec()
+    });
+    let tick = |cx: &mut VisualTestContext, handles: &[String]| {
+        places.update(cx, |v, cx| {
+            for handle in handles {
+                v.state.toggle_check(handle);
+            }
+            cx.emit(ListEvent::Checked);
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    tick(&mut cx, &two);
+    click(&mut cx, "places-merge");
+    click(&mut cx, "places-keep-0");
+    click(&mut cx, "places-done");
+    let kept = places.read_with(&cx, |v, _| {
+        assert!(v.checked_handles().is_empty());
+        v.selected().unwrap().to_owned()
+    });
+    assert!(two.contains(&kept));
+    assert_eq!(count(&cx), before - 1);
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    assert_eq!(count(&cx), before);
+
+    // Put them in the first place offered.
+    tick(&mut cx, &two);
+    click(&mut cx, "places-put-in");
+    click(&mut cx, "places-done");
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.places_dialog().is_some(), "no place is chosen yet")
+    });
+    click(&mut cx, "places-parent-0");
+    click(&mut cx, "places-done");
+    let parents: Vec<_> = workspace.read_with(&cx, |ws, _| {
+        assert!(ws.places_dialog().is_none());
+        let db = &ws.tree().unwrap().db;
+        two.iter()
+            .map(|h| {
+                db.get_place_from_handle(h).unwrap().placeref_list[0]
+                    .r#ref
+                    .clone()
+            })
+            .collect()
+    });
+    assert_eq!(parents[0], parents[1]);
+
+    // The tool, and back.
+    click(&mut cx, "list-tidy-places");
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.section(), Section::Tools));
+    click(&mut cx, "tools-back-to-places");
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.section(), Section::Places));
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
 }
 

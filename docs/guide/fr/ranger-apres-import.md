@@ -34,11 +34,21 @@ Faites ce rangement **avant** de [télécharger les images des actes](actes-et-m
 
 « Laon, 02408, Aisne, Picardie, France » est un seul texte. L'outil en fait des lieux emboîtés (Laon, dans l'Aisne, en France), retrouve les communes sur Wikidata avec leur nom officiel et leurs coordonnées, et réunit les lieux en double.
 
-1. Ouvrez **Outils**, puis **Ranger les lieux**.
+1. Ouvrez **Lieux**, puis cliquez sur **Ranger les lieux**, en haut de la liste. L'outil est aussi dans **Outils**.
 2. Demandez l'aperçu. Il faut Internet ; seuls les noms et les codes des lieux sont envoyés à Wikidata, jamais les personnes.
 3. Vérifiez les fusions douteuses, décochées au départ, puis cliquez sur **Appliquer**.
 
 Les lieux qui ont des coordonnées apparaissent ensuite sur une carte, dans **Lieux** et sur la fiche des personnes.
+
+### Finir à la main, depuis la liste des lieux
+
+La colonne **Utilisé par** dit à quoi sert chaque lieu. Le filtre **À ranger** montre les lieux restés en un seul texte, et **Inutilisés** ceux que rien n'utilise. Cochez des lieux : une barre apparaît sous la liste.
+
+- **Fusionner…** réunit les lieux cochés en un seul. Choisissez celui à garder : ce qui citait les autres le cite, et il reprend le type, le code et les coordonnées qui lui manquent. Les écritures disparues deviennent ses « autres noms », sauf si vous décochez la case. Un lieu ne se fusionne pas avec celui qui le contient.
+- **Supprimer…** ne supprime que les lieux que rien n'utilise. Les autres restent, et Saga dit à quoi ils servent.
+- **Placer dans…** met les lieux cochés dans un autre, pour un lieu-dit ou une ferme que Wikidata ne connaît pas.
+
+**Annuler** remet tout en place, en une fois.
 
 ## Suivre les migrations de la famille
 

@@ -486,6 +486,8 @@ pub struct Workspace {
     reports: Entity<ReportsView>,
     /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
     pub(crate) merges: Merges,
+    /// What is done with the places ticked in their list, asked over the window.
+    pub(crate) places_dialog: Option<Entity<crate::places_view::PlacesDialog>>,
 }
 
 /// Where an import goes.
@@ -687,6 +689,7 @@ impl Workspace {
             tools,
             reports,
             merges: Merges::default(),
+            places_dialog: None,
         }
     }
 
@@ -3896,9 +3899,11 @@ impl Workspace {
             }
             ListEvent::Checked => {
                 if let (Some(tree), Some(view)) = (&self.tree, self.lists.get(&self.section)) {
-                    view.update(cx, |view, _| view.count_images(&tree.db));
+                    view.update(cx, |view, _| view.count_checked(&tree.db));
                 }
             }
+            ListEvent::TidyPlaces => self.tidy_places(cx),
+            ListEvent::Places(action) => self.open_places_dialog(*action, window, cx),
             ListEvent::DownloadImages => self.download_images(window, cx),
             ListEvent::DownloadWebImages => self.download_web_images(window, cx),
             ListEvent::TagRecords => {
@@ -4783,6 +4788,7 @@ impl Workspace {
                 }
             }
             ToolsEvent::FindDuplicates => self.open_duplicates(window, cx),
+            ToolsEvent::ShowPlaces => self.set_section(Section::Places, cx),
         }
     }
 
@@ -6215,6 +6221,7 @@ impl Workspace {
 
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
+        self.places_dialog = None;
         self.close_current();
         self.show_image_batch(cx);
         self.show_web_batch(cx);
@@ -7619,6 +7626,7 @@ impl Render for Workspace {
             .children(welcome::render_dialog(self, cx))
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
+            .children(self.places_dialog.clone())
             .children(self.preferences.clone())
             .children(self.render_collaboration_overlay(cx))
     }

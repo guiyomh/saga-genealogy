@@ -187,6 +187,8 @@ pub enum ToolsEvent {
     ShowInTree(String),
     /// "Find Possible Duplicate People": the duplicates screen (D10).
     FindDuplicates,
+    /// Go back to the places, from which "Tidy the places" was opened.
+    ShowPlaces,
 }
 
 /// What a step did to the tree.
@@ -245,6 +247,8 @@ enum VerifyItem {
 pub struct ToolsView {
     pub(crate) workspace: WeakEntity<Workspace>,
     pub screen: Screen,
+    /// "Tidy the places" was opened from the places: a link goes back to them.
+    pub from_places: bool,
     pub running: Option<Running>,
     /// The backup made before the last repair: its file and the time, or why it failed.
     pub backup_result: Option<Result<(PathBuf, String), String>>,
@@ -315,6 +319,7 @@ impl ToolsView {
         ToolsView {
             workspace,
             screen: Screen::Overview,
+            from_places: false,
             running: None,
             backup_result: None,
             check: None,
@@ -389,6 +394,7 @@ impl ToolsView {
             return;
         }
         self.screen = Screen::Tool(tool);
+        self.from_places = false;
         if tool == ToolId::History {
             self.refresh_history(cx);
         }
@@ -4483,6 +4489,15 @@ impl Render for ToolsView {
                 ToolId::FindDuplicates => self.render_overview(cx),
             },
         };
+        let back =
+            (self.from_places && self.screen == Screen::Tool(ToolId::NormalizePlaces)).then(|| {
+                // In a row, so that only its text answers to a click.
+                div().flex().mb_3().child(
+                    crate::editor::link("tools-back-to-places", format!("‹ {}", gramps("Places")))
+                        .debug_selector(|| "tools-back-to-places".to_owned())
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(ToolsEvent::ShowPlaces))),
+                )
+            });
         div()
             .id("tools")
             .role(Role::Main)
@@ -4502,6 +4517,7 @@ impl Render for ToolsView {
                     .px_8()
                     .py_6()
                     .overflow_y_scroll()
+                    .children(back)
                     .child(main),
             )
     }
