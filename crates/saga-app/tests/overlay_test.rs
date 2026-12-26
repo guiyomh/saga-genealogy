@@ -442,6 +442,11 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     let name = cx.debug_bounds("sheet-name").expect("the name");
     let light = cx.debug_bounds("civil-status").expect("the light");
     assert!(light.top() >= name.bottom(), "the light goes below");
+    // The title above the name and the nickname under it (the home person of the example is "Dr." and "Big Louie").
+    let title = cx.debug_bounds("sheet-title").expect("the title");
+    let nick = cx.debug_bounds("sheet-nick").expect("the nickname");
+    assert!(title.bottom() <= name.top() && nick.top() >= name.bottom());
+    assert!(cx.debug_bounds("sheet-private").is_none());
 
     // Folding the rail and the list: two columns again.
     let point = cx
@@ -648,7 +653,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open_sized(
         cx,
         "overlay-sheet-names",
-        Some(gpui::size(gpui::px(1440.), gpui::px(4000.))),
+        Some(gpui::size(gpui::px(1440.), gpui::px(4800.))),
     )
     .await;
     cx.run_until_parked();
@@ -1136,4 +1141,80 @@ async fn the_document_view_takes_its_clicks(cx: &mut TestAppContext) {
         assert_eq!(ws.section(), Section::Person);
         assert!(ws.document().is_some());
     });
+}
+
+/// "+ Tag" on the sheet and on the page of a union: the form sets a new tag, then the same tag of the tree on the family, takes one off by its cross and closes; each change is one transaction that Undo names.
+#[gpui::test]
+async fn tags_from_the_sheet_and_the_union(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "overlay-tags").await;
+    cx.run_until_parked();
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let point = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(point, Modifiers::none());
+        cx.run_until_parked();
+    };
+    let tags = |cx: &mut VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let person = db.get_person_from_handle(&home).unwrap();
+            (person.tag_list.len(), db.get_number_of_tags())
+        })
+    };
+    let (mine, known) = tags(&mut cx);
+    assert!(cx.debug_bounds("tag-form").is_none());
+    click(&mut cx, "sheet-add-tag");
+    assert!(cx.debug_bounds("tag-form").is_some());
+    assert!(cx.debug_bounds("sheet-add-tag").is_none());
+
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tag("To check", window, cx));
+    cx.run_until_parked();
+    assert_eq!(tags(&mut cx), (mine + 1, known + 1));
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(
+            ws.undo_labels().0.as_deref(),
+            Some("Undo Add the tag “To check”")
+        );
+    });
+    // The form stays open for another tag, and the sheet shows the new one.
+    assert!(cx.debug_bounds("tag-form").is_some());
+    let last: &'static str = Box::leak(format!("sheet-tag-{mine}").into_boxed_str());
+    assert!(cx.debug_bounds(last).is_some());
+
+    // The cross of the tag takes it off the person; the tree keeps it.
+    let off: &'static str = Box::leak(format!("tag-form-off-{mine}").into_boxed_str());
+    click(&mut cx, off);
+    assert_eq!(tags(&mut cx), (mine, known + 1));
+    assert!(cx.debug_bounds(last).is_none());
+    click(&mut cx, "tag-form-close");
+    assert!(cx.debug_bounds("tag-form").is_none());
+    assert!(cx.debug_bounds("sheet-add-tag").is_some());
+
+    // The page of a union: the tag of the tree, typed otherwise, is set and not made again.
+    let family = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.get_person_from_handle(&home)
+            .unwrap()
+            .get_family_handle_list()[0]
+            .clone()
+    });
+    let had = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.get_family_from_handle(&family).unwrap().tag_list.len()
+    });
+    workspace.update(&mut cx, |ws, cx| ws.show_family(&family, cx));
+    cx.run_until_parked();
+    click(&mut cx, "family-add-tag");
+    assert!(cx.debug_bounds("tag-form").is_some());
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tag("to check", window, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        assert_eq!(db.get_number_of_tags(), known + 1);
+        assert_eq!(
+            db.get_family_from_handle(&family).unwrap().tag_list.len(),
+            had + 1
+        );
+    });
+    let shown: &'static str = Box::leak(format!("family-tag-{had}").into_boxed_str());
+    assert!(cx.debug_bounds(shown).is_some());
 }

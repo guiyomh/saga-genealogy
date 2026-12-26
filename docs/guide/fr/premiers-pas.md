@@ -43,6 +43,8 @@ Rien n'entre dans l'arbre avant **Enregistrer**, sauf une nouvelle personne, ajo
 
 Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état civil, sa naissance, son baptême, son décès, son inhumation, ses notes et ses attributs. Le crayon de l'un de ces évènements, dans **Sa vie**, ouvre la même page au bon endroit.
 
+Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« À vérifier », « Branche maternelle »…) : tapez-le, puis Entrée. Saga propose les étiquettes qui existent déjà et crée les autres ; la croix d'une étiquette la retire. La page d'une union a le même bouton. Une personne marquée privée porte un cadenas.
+
 ![La page qui modifie une personne](../images/fr/edit-person.webp)
 
 - **Le lieu** : écrivez les premières lettres, puis choisissez-le dans la liste. Un lieu que l'arbre n'a pas est créé à l'enregistrement.
@@ -57,7 +59,10 @@ Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état ci
 
 1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà. Un mariage se modifie sur la page de l'union.
 2. Choisissez le type, la date et le lieu. Une date peut être exacte, ou « vers », « avant », « après », « entre ».
-3. À droite, cherchez la source d'où vient l'information, ou créez-la avec **Nouvelle source…**.
+3. À droite, collez le lien de l'acte avec **Coller un lien**, ou tapez le titre de la source : Saga propose celles de l'arbre, et crée celle qui n'existe pas encore. **+ Image** joint l'image de l'acte.
+4. Sous le rôle, **+ Témoin** ajoute les personnes présentes (témoin, parrain, marraine, déclarant) et **+ Note** une note.
+
+Cette fenêtre et la page de la personne offrent les mêmes champs pour un évènement : ce que vous faites dans l'une se fait aussi dans l'autre. **Annuler** reprend tout l'évènement d'un coup, avec sa source, ses témoins et sa note.
 
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 
@@ -90,11 +95,15 @@ Dans l'arbre, un clic montre un aperçu, un double-clic recentre sur la personne
 
 Dans **Recherche**, tapez des mots dans n'importe quel ordre : nom, lieu, année. `Moreau 18*` trouve les Moreau et les évènements des années 1800 à 1899. **Se prononce comme** trouve aussi les orthographes voisines d'un nom.
 
+Le filtre en haut de chaque liste (personnes, évènements, lieux, sources…) lit le texte de la même façon : les mots dans n'importe quel ordre, avec ou sans accents ni majuscules. Quand rien ne correspond, la liste affiche **Aucun résultat**.
+
 ![Une recherche dans l'arbre](../images/fr/search.webp)
 
 ## Se tromper sans crainte
 
 Chaque changement s'annule, y compris une fusion ou une suppression, tant que l'arbre reste ouvert. Deux exceptions : un import dans l'arbre ouvert ne s'annule pas, et quelques outils de réparation effacent l'historique, après vous avoir prévenu.
+
+Avant de supprimer quoi que ce soit, Saga pose une seule question : elle nomme ce que vous supprimez, par exemple **Supprimer « Registre de Rosult » ?**, et dit ce qui l'utilise dans l'arbre.
 
 | Action | Mac | Linux |
 |---|---|---|
@@ -109,4 +118,4 @@ Chaque changement s'annule, y compris une fusion ou une suppression, tant que l'
 | Fermer l'arbre | ⌘W | Ctrl+W |
 | Préférences | ⌘, | Ctrl+, |
 
-Sur Linux, Saga n'a pas de barre de menus : là où un texte de Saga dit « Édition > Annuler », utilisez Ctrl+Z.
+Au pied de la colonne de gauche, deux flèches annulent et rétablissent le dernier changement, et le bouton **•••** ouvre les **Préférences…**, **Renommer l'arbre…**, **Fermer l'arbre** et **À propos de Saga**. Sur Linux et Windows, où Saga n'a pas de barre de menus, c'est là que vous les trouvez.

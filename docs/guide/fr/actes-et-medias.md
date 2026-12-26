@@ -56,7 +56,7 @@ L'extension ne garde rien des arbres des autres. Elle attend de 1 à 5 secondes 
 2. Vérifiez les personnes trouvées. Quand plusieurs portent le même nom, dites de qui il s'agit.
 3. Décochez ce que vous ne voulez pas, puis cliquez sur **Ajouter**.
 
-Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Édition > Annuler** défait tout l'ajout.
+Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Annuler** défait tout l'ajout.
 
 ## Ajouter vos photos et documents
 
@@ -67,6 +67,8 @@ Un acte va à la source de sa naissance, de son mariage ou de son décès, une p
 ![Les médias de l'arbre](../images/fr/media.webp)
 
 Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
+
+Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : la source, les personnes encadrées, la transcription avec **Lire l'écriture**, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
 
 ![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
 
@@ -79,7 +81,7 @@ Saga ne copie pas les fichiers que vous ajoutez : il retient leur emplacement. *
 Le plus simple est de tout garder dans un seul dossier :
 
 1. Rangez vos photos et documents dans un dossier, par exemple `Généalogie`.
-2. Dans les Préférences, page **Arbre familial**, choisissez-le comme **Chemin relatif vers les médias**.
+2. Dans les Préférences, page **Cet arbre**, choisissez-le comme **Chemin relatif vers les médias**.
 
 Les images que Saga télécharge vont aussi dans ce dossier, dans un sous-dossier par service d'archives. Sans ce réglage, elles vont dans votre dossier Images.
 

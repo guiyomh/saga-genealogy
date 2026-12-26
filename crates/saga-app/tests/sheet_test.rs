@@ -708,3 +708,51 @@ fn the_pages_of_a_record_are_one_card() {
     // Their thumbnails are all made.
     assert!(pages.iter().all(|page| after.all_media().contains(page)));
 }
+
+/// What the edit form takes, the sheet shows: the title and the nickname of the name, the private mark, the tags with their colours, the attributes and whether a source backs each.
+#[test]
+fn title_nickname_privacy_tags_and_attributes() {
+    use saga_model::attribute::{Attribute, AttributeRoot};
+    use saga_model::tag::Tag;
+
+    let mut db = example_db();
+    assert!(!sheet(&db, "I0044").private);
+
+    let tag = db
+        .with_txn("tag", |db, trans| {
+            let mut tag = Tag::new();
+            tag.set_name("To check");
+            tag.set_color("#ffff00000000");
+            Ok::<_, saga_db::DbError>(db.add_tag(&mut tag, trans))
+        })
+        .unwrap();
+    let citation = db
+        .iter_citations()
+        .filter_map(Result::ok)
+        .find_map(|c| c.handle)
+        .unwrap();
+    let mut person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
+    person.primary_name.set_title("Dr");
+    person.primary_name.set_nick_name("Lew");
+    person.private = true;
+    person.tag_list = vec![tag];
+    let mut sourced = Attribute::new();
+    sourced.set_value("Tall, blue eyes".to_owned());
+    sourced.citation_list.push(citation);
+    let mut bare = Attribute::new();
+    bare.set_value("1432".to_owned());
+    person.attribute_list = vec![sourced, bare];
+    saga_usecases::edit::save_person(&mut db, &mut person).unwrap();
+
+    let s = sheet(&db, "I0044");
+    assert_eq!((s.title.as_str(), s.nick.as_str()), ("Dr", "Lew"));
+    assert!(s.private);
+    assert_eq!(s.tags, [("To check".to_owned(), Some(0xff0000))]);
+    let lines: Vec<(&str, bool)> = s
+        .attributes
+        .iter()
+        .map(|a| (a.value.as_str(), a.sourced))
+        .collect();
+    assert_eq!(lines, [("Tall, blue eyes", true), ("1432", false)]);
+    assert!(!s.attributes[0].kind.is_empty());
+}

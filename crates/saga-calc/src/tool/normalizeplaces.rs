@@ -1647,7 +1647,7 @@ pub fn span_text(link: &ParentLink) -> String {
 
 // ---- Applying -------------------------------------------------------------------
 
-/// The transaction's name, for Edit > Undo.
+/// The transaction's name, for Undo.
 pub const TRANSACTION: &str = "Normalise places";
 
 /// The date of a link: "from", "to" or a span, as Gramps holds it.
@@ -1688,7 +1688,7 @@ pub struct Applied {
     pub merged: usize,
 }
 
-/// Write the plan in one transaction named `name` ([`TRANSACTION`], translated by the interface), which Edit > Undo takes back. An error rolls the transaction back.
+/// Write the plan in one transaction named `name` ([`TRANSACTION`], translated by the interface), which Undo takes back. An error rolls the transaction back.
 pub fn apply(db: &mut DbGeneric, plan: &NormalizePlan, name: &str) -> Result<Applied, DbError> {
     let mut trans = db.transaction_begin(name, false);
     match write(db, plan, &mut trans) {

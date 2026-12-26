@@ -3,7 +3,7 @@
 mod common;
 
 use common::{TempDir, example_saga};
-use gpui::{AppContext, TestAppContext, VisualTestContext};
+use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{ListItem, Section, Workspace};
 use saga_app::splash::Splash;
@@ -103,6 +103,19 @@ async fn open_navigate_filter_close(cx: &mut TestAppContext) {
         kept.iter()
             .all(|label| label.to_lowercase().contains("garner"))
     );
+    // As the Search section: the words in any order, accents and case aside.
+    let count = |cx: &mut VisualTestContext, text: &'static str| {
+        workspace.update(cx, |ws, _| ws.apply_filter(text));
+        workspace.read_with(cx, |ws, _| ws.visible_rows().len())
+    };
+    let lewis = count(&mut cx, "lewis garner");
+    assert!(lewis >= 1 && lewis < kept.len());
+    assert_eq!(count(&mut cx, "GÄRNER  léwis"), lewis);
+    assert!(cx.debug_bounds("people-no-result").is_none());
+    assert_eq!(count(&mut cx, "garner nobody"), 0);
+    workspace.update(&mut cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("people-no-result").is_some());
     workspace.update(&mut cx, |ws, _| ws.apply_filter("i0044"));
     let by_id = workspace.read_with(&cx, |ws, _| ws.visible_rows().len());
     assert!(by_id >= 1);
@@ -281,7 +294,7 @@ fn app_init_runs(cx: &mut TestAppContext) {
     });
 }
 
-/// Deleting the active person removes them from the list and shows another; Edit > Undo, labelled from the transaction, brings them back and Redo deletes them again.
+/// Deleting the active person removes them from the list and shows another; Undo, labelled from the transaction, brings them back and Redo deletes them again.
 #[gpui::test]
 async fn delete_undo_redo(cx: &mut TestAppContext) {
     init(cx);
@@ -335,4 +348,23 @@ async fn delete_undo_redo(cx: &mut TestAppContext) {
     workspace.update_in(&mut cx, |ws, window, cx| ws.redo(window, cx));
     cx.run_until_parked();
     workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2156));
+
+    // The foot of the rail: Undo and Redo as buttons, for the systems without a menu bar.
+    let click = |cx: &mut VisualTestContext, selector: &'static str| {
+        let point = cx.debug_bounds(selector).expect(selector).center();
+        cx.simulate_click(point, Modifiers::none());
+        cx.run_until_parked();
+    };
+    click(&mut cx, "rail-undo");
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2157));
+    click(&mut cx, "rail-redo");
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.visible_rows().len(), 2156));
+    // Its menu: closed until asked for, then Close closes the tree.
+    assert!(cx.debug_bounds("rail-menu").is_none());
+    click(&mut cx, "rail-more");
+    assert!(cx.debug_bounds("rail-menu-preferences").is_some());
+    assert!(cx.debug_bounds("rail-menu-about").is_some());
+    click(&mut cx, "rail-menu-close");
+    assert!(cx.debug_bounds("rail-menu").is_none());
+    workspace.read_with(&cx, |ws, _| assert!(ws.tree().is_none()));
 }

@@ -56,7 +56,7 @@ The extension keeps nothing of other people's trees. It waits 1 to 5 seconds bet
 2. Check the people found. When several have the same name, say who it is.
 3. Untick what you do not want, then click **Add**.
 
-A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Edit > Undo** takes the whole addition back.
+A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Undo** takes the whole addition back.
 
 ## Add your photographs and documents
 
@@ -67,6 +67,8 @@ A record goes to the source of its birth, marriage or death, a photograph to the
 ![The media of the tree](../images/en/media.webp)
 
 The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
+
+An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the source, the people framed, the transcription with **Read the handwriting**, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
 
 ![The records on a person's sheet](../images/en/person-records.webp)
 
@@ -79,7 +81,7 @@ Saga does not copy the files you add: it remembers where they are. **If you move
 The simplest is to keep everything in one folder:
 
 1. Put your photographs and documents in a folder, for example `Genealogy`.
-2. In the Preferences, on the **Family Tree** page, choose it as the **Base media path**.
+2. In the Preferences, on the **This tree** page, choose it as the **Base media path**.
 
 The images Saga downloads go to that folder too, in one subfolder per archive. Without this setting, they go to your Pictures folder.
 

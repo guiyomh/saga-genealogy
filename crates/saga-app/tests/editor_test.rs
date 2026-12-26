@@ -10,11 +10,12 @@ use saga_app::event_block::{EventPage, OpenNote};
 use saga_app::family_editor::{FamilyEditor, Slot, UNION};
 use saga_app::form_page::FormPage;
 use saga_app::person_editor::PersonEditor;
-use saga_app::record_editor::{NewRepository, Record, RecordEditor};
+use saga_app::record_editor::{NewRepository, RecordEditor};
 use saga_app::reorder_editor::List;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Section, Workspace};
 use saga_date::date::{Modifier, Quality};
+use saga_db::dbconst::ObjKey;
 use saga_model::citationbase::CitationBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
@@ -25,6 +26,7 @@ use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit::EventTarget;
+use saga_usecases::event_form::Who;
 use saga_usecases::family_form::UnionKind;
 
 fn init(cx: &mut TestAppContext) {
@@ -118,13 +120,18 @@ async fn new_event_with_citation(cx: &mut TestAppContext) {
         let db = &ws.tree().unwrap().db;
         let place = db.iter_places().next().unwrap().unwrap();
         let source = db.iter_sources().next().unwrap().unwrap();
-        (place.handle.unwrap(), source.handle.unwrap())
+        (place.handle.unwrap(), source)
     });
+    // The title of a source of the tree, typed in the block the page has too.
+    let (source, title) = (
+        source.handle.clone().unwrap(),
+        source.get_title().to_owned(),
+    );
     editor.update_in(&mut cx, |e, window, cx| {
         e.set_type(EventType::BURIAL, cx);
         e.set_date_text("12 June 1901", window, cx);
         e.set_place(Some((place.clone(), "a place".into())), cx);
-        e.set_source(Some((source.clone(), "a source".into())), cx);
+        e.set_block_field(0, "source", &title, window, cx);
     });
     editor.update(&mut cx, |_, cx| {
         cx.emit(EditorEvent::Save { another: false })
@@ -953,7 +960,7 @@ fn save(editor: &Entity<impl gpui::EventEmitter<EditorEvent>>, cx: &mut VisualTe
     cx.run_until_parked();
 }
 
-/// From D7: a new place under another, a new source with a new repository, then the citation of the event edited; from the person editor, a note edited.
+/// From D7: a new place under another, then the block of the page (a new source, a witness, a note, taken back by one Undo), a new repository from the source, then the citation of the event edited; from the person editor, a note edited.
 #[gpui::test]
 async fn records(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open(cx, "editor-records").await;
@@ -992,34 +999,90 @@ async fn records(cx: &mut TestAppContext) {
         .expect("the new place is chosen");
     assert!(new_place.1.starts_with("Synthville"), "{}", new_place.1);
 
-    // A new source, with a new repository.
-    event.update(&mut cx, |_, cx| cx.emit(EventRequest::NewSource));
-    cx.run_until_parked();
-    let source = record_editor(&workspace, &cx);
-    source.update_in(&mut cx, |e, window, cx| {
-        e.set_field("title", "Synthetic register", window, cx)
+    // The block of the page, in the window: a new source by its title, a witness of the tree and a note.
+    let (witness, events_before) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let witness = db
+            .iter_people()
+            .filter_map(Result::ok)
+            .find(|p| p.handle.as_ref() != Some(&home))
+            .unwrap();
+        (witness.handle.unwrap(), db.get_number_of_events())
     });
-    source.update(&mut cx, |_, cx| cx.emit(NewRepository));
+    assert!(cx.debug_bounds("event-sources").is_some());
+    assert!(cx.debug_bounds("event-more").is_some());
+    event.update_in(&mut cx, |e, window, cx| {
+        e.set_block_field(0, "source", "Synthetic register", window, cx);
+        e.add_presence(
+            0,
+            Who::Tree(witness.clone()),
+            "A witness".into(),
+            window,
+            cx,
+        );
+        e.add_block_note(0, window, cx);
+        e.blocks[0].notes[0]
+            .text
+            .update(cx, |s, cx| s.set_value("A synthetic note.", window, cx));
+    });
+    save(&event, &mut cx);
+    assert_eq!(depth(&workspace, &cx), 0);
+    let source = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        assert_eq!(db.get_number_of_events(), events_before + 1);
+        let person = db.get_person_from_handle(&home).unwrap();
+        let handle = person.get_event_ref_list().last().unwrap().r#ref.clone();
+        let event = db.get_event_from_handle(&handle.clone().unwrap()).unwrap();
+        assert_eq!(event.note_list().len(), 1);
+        assert_eq!(
+            db.get_note_from_handle(&event.note_list()[0])
+                .unwrap()
+                .get(),
+            "A synthetic note."
+        );
+        let present = db.get_person_from_handle(&witness).unwrap();
+        let reference = present
+            .get_event_ref_list()
+            .iter()
+            .find(|r| r.r#ref == handle)
+            .expect("the witness has the event");
+        assert_eq!(
+            reference.role.value(),
+            saga_model::eventroletype::EventRoleType::WITNESS
+        );
+        let citation = db
+            .get_citation_from_handle(&event.get_citation_list()[0])
+            .unwrap();
+        citation.get_reference_handle().unwrap().clone()
+    });
+
+    // One Undo takes back the event with its source, its note and its witness; Redo brings them again.
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     cx.run_until_parked();
-    assert_eq!(depth(&workspace, &cx), 3);
+    workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        assert_eq!(db.get_number_of_events(), events_before);
+        assert!(db.get_source_from_handle(&source).is_err());
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| ws.redo(window, cx));
+    cx.run_until_parked();
+
+    // The new source, from the list of sources, with a new repository.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(ObjKey::Source, &source, window, cx)
+    });
+    cx.run_until_parked();
+    let editor = record_editor(&workspace, &cx);
+    editor.update(&mut cx, |_, cx| cx.emit(NewRepository));
+    cx.run_until_parked();
+    assert_eq!(depth(&workspace, &cx), 2);
     let repository = record_editor(&workspace, &cx);
     repository.update_in(&mut cx, |e, window, cx| {
         e.set_field("name", "Synthetic archive", window, cx)
     });
     save(&repository, &mut cx);
-    assert_eq!(depth(&workspace, &cx), 2);
-    let repositories = source.read_with(&cx, |e, cx| match e.result(cx) {
-        Record::Source(s) => s.reporef_list.len(),
-        _ => 0,
-    });
-    assert_eq!(repositories, 1);
-    save(&source, &mut cx);
     assert_eq!(depth(&workspace, &cx), 1);
-    assert_eq!(
-        event.read_with(&cx, |e, _| e.source.clone().map(|s| s.1)),
-        Some("Synthetic register".to_owned())
-    );
-    save(&event, &mut cx);
+    save(&editor, &mut cx);
     assert_eq!(depth(&workspace, &cx), 0);
 
     let (event_handle, place_handle) = workspace.read_with(&cx, |ws, _| {
@@ -1072,9 +1135,9 @@ async fn records(cx: &mut TestAppContext) {
             .get_citation_list()[0]
             .clone()
     });
-    event.update(&mut cx, |_, cx| {
-        cx.emit(EventRequest::Citation(citation.clone()))
-    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("event-source-edit-0").is_some());
+    click("event-source-edit-0", &mut cx);
     cx.run_until_parked();
     let editor = record_editor(&workspace, &cx);
     editor.update_in(&mut cx, |e, window, cx| {
@@ -1168,9 +1231,7 @@ async fn delete_and_reorder(cx: &mut TestAppContext) {
     cx.run_until_parked();
     cx.simulate_prompt_answer("Delete");
     cx.run_until_parked();
-    assert!(cx.has_pending_prompt(), "the in-use question follows");
-    cx.simulate_prompt_answer("Yes");
-    cx.run_until_parked();
+    assert!(!cx.has_pending_prompt(), "one question, not two");
     workspace.read_with(&cx, |ws, _| {
         assert_eq!(
             ws.editor_depth(),
@@ -1370,7 +1431,7 @@ async fn sheet_map_opens_larger_over_the_sheet(cx: &mut TestAppContext) {
             let options = gpui::WindowOptions {
                 window_bounds: Some(gpui::WindowBounds::Windowed(gpui::Bounds::new(
                     gpui::Point::default(),
-                    gpui::size(gpui::px(1700.), gpui::px(2400.)),
+                    gpui::size(gpui::px(1700.), gpui::px(3200.)),
                 ))),
                 ..Default::default()
             };

@@ -60,6 +60,7 @@ pub(crate) mod colors {
     pub const CHIP_BORDER: u32 = 0xb7d6cf;
     pub const CHIP_TEXT: u32 = 0x0b4f49;
     pub const BAR_OFF: u32 = 0xe3e6e2;
+    pub const PRIVATE: u32 = 0x9a5a12;
 }
 
 /// The colour of a sourcing level, for the dots of the list and the badge of the sheet.
@@ -669,11 +670,33 @@ pub struct SheetFrame<'a> {
     pub associations: &'a Rc<Cell<Bounds<Pixels>>>,
     /// The open name form, with the index of the name it edits.
     pub name_form: Option<(Option<usize>, AnyElement)>,
+    /// "+ Tag" and the open tag form.
+    pub tags: TagMarks,
     /// The open association form, with the index of the association it edits.
     pub association_form: Option<(Option<usize>, AnyElement)>,
     pub width: f32,
     /// The map of the person's places (`crate::place_map::PlaceMap`, compact), drawn when the sheet has places.
     pub map: Option<AnyElement>,
+}
+
+/// What sets the tags of a sheet: "+ Tag", and the open tag form (`Workspace::render_tag_form`), which takes its place.
+#[derive(Default)]
+pub struct TagMarks {
+    pub add: Option<Navigate>,
+    pub form: Option<AnyElement>,
+}
+
+impl TagMarks {
+    /// "+ Tag" while the form is closed, then the form: `prefix` names them ("sheet-add-tag").
+    pub fn elements(self, prefix: &str) -> Vec<AnyElement> {
+        match (self.form, self.add) {
+            (Some(form), _) => vec![form],
+            (None, Some(add)) => {
+                vec![text_action(format!("{prefix}-add-tag"), tr("+ Tag"), add).into_any_element()]
+            }
+            (None, None) => Vec::new(),
+        }
+    }
 }
 
 /// A button of the sheet's header: outlined, or filled for the main one.
@@ -828,7 +851,7 @@ fn part(id: &'static str, title: String, actions: Vec<AnyElement>) -> Stateful<g
         .child(part_title(title, actions))
 }
 
-fn icon(name: &str, size: f32, color: u32) -> impl IntoElement {
+pub(crate) fn icon(name: &str, size: f32, color: u32) -> impl IntoElement {
     svg()
         .path(crate::assets::icon(name))
         .size(px(size))
@@ -2150,8 +2173,90 @@ fn render_portrait(sheet: &PersonSheet, media: Option<&MediaNav>) -> impl IntoEl
         )
 }
 
+/// The padlock of a private person, then the person's tags, each in its colour.
+fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
+    let pill = || {
+        div()
+            .flex()
+            .items_center()
+            .gap_1()
+            .h(px(26.))
+            .px_2p5()
+            .rounded(px(13.))
+            .border_1()
+            .text_size(px(13.))
+    };
+    div()
+        .id("sheet-marks")
+        .debug_selector(|| "sheet-marks".to_owned())
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap_2()
+        .when(sheet.private, |d| {
+            d.child(
+                pill()
+                    .id("sheet-private")
+                    .debug_selector(|| "sheet-private".to_owned())
+                    .border_color(rgb(colors::PRIVATE))
+                    .text_color(rgb(colors::PRIVATE))
+                    .child(icon("lock", 13., colors::PRIVATE))
+                    .child(tr("Private")),
+            )
+        })
+        .children(sheet.tags.iter().enumerate().map(|(i, (name, color))| {
+            let selector = format!("sheet-tag-{i}");
+            pill()
+                .id(gpui::ElementId::Name(selector.clone().into()))
+                .debug_selector(move || selector.clone())
+                .border_color(rgb(color.unwrap_or(theme::LINE)))
+                .text_color(rgb(colors::TEXT_2))
+                .when_some(*color, |d, color| {
+                    d.child(div().size(px(8.)).rounded_full().bg(rgb(color)))
+                })
+                .child(name.clone())
+        }))
+        .children(tags.elements("sheet"))
+}
+
+/// The person's attributes, a line each: the type, the value, and whether a source backs it. `None` without attributes.
+fn render_attributes(sheet: &PersonSheet) -> Option<Stateful<gpui::Div>> {
+    if sheet.attributes.is_empty() {
+        return None;
+    }
+    let mut attributes = part("sheet-attributes", gramps("Attributes"), Vec::new());
+    for line in &sheet.attributes {
+        attributes = attributes.child(
+            div()
+                .flex()
+                .gap_4()
+                .py_1p5()
+                .border_b_1()
+                .border_color(rgb(colors::RULE))
+                .text_size(px(15.))
+                .child(
+                    div()
+                        .w(px(220.))
+                        .flex_none()
+                        .text_color(rgb(theme::MUTED))
+                        .child(line.kind.clone()),
+                )
+                .child(div().flex_1().min_w_0().child(line.value.clone()))
+                .when(line.sourced, |d| {
+                    d.child(
+                        div()
+                            .text_size(px(13.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(tr("sourced")),
+                    )
+                }),
+        );
+    }
+    Some(attributes)
+}
+
 /// Who the person is: their names, the surname in capitals on its line, their chips, their birth, their death and their occupations.
-fn render_identity(sheet: &PersonSheet) -> impl IntoElement {
+fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
     let name = |text: String| {
         div()
             .font_family(fonts::TITLE)
@@ -2182,6 +2287,16 @@ fn render_identity(sheet: &PersonSheet) -> impl IntoElement {
         .flex()
         .flex_col()
         .gap_1p5()
+        .when(!sheet.title.is_empty(), |d| {
+            d.child(
+                div()
+                    .id("sheet-title")
+                    .debug_selector(|| "sheet-title".to_owned())
+                    .text_size(px(15.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(sheet.title.clone()),
+            )
+        })
         .child(
             div()
                 .id("sheet-name")
@@ -2193,7 +2308,21 @@ fn render_identity(sheet: &PersonSheet) -> impl IntoElement {
                 .when(!surname.is_empty(), |d| d.child(name(surname)))
                 .when(nameless, |d| d.child(name(sheet.card.name.clone()))),
         )
+        .when(!sheet.nick.is_empty(), |d| {
+            d.child(
+                div()
+                    .id("sheet-nick")
+                    .debug_selector(|| "sheet-nick".to_owned())
+                    .text_size(px(16.))
+                    .text_color(rgb(colors::TEXT_2))
+                    .child(tr("known as “%s”").replace("%s", &sheet.nick)),
+            )
+        })
         .child(div().my_1().child(render_badges(sheet)))
+        .when(
+            sheet.private || !sheet.tags.is_empty() || tags.add.is_some(),
+            |d| d.child(render_marks(sheet, tags)),
+        )
         .children(sheet.birth_text.clone().map(|text| fact("birth", text)))
         .children(sheet.death_text.clone().map(|text| fact("death", text)))
         .when(!sheet.occupations.is_empty(), |d| {
@@ -2549,6 +2678,7 @@ pub fn render(
     let link_in_tree = (frame.in_tree)();
     let SheetFrame {
         name_form,
+        tags,
         association_form,
         map,
         with_family,
@@ -2570,7 +2700,7 @@ pub fn render(
                 .flex()
                 .gap_7()
                 .child(render_portrait(sheet, media))
-                .child(div().flex_1().min_w_0().child(render_identity(sheet))),
+                .child(div().flex_1().min_w_0().child(render_identity(sheet, tags))),
         )
         .child(
             div()
@@ -2608,6 +2738,7 @@ pub fn render(
                 .bg(rgb(theme::PANEL))
                 .child(identity.pb_8().border_b_1().border_color(rgb(colors::RULE)))
                 .child(render_families(sheet, nav, family_nav, edit, wide))
+                .children(render_attributes(sheet))
                 .child(render_life(
                     sheet,
                     nav,

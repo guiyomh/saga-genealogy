@@ -96,6 +96,31 @@ async fn import_screen(cx: &mut TestAppContext) {
     let tree = session::open_tree(&path, false).unwrap();
     let before = tree.people.len();
     workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    // With a tree open, the import still goes into a new tree unless the user says otherwise.
+    assert!(panel.read_with(&cx, |p, _| p.into_new_tree));
+    // Into the open tree, Saga asks first: on "Cancel", nothing is imported and no copy is made.
+    panel.update(&mut cx, |p, _| p.into_new_tree = false);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.import_path(sample_ged(), window, cx)
+    });
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Cancel");
+    cx.run_until_parked();
+    assert!(panel.read_with(&cx, |p, _| p.backup.is_none()));
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| ws.tree().map(|t| t.people.len())),
+        Some(before)
+    );
+    // On "Import", the copy of the tree as it was is made before anything is written.
+    assert!(workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.backup_before_import(window, cx)
+    }));
+    let copy = panel
+        .read_with(&cx, |p, _| p.backup.clone())
+        .expect("a copy");
+    let copied = session::open_tree(&copy, false).unwrap();
+    assert_eq!(copied.people.len(), before);
+    drop(copied);
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.import_now(sample_ged(), None, window, cx)
     });

@@ -95,3 +95,34 @@ fn every_string_is_translated_into_french() {
     }
     assert!(missing.is_empty(), "untranslated: {missing:?}");
 }
+
+/// One word for one thing in French (`port/notes.md`, M9): "Modifier" for an edit, "Retirer" for a link taken off, "Souche" for the home person, "média" for a media object. The words of Gramps' French that Saga replaced do not come back.
+#[test]
+fn french_says_one_word_for_one_thing() {
+    let catalogue = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-usecases/po/fr.po");
+    let text = std::fs::read_to_string(catalogue).unwrap();
+    let lines: Vec<&str> = text.lines().collect();
+    let french = |msgid: &str| {
+        let wanted = format!("msgid \"{msgid}\"");
+        lines
+            .windows(2)
+            .filter(|pair| pair[0] == wanted)
+            .map(|pair| pair[1].to_owned())
+            .collect::<Vec<_>>()
+    };
+    // The button; the menu of the menu bar has its own msgid, "_Edit".
+    assert_eq!(french("Edit"), ["msgstr \"Modifier\""]);
+    assert_eq!(french("Home person"), ["msgstr \"Souche\""]);
+    assert_eq!(french("Remove"), ["msgstr \"Retirer\""]);
+    for line in lines.iter().filter(|line| line.starts_with("msgstr \"")) {
+        for word in [
+            "Éditer",
+            "Éditeur",
+            "Enlever",
+            "ersonne de référence",
+            "medium",
+        ] {
+            assert!(!line.contains(word), "{word}: {line}");
+        }
+    }
+}

@@ -13,8 +13,8 @@ use std::time::{Duration, Instant};
 
 use gpui::{
     AnyElement, Context, Div, Entity, FontWeight, PathPromptOptions, PromptLevel, Role,
-    ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, div, prelude::*, px,
-    rgb, svg, uniform_list,
+    ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, anchored, deferred,
+    div, prelude::*, px, rgb, svg, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
@@ -25,13 +25,14 @@ use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
 use saga_usecases::settings;
+use saga_usecases::tags::TagOwner;
 use saga_usecases::tree::OpenError;
 
 use crate::app::{self, error_dialog};
 use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
-use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
+use crate::editor::{EditorEvent, EventEditor, EventOwner, EventRequest, SectionRequest, Sections};
 use crate::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
@@ -277,10 +278,8 @@ pub enum Return {
     FamilyEvents(Entity<FamilyEditor>),
     /// A new place, chosen in the event editor.
     Place(Entity<EventEditor>),
-    /// A new source, chosen for the event editor's citation.
-    Source(Entity<EventEditor>),
-    /// A saved citation: the event editor's citations are reloaded.
-    Citations(Entity<EventEditor>),
+    /// A saved note or citation of an event: the event editor's lists are reloaded.
+    EventNotes(Entity<EventEditor>),
     /// A new repository, chosen in the source editor.
     Repository(Entity<RecordEditor>),
     /// A saved note: the person editor's notes are reloaded.
@@ -322,15 +321,7 @@ impl OpenEditor {
     /// What the editor would save, as text to compare (`self.obj.serialize()`).
     pub(crate) fn state(&self, cx: &gpui::App) -> String {
         match self {
-            OpenEditor::Event(e) => {
-                let e = e.read(cx);
-                // The new citation takes a new handle each time it is built.
-                let citation = e.citation(cx).map(|mut c| {
-                    c.handle = None;
-                    c
-                });
-                format!("{:?} {:?} {:?}", e.event(cx), e.role, citation)
-            }
+            OpenEditor::Event(e) => e.read(cx).state(cx),
             OpenEditor::Person(e) => e.read(cx).state(cx),
             OpenEditor::Family(e) => e.read(cx).state(cx),
             OpenEditor::Record(e) => {
@@ -384,6 +375,8 @@ pub struct Workspace {
     sheet_add_open: bool,
     /// Whether the menu "•••" of the sheet is open.
     sheet_more_open: bool,
+    /// The menu at the foot of the rail is open.
+    rail_menu_open: bool,
     /// Whether the life on the sheet shows the events of the close family.
     sheet_with_family: bool,
     /// Whether it shows the history of the person's places (`crate::history`), what the tables have of it for the sheet shown, and the line whose panel is open.
@@ -403,6 +396,8 @@ pub struct Workspace {
     sheet_associations: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
     /// The sheet's name form, when open (`crate::name_form`).
     pub(crate) name_form: Option<crate::name_form::NameForm>,
+    /// The tag form of the sheet or of the page of a union, when open: whose tags, and the name typed.
+    tag_form: Option<(TagOwner, Entity<InputState>)>,
     /// The sheet's association form, when open (`crate::association_form`).
     pub(crate) association_form: Option<crate::association_form::AssociationForm>,
     /// The Preferences window (D9), when open.
@@ -625,6 +620,7 @@ impl Workspace {
             list_collapsed: false,
             sheet_add_open: false,
             sheet_more_open: false,
+            rail_menu_open: false,
             sheet_with_family: true,
             sheet_with_history: crate::preferences::sheet_with_history(),
             sheet_history: None,
@@ -636,6 +632,7 @@ impl Workspace {
             sheet_associations: Default::default(),
             sheet_scroll: gpui::ScrollHandle::new(),
             name_form: None,
+            tag_form: None,
             association_form: None,
             preferences: None,
             viewport_width: 1280.,
@@ -776,7 +773,7 @@ impl Workspace {
         }
         let into_new = self.tree.is_none() || self.exchange.read(cx).into_new_tree;
         if !into_new {
-            self.run_import(file, None, window, cx);
+            self.confirm_import_into_tree(file, window, cx);
             return;
         }
         let stem = file
@@ -788,11 +785,78 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = path.await {
                 let _ = this.update_in(cx, |this, window, cx| {
+                    this.exchange.update(cx, |panel, _| panel.backup = None);
                     this.run_import(file, Some(path), window, cx)
                 });
             }
         })
         .detach();
+    }
+
+    /// The question before an import into the open tree, which Undo does not take back: on "Import", a copy of the tree is made first, as before a repair, and the import runs only when the copy is there (a Saga addition, `port/notes.md`, M9: Gramps imports at once).
+    fn confirm_import_into_tree(
+        &mut self,
+        file: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(title) = self.tree.as_ref().map(|tree| tree.title.clone()) else {
+            return;
+        };
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tr("Import into “%s”?").replace("%s", &title),
+            Some(&tr(
+                "Everything in the file is added to this tree, and Undo does not take an import back. Saga first makes a copy of the tree as it is now.",
+            )),
+            &[tr("Import").as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(0) = answer.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.import_into_tree_after_backup(file, window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// The copy of the open tree, then the import into it. Without the copy, nothing is imported.
+    fn import_into_tree_after_backup(
+        &mut self,
+        file: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.backup_before_import(window, cx) {
+            self.run_import(file, None, window, cx);
+        }
+    }
+
+    /// Copy the open tree before an import into it, as before a repair (`crate::tools::backup`: a dated `.saga` file that Saga never removes), and tell the import screen where the copy is. `false`, with a message, when the copy could not be made.
+    pub fn backup_before_import(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(tree) = self.tree.as_mut() else {
+            return false;
+        };
+        match crate::tools::backup(&mut tree.db, &tree.path, &tree.title) {
+            Ok(copy) => {
+                self.exchange
+                    .update(cx, |panel, _| panel.backup = Some(copy));
+                true
+            }
+            Err(error) => {
+                log::error!("backup before an import: {error}");
+                drop(window.prompt(
+                    PromptLevel::Critical,
+                    &tr("The backup could not be made"),
+                    Some(&tr("Nothing was imported.")),
+                    &[tr("Close").as_str()],
+                    cx,
+                ));
+                false
+            }
+        }
     }
 
     /// Start a job's progress on D3.
@@ -1589,7 +1653,7 @@ impl Workspace {
                     back,
                     Return::PersonEvents(_)
                         | Return::FamilyEvents(_)
-                        | Return::Citations(_)
+                        | Return::EventNotes(_)
                         | Return::Notes(_)
                         | Return::FamilyNotes(_)
                 ) && !self.data_has_changed(under, cx)
@@ -1618,12 +1682,9 @@ impl Workspace {
             (Return::Place(event), Saved::Record(handle, label)) => {
                 event.update(cx, |e, cx| e.add_place((handle, label), cx));
             }
-            (Return::Source(event), Saved::Record(handle, label)) => {
-                event.update(cx, |e, cx| e.add_source((handle, label), cx));
-            }
-            (Return::Citations(event), Saved::Record(..)) => {
+            (Return::EventNotes(event), Saved::Record(..)) => {
                 let db = &tree.db;
-                event.update(cx, |e, cx| e.refresh_citations(db, cx));
+                event.update(cx, |e, cx| e.refresh_lists(db, window, cx));
             }
             (Return::Repository(source), Saved::Record(handle, label)) => {
                 source.update(cx, |e, cx| e.queue_link((handle, label), cx));
@@ -1712,7 +1773,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let (title, text, button) = edit::delete_family_question(&family);
+        let (title, text, button) = edit::delete_family_question(&tree.db, &family);
         let answer = window.prompt(
             PromptLevel::Warning,
             &title,
@@ -1738,20 +1799,22 @@ impl Workspace {
         .detach();
     }
 
-    /// Delete an event, after Gramps' two questions (`EventView.remove`, then `_in_use_prompt`); the event editor showing it closes.
+    /// Delete an event, after the question of `saga_usecases::delete::delete_question`; the event editor showing it closes.
     pub fn delete_event(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tree) = &self.tree else {
-            return;
-        };
-        let Ok(event) = tree.db.get_event_from_handle(handle) else {
             return;
         };
         if tree.readonly {
             return;
         }
-        let (title, text, button) = edit::delete_event_question(&event);
-        let gid = edit::gid(&event);
-        let (title2, text2, yes, no) = edit::in_use_question(&tree.db, handle, &gid);
+        let Some(saga_usecases::delete::DeleteQuestion::Ask {
+            title,
+            text,
+            button,
+        }) = saga_usecases::delete::delete_question(&tree.db, ObjKey::Event, handle)
+        else {
+            return;
+        };
         let answer = window.prompt(
             PromptLevel::Warning,
             &title,
@@ -1761,21 +1824,7 @@ impl Workspace {
         );
         let handle = handle.to_owned();
         cx.spawn_in(window, async move |this, cx| {
-            if answer.await != Ok(0) {
-                return;
-            }
-            let Ok(second) = this.update_in(cx, |_, window, cx| {
-                window.prompt(
-                    PromptLevel::Warning,
-                    &title2,
-                    Some(&text2),
-                    &[yes.as_str(), no.as_str()],
-                    cx,
-                )
-            }) else {
-                return;
-            };
-            if second.await == Ok(0) {
+            if answer.await == Ok(0) {
                 let _ = this.update_in(cx, |this, window, cx| {
                     let Some(tree) = &mut this.tree else {
                         return;
@@ -2393,8 +2442,14 @@ impl Workspace {
             Some(_) => format!("{} · {owner_name}", object.get_type()),
             None => format!("{} · {owner_name}", tr("New event")),
         };
+        let people = people_choices(tree);
         let db = &tree.db;
-        let entity = cx.new(|cx| EventEditor::new(db, target, object, role, title, window, cx));
+        let owner = EventOwner {
+            target,
+            role,
+            title,
+        };
+        let entity = cx.new(|cx| EventEditor::new(db, owner, object, people, window, cx));
         cx.subscribe_in(
             &entity,
             window,
@@ -2416,15 +2471,6 @@ impl Workspace {
                         cx,
                     );
                 }
-                EventRequest::NewSource => {
-                    let back = Return::Source(editor.clone());
-                    this.open_record(
-                        Record::Source(saga_model::src::Source::new()),
-                        back,
-                        window,
-                        cx,
-                    );
-                }
                 EventRequest::Delete(handle) => this.delete_event(handle, window, cx),
                 EventRequest::Citation(handle) => {
                     let citation = this
@@ -2432,9 +2478,28 @@ impl Workspace {
                         .as_ref()
                         .and_then(|t| t.db.get_citation_from_handle(handle).ok());
                     if let Some(citation) = citation {
-                        let back = Return::Citations(editor.clone());
+                        let back = Return::EventNotes(editor.clone());
                         this.open_record(Record::Citation(citation), back, window, cx);
                     }
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, note: &OpenNote, window, cx| {
+                let object = this
+                    .tree
+                    .as_ref()
+                    .and_then(|t| t.db.get_note_from_handle(&note.0).ok());
+                if let Some(object) = object {
+                    this.open_record(
+                        Record::Note(object),
+                        Return::EventNotes(editor.clone()),
+                        window,
+                        cx,
+                    );
                 }
             },
         )
@@ -3071,6 +3136,175 @@ impl Workspace {
         }
     }
 
+    /// Open the tag form on the person shown, or on the family shown.
+    pub fn open_tag_form(&mut self, owner: TagOwner, window: &mut Window, cx: &mut Context<Self>) {
+        let query = crate::editor::text_input(window, cx, "", crate::i18n::gramps("Tag"));
+        cx.subscribe_in(
+            &query,
+            window,
+            |this, state, event: &InputEvent, window, cx| {
+                if let InputEvent::PressEnter { .. } = event {
+                    let name = state.read(cx).value().to_string();
+                    this.set_tag(&name, window, cx);
+                }
+            },
+        )
+        .detach();
+        query.update(cx, |s, cx| s.focus(window, cx));
+        self.tag_form = Some((owner, query));
+        cx.notify();
+    }
+
+    /// Whose tags the open tag form sets.
+    pub fn tag_form(&self) -> Option<&TagOwner> {
+        self.tag_form.as_ref().map(|(owner, _)| owner)
+    }
+
+    pub fn close_tag_form(&mut self, cx: &mut Context<Self>) {
+        self.tag_form = None;
+        cx.notify();
+    }
+
+    /// Show again what bears the tags, after a change.
+    fn refresh_tag_owner(&mut self, owner: &TagOwner, cx: &mut Context<Self>) {
+        match owner {
+            TagOwner::Person(handle) => {
+                self.show(handle, cx);
+            }
+            TagOwner::Family(_) => self.refresh_section(cx),
+        }
+        cx.notify();
+    }
+
+    /// Set the tag of that name on what the form is open for, a new tag if the tree has none of that name; the form stays open for another.
+    pub fn set_tag(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((owner, query)) = self.tag_form.clone() else {
+            return;
+        };
+        let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+            return;
+        };
+        let result = saga_usecases::tags::set(&mut tree.db, &owner, name);
+        if self.saved(result, window, cx) {
+            query.update(cx, |s, cx| s.set_value(String::new(), window, cx));
+            self.refresh_tag_owner(&owner, cx);
+        }
+    }
+
+    /// Take a tag off what the form is open for.
+    pub fn take_tag_off(&mut self, tag: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((owner, _)) = self.tag_form.clone() else {
+            return;
+        };
+        let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+            return;
+        };
+        let result = saga_usecases::tags::take_off(&mut tree.db, &owner, &tag.to_owned());
+        if self.saved(result, window, cx) {
+            self.refresh_tag_owner(&owner, cx);
+        }
+    }
+
+    /// "+ Tag" and the tag form of `owner`, when the tree can be written: the tags it has, each taken off by its cross, the name typed, the tags of the tree that match, "Create the tag" for a new name, and "Close".
+    fn tag_marks(&self, owner: TagOwner, cx: &Context<Self>) -> sheet_view::TagMarks {
+        use crate::editor::{chip, link, matches};
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return sheet_view::TagMarks::default();
+        };
+        let Some((_, query)) = self.tag_form.as_ref().filter(|(o, _)| *o == owner) else {
+            let add: Navigate = Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                this.close_sheet_menus();
+                this.open_tag_form(owner.clone(), window, cx)
+            }));
+            return sheet_view::TagMarks {
+                add: Some(add),
+                form: None,
+            };
+        };
+        let mine = saga_usecases::tags::of(&tree.db, &owner);
+        let all = saga_usecases::tags::all(&tree.db);
+        let typed = query.read(cx).value().trim().to_owned();
+        let mut chips = div().flex().flex_wrap().items_center().gap_2();
+        for (i, (handle, name)) in mine.iter().enumerate() {
+            let handle = handle.clone();
+            let id = format!("tag-form-off-{i}");
+            chips = chips.child(
+                chip(id.clone(), format!("{name} ×"), true)
+                    .role(Role::Button)
+                    .aria_label(tr("Take off the tag “%s”").replace("%s", name))
+                    .debug_selector(move || id.clone())
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.take_tag_off(&handle, window, cx)
+                    })),
+            );
+        }
+        let mut found = div().flex().flex_wrap().items_center().gap_2();
+        for (i, (_, name)) in matches(&all, &typed, 12)
+            .into_iter()
+            .filter(|(h, _)| !mine.iter().any(|(m, _)| m == h))
+            .take(8)
+            .enumerate()
+        {
+            let chosen = name.clone();
+            let id = format!("tag-form-match-{i}");
+            found = found.child(
+                chip(id.clone(), name.clone(), false)
+                    .role(Role::Button)
+                    .debug_selector(move || id.clone())
+                    .on_click(
+                        cx.listener(move |this, _, window, cx| this.set_tag(&chosen, window, cx)),
+                    ),
+            );
+        }
+        let exists = all
+            .iter()
+            .any(|(_, n)| n.to_lowercase() == typed.to_lowercase());
+        let create = (!typed.is_empty() && !exists).then(|| {
+            let name = typed.clone();
+            link(
+                "tag-form-create",
+                tr("Create the tag “%s”").replace("%s", &typed),
+            )
+            .debug_selector(|| "tag-form-create".to_owned())
+            .on_click(cx.listener(move |this, _, window, cx| this.set_tag(&name, window, cx)))
+        });
+        let form = div()
+            .id("tag-form")
+            .debug_selector(|| "tag-form".to_owned())
+            .w_full()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .my_1()
+            .p_3()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .shadow_md()
+            .when(!mine.is_empty(), |d| d.child(chips))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(div().w(px(240.)).child(Input::new(query)))
+                    .children(create)
+                    .child(div().flex_1())
+                    .child(
+                        link("tag-form-close", tr("Close"))
+                            .debug_selector(|| "tag-form-close".to_owned())
+                            .on_click(cx.listener(|this, _, _, cx| this.close_tag_form(cx))),
+                    ),
+            )
+            .child(found)
+            .into_any_element();
+        sheet_view::TagMarks {
+            add: None,
+            form: Some(form),
+        }
+    }
+
     /// Open the sheet's name form on a name of the selected person (by index, the primary name first), or on a new one.
     pub fn open_name_form(
         &mut self,
@@ -3185,10 +3419,16 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        let (mut object, citation) = editor.read(cx).event_and_citation(cx);
+        if let Some((_, title, text)) = editor.read(cx).unfinished_block(cx) {
+            let error = edit::SaveError::Dialog { title, text };
+            return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
+        }
+        let form = editor.read(cx).form(cx);
         let target = editor.read(cx).target.clone();
         let role = editor.read(cx).role.clone();
-        let result = edit::save_event_for(&mut tree.db, &target, &mut object, role, citation);
+        let wording = crate::tools::normalize_wording();
+        let result =
+            saga_usecases::event_form::save_for(&mut tree.db, &target, role, form, &wording);
         if let Err(error) = result {
             return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
         }
@@ -3635,6 +3875,7 @@ impl Workspace {
                 self.refresh_section(cx);
             }
             ListEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ListEvent::View(handle) => self.view_media(handle, window, cx),
             ListEvent::New(key) => self.new_object(*key, window, cx),
             ListEvent::NewIn(key, parent) => self.new_object_in(*key, parent, window, cx),
             ListEvent::Import => self.import_dialog(window, cx),
@@ -3718,7 +3959,6 @@ impl Workspace {
                         title,
                         text,
                         button,
-                        in_use: (title2, text2, yes, no),
                     }) => {
                         let answer = window.prompt(
                             PromptLevel::Warning,
@@ -3728,21 +3968,7 @@ impl Workspace {
                             cx,
                         );
                         cx.spawn_in(window, async move |this, cx| {
-                            if answer.await != Ok(0) {
-                                return;
-                            }
-                            let Ok(second) = this.update_in(cx, |_, window, cx| {
-                                window.prompt(
-                                    PromptLevel::Warning,
-                                    &title2,
-                                    Some(&text2),
-                                    &[yes.as_str(), no.as_str()],
-                                    cx,
-                                )
-                            }) else {
-                                return;
-                            };
-                            if second.await == Ok(0) {
+                            if answer.await == Ok(0) {
                                 let _ = this.update_in(cx, |this, window, cx| {
                                     if let Some(tree) = &mut this.tree {
                                         let result = saga_usecases::delete::delete_object(
@@ -4934,6 +5160,25 @@ impl Workspace {
         }
     }
 
+    /// Open the image viewer on a media object of a list: the same view as from a sheet or a citation, which "Close" leaves.
+    pub fn view_media(&mut self, media: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = Some(media.to_owned());
+        let Some(line) = document::media_line(&tree.db, &media_ref) else {
+            return;
+        };
+        self.open_document(vec![line], 0, None, window, cx);
+        if let Some(view) = self.document.clone() {
+            view.update(cx, |view, cx| {
+                view.back_label = tr("Close");
+                cx.notify();
+            });
+        }
+    }
+
     /// What the reading of the handwriting asks: keep the text as the transcription, or open the Preferences to install the model.
     fn reading_event(&mut self, event: &ReadingEvent, window: &mut Window, cx: &mut Context<Self>) {
         match event {
@@ -5528,7 +5773,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// The labels of Edit > Undo and Edit > Redo, `None` when there is nothing to undo or redo.
+    /// The labels of Undo and Edit > Redo, `None` when there is nothing to undo or redo.
     pub fn undo_labels(&self) -> (Option<String>, Option<String>) {
         match &self.tree {
             Some(tree) if !tree.readonly => {
@@ -5538,7 +5783,7 @@ impl Workspace {
         }
     }
 
-    /// Edit > Undo.
+    /// Undo.
     pub fn undo(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tree) = self.tree.as_mut().filter(|tree| !tree.readonly) else {
             return;
@@ -5708,7 +5953,7 @@ impl Workspace {
             .people
             .iter()
             .enumerate()
-            .filter(|(_, row)| text.is_empty() || row.search.contains(text))
+            .filter(|(_, row)| row.matches(text))
             .filter(|(_, row)| {
                 sourcing.is_none_or(|wanted| {
                     extras
@@ -6270,6 +6515,155 @@ impl Workspace {
         }
         rail.child(div().flex_1().min_h(px(18.)))
             .child(self.render_collaboration_box(folded, cx))
+            .child(self.render_rail_foot(cx))
+    }
+
+    /// The foot of the rail: Undo, Redo and a menu with the Preferences, the tree's name, Close and About. On Linux and Windows Saga has no menu bar, so these were reachable by their shortcuts only (a Saga addition, `port/notes.md`, M9).
+    fn render_rail_foot(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let folded = self.rail_collapsed;
+        let (undo, redo) = self.undo_labels();
+        let step = |id: &'static str, icon: &str, label: Option<String>, fallback: String| {
+            let enabled = label.is_some();
+            let label = label.unwrap_or(fallback).replace('_', "");
+            let tip = label.clone();
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::Button)
+                .aria_label(label)
+                .tooltip(move |window, cx| Tooltip::new(tip.clone()).build(window, cx))
+                .size(px(28.))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_md()
+                .when(enabled, |d| {
+                    d.cursor_pointer().hover(|d| d.bg(rgb(theme::HOVER)))
+                })
+                .child(
+                    svg()
+                        .path(crate::assets::icon(icon))
+                        .size(px(16.))
+                        .text_color(rgb(if enabled { theme::INK } else { theme::LINE })),
+                )
+        };
+        let item = |id: &'static str, text: String, enabled: bool| {
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::MenuItem)
+                .aria_label(text.clone())
+                .px_3()
+                .py_1p5()
+                .rounded(px(8.))
+                .text_size(px(14.))
+                .text_color(rgb(if enabled { theme::INK } else { theme::LINE }))
+                .when(enabled, |d| {
+                    d.cursor_pointer().hover(|d| d.bg(rgb(theme::HOVER)))
+                })
+                .child(text)
+        };
+        let can_rename = self.tree.as_ref().is_some_and(|t| !t.readonly) && !self.busy();
+        let has_tree = self.tree.is_some();
+        let menu =
+            self.rail_menu_open.then(|| {
+                let menu =
+                    div()
+                        .id("rail-menu")
+                        .debug_selector(|| "rail-menu".to_owned())
+                        .occlude()
+                        .role(Role::Menu)
+                        .w(px(240.))
+                        .p_1p5()
+                        .flex()
+                        .flex_col()
+                        .rounded(px(12.))
+                        .bg(rgb(theme::PANEL))
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .shadow_lg()
+                        .on_mouse_down_out(cx.listener(|this, _, _, cx| {
+                            this.rail_menu_open = false;
+                            cx.notify();
+                        }))
+                        .child(
+                            item("rail-menu-preferences", tr("Preferences…"), true).on_click(
+                                cx.listener(|this, _, window, cx| {
+                                    this.rail_menu_open = false;
+                                    this.open_preferences(window, cx);
+                                }),
+                            ),
+                        )
+                        .child(
+                            item("rail-menu-rename", tr("Rename Family Tree…"), can_rename)
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    if can_rename {
+                                        this.rail_menu_open = false;
+                                        this.rename_dialog(window, cx);
+                                    }
+                                })),
+                        )
+                        .child(
+                            item("rail-menu-close", tr("Close the tree"), has_tree).on_click(
+                                cx.listener(move |this, _, _, cx| {
+                                    if has_tree {
+                                        this.rail_menu_open = false;
+                                        this.close_tree(cx);
+                                    }
+                                }),
+                            ),
+                        )
+                        .child(div().my_1().h(px(1.)).bg(rgb(theme::LINE)))
+                        .child(item("rail-menu-about", tr("About Saga"), true).on_click(
+                            cx.listener(|this, _, _, cx| {
+                                this.rail_menu_open = false;
+                                this.show_about(cx);
+                            }),
+                        ));
+                div().absolute().bottom_full().left_0().child(
+                    deferred(
+                        anchored()
+                            .anchor(gpui::Anchor::BottomLeft)
+                            .snap_to_window()
+                            .child(div().mb_1().child(menu)),
+                    )
+                    .with_priority(1),
+                )
+            });
+        div()
+            .id("rail-foot")
+            .w_full()
+            .flex()
+            .when(folded, |d| d.flex_col())
+            .items_center()
+            .gap_1()
+            .child(
+                step("rail-undo", "undo", undo, tr("Undo"))
+                    .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx))),
+            )
+            .child(
+                step("rail-redo", "redo", redo, tr("Redo"))
+                    .on_click(cx.listener(|this, _, window, cx| this.redo(window, cx))),
+            )
+            .when(!folded, |d| d.child(div().flex_1()))
+            .child(
+                div()
+                    .relative()
+                    .child(
+                        step(
+                            "rail-more",
+                            "more",
+                            Some(tr("Preferences, tree, About")),
+                            String::new(),
+                        )
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.rail_menu_open = !this.rail_menu_open;
+                            cx.notify();
+                        })),
+                    )
+                    .children(menu),
+            )
     }
 
     /// The tree being opened on a background thread, if any.
@@ -6363,6 +6757,17 @@ impl Workspace {
                     )
                     .child(self.render_sourcing_filter(cx)),
             )
+            .when(self.items.is_empty() && self.tree.is_some(), |d| {
+                d.child(
+                    div()
+                        .id("people-no-result")
+                        .debug_selector(|| "people-no-result".to_owned())
+                        .px_4()
+                        .pt_6()
+                        .text_color(rgb(theme::MUTED))
+                        .child(tr("No result")),
+                )
+            })
             .child(
                 uniform_list(
                     "people-list",
@@ -6768,12 +7173,14 @@ impl Workspace {
                             thumb: &thumb,
                             open: &open,
                         };
+                        let tags = self.tag_marks(TagOwner::Family(family.handle.clone()), cx);
                         family_view::render(
                             family,
                             &navigate,
                             &family_navigate,
                             edit,
                             Some(&media),
+                            tags,
                             self.content_width(),
                         )
                     }
@@ -6982,6 +7389,7 @@ impl Workspace {
                             thumb: &thumb,
                             open: &open,
                         };
+                        let tags = self.tag_marks(TagOwner::Person(sheet.card.handle.clone()), cx);
                         sheet_view::render(
                             sheet,
                             &navigate,
@@ -7011,6 +7419,7 @@ impl Workspace {
                                 scroll: &self.sheet_scroll,
                                 associations: &self.sheet_associations,
                                 name_form,
+                                tags,
                                 association_form,
                                 width: self.content_width(),
                                 map: Some(self.person_map.clone().into_any_element()),

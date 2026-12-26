@@ -312,6 +312,14 @@ impl Sosa {
     }
 }
 
+/// An attribute on the sheet.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AttributeLine {
+    pub kind: String,
+    pub value: String,
+    pub sourced: bool,
+}
+
 /// The person sheet.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PersonSheet {
@@ -322,6 +330,15 @@ pub struct PersonSheet {
     /// Every surname, with its prefix and connector: "Garner von Zieliński".
     pub surnames: String,
     pub suffix: String,
+    /// The title and the nickname of the primary name ("Maître", "le Grand Auguste"); empty without one.
+    pub title: String,
+    pub nick: String,
+    /// Whether the person is marked private.
+    pub private: bool,
+    /// The person's tags: name and colour (`crate::pedigree::parse_color`).
+    pub tags: Vec<(String, Option<u32>)>,
+    /// The person's attributes: type, value, and whether a citation backs it. The private ones are shown too: the sheet is the user's own view.
+    pub attributes: Vec<AttributeLine>,
     /// The birth and the death in words, for the header (`crate::life::headline`).
     pub birth_text: Option<String>,
     pub death_text: Option<String>,
@@ -892,6 +909,32 @@ impl PersonSheet {
             home_link,
             surnames,
             suffix,
+            title: person.get_primary_name().get_title().trim().to_owned(),
+            nick: person.get_primary_name().get_nick_name().trim().to_owned(),
+            private: person.private,
+            tags: person
+                .tag_list
+                .iter()
+                .filter_map(|h| db.get_tag_from_handle(h).ok())
+                .map(|tag| {
+                    (
+                        tag.get_name().to_owned(),
+                        crate::pedigree::parse_color(tag.get_color()),
+                    )
+                })
+                .collect(),
+            attributes: person
+                .attribute_list
+                .iter()
+                .map(|attribute| {
+                    use saga_model::attribute::AttributeRoot;
+                    AttributeLine {
+                        kind: attribute.get_type().to_string(),
+                        value: attribute.get_value().clone(),
+                        sourced: !attribute.citation_list.is_empty(),
+                    }
+                })
+                .collect(),
             birth_text,
             death_text,
             occupations: occupations(db, &person),

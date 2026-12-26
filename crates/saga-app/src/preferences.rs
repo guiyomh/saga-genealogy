@@ -17,12 +17,82 @@ use crate::editor::{chip, matches, text_input, value};
 use crate::i18n::tr;
 use crate::{fonts, theme};
 
-/// The panels, in Gramps' order, then Saga's.
+/// A page of the window: Saga's six, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Page {
+    General,
+    Display,
+    Entry,
+    Tree,
+    Reading,
+    Advanced,
+}
+
+impl Page {
+    pub const ALL: [Page; 6] = [
+        Page::General,
+        Page::Display,
+        Page::Entry,
+        Page::Tree,
+        Page::Reading,
+        Page::Advanced,
+    ];
+
+    pub fn title(self) -> String {
+        tr(match self {
+            Page::General => "General",
+            Page::Display => "Display",
+            Page::Entry => "Entry",
+            Page::Tree => "This tree",
+            Page::Reading => "Reading records",
+            Page::Advanced => "Advanced",
+        })
+    }
+
+    /// A short name, for the selectors.
+    pub fn key(self) -> &'static str {
+        match self {
+            Page::General => "general",
+            Page::Display => "display",
+            Page::Entry => "entry",
+            Page::Tree => "tree",
+            Page::Reading => "reading",
+            Page::Advanced => "advanced",
+        }
+    }
+
+    fn icon(self) -> &'static str {
+        match self {
+            Page::General => "pref-general",
+            Page::Display => "pref-data",
+            Page::Entry => "pref-text",
+            Page::Tree => "tree",
+            Page::Reading => "pref-reading",
+            Page::Advanced => "pref-limits",
+        }
+    }
+
+    /// The panels of the page, from top to bottom.
+    pub fn panels(self) -> &'static [Panel] {
+        match self {
+            Page::General => &[Panel::General, Panel::Backups],
+            Page::Display => &[Panel::Data, Panel::Symbols, Panel::Colors],
+            Page::Entry => &[Panel::Input],
+            Page::Tree => &[Panel::FamilyTree, Panel::Researcher, Panel::IdFormats],
+            Page::Reading => &[Panel::Reading],
+            Page::Advanced => &[Panel::Limits, Panel::Text, Panel::Warnings, Panel::Import],
+        }
+    }
+}
+
+/// The panels: Gramps', in its order, with its "Data" panel in two (what is shown, what is entered) and the backups apart from the tree; then Saga's. Each is a part of a [`Page`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Panel {
     Data,
+    Input,
     General,
     FamilyTree,
+    Backups,
     Import,
     Limits,
     Colors,
@@ -36,10 +106,12 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const ALL: [Panel; 12] = [
+    pub const ALL: [Panel; 14] = [
         Panel::Data,
+        Panel::Input,
         Panel::General,
         Panel::FamilyTree,
+        Panel::Backups,
         Panel::Import,
         Panel::Limits,
         Panel::Colors,
@@ -55,8 +127,10 @@ impl Panel {
     pub fn title(self) -> String {
         tr(match self {
             Panel::Data => "Data",
+            Panel::Input => "Input Options",
             Panel::General => "General",
             Panel::FamilyTree => "Family Tree",
+            Panel::Backups => "Backup Management",
             Panel::Import => "Import",
             Panel::Limits => "Limits",
             Panel::Colors => "Colors",
@@ -73,8 +147,10 @@ impl Panel {
     pub fn key(self) -> &'static str {
         match self {
             Panel::Data => "data",
+            Panel::Input => "input",
             Panel::General => "general",
             Panel::FamilyTree => "tree",
+            Panel::Backups => "backups",
             Panel::Import => "import",
             Panel::Limits => "limits",
             Panel::Colors => "colors",
@@ -87,21 +163,12 @@ impl Panel {
         }
     }
 
-    fn icon(self) -> &'static str {
-        match self {
-            Panel::Data => "pref-data",
-            Panel::General => "pref-general",
-            Panel::FamilyTree => "tree",
-            Panel::Import => "pref-import",
-            Panel::Limits => "pref-limits",
-            Panel::Colors => "pref-colors",
-            Panel::Symbols => "pref-symbols",
-            Panel::IdFormats => "pref-ids",
-            Panel::Text => "pref-text",
-            Panel::Warnings => "pref-warnings",
-            Panel::Researcher => "pref-researcher",
-            Panel::Reading => "pref-reading",
-        }
+    /// The page the panel is a part of.
+    pub fn page(self) -> Page {
+        Page::ALL
+            .into_iter()
+            .find(|page| page.panels().contains(&self))
+            .unwrap_or(Page::General)
     }
 
     /// Whether Saga reads this panel's settings.
@@ -394,6 +461,8 @@ fn saga_manager() -> saga_calc::configmanager::SharedManager {
         let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
         let _ = m.register("preferences.language", "");
         let _ = m.register("interface.sheet-with-history", false);
+        let _ = m.register("preferences.date-format-chosen", false);
+        let _ = m.register("preferences.paper-chosen", false);
         if FILE.load(Ordering::Relaxed) {
             let _ = m.init();
         }
@@ -412,6 +481,45 @@ pub fn chosen_language() -> Option<String> {
         .ok()
         .and_then(|v| v.as_str().map(str::to_owned))
         .filter(|code| !code.is_empty())
+}
+
+/// Whether a paper was chosen for a report or a book: until then Saga starts with A4, where Gramps starts with Letter (`preferences.paper-preference`).
+pub fn paper_chosen() -> bool {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("preferences.paper-chosen")
+        .map(|v| v.truth())
+        .unwrap_or(false)
+}
+
+/// Whether a paper was chosen: once one is, Letter is kept when it is the last paper of a report.
+pub fn set_paper_chosen(chosen: bool) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = m.set("preferences.paper-chosen", chosen);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
+}
+
+/// The date format Saga writes dates in: the one chosen in the preferences; until one is chosen, the day, the month in letters and the year ("21 juin 1855"), where Gramps starts with the ISO form (`port/notes.md`, M9). `None` when the language has no such format: Gramps' default stays.
+pub fn date_format() -> Option<usize> {
+    let stored = usize::try_from(get_int("preferences.date-format")).ok();
+    let chosen = {
+        let manager = saga_manager();
+        let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+        m.get("preferences.date-format-chosen")
+            .map(|v| v.truth())
+            .unwrap_or(false)
+    };
+    if chosen || stored != Some(0) {
+        return stored;
+    }
+    let formats = saga_date::datehandler::get_date_formats(&saga_i18n::English);
+    formats
+        .iter()
+        .position(|name| name == "Day Month Year" || name == "Jour Mois Année")
+        .or(stored)
 }
 
 /// Whether the life on a person's sheet shows the history of their places (`crate::history`).
@@ -525,7 +633,9 @@ pub struct PlaceEditor {
 
 /// The Preferences window.
 pub struct Preferences {
+    /// The panel asked for: its page is shown, scrolled to it.
     pub panel: Panel,
+    scroll: gpui::ScrollHandle,
     pub tree: Option<TreeInfo>,
     /// The search of the home person, open after "Change…".
     pub home_query: Option<Entity<InputState>>,
@@ -674,7 +784,8 @@ impl Preferences {
         let reading = crate::reading_model::Installation::shared(cx);
         cx.observe(&reading, |_, _, cx| cx.notify()).detach();
         Preferences {
-            panel: Panel::Data,
+            panel: Panel::General,
+            scroll: gpui::ScrollHandle::new(),
             tree,
             home_query: None,
             language_query,
@@ -687,9 +798,30 @@ impl Preferences {
         }
     }
 
+    /// Show the page of a panel, scrolled to the panel.
     pub fn set_panel(&mut self, panel: Panel, cx: &mut Context<Self>) {
+        if panel.page() != self.panel.page() {
+            self.scroll.set_offset(gpui::Point::default());
+        }
         self.panel = panel;
+        let at = panel
+            .page()
+            .panels()
+            .iter()
+            .position(|p| *p == panel)
+            .unwrap_or_default();
+        self.scroll.scroll_to_top_of_item(at);
         cx.notify();
+    }
+
+    /// The page shown.
+    pub fn page(&self) -> Page {
+        self.panel.page()
+    }
+
+    /// Show a page from its top.
+    pub fn set_page(&mut self, page: Page, cx: &mut Context<Self>) {
+        self.set_panel(page.panels()[0], cx);
     }
 
     /// The open tree changed (home person, media path, closed…).
@@ -727,6 +859,14 @@ impl Preferences {
     /// The date format chosen (`preferences.date-format`, then `_dateutils.set_format`).
     pub fn set_date_format(&mut self, index: usize, cx: &mut Context<Self>) {
         set("preferences.date-format", index as i64);
+        {
+            let manager = saga_manager();
+            let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+            let _ = m.set("preferences.date-format-chosen", true);
+            if FILE.load(Ordering::Relaxed) {
+                let _ = m.save(None, None);
+            }
+        }
         saga_date::datehandler::set_format(index);
         cx.emit(PreferencesEvent::Changed);
         cx.notify();
@@ -955,7 +1095,7 @@ impl Preferences {
         let nums: Vec<i64> = names.iter().map(|(n, _)| *n).collect();
         let preview = self.tree.as_ref().and_then(|t| t.home.clone());
         let dates = saga_date::datehandler::get_date_formats(saga_i18n::glocale().as_ref());
-        let date_format = get_int("preferences.date-format") as usize;
+        let date_format = date_format().unwrap_or_default();
         let today = saga_date::datehandler::display(&saga_date::date::Date::from_ymd(1867, 4, 22));
         let places: Vec<String> = saga_calc::display_place::displayer()
             .get_formats()
@@ -964,14 +1104,6 @@ impl Preferences {
             .collect();
         let place_format = get_int("preferences.place-format") as usize;
         let pat = get_bool("preferences.patronimic-surname");
-        let guessing = get_int("behavior.surname-guessing") as usize;
-        let relation = saga_model::config::family_relation_type();
-        let relations = [0, 1, 2, 3].map(|code| {
-            (
-                saga_model::familyreltype::FamilyRelType::from_value(code).to_string(),
-                code == relation,
-            )
-        });
         div()
             .flex()
             .flex_col()
@@ -1119,7 +1251,23 @@ impl Preferences {
                     |this, i, cx| this.set_number("interface.statusbar", 2 * i as i64, cx),
                 ),
             ))
-            .child(heading(tr("Input Options")).into_any_element())
+            .into_any_element()
+    }
+
+    /// "Input Options" of Gramps' data panel: what Saga proposes when something new is entered.
+    fn render_input(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let guessing = get_int("behavior.surname-guessing") as usize;
+        let relation = saga_model::config::family_relation_type();
+        let relations = [0, 1, 2, 3].map(|code| {
+            (
+                saga_model::familyreltype::FamilyRelType::from_value(code).to_string(),
+                code == relation,
+            )
+        });
+        div()
+            .flex()
+            .flex_col()
+            .child(heading(tr("Input Options")))
             .child(row(
                 tr("Calendar on input"),
                 div()
@@ -1134,7 +1282,9 @@ impl Preferences {
                             this.set_number("preferences.calendar-format-input", i as i64, cx)
                         },
                     ))
-                    .child(hint(tr("For the new dates; a date already entered keeps its calendar."))),
+                    .child(hint(tr(
+                        "For the new dates; a date already entered keeps its calendar.",
+                    ))),
             ))
             .child(row(
                 tr("Surname guessing"),
@@ -1405,7 +1555,6 @@ impl Preferences {
                     .text_color(rgb(0x3d474f))
                     .child(format!("SQLite · {} · {size}", tree.path)),
             ))
-            .child(self.render_backups(cx))
             .into_any_element()
     }
 
@@ -1509,15 +1658,16 @@ impl Render for Preferences {
             .py_3p5()
             .border_r_1()
             .border_color(rgb(theme::LINE));
-        for panel in Panel::ALL {
-            let on = panel == self.panel;
-            let key = panel.key();
+        let shown = self.page();
+        for page in Page::ALL {
+            let on = page == shown;
+            let key = page.key();
             nav = nav.child(
                 div()
-                    .id(gpui::ElementId::Name(format!("pref-panel-{key}").into()))
-                    .debug_selector(move || format!("pref-panel-{key}"))
+                    .id(gpui::ElementId::Name(format!("pref-page-{key}").into()))
+                    .debug_selector(move || format!("pref-page-{key}"))
                     .role(Role::Tab)
-                    .aria_label(panel.title())
+                    .aria_label(page.title())
                     .flex()
                     .items_center()
                     .gap_2p5()
@@ -1532,31 +1682,55 @@ impl Render for Preferences {
                             .font_weight(FontWeight::SEMIBOLD)
                     })
                     .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
-                    .when(!panel.ready(), |d| d.text_color(rgb(theme::MUTED)))
-                    .on_click(cx.listener(move |this, _, _, cx| this.set_panel(panel, cx)))
+                    .on_click(cx.listener(move |this, _, _, cx| this.set_page(page, cx)))
                     .child(
                         svg()
-                            .path(crate::assets::icon(panel.icon()))
+                            .path(crate::assets::icon(page.icon()))
                             .size(px(16.))
                             .flex_none()
                             .text_color(rgb(if on { 0x0b4f49 } else { theme::INK })),
                     )
-                    .child(panel.title()),
+                    .child(page.title()),
             );
         }
-        let content = match self.panel {
-            Panel::Data => self.render_data(cx),
-            Panel::General => self.render_general(cx),
-            Panel::FamilyTree => self.render_tree(cx),
-            Panel::Limits | Panel::IdFormats | Panel::Researcher | Panel::Text => {
-                self.render_fields(self.panel)
-            }
-            Panel::Import => self.render_import(cx),
-            Panel::Colors => self.render_colors(cx),
-            Panel::Symbols => self.render_symbols(cx),
-            Panel::Warnings => self.render_warnings(cx),
-            Panel::Reading => crate::reading_model::panel(&self.reading, cx),
-        };
+        // The panels of the page, one under the other; the first says that changes are saved at once (Gramps' tooltip on the window, shown as a line).
+        let mut sections: Vec<AnyElement> = Vec::new();
+        for (i, panel) in shown.panels().iter().copied().enumerate() {
+            let content = match panel {
+                Panel::Data => self.render_data(cx),
+                Panel::Input => self.render_input(cx),
+                Panel::General => self.render_general(cx),
+                Panel::FamilyTree => self.render_tree(cx),
+                Panel::Backups => self.render_backups(cx),
+                Panel::Limits | Panel::IdFormats | Panel::Researcher | Panel::Text => {
+                    self.render_fields(panel)
+                }
+                Panel::Import => self.render_import(cx),
+                Panel::Colors => self.render_colors(cx),
+                Panel::Symbols => self.render_symbols(cx),
+                Panel::Warnings => self.render_warnings(cx),
+                Panel::Reading => crate::reading_model::panel(&self.reading, cx),
+            };
+            let key = panel.key();
+            sections.push(
+                div()
+                    .id(gpui::ElementId::Name(format!("pref-panel-{key}").into()))
+                    .debug_selector(move || format!("pref-panel-{key}"))
+                    .flex()
+                    .flex_col()
+                    .when(i > 0, |d| d.pt(px(28.)))
+                    .when(i == 0 && !get_bool("behavior.immediate-warn"), |d| {
+                        d.child(
+                            div()
+                                .id("pref-immediate")
+                                .debug_selector(|| "pref-immediate".to_owned())
+                                .child(hint(tr("Any changes are saved immediately"))),
+                        )
+                    })
+                    .child(content)
+                    .into_any_element(),
+            );
+        }
         div()
             .id("preferences-scrim")
             .absolute()
@@ -1602,11 +1776,7 @@ impl Render for Preferences {
                                     .font_weight(FontWeight::SEMIBOLD)
                                     .flex()
                                     .justify_center()
-                                    .child(format!(
-                                        "{} · {}",
-                                        tr("Preferences"),
-                                        self.panel.title()
-                                    )),
+                                    .child(format!("{} · {}", tr("Preferences"), shown.title())),
                             )
                             .child(
                                 crate::editor::button("preferences-close", tr("Close"), false)
@@ -1618,23 +1788,14 @@ impl Render for Preferences {
                     .child(
                         div().flex_1().min_h_0().flex().child(nav).child(
                             div()
-                                // One identifier per panel: each opens at its top, not where the last one was scrolled.
-                                .id(("preferences-panel", self.panel as usize))
+                                .id("preferences-page")
                                 .flex_1()
                                 .min_w_0()
                                 .overflow_y_scroll()
+                                .track_scroll(&self.scroll)
                                 .px(px(34.))
                                 .py(px(22.))
-                                // Gramps' tooltip on the window, shown as a line.
-                                .when(!get_bool("behavior.immediate-warn"), |d| {
-                                    d.child(
-                                        div()
-                                            .id("pref-immediate")
-                                            .debug_selector(|| "pref-immediate".to_owned())
-                                            .child(hint(tr("Any changes are saved immediately"))),
-                                    )
-                                })
-                                .child(content),
+                                .children(sections),
                         ),
                     ),
             )

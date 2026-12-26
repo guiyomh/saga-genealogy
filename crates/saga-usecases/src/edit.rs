@@ -55,7 +55,7 @@ pub fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
     obj.get_saga_id().cloned().unwrap_or_default()
 }
 
-fn dialog(title: String, text: String) -> SaveError {
+pub(crate) fn dialog(title: String, text: String) -> SaveError {
     SaveError::Dialog { title, text }
 }
 
@@ -163,7 +163,7 @@ fn add_or_commit<T: DbObject + BasicPrimaryObject>(
     }
 }
 
-fn person_name(person: &Person) -> String {
+pub(crate) fn person_name(person: &Person) -> String {
     display_name::displayer()
         .display(person)
         .unwrap_or_default()
@@ -1099,7 +1099,7 @@ pub fn children_by_birth(db: &DbGeneric, refs: &[ChildRef]) -> Vec<ChildRef> {
 
 // ---- Undo and redo ----------------------------------------------------
 
-/// The label of Edit > Undo: `_("_Undo %s") % transaction.get_description()` of gramps/gen/db/generic.py, without the mnemonic; `None` when there is nothing to undo.
+/// The label of Undo: `_("_Undo %s") % transaction.get_description()` of gramps/gen/db/generic.py, without the mnemonic; `None` when there is nothing to undo.
 pub fn undo_label(db: &DbGeneric) -> Option<String> {
     db.get_undodb().last_undo().map(|txn| {
         gramps("_Undo %s")
@@ -1133,24 +1133,29 @@ pub fn delete_person_question(person: &Person) -> (String, String, String) {
     (title, text, tr("_Delete").replace('_', ""))
 }
 
-/// `data_recover_msg` of gramps/gen/utils/string.py.
-fn data_recover_msg() -> String {
-    gramps(
-        "The data can only be recovered by Undo operation or by quitting with abandoning changes.",
-    )
-}
-
-/// The question of `ListView.remove_selected_objects` for a family: `FamilyView._message1_format` and the default `_message2_format`.
-pub fn delete_family_question(family: &Family) -> (String, String, String) {
-    (
-        tr("Delete %s?").replace("%s", &format!("{} [{}]", tr("family"), gid(family))),
-        format!(
-            "{} {}",
-            tr("Deleting item will remove it from the database."),
-            data_recover_msg()
-        ),
-        tr("_Delete").replace('_', ""),
-    )
+/// The question before a family is deleted, and the label of its button. The title names the couple, where `FamilyView._message1_format` gives the family's ID alone; the text says that the people stay (`port/notes.md`, M9).
+pub fn delete_family_question(db: &DbGeneric, family: &Family) -> (String, String, String) {
+    let names: Vec<String> = [family.get_father_handle(), family.get_mother_handle()]
+        .into_iter()
+        .flatten()
+        .filter_map(|handle| db.get_person_from_handle(handle).ok())
+        .map(|person| person_name(&person))
+        .collect();
+    let title = match names.as_slice() {
+        [one, other] => tr("Delete the family of %(one)s and %(other)s?")
+            .replace("%(one)s", one)
+            .replace("%(other)s", other),
+        [one] => tr("Delete the family of %s?").replace("%s", one),
+        _ => tr("Delete %s?").replace("%s", &format!("{} [{}]", tr("family"), gid(family))),
+    };
+    let text = format!(
+        "{} {}. {} {}",
+        gramps("Family"),
+        gid(family),
+        tr("The people stay in the tree: only what joins them as a couple and as parents goes."),
+        tr("Undo brings it back.")
+    );
+    (title, text, tr("_Delete").replace('_', ""))
 }
 
 /// `FamilyView.remove_object_from_handle`: `remove_family_relationships` in the transaction `_message3_format` names, which it renames "Remove Family".
@@ -1162,43 +1167,6 @@ pub fn delete_family(db: &mut DbGeneric, handle: &str) -> Saved {
         let msg = trans.get_description().to_owned();
         Ok(Some(msg))
     })
-}
-
-/// The first question of `ListView.remove_selected_objects` for an event: `EventView._message1_format`.
-pub fn delete_event_question(event: &Event) -> (String, String, String) {
-    (
-        tr("Delete {type} [{gid}]?")
-            .replace("{type}", &event.get_type().to_string())
-            .replace("{gid}", &gid(event)),
-        format!(
-            "{} {}",
-            tr("Deleting item will remove it from the database."),
-            data_recover_msg()
-        ),
-        tr("_Delete").replace('_', ""),
-    )
-}
-
-/// The second question, `ListView._in_use_prompt`: title, text, Yes and No.
-pub fn in_use_question(
-    db: &DbGeneric,
-    handle: &str,
-    saga_id: &str,
-) -> (String, String, String, String) {
-    let used = !db.find_backlink_handles(handle, None).is_empty();
-    let msg = if used {
-        tr(
-            "This item is currently being used. Deleting it will remove it from the database and from all other items that reference it.",
-        )
-    } else {
-        tr("Deleting item will remove it from the database.")
-    };
-    (
-        tr("Delete %s?").replace("%s", saga_id),
-        format!("{msg} {}", data_recover_msg()),
-        tr("_Yes").replace('_', ""),
-        tr("_No").replace('_', ""),
-    )
 }
 
 /// `ListView.delete_object_response` for an event: every reference to it removed, then the event, in the transaction "Delete Event [ID]".

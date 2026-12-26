@@ -4,11 +4,13 @@
 
 Les Préférences s'ouvrent avec ⌘, sur Mac et Ctrl+, sur Linux.
 
+Elles tiennent en six pages : **Général** (langue, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, chercheur, format des identifiants), **Lecture des actes** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
+
 ## Sauvegarder votre arbre
 
 Saga enregistre chaque changement tout de suite : il n'y a pas de bouton « Enregistrer » pour l'arbre.
 
-Il fait aussi des sauvegardes. Par défaut, quand vous fermez un arbre qui a changé, une copie datée est écrite à côté de lui. Dans les Préférences, page **Arbre familial**, vous pouvez en demander plus souvent, ou les mettre dans un autre dossier.
+Il fait aussi des sauvegardes. Par défaut, quand vous fermez un arbre qui a changé, une copie datée est écrite à côté de lui. Dans les Préférences, page **Général**, vous pouvez en demander plus souvent, ou les mettre dans un autre dossier.
 
 ![Les réglages des sauvegardes](../images/fr/backups.webp)
 
@@ -26,13 +28,13 @@ Dans les Préférences, page **Général**, décochez **Suivre la langue du syst
 
 ## Choisir l'écriture des noms et des dates
 
-Dans les Préférences, page **Données**, choisissez comment s'affichent les noms et les dates, par exemple `9 juin 1893` au lieu de `1893-06-09`.
+Dans les Préférences, page **Affichage**, choisissez comment s'affichent les noms et les dates. Tant que vous ne choisissez rien, Saga écrit les dates avec le mois en lettres, `9 juin 1893`, dans les listes comme sur les fiches ; vous pouvez préférer `1893-06-09` ou `09/06/1893`.
 
-## « Enlever le verrou ? »
+## « Retirer le verrou ? »
 
 Saga verrouille un arbre pendant qu'il est ouvert, avec un petit fichier `.sagalock` posé à côté. Si l'ordinateur s'est arrêté brusquement, le verrou reste, et Saga vous interroge à l'ouverture suivante.
 
-- Si l'arbre n'est ouvert nulle part ailleurs, choisissez **Enlever le verrou**.
+- Si l'arbre n'est ouvert nulle part ailleurs, choisissez **Retirer le verrou**.
 - S'il est ouvert dans une autre fenêtre ou sur un autre ordinateur, choisissez **Annuler** : l'ouvrir deux fois peut l'abîmer.
 
 ## Ce que Saga envoie sur Internet

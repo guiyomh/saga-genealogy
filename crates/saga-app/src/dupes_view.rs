@@ -388,7 +388,11 @@ impl Render for DupesView {
                         crate::editor::link("dupes-back", tr("Tools"))
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(DupesEvent::Back))),
                     )
-                    .child(div().text_color(rgb(theme::MUTED)).child("›")),
+                    .child(
+                        div()
+                            .text_color(rgb(theme::MUTED))
+                            .child(format!("› {}", crate::tools::Category::Duplicates.label())),
+                    ),
             )
             .child(
                 div()
