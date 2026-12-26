@@ -357,7 +357,7 @@ pub fn set_menus(cx: &mut App) {
             MenuItem::action(tr("Import…"), ImportFile).disabled(busy),
             MenuItem::action(tr("Export…"), ExportFile).disabled(!can_search || busy),
         ]),
-        Menu::new(tr("Edit")).items([
+        Menu::new(menu_label("_Edit")).items([
             MenuItem::action(undo.clone().unwrap_or_else(|| tr("Undo")), Undo)
                 .disabled(undo.is_none()),
             MenuItem::action(redo.clone().unwrap_or_else(|| tr("Redo")), Redo)

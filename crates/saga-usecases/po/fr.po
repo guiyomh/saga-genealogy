@@ -2372,8 +2372,9 @@ msgstr "Encadrer"
 msgid "Drop a file here"
 msgstr "Déposez un fichier ici"
 
-msgid "Edit"
-msgstr "Édition"
+#. Saga: the Edit menu of the menu bar; "Edit" alone is the button, "Modifier"
+msgid "_Edit"
+msgstr "_Édition"
 
 msgid "Edit event"
 msgstr "Modifier l’événement"
