@@ -747,7 +747,7 @@ impl Workspace {
         }
         let into_new = self.tree.is_none() || self.exchange.read(cx).into_new_tree;
         if !into_new {
-            self.run_import(file, None, window, cx);
+            self.confirm_import_into_tree(file, window, cx);
             return;
         }
         let stem = file
@@ -759,11 +759,78 @@ impl Workspace {
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = path.await {
                 let _ = this.update_in(cx, |this, window, cx| {
+                    this.exchange.update(cx, |panel, _| panel.backup = None);
                     this.run_import(file, Some(path), window, cx)
                 });
             }
         })
         .detach();
+    }
+
+    /// The question before an import into the open tree, which Edit > Undo does not take back: on "Import", a copy of the tree is made first, as before a repair, and the import runs only when the copy is there (a Saga addition, `port/notes.md`, M9: Gramps imports at once).
+    fn confirm_import_into_tree(
+        &mut self,
+        file: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(title) = self.tree.as_ref().map(|tree| tree.title.clone()) else {
+            return;
+        };
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &tr("Import into “%s”?").replace("%s", &title),
+            Some(&tr(
+                "Everything in the file is added to this tree, and Undo does not take an import back. Saga first makes a copy of the tree as it is now.",
+            )),
+            &[tr("Import").as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        cx.spawn_in(window, async move |this, cx| {
+            if let Ok(0) = answer.await {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    this.import_into_tree_after_backup(file, window, cx)
+                });
+            }
+        })
+        .detach();
+    }
+
+    /// The copy of the open tree, then the import into it. Without the copy, nothing is imported.
+    fn import_into_tree_after_backup(
+        &mut self,
+        file: PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if self.backup_before_import(window, cx) {
+            self.run_import(file, None, window, cx);
+        }
+    }
+
+    /// Copy the open tree before an import into it, as before a repair (`crate::tools::backup`: a dated `.saga` file that Saga never removes), and tell the import screen where the copy is. `false`, with a message, when the copy could not be made.
+    pub fn backup_before_import(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
+        let Some(tree) = self.tree.as_mut() else {
+            return false;
+        };
+        match crate::tools::backup(&mut tree.db, &tree.path, &tree.title) {
+            Ok(copy) => {
+                self.exchange
+                    .update(cx, |panel, _| panel.backup = Some(copy));
+                true
+            }
+            Err(error) => {
+                log::error!("backup before an import: {error}");
+                drop(window.prompt(
+                    PromptLevel::Critical,
+                    &tr("The backup could not be made"),
+                    Some(&tr("Nothing was imported.")),
+                    &[tr("Close").as_str()],
+                    cx,
+                ));
+                false
+            }
+        }
     }
 
     /// Start a job's progress on D3.

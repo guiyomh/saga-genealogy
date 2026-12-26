@@ -6912,3 +6912,18 @@ msgstr "Arbre de %s"
 
 msgid "Take from the family tree of %s"
 msgstr "Reprendre de l'arbre de %s"
+
+msgid "Import into “%s”?"
+msgstr "Importer dans « %s » ?"
+
+msgid "Everything in the file is added to this tree, and Undo does not take an import back. Saga first makes a copy of the tree as it is now."
+msgstr "Tout le contenu du fichier s'ajoute à cet arbre, et Annuler ne défait pas un import. Saga fait d'abord une copie de l'arbre tel qu'il est."
+
+msgid "Nothing was imported."
+msgstr "Rien n'a été importé."
+
+msgid "An import into the open tree cannot be undone. Saga makes a copy of the tree first."
+msgstr "Un import dans l'arbre ouvert ne s'annule pas. Saga fait d'abord une copie de l'arbre."
+
+msgid "Your tree as it was before the import is kept in %s."
+msgstr "Votre arbre tel qu'il était avant l'import est gardé dans %s."

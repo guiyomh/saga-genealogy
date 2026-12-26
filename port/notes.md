@@ -992,3 +992,9 @@ These deviations from Gramps were decided before the port started. The full reas
   - **A separation** is offered among the events, as a custom one: Gramps has no type for it.
   - **A child's relationships** are chosen in lists, "Child of the couple" standing for a birth on both sides. `ChildModel`'s table, with its gender and ID columns, is not drawn.
 - **Pull requests are tested on Linux only** (user's decision, 2026-12-25; `.github/workflows/`, described in `CONTRIBUTING.md`). macOS and Windows are tested each night when `main` has changed, and before a release. They made each pull request wait about twice as long, macOS often found no machine at GitHub, and the only failures of one system alone came with the port to Windows.
+
+### Corrections after the audit of the screens
+
+Decisions of the user after the audit of 2026-12-26 (behaviour of the screens, not the code).
+
+- **Import goes into a new tree unless the user says otherwise** (`saga_app::exchange_view::ExchangePanel`, `Workspace::import_path`). With a tree open, the import screen used to start on "Into this tree", as Gramps imports into the open tree; such an import cannot be undone. The screen now starts on "Into a new tree". For "Into this tree", Saga asks first, then makes a copy of the tree as before a repair (`saga_app::tools::backup`, never removed), and imports only when the copy is there; the import report says where the copy is. Proof: `import_screen` (crates/saga-app/tests/exchange_test.rs).
