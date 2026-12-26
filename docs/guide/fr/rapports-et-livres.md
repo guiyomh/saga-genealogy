@@ -5,20 +5,23 @@
 ## Imprimer un arbre ou une fiche
 
 1. Affichez la personne qui vous intéresse, puis ouvrez **Rapports**.
-2. Choisissez un modèle dans la liste.
-3. Réglez le papier et les options ; pour les arbres et les graphiques, l'aperçu suit vos choix.
-4. Cliquez sur **Exporter…** pour garder un fichier, ou sur **Imprimer…**.
+2. Choisissez un rapport dans la liste. Ils sont rangés selon ce dont ils parlent : **Une personne**, **Ses ancêtres**, **Ses descendants**, **Une famille**, **Tout l'arbre**.
+3. Quand un rapport existe sous plusieurs formes, choisissez-la sous son titre : par exemple **Simple** ou **Détaillée** pour une liste.
+4. Réglez le papier (A4, A3, A5 ou Letter) et les options ; pour les arbres et les graphiques, l'aperçu suit vos choix.
+5. Cliquez sur **Exporter…** pour garder un fichier, ou sur **Imprimer…**.
 
 ![La roue des ascendants](../images/fr/fan-chart.webp)
 
 | Pour… | Choisissez |
 |---|---|
-| Voir tous les ancêtres d'un coup d'œil | **Roue des ascendants** ou **Arbre des ascendants** |
+| Voir tous les ancêtres d'un coup d'œil | **Roue des ancêtres** ou **Arbre des ancêtres** |
 | Montrer une descendance, pour une cousinade | **Arbre des descendants** |
-| Réunir tout ce que vous savez d'une personne | **Fiche individuelle complète** |
+| Réunir tout ce que vous savez d'une personne | **Fiche individuelle** |
 | Présenter un couple et ses enfants | **Fiche familiale** |
-| Lister les ancêtres avec leur numéro Sosa | **Liste Ahnentafel (Sosa-Stradonitz)** |
-| Ne plus oublier un anniversaire | **Calendrier** ou **Jours de naissance et anniversaires** |
+| Lister les ancêtres avec leur numéro Sosa | **Liste des ancêtres** |
+| Savoir où chaque branche s'arrête | **Bouts de branches** |
+| Ne plus oublier un anniversaire | **Calendrier des anniversaires**, en **Grille** ou en **Liste** |
+| Connaître l'arbre en chiffres | **Statistiques** |
 
 Les arbres et graphiques s'exportent en PDF ou en SVG, les rapports textuels en PDF, HTML ou texte.
 

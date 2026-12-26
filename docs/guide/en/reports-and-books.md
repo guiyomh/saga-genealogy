@@ -5,20 +5,23 @@
 ## Print a chart or a sheet
 
 1. Show the person you are interested in, then open **Reports**.
-2. Choose a report in the list.
-3. Set the paper and the options; for trees and charts, the preview follows your choices.
-4. Click **Export…** to keep a file, or **Print…**.
+2. Choose a report in the list. They are sorted by what they are about: **One person**, **Their ancestors**, **Their descendants**, **One family**, **The whole tree**.
+3. When a report comes in several forms, choose one under its title: for instance **Simple** or **Detailed** for a list.
+4. Set the paper (A4, A3, A5 or Letter) and the options; for trees and charts, the preview follows your choices.
+5. Click **Export…** to keep a file, or **Print…**.
 
 ![The fan chart](../images/en/fan-chart.webp)
 
 | To… | Choose |
 |---|---|
-| See all the ancestors at a glance | **Fan Chart** or **Ancestor Tree** |
-| Show the descendants, for a family reunion | **Descendant Tree** |
-| Gather all you know about a person | **Complete Individual Report** |
-| Present a couple and their children | **Family Group Report** |
-| List the ancestors with their Sosa numbers | **Ahnentafel Report** |
-| Never forget a birthday again | **Calendar** or **Birthday and Anniversary Report** |
+| See all the ancestors at a glance | **Fan of ancestors** or **Tree of ancestors** |
+| Show the descendants, for a family reunion | **Tree of descendants** |
+| Gather all you know about a person | **Individual sheet** |
+| Present a couple and their children | **Family sheet** |
+| List the ancestors with their Sosa numbers | **List of ancestors** |
+| Know where each branch stops | **Ends of branches** |
+| Never forget a birthday again | **Birthday calendar**, as a **Grid** or a **List** |
+| Know the tree in figures | **Statistics** |
 
 Trees and charts are exported as PDF or SVG, text reports as PDF, HTML or plain text.
 

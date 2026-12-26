@@ -6982,3 +6982,87 @@ msgstr "Pivoter"
 
 msgid "Edit the media"
 msgstr "Modifier le média"
+
+msgid "Their ancestors"
+msgstr "Ses ancêtres"
+
+msgid "Their descendants"
+msgstr "Ses descendants"
+
+msgid "One family"
+msgstr "Une famille"
+
+msgid "The whole tree"
+msgstr "Tout l’arbre"
+
+msgid "Individual sheet"
+msgstr "Fiche individuelle"
+
+msgid "List of ancestors"
+msgstr "Liste des ancêtres"
+
+msgid "Tree of ancestors"
+msgstr "Arbre des ancêtres"
+
+msgid "Fan of ancestors"
+msgstr "Roue des ancêtres"
+
+msgid "Ends of branches"
+msgstr "Bouts de branches"
+
+msgid "List of descendants"
+msgstr "Liste des descendants"
+
+msgid "Tree of descendants"
+msgstr "Arbre des descendants"
+
+msgid "Family sheet"
+msgstr "Fiche familiale"
+
+msgid "Hourglass"
+msgstr "Sablier"
+
+msgid "Links between families"
+msgstr "Liens entre familles"
+
+msgid "Birthday calendar"
+msgstr "Calendrier des anniversaires"
+
+msgid "Timeline"
+msgstr "Frise du temps"
+
+msgid "Detailed"
+msgstr "Détaillée"
+
+msgid "Ends of lines"
+msgstr "Fins de lignée"
+
+msgid "Count by generation"
+msgstr "Décompte par génération"
+
+msgid "From a person"
+msgstr "Depuis une personne"
+
+msgid "From a couple"
+msgstr "Depuis un couple"
+
+msgid "Family lines"
+msgstr "Lignées"
+
+msgid "Grid"
+msgstr "Grille"
+
+msgid "Diagrams"
+msgstr "Diagrammes"
+
+msgid "Record holders"
+msgstr "Records"
+
+msgid "Statistics"
+msgstr "Statistiques"
+
+msgid "Relationships"
+msgstr "Relations"
+
+msgid "Summary of the tree"
+msgstr "Résumé"

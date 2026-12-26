@@ -51,6 +51,64 @@ fn reports_are_grouped_as_the_reports_menu() {
     assert!(!listed.contains(&"simple_book_title"));
 }
 
+/// Saga's list: five groups by what a report is about, fifteen entries; every report of the menu is under one entry, once, but the tag report and the note link report; each text has its French.
+#[test]
+fn the_list_sorts_the_reports_by_what_they_are_about() {
+    saga_app::i18n::init_language("en_US");
+    let shelves = reports::shelves();
+    let labels: Vec<&str> = shelves.iter().map(|s| s.label).collect();
+    assert_eq!(
+        labels,
+        [
+            "One person",
+            "Their ancestors",
+            "Their descendants",
+            "One family",
+            "The whole tree"
+        ]
+    );
+    let entries: Vec<&reports::Entry> = shelves.iter().flat_map(|s| &s.entries).collect();
+    assert_eq!(entries.len(), 15);
+    let mut listed: Vec<&str> = entries
+        .iter()
+        .flat_map(|e| e.variants.iter().map(|(_, id)| *id))
+        .collect();
+    listed.sort_unstable();
+    let mut expected: Vec<&str> = reports::grouped()
+        .into_iter()
+        .flat_map(|g| g.reports)
+        .map(|p| p.id)
+        .filter(|id| !["tag_report", "notelinkreport"].contains(id))
+        .collect();
+    expected.sort_unstable();
+    assert_eq!(listed, expected);
+    // An entry with a choice names each of its reports.
+    for entry in &entries {
+        let named = entry.variants.iter().all(|(name, _)| !name.is_empty());
+        assert_eq!(named, entry.variants.len() > 1, "{}", entry.name);
+    }
+    let (shelf, entry) = reports::entry_of("det_ancestor_report").unwrap();
+    assert_eq!((shelf.key, entry.name), ("ancestors", "List of ancestors"));
+    assert_eq!(entry.first(), "ancestor_report");
+    assert!(reports::entry_of("tag_report").is_none());
+    assert_eq!(reports::PAPERS, ["A4", "A3", "A5", "Letter"]);
+
+    let saga = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../saga-usecases/po/fr.po"
+    ))
+    .unwrap();
+    let gramps = std::fs::read_to_string(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../upstream/po/fr.po"
+    ))
+    .unwrap();
+    for text in reports::shelf_wording() {
+        let entry = format!("msgid \"{text}\"\nmsgstr \"");
+        assert!(saga.contains(&entry) || gramps.contains(&entry), "{text}");
+    }
+}
+
 fn options_file(dir: &TempDir) -> String {
     dir.file("report_options.xml")
         .to_string_lossy()
@@ -262,10 +320,22 @@ async fn every_report_screen_draws(cx: &mut TestAppContext) {
         v.options_file = options_file(&dir);
     });
     let mut kinds = std::collections::BTreeSet::new();
-    for group in reports::grouped() {
-        for pdata in group.reports {
+    // Every entry of Saga's list, then every choice of the entry.
+    let listed: Vec<(usize, &'static str)> = reports::shelves()
+        .into_iter()
+        .flat_map(|shelf| shelf.entries)
+        .flat_map(|entry| entry.variants.into_iter().map(|(_, id)| id).enumerate())
+        .collect();
+    {
+        for (at, id) in listed {
+            let pdata = reports::report(id).unwrap();
+            let selector = if at == 0 {
+                format!("report-{id}")
+            } else {
+                format!("report-variant-{id}")
+            };
             let entry = cx
-                .debug_bounds(Box::leak(format!("report-{}", pdata.id).into_boxed_str()))
+                .debug_bounds(Box::leak(selector.into_boxed_str()))
                 .unwrap_or_else(|| panic!("the entry of {}", pdata.id));
             cx.simulate_click(entry.center(), Modifiers::none());
             cx.run_until_parked();

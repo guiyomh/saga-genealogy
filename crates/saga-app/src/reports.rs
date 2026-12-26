@@ -146,6 +146,177 @@ pub fn grouped() -> Vec<Group> {
         .collect()
 }
 
+/// A report of Saga's list: its name, and the reports of Gramps it stands for, each with the name of the choice that makes it (one report without a name when there is no choice).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Entry {
+    pub name: &'static str,
+    pub variants: Vec<(&'static str, &'static str)>,
+}
+
+impl Entry {
+    /// Whether a report of Gramps is one of the entry's.
+    pub fn has(&self, id: &str) -> bool {
+        self.variants.iter().any(|(_, variant)| *variant == id)
+    }
+
+    /// The report the entry opens first.
+    pub fn first(&self) -> &'static str {
+        self.variants[0].1
+    }
+}
+
+/// A group of Saga's list of reports: what the report is about.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Shelf {
+    pub key: &'static str,
+    pub label: &'static str,
+    pub icon: &'static str,
+    pub entries: Vec<Entry>,
+}
+
+/// Saga's list of reports (`port/notes.md`, "Corrections after the audit of the screens"): by what a report is about, where Gramps' menu sorts them by how they are drawn ([`grouped`]), and the reports that tell nearly the same thing under one name, with a choice. The tag report and the note link report are not listed; they stay on the command line and in the books, as every report of Gramps does.
+pub fn shelves() -> Vec<Shelf> {
+    let one = |name: &'static str, id: &'static str| Entry {
+        name,
+        variants: vec![("", id)],
+    };
+    let several = |name: &'static str, variants: &[(&'static str, &'static str)]| Entry {
+        name,
+        variants: variants.to_vec(),
+    };
+    let shelves = vec![
+        Shelf {
+            key: "person",
+            label: "One person",
+            icon: "report-text",
+            entries: vec![
+                one("Individual sheet", "indiv_complete"),
+                one("Kinship", "kinship_report"),
+            ],
+        },
+        Shelf {
+            key: "ancestors",
+            label: "Their ancestors",
+            icon: "report-chart",
+            entries: vec![
+                several(
+                    "List of ancestors",
+                    &[
+                        ("Simple", "ancestor_report"),
+                        ("Detailed", "det_ancestor_report"),
+                    ],
+                ),
+                one("Tree of ancestors", "ancestor_chart"),
+                one("Fan of ancestors", "fan_chart"),
+                several(
+                    "Ends of branches",
+                    &[
+                        ("Ends of lines", "endofline_report"),
+                        ("Count by generation", "number_of_ancestors"),
+                    ],
+                ),
+            ],
+        },
+        Shelf {
+            key: "descendants",
+            label: "Their descendants",
+            icon: "report-chart",
+            entries: vec![
+                several(
+                    "List of descendants",
+                    &[
+                        ("Simple", "descend_report"),
+                        ("Detailed", "det_descendant_report"),
+                    ],
+                ),
+                several(
+                    "Tree of descendants",
+                    &[
+                        ("From a person", "descend_chart"),
+                        ("From a couple", "family_descend_chart"),
+                    ],
+                ),
+            ],
+        },
+        Shelf {
+            key: "family",
+            label: "One family",
+            icon: "report-graph",
+            entries: vec![
+                one("Family sheet", "family_group"),
+                one("Hourglass", "hourglass_graph"),
+                several(
+                    "Links between families",
+                    &[
+                        ("Family lines", "familylines_graph"),
+                        ("Relationships", "rel_graph"),
+                    ],
+                ),
+            ],
+        },
+        Shelf {
+            key: "tree",
+            label: "The whole tree",
+            icon: "report-text",
+            entries: vec![
+                several(
+                    "Birthday calendar",
+                    &[("Grid", "calendar"), ("List", "birthday_report")],
+                ),
+                several(
+                    "Statistics",
+                    &[
+                        ("Diagrams", "statistics_chart"),
+                        ("Summary of the tree", "summary"),
+                        ("Record holders", "records"),
+                    ],
+                ),
+                one("Timeline", "timeline"),
+                one("Places", "place_report"),
+            ],
+        },
+    ];
+    // Only what Saga makes is listed.
+    shelves
+        .into_iter()
+        .map(|mut shelf| {
+            for entry in &mut shelf.entries {
+                entry.variants.retain(|(_, id)| report(id).is_some());
+            }
+            shelf.entries.retain(|entry| !entry.variants.is_empty());
+            shelf
+        })
+        .filter(|shelf| !shelf.entries.is_empty())
+        .collect()
+}
+
+/// The group and the entry of Saga's list that a report of Gramps belongs to.
+pub fn entry_of(id: &str) -> Option<(Shelf, Entry)> {
+    shelves().into_iter().find_map(|shelf| {
+        let entry = shelf.entries.iter().find(|e| e.has(id))?.clone();
+        Some((shelf, entry))
+    })
+}
+
+/// The texts of Saga's list, for the check of their translations.
+pub fn shelf_wording() -> Vec<&'static str> {
+    let mut texts = Vec::new();
+    for shelf in shelves() {
+        texts.push(shelf.label);
+        for entry in shelf.entries {
+            texts.push(entry.name);
+            texts.extend(
+                entry
+                    .variants
+                    .iter()
+                    .map(|(name, _)| *name)
+                    .filter(|n| !n.is_empty()),
+            );
+        }
+    }
+    texts
+}
+
 /// The icon of a category of reports in the list: a graph, a drawn report, a text report.
 pub fn group_icon(category: i64) -> &'static str {
     match category {
@@ -184,7 +355,7 @@ pub fn formats(pdata: &PluginData) -> &'static [(&'static str, &'static str)] {
 }
 
 /// The paper sizes the export offers.
-pub const PAPERS: [&str; 2] = ["A4", "A3"];
+pub const PAPERS: [&str; 4] = ["A4", "A3", "A5", "Letter"];
 
 /// What an export writes besides the report's options: its format (an extension of [`formats`]), its paper (a name of [`PAPERS`]) and orientation, and for a chart the mosaic of sheets it fills.
 #[derive(Debug, Clone, PartialEq)]
@@ -196,12 +367,14 @@ pub struct ExportChoice {
 }
 
 impl ExportChoice {
-    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4) and its last orientation, no mosaic yet.
+    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4; and A4 for Gramps' Letter until a paper is chosen, `crate::preferences::paper_chosen`) and its last orientation, no mosaic yet.
     pub fn of(form: &ReportForm) -> ExportChoice {
         let handler = form.options.handler.as_ref();
         let paper = handler
             .map(|h| h.paper_name.clone())
             .filter(|p| PAPERS.contains(&p.as_str()))
+            // Gramps' first paper is Letter: Saga keeps it only once a paper was chosen.
+            .filter(|p| p != "Letter" || crate::preferences::paper_chosen())
             .unwrap_or_else(|| PAPERS[0].to_owned());
         ExportChoice {
             format: "pdf".to_owned(),

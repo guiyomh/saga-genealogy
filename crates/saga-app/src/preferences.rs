@@ -394,6 +394,7 @@ fn saga_manager() -> saga_calc::configmanager::SharedManager {
         let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
         let _ = m.register("preferences.language", "");
         let _ = m.register("preferences.date-format-chosen", false);
+        let _ = m.register("preferences.paper-chosen", false);
         if FILE.load(Ordering::Relaxed) {
             let _ = m.init();
         }
@@ -412,6 +413,25 @@ pub fn chosen_language() -> Option<String> {
         .ok()
         .and_then(|v| v.as_str().map(str::to_owned))
         .filter(|code| !code.is_empty())
+}
+
+/// Whether a paper was chosen for a report or a book: until then Saga starts with A4, where Gramps starts with Letter (`preferences.paper-preference`).
+pub fn paper_chosen() -> bool {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("preferences.paper-chosen")
+        .map(|v| v.truth())
+        .unwrap_or(false)
+}
+
+/// Whether a paper was chosen: once one is, Letter is kept when it is the last paper of a report.
+pub fn set_paper_chosen(chosen: bool) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = m.set("preferences.paper-chosen", chosen);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
 }
 
 /// The date format Saga writes dates in: the one chosen in the preferences; until one is chosen, the day, the month in letters and the year ("21 juin 1855"), where Gramps starts with the ISO form (`port/notes.md`, M9). `None` when the language has no such format: Gramps' default stays.
