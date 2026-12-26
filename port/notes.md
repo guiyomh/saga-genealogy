@@ -1021,6 +1021,7 @@ A Saga addition, by decision of the user (2026-12-26): Gramps has nothing like i
 - Known limits: a country whose wars were fought abroad does not get them (the United States and the First World War); Wikidata gives no famine for France; a region is a French département or a Belgian province when it is read in a title, any county, state, province or département when the place has its type and its Wikidata item (the tool that puts places in order gives both).
 - In the list of the preloading tool, an area is one line however the places write it (`tree_areas`): a name read in a flat title joins the place put in order that is the same item, or is written alike, and a person counts once. The tables then keep the item the tree gives to that name (`saga_app::history::tree_rows`), without asking Wikidata. A field of a title that is only a code is no area, and a code before a name is dropped.
 - An event the user hides is hidden on every sheet (`Store::set_hidden`).
+- A refusal of Wikidata that asks to wait more than two minutes ends the search, for the places as for the history (`saga_net::wikidata::wait_after`): Saga used to ask again after two minutes, which the query service counts against the client. What was found is kept, and the message gives the wait asked.
 
 ### Corrections after the audit of the screens
 

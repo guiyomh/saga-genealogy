@@ -41,6 +41,22 @@ pub const MAX_AGE: Duration = Duration::from_secs(183 * 24 * 3600);
 /// The most items in one `wbgetentities`.
 const BATCH: usize = 50;
 
+/// The longest wait Saga makes by itself after a refusal, in seconds: past it, Wikidata has set the client aside, and asking again sooner makes that last.
+const LONGEST_WAIT: u64 = 120;
+
+/// The seconds to wait before attempt `attempt + 1`, after a `429`, `502`, `503` or `504` that asks for `asked` seconds (`Retry-After`); or why the request is given up: after five attempts, and at once when the wait asked is longer than [`LONGEST_WAIT`], which is never cut short.
+pub(crate) fn wait_after(status: u16, asked: Option<u64>, attempt: u64) -> Result<u64, String> {
+    match asked {
+        Some(seconds) if seconds > LONGEST_WAIT => Err(format!(
+            "Wikidata: HTTP {status}, retry after {} min",
+            seconds.div_ceil(60)
+        )),
+        _ if attempt > 5 => Err(format!("Wikidata: HTTP {status}")),
+        Some(seconds) => Ok(seconds),
+        None => Ok(5 * attempt),
+    }
+}
+
 /// An email fit for a User-Agent: one word with an `@`, without the characters that would end the comment it goes in.
 pub fn contact(email: &str) -> Option<String> {
     let email = email.trim();
@@ -149,7 +165,7 @@ impl WikidataLookup {
         self.status.lock().pause = None;
     }
 
-    /// One request to `url`, spaced from the last; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most.
+    /// One request to `url`, spaced from the last; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most; a wait asked of more than two minutes ends the request ([`wait_after`]).
     pub(crate) fn get_from(
         &mut self,
         url: &str,
@@ -189,21 +205,18 @@ impl WikidataLookup {
             let status = response.status().as_u16();
             if matches!(status, 429 | 502 | 503 | 504) {
                 attempt += 1;
-                if attempt > 5 {
-                    return Err(LookupError(format!("Wikidata: HTTP {status}")));
-                }
-                let wait = response
+                let asked = response
                     .headers()
                     .get("retry-after")
                     .and_then(|v| v.to_str().ok())
-                    .and_then(|v| v.trim().parse::<u64>().ok())
-                    .unwrap_or(5 * attempt);
+                    .and_then(|v| v.trim().parse::<u64>().ok());
+                let wait = wait_after(status, asked, attempt).map_err(LookupError)?;
                 let reason = if status == 429 {
                     PauseReason::SlowDown
                 } else {
                     PauseReason::Unavailable(status)
                 };
-                self.pause(Duration::from_secs(wait.min(120)), reason, attempt + 1);
+                self.pause(Duration::from_secs(wait), reason, attempt + 1);
                 continue;
             }
             if status != 200 {
@@ -454,6 +467,23 @@ impl PlaceLookup for WikidataLookup {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_long_wait_asked_by_wikidata_is_never_cut_short() {
+        // A short wait is made, as asked.
+        assert_eq!(wait_after(429, Some(30), 1), Ok(30));
+        assert_eq!(wait_after(503, None, 2), Ok(10));
+        // A long one ends the request at once: asking again sooner would make the refusal last.
+        assert_eq!(
+            wait_after(429, Some(1000), 1),
+            Err("Wikidata: HTTP 429, retry after 17 min".to_owned())
+        );
+        // Five attempts at most.
+        assert_eq!(
+            wait_after(429, Some(30), 6),
+            Err("Wikidata: HTTP 429".to_owned())
+        );
+    }
 
     #[test]
     fn the_user_agent_names_the_researcher_when_there_is_one() {
