@@ -7366,3 +7366,49 @@ msgstr "Choisissez une personne pour voir où ses ascendants ont vécu."
 
 msgid "No ancestor of this person has a dated event in a place with coordinates. The tool \"Tidy the places\" looks for the coordinates."
 msgstr "Aucun ascendant de cette personne n’a d’évènement daté dans un lieu qui a des coordonnées. L’outil « Ranger les lieux » cherche les coordonnées."
+
+#. Saga: the history of a person's places, on the sheet
+msgid "With history"
+msgstr "Avec l’histoire"
+
+msgid "World"
+msgstr "Monde"
+
+msgid "%(place)s: %(events)s"
+msgstr "%(place)s : %(events)s"
+
+msgid "Read on Wikipedia ↗"
+msgstr "Lire sur Wikipédia ↗"
+
+msgid "Hide this event"
+msgstr "Masquer cet évènement"
+
+msgid "Searching Wikidata… %s"
+msgstr "Recherche sur Wikidata… %s"
+
+msgid "%(name)s (%(done)d of %(total)d)"
+msgstr "%(name)s (%(done)d sur %(total)d)"
+
+msgid "The history of the world has not been searched yet."
+msgstr "L’histoire du monde n’a pas encore été cherchée."
+
+msgid "The history of %s has not been searched yet."
+msgstr "L’histoire de ces lieux n’a pas encore été cherchée : %s."
+
+msgid "Saga sends Wikidata the code of these places, never the name nor the dates of the person."
+msgstr "Saga envoie à Wikidata le code de ces lieux, jamais le nom ni les dates de la personne."
+
+msgid "Search the history of these places"
+msgstr "Chercher l’histoire de ces lieux"
+
+msgid "The search stopped: %s"
+msgstr "La recherche s’est arrêtée : %s"
+
+msgid "History of the world from Wikidata, searched on %(date)s."
+msgstr "Histoire du monde d’après Wikidata, cherchée le %(date)s."
+
+msgid "History of %(places)s from Wikidata, searched on %(date)s."
+msgstr "Histoire d’après Wikidata (%(places)s), cherchée le %(date)s."
+
+msgid "Search again"
+msgstr "Chercher à nouveau"

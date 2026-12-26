@@ -33,7 +33,7 @@ pub struct WikidataLookup {
 /// The API's address.
 const API: &str = "https://www.wikidata.org/w/api.php";
 /// The query service, for the items that hold a code.
-const SPARQL: &str = "https://query.wikidata.org/sparql";
+pub(crate) const SPARQL: &str = "https://query.wikidata.org/sparql";
 /// The least time between two requests.
 const SPACING: Duration = Duration::from_millis(400);
 /// How long an answer is kept: after six months it is asked again, so that a correction on Wikidata reaches the tree. Offline, an older answer still serves.
@@ -149,7 +149,11 @@ impl WikidataLookup {
     }
 
     /// One request to `url`, spaced from the last; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most.
-    fn get_from(&mut self, url: &str, params: &[(&str, &str)]) -> Result<Value, LookupError> {
+    pub(crate) fn get_from(
+        &mut self,
+        url: &str,
+        params: &[(&str, &str)],
+    ) -> Result<Value, LookupError> {
         let mut attempt = 0;
         loop {
             if let Some(last) = self.last {

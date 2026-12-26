@@ -1,0 +1,308 @@
+//! The history a person lived through, for "Their life" on the sheet: the lines `saga_calc::history` chooses, in words. A Saga addition, Gramps has nothing like it (`port/notes.md`, M9; the user's design of 2026-12-26).
+//!
+//! Building the lines only reads the tables of the computer (`saga_calc::history::store`); Wikidata is asked when the user presses the button of the sheet or runs the preloading tool, on a thread of its own ([`search`]).
+
+use std::collections::BTreeMap;
+use std::sync::Arc;
+use std::sync::atomic::{AtomicBool, Ordering};
+
+use saga_calc::ReadDb;
+use saga_calc::history::fetch::{HistorySource, Outcome, fetch};
+use saga_calc::history::places::{AreaRef, Known, known, visits};
+use saga_calc::history::store::Store;
+use saga_calc::history::{AreaEvents, AreaKind, HistoryEvent, Shown, WORLD, Ymd, select};
+use saga_date::Date;
+use saga_model::person::Person;
+use saga_net::wikidata::WikidataLookup;
+
+use crate::i18n::tr;
+use crate::life::{age_span, birth_of, bounds, death_of};
+
+/// A line of history on the timeline.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HistoryLine {
+    /// The Wikidata item of the event.
+    pub id: String,
+    /// Where it stands among the events of the person (`Date::get_sort_value` of its start).
+    pub sort: i64,
+    /// "1914–1918", or the year alone.
+    pub years: String,
+    /// The ages of the person during it: "22–26 years".
+    pub age: Option<String>,
+    pub title: String,
+    /// Where it comes from: "France", "World".
+    pub scope: String,
+    /// What took place near the person as a part of it: "Aisne: Battle of Guise, …".
+    pub summary: Option<String>,
+    /// Its dates in full, for the panel.
+    pub dates: String,
+    /// The local events in the order of time, with their year, for the panel.
+    pub local: Vec<(String, String)>,
+    /// Its article on Wikipedia, in the language of the interface when there is one.
+    pub link: String,
+}
+
+/// The history of a sheet, and what is still to ask.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SheetHistory {
+    pub lines: Vec<HistoryLine>,
+    /// The areas Wikidata was never asked about, the world among them.
+    pub missing: Vec<AreaRef>,
+    /// Every area of the person, the world first: what "Search again" asks.
+    pub areas: Vec<AreaRef>,
+    /// The names of the countries and regions among `missing`: "Aisne, France".
+    pub missing_names: String,
+    /// The names of the countries and regions of the person that have an answer.
+    pub known_names: String,
+    /// The day of the oldest answer, in words.
+    pub asked: Option<String>,
+}
+
+fn date_of(day: Ymd) -> Date {
+    Date::from_ymd(day.year, day.month, day.day)
+}
+
+fn written(day: Ymd) -> String {
+    crate::date_input::written(&date_of(day))
+}
+
+fn names(areas: &[&AreaRef]) -> String {
+    let mut names: Vec<&str> = Vec::new();
+    for area in areas {
+        if !area.name().is_empty() && !names.contains(&area.name()) {
+            names.push(area.name());
+        }
+    }
+    names.join(", ")
+}
+
+/// The most local events named on the line itself; the panel has them all.
+const IN_SUMMARY: usize = 3;
+
+fn line(
+    shown: &Shown,
+    language: &str,
+    names: &BTreeMap<String, String>,
+    birth: Option<&Date>,
+    death: Option<&Date>,
+) -> HistoryLine {
+    let event = &shown.event;
+    let name = |area: &String| {
+        if area == WORLD {
+            tr("World")
+        } else {
+            names.get(area).cloned().unwrap_or_default()
+        }
+    };
+    let mut scope: Vec<String> = Vec::new();
+    for area in &shown.areas {
+        let name = name(area);
+        if !name.is_empty() && !scope.contains(&name) {
+            scope.push(name);
+        }
+    }
+    let start = date_of(event.start);
+    let end = event.end.map(date_of);
+    // The ages stop at the death of the person.
+    let until = match (end.as_ref().unwrap_or(&start), death) {
+        (end, Some(death)) if death.get_sort_value() < end.get_sort_value() => death,
+        (end, _) => end,
+    };
+    let from = match birth {
+        Some(birth) if birth.get_sort_value() > start.get_sort_value() => birth,
+        _ => &start,
+    };
+    let mut by_time: Vec<&HistoryEvent> = shown.local.iter().map(|(_, e)| e).collect();
+    by_time.sort_by_key(|e| (e.start.year, e.start.month, e.start.day));
+    let summary = shown.local.first().map(|(area, _)| {
+        let here: Vec<&str> = shown
+            .local
+            .iter()
+            .filter(|(a, _)| a == area)
+            .map(|(_, e)| e.label(language))
+            .collect();
+        let mut text = here[..here.len().min(IN_SUMMARY)].join(", ");
+        if shown.local.len() > IN_SUMMARY.min(here.len()) {
+            text.push_str(", …");
+        }
+        tr("%(place)s: %(events)s")
+            .replace("%(place)s", &name(area))
+            .replace("%(events)s", &text)
+    });
+    HistoryLine {
+        id: event.id.clone(),
+        sort: start.get_sort_value(),
+        years: match event.end {
+            Some(end) if end.year != event.start.year => {
+                format!("{}–{}", event.start.year, end.year)
+            }
+            _ => event.start.year.to_string(),
+        },
+        age: birth.and_then(|birth| age_span(birth, from, until)),
+        title: event.label(language).to_owned(),
+        scope: scope.join(", "),
+        summary,
+        dates: match event.end {
+            Some(end) => format!("{} – {}", written(event.start), written(end)),
+            None => written(event.start),
+        },
+        local: by_time
+            .into_iter()
+            .map(|e| (e.start.year.to_string(), e.label(language).to_owned()))
+            .collect(),
+        link: format!(
+            "https://www.wikidata.org/wiki/Special:GoToLinkedPage/{}wiki/{}",
+            if language.starts_with("fr") {
+                "fr"
+            } else {
+                "en"
+            },
+            event.id
+        ),
+    }
+}
+
+/// The year of today, from the clock the tests fix.
+fn this_year() -> i64 {
+    saga_calc::alive::today().get_year()
+}
+
+/// The history of a person, from the tables: no request is made.
+pub fn build(db: &dyn ReadDb, person: &Person, store: &Store) -> SheetHistory {
+    let Ok(visits) = visits(db, person) else {
+        return SheetHistory::default();
+    };
+    let birth = birth_of(db, person).map(|e| e.date);
+    let death = death_of(db, person).map(|e| e.date);
+    let birth_bounds = birth.as_ref().and_then(bounds);
+    let death_bounds = death.as_ref().and_then(bounds);
+    // Without a birth, the life starts at the first event that has a place.
+    let first = match (birth_bounds, visits.first()) {
+        (Some((first, ..)), _) => first,
+        (None, Some(visit)) => (visit.year, 1, 1),
+        (None, None) => return SheetHistory::default(),
+    };
+    // Without a death, it lasts as long as a life can, and not beyond today.
+    let last = match death_bounds {
+        Some((_, last, _)) => last,
+        None => {
+            let most = match crate::preferences::get_int("behavior.max-age-prob-alive") {
+                0 => 110,
+                years => years,
+            };
+            ((first.0 + most).min(this_year()), 12, 31)
+        }
+    };
+    let Ok(Known {
+        stops,
+        names: area_names,
+        missing,
+        asked_at,
+    }) = known(store, &visits)
+    else {
+        return SheetHistory::default();
+    };
+    let mut events = AreaEvents::new();
+    let mut ids: Vec<(String, AreaKind)> = vec![(WORLD.to_owned(), AreaKind::World)];
+    for stop in &stops {
+        for area in &stop.areas {
+            let kind = store
+                .area_kind(area)
+                .ok()
+                .flatten()
+                .unwrap_or(AreaKind::Country);
+            if !ids.iter().any(|(id, _)| id == area) {
+                ids.push((area.clone(), kind));
+            }
+        }
+    }
+    for (id, kind) in ids {
+        if let Ok(list) = store.events(&id)
+            && !list.is_empty()
+        {
+            events.insert(id, (kind, list));
+        }
+    }
+    let hidden = store.hidden().unwrap_or_default();
+    let language = crate::i18n::current_language();
+    let lines = select((first, last), &stops, &events, &hidden)
+        .iter()
+        .map(|shown| {
+            line(
+                shown,
+                &language,
+                &area_names,
+                birth.as_ref(),
+                death.as_ref(),
+            )
+        })
+        .collect();
+    let mut areas = vec![AreaRef::world()];
+    for area in visits.iter().flat_map(|v| &v.areas) {
+        if !areas.contains(area) {
+            areas.push(area.clone());
+        }
+    }
+    let waiting: Vec<&AreaRef> = missing.iter().collect();
+    // A name that is no item of Wikidata has no history to show.
+    let answered: Vec<&AreaRef> = areas
+        .iter()
+        .filter(|a| !missing.contains(a) && area_names.values().any(|name| name == a.name()))
+        .collect();
+    SheetHistory {
+        lines,
+        missing_names: names(&waiting),
+        known_names: names(&answered),
+        asked: asked_at.map(|secs| {
+            let (year, month, day) =
+                saga_date::gcalendar::gregorian_ymd(2_440_588 + secs.div_euclid(86_400));
+            crate::date_input::written(&Date::from_ymd(year, month, day))
+        }),
+        missing,
+        areas,
+    }
+}
+
+/// Makes what answers the questions: Wikidata, or a test's.
+pub type SourceMaker = Arc<dyn Fn() -> Box<dyn HistorySource + Send> + Send + Sync>;
+
+/// Wikidata, with the cache of the places for the names.
+pub fn wikidata_source() -> SourceMaker {
+    Arc::new(|| {
+        Box::new(WikidataLookup::new(
+            Some(WikidataLookup::default_cache()),
+            false,
+        ))
+    })
+}
+
+/// What a search says while it runs: the areas done, and the name of the one it is at.
+pub type Progress = Arc<std::sync::Mutex<(usize, String)>>;
+
+/// Ask for `areas` and keep the answers in the tables at `path`: to call on a thread of its own. `stop` ends it after the area it is at.
+pub fn search(
+    path: &std::path::Path,
+    maker: &SourceMaker,
+    areas: &[AreaRef],
+    again: bool,
+    progress: &Progress,
+    stop: &AtomicBool,
+) -> Result<Outcome, String> {
+    let mut store = Store::open(path).map_err(|e| e.to_string())?;
+    let mut source = maker();
+    let now = saga_db::clock::time() as i64;
+    fetch(
+        &mut store,
+        source.as_mut(),
+        areas,
+        again,
+        now,
+        &mut |index, area| {
+            if let Ok(mut state) = progress.lock() {
+                *state = (index, area.name().to_owned());
+            }
+            !stop.load(Ordering::Relaxed)
+        },
+    )
+    .map_err(|e| e.to_string())
+}

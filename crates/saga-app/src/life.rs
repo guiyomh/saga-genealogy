@@ -40,6 +40,8 @@ pub struct LifeLine {
     pub year: String,
     /// The person's age then ([`age`]); `None` at their birth, after their death, and when it is not known.
     pub age: Option<String>,
+    /// Where it stands in time (`Date::get_sort_value`); 0 without a date.
+    pub sort: i64,
     pub what: LifeWhat,
 }
 
@@ -54,7 +56,7 @@ pub struct PlaceLine {
 type Ymd = (i64, i64, i64);
 
 /// The first and last days a date can be, and whether it is only near them; `None` for a date open on one side, a text or no year.
-fn bounds(date: &Date) -> Option<(Ymd, Ymd, bool)> {
+pub(crate) fn bounds(date: &Date) -> Option<(Ymd, Ymd, bool)> {
     if date.is_empty() || !date.get_valid() {
         return None;
     }
@@ -96,6 +98,24 @@ pub fn age(birth: &Date, at: &Date) -> Option<String> {
         return None;
     }
     let least = years(birth_last, at_first).max(0);
+    Some(age_words(least, most, birth_about || at_about))
+}
+
+/// The ages someone born at `birth` had during what lasted from `from` to `to`: "22–26 years".
+pub fn age_span(birth: &Date, from: &Date, to: &Date) -> Option<String> {
+    let (birth_first, birth_last, birth_about) = bounds(birth)?;
+    let (from_first, ..) = bounds(from)?;
+    let (_, to_last, _) = bounds(to)?;
+    let years = |from: Ymd, to: Ymd| to.0 - from.0 - i64::from((to.1, to.2) < (from.1, from.2));
+    let most = years(birth_first, to_last);
+    if most < 0 {
+        return None;
+    }
+    let least = years(birth_last, from_first).clamp(0, most);
+    Some(age_words(least, most, birth_about))
+}
+
+fn age_words(least: i64, most: i64, about: bool) -> String {
     let text = if most == 0 {
         tr("under 1 year")
     } else if least == most && most == 1 {
@@ -105,11 +125,11 @@ pub fn age(birth: &Date, at: &Date) -> Option<String> {
     } else {
         tr("%d years").replace("%d", &format!("{least}–{most}"))
     };
-    Some(if birth_about || at_about {
+    if about {
         tr("about %s").replace("%s", &text)
     } else {
         text
-    })
+    }
 }
 
 /// A text whose translation follows the gender of the person it speaks of ("Né", "Née").
@@ -187,7 +207,7 @@ pub(crate) fn birth_of(db: &dyn ReadDb, person: &Person) -> Option<saga_model::e
     Some(get_birth_or_fallback(db, person, None).ok()??.event)
 }
 
-fn death_of(db: &dyn ReadDb, person: &Person) -> Option<saga_model::event::Event> {
+pub(crate) fn death_of(db: &dyn ReadDb, person: &Person) -> Option<saga_model::event::Event> {
     Some(get_death_or_fallback(db, person, None).ok()??.event)
 }
 
@@ -306,6 +326,7 @@ pub fn timeline(
             LifeLine {
                 year: year(&event.date),
                 age: (!is_birth).then(|| age_at(&event.date)).flatten(),
+                sort: line.sort_value,
                 what,
             },
         ));
@@ -318,6 +339,7 @@ pub fn timeline(
         let line = LifeLine {
             year: year(&date),
             age: age_at(&date),
+            sort,
             what,
         };
         lines.push((false, sort, line));

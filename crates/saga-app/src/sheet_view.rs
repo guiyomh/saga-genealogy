@@ -622,6 +622,29 @@ pub(crate) fn family_link(
         .child(tr("Family view ›"))
 }
 
+/// The history on the timeline (`crate::history`): whether it is shown, what the tables have, and what the clicks do.
+pub struct HistoryFrame<'a> {
+    pub shown: bool,
+    pub toggle: Navigate,
+    pub data: Option<&'a crate::history::SheetHistory>,
+    /// The item of the line whose panel is open.
+    pub open: Option<&'a str>,
+    /// Opens or closes the panel of a line.
+    pub open_line: &'a dyn Fn(String) -> Navigate,
+    /// Hides an event on every sheet.
+    pub hide: &'a dyn Fn(String) -> Navigate,
+    /// Asks Wikidata: for what is missing, or again for everything.
+    pub search: &'a dyn Fn(bool) -> Navigate,
+    /// What a running search is at.
+    pub searching: Option<String>,
+    /// Why the last search ended early.
+    pub error: Option<String>,
+}
+
+/// The colours of history on the timeline: ochre, apart from the green of the person's own events.
+const HISTORY_INK: u32 = 0x7d5a14;
+const HISTORY_TINT: u32 = 0xf7f1e3;
+
 /// What the workspace adds around the sheet: where its menu goes, the open forms, and the width the sheet has.
 pub struct SheetFrame<'a> {
     /// "Show in the tree".
@@ -639,6 +662,8 @@ pub struct SheetFrame<'a> {
     /// Whether the life shows the events of the close family, and what changes it.
     pub with_family: bool,
     pub toggle_family: Navigate,
+    /// The history among the events of the life.
+    pub history: HistoryFrame<'a>,
     /// Where the page is scrolled, and where its associations are drawn, which the menu "Add…" scrolls to.
     pub scroll: &'a gpui::ScrollHandle,
     pub associations: &'a Rc<Cell<Bounds<Pixels>>>,
@@ -1341,7 +1366,212 @@ fn own_event(
         }))
 }
 
-/// "Their life": the events on a line of time, those of the close family among them when `with_family`.
+/// The panel of a line of history: its dates, what took place near the person, its article, and how to hide it.
+fn history_panel(line: &crate::history::HistoryLine, frame: &HistoryFrame) -> gpui::Div {
+    let link = line.link.clone();
+    div()
+        .flex()
+        .flex_col()
+        .gap_1()
+        .pt_2()
+        .mt_2()
+        .border_t_1()
+        .border_color(rgb(0xe6dcc3))
+        .text_size(px(13.))
+        .text_color(rgb(colors::TEXT_2))
+        .child(line.dates.clone())
+        .children(line.local.iter().map(|(year, title)| {
+            div()
+                .flex()
+                .gap_2()
+                .child(
+                    div()
+                        .w(px(36.))
+                        .flex_none()
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(year.clone()),
+                )
+                .child(div().min_w_0().child(title.clone()))
+        }))
+        .child(
+            div()
+                .flex()
+                .flex_wrap()
+                .gap_x_3()
+                .pt_1()
+                .child(text_action(
+                    SharedString::from(format!("history-{}-read", line.id)),
+                    tr("Read on Wikipedia ↗"),
+                    Box::new(move |_, _, cx: &mut App| cx.open_url(&link)),
+                ))
+                .child(text_action(
+                    SharedString::from(format!("history-{}-hide", line.id)),
+                    tr("Hide this event"),
+                    (frame.hide)(line.id.clone()),
+                )),
+        )
+}
+
+/// A line of history: what took place in the countries and regions of the person while they lived.
+fn history_content(line: &crate::history::HistoryLine, frame: &HistoryFrame) -> impl IntoElement {
+    let open = frame.open == Some(line.id.as_str());
+    let selector = format!("history-{}", line.id);
+    div()
+        .px_3()
+        .py_1p5()
+        .rounded(px(8.))
+        .bg(rgb(HISTORY_TINT))
+        .flex()
+        .flex_col()
+        .child(
+            div()
+                .id(SharedString::from(selector.clone()))
+                .debug_selector(move || selector.clone())
+                .role(Role::Button)
+                .aria_label(line.title.clone())
+                .cursor_pointer()
+                .flex()
+                .flex_col()
+                .on_click((frame.open_line)(line.id.clone()))
+                .child(
+                    div()
+                        .flex()
+                        .flex_wrap()
+                        .items_baseline()
+                        .gap_x_2()
+                        .child(
+                            div()
+                                .text_size(px(14.))
+                                .line_height(px(22.))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .text_color(rgb(HISTORY_INK))
+                                .child(line.title.clone()),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(colors::MUTED_2))
+                                .child(line.scope.clone()),
+                        ),
+                )
+                .children(line.summary.clone().map(|summary| {
+                    div()
+                        .text_size(px(13.))
+                        .line_height(px(18.))
+                        .text_color(rgb(colors::TEXT_2))
+                        .child(summary)
+                })),
+        )
+        .when(open, |d| d.child(history_panel(line, frame)))
+}
+
+/// Under the timeline: what was not searched yet, with the button that asks Wikidata, and where the history shown comes from.
+fn history_foot(frame: &HistoryFrame) -> Option<gpui::Div> {
+    let data = frame.data?;
+    let mut foot = div().flex().flex_col().gap_2().pt_1();
+    let mut any = false;
+    if let Some(at) = &frame.searching {
+        any = true;
+        foot = foot.child(
+            small_text(tr("Searching Wikidata… %s").replace("%s", at))
+                .debug_selector(|| "sheet-history-searching".to_owned()),
+        );
+    } else if !data.missing_names.is_empty() || (data.asked.is_none() && !data.missing.is_empty()) {
+        any = true;
+        let what = if data.missing_names.is_empty() {
+            tr("The history of the world has not been searched yet.")
+        } else {
+            tr("The history of %s has not been searched yet.").replace("%s", &data.missing_names)
+        };
+        foot = foot.child(
+            div()
+                .debug_selector(|| "sheet-history-ask".to_owned())
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_3()
+                .px_4()
+                .py_3()
+                .rounded(px(10.))
+                .bg(rgb(HISTORY_TINT))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w(px(260.))
+                        .flex()
+                        .flex_col()
+                        .child(
+                            div()
+                                .text_size(px(14.))
+                                .text_color(rgb(theme::INK))
+                                .child(what),
+                        )
+                        .child(small_text(tr(
+                            "Saga sends Wikidata the code of these places, never the name nor the dates of the person.",
+                        ))),
+                )
+                .child(
+                    div()
+                        .id("sheet-history-search")
+                        .debug_selector(|| "sheet-history-search".to_owned())
+                        .role(Role::Button)
+                        .flex_none()
+                        .px_3()
+                        .py_1p5()
+                        .rounded_md()
+                        .bg(rgb(HISTORY_INK))
+                        .text_size(px(13.))
+                        .font_weight(FontWeight::MEDIUM)
+                        .text_color(rgb(theme::PANEL))
+                        .cursor_pointer()
+                        .on_click((frame.search)(false))
+                        .child(tr("Search the history of these places")),
+                ),
+        );
+    }
+    if let Some(error) = &frame.error {
+        any = true;
+        foot = foot.child(
+            small_text(tr("The search stopped: %s").replace("%s", error))
+                .debug_selector(|| "sheet-history-error".to_owned()),
+        );
+    }
+    if let Some(asked) = &data.asked
+        && frame.searching.is_none()
+    {
+        any = true;
+        let text = if data.known_names.is_empty() {
+            tr("History of the world from Wikidata, searched on %(date)s.")
+        } else {
+            tr("History of %(places)s from Wikidata, searched on %(date)s.")
+                .replace("%(places)s", &data.known_names)
+        }
+        .replace("%(date)s", asked);
+        foot = foot.child(
+            div()
+                .debug_selector(|| "sheet-history-source".to_owned())
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .gap_x_2()
+                .child(small_text(text))
+                .child(text_action(
+                    "sheet-history-again",
+                    tr("Search again"),
+                    (frame.search)(true),
+                )),
+        );
+    }
+    any.then_some(foot)
+}
+
+/// A line of "Their life": an event of the person or of their family, or one of history.
+enum LifeRow<'a> {
+    Event(usize, &'a LifeLine),
+    History(&'a crate::history::HistoryLine),
+}
+
+/// "Their life": the events on a line of time, those of the close family among them when `with_family`, and those of history when it is shown.
 fn render_life(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
@@ -1349,6 +1579,7 @@ fn render_life(
     edit: Option<&SheetEdit>,
     with_family: bool,
     toggle_family: Navigate,
+    history: HistoryFrame,
 ) -> impl IntoElement {
     let mut actions = vec![
         crate::tools_view::checkbox("sheet-with-family", tr("With their family"), with_family)
@@ -1356,44 +1587,79 @@ fn render_life(
             .on_click(toggle_family)
             .into_any_element(),
     ];
+    let HistoryFrame { shown, toggle, .. } = history;
+    let history = HistoryFrame {
+        toggle: Box::new(|_, _, _| {}),
+        ..history
+    };
+    actions.push(
+        crate::tools_view::checkbox("sheet-with-history", tr("With history"), shown)
+            .flex_none()
+            .on_click(toggle)
+            .into_any_element(),
+    );
     if let Some(edit) = edit {
         actions.push(
             text_action("sheet-event-add", tr("+ Event"), (edit.event)(None)).into_any_element(),
         );
     }
     let mut life = part("sheet-life", tr("Their life"), actions);
-    let lines: Vec<(usize, &LifeLine)> = sheet
+    let mut lines: Vec<LifeRow> = sheet
         .life
         .iter()
         .enumerate()
         .filter(|(_, line)| with_family || matches!(line.what, LifeWhat::Own { .. }))
+        .map(|(index, line)| LifeRow::Event(index, line))
         .collect();
     if lines.is_empty() {
         return life.child(small_text(tr("No event is recorded.")));
     }
+    if let Some(data) = history.data.filter(|_| shown) {
+        // A line of history goes before the first event that comes after its start; the events without a date stay last.
+        for line in &data.lines {
+            let at = lines
+                .iter()
+                .position(|row| match row {
+                    LifeRow::Event(_, event) => event.sort == 0 || event.sort > line.sort,
+                    LifeRow::History(other) => other.sort > line.sort,
+                })
+                .unwrap_or(lines.len());
+            lines.insert(at, LifeRow::History(line));
+        }
+    }
     let last = lines.len() - 1;
     let mut list = div().flex().flex_col();
-    for (n, (index, line)) in lines.into_iter().enumerate() {
-        let own = matches!(line.what, LifeWhat::Own { .. });
+    for (n, row) in lines.into_iter().enumerate() {
+        let own =
+            matches!(row, LifeRow::Event(_, line) if matches!(line.what, LifeWhat::Own { .. }));
+        let past = matches!(row, LifeRow::History(_));
         // The middle of the mark, where the line of time starts and stops.
         let middle = if own { 18. } else { 11. };
-        let mark = match &line.what {
-            LifeWhat::Own { icon: name, .. } => div()
-                .size(px(36.))
-                .rounded_full()
-                .bg(rgb(theme::ACCENT))
-                .flex()
-                .items_center()
-                .justify_center()
-                .child(icon(name, 18., theme::PANEL)),
-            LifeWhat::Relative { .. } => div()
-                .mt(px(5.))
-                .ml(px(12.))
-                .size(px(12.))
-                .rounded_full()
-                .bg(rgb(theme::PANEL))
-                .border_2()
-                .border_color(rgb(0x9aa5a0)),
+        let mark = match &row {
+            LifeRow::Event(_, line) => match &line.what {
+                LifeWhat::Own { icon: name, .. } => div()
+                    .size(px(36.))
+                    .rounded_full()
+                    .bg(rgb(theme::ACCENT))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .child(icon(name, 18., theme::PANEL)),
+                LifeWhat::Relative { .. } => div()
+                    .mt(px(5.))
+                    .ml(px(12.))
+                    .size(px(12.))
+                    .rounded_full()
+                    .bg(rgb(theme::PANEL))
+                    .border_2()
+                    .border_color(rgb(0x9aa5a0)),
+            },
+            LifeRow::History(_) => div()
+                .mt(px(6.))
+                .ml(px(13.))
+                .size(px(10.))
+                .rounded(px(2.))
+                .bg(rgb(HISTORY_INK)),
         };
         let rail = div()
             .relative()
@@ -1415,23 +1681,46 @@ fn render_life(
                     }),
             )
             .child(mark);
-        let content = match &line.what {
-            what @ LifeWhat::Own { .. } => own_event(sheet, what, nav, media, edit).pt_1(),
-            LifeWhat::Relative { text, person } => div()
-                .flex()
-                .flex_wrap()
-                .gap_x_1()
-                .text_size(px(14.))
-                .line_height(px(22.))
-                .text_color(rgb(colors::MUTED_2))
-                .child(text.clone())
-                .child(person_link(
-                    SharedString::from(format!("life{index}-person")),
-                    person,
-                    nav,
-                )),
+        let (selector, year, age, content) = match &row {
+            LifeRow::Event(index, line) => {
+                let content = match &line.what {
+                    what @ LifeWhat::Own { .. } => own_event(sheet, what, nav, media, edit)
+                        .pt_1()
+                        .into_any_element(),
+                    LifeWhat::Relative { text, person } => div()
+                        .flex()
+                        .flex_wrap()
+                        .gap_x_1()
+                        .text_size(px(14.))
+                        .line_height(px(22.))
+                        .text_color(rgb(colors::MUTED_2))
+                        .child(text.clone())
+                        .child(person_link(
+                            SharedString::from(format!("life{index}-person")),
+                            person,
+                            nav,
+                        ))
+                        .into_any_element(),
+                };
+                (
+                    format!("life{index}"),
+                    line.year.clone(),
+                    line.age.clone(),
+                    content,
+                )
+            }
+            LifeRow::History(line) => (
+                format!("life-history-{}", line.id),
+                line.years.clone(),
+                line.age.clone(),
+                history_content(line, &history).into_any_element(),
+            ),
         };
-        let selector = format!("life{index}");
+        let year_color = match (own, past) {
+            (true, _) => theme::INK,
+            (_, true) => HISTORY_INK,
+            _ => colors::MUTED_2,
+        };
         list = list.child(
             div()
                 .id(SharedString::from(selector.clone()))
@@ -1455,10 +1744,10 @@ fn render_life(
                                 .text_size(px(if own { 16. } else { 14. }))
                                 .line_height(px(22.))
                                 .when(own, |d| d.font_weight(FontWeight::SEMIBOLD))
-                                .text_color(rgb(if own { theme::INK } else { colors::MUTED_2 }))
-                                .child(line.year.clone()),
+                                .text_color(rgb(year_color))
+                                .child(year),
                         )
-                        .children(line.age.clone().map(|age| {
+                        .children(age.map(|age| {
                             div()
                                 .text_size(px(12.))
                                 .line_height(px(16.))
@@ -1477,6 +1766,9 @@ fn render_life(
         );
     }
     life = life.child(list);
+    if shown {
+        life = life.children(history_foot(&history));
+    }
     life
 }
 
@@ -2261,6 +2553,7 @@ pub fn render(
         map,
         with_family,
         toggle_family,
+        history,
         scroll,
         associations,
         ..
@@ -2322,6 +2615,7 @@ pub fn render(
                     edit,
                     with_family,
                     toggle_family,
+                    history,
                 ))
                 .children(render_places(sheet, map, wide))
                 .children(render_media(sheet, media, edit))
