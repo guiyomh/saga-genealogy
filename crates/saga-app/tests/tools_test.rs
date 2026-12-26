@@ -354,6 +354,10 @@ async fn inconsistencies_show_the_loops(cx: &mut TestAppContext) {
     tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
     cx.run_until_parked();
     assert!(cx.debug_bounds("loop-none").is_some());
+    // The button that runs the tool is in the heading, above the limits, where it is always in sight.
+    let button = cx.debug_bounds("verify-run").expect("the Run button");
+    let limits = cx.debug_bounds("verify-options").expect("the limits");
+    assert!(button.bottom() <= limits.top());
 
     // Another tree, with a father who is his own child.
     let path = example_saga(&dir.file("loop.saga"));

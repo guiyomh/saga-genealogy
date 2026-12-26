@@ -1994,7 +1994,8 @@ impl ToolsView {
             .flex_1()
             .min_h_0()
             .gap_4()
-            .child(self.render_heading(tool, None))
+            // The button stands in the heading, as the other tools': under the limits, it was below the fold of the window.
+            .child(self.render_heading(tool, None).child(run))
             .children(self.error_banner(tool))
             .child(
                 div()
@@ -2002,7 +2003,7 @@ impl ToolsView {
                     .flex_1()
                     .min_h_0()
                     .gap_4()
-                    .child(options.child(div().pt_3().child(run)))
+                    .child(options)
                     .child(results),
             )
             .into_any_element()
