@@ -6964,3 +6964,6 @@ msgstr "Aucun résultat"
 
 msgid "Nothing in this list matches the filter."
 msgstr "Rien dans cette liste ne correspond au filtre."
+
+msgid "known as “%s”"
+msgstr "dit « %s »"

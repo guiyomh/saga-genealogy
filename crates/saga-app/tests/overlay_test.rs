@@ -442,6 +442,11 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     let name = cx.debug_bounds("sheet-name").expect("the name");
     let light = cx.debug_bounds("civil-status").expect("the light");
     assert!(light.top() >= name.bottom(), "the light goes below");
+    // The title above the name and the nickname under it (the home person of the example is "Dr." and "Big Louie").
+    let title = cx.debug_bounds("sheet-title").expect("the title");
+    let nick = cx.debug_bounds("sheet-nick").expect("the nickname");
+    assert!(title.bottom() <= name.top() && nick.top() >= name.bottom());
+    assert!(cx.debug_bounds("sheet-private").is_none());
 
     // Folding the rail and the list: two columns again.
     let point = cx
