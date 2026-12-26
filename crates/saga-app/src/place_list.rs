@@ -25,7 +25,7 @@ use crate::list_view::{
 };
 use crate::note_list::type_xml;
 
-/// The model of the places list: tab 0 the hierarchy, tab 1 the flat list.
+/// The model of the places list: tab 0 the hierarchy, tab 1 the flat list, tab 2 the map, tab 3 the migrations.
 #[derive(Default)]
 pub struct PlaceList {
     tab: usize,
@@ -204,7 +204,7 @@ impl ListModel for PlaceList {
     }
 
     fn tabs(&self) -> Vec<String> {
-        vec![tr("Hierarchy"), tr("List"), tr("Map")]
+        vec![tr("Hierarchy"), tr("List"), tr("Map"), tr("Migrations")]
     }
 
     fn tab(&self) -> usize {
@@ -212,7 +212,7 @@ impl ListModel for PlaceList {
     }
 
     fn set_tab(&mut self, tab: usize) {
-        self.tab = tab.min(2);
+        self.tab = tab.min(3);
     }
 
     fn key(&self) -> ObjKey {
@@ -279,6 +279,10 @@ impl ListModel for PlaceList {
                 .display(db, Some(place), None, -1)
                 .unwrap_or_default()
         }))
+    }
+
+    fn shows_migrations(&self) -> bool {
+        self.tab == 3
     }
 
     fn detail(&self, db: &DbGeneric, handle: &str) -> Option<Detail> {
