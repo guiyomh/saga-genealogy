@@ -759,3 +759,66 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
         assert!(media.tag_list.contains(&tag));
     });
 }
+
+/// One viewer for every image: a double click in the list of media opens the view the sheet opens, which "Close" leaves; the picture turns by quarter turns for the eye, its regions with it, and comes back upright to draw a region; "Edit the media" opens the editor over it.
+#[gpui::test]
+async fn the_viewer_from_the_list_turns_and_edits(cx: &mut TestAppContext) {
+    use saga_app::document_view::{DrawTarget, turned};
+    use saga_app::list_view::ListEvent;
+    use saga_app::shell::Section;
+    // A quarter turn clockwise: the left of the picture is its top, and four turns bring a region back.
+    assert_eq!(turned([10, 20, 30, 40], 1), [60, 10, 80, 30]);
+    assert_eq!(turned([10, 20, 30, 40], 4), [10, 20, 30, 40]);
+    assert_eq!(turned(turned([10, 20, 30, 40], 3), 1), [10, 20, 30, 40]);
+
+    init(cx);
+    let dir = TempDir::new("media-viewer");
+    let path = example_tree(&dir, true);
+    let (workspace, mut cx) = workspace(cx, &path, dir.file("thumb")).await;
+    let media = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().media[1].handle.clone());
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Media, cx));
+    cx.run_until_parked();
+    let list = workspace.read_with(&cx, |ws, _| ws.list(Section::Media).unwrap().clone());
+    assert!(workspace.read_with(&cx, |ws, _| ws.document().is_none()));
+    list.update(&mut cx, |_, cx| cx.emit(ListEvent::View(media.clone())));
+    cx.run_until_parked();
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().expect("the viewer"));
+    let upright = view.read_with(&cx, |v, _| {
+        assert_eq!(v.document.handle, media);
+        assert!(v.has_image(), "{:?}", v.load_error);
+        assert_eq!(v.back_label, "Close");
+        assert_eq!(v.turns, 0);
+        v.size()
+    });
+    assert_ne!(upright.0, upright.1);
+
+    view.update(&mut cx, |v, cx| v.rotate(cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.turns, 1);
+        assert_eq!(v.size(), (upright.1, upright.0));
+        assert!(v.has_image(), "{:?}", v.load_error);
+        // The file and its regions are as they were.
+        assert_eq!(v.document.size(), upright);
+    });
+
+    // A region is drawn on the picture as the file has it.
+    view.update(&mut cx, |v, cx| v.start_drawing(DrawTarget::Person(0), cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.turns, 0);
+        assert_eq!(v.size(), upright);
+        assert!(v.drawing.is_some());
+    });
+
+    let edit = cx.debug_bounds("document-edit-media").unwrap().center();
+    cx.simulate_click(edit, gpui::Modifiers::default());
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(matches!(
+            ws.editor(),
+            Some(saga_app::shell::OpenEditor::Media(_))
+        ));
+        assert!(ws.document().is_some());
+    });
+}

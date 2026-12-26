@@ -47,6 +47,12 @@ pub trait EventPage: Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + 
     fn type_line(&self, _block: usize, _cx: &mut Context<Self>) -> Option<AnyElement> {
         None
     }
+    /// Whether a source of the event opens in the citation editor from here.
+    fn can_open_citation(&self) -> bool {
+        false
+    }
+    /// Open a source of the event in the citation editor.
+    fn open_citation(&mut self, _citation: Handle, _cx: &mut Context<Self>) {}
     /// Whether a block can be deleted from the page.
     fn can_delete(&self, _block: usize) -> bool {
         false
@@ -656,7 +662,8 @@ impl EventBlock {
             .update(cx, |s, cx| s.set_value(title, window, cx));
     }
 
-    fn load_lists(&mut self, db: &DbGeneric) {
+    /// The sources and the people present, as the tree has them.
+    pub fn load_lists(&mut self, db: &DbGeneric) {
         self.citations = self
             .base
             .get_citation_list()
@@ -881,6 +888,17 @@ impl EventBlock {
             event.set_place_handle(handle.unwrap_or_default());
             new_place = new;
         }
+        Some(self.form_of(event, new_place, choices, cx))
+    }
+
+    /// The form of `event`, which already has its type, its date and its place, with what the block holds besides: the citations kept, the new sources, the images, the notes and the people present. The event window (`crate::editor::EventEditor`) has its own fields for the first three.
+    pub fn form_of(
+        &self,
+        mut event: Event,
+        new_place: Option<String>,
+        choices: &Choices,
+        cx: &App,
+    ) -> EventForm {
         event.set_citation_list(self.citations.iter().map(|c| c.handle.clone()).collect());
         let citation = |source: &NewSource, page: String| match source {
             NewSource::Link { url, .. } => NewCitation::Link(url.clone()),
@@ -902,7 +920,7 @@ impl EventBlock {
             self.typed_source(choices, cx)
                 .map(|source| citation(&source, String::new())),
         );
-        Some(EventForm {
+        EventForm {
             event,
             new_place,
             citations,
@@ -911,7 +929,7 @@ impl EventBlock {
             participants: self.added.iter().map(|p| p.participant.clone()).collect(),
             removed_participants: self.removed.clone(),
             remove: false,
-        })
+        }
     }
 
     /// Add someone to the event, with the role chosen.

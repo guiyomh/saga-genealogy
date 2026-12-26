@@ -1,6 +1,6 @@
 //! The full-screen document view of the D5 mockup, drawn: the image on a dark ground with zoom, fit and black and white, the previous and next documents of the person or family and their strip of thumbnails; on the right, the sources and citations, the people on the document with their regions, the transcription and what else uses the document.
 //!
-//! The regions of the people (`MediaRef` rectangles) are drawn on the image; a person's region can be drawn or redrawn with the mouse, with the rules of gramps/gui/widgets/selectionwidget.py (`crate::selection`), and the workspace saves it (`crate::document::save_region`). A click on a region selects its person, as the selection widget's click does. Rotation, contrast, download and replacing the file of the mockup are not in this batch (`port/notes.md`, M7).
+//! The regions of the people (`MediaRef` rectangles) are drawn on the image; a person's region can be drawn or redrawn with the mouse, with the rules of gramps/gui/widgets/selectionwidget.py (`crate::selection`), and the workspace saves it (`crate::document::save_region`). A click on a region selects its person, as the selection widget's click does. The picture can be turned by quarter turns, for the eye only (`DocumentView::rotate`); contrast, download and replacing the file of the mockup are not in this batch (`port/notes.md`, M7).
 
 use std::cell::Cell;
 use std::path::PathBuf;
@@ -111,6 +111,10 @@ pub struct DocumentView {
     pub scale: Option<f64>,
     pan: Point<Pixels>,
     pub black_and_white: bool,
+    /// The quarter turns clockwise the picture is shown with: for the eye only, the file and the regions stay as they are.
+    pub turns: u8,
+    /// What the button that leaves the view says: "Back to the sheet", or "Close" from a list.
+    pub back_label: String,
     pub drawing: Option<DrawTarget>,
     drag: Option<Drag>,
     /// The reading of the handwriting, in place of the information panel.
@@ -138,7 +142,27 @@ impl Focusable for DocumentView {
 
 /// Decode an image for the screen, in BGRA as GPUI draws it, in grey when asked.
 pub fn render_image(path: &str, black_and_white: bool) -> Result<Arc<RenderImage>, String> {
+    render_turned(path, black_and_white, 0)
+}
+
+/// A region in percent of the picture, as it lies once the picture is turned `turns` quarter turns clockwise.
+pub fn turned(rect: [i32; 4], turns: u8) -> [i32; 4] {
+    (0..turns % 4).fold(rect, |[x1, y1, x2, y2], _| [100 - y2, x1, 100 - y1, x2])
+}
+
+/// `render_image`, the picture turned `turns` quarter turns clockwise.
+pub fn render_turned(
+    path: &str,
+    black_and_white: bool,
+    turns: u8,
+) -> Result<Arc<RenderImage>, String> {
     let mut picture = imageutil::open(std::path::Path::new(path)).map_err(|e| e.to_string())?;
+    picture = match turns % 4 {
+        1 => picture.rotate90(),
+        2 => picture.rotate180(),
+        3 => picture.rotate270(),
+        _ => picture,
+    };
     if picture.width().max(picture.height()) > MAX_TEXTURE {
         picture = picture.resize(
             MAX_TEXTURE,
@@ -180,6 +204,8 @@ impl DocumentView {
             scale: None,
             pan: Point::default(),
             black_and_white: false,
+            turns: 0,
+            back_label: tr("Back to the sheet"),
             drawing: None,
             drag: None,
             reading: None,
@@ -218,6 +244,7 @@ impl DocumentView {
         if !same {
             self.scale = None;
             self.pan = Point::default();
+            self.turns = 0;
             self.selected = None;
             self.image = None;
             self.load(cx);
@@ -239,14 +266,18 @@ impl DocumentView {
         };
         self.loading = true;
         let gray = self.black_and_white;
+        let turns = self.turns;
         let handle = self.document.handle.clone();
         let task = cx
             .background_executor()
-            .spawn(async move { render_image(&path, gray) });
+            .spawn(async move { render_turned(&path, gray, turns) });
         cx.spawn(async move |this, cx| {
             let result = task.await;
             let _ = this.update(cx, |this, cx| {
-                if this.document.handle != handle || this.black_and_white != gray {
+                if this.document.handle != handle
+                    || this.black_and_white != gray
+                    || this.turns != turns
+                {
                     return;
                 }
                 this.loading = false;
@@ -265,6 +296,28 @@ impl DocumentView {
         self.black_and_white = !self.black_and_white;
         self.load(cx);
         cx.notify();
+    }
+
+    /// The size of the picture as it is shown: its sides change places at an odd quarter turn.
+    pub fn size(&self) -> (u32, u32) {
+        let (w, h) = self.document.size();
+        if self.turns % 2 == 1 { (h, w) } else { (w, h) }
+    }
+
+    fn turn_to(&mut self, turns: u8, cx: &mut Context<Self>) {
+        self.turns = turns % 4;
+        self.scale = None;
+        self.pan = Point::default();
+        self.drag = None;
+        self.image = None;
+        self.load(cx);
+        cx.notify();
+    }
+
+    /// Turn the picture a quarter turn clockwise, for a record scanned on its side: nothing is written, and a region is drawn on the picture as the file has it.
+    pub fn rotate(&mut self, cx: &mut Context<Self>) {
+        self.drawing = None;
+        self.turn_to(self.turns + 1, cx);
     }
 
     /// The width of the panel on the right.
@@ -338,7 +391,7 @@ impl DocumentView {
 
     /// The scale that fits the picture in its area.
     pub fn fit_scale(&self) -> f64 {
-        let (w, h) = self.document.size();
+        let (w, h) = self.size();
         if w == 0 || h == 0 {
             return 1.0;
         }
@@ -371,7 +424,7 @@ impl DocumentView {
         let allowed = if ratio > 1. {
             selection::can_zoom_in(now)
         } else {
-            selection::can_zoom_out(self.document.size(), now)
+            selection::can_zoom_out(self.size(), now)
         };
         if !allowed {
             return;
@@ -400,7 +453,7 @@ impl DocumentView {
 
     /// Where the picture is drawn, in window coordinates.
     pub fn image_frame(&self) -> Bounds<Pixels> {
-        let (w, h) = self.document.size();
+        let (w, h) = self.size();
         let scale = self.current_scale() as f32;
         let image_size = size(px(w as f32 * scale), px(h as f32 * scale));
         let area = self.area();
@@ -450,6 +503,9 @@ impl DocumentView {
         if let DrawTarget::Person(i) = &target {
             self.selected = Some(*i);
         }
+        if self.turns != 0 {
+            self.turn_to(0, cx);
+        }
         self.drawing = Some(target);
         cx.notify();
     }
@@ -463,7 +519,7 @@ impl DocumentView {
     ) {
         let screen = |p: Point<Pixels>| (f64::from(f32::from(p.x)), f64::from(f32::from(p.y)));
         let region = selection::drag_region(
-            self.document.size(),
+            self.size(),
             self.to_image(start),
             self.to_image(end),
             screen(start),
@@ -506,7 +562,7 @@ impl DocumentView {
 
     /// Select the person of the smallest region under a window position.
     fn select_at(&mut self, position: Point<Pixels>) {
-        let (w, h) = self.document.size();
+        let (w, h) = self.size();
         if w == 0 || h == 0 {
             return;
         }
@@ -518,8 +574,13 @@ impl DocumentView {
             .iter()
             .enumerate()
             .filter_map(|(i, p)| {
-                p.rect
-                    .map(|r| (i, selection::order_coordinates((r[0], r[1]), (r[2], r[3]))))
+                p.rect.map(|r| {
+                    let r = turned(
+                        selection::order_coordinates((r[0], r[1]), (r[2], r[3])),
+                        self.turns,
+                    );
+                    (i, r)
+                })
             })
             .collect();
         let rects: Vec<[i32; 4]> = regions.iter().map(|(_, r)| *r).collect();
@@ -658,6 +719,10 @@ impl DocumentView {
                         .on_click(cx.listener(|this, _, _, cx| this.fit(cx))),
                     )
                     .child(
+                        Self::tool("document-rotate", tr("Rotate"), "↻", self.turns != 0)
+                            .on_click(cx.listener(|this, _, _, cx| this.rotate(cx))),
+                    )
+                    .child(
                         Self::tool(
                             "document-bw",
                             tr("Black and white"),
@@ -720,7 +785,10 @@ impl DocumentView {
                 let Some(r) = person.rect else {
                     continue;
                 };
-                let r = selection::order_coordinates((r[0], r[1]), (r[2], r[3]));
+                let r = turned(
+                    selection::order_coordinates((r[0], r[1]), (r[2], r[3])),
+                    self.turns,
+                );
                 let selected = self.selected == Some(i);
                 let left = frame.size.width * (r[0] as f32 / 100.);
                 let top = frame.size.height * (r[1] as f32 / 100.);
@@ -754,6 +822,7 @@ impl DocumentView {
                     );
             }
             if let Some(r) = self.reading.as_ref().and_then(|r| r.read(cx).area(0)) {
+                let r = turned(r, self.turns);
                 picture = picture.child(
                     div()
                         .id("document-record")
@@ -1314,8 +1383,25 @@ impl DocumentView {
                     .border_t_1()
                     .border_color(rgb(theme::LINE))
                     .flex()
+                    .gap_2()
+                    .when(self.writable, |d| {
+                        let media = doc.handle.clone();
+                        d.child(
+                            crate::editor::button(
+                                "document-edit-media",
+                                tr("Edit the media"),
+                                false,
+                            )
+                            .debug_selector(|| "document-edit-media".to_owned())
+                            .on_click(cx.listener(
+                                move |_, _, _, cx| {
+                                    cx.emit(DocumentEvent::Open(ObjKey::Media, media.clone()))
+                                },
+                            )),
+                        )
+                    })
                     .child(
-                        crate::editor::button("document-back", tr("Back to the sheet"), true)
+                        crate::editor::button("document-back", self.back_label.clone(), true)
                             .flex_1()
                             .text_center()
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),

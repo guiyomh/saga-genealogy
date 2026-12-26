@@ -517,6 +517,7 @@ pub fn render(
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<(Navigate, Navigate, Navigate)>,
     media: Option<&MediaNav>,
+    tags: crate::sheet_view::TagMarks,
     width: f32,
 ) -> AnyElement {
     let wide = width >= TWO_COLUMNS;
@@ -560,6 +561,43 @@ pub fn render(
                 .text_size(px(13.))
                 .child(sheet.relationship.clone()),
         )
+        .when(sheet.private, |d| {
+            d.child(
+                div()
+                    .id("family-private")
+                    .debug_selector(|| "family-private".to_owned())
+                    .flex()
+                    .items_center()
+                    .gap_1()
+                    .px_2()
+                    .rounded(px(8.))
+                    .border_1()
+                    .border_color(rgb(colors::PRIVATE))
+                    .text_size(px(13.))
+                    .text_color(rgb(colors::PRIVATE))
+                    .child(crate::sheet_view::icon("lock", 13., colors::PRIVATE))
+                    .child(tr("Private")),
+            )
+        })
+        .children(sheet.tags.iter().enumerate().map(|(i, (name, color))| {
+            let selector = format!("family-tag-{i}");
+            div()
+                .id(gpui::ElementId::Name(selector.clone().into()))
+                .debug_selector(move || selector.clone())
+                .flex()
+                .items_center()
+                .gap_1()
+                .px_2()
+                .rounded(px(8.))
+                .border_1()
+                .border_color(rgb(color.unwrap_or(0xd5dadf)))
+                .text_size(px(13.))
+                .when_some(*color, |d, color| {
+                    d.child(div().size(px(8.)).rounded_full().bg(rgb(color)))
+                })
+                .child(name.clone())
+        }))
+        .children(tags.elements("family"))
         .children(edit.map(|(edit, delete, merge)| {
             let action = |id: &'static str, text: String, on_click: Navigate| {
                 div()

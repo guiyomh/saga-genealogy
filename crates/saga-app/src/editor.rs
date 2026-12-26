@@ -12,8 +12,6 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
-use saga_model::citation::Citation;
-use saga_model::citationbase::CitationBase;
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::eventroletype::EventRoleType;
@@ -22,6 +20,7 @@ use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
 
+use crate::event_block::{Choices, EventBlock, EventPage, OpenEvent, OpenNote, refresh_notes};
 use crate::i18n::{gramps, tr};
 use crate::theme;
 
@@ -299,19 +298,22 @@ pub fn value(state: &Entity<InputState>, cx: &gpui::App) -> String {
     state.read(cx).value().to_string()
 }
 
-/// The entries of `items` whose label contains `query` (case ignored), at most `max`.
+/// The entries of `items` whose label holds every word of `query`, in any order, accents and case aside (`crate::search::fold`), at most `max`.
 pub fn matches<'a>(
     items: &'a [(Handle, String)],
     query: &str,
     max: usize,
 ) -> Vec<&'a (Handle, String)> {
-    let query = query.trim().to_lowercase();
+    let query = crate::search::fold(query.trim());
     if query.is_empty() {
         return Vec::new();
     }
     items
         .iter()
-        .filter(|(_, label)| label.to_lowercase().contains(&query))
+        .filter(|(_, label)| {
+            let label = crate::search::fold(label);
+            query.split_whitespace().all(|word| label.contains(word))
+        })
         .take(max)
         .collect()
 }
@@ -376,12 +378,17 @@ pub fn confidence_labels() -> [String; 5] {
 pub enum EventRequest {
     /// A new place, in the place editor.
     NewPlace,
-    /// A new source, in the source editor.
-    NewSource,
     /// One of the event's citations, in the citation editor.
     Citation(Handle),
     /// Delete the event, after Gramps' questions.
     Delete(Handle),
+}
+
+/// Whose event the editor opens: the person or the family, the role of their reference and the title of the window.
+pub struct EventOwner {
+    pub target: EventTarget,
+    pub role: EventRoleType,
+    pub title: String,
 }
 
 /// The D7 editor.
@@ -400,31 +407,54 @@ pub struct EventEditor {
     pub place: Option<(Handle, String)>,
     description: Entity<InputState>,
     saga_id: Entity<InputState>,
-    source_query: Entity<InputState>,
-    sources: Vec<(Handle, String)>,
-    pub source: Option<(Handle, String)>,
-    page: Entity<InputState>,
-    pub confidence: i64,
-    /// The event's citations: handle and "Source, page".
-    citations: Vec<(Handle, String)>,
+    /// The sources, the images, the people present and the notes: the block of the pages that edit a person or a union (`crate::event_block`), so that an event is given the same things wherever it is edited. Its own date and place are not shown: the window has them.
+    pub blocks: Vec<EventBlock>,
+    choices: Choices,
     title: String,
     error: Option<(String, String)>,
 }
 
 impl EventEmitter<EditorEvent> for EventEditor {}
 impl EventEmitter<EventRequest> for EventEditor {}
+impl EventEmitter<OpenEvent> for EventEditor {}
+impl EventEmitter<OpenNote> for EventEditor {}
+
+impl EventPage for EventEditor {
+    fn blocks(&self) -> &[EventBlock] {
+        &self.blocks
+    }
+    fn blocks_mut(&mut self) -> &mut [EventBlock] {
+        &mut self.blocks
+    }
+    fn choices(&self) -> &Choices {
+        &self.choices
+    }
+    fn has_event(&self, person: &Handle) -> bool {
+        matches!(&self.target, EventTarget::Person(owner) if owner == person)
+    }
+    fn can_open_citation(&self) -> bool {
+        true
+    }
+    fn open_citation(&mut self, citation: Handle, cx: &mut Context<Self>) {
+        cx.emit(EventRequest::Citation(citation));
+    }
+}
 
 impl EventEditor {
     /// An editor of `event` (a new `Event::default()` or one of the tree) for `target`, with the role of its reference. `places` and `sources` are the tree's, with their titles.
     pub fn new(
         db: &DbGeneric,
-        target: EventTarget,
+        owner: EventOwner,
         event: Event,
-        role: EventRoleType,
-        title: String,
+        people: Vec<(Handle, String)>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
+        let EventOwner {
+            target,
+            role,
+            title,
+        } = owner;
         let places: Vec<(Handle, String)> = db
             .iter_places()
             .filter_map(Result::ok)
@@ -434,11 +464,6 @@ impl EventEditor {
                     .unwrap_or_default();
                 Some((p.handle.clone()?, title))
             })
-            .collect();
-        let sources: Vec<(Handle, String)> = db
-            .iter_sources()
-            .filter_map(Result::ok)
-            .filter_map(|s| Some((s.handle.clone()?, s.get_title().clone())))
             .collect();
         let place = places
             .iter()
@@ -468,11 +493,23 @@ impl EventEditor {
             event.get_saga_id().map(String::as_str).unwrap_or_default(),
             gramps("ID"),
         );
-        let source_query = text_input(window, cx, "", tr("Search a source"));
-        let page = text_input(window, cx, "", gramps("Volume/Page"));
-        let citations = citation_lines(db, event.get_citation_list());
+        let owner = match &target {
+            EventTarget::Person(owner) => Some(owner.clone()),
+            EventTarget::Family(_) => None,
+        };
+        let mut block = EventBlock::new(
+            db,
+            event.clone(),
+            owner.as_ref(),
+            "event".to_owned(),
+            &[],
+            window,
+            cx,
+        );
+        block.open = true;
         EventEditor {
-            citations,
+            blocks: vec![block],
+            choices: Choices::new(db, people),
             target,
             base: event,
             role,
@@ -485,11 +522,6 @@ impl EventEditor {
             place,
             description,
             saga_id,
-            source_query,
-            sources,
-            source: None,
-            page,
-            confidence: Citation::CONF_NORMAL,
             title,
             error: None,
         }
@@ -547,23 +579,19 @@ impl EventEditor {
     }
 
     /// A source made in the source editor: offered and chosen.
-    pub fn add_source(&mut self, source: (Handle, String), cx: &mut Context<Self>) {
-        if !self.sources.contains(&source) {
-            self.sources.push(source.clone());
+    /// Show the citations and the notes of the event as the tree has them now, after an editor opened from the window saved one.
+    pub fn refresh_lists(&mut self, db: &DbGeneric, window: &mut Window, cx: &mut Context<Self>) {
+        let found = self
+            .base
+            .handle
+            .as_deref()
+            .and_then(|h| db.get_event_from_handle(h).ok());
+        if let Some(found) = found {
+            self.blocks[0].refresh(db, Some(found), window, cx);
+            self.blocks[0].load_lists(db);
+            refresh_notes(self.blocks[0].notes.iter_mut(), db, window, cx);
+            cx.notify();
         }
-        self.set_source(Some(source), cx);
-    }
-
-    /// Reload the citations' lines, after the citation editor saved one.
-    pub fn refresh_citations(&mut self, db: &DbGeneric, cx: &mut Context<Self>) {
-        self.citations = citation_lines(db, self.base.get_citation_list());
-        cx.notify();
-    }
-
-    /// Choose the source of the citation.
-    pub fn set_source(&mut self, source: Option<(Handle, String)>, cx: &mut Context<Self>) {
-        self.source = source;
-        cx.notify();
     }
 
     /// The event as the editor shows it.
@@ -587,25 +615,14 @@ impl EventEditor {
         event
     }
 
-    /// The new citation of the chosen source, if any, with a handle of its own so that the event can cite it in the same transaction.
-    pub fn citation(&self, cx: &gpui::App) -> Option<Citation> {
-        let (source, _) = self.source.as_ref()?;
-        let mut citation = Citation::new();
-        citation.handle = Some(saga_db::id::create_id());
-        citation.set_reference_handle(Some(source.clone()));
-        citation.set_page(value(&self.page, cx));
-        citation.set_confidence_level(self.confidence);
-        Some(citation)
+    /// What the window saves: the event of its fields, with the sources, the images, the notes and the people of its block.
+    pub fn form(&self, cx: &gpui::App) -> saga_usecases::event_form::EventForm {
+        self.blocks[0].form_of(self.event(cx), None, &self.choices, cx)
     }
 
-    /// The event with the new citation, if any, cited.
-    pub fn event_and_citation(&self, cx: &gpui::App) -> (Event, Option<Citation>) {
-        let mut event = self.event(cx);
-        let citation = self.citation(cx);
-        if let Some(handle) = citation.as_ref().and_then(|c| c.handle.clone()) {
-            event.add_citation(handle);
-        }
-        (event, citation)
+    /// What the window would save, as text to compare.
+    pub fn state(&self, cx: &gpui::App) -> String {
+        format!("{:?} {:?}", self.form(cx), self.role)
     }
 
     fn render_left(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -705,56 +722,12 @@ impl EventEditor {
             .child(roles)
     }
 
+    /// The sources of the event, with the field that takes the link of a record: the block of the pages.
     fn render_right(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let source_query = value(&self.source_query, cx);
-        let mut source_list = div().flex().flex_col();
-        for (i, (handle, title)) in matches(&self.sources, &source_query, 6)
-            .into_iter()
-            .enumerate()
-        {
-            let choice = (handle.clone(), title.clone());
-            source_list = source_list.child(
-                div()
-                    .id(("source-match", i))
-                    .role(Role::ListBoxOption)
-                    .aria_label(title.clone())
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .text_sm()
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.set_source(Some(choice.clone()), cx);
-                        this.source_query
-                            .update(cx, |s, cx| s.set_value(String::new(), window, cx));
-                    }))
-                    .child(title.clone()),
-            );
-        }
-        let mut confidence = div().flex().flex_wrap().gap_1();
-        for (level, text) in confidence_labels().into_iter().enumerate() {
-            let level = level as i64;
-            confidence = confidence.child(
-                chip(
-                    format!("confidence-{level}"),
-                    text,
-                    self.confidence == level,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.confidence = level;
-                    cx.notify();
-                })),
-            );
-        }
-        let mut cited = div().flex().flex_col().gap_1();
-        for (i, (handle, line)) in self.citations.iter().enumerate() {
-            let handle = handle.clone();
-            cited = cited.child(link(format!("event-citation-{i}"), line.clone()).on_click(
-                cx.listener(move |_, _, _, cx| cx.emit(EventRequest::Citation(handle.clone()))),
-            ));
-        }
+        let block = &self.blocks[0];
         div()
+            .id("event-sources")
+            .debug_selector(|| "event-sources".to_owned())
             .w(px(330.))
             .flex_none()
             .flex()
@@ -763,49 +736,57 @@ impl EventEditor {
             .p_4()
             .rounded(px(12.))
             .bg(rgb(theme::BG))
-            .when(!self.citations.is_empty(), |d| {
-                d.child(label(tr("Source Citations"))).child(cited)
-            })
             .child(label(gramps("Source")))
-            .child(
-                div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .child(
-                        div()
-                            .flex_1()
-                            .text_sm()
-                            .text_color(rgb(if self.source.is_some() {
-                                theme::INK
-                            } else {
-                                theme::MUTED
-                            }))
-                            .child(
-                                self.source
-                                    .as_ref()
-                                    .map_or_else(|| tr("No source"), |(_, title)| title.clone()),
-                            ),
-                    )
-                    .when(self.source.is_some(), |d| {
-                        d.child(
-                            link("source-clear", tr("Remove"))
-                                .on_click(cx.listener(|this, _, _, cx| this.set_source(None, cx))),
-                        )
-                    }),
-            )
-            .child(Input::new(&self.source_query))
-            .child(source_list)
-            .child(
-                link("event-new-source", tr("New source…"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(EventRequest::NewSource))),
-            )
-            .when(self.source.is_some(), |d| {
-                d.child(label(gramps("Volume/Page")))
-                    .child(Input::new(&self.page))
-                    .child(label(gramps("Confidence")))
-                    .child(confidence)
-            })
+            .child(crate::form_page::render_sources(self, 0, block, cx))
+    }
+
+    /// The people present and the notes of the event, under its fields: the block of the pages.
+    fn render_more(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let block = &self.blocks[0];
+        let key = block.key.clone();
+        let mut more = div()
+            .id("event-more")
+            .debug_selector(|| "event-more".to_owned())
+            .flex()
+            .flex_col()
+            .gap_3();
+        if block.show_people || !block.participants.is_empty() || !block.added.is_empty() {
+            more = more
+                .child(label(tr("Witnesses")))
+                .child(crate::form_page::render_people(self, 0, block, cx));
+        }
+        for (i, note) in block.notes.iter().enumerate().filter(|(_, n)| !n.off) {
+            more = more
+                .child(label(gramps("Note")))
+                .child(crate::form_page::render_note(
+                    format!("{key}-note-{i}"),
+                    note,
+                    cx,
+                    move |page: &mut Self| &mut page.blocks[0].notes[i],
+                ));
+        }
+        more.child(
+            div()
+                .flex()
+                .gap_4()
+                .when(!block.show_people, |d| {
+                    d.child(crate::form_page::action(
+                        format!("{key}-people"),
+                        tr("+ Witness"),
+                        cx,
+                        |this: &mut Self, _, cx| {
+                            this.blocks[0].show_people = true;
+                            cx.notify();
+                        },
+                    ))
+                })
+                .child(crate::form_page::action(
+                    format!("{key}-note"),
+                    tr("+ Note"),
+                    cx,
+                    |this: &mut Self, window, cx| this.add_block_note(0, window, cx),
+                )),
+        )
     }
 }
 
@@ -857,7 +838,16 @@ impl Render for EventEditor {
                     .flex()
                     .gap_6()
                     .items_start()
-                    .child(self.render_left(cx))
+                    .child(
+                        div()
+                            .flex_1()
+                            .min_w_0()
+                            .flex()
+                            .flex_col()
+                            .gap_4()
+                            .child(self.render_left(cx))
+                            .child(self.render_more(cx)),
+                    )
                     .child(self.render_right(cx)),
             )
             .into_any_element();

@@ -43,6 +43,8 @@ Nothing enters the tree before **Save**, except a new person, added as soon as y
 
 On the sheet, the **Edit** button opens the page of the person: their civil status, birth, baptism, death, burial, notes and attributes. The pencil of one of these events, in **Their life**, opens the same page at the right place.
 
+Under the name, **+ Tag** files the person under a word of your choice ("To check", "Mother's side"…): type it, then Enter. Saga offers the tags that already exist and creates the others; the cross of a tag takes it off. The page of a union has the same button. A person marked private bears a padlock.
+
 ![The page that edits a person](../images/en/edit-person.webp)
 
 - **The place**: type its first letters, then choose it in the list. A place the tree does not have is created when you save.
@@ -57,7 +59,10 @@ On the right, **On this page** shows what is sourced, what is still to be source
 
 1. Choose **Add…**, then **Event**; or click the pencil of an existing event. A marriage is edited on the page of the union.
 2. Choose the type, date and place. A date can be exact, or "about", "before", "after", "between".
-3. On the right, look for the source of the information, or create it with **New source…**.
+3. On the right, paste the link of the record with **Paste a link**, or type the title of the source: Saga offers those of the tree, and creates the one that does not exist yet. **+ Image** attaches the image of the record.
+4. Under the role, **+ Witness** adds the people present (witness, godfather, godmother, informant) and **+ Note** a note.
+
+This window and the page of the person offer the same fields for an event: what you do in one can be done in the other. **Undo** takes back the whole event at once, with its source, its witnesses and its note.
 
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 
@@ -90,11 +95,15 @@ In the tree, a click shows a preview, a double click centres on the person, and 
 
 In **Search**, type words in any order: name, place, year. `Moreau 18*` finds the Moreaus and the events of the years 1800 to 1899. **Sounds like** also finds similar spellings of a name.
 
+The filter at the top of each list (people, events, places, sources…) reads a text the same way: the words in any order, with or without accents and capitals. When nothing matches, the list shows **No result**.
+
 ![A search in the tree](../images/en/search.webp)
 
 ## Make mistakes safely
 
 Every change can be undone, a merge or a deletion included, as long as the tree stays open. There are two exceptions: an import into the open tree cannot be undone, and a few repair tools clear the history, after warning you.
+
+Before it deletes anything, Saga asks a single question: it names what you delete, for example **Delete “Register of Rosult”?**, and says what uses it in the tree.
 
 | Action | Mac | Linux |
 |---|---|---|
@@ -109,4 +118,4 @@ Every change can be undone, a merge or a deletion included, as long as the tree 
 | Close the tree | ⌘W | Ctrl+W |
 | Preferences | ⌘, | Ctrl+, |
 
-On Linux, Saga has no menu bar: where a text of Saga says "Edit > Undo", use Ctrl+Z.
+At the foot of the left column, two arrows undo and redo the last change, and the **•••** button opens **Preferences…**, **Rename Family Tree…**, **Close the tree** and **About Saga**. On Linux and Windows, where Saga has no menu bar, this is where you find them.

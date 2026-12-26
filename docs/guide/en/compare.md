@@ -29,4 +29,4 @@ Saga writes the dates and the places your way: “VERTOU (44)” becomes your pl
 
 ## Check
 
-Everything added cites “Family tree of…” as its source, with a low confidence: a tree is not a record. Look for the record, then replace this source. **Edit > Undo** takes it all back.
+Everything added cites “Family tree of…” as its source, with a low confidence: a tree is not a record. Look for the record, then replace this source. **Undo** takes it all back.

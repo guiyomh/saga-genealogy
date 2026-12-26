@@ -240,6 +240,9 @@ impl ReportsView {
         let before = choice.clone();
         change(choice);
         if *choice != before {
+            if choice.paper != before.paper {
+                crate::preferences::set_paper_chosen(true);
+            }
             self.keep_book_paper(cx);
             self.refresh_layout(cx);
             cx.notify();
@@ -715,7 +718,7 @@ impl ReportsView {
                     .on_click(cx.listener(|this, _, _, cx| this.overview(cx)))
                     .child(tr("Reports")),
             );
-        for group in reports::grouped() {
+        for shelf in reports::shelves() {
             list = list.child(
                 div()
                     .px_2()
@@ -729,22 +732,23 @@ impl ReportsView {
                     .text_color(rgb(theme::MUTED))
                     .child(
                         gpui::svg()
-                            .path(crate::assets::icon(reports::group_icon(group.category)))
+                            .path(crate::assets::icon(shelf.icon))
                             .size(px(14.))
                             .flex_none()
                             .text_color(rgb(theme::MUTED)),
                     )
-                    .child(group.label.to_uppercase()),
+                    .child(tr(shelf.label).to_uppercase()),
             );
-            for pdata in group.reports {
-                let id = pdata.id;
-                let active = self.screen == Some(id);
+            for entry in shelf.entries {
+                let id = entry.first();
+                let active = self.screen.is_some_and(|screen| entry.has(screen));
+                let name = tr(entry.name);
                 list = list.child(
                     div()
                         .id(SharedString::from(format!("report-{id}")))
                         .debug_selector(move || format!("report-{id}"))
                         .role(Role::Button)
-                        .aria_label(pdata.name())
+                        .aria_label(name.clone())
                         .ml(px(22.))
                         .px_2()
                         .py_1()
@@ -758,7 +762,7 @@ impl ReportsView {
                         })
                         .when(!active, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
                         .on_click(cx.listener(move |this, _, window, cx| this.open(id, window, cx)))
-                        .child(pdata.name()),
+                        .child(name),
                 );
             }
         }
@@ -767,17 +771,32 @@ impl ReportsView {
 
     fn render_overview(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut body = div().flex().flex_col().gap_4().max_w(px(820.));
-        for group in reports::grouped() {
-            let mut card = card(format!("overview-{}", group.category))
+        for shelf in reports::shelves() {
+            let mut card = card(format!("overview-{}", shelf.key))
                 .gap_2()
-                .child(crate::editor::label(group.label.clone()));
-            for pdata in group.reports {
-                let id = pdata.id;
+                .child(crate::editor::label(tr(shelf.label)));
+            for entry in shelf.entries {
+                let id = entry.first();
+                let name = tr(entry.name);
+                // What the entry makes: its choices, or what Gramps says of its report.
+                let about = if entry.variants.len() > 1 {
+                    entry
+                        .variants
+                        .iter()
+                        .map(|(choice, _)| tr(choice))
+                        .collect::<Vec<_>>()
+                        .join(" · ")
+                } else {
+                    reports::report(id)
+                        .map(|pdata| reports::wording(&pdata.description()))
+                        .unwrap_or_default()
+                };
                 card = card.child(
                     div()
                         .id(SharedString::from(format!("overview-{id}")))
+                        .debug_selector(move || format!("overview-{id}"))
                         .role(Role::Button)
-                        .aria_label(pdata.name())
+                        .aria_label(name.clone())
                         .flex()
                         .flex_col()
                         .gap(px(2.))
@@ -790,9 +809,9 @@ impl ReportsView {
                             div()
                                 .text_size(px(15.))
                                 .font_weight(FontWeight::MEDIUM)
-                                .child(pdata.name()),
+                                .child(name),
                         )
-                        .child(muted(reports::wording(&pdata.description()))),
+                        .child(muted(about)),
                 );
             }
             body = body.child(card);
@@ -804,15 +823,45 @@ impl ReportsView {
         let Some(form) = &self.form else {
             return muted(tr("This report cannot be made on this tree.")).into_any_element();
         };
-        let place = match self.books.name() {
-            Some(book) => format!("{} › {book}", tr("Books")),
-            None => reports::grouped()
+        let of_book = self.books.item.is_some();
+        // In Saga's list the report bears the name of its entry, and the entry's other reports are a choice under it; in a book, and for a report the list does not have, Gramps' name.
+        let listed = reports::entry_of(form.pdata.id).filter(|_| !of_book);
+        let place = match (self.books.name(), &listed) {
+            (Some(book), _) => format!("{} › {book}", tr("Books")),
+            (None, Some((shelf, _))) => tr(shelf.label),
+            (None, None) => reports::grouped()
                 .into_iter()
                 .find(|g| g.category == form.pdata.category)
                 .map(|g| g.label)
                 .unwrap_or_default(),
         };
-        let of_book = self.books.item.is_some();
+        let title = match &listed {
+            Some((_, entry)) => tr(entry.name),
+            None => reports::wording(&form.pdata.name()),
+        };
+        let variants = listed
+            .as_ref()
+            .filter(|(_, entry)| entry.variants.len() > 1)
+            .map(|(_, entry)| {
+                let mut line = div()
+                    .id("report-variants")
+                    .debug_selector(|| "report-variants".to_owned())
+                    .flex()
+                    .flex_wrap()
+                    .gap_2()
+                    .pt_1();
+                for (choice, id) in entry.variants.clone() {
+                    let selector = format!("report-variant-{id}");
+                    line = line.child(
+                        chip(selector.clone(), tr(choice), form.pdata.id == id)
+                            .debug_selector(move || selector.clone())
+                            .on_click(
+                                cx.listener(move |this, _, window, cx| this.open(id, window, cx)),
+                            ),
+                    );
+                }
+                line
+            });
         let mut body =
             div().flex().flex_col().gap_4().max_w(px(820.)).child(
                 div()
@@ -835,9 +884,10 @@ impl ReportsView {
                                     .font_family(fonts::TITLE)
                                     .text_size(px(26.))
                                     .font_weight(FontWeight::SEMIBOLD)
-                                    .child(reports::wording(&form.pdata.name())),
+                                    .child(title),
                             )
-                            .child(muted(reports::wording(&form.pdata.description()))),
+                            .child(muted(reports::wording(&form.pdata.description())))
+                            .children(variants),
                     )
                     .child(
                         div()

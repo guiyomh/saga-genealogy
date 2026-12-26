@@ -59,6 +59,10 @@ pub struct FamilySheet {
     pub father: Option<Spouse>,
     pub mother: Option<Spouse>,
     pub relationship: String,
+    /// Whether the family is marked private.
+    pub private: bool,
+    /// The family's tags: name and colour (`crate::pedigree::parse_color`).
+    pub tags: Vec<(String, Option<u32>)>,
     /// The family node colours of `color_graph_family`.
     pub fill: u32,
     pub border: u32,
@@ -210,6 +214,18 @@ impl FamilySheet {
             father: spouse(db, family.get_father_handle(), handle),
             mother: spouse(db, family.get_mother_handle(), handle),
             relationship: family.get_relationship().to_string(),
+            private: family.private,
+            tags: family
+                .tag_list
+                .iter()
+                .filter_map(|h| db.get_tag_from_handle(h).ok())
+                .map(|tag| {
+                    (
+                        tag.get_name().to_owned(),
+                        crate::pedigree::parse_color(tag.get_color()),
+                    )
+                })
+                .collect(),
             fill: hex(&fill),
             border: hex(&border),
             marriage: marriage_text(db, &family),

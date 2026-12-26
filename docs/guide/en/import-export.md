@@ -23,7 +23,7 @@ Then, in Saga:
 3. Read the report: what the file brought, then the points to examine.
 4. Click **Open the imported tree**.
 
-**Always start by importing into a new tree.** In **Import and export**, the choice **Into this tree** adds the file to the open tree: this is useful to join a branch, but such an import cannot be undone. Make a [backup](settings-and-backups.md#back-up-your-tree) first.
+**Always start by importing into a new tree.** In **Import and export**, this is the choice offered: **Into a new tree**. The choice **Into this tree** adds the file to the open tree: this is useful to join a branch, but such an import cannot be undone. So Saga asks you to confirm, then first makes a copy of the tree as it is; the report of the import says where it is. To go back, open that copy.
 
 A tree file holds the location of the photographs, not the photographs. Copy their folder to the computer too, then tell Saga where it is: see [Where the images are](records-and-media.md#where-the-images-are).
 

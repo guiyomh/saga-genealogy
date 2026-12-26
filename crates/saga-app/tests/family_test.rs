@@ -139,3 +139,27 @@ fn arrows_to_the_families_above_and_below() {
     }
     assert!(ups > 0 && downs > 0);
 }
+
+/// The tags and the private mark of a family, for its page.
+#[test]
+fn tags_and_privacy_of_a_family() {
+    setup();
+    let mut db = example_db();
+    let mut family = db.get_family_from_saga_id("F0017").unwrap().unwrap();
+    let handle = family.handle.clone().unwrap();
+    assert!(!FamilySheet::build(&db, &handle).unwrap().private);
+    let tag = db
+        .with_txn("tag", |db, trans| {
+            let mut tag = saga_model::tag::Tag::new();
+            tag.set_name("To check");
+            tag.set_color("#00ff00");
+            Ok::<_, saga_db::DbError>(db.add_tag(&mut tag, trans))
+        })
+        .unwrap();
+    family.tag_list = vec![tag];
+    family.private = true;
+    saga_usecases::edit::save_family(&mut db, &mut family).unwrap();
+    let sheet = FamilySheet::build(&db, &handle).unwrap();
+    assert!(sheet.private);
+    assert_eq!(sheet.tags, [("To check".to_owned(), Some(0x00ff00))]);
+}

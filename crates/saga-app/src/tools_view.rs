@@ -773,7 +773,7 @@ pub fn run(
                             tool,
                             (
                                 tr("Duplicate records merged"),
-                                tr("%d citations merged into another. Edit > Undo takes it all back.")
+                                tr("%d citations merged into another. Undo takes it all back.")
                                     .replace("%d", &count.to_string()),
                             ),
                         );
@@ -812,7 +812,7 @@ pub fn run(
                             tool,
                             (
                                 tr("Names written"),
-                                tr("%d people changed. Edit > Undo takes it all back.")
+                                tr("%d people changed. Undo takes it all back.")
                                     .replace("%d", &count.to_string()),
                             ),
                         );
@@ -853,7 +853,7 @@ pub fn run(
                             tool,
                             (
                                 tr("Images added"),
-                                tr("%d images added to the tree. Edit > Undo takes it all back.")
+                                tr("%d images added to the tree. Undo takes it all back.")
                                     .replace("%d", &count.to_string()),
                             ),
                         );
@@ -936,7 +936,7 @@ pub fn run(
             match normalizesources::apply(&mut tree.db, &plan, &tr(TRANSACTION)) {
                 Ok(done) => {
                     outcome.changed = Some(tr(TRANSACTION));
-                    let text = tr("%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Edit > Undo takes it all back.")
+                    let text = tr("%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Undo takes it all back.")
                         .replace("%(repositories)d", &done.repositories.to_string())
                         .replace("%(sources)d", &done.sources.to_string())
                         .replace("%(moved)d", &done.citations_moved.to_string())
@@ -962,7 +962,7 @@ pub fn run(
             match places::apply(&mut tree.db, &plan, &tr(places::TRANSACTION)) {
                 Ok(done) => {
                     outcome.changed = Some(tr(places::TRANSACTION));
-                    let text = tr("%(created)d places created, %(changed)d changed, %(merged)d merged. Edit > Undo takes it all back.")
+                    let text = tr("%(created)d places created, %(changed)d changed, %(merged)d merged. Undo takes it all back.")
                         .replace("%(created)d", &done.created.to_string())
                         .replace("%(changed)d", &done.changed.to_string())
                         .replace("%(merged)d", &done.merged.to_string());
@@ -1994,7 +1994,8 @@ impl ToolsView {
             .flex_1()
             .min_h_0()
             .gap_4()
-            .child(self.render_heading(tool, None))
+            // The button stands in the heading, as the other tools': under the limits, it was below the fold of the window.
+            .child(self.render_heading(tool, None).child(run))
             .children(self.error_banner(tool))
             .child(
                 div()
@@ -2002,7 +2003,7 @@ impl ToolsView {
                     .flex_1()
                     .min_h_0()
                     .gap_4()
-                    .child(options.child(div().pt_3().child(run)))
+                    .child(options)
                     .child(results),
             )
             .into_any_element()
@@ -2454,7 +2455,7 @@ impl ToolsView {
                     .child(div().flex_1().child(muted(format!(
                         "{} {}",
                         tr("Double-click on a row to view/edit data"),
-                        tr("The removal is one change, which Edit > Undo takes back.")
+                        tr("The removal is one change, which Undo takes back.")
                     ))))
                     .child(
                         div()
@@ -2718,7 +2719,7 @@ impl ToolsView {
                 .child(div().flex_1().min_w_0().child(muted(format!(
                     "{} {}",
                     tr("Untick a repository or a register to leave it out: the sources with a link to it are left as they are."),
-                    tr("Applying is one change, which Edit > Undo takes back.")
+                    tr("Applying is one change, which Undo takes back.")
                 ))))
                 .child(small("normalize-copy", tr("Copy the preview")).flex_none().on_click(
                     move |_, _, cx: &mut App| {
@@ -2861,7 +2862,7 @@ impl ToolsView {
                     "{} {}",
                     tr("%d citations will be merged into another.")
                         .replace("%d", &merged.to_string()),
-                    tr("Merging is one change, which Edit > Undo takes back.")
+                    tr("Merging is one change, which Undo takes back.")
                 ))))
                 .child(
                     button("records-merge", tr("Merge"), enabled)
@@ -3154,7 +3155,7 @@ impl ToolsView {
                 .child(div().flex_1().min_w_0().child(muted(format!(
                     "{} {}",
                     tr("Names to rewrite: %d.").replace("%d", &count.to_string()),
-                    tr("Applying is one change, which Edit > Undo takes back.")
+                    tr("Applying is one change, which Undo takes back.")
                 ))))
                 .child(
                     button("names-apply", tr("Apply"), enabled)
@@ -3337,7 +3338,7 @@ impl ToolsView {
                 .child(div().flex_1().min_w_0().child(muted(format!(
                     "{} {}",
                     tr("Images ticked: %d.").replace("%d", &choices.len().to_string()),
-                    tr("Adding them is one change, which Edit > Undo takes back.")
+                    tr("Adding them is one change, which Undo takes back.")
                 ))))
                 .child(
                     button("geneanet-add", tr("Add"), enabled)
@@ -3707,7 +3708,7 @@ impl ToolsView {
                 .child(div().flex_1().min_w_0().child(muted(format!(
                     "{} {}",
                     tr("Untick a place to leave it out with what it encloses, or a merge to leave that place as it is. The doubtful merges start unticked."),
-                    tr("Applying is one change, which Edit > Undo takes back.")
+                    tr("Applying is one change, which Undo takes back.")
                 ))))
                 .child(small("places-copy", tr("Copy the preview")).flex_none().on_click(
                     move |_, _, cx: &mut App| {

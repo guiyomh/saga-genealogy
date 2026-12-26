@@ -297,7 +297,7 @@ pub struct ListState {
     pub sort: Option<(usize, bool)>,
     /// The quick filter chosen (0: all).
     pub filter: usize,
-    /// The text filter, lowercased.
+    /// The text filter, folded as the search folds its queries (`crate::search::fold`): lower case, without accents.
     pub text: String,
     /// The rows the rules keep (Gramps' sidebar filter); `None` without rules.
     pub keep: Option<HashSet<Handle>>,
@@ -337,7 +337,7 @@ impl ListState {
     }
 
     pub fn set_text(&mut self, text: &str) {
-        self.text = text.trim().to_lowercase();
+        self.text = crate::search::fold(text.trim());
         self.update();
     }
 
@@ -362,12 +362,18 @@ impl ListState {
     fn kept(&self, row: &Row) -> bool {
         (self.filter == 0 || row.flags & (1 << self.filter) != 0)
             && self.keep.as_ref().is_none_or(|k| k.contains(&row.handle))
-            && (self.text.is_empty()
-                || row
+            && (self.text.is_empty() || {
+                // As the Search section reads a query: every word, in any order and in any column, accents and case aside. Gramps' search bar looks for the text as typed in one column.
+                let cells: Vec<String> = row
                     .cells
                     .iter()
                     .chain([&row.note])
-                    .any(|c| c.to_lowercase().contains(&self.text)))
+                    .map(|cell| crate::search::fold(cell))
+                    .collect();
+                self.text
+                    .split_whitespace()
+                    .all(|word| cells.iter().any(|cell| cell.contains(word)))
+            })
     }
 
     /// Compute the rows shown. A filtered hierarchy shows the rows kept with their ancestors, which are open, as Gramps' tree models add the missing parents of the nodes a filter keeps (gramps/gui/views/treemodels/treebasemodel.py, `TreeBaseModel.add_node` with `add_parent`).
@@ -813,6 +819,8 @@ pub enum ListEvent {
     Selected(ObjKey, Handle),
     /// Open the object's editor (double click, or Edit in the detail panel).
     Open(ObjKey, Handle),
+    /// Look at a media object in the image viewer (double click, or a click on its image in the detail panel); Edit in the detail panel opens its editor.
+    View(Handle),
     /// Add an object of this kind.
     New(ObjKey),
     /// Add an object of this kind in another one: a citation in a source, a source in a repository.
@@ -2226,6 +2234,8 @@ impl ListView {
                         if event.click_count() > 1 && group {
                             this.state.toggle(&handle);
                             cx.notify();
+                        } else if event.click_count() > 1 && key == ObjKey::Media {
+                            cx.emit(ListEvent::View(handle.clone()));
                         } else if event.click_count() > 1 {
                             cx.emit(ListEvent::Open(key, handle.clone()));
                         } else {
@@ -2417,7 +2427,9 @@ impl ListView {
                                     .hover(|d| d.bg(rgb(theme::HOVER)))
                             })
                             .on_click(cx.listener(move |this, event: &gpui::ClickEvent, _, cx| {
-                                if event.click_count() > 1 {
+                                if event.click_count() > 1 && key == ObjKey::Media {
+                                    cx.emit(ListEvent::View(handle.clone()));
+                                } else if event.click_count() > 1 {
                                     cx.emit(ListEvent::Open(key, handle.clone()));
                                 } else {
                                     this.select(&handle, cx);
@@ -2557,9 +2569,9 @@ impl ListView {
                     .bg(rgb(theme::HOVER))
                     .cursor_pointer()
                     .child(img(path).size_full().object_fit(ObjectFit::Contain))
-                    .on_click(cx.listener(move |_, _, _, cx| {
-                        cx.emit(ListEvent::Open(ObjKey::Media, media.clone()))
-                    }))
+                    .on_click(
+                        cx.listener(move |_, _, _, cx| cx.emit(ListEvent::View(media.clone()))),
+                    )
                     .into_any_element(),
             );
         }
@@ -2965,6 +2977,30 @@ impl Render for ListView {
                     .border_color(rgb(theme::LINE))
                     .overflow_hidden()
                     .child(map)
+                    .into_any_element()
+            } else if self.state.visible.is_empty() {
+                // The filter, the quick filter or the rules leave nothing: say so, where an empty table read as a list still loading.
+                div()
+                    .id("list-no-result")
+                    .debug_selector(|| "list-no-result".to_owned())
+                    .flex_1()
+                    .min_h_0()
+                    .flex()
+                    .flex_col()
+                    .items_center()
+                    .pt_16()
+                    .gap_2()
+                    .child(
+                        div()
+                            .font_family(fonts::TITLE)
+                            .text_size(px(20.))
+                            .child(tr("No result")),
+                    )
+                    .child(
+                        div()
+                            .text_color(rgb(theme::MUTED))
+                            .child(tr("Nothing in this list matches the filter.")),
+                    )
                     .into_any_element()
             } else if grid {
                 self.render_grid(window, cx).into_any_element()

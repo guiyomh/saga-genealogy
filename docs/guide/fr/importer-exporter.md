@@ -23,7 +23,7 @@ Puis, dans Saga :
 3. Lisez le compte rendu : ce que le fichier a apporté, puis les points à examiner.
 4. Cliquez sur **Ouvrir l'arbre importé**.
 
-**Importez toujours dans un nouvel arbre pour commencer.** Dans **Import et export**, le choix **Dans cet arbre** ajoute le fichier à l'arbre ouvert : c'est utile pour y joindre une branche, mais un tel import ne s'annule pas. Faites d'abord une [sauvegarde](reglages-et-sauvegardes.md#sauvegarder-votre-arbre).
+**Importez toujours dans un nouvel arbre pour commencer.** Dans **Import et export**, c'est le choix proposé : **Dans un nouvel arbre**. Le choix **Dans cet arbre** ajoute le fichier à l'arbre ouvert : c'est utile pour y joindre une branche, mais un tel import ne s'annule pas. Saga vous demande donc de confirmer, puis fait d'abord une copie de l'arbre tel qu'il est ; le compte rendu de l'import dit où elle se trouve. Pour revenir en arrière, ouvrez cette copie.
 
 Un fichier d'arbre contient l'adresse des photos, pas les photos. Copiez aussi leur dossier sur l'ordinateur, puis indiquez-le à Saga : voir [Où sont les images](actes-et-medias.md#où-sont-les-images).
 

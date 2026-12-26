@@ -354,6 +354,10 @@ async fn inconsistencies_show_the_loops(cx: &mut TestAppContext) {
     tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
     cx.run_until_parked();
     assert!(cx.debug_bounds("loop-none").is_some());
+    // The button that runs the tool is in the heading, above the limits, where it is always in sight.
+    let button = cx.debug_bounds("verify-run").expect("the Run button");
+    let limits = cx.debug_bounds("verify-options").expect("the limits");
+    assert!(button.bottom() <= limits.top());
 
     // Another tree, with a father who is his own child.
     let path = example_saga(&dir.file("loop.saga"));
@@ -441,7 +445,7 @@ async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) 
     assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
 }
 
-/// "Correct the names" from the window: the preview writes nothing, a choice changed makes it again, an unticked writing is left out, Apply writes the rest in one change that Edit > Undo takes back.
+/// "Correct the names" from the window: the preview writes nothing, a choice changed makes it again, an unticked writing is left out, Apply writes the rest in one change that Undo takes back.
 #[gpui::test]
 async fn correct_names_previews_then_applies(cx: &mut TestAppContext) {
     use saga_calc::tool::normalizenames::{Case, Options, Part, find};
@@ -621,7 +625,7 @@ fn check_without_the_media_variable_says_why() {
     assert!(tools::repair(&mut db, file_env()).is_ok());
 }
 
-/// Remove unused objects from the window: the marked rows go in one transaction, which Edit > Undo takes back.
+/// Remove unused objects from the window: the marked rows go in one transaction, which Undo takes back.
 #[gpui::test]
 async fn remove_unused_then_undo(cx: &mut TestAppContext) {
     let dir = TempDir::new("tools-unused");
@@ -755,7 +759,7 @@ fn example_with_links(dir: &TempDir) -> (std::path::PathBuf, String) {
     (path, event_of_a)
 }
 
-/// "Normalise sources from web links" from the window: the preview writes nothing, unticking a register leaves its sources out, Apply writes the rest in one change that Edit > Undo takes back.
+/// "Normalise sources from web links" from the window: the preview writes nothing, unticking a register leaves its sources out, Apply writes the rest in one change that Undo takes back.
 #[gpui::test]
 async fn normalize_sources_previews_then_applies(cx: &mut TestAppContext) {
     let dir = TempDir::new("tools-normalize");
@@ -925,7 +929,7 @@ impl saga_calc::tool::wikidata::PlaceLookup for FakePlaces {
     }
 }
 
-/// "Normalise places" from the window: the lookup runs on its own thread and writes nothing, the preview shows the hierarchy with the flat places under the commune they become, Apply writes it in one change that Edit > Undo takes back.
+/// "Normalise places" from the window: the lookup runs on its own thread and writes nothing, the preview shows the hierarchy with the flat places under the commune they become, Apply writes it in one change that Undo takes back.
 #[gpui::test]
 async fn normalize_places_previews_then_applies(cx: &mut TestAppContext) {
     use saga_app::tools::PlacesRow;
@@ -1060,7 +1064,7 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
     );
 }
 
-/// "Find duplicate records" from the window: the search writes nothing and ticks only the citations that are surely one record; a number given in the hierarchy's panel makes the search again; Merge merges the ticked ones in one change that Edit > Undo takes back.
+/// "Find duplicate records" from the window: the search writes nothing and ticks only the citations that are surely one record; a number given in the hierarchy's panel makes the search again; Merge merges the ticked ones in one change that Undo takes back.
 #[gpui::test]
 async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
     use saga_app::tools::RecordsRow;
@@ -1221,7 +1225,7 @@ async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
     });
 }
 
-/// "Add the images from Geneanet" from the window: reading the file writes nothing and ticks what is sure; the user says who the others are; Add writes the images ticked in one change that Edit > Undo takes back. The file and the tree are of an invented family.
+/// "Add the images from Geneanet" from the window: reading the file writes nothing and ticks what is sure; the user says who the others are; Add writes the images ticked in one change that Undo takes back. The file and the tree are of an invented family.
 #[gpui::test]
 async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) {
     use saga_app::tools::GeneanetRow;

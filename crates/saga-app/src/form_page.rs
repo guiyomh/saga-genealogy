@@ -349,6 +349,15 @@ pub(crate) fn render_sources<P: EventPage>(
     let mut list = column();
     for (i, citation) in block.citations.iter().enumerate() {
         let handle = citation.handle.clone();
+        let edited = citation.handle.clone();
+        let edit = page.can_open_citation().then(|| {
+            action(
+                format!("{key}-source-edit-{i}"),
+                tr("Edit"),
+                cx,
+                move |this, _, cx| this.open_citation(edited.clone(), cx),
+            )
+        });
         list = list.child(
             source_card(citation.title.clone(), citation.page.clone())
                 .children(
@@ -357,6 +366,7 @@ pub(crate) fn render_sources<P: EventPage>(
                         .as_ref()
                         .map(|url| open_link(format!("{key}-open-{i}"), url)),
                 )
+                .children(edit)
                 .child(action(
                     format!("{key}-source-off-{i}"),
                     tr("Take off"),

@@ -58,6 +58,8 @@ pub struct ExchangePanel {
     pub into_new_tree: bool,
     /// A tree is open (the import can go into it, the export reads it).
     pub tree_open: bool,
+    /// The copy of the open tree made before the last import into it.
+    pub backup: Option<PathBuf>,
     pub job: Option<Job>,
     /// The report of the last import, and the new tree it went into, if any.
     pub report: Option<(ImportReport, Option<PathBuf>)>,
@@ -81,8 +83,9 @@ impl EventEmitter<ExchangeEvent> for ExchangePanel {}
 impl ExchangePanel {
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         ExchangePanel {
-            into_new_tree: false,
+            into_new_tree: true,
             tree_open: false,
+            backup: None,
             job: None,
             report: None,
             failure: None,
@@ -245,6 +248,17 @@ impl ExchangePanel {
             .flex()
             .flex_wrap()
             .gap_2()
+            .child(
+                chip(
+                    "import-into-new",
+                    tr("Into a new tree"),
+                    self.into_new_tree || !self.tree_open,
+                )
+                .on_click(cx.listener(|this, _, _, cx| {
+                    this.into_new_tree = true;
+                    cx.notify();
+                })),
+            )
             .when(self.tree_open, |d| {
                 d.child(
                     chip(
@@ -258,17 +272,18 @@ impl ExchangePanel {
                     })),
                 )
             })
-            .child(
-                chip(
-                    "import-into-new",
-                    tr("Into a new tree"),
-                    self.into_new_tree || !self.tree_open,
+            .when(self.tree_open && !self.into_new_tree, |d| {
+                d.child(
+                    div()
+                        .id("import-into-tree-note")
+                        .w_full()
+                        .text_size(px(12.))
+                        .text_color(rgb(theme::MUTED))
+                        .child(tr(
+                            "An import into the open tree cannot be undone. Saga makes a copy of the tree first.",
+                        )),
                 )
-                .on_click(cx.listener(|this, _, _, cx| {
-                    this.into_new_tree = true;
-                    cx.notify();
-                })),
-            );
+            });
         let mut formats = div().flex().flex_col();
         for format in Format::ALL {
             formats = formats.child(
@@ -437,6 +452,17 @@ impl ExchangePanel {
                     ),
             )
             .child(muted(report.format.name()))
+            .when_some(
+                self.backup.as_ref().filter(|_| new_tree.is_none()),
+                |d, copy| {
+                    d.child(
+                        div().id("import-backup").child(muted(
+                            tr("Your tree as it was before the import is kept in %s.")
+                                .replace("%s", &copy.display().to_string()),
+                        )),
+                    )
+                },
+            )
             .child(stats)
             .child(
                 div()

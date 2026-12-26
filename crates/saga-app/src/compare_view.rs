@@ -456,7 +456,7 @@ impl ToolsView {
         cx: &mut Context<Self>,
     ) -> gpui::Div {
         let added = tr("Added to your tree: %s.").replace("%s", &model.added_label(done));
-        banner(false, Some(added), tr("Edit > Undo takes it all back."))
+        banner(false, Some(added), tr("Undo takes it all back."))
             .flex_none()
             .child(div().pt_1().flex().child(
                 small("compare-undo", tr("Undo what was added")).on_click(cx.listener(
