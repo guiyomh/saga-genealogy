@@ -7555,8 +7555,8 @@ msgstr "L’histoire du monde n’a pas encore été cherchée."
 msgid "The history of %s has not been searched yet."
 msgstr "L’histoire de ces lieux n’a pas encore été cherchée : %s."
 
-msgid "Saga sends Wikidata the code of these places, never the name nor the dates of the person."
-msgstr "Saga envoie à Wikidata le code de ces lieux, jamais le nom ni les dates de la personne."
+msgid "Saga sends Wikidata the code or the name of these places, never the name nor the dates of the person."
+msgstr "Saga envoie à Wikidata le code ou le nom de ces lieux, jamais le nom ni les dates de la personne."
 
 msgid "Search the history of these places"
 msgstr "Chercher l’histoire de ces lieux"
@@ -7580,8 +7580,8 @@ msgstr "Précharger l’histoire des lieux"
 msgid "Asks Wikidata, once, for the wars, epidemics and revolutions of the countries and regions where the people of your tree lived, so that every sheet shows them at once with “With history”."
 msgstr "Demande à Wikidata, une fois pour toutes, les guerres, les épidémies et les révolutions des pays et des régions où les personnes de votre arbre ont vécu : chaque fiche les montre alors tout de suite avec « Avec l’histoire »."
 
-msgid "Saga sends Wikidata the code of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees."
-msgstr "Saga envoie à Wikidata le code de ces lieux, jamais le nom ni les dates des personnes. Les réponses sont gardées sur cet ordinateur, pour tous vos arbres."
+msgid "Saga sends Wikidata the code or the name of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees."
+msgstr "Saga envoie à Wikidata le code ou le nom de ces lieux, jamais le nom ni les dates des personnes. Les réponses sont gardées sur cet ordinateur, pour tous vos arbres."
 
 msgid "Some of these names come from places written on one line: the tool “Tidy the places” puts them in order."
 msgstr "Certains de ces noms viennent de lieux écrits sur une seule ligne : l’outil « Ranger les lieux » les met en ordre."

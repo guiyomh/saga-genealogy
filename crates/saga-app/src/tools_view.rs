@@ -494,7 +494,7 @@ impl ToolsView {
             .py_3()
             .child(div().text_size(px(15.)).child(tool.description()))
             .child(muted(tr(
-                "Saga sends Wikidata the code of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees.",
+                "Saga sends Wikidata the code or the name of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees.",
             )));
         let flat = |row: &crate::history::AreaRow| {
             matches!(row.area, saga_calc::history::places::AreaRef::Name { .. })

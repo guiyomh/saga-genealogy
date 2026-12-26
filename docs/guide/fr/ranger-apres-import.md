@@ -56,7 +56,7 @@ Seuls les évènements qui ont une date et un lieu avec des coordonnées sont su
 
 Sur la fiche d'une personne, cochez **Avec l'histoire**, à côté de **Avec sa famille** : **Sa vie** montre alors, parmi ses évènements, les guerres, les épidémies et les révolutions des pays et des régions où elle a vécu, ainsi que les pandémies, avec l'âge qu'elle avait. Sous une guerre, Saga cite les batailles qui ont eu lieu dans sa région.
 
-1. La première fois, Saga dit quels lieux n'ont pas encore été cherchés. Cliquez sur **Chercher l'histoire de ces lieux**. Il faut Internet ; seul le code des lieux est envoyé à Wikidata, jamais le nom ni les dates de la personne.
+1. La première fois, Saga dit quels lieux n'ont pas encore été cherchés. Cliquez sur **Chercher l'histoire de ces lieux**. Il faut Internet ; seul le code des lieux est envoyé à Wikidata, ou le nom d'un pays ou d'une région quand le lieu n'a pas de code, jamais le nom ni les dates de la personne.
 2. Cliquez sur une ligne d'histoire pour voir ses dates et ce qui s'est passé près de la personne. **Lire sur Wikipédia** ouvre l'article ; **Masquer cet évènement** l'enlève de toutes les fiches.
 
 Les réponses sont gardées sur votre ordinateur, pour tous vos arbres : un pays ou un département n'est demandé qu'une fois, quelle que soit la personne. Pour tout chercher d'un coup, ouvrez **Outils**, puis **Précharger l'histoire des lieux** : l'outil liste les pays et les régions de l'arbre, les demande un par un sans presser Wikidata, et s'arrête quand vous cliquez sur **Arrêter**. Ce qui est trouvé reste acquis.

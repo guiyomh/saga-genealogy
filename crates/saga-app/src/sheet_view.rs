@@ -1542,7 +1542,7 @@ fn history_foot(frame: &HistoryFrame) -> Option<gpui::Div> {
                                 .child(what),
                         )
                         .child(small_text(tr(
-                            "Saga sends Wikidata the code of these places, never the name nor the dates of the person.",
+                            "Saga sends Wikidata the code or the name of these places, never the name nor the dates of the person.",
                         ))),
                 )
                 .child(
