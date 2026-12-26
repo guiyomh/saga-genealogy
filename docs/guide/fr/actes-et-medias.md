@@ -39,11 +39,13 @@ Un arbre importé peut contenir des médias qui ne sont que des adresses web. Da
 
 ## Récupérer vos images de Geneanet
 
-L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension Firefox de Saga garde les photos et les actes des personnes que vous regardez dans **votre** arbre Geneanet, puis Saga les range au bon endroit.
+L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome garde les photos et les actes des personnes que vous regardez dans **votre** arbre Geneanet, puis Saga les range au bon endroit.
 
-**Dans Firefox**
+**Dans Firefox ou Chrome**
 
-1. Installez l'extension : téléchargez le code de Saga, ouvrez `about:debugging#/runtime/this-firefox`, cliquez sur **Charger un module complémentaire temporaire** et choisissez `extension/geneanet/manifest.json`. Firefox l'oublie quand il se ferme.
+1. Installez l'extension.
+   - Firefox : téléchargez le code de Saga, ouvrez `about:debugging#/runtime/this-firefox`, cliquez sur **Charger un module complémentaire temporaire** et choisissez `extension/geneanet/manifest.json`. Firefox l'oublie quand il se ferme.
+   - Chrome, version 148 ou plus : l'extension n'est pas encore distribuée, il faut [la fabriquer](../../../CONTRIBUTING.md#the-geneanet-extension). Ouvrez `chrome://extensions`, activez **Mode développeur**, cliquez sur **Charger l'extension non empaquetée** et choisissez son dossier. Gardez ce dossier : Chrome s'en sert à chaque démarrage.
 2. Connectez-vous à Geneanet et ouvrez votre arbre.
 3. Cliquez sur l'icône de Saga, puis sur **Démarrer**, et cliquez sur les personnes voulues.
 4. Cliquez sur **Terminer et enregistrer le fichier**.

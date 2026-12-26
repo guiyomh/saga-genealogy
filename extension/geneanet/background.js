@@ -1,10 +1,13 @@
 // Keeps the people the person looks at while recording, and fetches their images one at a time.
+// Chrome stops this script when it has nothing to do, and starts it again at the next message: what must last is in the storage.
 
 // The time between two images, drawn between these two: the pace of Saga's own downloads (`Pace` of crates/saga-calc/src/tool/recordimagebatch.rs).
 const SHORTEST = 1000;
 const LONGEST = 5000;
 // Leave the site after this many failures in a row.
 const FAILURES = 3;
+// Chrome stops the script after 30 seconds without a call to the browser, even while an image comes.
+const AWAKE = 20000;
 
 const state = {
   recording: false,
@@ -16,6 +19,7 @@ const state = {
   page: null,
   error: null,
 };
+const LASTING = ["recording", "finishing", "stopped", "page"];
 let people = new Map();
 // The images without their bytes, which stay in the store.
 let images = new Map();
@@ -29,21 +33,21 @@ const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 const ready = (async () => {
   people = new Map((await Store.all("people")).map((p) => [p.key, p]));
   images = new Map((await Store.all("images")).map((i) => [i.key, light(i)]));
-  const kept = await browser.storage.local.get(["recording", "finishing"]);
-  state.recording = Boolean(kept.recording);
-  state.finishing = Boolean(kept.finishing);
+  Object.assign(state, await browser.storage.local.get(LASTING));
   badge();
   next();
 })();
 
+// "action" is Chrome's name for it.
+const icon = browser.action ?? browser.browserAction;
 const badge = () => {
-  browser.browserAction.setBadgeText({ text: state.recording ? String(people.size) : "" });
-  browser.browserAction.setBadgeBackgroundColor({ color: state.stopped ? "#b3261e" : "#2f6f5e" });
+  icon.setBadgeText({ text: state.recording ? String(people.size) : "" });
+  icon.setBadgeBackgroundColor({ color: state.stopped ? "#b3261e" : "#2f6f5e" });
 };
 
-const setRecording = async (recording, finishing) => {
-  Object.assign(state, { recording, finishing });
-  await browser.storage.local.set({ recording, finishing });
+const change = async (values) => {
+  Object.assign(state, values);
+  await browser.storage.local.set(values);
   badge();
 };
 
@@ -55,10 +59,10 @@ const keepImage = async (image) => {
 const see = async (page, from) => {
   if (!state.recording) return;
   if (!SagaGeneanet.isOwnTree(page)) {
-    state.page = "other";
+    await change({ page: "other" });
     return;
   }
-  state.page = "own";
+  await change({ page: "own" });
   tab = from ?? tab;
   if (!page.person) return;
   const person = SagaGeneanet.personOf(page);
@@ -76,7 +80,8 @@ const see = async (page, from) => {
 const cached = async (url) => {
   if (tab === null || new URL(url).hostname !== "gw.geneanet.org") return null;
   try {
-    return (await browser.tabs.sendMessage(tab, { type: "cached", url })) ?? null;
+    const data = await browser.tabs.sendMessage(tab, { type: "cached", url });
+    return data ? await (await fetch(data)).blob() : null;
   } catch {
     return null;
   }
@@ -92,6 +97,17 @@ const download = async (url) => {
 const next = async () => {
   if (fetching) return;
   fetching = true;
+  const awake = setInterval(() => browser.runtime.getPlatformInfo(), AWAKE);
+  try {
+    await fetchWaiting();
+  } finally {
+    clearInterval(awake);
+    fetching = false;
+  }
+  if (state.finishing && waiting().length === 0) await save();
+};
+
+const fetchWaiting = async () => {
   let failures = 0;
   while (!state.stopped && waiting().length > 0) {
     const image = waiting()[0];
@@ -112,41 +128,33 @@ const next = async () => {
       failures = 0;
       await keepImage({ ...image, state: "done", type: got.blob.type, size: got.blob.size, blob: got.blob });
     } else if (got.verdict === "refused") {
-      state.stopped = { why: "refused", status: got.status };
+      await change({ stopped: { why: "refused", status: got.status } });
     } else {
       await keepImage({ ...image, state: "failed", error: String(got.status) });
       failures = got.verdict === "missing" ? 0 : failures + 1;
-      if (failures >= FAILURES) state.stopped = { why: "failed", status: got.status };
+      if (failures >= FAILURES) await change({ stopped: { why: "failed", status: got.status } });
     }
     badge();
     if (!state.stopped && waiting().length > 0) await pause(SHORTEST + Math.random() * (LONGEST - SHORTEST));
   }
-  fetching = false;
-  if (state.finishing && waiting().length === 0) await save();
 };
 
 const save = async () => {
-  const now = new Date();
-  const file = SagaGeneanet.archive(await Store.all("people"), await Store.all("images"), now);
-  const url = URL.createObjectURL(file);
   state.error = null;
   try {
-    const day = now.toISOString().slice(0, 10);
+    const url = await Archive.url();
+    const day = new Date().toISOString().slice(0, 10);
     await browser.downloads.download({ url, filename: `saga-geneanet-${day}.tar`, conflictAction: "uniquify", saveAs: false });
   } catch (error) {
     state.error = String(error);
   }
-  // The browser reads the file after the answer.
-  setTimeout(() => URL.revokeObjectURL(url), 600000);
-  await setRecording(false, false);
+  await change({ recording: false, finishing: false });
 };
 
 const erase = async () => {
   people.clear();
   images.clear();
-  state.stopped = null;
-  state.page = null;
-  await setRecording(false, false);
+  await change({ recording: false, finishing: false, stopped: null, page: null });
   await Store.clear("people");
   await Store.clear("images");
 };
@@ -155,8 +163,7 @@ const retry = async () => {
   for (const image of [...images.values()].filter((i) => i.state === "failed")) {
     await keepImage({ ...image, state: "waiting", error: null });
   }
-  state.stopped = null;
-  badge();
+  await change({ stopped: null });
   next();
 };
 
@@ -166,9 +173,9 @@ const summary = () => {
 };
 
 const ACTIONS = {
-  start: () => setRecording(true, false),
+  start: () => change({ recording: true, finishing: false }),
   finish: async () => {
-    await setRecording(false, true);
+    await change({ recording: false, finishing: true });
     next();
   },
   save,
@@ -183,3 +190,6 @@ browser.runtime.onMessage.addListener(async (message, sender) => {
   await ACTIONS[message.type]?.();
   return summary();
 });
+
+// So that Chrome starts this script with the browser, for the images that still wait.
+browser.runtime.onStartup.addListener(() => {});
