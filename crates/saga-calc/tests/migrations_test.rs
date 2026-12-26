@@ -223,3 +223,50 @@ fn one_branch_per_grandparent() {
     assert_eq!(collect(&t.0, &me).years(), None);
     assert!(roots(&t.0, "nobody").is_empty());
 }
+
+/// The moves of the ancestors who are not on the line of the fathers are kept: the mother's mother comes from Bruges, although the father's line never left Laon.
+#[test]
+fn the_other_lines_keep_their_moves() {
+    let mut t = Tree(DbGeneric::new());
+    let city = PlaceType::CITY;
+    let laon = t.place("Laon", city, Some(("49.56", "3.62")), "");
+    let lille = t.place("Lille", city, Some(("50.63", "3.06")), "");
+    let bruges = t.place("Bruges", city, Some(("51.21", "3.22")), "");
+
+    let grandfather = t.person("Vasseur", &[(EventType::BIRTH, "1840", &laon)]);
+    let from_bruges = t.person("Claes", &[(EventType::BIRTH, "1842", &bruges)]);
+    let father = t.person("Vasseur", &[(EventType::BIRTH, "1868", &laon)]);
+    // Nothing is known of when and where the mother lived: her own mother joins the next descendant.
+    let mother = t.person("Petit", &[]);
+    let root = t.person("Vasseur", &[(EventType::BIRTH, "1895", &laon)]);
+    let child = t.person("Vasseur", &[(EventType::BIRTH, "1925", &laon)]);
+    let me = t.person("Vasseur", &[]);
+    t.family([&grandfather, ""], &[&father], &[]);
+    t.family(
+        ["", &from_bruges],
+        &[&mother],
+        &[(EventType::RESIDENCE, "1870", &lille)],
+    );
+    t.family([&father, &mother], &[&root], &[]);
+    t.family([&root, ""], &[&child], &[]);
+    t.family([&child, ""], &[&me], &[]);
+
+    let all = collect(&t.0, &me);
+    let branch = &all.branches[0];
+    assert_eq!(stops(&all, branch), [("Laon", 1840)]);
+    let moves: Vec<_> = branch
+        .moves
+        .iter()
+        .map(|m| {
+            let name = |s: usize| all.spots[s].name.as_str();
+            (name(m.from.spot), m.from.from, name(m.to.spot), m.to.from)
+        })
+        .collect();
+    assert_eq!(
+        moves,
+        [
+            ("Bruges", 1842, "Lille", 1870),
+            ("Lille", 1870, "Laon", 1895)
+        ]
+    );
+}

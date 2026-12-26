@@ -47,7 +47,7 @@ Une fois les lieux rangés, Saga peut montrer où vos ascendants ont vécu, ann�
 - Saga part de la personne de référence de l'arbre. **Changer…** choisit quelqu'un d'autre.
 - Chaque grand-parent a sa branche et sa couleur. Cliquez sur une branche pour la masquer.
 - **Lecture** fait défiler les années ; vous pouvez aussi déplacer le curseur.
-- **Trajets** relie les lieux de vie d'une branche, de père en père (par la mère quand le père n'est pas connu). Un cercle plein marque le lieu où vit la branche cette année-là, un cercle vide un lieu qu'elle a quitté.
+- **Trajets** relie les lieux de vie d'une branche, de père en père (par la mère quand le père n'est pas connu), en trait épais. Les traits fins sont les déplacements de ses autres ascendants. Un cercle plein marque le lieu où vit la branche cette année-là, un cercle vide un lieu qu'elle a quitté.
 - **Densité** montre où se concentrent les évènements de tous les ascendants.
 
 Seuls les évènements qui ont une date et un lieu avec des coordonnées sont sur la carte. Saga indique combien n'y sont pas.
