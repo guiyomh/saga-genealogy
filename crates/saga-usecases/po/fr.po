@@ -6802,17 +6802,8 @@ msgstr "%(name)s vient de modifier l'arbre : %(what)s"
 msgid "Nothing typed for a while: the others can change this record again. What you typed is still here."
 msgstr "Aucune saisie depuis un moment : les autres peuvent à nouveau modifier cette fiche. Votre saisie est toujours là."
 
-msgid "Someone else has changed this record"
-msgstr "Quelqu'un d'autre a changé cette fiche"
-
-msgid "Saving it now would undo their change. What you typed is still here: note what you need, cancel, then open the record again."
-msgstr "L'enregistrer maintenant effacerait ce changement. Votre saisie est toujours là : notez ce qu'il vous faut, annulez, puis ouvrez la fiche à nouveau."
-
 msgid "For now, this can only be done on the computer of %s."
 msgstr "Pour l'instant, cette action n'est possible que sur l'ordinateur de %s."
-
-msgid "Someone else has changed this since: it cannot be undone here any more."
-msgstr "Quelqu'un d'autre l'a changé depuis : l'annulation n'est plus possible ici."
 
 msgid "%s (locked)"
 msgstr "%s (verrouillé)"
@@ -7216,3 +7207,69 @@ msgstr "Arbre de %s"
 
 msgid "Take from the family tree of %s"
 msgstr "Reprendre de l'arbre de %s"
+
+msgid "Someone else has changed or deleted this since: it cannot be done here any more."
+msgstr "Quelqu'un a modifié ou supprimé cet élément depuis : ce n'est plus possible ici."
+
+msgid "What you had just saved is in the tree."
+msgstr "Ce que vous veniez d'enregistrer est bien dans l'arbre."
+
+msgid "Saved, with what someone else had changed on this record."
+msgstr "Enregistré, avec ce que quelqu'un d'autre avait changé sur cette fiche."
+
+msgid "What you are typing is kept until the connection is back."
+msgstr "Votre saisie est gardée jusqu'au retour de la connexion."
+
+msgid "The connection is back. You can save what you typed."
+msgstr "Connexion rétablie. Vous pouvez enregistrer votre saisie."
+
+msgid "What you typed is still here, to copy it."
+msgstr "Votre saisie est encore là, pour la recopier."
+
+msgid "What you typed is still here. Saga reconnects if the sharing starts again."
+msgstr "Votre saisie est encore là. Saga se reconnecte si le partage reprend."
+
+msgid "What you were typing was not saved. It stays on the screen, to copy it."
+msgstr "Votre saisie en cours n'a pas été enregistrée. Elle reste à l'écran, pour la recopier."
+
+msgid "What you were typing was not saved. It stays on the screen: you can save it if the sharing starts again."
+msgstr "Votre saisie en cours n'a pas été enregistrée. Elle reste à l'écran : vous pourrez l'enregistrer si le partage reprend."
+
+msgid "Back to what I typed"
+msgstr "Revenir à ma saisie"
+
+msgid "%s is editing a record: what they have not saved yet will not be in your tree."
+msgstr "%s modifie une fiche : ce qui n'est pas encore enregistré ne sera pas dans votre arbre."
+
+msgid "%(who)s has also changed %(what)s"
+msgstr "%(who)s a aussi modifié %(what)s"
+
+msgid "%s has also changed this record"
+msgstr "%s a aussi modifié cette fiche"
+
+msgid "%(who)s, at %(hour)s"
+msgstr "%(who)s, à %(hour)s"
+
+msgid "Someone"
+msgstr "Quelqu'un"
+
+msgid "Another version"
+msgstr "Une autre version"
+
+msgid "Other details"
+msgstr "Autres informations"
+
+msgid "Nothing is lost: choose what to keep. The rest of your changes and theirs is kept."
+msgstr "Rien n'est perdu : choisissez ce qu'il faut garder. Le reste de vos modifications et des siennes est conservé."
+
+msgid "Save these choices"
+msgstr "Enregistrer ces choix"
+
+msgid "Removed"
+msgstr "Retiré"
+
+msgid "You"
+msgstr "Vous"
+
+msgid "Privacy"
+msgstr "Confidentialité"

@@ -77,6 +77,14 @@ pub fn strftime(format: &str) -> String {
         .unwrap_or_else(|_| format.to_owned())
 }
 
+/// The hour of a time of today, "22:02", in the zone of this computer; `None` for another day.
+pub fn hour_of_today(secs: i64) -> Option<String> {
+    let local = |time: Timestamp| time.to_zoned_datetime(TimeZone::system());
+    let time = local(Timestamp::from_second(secs).ok()?);
+    let today = time.date() == local(Timestamp::now()).date();
+    today.then(|| format!("{:02}:{:02}", time.hour(), time.minute()))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

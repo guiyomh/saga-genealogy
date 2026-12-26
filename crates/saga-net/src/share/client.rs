@@ -221,10 +221,12 @@ impl Follower {
             if self.left() {
                 return;
             }
-            if !matches!(error, ShareError::Unreachable(_)) {
-                return self.tell(GuestEvent::Ended(error));
+            match error {
+                ShareError::Unreachable(_) => self.tell(GuestEvent::Waiting(error)),
+                // The guest may stay for what was being typed, and the sharing may start again.
+                ShareError::Stopped => self.tell(GuestEvent::Ended(error)),
+                _ => return self.tell(GuestEvent::Ended(error)),
             }
-            self.tell(GuestEvent::Waiting(error));
             let (shared, wake) = &*self.shared;
             let waited = wake
                 .wait_timeout_while(lock(shared), RETRY, |shared| !shared.left && !shared.retry);

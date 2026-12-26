@@ -137,6 +137,8 @@ pub(crate) struct Visiting {
     pub(crate) waiting: bool,
     /// The connection was lost since the tree was last read.
     lost: bool,
+    /// The owner stopped sharing, or took the access away, while something was being typed here.
+    pub(crate) ended: Option<ShareError>,
     /// The tree is shown.
     pub(crate) shown: bool,
     /// The copy being read; an older one that ends its reading is dropped.
@@ -161,7 +163,7 @@ impl Visiting {
 pub(crate) enum Role {
     Alone,
     Host(Sharing),
-    Guest(Visiting),
+    Guest(Box<Visiting>),
 }
 
 /// A dialog of the collaboration.
@@ -182,7 +184,11 @@ pub enum CollaborationDialog {
         host: String,
         title: String,
         revoked: bool,
+        /// Something typed was not saved: the tree stays on the screen.
+        typing: bool,
     },
+    /// Someone else changed the same things as this user (`crate::joint_editing`).
+    Choose,
 }
 
 /// A copy of the visited tree as it was read.
@@ -431,6 +437,7 @@ impl Workspace {
             Some(CollaborationDialog::Stop) => self.stop_sharing(window, cx),
             Some(CollaborationDialog::Join) => self.join_from_form(window, cx),
             Some(CollaborationDialog::Ended { .. }) => self.show_collaboration(None, window, cx),
+            Some(CollaborationDialog::Choose) => self.save_choices(window, cx),
             Some(CollaborationDialog::Connecting) | None => {}
         }
     }
@@ -730,7 +737,7 @@ impl Workspace {
             }),
         );
         let events = Rc::new(events);
-        self.collaboration.role = Role::Guest(Visiting {
+        self.collaboration.role = Role::Guest(Box::new(Visiting {
             visit: Rc::new(visit),
             events: Rc::clone(&events),
             link: Rc::default(),
@@ -740,13 +747,14 @@ impl Workspace {
             people: Vec::new(),
             waiting: false,
             lost: false,
+            ended: None,
             shown: false,
             reading: None,
             pending: VecDeque::new(),
             number: 0,
             write: true,
             locks: Vec::new(),
-        });
+        }));
         self.follow(events, Self::guest_event, window, cx);
         self.show_collaboration(Some(CollaborationDialog::Connecting), window, cx);
     }
@@ -763,12 +771,12 @@ impl Workspace {
         match event {
             GuestEvent::Waiting(error) => {
                 log::info!("shared tree: {error:?}");
-                visit.waiting = true;
-                visit.lost = true;
-                visit.link.borrow_mut().cut = true;
-                visit.locks.clear();
-                self.collaboration.holding.lost();
-                self.set_rights(cx);
+                let cut = !visit.waiting && visit.shown;
+                self.connection_lost(cx);
+                if cut && self.has_unsaved_input(cx) {
+                    let text = tr("What you are typing is kept until the connection is back.");
+                    self.toast(text, cx);
+                }
             }
             GuestEvent::Member(member) => {
                 visit.member = Some(member.clone());
@@ -808,6 +816,17 @@ impl Workspace {
             GuestEvent::Ended(error) => self.visit_ended(&error, window, cx),
         }
         cx.notify();
+    }
+
+    fn connection_lost(&mut self, cx: &mut Context<Self>) {
+        if let Role::Guest(visit) = &mut self.collaboration.role {
+            visit.waiting = true;
+            visit.lost = true;
+            visit.link.borrow_mut().cut = true;
+            visit.locks.clear();
+        }
+        self.collaboration.holding.lost();
+        self.set_rights(cx);
     }
 
     /// Write the changes of the others that wait for the copy of the tree.
@@ -923,6 +942,7 @@ impl Workspace {
         };
         visit.reading = None;
         visit.waiting = false;
+        visit.ended = None;
         visit.number = number;
         let mut link = visit.link.borrow_mut();
         link.cut = false;
@@ -940,8 +960,18 @@ impl Workspace {
             };
             self.toast(text, cx);
         } else if lost {
-            let text = tr("The connection is back, and the tree is up to date.");
-            self.toast(text, cx);
+            if let Some(CollaborationDialog::Ended { .. }) = self.collaboration.dialog {
+                self.collaboration.dialog = None;
+            }
+            // What was sent just before the cut may have closed an editor, with a word for it.
+            if self.collaboration.toast.is_none() || self.has_unsaved_input(cx) {
+                let text = if self.has_unsaved_input(cx) {
+                    tr("The connection is back. You can save what you typed.")
+                } else {
+                    tr("The connection is back, and the tree is up to date.")
+                };
+                self.toast(text, cx);
+            }
         }
         self.write_pending(cx);
         cx.notify();
@@ -970,17 +1000,25 @@ impl Workspace {
         if let (ShareError::Revoked, Some(member)) = (error, &member) {
             self.collaboration.store.forget(&member.id);
         }
-        self.leave_shared(window, cx);
-        let member = member.filter(|_| shown);
-        let dialog = match (error, member) {
-            (ShareError::Stopped | ShareError::Revoked, Some(member)) => {
-                CollaborationDialog::Ended {
-                    host: member.host,
-                    title: member.title,
-                    revoked: *error == ShareError::Revoked,
-                }
+        // What was being typed stays on the screen: the sharing may start again, or the user may copy it.
+        let over = matches!(error, ShareError::Stopped | ShareError::Revoked);
+        let typing = shown && over && self.has_unsaved_input(cx);
+        if typing {
+            self.connection_lost(cx);
+            if let Role::Guest(visit) = &mut self.collaboration.role {
+                visit.ended = Some(error.clone());
             }
-            _ => CollaborationDialog::Join,
+        } else {
+            self.leave_shared(window, cx);
+        }
+        let dialog = match member.filter(|_| shown && over) {
+            Some(member) => CollaborationDialog::Ended {
+                host: member.host,
+                title: member.title,
+                revoked: *error == ShareError::Revoked,
+                typing,
+            },
+            None => CollaborationDialog::Join,
         };
         let form = dialog == CollaborationDialog::Join;
         self.show_collaboration(Some(dialog), window, cx);

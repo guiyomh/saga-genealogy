@@ -299,6 +299,12 @@ enum Saved {
     Record(Handle, String),
 }
 
+impl std::fmt::Debug for OpenEditor {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "OpenEditor({:?})", self.id())
+    }
+}
+
 impl OpenEditor {
     pub(crate) fn id(&self) -> gpui::EntityId {
         match self {
@@ -340,7 +346,7 @@ impl OpenEditor {
     }
 
     /// Save, as the editor's own button does.
-    fn save(&self, cx: &mut gpui::App) {
+    pub(crate) fn save(&self, cx: &mut gpui::App) {
         let event = EditorEvent::Save { another: false };
         match self {
             OpenEditor::Event(e) => e.update(cx, |_, cx| cx.emit(event)),
@@ -1540,6 +1546,7 @@ impl Workspace {
             .chain(self.drafts_over.values().map(|(_, e, _)| e.id()))
             .collect();
         self.opened.retain(|id, _| kept.contains(id));
+        self.collaboration.holding.keep_only(&kept);
     }
 
     /// Close the editor shown after a save, and give what it saved back to the editor under it.
@@ -1549,12 +1556,12 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Return {
-        let back = self
+        let (key, back) = self
             .editors
             .pop()
-            .map(|(_, _, b)| b)
-            .unwrap_or(Return::None);
+            .map_or((String::new(), Return::None), |(key, _, back)| (key, back));
         self.forget_opened();
+        self.started_from_saved(&key);
         // What was saved to the tree itself, then reloaded in the editor under, is not a change of that editor.
         let unchanged = self
             .editor()
@@ -1659,9 +1666,7 @@ impl Workspace {
             |this, editor, event: &EditorEvent, window, cx| match event {
                 EditorEvent::Cancel | EditorEvent::Dismiss => this.close_editor(false, cx),
                 EditorEvent::Save { .. } => {
-                    if this.refuse_stale(&OpenEditor::Reorder(editor.clone()), window, cx) {
-                        return;
-                    }
+                    this.start_save(&OpenEditor::Reorder(editor.clone()), cx);
                     let Some(tree) = &mut this.tree else {
                         return;
                     };
@@ -1976,9 +1981,7 @@ impl Workspace {
             }
             EditorEvent::Save { .. } => {}
         }
-        if self.refuse_stale(&OpenEditor::Note(editor.clone()), window, cx) {
-            return;
-        }
+        self.start_save(&OpenEditor::Note(editor.clone()), cx);
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -2138,9 +2141,7 @@ impl Workspace {
             }
             EditorEvent::Save { .. } => {}
         }
-        if self.refuse_stale(&OpenEditor::Media(editor.clone()), window, cx) {
-            return;
-        }
+        self.start_save(&OpenEditor::Media(editor.clone()), cx);
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -2239,9 +2240,7 @@ impl Workspace {
             }
             EditorEvent::Save { .. } => {}
         }
-        if self.refuse_stale(&OpenEditor::Record(editor.clone()), window, cx) {
-            return;
-        }
+        self.start_save(&OpenEditor::Record(editor.clone()), cx);
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -2631,9 +2630,7 @@ impl Workspace {
             }
             EditorEvent::Save { another } => another,
         };
-        if self.refuse_stale(&OpenEditor::Person(editor.clone()), window, cx) {
-            return;
-        }
+        self.start_save(&OpenEditor::Person(editor.clone()), cx);
         let Some(tree) = &self.tree else {
             return;
         };
@@ -3164,9 +3161,7 @@ impl Workspace {
             }
             EditorEvent::Save { another } => another,
         };
-        if self.refuse_stale(&OpenEditor::Event(editor.clone()), window, cx) {
-            return;
-        }
+        self.start_save(&OpenEditor::Event(editor.clone()), cx);
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -3550,9 +3545,7 @@ impl Workspace {
             }
             EditorEvent::Save { another } => another,
         };
-        if self.refuse_stale(&OpenEditor::Family(editor.clone()), window, cx) {
-            return;
-        }
+        self.start_save(&OpenEditor::Family(editor.clone()), cx);
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -5293,6 +5286,7 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
+        let combined = tree.db.take_combined();
         tree.reload_people();
         self.tools
             .update(cx, |view, cx| view.refresh_records(&tree.db, cx));
@@ -5349,6 +5343,12 @@ impl Workspace {
             self.show_document(index, cx);
         }
         self.index_tree(cx);
+        if combined {
+            self.toast(
+                tr("Saved, with what someone else had changed on this record."),
+                cx,
+            );
+        }
         if !self.search.read(cx).rules.is_empty() {
             self.search.update(cx, |panel, cx| panel.rules_changed(cx));
         }
@@ -5425,11 +5425,14 @@ impl Workspace {
     }
 
     fn db_error(&mut self, error: &saga_db::DbError, window: &mut Window, cx: &mut Context<Self>) {
+        if let saga_db::DbError::Conflict(conflicts) = error {
+            return self.ask_to_choose(conflicts, cx);
+        }
         log::error!("database error: {error}");
         let text = match error {
-            saga_db::DbError::Changed => {
-                tr("Someone else has changed this since: it cannot be undone here any more.")
-            }
+            saga_db::DbError::Changed => tr(
+                "Someone else has changed or deleted this since: it cannot be done here any more.",
+            ),
             error => error.to_string(),
         };
         drop(window.prompt(

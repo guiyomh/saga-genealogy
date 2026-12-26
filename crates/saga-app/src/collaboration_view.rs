@@ -6,9 +6,9 @@ use gpui::{
 };
 use gpui_component::input::{Input, InputState};
 use gpui_component::tooltip::Tooltip;
-use saga_net::share::Lock;
 use saga_net::share::client::Membership;
 use saga_net::share::server::GuestState;
+use saga_net::share::{Lock, ShareError};
 
 use crate::assets::icon;
 use crate::collaboration::{CollaborationDialog, Role, Sharing, Visiting};
@@ -145,7 +145,7 @@ fn note(text: String, warning: bool) -> Div {
 }
 
 /// The shape of every dialog of the collaboration: a title, a sentence, the content, the buttons.
-fn dialog(
+pub(crate) fn dialog(
     title: String,
     lead: String,
     width: f32,
@@ -205,7 +205,7 @@ fn act(
     Box::new(cx.listener(move |this, _, window, cx| f(this, window, cx)))
 }
 
-fn show(cx: &mut Context<Workspace>, dialog: Option<CollaborationDialog>) -> Action {
+pub(crate) fn show(cx: &mut Context<Workspace>, dialog: Option<CollaborationDialog>) -> Action {
     act(cx, move |this, window, cx| {
         this.show_collaboration(dialog.clone(), window, cx)
     })
@@ -217,7 +217,7 @@ fn confirm(cx: &mut Context<Workspace>) -> Action {
     })
 }
 
-fn spacer() -> AnyElement {
+pub(crate) fn spacer() -> AnyElement {
     div().flex_1().into_any_element()
 }
 
@@ -227,7 +227,7 @@ fn cancel(cx: &mut Context<Workspace>) -> AnyElement {
         .into_any_element()
 }
 
-fn main_button(text: String, cx: &mut Context<Workspace>) -> AnyElement {
+pub(crate) fn main_button(text: String, cx: &mut Context<Workspace>) -> AnyElement {
     button("collaboration-ok", text, true, false)
         .on_click(confirm(cx))
         .into_any_element()
@@ -412,7 +412,17 @@ impl Workspace {
             return None;
         }
         let cut = visit.waiting;
-        let (title, text) = if cut {
+        let (title, text) = if let Some(ended) = &visit.ended {
+            let revoked = *ended == ShareError::Revoked;
+            (
+                ended_title(revoked, visit.host()),
+                if revoked {
+                    tr("What you typed is still here, to copy it.")
+                } else {
+                    tr("What you typed is still here. Saga reconnects if the sharing starts again.")
+                },
+            )
+        } else if cut {
             (
                 with_name(
                     &tr("The computer of %s does not answer any more"),
@@ -455,7 +465,7 @@ impl Workspace {
                 ))
                 .child(div().font_weight(FontWeight::SEMIBOLD).child(title))
                 .child(div().flex_1().min_w_0().pl_2().truncate().child(text))
-                .when(cut, |d| {
+                .when(cut && visit.ended != Some(ShareError::Revoked), |d| {
                     d.child(
                         div()
                             .id("collaboration-retry")
@@ -555,13 +565,19 @@ impl Workspace {
                 tr("Stop sharing?"),
                 tr("Nobody can open %s from another computer any more.").replace("%s", &title),
                 560.,
-                vec![
-                    note(
+                self.others_locks()
+                    .iter()
+                    .filter(|lock| !lock.handles.is_empty())
+                    .map(|lock| {
+                        let text = tr("%s is editing a record: what they have not saved yet will not be in your tree.");
+                        note(text.replace("%s", &lock.name), true)
+                    })
+                    .chain([note(
                         tr("The people you invited can come back without a code the next time you share this tree."),
                         false,
-                    )
-                    .into_any_element(),
-                ],
+                    )])
+                    .map(IntoElement::into_any_element)
+                    .collect(),
                 error,
                 vec![
                     spacer(),
@@ -634,22 +650,45 @@ impl Workspace {
                 host,
                 title,
                 revoked,
-            } => dialog(
-                if *revoked {
-                    with_name(&tr("You are not in the tree of %s any more"), host)
+                typing,
+            } => {
+                let mut content = Vec::new();
+                let mut buttons = vec![spacer()];
+                if *typing {
+                    let text = if *revoked {
+                        tr("What you were typing was not saved. It stays on the screen, to copy it.")
+                    } else {
+                        tr("What you were typing was not saved. It stays on the screen: you can save it if the sharing starts again.")
+                    };
+                    content.push(note(text, true).into_any_element());
+                    buttons.push(
+                        button(
+                            "collaboration-give-up",
+                            tr("Leave without saving"),
+                            false,
+                            false,
+                        )
+                        .on_click(act(cx, |this, window, cx| this.leave_shared(window, cx)))
+                        .into_any_element(),
+                    );
+                    buttons.push(main_button(tr("Back to what I typed"), cx));
                 } else {
-                    tr("%s has stopped sharing").replace("%s", host)
-                },
-                if *revoked {
-                    tr("Your access was taken away. To come back, ask for a new code.")
-                } else {
-                    tr("You cannot open %s for the moment.").replace("%s", title)
-                },
-                560.,
-                Vec::new(),
-                error,
-                vec![spacer(), main_button(tr("Back to the welcome screen"), cx)],
-            ),
+                    buttons.push(main_button(tr("Back to the welcome screen"), cx));
+                }
+                dialog(
+                    ended_title(*revoked, host),
+                    if *revoked {
+                        tr("Your access was taken away. To come back, ask for a new code.")
+                    } else {
+                        tr("You cannot open %s for the moment.").replace("%s", title)
+                    },
+                    560.,
+                    content,
+                    error,
+                    buttons,
+                )
+            }
+            CollaborationDialog::Choose => return self.render_choice(cx),
         })
     }
 
@@ -802,6 +841,14 @@ impl Workspace {
                 .children(rows)
                 .into_any_element(),
         )
+    }
+}
+
+fn ended_title(revoked: bool, host: &str) -> String {
+    if revoked {
+        with_name(&tr("You are not in the tree of %s any more"), host)
+    } else {
+        tr("%s has stopped sharing").replace("%s", host)
     }
 }
 

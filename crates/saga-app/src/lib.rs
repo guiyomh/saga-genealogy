@@ -12,6 +12,7 @@ pub mod books;
 pub mod build_label;
 pub mod callman;
 pub mod checkout;
+pub mod choice_view;
 pub mod collaboration;
 pub mod collaboration_view;
 pub mod compare;

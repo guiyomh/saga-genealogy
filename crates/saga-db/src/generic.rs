@@ -59,6 +59,8 @@ pub enum DbError {
     Refused(String),
     /// The objects are not any more as the change found them: another computer changed them.
     Changed,
+    /// Someone else changed the same things since the editor opened (`crate::combine`).
+    Conflict(Vec<crate::combine::Conflict>),
 }
 
 impl fmt::Display for DbError {
@@ -72,6 +74,13 @@ impl fmt::Display for DbError {
             DbError::NotSagaTree(path) => write!(f, "{path}: not a Saga family tree"),
             DbError::Refused(reason) => write!(f, "{reason}"),
             DbError::Changed => write!(f, "changed on another computer since"),
+            DbError::Conflict(conflicts) => {
+                write!(
+                    f,
+                    "{} fields changed on another computer too",
+                    conflicts.len()
+                )
+            }
         }
     }
 }
@@ -196,6 +205,9 @@ pub struct DbGeneric {
     pub(crate) storage: Box<dyn Storage>,
     /// Who hears of the changes made here, on a tree edited from several computers.
     pub(crate) watch: Option<Box<dyn crate::changes::Watch>>,
+    /// What the next transaction started from, and whether the last one took something from another computer (`crate::combine`).
+    pub(crate) since: Option<crate::combine::Since>,
+    pub(crate) combined: bool,
     /// `self.transaction is not None`: a transaction is open.
     in_transaction: bool,
     templates: Vec<IdTemplate>,
@@ -329,6 +341,8 @@ impl DbGeneric {
         let mut db = Self {
             storage,
             watch: None,
+            since: None,
+            combined: false,
             in_transaction: false,
             templates: vec![
                 IdTemplate {
@@ -910,13 +924,20 @@ impl DbGeneric {
         DbTxn::new(msg, batch)
     }
 
-    /// `transaction_commit`: `COMMIT`, then the signals of the objects the transaction changed (unless batch), then the transaction goes to the undo database. A storage error met since `transaction_begin` rolls the transaction back and is returned (`port/notes.md`, M5). The watch of the tree, if any, may refuse it (`crate::changes`).
+    /// `transaction_commit`: `COMMIT`, then the signals of the objects the transaction changed (unless batch), then the transaction goes to the undo database. A storage error met since `transaction_begin` rolls the transaction back and is returned (`port/notes.md`, M5). What the others changed meanwhile goes with it when `save_since` was called (`crate::combine`), and the watch of the tree, if any, may refuse it (`crate::changes`).
     pub fn transaction_commit(&mut self, transaction: &mut DbTxn) -> Result<(), DbError> {
         self.in_transaction = false;
         if let Some(err) = self.storage.take_error() {
             self.storage.rollback();
             transaction.forget();
             return Err(DbError::Storage(err));
+        }
+        if let Some(since) = self.since.take()
+            && let Err(err) = self.combine(transaction, &since)
+        {
+            self.storage.rollback();
+            transaction.forget();
+            return Err(err);
         }
         let change = self.watched(transaction, false);
         if let Err(err) = self.ask_watch(change.as_ref()) {

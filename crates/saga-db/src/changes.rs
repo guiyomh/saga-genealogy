@@ -253,10 +253,7 @@ impl DbGeneric {
                 continue;
             }
             let written = match &object.new {
-                Some(new) => of_class!(
-                    object.key,
-                    self.put_state(&object.handle, old, new, &mut trans)
-                ),
+                Some(new) => self.write_state(object.key, &object.handle, old, new, &mut trans),
                 None => {
                     // What it is not to do on a tree open for reading, it does here all the same: the change is not the user's.
                     let readonly = std::mem::replace(&mut self.readonly, false);
@@ -283,6 +280,18 @@ impl DbGeneric {
         }
         self.write_transaction(&mut trans)?;
         Ok(true)
+    }
+
+    /// Give the object of a class known by its key the state `new`.
+    pub(crate) fn write_state(
+        &mut self,
+        key: ObjKey,
+        handle: &str,
+        old: Option<Value>,
+        new: &Value,
+        trans: &mut DbTxn,
+    ) -> Result<(), DbError> {
+        of_class!(key, self.put_state(handle, old, new, trans))
     }
 
     /// Give an object exactly the state another computer gave it, its change time included.

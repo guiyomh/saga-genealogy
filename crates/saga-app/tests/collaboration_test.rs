@@ -9,6 +9,7 @@ use std::time::Duration;
 
 use common::TempDir;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
+use saga_app::choice_view;
 use saga_app::collaboration::CollaborationDialog;
 use saga_app::editor::EditorEvent;
 use saga_app::session;
@@ -20,7 +21,7 @@ use saga_model::person::Person;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_net::share::client::{Entry, GuestEvent, Visit};
-use saga_net::share::server::{Host, HostEvent};
+use saga_net::share::server::{Guest, Host, HostEvent};
 use saga_net::share::{Refusal, ShareError};
 
 async fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, VisualTestContext) {
@@ -257,19 +258,34 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     });
     wait_for(cx, |_| host.locks().is_empty());
     assert!(ask(cx, &change).is_ok());
-    save(&ws, cx, 2);
-    assert!(cx.has_pending_prompt());
-    cx.simulate_prompt_answer("Close");
+    save(&ws, cx, 3);
     assert_eq!(gender(cx), 0);
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
-    ws.update(cx, |ws, cx| ws.close_editor(false, cx));
+    ws.read_with(cx, |ws, _| {
+        let choice = ws.choice().unwrap();
+        assert_eq!(choice.by.as_deref(), Some("Marie"));
+        let (conflict, theirs) = &choice.conflicts[0];
+        assert!(!theirs);
+        let db = &ws.tree().unwrap().db;
+        assert_eq!(choice_view::label(db, conflict), "Gender");
+        let words = |value| choice_view::text(db, conflict, value).unwrap();
+        assert_eq!(words(&conflict.theirs), "female");
+        assert_eq!(words(&conflict.mine), "other");
+    });
+    // Back to the typing, then what was typed here is kept.
+    click(cx, "collaboration-cancel");
+    save(&ws, cx, 3);
+    click(cx, "collaboration-ok");
+    assert_eq!(gender(cx), 3);
+    assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 0);
+    next_change();
+    theirs.apply(&next_change(), false).unwrap();
 
     // Our own undo of what she changed since is refused, and forgotten.
     ws.update_in(cx, |ws, window, cx| {
         ws.edit_person(Some(henri.clone()), window, cx)
     });
     save(&ws, cx, 1);
-    next_change();
     theirs.apply(&next_change(), false).unwrap();
     wait_for(cx, |_| host.locks().is_empty());
     assert!(ask(cx, &change_gender(&mut theirs, &henri, 2)).is_ok());
@@ -277,6 +293,9 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     assert!(cx.has_pending_prompt());
     cx.simulate_prompt_answer("Close");
     assert_eq!(gender(cx), 2);
+    // The one before is next: it cannot be undone either.
+    ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
+    cx.simulate_prompt_answer("Close");
     assert_eq!(undo(cx), own);
     theirs.close().unwrap();
 
@@ -422,6 +441,7 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
             host: "Guillaume".to_owned(),
             title: "Famille Moreau".to_owned(),
             revoked: false,
+            typing: false,
         })
     );
     assert!(!copy.parent().unwrap().exists());
@@ -445,14 +465,18 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
 
 /// The computer that shares the tree, with nobody before it: it writes what the guests change, one after the other.
 fn serve(path: &Path) -> Arc<Host> {
+    serve_again(path, Vec::new(), 0)
+}
+
+fn serve_again(path: &Path, guests: Vec<Guest>, port: u16) -> Arc<Host> {
     let (tx, events) = channel();
     let tx = Mutex::new(tx);
     let file = path.to_owned();
     let host = Host::start(
         "Guillaume",
         "Famille Moreau",
-        Vec::new(),
-        0,
+        guests,
+        port,
         Box::new(move || saga_usecases::tree::shared_bytes(&file)),
         Box::new(move |event| {
             let _ = tx.lock().unwrap().send(event);
@@ -531,6 +555,23 @@ impl Other {
     }
 }
 
+/// Join the tree of `host` in the window, as Marie.
+fn join(ws: &Entity<Workspace>, cx: &mut VisualTestContext, host: &Host) {
+    host.invite("Marie").unwrap();
+    let code = host.guests().last().unwrap().code.clone().unwrap();
+    click(cx, "collaboration-join");
+    ws.update_in(cx, |ws, window, cx| {
+        let (a, c) = ws.collaboration().join_fields();
+        let (a, c) = (a.clone(), c.clone());
+        let name = ws.collaboration().name_field().clone();
+        let address = format!("127.0.0.1:{}", host.port());
+        name.update(cx, |state, cx| state.set_value("Marie", window, cx));
+        a.update(cx, |state, cx| state.set_value(address, window, cx));
+        c.update(cx, |state, cx| state.set_value(code, window, cx));
+    });
+    click(cx, "collaboration-ok");
+}
+
 /// Three computers: the one that shares, a window and another guest.
 #[gpui::test]
 async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
@@ -547,19 +588,7 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
 
     let (ws, mut cx) = window(cx).await;
     let cx = &mut cx;
-    host.invite("Marie").unwrap();
-    let code = host.guests()[1].code.clone().unwrap();
-    click(cx, "collaboration-join");
-    ws.update_in(cx, |ws, window, cx| {
-        let (a, c) = ws.collaboration().join_fields();
-        let (a, c) = (a.clone(), c.clone());
-        let name = ws.collaboration().name_field().clone();
-        let address = format!("127.0.0.1:{}", host.port());
-        name.update(cx, |state, cx| state.set_value("Marie", window, cx));
-        a.update(cx, |state, cx| state.set_value(address, window, cx));
-        c.update(cx, |state, cx| state.set_value(code, window, cx));
-    });
-    click(cx, "collaboration-ok");
+    join(&ws, cx, &host);
     wait_for(cx, |cx| {
         shown(&ws, cx).is_some_and(|(names, _)| names.len() == 2)
     });
@@ -624,5 +653,74 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
     let kept = DbGeneric::load_snapshot(&theirs).unwrap();
     assert_eq!(ours, stored(&kept));
     paul.db.close().unwrap();
+    host.stop();
+}
+
+/// The owner stops sharing while a guest types, changes the same person, and shares again.
+#[gpui::test]
+async fn what_is_typed_outlives_a_cut(cx: &mut TestAppContext) {
+    let dir = TempDir::new("share-cut");
+    let theirs = dir.file("Moreau.saga");
+    tree(&theirs, "Henri");
+    let host = serve(&theirs);
+    let (ws, mut cx) = window(cx).await;
+    let cx = &mut cx;
+    join(&ws, cx, &host);
+    wait_for(cx, |cx| shown(&ws, cx).is_some());
+    let henri = ws.read_with(cx, |ws, _| ws.selected().unwrap().to_owned());
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx);
+        let Some(OpenEditor::Person(editor)) = ws.editor().cloned() else {
+            panic!("no person edited");
+        };
+        editor.update(cx, |e, cx| e.set_gender(1, cx));
+    });
+
+    let (guests, port) = (host.saved_guests(), host.port());
+    host.stop();
+    drop(host);
+    let dialog =
+        |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.collaboration().dialog().cloned());
+    wait_for(cx, |cx| dialog(cx).is_some());
+    assert!(matches!(
+        dialog(cx),
+        Some(CollaborationDialog::Ended { typing: true, .. })
+    ));
+    click(cx, "collaboration-ok");
+    assert!(shown(&ws, cx).is_some());
+    save(&ws, cx, 1);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Close");
+    assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
+
+    let mut own = DbGeneric::load(&theirs, false).unwrap();
+    let mut person = own.get_person_from_handle(&henri).unwrap();
+    person.gender = 0;
+    person.primary_name.call = "Riton".to_owned();
+    let mut trans = own.transaction_begin("Edit", false);
+    own.commit_person(&mut person, &mut trans, None);
+    own.transaction_commit(&mut trans).unwrap();
+    own.close().unwrap();
+
+    let host = serve_again(&theirs, guests, port);
+    if host.port() != port {
+        return;
+    }
+    wait_for(cx, |cx| ws.read_with(cx, |ws, _| !ws.collaboration().cut()));
+    save(&ws, cx, 1);
+    assert_eq!(dialog(cx), Some(CollaborationDialog::Choose));
+    ws.read_with(cx, |ws, _| {
+        let choice = ws.choice().unwrap();
+        assert_eq!(choice.by.as_deref(), Some("Guillaume"));
+        assert_eq!(choice.conflicts.len(), 1);
+    });
+    click(cx, "collaboration-keep-theirs-0");
+    click(cx, "collaboration-keep-mine-0");
+    click(cx, "collaboration-ok");
+    assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 0);
+    let kept = DbGeneric::load_snapshot(&theirs).unwrap();
+    let person = kept.get_person_from_handle(&henri).unwrap();
+    assert_eq!(person.gender, 1);
+    assert_eq!(person.primary_name.call, "Riton");
     host.stop();
 }
