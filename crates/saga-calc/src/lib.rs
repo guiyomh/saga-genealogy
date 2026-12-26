@@ -18,6 +18,7 @@ mod ldsdata;
 pub mod location;
 pub mod lru;
 pub mod merge;
+pub mod migrations;
 pub mod minixml;
 pub mod numeric;
 pub mod proxy;
