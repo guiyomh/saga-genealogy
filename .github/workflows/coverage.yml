@@ -1,0 +1,69 @@
+name: Coverage
+
+# Measures which lines the tests run and sends the result to Codecov: each night when main has changed, or by hand on any branch. It builds Saga again with counters in the code, too long for each pull request: only one that changes this file runs it, and "CI passed" does not wait for it.
+on:
+  schedule:
+    # Not on the hour, when GitHub is busiest, and after "Three systems" has started.
+    - cron: "41 3 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - ".github/workflows/coverage.yml"
+
+# A new push to a pull request makes the measure of the last one useless.
+concurrency:
+  group: coverage-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # As in tests.yml: the debug information fills the disk of the runner, and the measure does not need it.
+  CARGO_PROFILE_DEV_DEBUG: 0
+
+jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: filter
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: .github/changed-since-last-night.sh coverage.yml >> "$GITHUB_OUTPUT"
+
+  coverage:
+    name: Coverage
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: taiki-e/install-action@cargo-llvm-cov
+      # No cache: nobody waits for this run, and a second one would push that of the tests out of the 10 GB GitHub gives.
+      # The libraries GPUI needs and Gramps' example trees, as in tests.yml.
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev libx11-xcb-dev libxcb1-dev libvulkan-dev libfontconfig1-dev libfreetype-dev
+      - run: port/tools/fetch-upstream.sh
+      - run: cargo llvm-cov --workspace --no-fail-fast --lcov --output-path lcov.info
+      - run: cargo llvm-cov report --summary-only
+      # On a pull request the measure alone counts: one from a fork has no access to the token.
+      - uses: codecov/codecov-action@v7
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: lcov.info
+          disable_search: true
+          fail_ci_if_error: ${{ github.event_name != 'pull_request' }}

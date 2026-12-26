@@ -78,12 +78,15 @@ python3 port/tools/layers-check.py
 |---|---|---|
 | CI | `ci.yml` | Each push to a pull request or to `main`. A new push to a pull request stops the run of the last one |
 | Three systems | `platforms.yml` | Each night when `main` has changed since the last night that passed, or by hand |
+| Coverage | `coverage.yml` | Each night when `main` has changed since the last night that passed, on a pull request that changes this file, or by hand |
 | Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand, for one system or all |
 | Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
 
 A pull request is tested on Linux only. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
 
 The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`). The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
+
+"Coverage" measures which lines of the Rust code the tests run, on Linux, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), and sends the result to [Codecov](https://app.codecov.io/gh/guiyomh/saga-genealogy). It builds everything again, so it does not run for each pull request, and `main` does not require it. `codecov.yml` keeps Codecov from commenting on pull requests. To measure one crate on your machine: `cargo llvm-cov -p saga-date --open`.
 
 ![The steps of the tests](docs/images/ci-tests.png)
 

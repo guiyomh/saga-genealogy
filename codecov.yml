@@ -1,0 +1,6 @@
+# Codecov measures main each night (.github/workflows/coverage.yml), not each pull request: it has nothing to compare there, so it neither comments on them nor gives them a status.
+comment: false
+coverage:
+  status:
+    project: off
+    patch: off
