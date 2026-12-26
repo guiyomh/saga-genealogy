@@ -43,6 +43,8 @@ Rien n'entre dans l'arbre avant **Enregistrer**, sauf une nouvelle personne, ajo
 
 Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état civil, sa naissance, son baptême, son décès, son inhumation, ses notes et ses attributs. Le crayon de l'un de ces évènements, dans **Sa vie**, ouvre la même page au bon endroit.
 
+Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« À vérifier », « Branche maternelle »…) : tapez-le, puis Entrée. Saga propose les étiquettes qui existent déjà et crée les autres ; la croix d'une étiquette la retire. La page d'une union a le même bouton. Une personne marquée privée porte un cadenas.
+
 ![La page qui modifie une personne](../images/fr/edit-person.webp)
 
 - **Le lieu** : écrivez les premières lettres, puis choisissez-le dans la liste. Un lieu que l'arbre n'a pas est créé à l'enregistrement.

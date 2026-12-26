@@ -55,7 +55,7 @@ pub fn gid<T: BasicPrimaryObject>(obj: &T) -> String {
     obj.get_saga_id().cloned().unwrap_or_default()
 }
 
-fn dialog(title: String, text: String) -> SaveError {
+pub(crate) fn dialog(title: String, text: String) -> SaveError {
     SaveError::Dialog { title, text }
 }
 

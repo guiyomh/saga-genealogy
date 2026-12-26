@@ -22,6 +22,7 @@ pub mod person_form;
 pub mod record_image;
 pub mod settings;
 pub mod system_locale;
+pub mod tags;
 pub mod transcription;
 pub mod tree;
 pub mod visible;

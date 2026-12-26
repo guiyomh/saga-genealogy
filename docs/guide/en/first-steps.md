@@ -43,6 +43,8 @@ Nothing enters the tree before **Save**, except a new person, added as soon as y
 
 On the sheet, the **Edit** button opens the page of the person: their civil status, birth, baptism, death, burial, notes and attributes. The pencil of one of these events, in **Their life**, opens the same page at the right place.
 
+Under the name, **+ Tag** files the person under a word of your choice ("To check", "Mother's side"…): type it, then Enter. Saga offers the tags that already exist and creates the others; the cross of a tag takes it off. The page of a union has the same button. A person marked private bears a padlock.
+
 ![The page that edits a person](../images/en/edit-person.webp)
 
 - **The place**: type its first letters, then choose it in the list. A place the tree does not have is created when you save.

@@ -6967,3 +6967,12 @@ msgstr "Rien dans cette liste ne correspond au filtre."
 
 msgid "known as “%s”"
 msgstr "dit « %s »"
+
+msgid "+ Tag"
+msgstr "+ Étiquette"
+
+msgid "Add the tag “%s”"
+msgstr "Ajouter l’étiquette « %s »"
+
+msgid "Take off the tag “%s”"
+msgstr "Retirer l’étiquette « %s »"

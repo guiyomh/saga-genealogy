@@ -24,6 +24,7 @@ use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
 use saga_usecases::settings;
+use saga_usecases::tags::TagOwner;
 use saga_usecases::tree::OpenError;
 
 use crate::app::{self, error_dialog};
@@ -377,6 +378,8 @@ pub struct Workspace {
     sheet_associations: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
     /// The sheet's name form, when open (`crate::name_form`).
     name_form: Option<crate::name_form::NameForm>,
+    /// The tag form of the sheet or of the page of a union, when open: whose tags, and the name typed.
+    tag_form: Option<(TagOwner, Entity<InputState>)>,
     /// The sheet's association form, when open (`crate::association_form`).
     association_form: Option<crate::association_form::AssociationForm>,
     /// The Preferences window (D9), when open.
@@ -601,6 +604,7 @@ impl Workspace {
             sheet_associations: Default::default(),
             sheet_scroll: gpui::ScrollHandle::new(),
             name_form: None,
+            tag_form: None,
             association_form: None,
             preferences: None,
             viewport_width: 1280.,
@@ -3032,6 +3036,175 @@ impl Workspace {
         let result = saga_usecases::media::add_person_files(&mut tree.db, person, files);
         if self.saved(result, window, cx) {
             self.show(person, cx);
+        }
+    }
+
+    /// Open the tag form on the person shown, or on the family shown.
+    pub fn open_tag_form(&mut self, owner: TagOwner, window: &mut Window, cx: &mut Context<Self>) {
+        let query = crate::editor::text_input(window, cx, "", crate::i18n::gramps("Tag"));
+        cx.subscribe_in(
+            &query,
+            window,
+            |this, state, event: &InputEvent, window, cx| {
+                if let InputEvent::PressEnter { .. } = event {
+                    let name = state.read(cx).value().to_string();
+                    this.set_tag(&name, window, cx);
+                }
+            },
+        )
+        .detach();
+        query.update(cx, |s, cx| s.focus(window, cx));
+        self.tag_form = Some((owner, query));
+        cx.notify();
+    }
+
+    /// Whose tags the open tag form sets.
+    pub fn tag_form(&self) -> Option<&TagOwner> {
+        self.tag_form.as_ref().map(|(owner, _)| owner)
+    }
+
+    pub fn close_tag_form(&mut self, cx: &mut Context<Self>) {
+        self.tag_form = None;
+        cx.notify();
+    }
+
+    /// Show again what bears the tags, after a change.
+    fn refresh_tag_owner(&mut self, owner: &TagOwner, cx: &mut Context<Self>) {
+        match owner {
+            TagOwner::Person(handle) => {
+                self.show(handle, cx);
+            }
+            TagOwner::Family(_) => self.refresh_section(cx),
+        }
+        cx.notify();
+    }
+
+    /// Set the tag of that name on what the form is open for, a new tag if the tree has none of that name; the form stays open for another.
+    pub fn set_tag(&mut self, name: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((owner, query)) = self.tag_form.clone() else {
+            return;
+        };
+        let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+            return;
+        };
+        let result = saga_usecases::tags::set(&mut tree.db, &owner, name);
+        if self.saved(result, window, cx) {
+            query.update(cx, |s, cx| s.set_value(String::new(), window, cx));
+            self.refresh_tag_owner(&owner, cx);
+        }
+    }
+
+    /// Take a tag off what the form is open for.
+    pub fn take_tag_off(&mut self, tag: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some((owner, _)) = self.tag_form.clone() else {
+            return;
+        };
+        let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+            return;
+        };
+        let result = saga_usecases::tags::take_off(&mut tree.db, &owner, &tag.to_owned());
+        if self.saved(result, window, cx) {
+            self.refresh_tag_owner(&owner, cx);
+        }
+    }
+
+    /// "+ Tag" and the tag form of `owner`, when the tree can be written: the tags it has, each taken off by its cross, the name typed, the tags of the tree that match, "Create the tag" for a new name, and "Close".
+    fn tag_marks(&self, owner: TagOwner, cx: &Context<Self>) -> sheet_view::TagMarks {
+        use crate::editor::{chip, link, matches};
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return sheet_view::TagMarks::default();
+        };
+        let Some((_, query)) = self.tag_form.as_ref().filter(|(o, _)| *o == owner) else {
+            let add: Navigate = Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                this.close_sheet_menus();
+                this.open_tag_form(owner.clone(), window, cx)
+            }));
+            return sheet_view::TagMarks {
+                add: Some(add),
+                form: None,
+            };
+        };
+        let mine = saga_usecases::tags::of(&tree.db, &owner);
+        let all = saga_usecases::tags::all(&tree.db);
+        let typed = query.read(cx).value().trim().to_owned();
+        let mut chips = div().flex().flex_wrap().items_center().gap_2();
+        for (i, (handle, name)) in mine.iter().enumerate() {
+            let handle = handle.clone();
+            let id = format!("tag-form-off-{i}");
+            chips = chips.child(
+                chip(id.clone(), format!("{name} ×"), true)
+                    .role(Role::Button)
+                    .aria_label(tr("Take off the tag “%s”").replace("%s", name))
+                    .debug_selector(move || id.clone())
+                    .on_click(cx.listener(move |this, _, window, cx| {
+                        this.take_tag_off(&handle, window, cx)
+                    })),
+            );
+        }
+        let mut found = div().flex().flex_wrap().items_center().gap_2();
+        for (i, (_, name)) in matches(&all, &typed, 12)
+            .into_iter()
+            .filter(|(h, _)| !mine.iter().any(|(m, _)| m == h))
+            .take(8)
+            .enumerate()
+        {
+            let chosen = name.clone();
+            let id = format!("tag-form-match-{i}");
+            found = found.child(
+                chip(id.clone(), name.clone(), false)
+                    .role(Role::Button)
+                    .debug_selector(move || id.clone())
+                    .on_click(
+                        cx.listener(move |this, _, window, cx| this.set_tag(&chosen, window, cx)),
+                    ),
+            );
+        }
+        let exists = all
+            .iter()
+            .any(|(_, n)| n.to_lowercase() == typed.to_lowercase());
+        let create = (!typed.is_empty() && !exists).then(|| {
+            let name = typed.clone();
+            link(
+                "tag-form-create",
+                tr("Create the tag “%s”").replace("%s", &typed),
+            )
+            .debug_selector(|| "tag-form-create".to_owned())
+            .on_click(cx.listener(move |this, _, window, cx| this.set_tag(&name, window, cx)))
+        });
+        let form = div()
+            .id("tag-form")
+            .debug_selector(|| "tag-form".to_owned())
+            .w_full()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .my_1()
+            .p_3()
+            .rounded(px(14.))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .bg(rgb(theme::PANEL))
+            .shadow_md()
+            .when(!mine.is_empty(), |d| d.child(chips))
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_2()
+                    .child(div().w(px(240.)).child(Input::new(query)))
+                    .children(create)
+                    .child(div().flex_1())
+                    .child(
+                        link("tag-form-close", tr("Close"))
+                            .debug_selector(|| "tag-form-close".to_owned())
+                            .on_click(cx.listener(|this, _, _, cx| this.close_tag_form(cx))),
+                    ),
+            )
+            .child(found)
+            .into_any_element();
+        sheet_view::TagMarks {
+            add: None,
+            form: Some(form),
         }
     }
 
@@ -6653,12 +6826,14 @@ impl Workspace {
                             thumb: &thumb,
                             open: &open,
                         };
+                        let tags = self.tag_marks(TagOwner::Family(family.handle.clone()), cx);
                         family_view::render(
                             family,
                             &navigate,
                             &family_navigate,
                             edit,
                             Some(&media),
+                            tags,
                             self.content_width(),
                         )
                     }
@@ -6837,6 +7012,7 @@ impl Workspace {
                             thumb: &thumb,
                             open: &open,
                         };
+                        let tags = self.tag_marks(TagOwner::Person(sheet.card.handle.clone()), cx);
                         sheet_view::render(
                             sheet,
                             &navigate,
@@ -6854,6 +7030,7 @@ impl Workspace {
                                 scroll: &self.sheet_scroll,
                                 associations: &self.sheet_associations,
                                 name_form,
+                                tags,
                                 association_form,
                                 width: self.content_width(),
                                 map: Some(self.person_map.clone().into_any_element()),

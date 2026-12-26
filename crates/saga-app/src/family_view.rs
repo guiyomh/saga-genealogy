@@ -517,6 +517,7 @@ pub fn render(
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<(Navigate, Navigate, Navigate)>,
     media: Option<&MediaNav>,
+    tags: crate::sheet_view::TagMarks,
     width: f32,
 ) -> AnyElement {
     let wide = width >= TWO_COLUMNS;
@@ -596,6 +597,7 @@ pub fn render(
                 })
                 .child(name.clone())
         }))
+        .children(tags.elements("family"))
         .children(edit.map(|(edit, delete, merge)| {
             let action = |id: &'static str, text: String, on_click: Navigate| {
                 div()
