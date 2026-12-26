@@ -128,6 +128,8 @@ async fn open(
         ws.history_source =
             Arc::new(move || Box::new(FakeWikidata(counter.clone(), Arc::default())));
         ws.set_tree(tree, window, cx);
+        // The box is remembered for the whole process: another test of this file may have ticked it before this window was made.
+        ws.set_sheet_with_history(false, cx);
     });
     cx.run_until_parked();
     (workspace, cx, dir, requests)
