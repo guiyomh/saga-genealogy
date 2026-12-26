@@ -24,7 +24,7 @@ A backup on the same disk does not protect you from a failure. From time to time
 
 ## Change the language
 
-In the Preferences, on the **General** page, untick **Follow the system's language** and choose a language. The change applies the next time Saga starts. For now, Saga's own texts exist in French and English only; those that come from Gramps are translated into more than thirty languages.
+In the Preferences, on the **General** page, untick **Follow the system's language** and choose a language: scroll the list, or type the first letters of its name. A tick marks the language chosen. The change applies the next time Saga starts. For now, Saga's own texts exist in French and English only; those that come from Gramps are translated into more than thirty languages.
 
 ## Choose how names and dates are written
 

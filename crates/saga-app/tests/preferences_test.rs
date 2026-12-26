@@ -786,3 +786,50 @@ async fn a_panel_opens_at_its_top(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(cx.debug_bounds("pref-scheme-0").unwrap(), top);
 }
+
+/// General > Interface language: every language can be reached, by its name in the language Saga speaks, and the one chosen is in view.
+#[gpui::test]
+async fn the_languages(cx: &mut TestAppContext) {
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-languages");
+    let mut cx = main_window(cx, &dir).await;
+    let all = preferences::languages("", "fr_FR");
+    assert_eq!(
+        all.len(),
+        saga_calc::sagalocale::get_available_translations().len()
+    );
+    let names: Vec<&str> = all.iter().map(|(_, name)| name.as_str()).collect();
+    assert_eq!(
+        names[..3],
+        ["Allemand", "Allemand (Autriche)", "Anglais (États-Unis)"]
+    );
+    let french = ("fr".to_owned(), "Français".to_owned());
+    assert_eq!(preferences::languages("francais", "fr_FR"), [french]);
+    assert!(preferences::languages("klingon", "fr_FR").is_empty());
+
+    let ws = workspace(&mut cx);
+    ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
+    cx.run_until_parked();
+    let in_view = |cx: &mut VisualTestContext, selector: &'static str| {
+        let list = cx.debug_bounds("pref-lang-list").expect("the list");
+        let line = cx.debug_bounds(selector).expect(selector);
+        line.top() >= list.top() && line.bottom() <= list.bottom()
+    };
+    assert!(!in_view(&mut cx, "pref-lang-en"));
+    // "Follow the system's language", unticked, chooses the language Saga speaks.
+    click(&mut cx, "pref-lang-system");
+    assert!(in_view(&mut cx, "pref-lang-en"));
+    // The wheel reaches the last line, and a click there chooses it.
+    let list = cx.debug_bounds("pref-lang-list").unwrap();
+    cx.simulate_event(gpui::ScrollWheelEvent {
+        position: list.center(),
+        delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-5000.))),
+        ..Default::default()
+    });
+    cx.run_until_parked();
+    assert!(in_view(&mut cx, "pref-lang-uk"));
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    click(&mut cx, "pref-lang-uk");
+    assert!(in_view(&mut cx, "pref-lang-uk"));
+    prefs.update(&mut cx, |prefs, cx| prefs.set_language(None, cx));
+}
