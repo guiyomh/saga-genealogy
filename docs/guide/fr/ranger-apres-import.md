@@ -50,6 +50,15 @@ La colonne **Utilisé par** dit à quoi sert chaque lieu. Le filtre **À ranger*
 
 **Annuler** remet tout en place, en une fois.
 
+### Fusionner les lieux qui se ressemblent
+
+Quand un même lieu semble écrit de plusieurs façons, comme « VALBRUNE (Haute-Vière) » et « Valbrune, 88, Haute-Vière, France », Saga le dit au-dessus de la liste des lieux. Cliquez sur **Les voir**.
+
+- Saga rapproche les noms sans tenir compte des majuscules, des accents, des tirets ni de « St » pour « Saint ». Il propose aussi les noms longs qui n'ont qu'une lettre de différence, et le signale : vérifiez-les.
+- Deux lieux du même nom ne sont pas proposés ensemble quand leur département, leur type ou leurs coordonnées montrent qu'ils sont différents. Un nom seul, qui pourrait être l'un ou l'autre, n'est pas proposé.
+- **Fusionner…** ouvre la même fenêtre que depuis la liste. Décochez d'abord les lieux qui ne sont pas le même.
+- **Lieux différents** écarte le groupe : Saga ne le propose plus. **Les proposer à nouveau**, en bas de la page, fait revenir tous les groupes écartés.
+
 ## Suivre les migrations de la famille
 
 Une fois les lieux rangés, Saga peut montrer où vos ascendants ont vécu, année après année. Ouvrez **Lieux**, puis l'onglet **Migrations**.

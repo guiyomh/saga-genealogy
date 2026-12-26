@@ -5,6 +5,7 @@
 use saga_calc::location::located_in;
 use saga_calc::merge::MergeError;
 use saga_calc::merge::mergeplacequery::redirect_place;
+use saga_calc::tool::alikeplaces::{self, Alike};
 use saga_db::DbError;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
@@ -14,9 +15,13 @@ use saga_model::place::Place;
 use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
 use saga_model::sagatype::SagaType;
+use serde_json::{Value, json};
 
 use crate::edit::{SaveError, Saved, dialog};
 use crate::i18n::tr;
+
+/// The metadata key of the places the user said are different, a list of groups of handles.
+const DISTINCT_KEY: &str = "saga-distinct-places";
 
 /// How many records refer to a place.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -296,4 +301,42 @@ pub fn place_in(db: &mut DbGeneric, parent: &str, handles: &[Handle]) -> Saved {
         }
         Ok(Some(msg.clone()))
     })
+}
+
+/// The places that look like the same one, without those the user said are different.
+pub fn alike(db: &DbGeneric) -> Result<Vec<Alike>, DbError> {
+    alikeplaces::find(db, &distinct(db))
+}
+
+/// The groups of places the user said are different, those of which two places at least are still in the tree.
+pub fn distinct(db: &DbGeneric) -> Vec<Vec<Handle>> {
+    let groups = db.get_metadata(DISTINCT_KEY, Value::Null);
+    let handles = |group: &Value| -> Vec<Handle> {
+        group
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|h| h.as_str().map(str::to_owned))
+            .filter(|h| db.has_handle(ObjKey::Place, h))
+            .collect()
+    };
+    groups
+        .as_array()
+        .into_iter()
+        .flatten()
+        .map(handles)
+        .filter(|group| group.len() > 1)
+        .collect()
+}
+
+/// Remember that these places are different, so that they are not proposed together again. As the marks of "Verify the data", it is not a change of the tree and has no Undo: [`forget_distinct`] proposes them all again.
+pub fn set_distinct(db: &mut DbGeneric, handles: &[Handle]) {
+    let mut groups = distinct(db);
+    groups.push(handles.to_vec());
+    db.set_metadata(DISTINCT_KEY, json!(groups));
+}
+
+/// Propose again all the places said to be different.
+pub fn forget_distinct(db: &mut DbGeneric) {
+    db.set_metadata(DISTINCT_KEY, json!([]));
 }

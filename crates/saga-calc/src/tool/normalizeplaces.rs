@@ -237,7 +237,7 @@ pub struct Collected {
 pub const WIKIDATA_URL: &str = "https://www.wikidata.org/wiki/";
 
 /// The item a place's Wikidata link names.
-fn item_of(place: &Place) -> Option<String> {
+pub(super) fn item_of(place: &Place) -> Option<String> {
     place.urls.iter().find_map(|url| {
         url.path
             .strip_prefix(WIKIDATA_URL)

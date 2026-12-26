@@ -7843,3 +7843,36 @@ msgstr "Rien dans l'arbre ne les utilise."
 
 msgid "Do nothing"
 msgstr "Ne rien faire"
+
+msgid "Places that look alike"
+msgstr "Lieux qui se ressemblent"
+
+msgid "One letter of difference: check before merging."
+msgstr "Une lettre de différence : vérifiez avant de fusionner."
+
+msgid "Different places"
+msgstr "Lieux différents"
+
+msgid "The same name, whatever the capitals, the accents and the dashes, or one letter apart. Nothing is merged without you: untick the places that are not the same one."
+msgstr "Le même nom, sans tenir compte des majuscules, des accents ni des tirets, ou à une lettre près. Rien n'est fusionné sans vous : décochez les lieux qui ne sont pas le même."
+
+msgid "No places look alike any more."
+msgstr "Plus aucun lieu ne se ressemble."
+
+msgid "Groups left to show after these: %d"
+msgstr "Groupes à voir après ceux-ci : %d"
+
+msgid "Groups set aside as different places: %d"
+msgstr "Groupes écartés comme lieux différents : %d"
+
+msgid "Propose them again"
+msgstr "Les proposer à nouveau"
+
+msgid "1 group of places seems to be the same place written otherwise."
+msgstr "1 groupe de lieux semble être le même lieu écrit autrement."
+
+msgid "%d groups of places seem to be the same place written otherwise."
+msgstr "%d groupes de lieux semblent être le même lieu écrit autrement."
+
+msgid "See them"
+msgstr "Les voir"

@@ -200,7 +200,7 @@ fn context(db: &DbGeneric, place: &Place) -> String {
     text
 }
 
-fn item(db: &DbGeneric, handle: &Handle) -> Option<Item> {
+pub(crate) fn item(db: &DbGeneric, handle: &Handle) -> Option<Item> {
     let place = db.get_place_from_handle(handle).ok()?;
     Some(Item {
         name: place.name.get_value().to_owned(),
@@ -713,6 +713,17 @@ impl Workspace {
             return;
         };
         let handles = view.read(cx).checked_handles();
+        self.ask_about_places(action, handles, window, cx);
+    }
+
+    /// Ask what `action` needs to know about these places, in a dialog over the window.
+    pub(crate) fn ask_about_places(
+        &mut self,
+        action: Action,
+        handles: Vec<Handle>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.tree().is_none_or(|t| t.readonly) || !self.hold(handles.clone(), window, cx) {
             return;
         }

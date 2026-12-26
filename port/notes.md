@@ -1053,3 +1053,13 @@ Decisions of the user (2026-12-26), from an approved mock-up of the Places scree
 - **Only what nothing refers to is deleted with the ticks** (`places::delete_unused`): the others stay, and the dialog names them with what uses them. "Delete" in the detail panel still deletes a used place after its question, as before.
 - **"Put in…" leaves dated places alone** (`places::place_in`): it replaces the place around, so a place that is in another at given dates is refused, and changed in its editor.
 - **The list has a "Used by" column** (`places::Uses`), and its quick filters are now "To tidy", "Unused" and "Without coordinates", the first two with their count. The filters by type and "Without event" of batch 10 are gone: "+ Rule" filters on the type. The number beside the title counts the places in closed branches too. "Tidy the places" opens from the list, with a link back. Proof: `places_filters_and_rules` (crates/saga-app/tests/lists_test.rs).
+
+### Places that look alike
+
+A Saga addition, second step of the same mock-up, asked by the user on 2026-12-26 (`saga_calc::tool::alikeplaces`, `saga_app::alike_view`). Gramps has no such search. Saga only proposes: each merge goes through the dialog of "Several places at once".
+
+- **The same name** is the key of `normalizeplaces::key` (no capitals, accents or punctuation, "St" read as "Saint") of the innermost name of the title, as `normalizeplaces::split_title` reads it. Proof: `written_otherwise`, `flat_and_in_a_hierarchy` (crates/saga-calc/tests/alikeplaces_test.rs).
+- **What tells two places of the same name apart**: their departments (from the codes), their types (a settlement is not a department), more than 20 km between their coordinates, two Wikidata items, one inside the other, or surroundings that do not agree. An INSEE and a postal code of one department are not opposed. Proof: `same_name_elsewhere`.
+- **A doubt is left out**: a name alone that could join two groups joins neither. Proof: `a_doubt_is_left_out`.
+- **One letter of difference** is proposed from seven letters on, when the places have something around in common and the same digits; the page says so, and shows these groups last. Proof: `one_letter`.
+- **"Different places"** is kept in the tree's metadata (`saga-distinct-places`), as the marks of "Verify the Data" are kept outside the undo history: it changes no record, and "Propose them again" takes them all back. Proof: `different_places_are_remembered` (crates/saga-usecases/tests/places_test.rs), `places_that_look_alike` (crates/saga-app/tests/lists_test.rs).

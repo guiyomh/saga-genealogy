@@ -193,3 +193,33 @@ fn put_in_a_place() {
     assert!(Choice::of(&t.db, std::slice::from_ref(&t.town)).dated);
     assert!(places::place_in(&mut t.db, &t.country, std::slice::from_ref(&t.town)).is_err());
 }
+
+/// Places said to be different are not proposed together again, until the user asks for them.
+#[test]
+fn different_places_are_remembered() {
+    let mut t = tree();
+    let alike = places::alike(&t.db).unwrap();
+    assert_eq!(alike.len(), 1);
+    let mut handles = alike[0].handles.clone();
+    handles.sort();
+    let mut expected = vec![t.town.clone(), t.flat.clone(), t.other.clone()];
+    expected.sort();
+    assert_eq!(handles, expected);
+
+    places::set_distinct(&mut t.db, &[t.town.clone(), t.flat.clone()]);
+    let left = places::alike(&t.db).unwrap();
+    assert!(
+        left.iter()
+            .all(|a| !(a.handles.contains(&t.town) && a.handles.contains(&t.flat)))
+    );
+    places::set_distinct(&mut t.db, &expected);
+    assert!(places::alike(&t.db).unwrap().is_empty());
+    assert_eq!(places::distinct(&t.db).len(), 2);
+
+    // A place that is gone takes its groups with it.
+    places::merge(&mut t.db, &t.town, &[t.town.clone(), t.flat.clone()], true).unwrap();
+    assert_eq!(places::distinct(&t.db).len(), 1);
+
+    places::forget_distinct(&mut t.db);
+    assert_eq!(places::alike(&t.db).unwrap().len(), 1);
+}

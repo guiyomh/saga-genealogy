@@ -7,6 +7,7 @@ use std::path::Path;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
+use saga_app::alike_view::AlikeEvent;
 use saga_app::event_list::EventList;
 use saga_app::list_view::{ListEvent, ListModel, ListState, Row};
 use saga_app::media_list::MediaList;
@@ -1355,4 +1356,85 @@ async fn another_tree_replaces_the_lists(cx: &mut TestAppContext) {
     assert!(events.read_with(&cx, |v, _| v.state.rows.is_empty()));
     workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Events, cx));
     assert!(events.read_with(&cx, |v, _| !v.state.rows.is_empty()));
+}
+
+/// The places that look alike: the line over the list opens them, "Different places" sets a group aside until it is asked for again, a place unticked stays out of the merge, and the page follows the tree.
+#[gpui::test]
+async fn places_that_look_alike(cx: &mut TestAppContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+    let dir = TempDir::new("alike-places");
+    let path = common::example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    let mut tree = session::open_tree(&path, false).unwrap();
+    // Three spellings of an invented town, the first by name.
+    for name in ["Aaabrune, 88, France", "AAABRUNE (88)", "Aaabrune"] {
+        let mut place = saga_model::place::Place::new();
+        place.name.value = name.to_owned();
+        tree.db
+            .with_txn("add", |db, trans| db.add(&mut place, trans, true))
+            .unwrap();
+    }
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Places, cx));
+    cx.run_until_parked();
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let point = cx.debug_bounds(id).expect(id).center();
+        cx.simulate_click(point, Modifiers::none());
+        cx.run_until_parked();
+    };
+    click(&mut cx, "list-alike-open");
+    let page = workspace.read_with(&cx, |ws, _| ws.alike_places().unwrap().clone());
+    let sizes = |cx: &VisualTestContext| -> Vec<usize> {
+        page.read_with(cx, |p, _| p.groups.iter().map(|g| g.items.len()).collect())
+    };
+    let first = sizes(&cx);
+    assert_eq!(first[0], 3);
+
+    click(&mut cx, "alike-0-different");
+    assert_eq!(sizes(&cx).len(), first.len() - 1);
+    page.read_with(&cx, |p, _| assert_eq!(p.set_aside, 1));
+    page.update(&mut cx, |_, cx| cx.emit(AlikeEvent::Forget));
+    cx.run_until_parked();
+    assert_eq!(sizes(&cx), first);
+
+    click(&mut cx, "alike-0-tick-2");
+    click(&mut cx, "alike-0-merge");
+    click(&mut cx, "places-done");
+    assert_eq!(sizes(&cx)[0], 2);
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    assert_eq!(sizes(&cx), first);
+
+    // Every group set aside: the line over the list still leads to them.
+    for _ in &first {
+        click(&mut cx, "alike-0-different");
+    }
+    assert!(sizes(&cx).is_empty());
+    click(&mut cx, "alike-back");
+    click(&mut cx, "list-alike-open");
+    let page = workspace.read_with(&cx, |ws, _| ws.alike_places().unwrap().clone());
+    click(&mut cx, "alike-forget");
+    page.read_with(&cx, |p, _| assert_eq!(p.groups.len(), first.len()));
+
+    // One place ticked: nothing to merge.
+    click(&mut cx, "alike-0-tick-0");
+    click(&mut cx, "alike-0-tick-1");
+    click(&mut cx, "alike-0-merge");
+    workspace.read_with(&cx, |ws, _| assert!(ws.places_dialog().is_none()));
+
+    click(&mut cx, "alike-back");
+    workspace.read_with(&cx, |ws, _| assert!(ws.alike_places().is_none()));
+    assert!(cx.debug_bounds("list-alike-open").is_some());
 }
