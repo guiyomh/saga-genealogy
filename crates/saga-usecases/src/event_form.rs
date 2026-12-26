@@ -366,3 +366,69 @@ pub fn split_name(text: &str) -> (String, String) {
         None => Default::default(),
     }
 }
+
+/// The save of the window that edits one event of a person or of a family: the event as the form gives it, with its new sources, its images, its notes and the people present, and the reference of the owner with its role, in one transaction ("Add Event", "Modify Event", as `EditEventRef.ok_clicked`). A person's birth and death indexes follow.
+pub fn save_for(
+    db: &mut DbGeneric,
+    target: &edit::EventTarget,
+    role: EventRoleType,
+    form: EventForm,
+    wording: &Wording,
+) -> edit::Saved {
+    use crate::i18n::tr;
+    use saga_db::dbconst::ObjKey;
+    use saga_model::baseobj::BaseObject;
+
+    let handle = form
+        .event
+        .handle
+        .clone()
+        .filter(|h| db.has_handle(ObjKey::Event, h));
+    if handle.is_none() {
+        edit::check_for_duplicate_id(db, ObjKey::Event, &edit::gid(&form.event))?;
+    }
+    let msg = if handle.is_some() {
+        tr("Modify Event")
+    } else {
+        tr("Add Event")
+    };
+    // The role of the reference to an event of the tree; `write_event` gives a new one its own.
+    let set_role = |list: &mut Vec<EventRef>| {
+        for event_ref in list.iter_mut().filter(|r| r.r#ref == handle) {
+            if *event_ref.get_role() != role {
+                event_ref.set_role(role.clone());
+            }
+        }
+    };
+    db.with_txn(
+        &msg,
+        |db, trans| -> Result<Option<String>, edit::SaveError> {
+            match target {
+                edit::EventTarget::Person(owner) => {
+                    let mut person = db.get_person_from_handle(owner)?;
+                    let before = person.get_object_state();
+                    write_event(db, &mut person, role.value(), form, wording, trans)?;
+                    if handle.is_some() {
+                        set_role(person.event_ref_list_mut());
+                    }
+                    db.set_birth_death_index(&mut person)?;
+                    if person.get_object_state() != before {
+                        db.commit_person(&mut person, trans, None);
+                    }
+                }
+                edit::EventTarget::Family(owner) => {
+                    let mut family = db.get_family_from_handle(owner)?;
+                    let before = family.get_object_state();
+                    write_event(db, &mut family, role.value(), form, wording, trans)?;
+                    if handle.is_some() {
+                        set_role(family.event_ref_list_mut());
+                    }
+                    if family.get_object_state() != before {
+                        db.commit_family(&mut family, trans, None);
+                    }
+                }
+            }
+            Ok((!trans.records.is_empty()).then(|| msg.clone()))
+        },
+    )
+}
