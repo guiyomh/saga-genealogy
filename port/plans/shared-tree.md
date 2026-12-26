@@ -8,12 +8,10 @@ Each step is tried by the user between two computers; nothing is merged without 
 |---|---|---|
 | 1. Share and join, reading only | The "Collaboration" box, names, address, codes, encryption, band and frame | Coded, to be tried |
 | 2. Edit together | A record being edited is locked for the others; changes are seen at once; everyone undoes only their own actions; each guest may edit or only read | Coded, to be tried |
-| 3. When something goes wrong | Typing kept when the network is cut, the choice between two versions of a record, sharing stopped during an edit | To do |
-| 4. Finish | User guide in both languages, full tests, merge | To do |
+| 3. When something goes wrong | Typing kept when the network is cut, the choice between two versions of a record, sharing stopped during an edit | Coded, to be tried |
+| 4. Finish | User guide in both languages, full tests, merge | Guide written; the merge waits for the user |
 
-## Step 3, what is known
+## Later
 
-- When the connection is lost, an open editor stays open and its save is refused; a tree nobody was editing becomes read-only.
-- A form that shows what someone else has changed since is not saved: a message says so. The window to choose between the two versions takes its place.
-- When the sharing stops during an edit, the tree closes and the typing is lost.
-- A guest does not see the media files yet.
+- A guest does not see the media files yet, nor can they add any.
+- Imports and the tools that change the whole tree are for the computer that shares it.

@@ -9,11 +9,13 @@ use saga_db::combine::Conflict;
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::FromState;
 use saga_model::event::Event;
+use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::media::Media;
 use saga_model::note::Note;
 use saga_model::place::Place;
 use saga_model::repo::Repository;
+use saga_model::sagatype::SagaType;
 use saga_usecases::labels::gender_name;
 use serde_json::Value;
 
@@ -76,6 +78,13 @@ pub fn label(db: &DbGeneric, conflict: &Conflict) -> String {
         _ => tr("Other details"),
     };
     if conflict.key == ObjKey::Event {
+        let event = db.get_event_from_handle(&conflict.handle);
+        // What the user calls the description of an occupation is the occupation.
+        if field == "description"
+            && event.is_ok_and(|event| event.r#type.value() == EventType::OCCUPATION)
+        {
+            return event_name(db, &conflict.handle);
+        }
         format!("{} – {text}", event_name(db, &conflict.handle))
     } else {
         text

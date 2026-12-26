@@ -4479,6 +4479,20 @@ impl Workspace {
         };
         match event {
             ToolsEvent::Run(steps) => {
+                // They work on the whole tree or on its files.
+                let at_host = steps.iter().any(|step| {
+                    matches!(
+                        step,
+                        ToolRequest::Backup
+                            | ToolRequest::Repair
+                            | ToolRequest::Rebuild
+                            | ToolRequest::GeneanetAdd(_)
+                            | ToolRequest::CompareAdd
+                    )
+                });
+                if at_host && self.only_at_host(cx) {
+                    return;
+                }
                 let steps = steps.clone();
                 cx.spawn_in(window, async move |this, cx| {
                     for step in steps {

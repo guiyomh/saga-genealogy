@@ -43,7 +43,7 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-i18n` | Gramps' translations, and the process-wide language |
 | `saga-date` | Dates, calendars, reading and showing dates in each language |
 | `saga-model` | Person, family, event, place, source…: records linked by handles |
-| `saga-db` | The open tree (`DbGeneric`), transactions, undo, signals, the changes made on another computer (`changes`), and its storage: SQLite in a `.saga` file, or memory |
+| `saga-db` | The open tree (`DbGeneric`), transactions, undo, signals, the changes made on another computer (`changes`) and how they go with one's own (`combine`), and its storage: SQLite in a `.saga` file, or memory |
 | `saga-calc` | Relationships, names, filters, proxies, merges, tools, preferences |
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |

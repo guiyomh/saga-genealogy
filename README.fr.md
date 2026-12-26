@@ -80,6 +80,12 @@ Reliez Claude Code à votre arbre : il y cherche ce que vous demandez, lit l'ima
 
 [Travailler avec un assistant IA](docs/guide/fr/assistant-ia.md)
 
+### Travailler à plusieurs
+
+Partagez votre arbre avec les autres ordinateurs de la maison : chacun le modifie depuis le sien, et voit aussitôt ce que font les autres. La version 0.1.0 ne contient pas encore cette fonction.
+
+[Travailler à plusieurs sur le même arbre](docs/guide/fr/a-plusieurs.md)
+
 ### Protéger votre travail
 
 Saga enregistre chaque changement aussitôt, et fait une sauvegarde quand vous fermez un arbre modifié. Copiez tout de même de temps en temps votre arbre et vos images sur un autre disque.
