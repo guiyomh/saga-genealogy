@@ -4,11 +4,13 @@
 
 The Preferences open with ⌘, on a Mac and Ctrl+, on Linux.
 
+They hold six pages: **General** (language, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, researcher, ID formats), **Reading records** and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
+
 ## Back up your tree
 
 Saga saves every change at once: there is no "Save" button for the tree.
 
-It also makes backups. By default, when you close a tree that has changed, a dated copy is written next to it. In the Preferences, on the **Family Tree** page, you can ask for more frequent ones, or put them in another folder.
+It also makes backups. By default, when you close a tree that has changed, a dated copy is written next to it. In the Preferences, on the **General** page, you can ask for more frequent ones, or put them in another folder.
 
 ![The backup settings](../images/en/backups.webp)
 
@@ -26,7 +28,7 @@ In the Preferences, on the **General** page, untick **Follow the system's langua
 
 ## Choose how names and dates are written
 
-In the Preferences, on the **Data** page, choose how names and dates are shown. Until you choose, Saga writes dates with the month in letters, `9 June 1893`, in the lists as on the sheets; you may prefer `1893-06-09`.
+In the Preferences, on the **Display** page, choose how names and dates are shown. Until you choose, Saga writes dates with the month in letters, `9 June 1893`, in the lists as on the sheets; you may prefer `1893-06-09`.
 
 ## "Break lock?"
 

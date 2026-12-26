@@ -7,7 +7,7 @@ mod common;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::app::{self, OpenPreferences, SagaApp};
-use saga_app::preferences::{self, Panel};
+use saga_app::preferences::{self, Page, Panel};
 use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_db::dbconst::ObjKey;
@@ -54,18 +54,32 @@ async fn the_preferences_open_and_close(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     cx.dispatch_action(OpenPreferences);
     cx.run_until_parked();
-    let panel = ws.read_with(&cx, |ws, cx| ws.preferences().map(|p| p.read(cx).panel));
-    assert_eq!(panel, Some(Panel::Data));
-    for panel in Panel::ALL {
-        let selector = format!("pref-panel-{}", panel.key());
+    let page = ws.read_with(&cx, |ws, cx| ws.preferences().map(|p| p.read(cx).page()));
+    assert_eq!(page, Some(Page::General));
+    // Six pages; each shows its panels one under the other, and every panel is on one page.
+    let mut seen = Vec::new();
+    for page in Page::ALL {
+        let selector = format!("pref-page-{}", page.key());
         let bounds = cx
             .debug_bounds(Box::leak(selector.into_boxed_str()))
-            .expect("the panel");
+            .expect("the page");
         cx.simulate_click(bounds.center(), Modifiers::none());
         cx.run_until_parked();
-        let shown = ws.read_with(&cx, |ws, cx| ws.preferences().unwrap().read(cx).panel);
-        assert_eq!(shown, panel);
+        let shown = ws.read_with(&cx, |ws, cx| ws.preferences().unwrap().read(cx).page());
+        assert_eq!(shown, page);
+        for panel in page.panels() {
+            let selector = format!("pref-panel-{}", panel.key());
+            assert!(
+                cx.debug_bounds(Box::leak(selector.into_boxed_str()))
+                    .is_some(),
+                "{panel:?}"
+            );
+            assert_eq!(panel.page(), page);
+            seen.push(*panel);
+        }
     }
+    assert_eq!(seen.len(), Panel::ALL.len());
+    assert!(Panel::ALL.iter().all(|panel| seen.contains(panel)));
     click(&mut cx, "preferences-close");
     assert!(ws.read_with(&cx, |ws, _| ws.preferences().is_none()));
 }
@@ -79,7 +93,7 @@ async fn the_preferences_change_the_home_person(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
     cx.run_until_parked();
-    click(&mut cx, "pref-panel-tree");
+    click(&mut cx, "pref-page-tree");
     click(&mut cx, "pref-home-change");
     let (prefs, other) = ws.read_with(&cx, |ws, cx| {
         let prefs = ws.preferences().unwrap().clone();
@@ -117,6 +131,7 @@ async fn the_preferences_change_the_date_format(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
     cx.run_until_parked();
+    click(&mut cx, "pref-page-display");
     let date = saga_date::date::Date::from_ymd(1867, 4, 22);
     click(&mut cx, "pref-date-format-0");
     assert_eq!(saga_date::datehandler::display(&date), "1867-04-22");
@@ -136,7 +151,11 @@ async fn the_preferences_change_the_id_formats(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
     cx.run_until_parked();
-    click(&mut cx, "pref-panel-ids");
+    // The ID formats are a part of the page of the tree: the page scrolls to them.
+    click(&mut cx, "pref-page-tree");
+    ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone())
+        .update(&mut cx, |p, cx| p.set_panel(Panel::IdFormats, cx));
+    cx.run_until_parked();
     let field = ws.read_with(&cx, |ws, cx| {
         ws.preferences()
             .unwrap()
@@ -177,7 +196,7 @@ async fn the_family_tree_panel_without_a_tree(cx: &mut TestAppContext) {
     let ws = window.root(&mut cx).unwrap();
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
     cx.run_until_parked();
-    click(&mut cx, "pref-panel-tree");
+    click(&mut cx, "pref-page-tree");
     assert!(cx.debug_bounds("pref-home").is_none());
 }
 
@@ -220,6 +239,7 @@ async fn the_name_format_editor(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
     cx.run_until_parked();
+    click(&mut cx, "pref-page-display");
     click(&mut cx, "pref-name-edit");
     // example.gramps has one custom format.
     let stored = |cx: &mut VisualTestContext| {
@@ -264,6 +284,7 @@ async fn the_place_format_editor(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
     cx.run_until_parked();
+    click(&mut cx, "pref-page-display");
     click(&mut cx, "pref-place-edit");
     assert!(
         cx.debug_bounds("pref-place-remove").is_none(),

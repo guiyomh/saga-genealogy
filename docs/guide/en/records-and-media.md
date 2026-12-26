@@ -81,7 +81,7 @@ Saga does not copy the files you add: it remembers where they are. **If you move
 The simplest is to keep everything in one folder:
 
 1. Put your photographs and documents in a folder, for example `Genealogy`.
-2. In the Preferences, on the **Family Tree** page, choose it as the **Base media path**.
+2. In the Preferences, on the **This tree** page, choose it as the **Base media path**.
 
 The images Saga downloads go to that folder too, in one subfolder per archive. Without this setting, they go to your Pictures folder.
 

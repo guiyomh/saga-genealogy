@@ -7066,3 +7066,15 @@ msgstr "Relations"
 
 msgid "Summary of the tree"
 msgstr "Résumé"
+
+msgid "Display"
+msgstr "Affichage"
+
+msgid "Entry"
+msgstr "Saisie"
+
+msgid "This tree"
+msgstr "Cet arbre"
+
+msgid "Advanced"
+msgstr "Avancé"

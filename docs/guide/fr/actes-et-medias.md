@@ -81,7 +81,7 @@ Saga ne copie pas les fichiers que vous ajoutez : il retient leur emplacement. *
 Le plus simple est de tout garder dans un seul dossier :
 
 1. Rangez vos photos et documents dans un dossier, par exemple `Généalogie`.
-2. Dans les Préférences, page **Arbre familial**, choisissez-le comme **Chemin relatif vers les médias**.
+2. Dans les Préférences, page **Cet arbre**, choisissez-le comme **Chemin relatif vers les médias**.
 
 Les images que Saga télécharge vont aussi dans ce dossier, dans un sous-dossier par service d'archives. Sans ce réglage, elles vont dans votre dossier Images.
 
