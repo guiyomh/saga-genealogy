@@ -7273,3 +7273,18 @@ msgstr "Vous"
 
 msgid "Privacy"
 msgstr "Confidentialité"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
