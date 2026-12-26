@@ -14,6 +14,7 @@ Ce guide s'adresse à vous qui voulez faire votre généalogie avec Saga. Aucune
 | [Comparer avec un autre arbre](comparer.md) | Reprendre ce que l'arbre d'une autre personne a de plus que le vôtre |
 | [Les actes et les médias](actes-et-medias.md) | Télécharger les images des actes, ajouter des photos, lire l'écriture ancienne |
 | [Rapports, arbres et livres](rapports-et-livres.md) | Imprimer un arbre, une fiche ou un livre de famille |
+| [Travailler à plusieurs](a-plusieurs.md) | Partager votre arbre avec d'autres ordinateurs de la maison et le modifier ensemble |
 | [Travailler avec un assistant IA](assistant-ia.md) | Demander à Claude de chercher dans votre arbre, de lire un acte et de préparer des corrections |
 | [Réglages et sauvegardes](reglages-et-sauvegardes.md) | Protéger votre travail, choisir la langue, débloquer un arbre verrouillé |
 

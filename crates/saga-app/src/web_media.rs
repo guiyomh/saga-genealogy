@@ -197,6 +197,9 @@ impl Workspace {
 
     /// "Download the web images": fetch them one at a time, at the pace of the batch of record images (a copy in the cache is used, without a request), copy them into the media folder, then change the media in one transaction. When the tree is closed meanwhile, nothing is changed.
     pub fn download_web_images(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        if self.only_at_host(cx) {
+            return;
+        }
         if self.web_batch.as_ref().is_some_and(|b| !b.ended) {
             return;
         }

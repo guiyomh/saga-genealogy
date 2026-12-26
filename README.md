@@ -80,6 +80,12 @@ Connect Claude Code to your tree: it searches for what you ask, reads the image 
 
 [Work with an AI assistant](docs/guide/en/ai-assistant.md)
 
+### Work together
+
+Share your tree with the other computers at home: each person edits it from their own, and sees at once what the others do. Version 0.1.0 does not have this yet.
+
+[Work together on one tree](docs/guide/en/working-together.md)
+
 ### Protect your work
 
 Saga saves each change at once, and makes a backup when you close a tree that has changed. Still, copy your tree and your images to another disk from time to time.

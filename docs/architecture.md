@@ -43,13 +43,13 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-i18n` | Gramps' translations, and the process-wide language |
 | `saga-date` | Dates, calendars, reading and showing dates in each language |
 | `saga-model` | Person, family, event, place, source…: records linked by handles |
-| `saga-db` | The open tree (`DbGeneric`), transactions, undo, signals, and its storage: SQLite in a `.saga` file, or memory |
+| `saga-db` | The open tree (`DbGeneric`), transactions, undo, signals, the changes made on another computer (`changes`) and how they go with one's own (`combine`), and its storage: SQLite in a `.saga` file, or memory |
 | `saga-calc` | Relationships, names, filters, proxies, merges, tools, preferences, the migrations of the ancestors |
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
 | `saga-usecases` | One function per action of the user on a tree. Today: opening and creating one (`tree`), saving and deleting its objects (`edit`, `delete`), adding or changing a person in one go (`person`), adding files (`media`, `record_image`, `geneanet`), taking from someone else's tree (`comparetrees`), keeping the transcription of a record (`transcription`), merging (`merge`), importing into one and exporting it (`exchange`, and `visible` for what a filtered export shows), what a tree keeps beside its objects (`settings`: home person, media path, name formats), the short texts these share with the interface (`labels`) and the translation of the strings (`i18n`) |
-| `saga-net` | Everything that goes to the Internet: the Wikidata lookup (`wikidata`), the image of a record (`recordimage`), the files of the model that reads records (`large_file`), the images of media at a URL (`remote_media`), OpenStreetMap's tiles (`osm_tiles`). The only crate that depends on `ureq` |
+| `saga-net` | Everything that goes to the network: the Wikidata lookup (`wikidata`), the image of a record (`recordimage`), the files of the model that reads records (`large_file`), the images of media at a URL (`remote_media`), OpenStreetMap's tiles (`osm_tiles`). The only crate that depends on `ureq`. Also a tree shared between computers of the local network, the side that serves it and the side that joins it (`share`) |
 | `saga-transcribe` | Reading the handwriting of a record's image with a model on the user's computer, run in a program apart, what its files are and where they are kept, and the comparison of two readings; depends on no other crate |
 | `saga-cli` | The command line, and the server with which an AI assistant reads and changes a tree (`mcp`) |
 | `saga-app` | The desktop application, the only crate that knows GPUI |

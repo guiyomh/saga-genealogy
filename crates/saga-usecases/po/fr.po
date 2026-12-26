@@ -6552,6 +6552,295 @@ msgstr "Ajouter les parents de %s"
 msgid "Attach %s"
 msgstr "Joindre %s"
 
+#. Saga: a tree shared between computers
+msgid "This address is not complete."
+msgstr "Cette adresse n'est pas complète."
+
+msgid "The other computer has another version of Saga. Install the same one on both."
+msgstr "L'autre ordinateur a une autre version de Saga. Installez la même sur les deux."
+
+msgid "This code does not open the tree. Check it: there is a new one each time the tree is shared."
+msgstr "Ce code n'ouvre pas l'arbre. Vérifiez-le : il y en a un nouveau à chaque partage."
+
+msgid "You are not invited to this tree any more. Ask for a new code."
+msgstr "Vous n'avez plus accès à cet arbre. Demandez un nouveau code."
+
+msgid "The tree is not shared any more."
+msgstr "L'arbre n'est plus partagé."
+
+msgid "The other computer does not answer."
+msgstr "L'autre ordinateur ne répond pas."
+
+msgid "The tree could not be read: %s"
+msgstr "L'arbre n'a pas pu être lu : %s"
+
+msgid "Type your name: the others see it."
+msgstr "Indiquez votre nom : les autres le voient."
+
+msgid "%s has joined your tree"
+msgstr "%s a rejoint votre arbre"
+
+msgid "%s is no longer connected"
+msgstr "%s n'est plus en ligne"
+
+msgid "Type the code you were given."
+msgstr "Saisissez le code qu'on vous a donné."
+
+msgid "Join another tree without saving?"
+msgstr "Rejoindre un autre arbre sans enregistrer ?"
+
+msgid "Join without saving"
+msgstr "Rejoindre sans enregistrer"
+
+msgid "You are connected. You can read the whole tree."
+msgstr "Connexion réussie. Vous pouvez consulter tout l'arbre."
+
+msgid "Collaboration"
+msgstr "Collaboration"
+
+msgid "You are sharing"
+msgstr "Vous partagez"
+
+msgid "Manage"
+msgstr "Gérer"
+
+msgid "Offline, read only"
+msgstr "Hors connexion, lecture seule"
+
+msgid "At %s's"
+msgstr "Chez %s"
+
+msgid "Leave"
+msgstr "Quitter"
+
+msgid "Share"
+msgstr "Partager"
+
+msgid "Join"
+msgstr "Rejoindre"
+
+msgid "Nothing shared"
+msgstr "Aucun partage"
+
+msgid "The computer of %s does not answer any more"
+msgstr "L'ordinateur de %s ne répond plus"
+
+msgid "Saga reconnects by itself."
+msgstr "Saga se reconnecte tout seul."
+
+msgid "You are in the tree of %s"
+msgstr "Vous êtes dans l'arbre de %s"
+
+msgid "Try again"
+msgstr "Réessayer"
+
+msgid "Your name"
+msgstr "Votre nom"
+
+msgid "The others see you under this name"
+msgstr "Les autres vous verront sous ce nom"
+
+msgid "Share %s"
+msgstr "Partager %s"
+
+msgid "The others open this tree from their own computer, on the same network."
+msgstr "Les autres ouvrent cet arbre depuis leur propre ordinateur, sur le même réseau."
+
+msgid "Stop sharing?"
+msgstr "Arrêter le partage ?"
+
+msgid "Nobody can open %s from another computer any more."
+msgstr "Plus personne ne pourra ouvrir %s depuis un autre ordinateur."
+
+msgid "Those who joined can come back without a code the next time you share this tree."
+msgstr "Les personnes venues dans l'arbre pourront revenir sans code la prochaine fois que vous le partagerez."
+
+msgid "Stop sharing"
+msgstr "Arrêter le partage"
+
+msgid "Shown by Saga on the other computer"
+msgstr "Affichée dans Saga sur l'autre ordinateur"
+
+msgid "Code"
+msgstr "Code"
+
+msgid "Asked the first time only"
+msgstr "Demandé la première fois seulement"
+
+msgid "Your tree %s closes here, and loses nothing. You find it again in the recent trees."
+msgstr "Votre arbre %s se fermera ici, sans rien perdre. Vous le retrouverez dans les arbres récents."
+
+msgid "Join a shared tree"
+msgstr "Rejoindre un arbre partagé"
+
+msgid "The person who shares their tree gives you the address and the code."
+msgstr "L'adresse et le code vous sont donnés par la personne qui partage son arbre."
+
+msgid "The other computer does not answer yet. Check that the tree is shared there, that both computers are on the same network, and the address. Saga keeps trying."
+msgstr "L'autre ordinateur ne répond pas encore. Vérifiez que l'arbre y est partagé, que les deux ordinateurs sont sur le même réseau, et l'adresse. Saga continue d'essayer."
+
+msgid "macOS may ask whether Saga can access the local network: answer “Allow”. Saga then connects by itself."
+msgstr "macOS peut demander si Saga peut accéder au réseau local : répondez « Autoriser ». Saga se connecte ensuite tout seul."
+
+msgid "Connecting to %s…"
+msgstr "Connexion à %s…"
+
+msgid "Saga is trying to reach the other computer."
+msgstr "Saga essaie de joindre l'autre ordinateur."
+
+msgid "You are not in the tree of %s any more"
+msgstr "Vous n'êtes plus dans l'arbre de %s"
+
+msgid "%s has stopped sharing"
+msgstr "%s a arrêté le partage"
+
+msgid "Your access was taken away. To come back, ask for a new code."
+msgstr "Votre accès a été retiré. Pour revenir, demandez un nouveau code."
+
+msgid "You cannot open %s for the moment."
+msgstr "Vous ne pouvez plus ouvrir %s pour le moment."
+
+msgid "Back to the welcome screen"
+msgstr "Retour à l'accueil"
+
+msgid "The same code for everyone, until you stop sharing. Each one types their own name."
+msgstr "Le même code pour tout le monde, jusqu'à l'arrêt du partage. Chacun indique son propre nom."
+
+msgid "No network: connect this computer"
+msgstr "Pas de réseau : connectez cet ordinateur"
+
+msgid "Copy"
+msgstr "Copier"
+
+msgid "%s (you)"
+msgstr "%s (vous)"
+
+msgid "The name the others see"
+msgstr "Le nom que les autres voient"
+
+msgid "Change my name"
+msgstr "Changer de nom"
+
+msgid "Nobody has joined yet."
+msgstr "Personne n'a encore rejoint l'arbre."
+
+msgid "Too many wrong codes were typed: make a new one."
+msgstr "Trop de mauvais codes ont été tapés : créez-en un nouveau."
+
+msgid "Sharing of %s"
+msgstr "Partage de %s"
+
+msgid "Open to those who have the address and the code, as long as this tree stays open here."
+msgstr "Ouvert à ceux qui ont l'adresse et le code, tant que cet arbre reste ouvert ici."
+
+msgid "Trees of other computers"
+msgstr "Arbres d'autres ordinateurs"
+
+msgid "Connected"
+msgstr "En ligne"
+
+msgid "Address: %(address)s, code: %(code)s"
+msgstr "Adresse : %(address)s, code : %(code)s"
+
+msgid "The code has changed: the earlier one does not open the tree any more."
+msgstr "Le code a changé : l'ancien n'ouvre plus l'arbre."
+
+msgid "Not connected"
+msgstr "Hors ligne"
+
+msgid "Take the access of %s away"
+msgstr "Retirer l'accès de %s"
+
+msgid "New code"
+msgstr "Nouveau code"
+
+msgid "Remove %s from this list"
+msgstr "Retirer %s de cette liste"
+
+msgid "At %s's, on another computer"
+msgstr "Chez %s, sur un autre ordinateur"
+
+msgid "Join…"
+msgstr "Rejoindre…"
+
+msgid "A tree shared by another computer"
+msgstr "Un arbre partagé par un autre ordinateur"
+
+msgid "The connection is back, and the tree is up to date."
+msgstr "Connexion rétablie, l'arbre est à jour."
+
+msgid "Whoever has the code sees the whole tree, with living people, private records and images."
+msgstr "Qui a le code voit tout l'arbre, avec les personnes vivantes, les fiches privées et les images."
+
+msgid "%s is editing this record. You can change it as soon as they have finished."
+msgstr "%s modifie cette fiche. Vous pourrez la modifier dès que %s aura terminé."
+
+msgid "Someone has just changed this record. Close it, then open it again."
+msgstr "Quelqu'un vient de changer cette fiche. Fermez-la, puis ouvrez-la à nouveau."
+
+msgid "You can read this tree, not change it."
+msgstr "Vous pouvez consulter cet arbre, pas le modifier."
+
+msgid "The computer that shares the tree is busy. Try again in a moment."
+msgstr "L'ordinateur qui partage l'arbre est occupé. Réessayez dans un instant."
+
+msgid "The connection is lost. What you typed stays here: save it when the connection is back."
+msgstr "La connexion est perdue. Votre saisie reste ici : enregistrez-la quand la connexion sera rétablie."
+
+msgid "This changes the whole tree: it can only be done on the computer that shares it."
+msgstr "Cette action change tout l'arbre : elle n'est possible que sur l'ordinateur qui le partage."
+
+msgid "%(name)s has just changed the tree: %(what)s"
+msgstr "%(name)s vient de modifier l'arbre : %(what)s"
+
+msgid "Nothing typed for a while: the others can change this record again. What you typed is still here."
+msgstr "Aucune saisie depuis un moment : les autres peuvent à nouveau modifier cette fiche. Votre saisie est toujours là."
+
+msgid "For now, this can only be done on the computer of %s."
+msgstr "Pour l'instant, cette action n'est possible que sur l'ordinateur de %s."
+
+msgid "%s (locked)"
+msgstr "%s (verrouillé)"
+
+msgid "%s is editing this record."
+msgstr "%s modifie cette fiche."
+
+msgid "You can read it; it is unlocked as soon as %s has finished."
+msgstr "Vous pouvez la lire ; elle se déverrouille dès que %s a terminé."
+
+msgid "Your changes are saved on the computer of %s"
+msgstr "Vos changements s'enregistrent sur l'ordinateur de %s"
+
+msgid "You can read it, not change it"
+msgstr "Vous pouvez le consulter, pas le modifier"
+
+msgid "What %s can do"
+msgstr "Ce que %s peut faire"
+
+msgid "Can edit"
+msgstr "Peut modifier"
+
+msgid "Can view"
+msgstr "Peut consulter"
+
+msgid "You can change this tree now."
+msgstr "Vous pouvez maintenant modifier cet arbre."
+
+msgid "You can only read this tree now."
+msgstr "Vous ne pouvez plus que consulter cet arbre."
+
+msgid "You are connected. You can read and change the tree."
+msgstr "Connexion réussie. Vous pouvez consulter et modifier l'arbre."
+
+msgid "Leave this tree without saving?"
+msgstr "Quitter cet arbre sans enregistrer ?"
+
+msgid "What you typed and did not save will be lost."
+msgstr "Ce que vous avez saisi et pas enregistré sera perdu."
+
+msgid "Leave without saving"
+msgstr "Quitter sans enregistrer"
+
 #. Saga: comparing with another tree
 msgid "Compare with another tree"
 msgstr "Comparer avec un autre arbre"
@@ -6912,6 +7201,99 @@ msgstr "Arbre de %s"
 
 msgid "Take from the family tree of %s"
 msgstr "Reprendre de l'arbre de %s"
+
+msgid "Someone else has changed or deleted this since: it cannot be done here any more."
+msgstr "Quelqu'un a modifié ou supprimé cet élément depuis : ce n'est plus possible ici."
+
+msgid "What you had just saved is in the tree."
+msgstr "Ce que vous veniez d'enregistrer est bien dans l'arbre."
+
+msgid "Saved, with what someone else had changed on this record."
+msgstr "Enregistré, avec ce que quelqu'un d'autre avait changé sur cette fiche."
+
+msgid "What you are typing is kept until the connection is back."
+msgstr "Votre saisie est gardée jusqu'au retour de la connexion."
+
+msgid "The connection is back. You can save what you typed."
+msgstr "Connexion rétablie. Vous pouvez enregistrer votre saisie."
+
+msgid "What you typed is still here, to copy it."
+msgstr "Votre saisie est encore là, pour la recopier."
+
+msgid "What you typed is still here. Saga reconnects if the sharing starts again."
+msgstr "Votre saisie est encore là. Saga se reconnecte si le partage reprend."
+
+msgid "What you were typing was not saved. It stays on the screen, to copy it."
+msgstr "Votre saisie en cours n'a pas été enregistrée. Elle reste à l'écran, pour la recopier."
+
+msgid "What you were typing was not saved. It stays on the screen: you can save it if the sharing starts again."
+msgstr "Votre saisie en cours n'a pas été enregistrée. Elle reste à l'écran : vous pourrez l'enregistrer si le partage reprend."
+
+msgid "Back to what I typed"
+msgstr "Revenir à ma saisie"
+
+msgid "%s is editing a record: what they have not saved yet will not be in your tree."
+msgstr "%s modifie une fiche : ce qui n'est pas encore enregistré ne sera pas dans votre arbre."
+
+msgid "%(who)s has also changed %(what)s"
+msgstr "%(who)s a aussi modifié %(what)s"
+
+msgid "%s has also changed this record"
+msgstr "%s a aussi modifié cette fiche"
+
+msgid "%(who)s, at %(hour)s"
+msgstr "%(who)s, à %(hour)s"
+
+msgid "Someone"
+msgstr "Quelqu'un"
+
+msgid "Another version"
+msgstr "Une autre version"
+
+msgid "Other details"
+msgstr "Autres informations"
+
+msgid "Nothing is lost: choose what to keep. The rest of your changes and theirs is kept."
+msgstr "Rien n'est perdu : choisissez ce qu'il faut garder. Le reste de vos modifications et des siennes est conservé."
+
+msgid "Save these choices"
+msgstr "Enregistrer ces choix"
+
+msgid "Removed"
+msgstr "Retiré"
+
+msgid "You"
+msgstr "Vous"
+
+msgid "Privacy"
+msgstr "Confidentialité"
+
+msgid "Date"
+msgstr "Date"
+
+msgid "Description"
+msgstr "Description"
+
+msgid "Type"
+msgstr "Type"
+
+msgid "Latitude"
+msgstr "Latitude"
+
+msgid "Longitude"
+msgstr "Longitude"
+
+msgid "The image is on its way from the computer that shares the tree."
+msgstr "L'image arrive de l'ordinateur qui partage l'arbre."
+
+msgid "The computer that shares the tree does not have this file."
+msgstr "L'ordinateur qui partage l'arbre n'a pas ce fichier."
+
+msgid "file on its way"
+msgstr "fichier en route"
+
+msgid "For now, media files can only be added on the computer that shares the tree."
+msgstr "Pour l'instant, les fichiers de média ne s'ajoutent que sur l'ordinateur qui partage l'arbre."
 
 msgid "Migrations"
 msgstr "Migrations"

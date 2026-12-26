@@ -474,7 +474,7 @@ fn action_card(
                         .child(text),
                 ),
         )
-        .child(kbd(key))
+        .when(!key.is_empty(), |d| d.child(kbd(key)))
 }
 
 /// The ⌘ of the shortcuts, or Ctrl.
@@ -585,6 +585,20 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                 shortcut("o"),
             )
             .on_click(cx.listener(|this, _, window, cx| this.open_dialog(window, cx))),
+        )
+        .child(
+            action_card(
+                "welcome-join",
+                "⇥",
+                (0xede5f3, 0x7a4f9e),
+                tr("Join…"),
+                tr("A tree shared by another computer"),
+                "",
+            )
+            .on_click(cx.listener(|this, _, window, cx| {
+                let join = crate::collaboration::CollaborationDialog::Join;
+                this.show_collaboration(Some(join), window, cx)
+            })),
         )
         .child(
             action_card(
@@ -892,6 +906,7 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                 )),
         )
         .child(table)
+        .children(ws.render_joined(cx))
         .when_some(error, |d, error| {
             d.child(
                 div()

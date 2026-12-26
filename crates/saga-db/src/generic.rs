@@ -55,6 +55,12 @@ pub enum DbError {
     Exception(DbException),
     /// A file that is not a Saga tree (no Saga metadata, or not SQLite).
     NotSagaTree(String),
+    /// Another computer that edits the tree does not allow the change, for the reason given (`crate::changes`).
+    Refused(String),
+    /// The objects are not any more as the change found them: another computer changed them.
+    Changed,
+    /// Someone else changed the same things since the editor opened (`crate::combine`).
+    Conflict(Vec<crate::combine::Conflict>),
 }
 
 impl fmt::Display for DbError {
@@ -66,6 +72,15 @@ impl fmt::Display for DbError {
             DbError::Storage(msg) => write!(f, "{msg}"),
             DbError::Exception(err) => write!(f, "{err}"),
             DbError::NotSagaTree(path) => write!(f, "{path}: not a Saga family tree"),
+            DbError::Refused(reason) => write!(f, "{reason}"),
+            DbError::Changed => write!(f, "changed on another computer since"),
+            DbError::Conflict(conflicts) => {
+                write!(
+                    f,
+                    "{} fields changed on another computer too",
+                    conflicts.len()
+                )
+            }
         }
     }
 }
@@ -187,7 +202,14 @@ fn db_signals() -> Callback {
 /// `DbGeneric`, over a [`Storage`].
 #[derive(Debug)]
 pub struct DbGeneric {
-    storage: Box<dyn Storage>,
+    pub(crate) storage: Box<dyn Storage>,
+    /// Who hears of the changes made here, on a tree edited from several computers.
+    pub(crate) watch: Option<Box<dyn crate::changes::Watch>>,
+    /// What the next transaction started from, and whether the last one took something from another computer (`crate::combine`).
+    pub(crate) since: Option<crate::combine::Since>,
+    pub(crate) combined: bool,
+    /// Where the media files are copied, for a tree that is on another computer.
+    media_copies: Option<String>,
     /// `self.transaction is not None`: a transaction is open.
     in_transaction: bool,
     templates: Vec<IdTemplate>,
@@ -304,7 +326,7 @@ fn user_format_prefix(id_pattern: &str) -> Option<String> {
 }
 
 /// `data_to_object` for a stored state: a default object updated with the state, as `json_utils` builds it.
-fn from_state<T: FromState>(data: &Value) -> Result<T, DbError> {
+pub(crate) fn from_state<T: FromState>(data: &Value) -> Result<T, DbError> {
     let mut obj = T::default();
     obj.set_object_state(data)?;
     Ok(obj)
@@ -320,6 +342,10 @@ impl DbGeneric {
     pub fn with_storage(storage: Box<dyn Storage>) -> Self {
         let mut db = Self {
             storage,
+            watch: None,
+            since: None,
+            combined: false,
+            media_copies: None,
             in_transaction: false,
             templates: vec![
                 IdTemplate {
@@ -901,8 +927,38 @@ impl DbGeneric {
         DbTxn::new(msg, batch)
     }
 
-    /// `transaction_commit`: `COMMIT`, then the signals of the objects the transaction changed (unless batch), then the transaction goes to the undo database. A storage error met since `transaction_begin` rolls the transaction back and is returned (`port/notes.md`, M5).
+    /// `transaction_commit`: `COMMIT`, then the signals of the objects the transaction changed (unless batch), then the transaction goes to the undo database. A storage error met since `transaction_begin` rolls the transaction back and is returned (`port/notes.md`, M5). What the others changed meanwhile goes with it when `save_since` was called (`crate::combine`), and the watch of the tree, if any, may refuse it (`crate::changes`).
     pub fn transaction_commit(&mut self, transaction: &mut DbTxn) -> Result<(), DbError> {
+        self.in_transaction = false;
+        if let Some(err) = self.storage.take_error() {
+            self.storage.rollback();
+            transaction.forget();
+            return Err(DbError::Storage(err));
+        }
+        if let Some(since) = self.since.take()
+            && let Err(err) = self.combine(transaction, &since)
+        {
+            self.storage.rollback();
+            transaction.forget();
+            return Err(err);
+        }
+        let change = self.watched(transaction, false);
+        if let Err(err) = self.ask_watch(change.as_ref()) {
+            self.storage.rollback();
+            transaction.forget();
+            return Err(err);
+        }
+        let written = self.write_transaction(transaction);
+        self.tell_watch(change.as_ref(), written.is_ok());
+        written?;
+        let msg = transaction.get_description().to_owned();
+        self.undodb.commit(transaction.clone(), &msg);
+        transaction.clear();
+        Ok(())
+    }
+
+    /// The part of `transaction_commit` that writes: `COMMIT`, then the signals.
+    pub(crate) fn write_transaction(&mut self, transaction: &mut DbTxn) -> Result<(), DbError> {
         self.in_transaction = false;
         if let Some(err) = self.storage.take_error() {
             self.storage.rollback();
@@ -919,9 +975,6 @@ impl DbGeneric {
                 self.emit_handles(&signal, &handles);
             }
         }
-        let msg = transaction.get_description().to_owned();
-        self.undodb.commit(transaction.clone(), &msg);
-        transaction.clear();
         self.has_changed += 1;
         Ok(())
     }
@@ -1023,7 +1076,15 @@ impl DbGeneric {
         let Some(txn) = self.undodb.undoq.pop_back() else {
             return Ok(false);
         };
+        let change = self.watched(&txn, true);
+        if let Err(err) = self.may_replay(change.as_ref()) {
+            if err != DbError::Changed {
+                self.undodb.undoq.push_back(txn);
+            }
+            return Err(err);
+        }
         let result = self.replay(&txn, true);
+        self.tell_watch(change.as_ref(), result.is_ok());
         self.undodb.redoq.push_back(txn);
         result.map(|()| true)
     }
@@ -1036,9 +1097,25 @@ impl DbGeneric {
         let Some(txn) = self.undodb.redoq.pop_back() else {
             return Ok(false);
         };
+        let change = self.watched(&txn, false);
+        if let Err(err) = self.may_replay(change.as_ref()) {
+            if err != DbError::Changed {
+                self.undodb.redoq.push_back(txn);
+            }
+            return Err(err);
+        }
         let result = self.replay(&txn, false);
+        self.tell_watch(change.as_ref(), result.is_ok());
         self.undodb.undoq.push_back(txn);
         result.map(|()| true)
+    }
+
+    /// On a tree edited from several computers, what another one changed since is not undone: the transaction is then forgotten ([`DbError::Changed`]).
+    fn may_replay(&mut self, change: Option<&crate::changes::Change>) -> Result<(), DbError> {
+        if let Some(change) = change {
+            self.check_change(change)?;
+        }
+        self.ask_watch(change)
     }
 
     /// `_undo` and `_redo` of `DbGenericUndo`: the records backwards with their old data, or forwards with their new data, then the signals.
@@ -1126,11 +1203,13 @@ impl DbGeneric {
         change_time: Option<f64>,
     ) {
         let old_data = self.commit_base(obj, trans, change_time);
+        self.count_object(obj, old_data.as_ref());
+    }
+
+    /// The part of `commit_<class>` after `_commit_base`.
+    pub(crate) fn count_object<T: DbObject>(&mut self, obj: &T, old_data: Option<&Value>) {
         if let Some(person) = obj.as_person() {
-            match old_data
-                .as_ref()
-                .and_then(|data| from_state::<Person>(data).ok())
-            {
+            match old_data.and_then(|data| from_state::<Person>(data).ok()) {
                 Some(old_person) => {
                     if old_person.gender != person.gender
                         || old_person.primary_name.first_name != person.primary_name.first_name
@@ -1171,7 +1250,12 @@ impl DbGeneric {
     }
 
     /// `_update_backlinks` of `DBAPI`: replace the object's rows of the reference table by the handles it references now, each once. Unless batch, the rows added and those gone are recorded in the transaction, added first.
-    fn update_backlinks<T: DbObject>(&mut self, obj: &T, handle: &str, trans: &mut DbTxn) {
+    pub(crate) fn update_backlinks<T: DbObject>(
+        &mut self,
+        obj: &T,
+        handle: &str,
+        trans: &mut DbTxn,
+    ) {
         let existing = if trans.batch {
             Vec::new()
         } else {
@@ -1513,8 +1597,19 @@ impl DbGeneric {
         }
     }
 
-    /// `get_mediapath`.
+    /// `get_mediapath`; for a tree that is on another computer, where its files are copied ([`crate::file::SHARED_MEDIA`]).
     pub fn get_mediapath(&self) -> Option<String> {
+        self.media_copies.clone().or_else(|| self.own_mediapath())
+    }
+
+    /// The tree is on another computer: its media files are copied in `dir`.
+    pub fn copy_media_to(&mut self, dir: &Path) {
+        let dir = saga_model::path::text(dir);
+        self.media_copies = Some(format!("{}{dir}", crate::file::SHARED_MEDIA));
+    }
+
+    /// The media path the tree keeps.
+    pub fn own_mediapath(&self) -> Option<String> {
         self.storage
             .get_metadata("media-path")
             .and_then(|v| v.as_str().map(str::to_owned))

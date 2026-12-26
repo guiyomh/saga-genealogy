@@ -25,6 +25,8 @@
 	<string>11.0</string>
 	<key>LSApplicationCategoryType</key>
 	<string>public.app-category.reference</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Saga uses your local network to share a family tree with the computers you choose, or to join one.</string>
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSHumanReadableCopyright</key>

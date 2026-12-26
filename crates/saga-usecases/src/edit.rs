@@ -971,7 +971,10 @@ pub fn save_media(db: &mut DbGeneric, media: &mut Media, path: &str, paths: &Med
         ));
     }
     let full = paths.full_path(path).unwrap_or_default();
+    // A guest who does not touch the path may change the rest before the file has come.
+    let coming = path == media.get_path() && paths.coming(path);
     if std::path::Path::new(&full).is_file()
+        || coming
         || path.starts_with("http://")
         || path.starts_with("https://")
     {

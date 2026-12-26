@@ -59,7 +59,7 @@ pub fn dump(db: &DbGeneric) -> Value {
         "tables": tables,
         "researcher": db.get_researcher().get_object_state(),
         "default_person_handle": db.get_default_handle(),
-        "mediapath": db.get_mediapath(),
+        "mediapath": db.own_mediapath(),
         "name_groups": name_groups,
         "bookmarks": bookmarks,
     })

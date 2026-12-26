@@ -384,7 +384,9 @@ impl<'a> GrampsXmlWriter<'a> {
 
     /// `write_metadata`.
     fn write_metadata(&mut self) {
-        if let Some(mediapath) = self.db.get_mediapath() {
+        // The folder of the copies says nothing of the tree, when it is another computer's.
+        let mediapath = self.db.get_mediapath();
+        if let Some(mediapath) = mediapath.filter(|m| !m.starts_with(saga_db::file::SHARED_MEDIA)) {
             self.write_line("mediapath", &mediapath, 2);
         }
     }
