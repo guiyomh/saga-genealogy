@@ -640,6 +640,9 @@ pub struct Preferences {
     /// The search of the home person, open after "Change…".
     pub home_query: Option<Entity<InputState>>,
     pub language_query: Entity<InputState>,
+    language_scroll: gpui::ScrollHandle,
+    /// The next drawing scrolls the list of languages to the one chosen.
+    reveal_language: bool,
     mediapath: Entity<InputState>,
     fields: Vec<(&'static str, Entity<InputState>)>,
     /// The name format editor, open after "Edit…" (`DisplayNameEditor`).
@@ -780,7 +783,14 @@ impl Preferences {
             String::new(),
         );
         let language_query = text_input(window, cx, "", tr("Search a language"));
-        cx.observe(&language_query, |_, _, cx| cx.notify()).detach();
+        cx.subscribe(&language_query, |this, _, event: &InputEvent, cx| {
+            if matches!(event, InputEvent::Change) {
+                this.language_scroll.set_offset(gpui::Point::default());
+                this.reveal_language = true;
+                cx.notify();
+            }
+        })
+        .detach();
         let reading = crate::reading_model::Installation::shared(cx);
         cx.observe(&reading, |_, _, cx| cx.notify()).detach();
         Preferences {
@@ -789,6 +799,8 @@ impl Preferences {
             tree,
             home_query: None,
             language_query,
+            language_scroll: gpui::ScrollHandle::new(),
+            reveal_language: true,
             mediapath,
             fields,
             name_editor: None,
@@ -922,6 +934,7 @@ impl Preferences {
     /// The interface language, or `None` to follow the system: used at the next start.
     pub fn set_language(&mut self, code: Option<&str>, cx: &mut Context<Self>) {
         set_language(code);
+        self.reveal_language = true;
         cx.notify();
     }
 
@@ -1314,25 +1327,40 @@ impl Preferences {
     fn render_general(&mut self, cx: &mut Context<Self>) -> AnyElement {
         let autoload = get_bool("behavior.autoload");
         let chosen = chosen_language_any();
-        let locale = saga_calc::sagalocale::SagaLocale::from_vars(&Default::default());
-        let query = value(&self.language_query, cx).trim().to_lowercase();
-        let mut list = div().flex().flex_col().p_1();
-        let mut shown = 0;
-        for code in saga_calc::sagalocale::get_available_translations() {
-            let name = locale
-                .get_language_string(&code)
-                .unwrap_or_else(|| code.clone());
-            if !query.is_empty()
-                && !name.to_lowercase().contains(&query)
-                && !code.to_lowercase().contains(&query)
-            {
-                continue;
-            }
-            shown += 1;
-            if shown > 8 {
-                break;
-            }
-            let on = chosen.as_deref() == Some(code.as_str());
+        let listed = chosen.as_deref().map(listed_language);
+        let found = languages(
+            &value(&self.language_query, cx),
+            &crate::i18n::current_language(),
+        );
+        // The list is longer than its frame: the language chosen is brought into view.
+        if std::mem::take(&mut self.reveal_language)
+            && let Some(at) = found
+                .iter()
+                .position(|(code, _)| Some(code) == listed.as_ref())
+        {
+            self.language_scroll.scroll_to_item(at);
+        }
+        let mut list = div()
+            .id("pref-lang-list")
+            .debug_selector(|| "pref-lang-list".into())
+            .max_h(px(300.))
+            .overflow_y_scroll()
+            .track_scroll(&self.language_scroll)
+            .flex()
+            .flex_col()
+            .p_1();
+        if found.is_empty() {
+            list = list.child(
+                div()
+                    .px_2p5()
+                    .py_1p5()
+                    .text_size(px(14.))
+                    .text_color(rgb(theme::MUTED))
+                    .child(tr("No language found")),
+            );
+        }
+        for (code, name) in found {
+            let on = listed.as_deref() == Some(code.as_str());
             let pick = code.clone();
             list = list.child(
                 div()
@@ -1343,7 +1371,9 @@ impl Preferences {
                     })
                     .role(Role::ListBoxOption)
                     .aria_label(name.clone())
+                    .aria_selected(on)
                     .flex()
+                    .flex_none()
                     .items_center()
                     .gap_2p5()
                     .px_2p5()
@@ -1351,10 +1381,15 @@ impl Preferences {
                     .rounded(px(7.))
                     .text_size(px(14.))
                     .cursor_pointer()
-                    .when(on, |d| d.bg(rgb(theme::ACCENT_TINT)))
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
+                    .map(|d| match on {
+                        true => d.bg(rgb(theme::ACCENT_TINT)),
+                        false => d.hover(|d| d.bg(rgb(theme::HOVER))),
+                    })
                     .on_click(cx.listener(move |this, _, _, cx| this.set_language(Some(&pick), cx)))
                     .child(div().flex_1().child(name))
+                    .when(on, |d| {
+                        d.child(div().text_color(rgb(theme::ACCENT)).child("✓"))
+                    })
                     .child(
                         div()
                             .text_size(px(11.))
@@ -1400,7 +1435,8 @@ impl Preferences {
                             .bg(rgb(theme::PANEL))
                             .overflow_hidden()
                             .child(div().p_1().child(Input::new(&self.language_query)))
-                            .child(list),
+                            // The wheel over the list scrolls the list, not the page under it.
+                            .child(div().occlude().child(list)),
                     )
                     .child(hint(tr(
                         "The 34 Gramps 6.0.8 catalogues with a date format. Saga's own texts are translated in French only for now; the others show in English. Applies at the next start.",
@@ -1633,6 +1669,33 @@ impl Preferences {
             )));
         }
         body.into_any_element()
+    }
+}
+
+/// The languages whose name or code holds `query`, capitals and accents aside: their code and their name in the language `spoken`, in the order of these names.
+pub fn languages(query: &str, spoken: &str) -> Vec<(String, String)> {
+    let vars = [("LANG".to_owned(), spoken.to_owned())].into();
+    let locale = saga_calc::sagalocale::SagaLocale::from_vars(&vars);
+    let query = crate::search::fold(query.trim());
+    let mut found: Vec<(String, String)> = saga_calc::sagalocale::get_available_translations()
+        .into_iter()
+        .map(|code| {
+            let name = locale.get_language_string(&code);
+            (code.clone(), name.unwrap_or(code))
+        })
+        .filter(|(code, name)| {
+            crate::search::fold(name).contains(&query) || code.to_lowercase().contains(&query)
+        })
+        .collect();
+    found.sort_by(|a, b| locale.strcoll(&a.1, &b.1).cmp(&0));
+    found
+}
+
+/// The line of the list that stands for the language `code`: the list has one English, `en`, where a system may ask for `en_GB`.
+fn listed_language(code: &str) -> String {
+    match code.starts_with("en") {
+        true => "en".to_owned(),
+        false => code.to_owned(),
     }
 }
 
