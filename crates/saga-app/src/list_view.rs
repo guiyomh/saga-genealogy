@@ -233,9 +233,17 @@ pub trait ListModel {
     fn summary(&self, _rows: &[Row]) -> Option<String> {
         None
     }
-    /// The rows of the tab shown can be ticked, to download the images of their citations (`crate::image_batch`).
+    /// The rows of the tab shown can be ticked, to download the images of their citations (`crate::image_batch`), or to merge, delete or move places (`crate::places_view`).
     fn checkable(&self) -> bool {
         false
+    }
+    /// In a hierarchy, a tick takes the row alone, not the rows under it: a place is not the places it contains.
+    fn checks_alone(&self) -> bool {
+        false
+    }
+    /// How many places "Tidy the places" would look at, for the button that opens it; `None` where there is none (`crate::places_view`).
+    fn places_to_tidy(&self) -> Option<usize> {
+        None
     }
     /// The rows form a hierarchy (places).
     fn hierarchy(&self) -> bool {
@@ -308,8 +316,10 @@ pub struct ListState {
     /// Indexes into `rows` of the rows shown, in order.
     pub visible: Vec<usize>,
     pub hierarchy: bool,
-    /// The rows ticked; in a hierarchy, only those without children.
+    /// The rows ticked; in a hierarchy, only those without children, unless `checks_alone`.
     pub checked: HashSet<Handle>,
+    /// A tick takes the row alone (`ListModel::checks_alone`).
+    pub checks_alone: bool,
     /// In a hierarchy: how many of the rows without children under a row are ticked, and how many there are.
     marks: HashMap<Handle, (usize, usize)>,
 }
@@ -374,6 +384,15 @@ impl ListState {
                     .split_whitespace()
                     .all(|word| cells.iter().any(|cell| cell.contains(word)))
             })
+    }
+
+    /// How many rows the filters keep: in a hierarchy, those of its closed branches too, and not the rows shown only because they contain one.
+    pub fn kept_count(&self) -> usize {
+        if self.hierarchy {
+            self.rows.iter().filter(|r| self.kept(r)).count()
+        } else {
+            self.visible.len()
+        }
     }
 
     /// Compute the rows shown. A filtered hierarchy shows the rows kept with their ancestors, which are open, as Gramps' tree models add the missing parents of the nodes a filter keeps (gramps/gui/views/treemodels/treebasemodel.py, `TreeBaseModel.add_node` with `add_parent`).
@@ -456,7 +475,7 @@ impl ListState {
     /// The rows a tick on the row `i` takes: itself, or in a hierarchy the rows without children under it.
     fn leaves(&self, i: usize) -> Vec<usize> {
         let row = &self.rows[i];
-        if !self.hierarchy || !row.has_children {
+        if !self.hierarchy || self.checks_alone || !row.has_children {
             return vec![i];
         }
         (i + 1..self.rows.len())
@@ -470,12 +489,12 @@ impl ListState {
         let leaves: HashSet<&str> = self
             .rows
             .iter()
-            .filter(|r| !self.hierarchy || !r.has_children)
+            .filter(|r| !self.hierarchy || self.checks_alone || !r.has_children)
             .map(|r| r.handle.as_str())
             .collect();
         self.checked.retain(|h| leaves.contains(h.as_str()));
         self.marks.clear();
-        if !self.hierarchy {
+        if !self.hierarchy || self.checks_alone {
             return;
         }
         // The rows are in depth-first order: the rows above the current one.
@@ -528,8 +547,16 @@ impl ListState {
         }
     }
 
-    /// The rows a tick on the header takes: those the filters keep, with the rows under them.
+    /// The rows a tick on the header takes: those the filters keep, with the rows under them; when a tick takes the row alone, those of them that are shown.
     fn all_leaves(&self) -> Vec<usize> {
+        if self.checks_alone {
+            return self
+                .visible
+                .iter()
+                .copied()
+                .filter(|&i| self.kept(&self.rows[i]))
+                .collect();
+        }
         let mut out: Vec<usize> = (0..self.rows.len())
             .filter(|&i| self.kept(&self.rows[i]))
             .flat_map(|i| self.leaves(i))
@@ -833,7 +860,7 @@ pub enum ListEvent {
     Delete(ObjKey, Handle),
     /// Download the image of the record of a link and attach it to the citation `0` (`crate::record_image`).
     DownloadImage(Handle, String),
-    /// The rows ticked changed: the workspace counts their images (`ListView::count_images`).
+    /// The rows ticked changed: the workspace counts what can be done with them (`ListView::count_checked`).
     Checked,
     /// Download the images of the citations ticked (`crate::image_batch`).
     DownloadImages,
@@ -849,6 +876,10 @@ pub enum ListEvent {
     ReadImage(Handle),
     /// Give the citation this record number (`saga_usecases::edit::save_record_number`).
     SetRecordNumber(Handle, String),
+    /// Open the tool "Tidy the places" (`crate::places_view`).
+    TidyPlaces,
+    /// Merge the places ticked, delete those that nothing uses, or put them in another place, after a dialog (`crate::places_view`).
+    Places(crate::places_view::Action),
     /// "+ Add files" of the media list: choose files, one media object each (`saga_usecases::media::add_files`).
     AddFiles,
 }
@@ -865,6 +896,8 @@ pub struct ListView {
     pub downloading: bool,
     /// The images a batch would download for the rows ticked.
     pub images_ready: usize,
+    /// What can be done with the places ticked.
+    pub places_choice: saga_usecases::places::Choice,
     /// The batch of images running, or its summary.
     pub batch: Option<BatchLine>,
     detail: Option<Detail>,
@@ -959,6 +992,7 @@ impl ListView {
             selected: None,
             downloading: false,
             images_ready: 0,
+            places_choice: Default::default(),
             batch: None,
             detail: None,
             writable: false,
@@ -1009,6 +1043,7 @@ impl ListView {
             }
             self.state.rows = rows;
             self.state.hierarchy = self.model.hierarchy();
+            self.state.checks_alone = self.model.checks_alone();
             self.map_places = self.model.map_places(db);
             self.load_migrations(db, cx);
             self.loaded = true;
@@ -1022,7 +1057,7 @@ impl ListView {
         }
         if reloaded && self.model.checkable() {
             self.state.sync_checks();
-            self.count_images(db);
+            self.count_checked(db);
         }
         if self
             .selected
@@ -1053,8 +1088,26 @@ impl ListView {
             .collect()
     }
 
-    /// Count the images a batch would download for the rows ticked.
-    pub fn count_images(&mut self, db: &DbGeneric) {
+    /// The rows ticked, in the order of the list.
+    pub fn checked_handles(&self) -> Vec<Handle> {
+        self.checked_objects().into_iter().map(|(_, h)| h).collect()
+    }
+
+    /// Untick every row.
+    pub fn clear_checks(&mut self, cx: &mut Context<Self>) {
+        self.state.checked.clear();
+        self.state.sync_checks();
+        cx.emit(ListEvent::Checked);
+        cx.notify();
+    }
+
+    /// Count what can be done with the rows ticked: the images a batch would download, or the places to merge or delete.
+    pub fn count_checked(&mut self, db: &DbGeneric) {
+        if self.model.key() == ObjKey::Place {
+            let handles = self.checked_handles();
+            self.places_choice = saga_usecases::places::Choice::of(db, &handles);
+            return;
+        }
         self.images_ready = if self.state.checked.is_empty() {
             0
         } else {
@@ -1584,7 +1637,7 @@ impl ListView {
         let count = self
             .model
             .summary(&self.state.rows)
-            .unwrap_or_else(|| self.state.visible.len().to_string());
+            .unwrap_or_else(|| self.state.kept_count().to_string());
         div()
             .flex()
             .flex_col()
@@ -1615,6 +1668,7 @@ impl ListView {
                         )
                     })
                     .child(div().flex_1())
+                    .children(self.render_tidy_places(cx))
                     .when(!self.model.grid() && rows, |d| {
                         d.child(
                             div()
@@ -1901,7 +1955,7 @@ impl ListView {
     }
 
     /// Whether the rows have a box to tick.
-    fn has_checks(&self) -> bool {
+    pub(crate) fn has_checks(&self) -> bool {
         self.writable && self.model.checkable()
     }
 
@@ -3016,6 +3070,8 @@ impl Render for ListView {
                 .child(self.render_header(cx))
                 .children(self.batch.as_ref().map(|b| self.render_batch(b, cx)))
                 .child(content)
+                // Under the rows: over them, it would move them away from the pointer at the first tick.
+                .children(self.render_places_bar(cx))
                 .when(self.chooser && !grid, |d| d.child(self.render_chooser(cx)))
                 .when_some(self.rule_form, |d, field| {
                     d.child(self.render_rule_form(field, cx))

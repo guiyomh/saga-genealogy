@@ -59,6 +59,7 @@ pub mod person_editor;
 mod person_editor_view;
 pub mod place_list;
 pub mod place_map;
+pub mod places_view;
 pub mod preferences;
 pub mod printing;
 pub mod reading;

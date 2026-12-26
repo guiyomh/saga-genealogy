@@ -94,6 +94,8 @@ fn every_string_is_translated_into_french() {
         }
     }
     assert!(missing.is_empty(), "untranslated: {missing:?}");
+    // An entry with a context is not the one `tr` reads: the button would stay in English.
+    assert_eq!(saga_app::i18n::tr("Edit"), "Modifier");
 }
 
 /// One word for one thing in French (`port/notes.md`, M9): "Modifier" for an edit, "Retirer" for a link taken off, "Souche" for the home person, "média" for a media object. The words of Gramps' French that Saga replaced do not come back.

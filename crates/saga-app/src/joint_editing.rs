@@ -436,6 +436,9 @@ impl Workspace {
         if let Some(dialog) = &self.merges.dialog {
             edited.extend(merged(&dialog.read(cx).model));
         }
+        if let Some(dialog) = &self.places_dialog {
+            edited.extend(dialog.read(cx).handles());
+        }
         edited
     }
 
