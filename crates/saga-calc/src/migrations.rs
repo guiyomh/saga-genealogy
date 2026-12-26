@@ -1,6 +1,6 @@
 //! Where the ancestors of a person lived, year after year: what the "Migrations" tab of the places draws (`saga_app::migration_view`).
 //!
-//! A Saga addition (`port/notes.md`, M9): Gramps has no map of the moves of a family over time. A branch is a grandparent of the person with all their ancestors. Its journey follows one line, from father to father (the mother when the father is not known), since all the ancestors of a branch lived in many places at once; the moves of the other lines are kept beside it. Each ancestor is followed from their birth to the birth of the next one of their line, where the next one's life takes over, so that a father who died where his son no longer lived does not bring the branch back. The events of every ancestor are kept beside it, for the density.
+//! A Saga addition (`port/notes.md`, M9): Gramps has no map of the moves of a family over time. A branch is a grandparent of the person with all their ancestors. Its journey follows one line, from father to father (the mother when the father is not known), since all the ancestors of a branch lived in many places at once, then comes down through the parent to the person, where the branches meet; the moves of the other lines are kept beside it. Each ancestor is followed from their birth to the birth of the next one of their line, where the next one's life takes over, so that a father who died where his son no longer lived does not bring the branch back. The events of every ancestor are kept beside it, for the density.
 
 use std::collections::{HashMap, HashSet};
 
@@ -65,11 +65,11 @@ pub struct Branch {
     pub surname: String,
     /// The name of the root, as Gramps displays it.
     pub name: String,
-    /// The journey of the line, oldest first.
+    /// The journey of the line down to the person, oldest first.
     pub stops: Vec<Stop>,
     /// The moves of the other lines, one for each pair of places: the earliest.
     pub moves: Vec<Move>,
-    /// The events of every ancestor of the branch, oldest first.
+    /// The events of every ancestor of the branch, and of those between its root and the person, both included, oldest first.
     pub events: Vec<PlacedEvent>,
     /// The events without a year, or in no place of the map.
     pub left_out: Vec<Handle>,
@@ -110,7 +110,7 @@ pub fn collect(db: &dyn ReadDb, person: &str) -> Migrations {
     };
     let branches = roots(db, person)
         .into_iter()
-        .map(|root| branch(&mut places, root))
+        .map(|(root, below)| branch(&mut places, root, &below))
         .collect();
     Migrations {
         spots: places.spots,
@@ -134,32 +134,35 @@ fn parents(db: &dyn ReadDb, person: &Person) -> [Option<Person>; 2] {
     ]
 }
 
-fn roots(db: &dyn ReadDb, person: &str) -> Vec<Person> {
-    let or_self = |person: Person| {
-        let above: Vec<Person> = parents(db, &person).into_iter().flatten().collect();
-        if above.is_empty() {
-            (vec![person], false)
-        } else {
-            (above, true)
-        }
-    };
+/// The root of each branch, with those between it and the person, both included, from the person up: nobody when the root is the person.
+fn roots(db: &dyn ReadDb, person: &str) -> Vec<(Person, Vec<Person>)> {
     let Ok(person) = db.get_person_from_handle(person) else {
         return Vec::new();
     };
-    match or_self(person) {
-        (parents, true) => parents.into_iter().flat_map(|p| or_self(p).0).collect(),
-        (alone, false) => alone,
+    let above = |person: &Person| parents(db, person).into_iter().flatten();
+    let mut roots = Vec::new();
+    for parent in above(&person) {
+        let before = roots.len();
+        roots.extend(above(&parent).map(|g| (g, vec![person.clone(), parent.clone()])));
+        if roots.len() == before {
+            roots.push((parent, vec![person.clone()]));
+        }
     }
+    if roots.is_empty() {
+        roots.push((person, Vec::new()));
+    }
+    roots
 }
 
-fn branch(places: &mut Places, root: Person) -> Branch {
+fn branch(places: &mut Places, root: Person, below: &[Person]) -> Branch {
     let db = places.db;
     let mut events = Vec::new();
     let mut left_out = Vec::new();
     let mut seen_events = HashSet::new();
     let mut seen = HashSet::new();
-    let mut waiting = vec![root.clone()];
-    while let Some(person) = waiting.pop() {
+    let mut waiting = vec![(root.clone(), true)];
+    waiting.extend(below.iter().map(|p| (p.clone(), false)));
+    while let Some((person, go_up)) = waiting.pop() {
         if !seen.insert(person.handle.clone()) {
             continue;
         }
@@ -179,11 +182,18 @@ fn branch(places: &mut Places, root: Person) -> Branch {
                 _ => left_out.push(handle),
             }
         }
-        waiting.extend(parents(db, &person).into_iter().flatten());
+        if go_up {
+            waiting.extend(
+                parents(db, &person)
+                    .into_iter()
+                    .flatten()
+                    .map(|p| (p, true)),
+            );
+        }
     }
     events.sort_by_key(|e| e.year);
-    let stops = journey(places, root.clone());
-    let moves = moves(places, &root, &stops);
+    let stops = journey(places, &root, below);
+    let moves = moves(places, &root, below, &stops);
     Branch {
         root: root.handle.clone().unwrap_or_default(),
         surname: root.get_primary_name().get_surname(),
@@ -315,14 +325,15 @@ fn signs(places: &mut Places, person: &Person) -> Vec<Sign> {
     signs
 }
 
-/// The journey of the line that ends with `root`.
-fn journey(places: &mut Places, root: Person) -> Vec<Stop> {
+/// The journey of the line of `root`, then of those `below`, down to the person.
+fn journey(places: &mut Places, root: &Person, below: &[Person]) -> Vec<Stop> {
     let db = places.db;
     let mut all: Vec<Sign> = Vec::new();
     let mut seen = HashSet::new();
     // The first sign of the generation below: the one above is followed until then.
     let mut until = i64::MAX;
-    let mut next = Some(root);
+    let mut below = below.iter().cloned();
+    let mut next = below.next().or_else(|| Some(root.clone()));
     while let Some(person) = next {
         if seen.len() == DEEPEST || !seen.insert(person.handle.clone()) {
             break;
@@ -330,8 +341,13 @@ fn journey(places: &mut Places, root: Person) -> Vec<Stop> {
         let found = signs(places, &person);
         all.extend(found.into_iter().filter(|s| s.sort < until));
         until = all.iter().map(|s| s.sort).min().unwrap_or(until);
-        let [father, mother] = parents(db, &person);
-        next = father.or(mother);
+        next = below.next();
+        if next.is_none() && !seen.contains(&root.handle) {
+            next = Some(root.clone());
+        } else if next.is_none() {
+            let [father, mother] = parents(db, &person);
+            next = father.or(mother);
+        }
     }
     homes(places, all)
 }
@@ -355,26 +371,30 @@ fn homes(places: &Places, mut all: Vec<Sign>) -> Vec<Stop> {
             )),
         }
     }
-    // A marriage elsewhere between two signs of the same home is a visit.
+    // A place known by a marriage alone, between two others, is a visit.
     let mut i = 1;
     while i + 1 < stops.len() {
-        if stops[i].1 && places.near(stops[i - 1].0.spot, stops[i + 1].0.spot) {
+        if !stops[i].1 {
+            i += 1;
+        } else if places.near(stops[i - 1].0.spot, stops[i + 1].0.spot) {
             stops[i - 1].1 &= stops[i + 1].1;
             stops.drain(i..=i + 1);
         } else {
-            i += 1;
+            stops.remove(i);
         }
     }
     stops.into_iter().map(|(stop, _)| stop).collect()
 }
 
-/// The moves of every ancestor of `root`, theirs included, that the journey of the main line does not have.
-fn moves(places: &mut Places, root: &Person, main: &[Stop]) -> Vec<Move> {
+/// The moves of `root`, of every ancestor of theirs and of those `below`, that the journey of the main line does not have.
+fn moves(places: &mut Places, root: &Person, below: &[Person], main: &[Stop]) -> Vec<Move> {
     let db = places.db;
     let mut found: HashMap<(usize, usize), Move> = HashMap::new();
     let mut seen = HashSet::new();
-    let mut waiting: Vec<(Person, Option<Sign>)> = vec![(root.clone(), None)];
-    while let Some((person, child)) = waiting.pop() {
+    // Each with the first sign of their child, and whether to go up to their parents.
+    let mut waiting: Vec<(Person, Option<Sign>, bool)> = vec![(root.clone(), None, true)];
+    waiting.extend(below.iter().map(|p| (p.clone(), None, false)));
+    while let Some((person, child, go_up)) = waiting.pop() {
         if !seen.insert(person.handle.clone()) {
             continue;
         }
@@ -396,12 +416,14 @@ fn moves(places: &mut Places, root: &Person, main: &[Stop]) -> Vec<Move> {
                 );
             }
         }
-        waiting.extend(
-            parents(db, &person)
-                .into_iter()
-                .flatten()
-                .map(|p| (p, first)),
-        );
+        if go_up {
+            waiting.extend(
+                parents(db, &person)
+                    .into_iter()
+                    .flatten()
+                    .map(|p| (p, first, true)),
+            );
+        }
     }
     let mut moves: Vec<Move> = found.into_values().collect();
     moves.sort_by_key(|m| (m.to.from, m.from.spot, m.to.spot));

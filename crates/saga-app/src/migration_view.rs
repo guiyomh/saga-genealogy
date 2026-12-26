@@ -460,7 +460,7 @@ impl MigrationView {
             )
             .child(muted(match self.mode {
                 Mode::Journeys => tr(
-                    "The thick line follows a branch from one home to the next, from father to father. The thin lines are the moves of its other ancestors.",
+                    "The thick line follows a branch from one home to the next, from father to father, down to the person. The thin lines are the moves of its other ancestors.",
                 ),
                 Mode::Density => tr(
                     "The larger the spot, the more events of the ancestors took place there: births, marriages, deaths.",

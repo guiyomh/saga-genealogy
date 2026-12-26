@@ -581,12 +581,22 @@ async fn place_list_migrations_tab(cx: &mut TestAppContext) {
     assert!(all > 0);
 
     // Hidden, a branch takes its events off the map; shown again, they come back.
-    let with_events = view.read_with(&cx, |v, _| {
-        let mut branches = v.shown().data.branches.iter();
-        branches.position(|b| !b.events.is_empty()).unwrap()
+    let with_own_events = view.read_with(&cx, |v, _| {
+        // The events of the parents and of the person belong to several branches: take one with its own.
+        let branches = &v.shown().data.branches;
+        let others = |i: usize| {
+            let rest = branches.iter().enumerate().filter(move |&(j, _)| j != i);
+            rest.flat_map(|(_, b)| &b.events)
+        };
+        (0..branches.len())
+            .find(|&i| {
+                let own = &branches[i].events;
+                own.iter().any(|e| others(i).all(|o| o.event != e.event))
+            })
+            .unwrap()
     });
     let selector: &'static str =
-        Box::leak(format!("migrations-branch-{with_events}").into_boxed_str());
+        Box::leak(format!("migrations-branch-{with_own_events}").into_boxed_str());
     for expected in [false, true] {
         let row = cx.debug_bounds(selector).expect("the branch");
         cx.simulate_click(row.center(), gpui::Modifiers::none());
