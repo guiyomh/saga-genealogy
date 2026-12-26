@@ -20,8 +20,17 @@ pub struct ListRow {
     pub row: PersonListRow,
     /// "Surname, Given", as Gramps' default name format sorts and shows the list.
     pub label: String,
-    /// The text the list's filter searches: the label and the Gramps ID, lower case.
+    /// The text the list's filter searches: the label and the Gramps ID, folded (`crate::search::fold`).
     pub search: String,
+}
+
+impl ListRow {
+    /// Whether the row holds every word of `text`, in any order, accents and case aside, as the Search section reads a query.
+    pub fn matches(&self, text: &str) -> bool {
+        crate::search::fold(text)
+            .split_whitespace()
+            .all(|word| self.search.contains(word))
+    }
 }
 
 /// An open tree.
@@ -83,7 +92,7 @@ pub fn person_list(db: &DbGeneric) -> Vec<ListRow> {
                 locale.sort_key(&row.surname),
                 locale.sort_key(&row.given_name)
             );
-            let search = format!("{} {}", label, row.saga_id).to_lowercase();
+            let search = crate::search::fold(&format!("{} {}", label, row.saga_id));
             (key, ListRow { row, label, search })
         })
         .collect();

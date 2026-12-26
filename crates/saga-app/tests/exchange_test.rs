@@ -112,7 +112,9 @@ async fn import_screen(cx: &mut TestAppContext) {
         Some(before)
     );
     // On "Import", the copy of the tree as it was is made before anything is written.
-    assert!(workspace.update_in(&mut cx, |ws, window, cx| ws.backup_before_import(window, cx)));
+    assert!(workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.backup_before_import(window, cx)
+    }));
     let copy = panel
         .read_with(&cx, |p, _| p.backup.clone())
         .expect("a copy");

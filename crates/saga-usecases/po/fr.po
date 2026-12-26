@@ -6957,3 +6957,9 @@ msgstr "Supprimer la famille de %s ?"
 
 msgid "The people stay in the tree: only what joins them as a couple and as parents goes."
 msgstr "Les personnes restent dans l'arbre : seul ce qui les unit, comme couple et comme parents, disparaît."
+
+msgid "No result"
+msgstr "Aucun résultat"
+
+msgid "Nothing in this list matches the filter."
+msgstr "Rien dans cette liste ne correspond au filtre."

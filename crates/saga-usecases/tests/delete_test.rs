@@ -105,16 +105,22 @@ fn the_question_names_the_object() {
     let event = db
         .iter_events()
         .filter_map(Result::ok)
-        .find(|e| !db.find_backlink_handles(e.handle.as_ref().unwrap(), Some(&["Person"])).is_empty())
+        .find(|e| {
+            !db.find_backlink_handles(e.handle.as_ref().unwrap(), Some(&["Person"]))
+                .is_empty()
+        })
         .unwrap();
     let handle = event.handle.clone().unwrap();
     let name = delete::object_name(&db, ObjKey::Event, &handle);
-    assert!(name.starts_with(&format!("{}, ", event.get_type())), "{name}");
+    assert!(
+        name.starts_with(&format!("{}, ", event.get_type())),
+        "{name}"
+    );
 
-    let unused = db
-        .iter_notes()
-        .filter_map(Result::ok)
-        .find(|n| db.find_backlink_handles(n.handle.as_ref().unwrap(), None).is_empty());
+    let unused = db.iter_notes().filter_map(Result::ok).find(|n| {
+        db.find_backlink_handles(n.handle.as_ref().unwrap(), None)
+            .is_empty()
+    });
     if let Some(note) = unused {
         let handle = note.handle.clone().unwrap();
         let Some(DeleteQuestion::Ask { text, .. }) =

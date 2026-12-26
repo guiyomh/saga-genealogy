@@ -302,6 +302,18 @@ fn places_hierarchy_and_list() {
         .map(|&i| st.rows[i].cells[0].as_str())
         .collect();
     assert_eq!(kept, ["USA", "TX", "Llano", "Gainesville"]);
+    // As the Search section: the words in any order, accents and case aside.
+    for text in ["llano GAINESVILLE", "gaïnesvillé llano"] {
+        st.set_text(text);
+        let again: Vec<&str> = st
+            .visible
+            .iter()
+            .map(|&i| st.rows[i].cells[0].as_str())
+            .collect();
+        assert_eq!(again, ["USA", "TX", "Llano", "Gainesville"], "{text}");
+    }
+    st.set_text("gainesville nowhere");
+    assert!(st.visible.is_empty());
 
     model.set_tab(1);
     assert!(!model.hierarchy());
@@ -659,6 +671,20 @@ async fn lists_in_the_workspace(cx: &mut TestAppContext) {
     notes.update(&mut cx, |v, cx| v.remove_rule(0, cx));
     cx.run_until_parked();
     notes.read_with(&cx, |v, _| assert_eq!(v.state.visible.len(), all));
+
+    // A filter that keeps nothing says so.
+    assert!(cx.debug_bounds("list-no-result").is_none());
+    notes.update(&mut cx, |v, cx| {
+        v.state.set_text("no note says this");
+        cx.notify();
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("list-no-result").is_some());
+    notes.update(&mut cx, |v, cx| {
+        v.state.set_text("");
+        cx.notify();
+    });
+    cx.run_until_parked();
 
     // Delete the selected note: one question, which names it.
     notes.update(&mut cx, |_, cx| {

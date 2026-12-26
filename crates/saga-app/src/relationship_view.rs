@@ -103,7 +103,7 @@ impl RelationshipView {
                     tree.people
                         .iter()
                         .filter(|row| row.row.handle != self.person)
-                        .filter(|row| filter.is_empty() || row.search.contains(&filter))
+                        .filter(|row| row.matches(&filter))
                         .take(200)
                         .map(|row| {
                             (

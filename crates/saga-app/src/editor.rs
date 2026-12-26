@@ -299,19 +299,22 @@ pub fn value(state: &Entity<InputState>, cx: &gpui::App) -> String {
     state.read(cx).value().to_string()
 }
 
-/// The entries of `items` whose label contains `query` (case ignored), at most `max`.
+/// The entries of `items` whose label holds every word of `query`, in any order, accents and case aside (`crate::search::fold`), at most `max`.
 pub fn matches<'a>(
     items: &'a [(Handle, String)],
     query: &str,
     max: usize,
 ) -> Vec<&'a (Handle, String)> {
-    let query = query.trim().to_lowercase();
+    let query = crate::search::fold(query.trim());
     if query.is_empty() {
         return Vec::new();
     }
     items
         .iter()
-        .filter(|(_, label)| label.to_lowercase().contains(&query))
+        .filter(|(_, label)| {
+            let label = crate::search::fold(label);
+            query.split_whitespace().all(|word| label.contains(word))
+        })
         .take(max)
         .collect()
 }

@@ -103,6 +103,19 @@ async fn open_navigate_filter_close(cx: &mut TestAppContext) {
         kept.iter()
             .all(|label| label.to_lowercase().contains("garner"))
     );
+    // As the Search section: the words in any order, accents and case aside.
+    let count = |cx: &mut VisualTestContext, text: &'static str| {
+        workspace.update(cx, |ws, _| ws.apply_filter(text));
+        workspace.read_with(cx, |ws, _| ws.visible_rows().len())
+    };
+    let lewis = count(&mut cx, "lewis garner");
+    assert!(lewis >= 1 && lewis < kept.len());
+    assert_eq!(count(&mut cx, "GÄRNER  léwis"), lewis);
+    assert!(cx.debug_bounds("people-no-result").is_none());
+    assert_eq!(count(&mut cx, "garner nobody"), 0);
+    workspace.update(&mut cx, |_, cx| cx.notify());
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("people-no-result").is_some());
     workspace.update(&mut cx, |ws, _| ws.apply_filter("i0044"));
     let by_id = workspace.read_with(&cx, |ws, _| ws.visible_rows().len());
     assert!(by_id >= 1);

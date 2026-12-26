@@ -12,8 +12,8 @@ use std::time::{Duration, Instant};
 
 use gpui::{
     AnyElement, Context, Div, Entity, FontWeight, PathPromptOptions, PromptLevel, Role,
-    ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, div, prelude::*, px,
-    anchored, deferred, rgb, svg, uniform_list,
+    ScrollStrategy, SharedString, Stateful, UniformListScrollHandle, Window, anchored, deferred,
+    div, prelude::*, px, rgb, svg, uniform_list,
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
@@ -5453,7 +5453,7 @@ impl Workspace {
             .people
             .iter()
             .enumerate()
-            .filter(|(_, row)| text.is_empty() || row.search.contains(text))
+            .filter(|(_, row)| row.matches(text))
             .filter(|(_, row)| {
                 sourcing.is_none_or(|wanted| {
                     extras
@@ -6053,72 +6053,71 @@ impl Workspace {
         };
         let can_rename = self.tree.as_ref().is_some_and(|t| !t.readonly) && !self.busy();
         let has_tree = self.tree.is_some();
-        let menu = self.rail_menu_open.then(|| {
-            let menu = div()
-                .id("rail-menu")
-                .debug_selector(|| "rail-menu".to_owned())
-                .occlude()
-                .role(Role::Menu)
-                .w(px(240.))
-                .p_1p5()
-                .flex()
-                .flex_col()
-                .rounded(px(12.))
-                .bg(rgb(theme::PANEL))
-                .border_1()
-                .border_color(rgb(theme::LINE))
-                .shadow_lg()
-                .on_mouse_down_out(cx.listener(|this, _, _, cx| {
-                    this.rail_menu_open = false;
-                    cx.notify();
-                }))
-                .child(
-                    item("rail-menu-preferences", tr("Preferences…"), true).on_click(
-                        cx.listener(|this, _, window, cx| {
+        let menu =
+            self.rail_menu_open.then(|| {
+                let menu =
+                    div()
+                        .id("rail-menu")
+                        .debug_selector(|| "rail-menu".to_owned())
+                        .occlude()
+                        .role(Role::Menu)
+                        .w(px(240.))
+                        .p_1p5()
+                        .flex()
+                        .flex_col()
+                        .rounded(px(12.))
+                        .bg(rgb(theme::PANEL))
+                        .border_1()
+                        .border_color(rgb(theme::LINE))
+                        .shadow_lg()
+                        .on_mouse_down_out(cx.listener(|this, _, _, cx| {
                             this.rail_menu_open = false;
-                            this.open_preferences(window, cx);
-                        }),
-                    ),
-                )
-                .child(
-                    item("rail-menu-rename", tr("Rename Family Tree…"), can_rename).on_click(
-                        cx.listener(move |this, _, window, cx| {
-                            if can_rename {
+                            cx.notify();
+                        }))
+                        .child(
+                            item("rail-menu-preferences", tr("Preferences…"), true).on_click(
+                                cx.listener(|this, _, window, cx| {
+                                    this.rail_menu_open = false;
+                                    this.open_preferences(window, cx);
+                                }),
+                            ),
+                        )
+                        .child(
+                            item("rail-menu-rename", tr("Rename Family Tree…"), can_rename)
+                                .on_click(cx.listener(move |this, _, window, cx| {
+                                    if can_rename {
+                                        this.rail_menu_open = false;
+                                        this.rename_dialog(window, cx);
+                                    }
+                                })),
+                        )
+                        .child(
+                            item("rail-menu-close", tr("Close the tree"), has_tree).on_click(
+                                cx.listener(move |this, _, _, cx| {
+                                    if has_tree {
+                                        this.rail_menu_open = false;
+                                        this.close_tree(cx);
+                                    }
+                                }),
+                            ),
+                        )
+                        .child(div().my_1().h(px(1.)).bg(rgb(theme::LINE)))
+                        .child(item("rail-menu-about", tr("About Saga"), true).on_click(
+                            cx.listener(|this, _, _, cx| {
                                 this.rail_menu_open = false;
-                                this.rename_dialog(window, cx);
-                            }
-                        }),
-                    ),
+                                this.show_about(cx);
+                            }),
+                        ));
+                div().absolute().bottom_full().left_0().child(
+                    deferred(
+                        anchored()
+                            .anchor(gpui::Anchor::BottomLeft)
+                            .snap_to_window()
+                            .child(div().mb_1().child(menu)),
+                    )
+                    .with_priority(1),
                 )
-                .child(
-                    item("rail-menu-close", tr("Close the tree"), has_tree).on_click(
-                        cx.listener(move |this, _, _, cx| {
-                            if has_tree {
-                                this.rail_menu_open = false;
-                                this.close_tree(cx);
-                            }
-                        }),
-                    ),
-                )
-                .child(div().my_1().h(px(1.)).bg(rgb(theme::LINE)))
-                .child(
-                    item("rail-menu-about", tr("About Saga"), true).on_click(cx.listener(
-                        |this, _, _, cx| {
-                            this.rail_menu_open = false;
-                            this.show_about(cx);
-                        },
-                    )),
-                );
-            div().absolute().bottom_full().left_0().child(
-                deferred(
-                    anchored()
-                        .anchor(gpui::Anchor::BottomLeft)
-                        .snap_to_window()
-                        .child(div().mb_1().child(menu)),
-                )
-                .with_priority(1),
-            )
-        });
+            });
         div()
             .id("rail-foot")
             .w_full()
@@ -6127,14 +6126,12 @@ impl Workspace {
             .items_center()
             .gap_1()
             .child(
-                step("rail-undo", "undo", undo, tr("Undo")).on_click(cx.listener(
-                    |this, _, window, cx| this.undo(window, cx),
-                )),
+                step("rail-undo", "undo", undo, tr("Undo"))
+                    .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx))),
             )
             .child(
-                step("rail-redo", "redo", redo, tr("Redo")).on_click(cx.listener(
-                    |this, _, window, cx| this.redo(window, cx),
-                )),
+                step("rail-redo", "redo", redo, tr("Redo"))
+                    .on_click(cx.listener(|this, _, window, cx| this.redo(window, cx))),
             )
             .when(!folded, |d| d.child(div().flex_1()))
             .child(
@@ -6247,6 +6244,17 @@ impl Workspace {
                     )
                     .child(self.render_sourcing_filter(cx)),
             )
+            .when(self.items.is_empty() && self.tree.is_some(), |d| {
+                d.child(
+                    div()
+                        .id("people-no-result")
+                        .debug_selector(|| "people-no-result".to_owned())
+                        .px_4()
+                        .pt_6()
+                        .text_color(rgb(theme::MUTED))
+                        .child(tr("No result")),
+                )
+            })
             .child(
                 uniform_list(
                     "people-list",
