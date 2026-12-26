@@ -57,7 +57,10 @@ On the right, **On this page** shows what is sourced, what is still to be source
 
 1. Choose **Add…**, then **Event**; or click the pencil of an existing event. A marriage is edited on the page of the union.
 2. Choose the type, date and place. A date can be exact, or "about", "before", "after", "between".
-3. On the right, look for the source of the information, or create it with **New source…**.
+3. On the right, paste the link of the record with **Paste a link**, or type the title of the source: Saga offers those of the tree, and creates the one that does not exist yet. **+ Image** attaches the image of the record.
+4. Under the role, **+ Witness** adds the people present (witness, godfather, godmother, informant) and **+ Note** a note.
+
+This window and the page of the person offer the same fields for an event: what you do in one can be done in the other. **Undo** takes back the whole event at once, with its source, its witnesses and its note.
 
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 

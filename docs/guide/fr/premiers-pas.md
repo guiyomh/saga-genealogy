@@ -57,7 +57,10 @@ Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état ci
 
 1. Choisissez **Ajouter…**, puis **Évènement** ; ou cliquez sur le crayon d'un évènement qui existe déjà. Un mariage se modifie sur la page de l'union.
 2. Choisissez le type, la date et le lieu. Une date peut être exacte, ou « vers », « avant », « après », « entre ».
-3. À droite, cherchez la source d'où vient l'information, ou créez-la avec **Nouvelle source…**.
+3. À droite, collez le lien de l'acte avec **Coller un lien**, ou tapez le titre de la source : Saga propose celles de l'arbre, et crée celle qui n'existe pas encore. **+ Image** joint l'image de l'acte.
+4. Sous le rôle, **+ Témoin** ajoute les personnes présentes (témoin, parrain, marraine, déclarant) et **+ Note** une note.
+
+Cette fenêtre et la page de la personne offrent les mêmes champs pour un évènement : ce que vous faites dans l'une se fait aussi dans l'autre. **Annuler** reprend tout l'évènement d'un coup, avec sa source, ses témoins et sa note.
 
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 

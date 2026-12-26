@@ -653,7 +653,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open_sized(
         cx,
         "overlay-sheet-names",
-        Some(gpui::size(gpui::px(1440.), gpui::px(4000.))),
+        Some(gpui::size(gpui::px(1440.), gpui::px(4800.))),
     )
     .await;
     cx.run_until_parked();

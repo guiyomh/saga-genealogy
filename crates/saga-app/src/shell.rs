@@ -30,7 +30,7 @@ use crate::app::{self, error_dialog};
 use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
-use crate::editor::{EditorEvent, EventEditor, EventRequest, SectionRequest, Sections};
+use crate::editor::{EditorEvent, EventEditor, EventOwner, EventRequest, SectionRequest, Sections};
 use crate::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
@@ -276,10 +276,8 @@ pub enum Return {
     FamilyEvents(Entity<FamilyEditor>),
     /// A new place, chosen in the event editor.
     Place(Entity<EventEditor>),
-    /// A new source, chosen for the event editor's citation.
-    Source(Entity<EventEditor>),
-    /// A saved citation: the event editor's citations are reloaded.
-    Citations(Entity<EventEditor>),
+    /// A saved note or citation of an event: the event editor's lists are reloaded.
+    EventNotes(Entity<EventEditor>),
     /// A new repository, chosen in the source editor.
     Repository(Entity<RecordEditor>),
     /// A saved note: the person editor's notes are reloaded.
@@ -315,15 +313,7 @@ impl OpenEditor {
     /// What the editor would save, as text to compare (`self.obj.serialize()`).
     fn state(&self, cx: &gpui::App) -> String {
         match self {
-            OpenEditor::Event(e) => {
-                let e = e.read(cx);
-                // The new citation takes a new handle each time it is built.
-                let citation = e.citation(cx).map(|mut c| {
-                    c.handle = None;
-                    c
-                });
-                format!("{:?} {:?} {:?}", e.event(cx), e.role, citation)
-            }
+            OpenEditor::Event(e) => e.read(cx).state(cx),
             OpenEditor::Person(e) => e.read(cx).state(cx),
             OpenEditor::Family(e) => e.read(cx).state(cx),
             OpenEditor::Record(e) => {
@@ -1622,7 +1612,7 @@ impl Workspace {
                     back,
                     Return::PersonEvents(_)
                         | Return::FamilyEvents(_)
-                        | Return::Citations(_)
+                        | Return::EventNotes(_)
                         | Return::Notes(_)
                         | Return::FamilyNotes(_)
                 ) && !self.data_has_changed(under, cx)
@@ -1651,12 +1641,9 @@ impl Workspace {
             (Return::Place(event), Saved::Record(handle, label)) => {
                 event.update(cx, |e, cx| e.add_place((handle, label), cx));
             }
-            (Return::Source(event), Saved::Record(handle, label)) => {
-                event.update(cx, |e, cx| e.add_source((handle, label), cx));
-            }
-            (Return::Citations(event), Saved::Record(..)) => {
+            (Return::EventNotes(event), Saved::Record(..)) => {
                 let db = &tree.db;
-                event.update(cx, |e, cx| e.refresh_citations(db, cx));
+                event.update(cx, |e, cx| e.refresh_lists(db, window, cx));
             }
             (Return::Repository(source), Saved::Record(handle, label)) => {
                 source.update(cx, |e, cx| e.queue_link((handle, label), cx));
@@ -2371,8 +2358,14 @@ impl Workspace {
             Some(_) => format!("{} · {owner_name}", object.get_type()),
             None => format!("{} · {owner_name}", tr("New event")),
         };
+        let people = people_choices(tree);
         let db = &tree.db;
-        let entity = cx.new(|cx| EventEditor::new(db, target, object, role, title, window, cx));
+        let owner = EventOwner {
+            target,
+            role,
+            title,
+        };
+        let entity = cx.new(|cx| EventEditor::new(db, owner, object, people, window, cx));
         cx.subscribe_in(
             &entity,
             window,
@@ -2394,15 +2387,6 @@ impl Workspace {
                         cx,
                     );
                 }
-                EventRequest::NewSource => {
-                    let back = Return::Source(editor.clone());
-                    this.open_record(
-                        Record::Source(saga_model::src::Source::new()),
-                        back,
-                        window,
-                        cx,
-                    );
-                }
                 EventRequest::Delete(handle) => this.delete_event(handle, window, cx),
                 EventRequest::Citation(handle) => {
                     let citation = this
@@ -2410,9 +2394,28 @@ impl Workspace {
                         .as_ref()
                         .and_then(|t| t.db.get_citation_from_handle(handle).ok());
                     if let Some(citation) = citation {
-                        let back = Return::Citations(editor.clone());
+                        let back = Return::EventNotes(editor.clone());
                         this.open_record(Record::Citation(citation), back, window, cx);
                     }
+                }
+            },
+        )
+        .detach();
+        cx.subscribe_in(
+            &entity,
+            window,
+            |this, editor, note: &OpenNote, window, cx| {
+                let object = this
+                    .tree
+                    .as_ref()
+                    .and_then(|t| t.db.get_note_from_handle(&note.0).ok());
+                if let Some(object) = object {
+                    this.open_record(
+                        Record::Note(object),
+                        Return::EventNotes(editor.clone()),
+                        window,
+                        cx,
+                    );
                 }
             },
         )
@@ -3141,10 +3144,16 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        let (mut object, citation) = editor.read(cx).event_and_citation(cx);
+        if let Some((_, title, text)) = editor.read(cx).unfinished_block(cx) {
+            let error = edit::SaveError::Dialog { title, text };
+            return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
+        }
+        let form = editor.read(cx).form(cx);
         let target = editor.read(cx).target.clone();
         let role = editor.read(cx).role.clone();
-        let result = edit::save_event_for(&mut tree.db, &target, &mut object, role, citation);
+        let wording = crate::tools::normalize_wording();
+        let result =
+            saga_usecases::event_form::save_for(&mut tree.db, &target, role, form, &wording);
         if let Err(error @ edit::SaveError::Dialog { .. }) = result {
             return self.refused(&OpenEditor::Event(editor.clone()), error, window, cx);
         }
