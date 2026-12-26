@@ -575,6 +575,7 @@ pub fn chart(fan: &Fan, menu: &Menu, lights: Option<&CivilLights>) -> FanChart {
         title: fan.title.as_ref().map(|(t, _)| t.clone()),
         style: fan_style_of(menu),
         white: value_of(menu, "background").as_int() == Some(BACKGROUND_WHITE),
+        empty: None,
         legend: lights.map(|l| l.legend.clone()),
     }
 }

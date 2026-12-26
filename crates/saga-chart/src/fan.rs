@@ -40,6 +40,8 @@ pub enum FanStyle {
     Degrade,
     /// No fills: names in the colour of the gender, under thin arcs.
     Epure,
+    /// The light tints of men and women of the application's tree; only its wheel offers it.
+    Genres,
 }
 
 /// What a line of a wedge's text says, which chooses its font.
@@ -85,6 +87,8 @@ pub struct FanChart {
     pub style: FanStyle,
     /// Whether the wedges are white, their colours on their outlines only.
     pub white: bool,
+    /// The fill of the wedges without a person, in place of the style's.
+    pub empty: Option<Color>,
     /// The legend of the lights, when they are shown.
     pub legend: Option<Legend>,
 }
@@ -211,7 +215,7 @@ fn paint(chart: &FanChart, w: &Wedge, rings: usize, mono: bool) -> Paint {
             fill: Some(if chart.white {
                 Color::WHITE
             } else {
-                Color::hex(0xf4f6f4)
+                chart.empty.unwrap_or(Color::hex(0xf4f6f4))
             }),
             ..plain((
                 if chart.white {
@@ -253,6 +257,21 @@ fn paint(chart: &FanChart, w: &Wedge, rings: usize, mono: bool) -> Paint {
                     name,
                     dates,
                     ..plain((Color::WHITE, 0.6, false))
+                }
+            }
+        }
+        FanStyle::Genres => {
+            let color = Color::hex(match w.accent {
+                Accent::Male => 0xcfd6e4,
+                Accent::Female => 0xf0d6c3,
+                Accent::Unknown | Accent::Neutral => 0xdde0da,
+            });
+            if chart.white {
+                plain((color, 0.5, false))
+            } else {
+                Paint {
+                    fill: Some(color),
+                    ..plain((Color::WHITE, 0.5, false))
                 }
             }
         }
@@ -451,8 +470,15 @@ fn arc_path(radius: f32, start: f32, end: f32) -> Path {
     p
 }
 
-/// Draw the chart, `unit` millimetres to a ring unit.
+/// Draw the chart, `unit` millimetres to a ring unit, on a scene of its size.
 pub fn render(chart: &FanChart, theme: &Theme, unit: f32) -> Scene {
+    let mut scene = draw(chart, theme, unit);
+    scene.fit_to_content(2.0);
+    scene
+}
+
+/// [`render`] with the centre of the fan left at the origin, for a caller that places the scene itself.
+pub fn draw(chart: &FanChart, theme: &Theme, unit: f32) -> Scene {
     let mut scene = Scene::new(0.0, 0.0);
     let sizes = ring_sizes(chart, theme, unit);
     let rings = rings(chart);
@@ -585,7 +611,6 @@ pub fn render(chart: &FanChart, theme: &Theme, unit: f32) -> Scene {
             scene.push(item);
         }
     }
-    scene.fit_to_content(2.0);
     scene
 }
 
@@ -639,11 +664,12 @@ mod tests {
         }
     }
 
-    const STYLES: [FanStyle; 4] = [
+    const STYLES: [FanStyle; 5] = [
         FanStyle::Lignees,
         FanStyle::Parchemin,
         FanStyle::Degrade,
         FanStyle::Epure,
+        FanStyle::Genres,
     ];
 
     #[test]

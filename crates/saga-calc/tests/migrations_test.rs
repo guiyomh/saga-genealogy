@@ -186,16 +186,16 @@ fn a_branch_follows_its_line_from_place_to_place() {
     assert_eq!(branch.surname, "Kerléo");
     assert_eq!(
         stops(&all, branch),
-        [("Quimper", 1800), ("Lorient", 1830), ("Nantes", 1890)]
+        [("Quimper", 1800), ("Lorient", 1830), ("Nantes", 1900)]
     );
     assert_eq!(branch.at(1799), None);
     assert_eq!(branch.at(1829), Some(0));
     assert_eq!(branch.at(1830), Some(1));
     assert_eq!(branch.at(2000), Some(2));
-    // Every ancestor's events, the bride's birth and the marriage once; not the elder's, a brother.
-    assert_eq!(branch.events.len(), 6);
+    // Every ancestor's events, the father's and the person's, the bride's birth and the marriage once; not the elder's, a brother.
+    assert_eq!(branch.events.len(), 8);
     assert_eq!(branch.left_out.len(), 2);
-    assert_eq!(all.years(), Some((1800, 1890)));
+    assert_eq!(all.years(), Some((1800, 1900)));
 }
 
 /// One branch per grandparent, the father's first; a parent without known parents is a branch, and so is a person alone.
@@ -222,4 +222,88 @@ fn one_branch_per_grandparent() {
     assert_eq!(roots(&t.0, &paternal), [paternal]);
     assert_eq!(collect(&t.0, &me).years(), None);
     assert!(roots(&t.0, "nobody").is_empty());
+}
+
+/// The moves of the ancestors who are not on the line of the fathers are kept: the mother's mother comes from Bruges, although the father's line never left Laon.
+#[test]
+fn the_other_lines_keep_their_moves() {
+    let mut t = Tree(DbGeneric::new());
+    let city = PlaceType::CITY;
+    let laon = t.place("Laon", city, Some(("49.56", "3.62")), "");
+    let lille = t.place("Lille", city, Some(("50.63", "3.06")), "");
+    let bruges = t.place("Bruges", city, Some(("51.21", "3.22")), "");
+
+    let grandfather = t.person("Vasseur", &[(EventType::BIRTH, "1840", &laon)]);
+    let from_bruges = t.person("Claes", &[(EventType::BIRTH, "1842", &bruges)]);
+    let father = t.person("Vasseur", &[(EventType::BIRTH, "1868", &laon)]);
+    // Nothing is known of when and where the mother lived: her own mother joins the next descendant.
+    let mother = t.person("Petit", &[]);
+    let root = t.person("Vasseur", &[(EventType::BIRTH, "1895", &laon)]);
+    let child = t.person("Vasseur", &[(EventType::BIRTH, "1925", &laon)]);
+    let me = t.person("Vasseur", &[]);
+    t.family([&grandfather, ""], &[&father], &[]);
+    t.family(
+        ["", &from_bruges],
+        &[&mother],
+        &[(EventType::RESIDENCE, "1870", &lille)],
+    );
+    t.family([&father, &mother], &[&root], &[]);
+    t.family([&root, ""], &[&child], &[]);
+    t.family([&child, ""], &[&me], &[]);
+
+    let all = collect(&t.0, &me);
+    let branch = &all.branches[0];
+    assert_eq!(stops(&all, branch), [("Laon", 1840)]);
+    let moves: Vec<_> = branch
+        .moves
+        .iter()
+        .map(|m| {
+            let name = |s: usize| all.spots[s].name.as_str();
+            (name(m.from.spot), m.from.from, name(m.to.spot), m.to.from)
+        })
+        .collect();
+    assert_eq!(
+        moves,
+        [
+            ("Bruges", 1842, "Lille", 1870),
+            ("Lille", 1870, "Laon", 1895)
+        ]
+    );
+}
+
+/// The branches of the father and of the mother come down to the person: they meet where the parents lived together.
+#[test]
+fn the_branches_meet_at_the_person() {
+    let mut t = Tree(DbGeneric::new());
+    let city = PlaceType::CITY;
+    let amiens = t.place("Amiens", city, Some(("49.89", "2.30")), "");
+    let rennes = t.place("Rennes", city, Some(("48.11", "-1.68")), "");
+    let tours = t.place("Tours", city, Some(("47.39", "0.69")), "");
+    let dijon = t.place("Dijon", city, Some(("47.32", "5.04")), "");
+
+    let paternal = t.person("Morel", &[(EventType::BIRTH, "1900", &amiens)]);
+    let maternal = t.person("Kerléo", &[(EventType::BIRTH, "1902", &rennes)]);
+    let father = t.person("Morel", &[(EventType::BIRTH, "1930", &amiens)]);
+    let mother = t.person("Kerléo", &[(EventType::BIRTH, "1932", &rennes)]);
+    let elder = t.person("Morel", &[(EventType::BIRTH, "1955", &tours)]);
+    let me = t.person("Morel", &[(EventType::BIRTH, "1960", &dijon)]);
+    t.family([&paternal, ""], &[&father], &[]);
+    t.family(["", &maternal], &[&mother], &[]);
+    // The marriage alone does not take the father's branch through Rennes.
+    t.family(
+        [&father, &mother],
+        &[&elder, &me],
+        &[(EventType::MARRIAGE, "1954", &rennes)],
+    );
+
+    let all = collect(&t.0, &me);
+    let journeys: Vec<_> = all.branches.iter().map(|b| stops(&all, b)).collect();
+    assert_eq!(
+        journeys,
+        [
+            [("Amiens", 1900), ("Tours", 1955), ("Dijon", 1960)],
+            [("Rennes", 1902), ("Tours", 1955), ("Dijon", 1960)],
+        ]
+    );
+    assert_eq!(all.years(), Some((1900, 1960)));
 }

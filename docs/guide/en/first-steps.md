@@ -91,6 +91,14 @@ In the tree, a click shows a preview, a double click centres on the person, and 
 
 ![The tree of ancestors](../images/en/tree.webp)
 
+**Search for a person…**, at the top of the tree, finds someone by their name, dates or places. When the person is already on show, the view slides to them and marks the line that joins them to the centre; otherwise the tree is centred on them. **Centre** makes them the person at the centre in every case.
+
+The gear opens the **Layout**: there the tree becomes **Vertical**, with the ancestors above and the children below, and you choose what is shown. The **⟲** button shows the whole tree in the window.
+
+**Wheel**, beside **Tree**, puts the ancestors in rings around the person. Clicks do the same there as in the tree. The gear then offers a half or a full circle, and the colours: one for each line, one for each generation, or those of men and women. **Print this wheel…** opens the report of the wheel with the same shape.
+
+![The wheel of ancestors](../images/en/wheel.webp)
+
 ## Search
 
 In **Search**, type words in any order: name, place, year. `Moreau 18*` finds the Moreaus and the events of the years 1800 to 1899. **Sounds like** also finds similar spellings of a name.

@@ -4,11 +4,16 @@
 
 use saga_calc::ReadDb;
 use saga_calc::alive::probably_alive;
+use saga_calc::relationship::{
+    REL_FATHER, REL_FATHER_NOTBIRTH, REL_MOTHER, REL_MOTHER_NOTBIRTH, get_relationship_calculator,
+    only_birth,
+};
 use saga_calc::utils_db::{find_children, get_marriage_or_fallback};
 use saga_model::childreftype::ChildRefType;
 use saga_model::datebase::get_date;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_model::surnamebase::SurnameBase;
 
 use crate::sheet::{self, PersonCard, Sourcing};
 
@@ -47,6 +52,9 @@ impl Kin {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct PedigreeBox {
     pub card: PersonCard,
+    /// The name in two parts, for the boxes and wedges that write it on two lines.
+    pub given: String,
+    pub surname: String,
     pub alive: bool,
     /// Whether the line to the child is a birth relationship (`ChildRefType.BIRTH`); Gramps' `val`, false for the person.
     pub birth: bool,
@@ -70,6 +78,15 @@ pub struct PedigreeBox {
 pub struct SpouseLine {
     pub card: PersonCard,
     pub marriage: Option<String>,
+}
+
+/// The given name and the surname of a person: the two sides of the comma of the displayed name, whose capitals follow the user's name format, or the person's own names when the format has no comma.
+fn name_parts(displayed: &str, person: &Person) -> (String, String) {
+    if let Some((surname, given)) = displayed.split_once(", ") {
+        return (given.to_owned(), surname.to_owned());
+    }
+    let name = person.get_primary_name();
+    (name.get_first_name().to_owned(), name.get_surname())
 }
 
 /// The colour of a person's first tag that has one: Gramps writes tag colours as `#RRRRGGGGBBBB` or `#RRGGBB`.
@@ -209,8 +226,12 @@ impl Pedigree {
         let has_parents = parent_family
             .as_ref()
             .is_some_and(|f| f.get_father_handle().is_some() || f.get_mother_handle().is_some());
+        let card = sheet::card(db, person);
+        let (given, surname) = name_parts(&card.name, person);
         self.boxes[index] = Some(PedigreeBox {
-            card: sheet::card(db, person),
+            card,
+            given,
+            surname,
             alive,
             birth: val,
             fill,
@@ -246,6 +267,62 @@ impl Pedigree {
         {
             self.find_tree(db, &mother, 2 * index + 2, depth + 1, mrel);
         }
+    }
+
+    /// The generations to draw, at most [`Pedigree::generations`]: down to the last ancestor, with a generation of empty places after them when `unknown` people are shown. A person whose parents alone are known has no empty room for five generations.
+    pub fn drawn_generations(&self, unknown: bool) -> usize {
+        (self.depth + usize::from(unknown)).clamp(1, self.generations)
+    }
+
+    /// The slots from `index` down to the person, `index` first.
+    pub fn line_of(mut index: usize) -> Vec<usize> {
+        let mut line = vec![index];
+        while index > 0 {
+            index = (index - 1) / 2;
+            line.push(index);
+        }
+        line
+    }
+
+    /// The relationship of the ancestor at `index` to the person, as the relationship calculator words it ("grandfather"); empty for the person.
+    pub fn relationship(&self, index: usize) -> String {
+        let (Some(Some(root)), Some(Some(other))) = (self.boxes.first(), self.boxes.get(index))
+        else {
+            return String::new();
+        };
+        let mut line = Self::line_of(index);
+        line.pop();
+        line.reverse();
+        // The calculator's path: a letter a generation, a capital for a parent who is not a birth parent.
+        let path: String = line
+            .iter()
+            .map(|&i| {
+                let birth = self.boxes[i].as_ref().is_some_and(|b| b.birth);
+                match (i % 2 == 1, birth) {
+                    (true, true) => REL_FATHER,
+                    (true, false) => REL_FATHER_NOTBIRTH,
+                    (false, true) => REL_MOTHER,
+                    (false, false) => REL_MOTHER_NOTBIRTH,
+                }
+            })
+            .collect();
+        if path.is_empty() {
+            return String::new();
+        }
+        get_relationship_calculator(false, None)
+            .language
+            .get_single_relationship_string(
+                line.len() as i64,
+                0,
+                root.card.gender,
+                other.card.gender,
+                &path,
+                "",
+                only_birth(&path),
+                false,
+                false,
+            )
+            .unwrap_or_default()
     }
 
     /// Who the person of `handle` already has, when the tree shows them.
