@@ -100,11 +100,18 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 - **Debian and Ubuntu**: `packaging/linux/deb.sh` makes a `.deb` package in `target/package/`.
 - **Windows**, in Git Bash with [NSIS](https://nsis.sourceforge.io) installed: `packaging/windows/installer.sh` makes an installer in `target/package/`.
 
+## Make a release
+
+1. In `CHANGELOG.md` and `CHANGELOG.fr.md`, replace the heading "Next version" ("Prochaine version") with the number and the date, and give `Cargo.toml` the same number. The middle number goes up for new features, the last one for corrections alone.
+2. Check the text with `packaging/release-notes.py`, which joins what is new with how to install (`packaging/release-notes.md` and `.fr.md`).
+3. Once merged, run "Release" by hand on `main`. It makes a draft that only the maintainer sees; publishing it is done on GitHub's page.
+
 ## Find your way around
 
 | Path | Content |
 |---|---|
 | `crates/` | The Rust crates of Saga |
+| `CHANGELOG.md`, `CHANGELOG.fr.md` | What each version changes for users |
 | `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `docs/guide/` | The guide for users, in English and in French |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
@@ -120,6 +127,6 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 
 Read [CLAUDE.md](CLAUDE.md) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike. Where they speak of "the user", read the maintainer: ask in the issue or in the pull request.
 
-What users read (`README.md`, `docs/guide/`) exists in English and in French. Change both; if you only write one of the two languages, say so in your pull request. The screenshots show an invented family: never use a real tree for them.
+What users read (`README.md`, `CHANGELOG.md`, `docs/guide/`) exists in English and in French. Change both; if you only write one of the two languages, say so in your pull request. The screenshots show an invented family: never use a real tree for them.
 
 Contributions are made under the license of Saga, the GNU Affero General Public License, version 3 ([LICENSE](LICENSE)).

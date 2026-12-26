@@ -20,19 +20,19 @@ Saga is a free program for Mac, Windows and Linux to build your family tree and 
 
 ## Download and install
 
-> **The first version, 0.1.0, is in preparation.** It is not available for download yet: it will appear on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
+Take the latest version on the [releases page](https://github.com/guiyomh/saga-genealogy/releases). What changes from one to the next is in [What is new](CHANGELOG.md).
 
 | Your computer | The file to choose |
 |---|---|
-| Mac with an Apple processor (M1 or later) | `Saga-0.1.0.dmg` |
-| Windows 10 or 11 | `Saga-0.1.0-setup.exe` |
-| Ubuntu 24.04 or later, Debian 13 or later | `saga-genealogy_0.1.0_amd64.deb` |
+| Mac with an Apple processor (M1 or later) | `Saga-….dmg` |
+| Windows 10 or 11 | `Saga-…-setup.exe` |
+| Ubuntu 24.04 or later, Debian 13 or later | `saga-genealogy_…_amd64.deb` |
 
 **On a Mac**, drag Saga to the Applications folder. The first time, macOS refuses to open it: go to **System Settings**, **Privacy & Security**, then click **Open Anyway**.
 
 **On Windows**, open the file. The first time, Windows warns you: click **More info**, then **Run anyway**.
 
-**On Ubuntu and Debian**, run `sudo apt install ./saga-genealogy_0.1.0_amd64.deb` in the folder of the file.
+**On Ubuntu and Debian**, run `sudo apt install ./saga-genealogy_*_amd64.deb` in the folder of the file.
 
 [Installation step by step](docs/guide/en/install.md)
 
@@ -76,13 +76,13 @@ In **Reports**, choose a chart, a sheet or a list, and export it as PDF. **+ New
 
 ### Ask an AI assistant
 
-Connect Claude Code to your tree: it searches for what you ask, reads the image of a record and prepares corrections, which you accept or refuse. It is optional, and what it reads is sent to the company that runs it. Version 0.1.0 does not have this yet.
+Connect Claude Code to your tree: it searches for what you ask, reads the image of a record and prepares corrections, which you accept or refuse. It is optional, and what it reads is sent to the company that runs it.
 
 [Work with an AI assistant](docs/guide/en/ai-assistant.md)
 
 ### Work together
 
-Share your tree with the other computers at home: each person edits it from their own, and sees at once what the others do. Version 0.1.0 does not have this yet.
+Share your tree with the other computers at home: each person edits it from their own, and sees at once what the others do.
 
 [Work together on one tree](docs/guide/en/working-together.md)
 

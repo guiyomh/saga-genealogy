@@ -4,7 +4,7 @@
 
 Two people or more can change the same tree at the same time, each on their own computer. One of the computers keeps the tree and shares it. The others join it through the home network.
 
-> **Version 0.1.0 does not have this yet.** It will come with the next one.
+> Since version 0.2.0.
 
 ## What you need
 

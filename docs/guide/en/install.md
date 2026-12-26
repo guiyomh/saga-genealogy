@@ -2,13 +2,13 @@
 
 [Guide](README.md) · [Français](../fr/installer.md)
 
-> **The first version, 0.1.0, is in preparation.** It will appear on the [releases page](https://github.com/guiyomh/saga-genealogy/releases). While that page is empty there is nothing to download; you can only [build Saga from its source code](../../../CONTRIBUTING.md), which takes some knowledge of development.
+Take the latest version on the [releases page](https://github.com/guiyomh/saga-genealogy/releases). The dots in the names below stand for its number.
 
 | Your computer | The file to download |
 |---|---|
-| Mac with an Apple processor (M1 or later), macOS 11 or later | `Saga-0.1.0.dmg` |
-| Ubuntu 24.04 or later, Debian 13 or later, Intel or AMD processor | `saga-genealogy_0.1.0_amd64.deb` |
-| Windows 10 or 11, Intel or AMD processor | `Saga-0.1.0-setup.exe` |
+| Mac with an Apple processor (M1 or later), macOS 11 or later | `Saga-….dmg` |
+| Ubuntu 24.04 or later, Debian 13 or later, Intel or AMD processor | `saga-genealogy_…_amd64.deb` |
+| Windows 10 or 11, Intel or AMD processor | `Saga-…-setup.exe` |
 | Mac with an Intel processor | No version yet |
 
 To see which processor your Mac has: Apple menu, then **About This Mac**.
@@ -20,11 +20,11 @@ To see which processor your Mac has: Apple menu, then **About This Mac**.
 3. Open **System Settings**, then **Privacy & Security**.
 4. Near the bottom, next to the message about Saga, click **Open Anyway**, and confirm.
 
-You only do this once.
+You do this once for each version.
 
 ## On Windows
 
-1. Open the `Saga-0.1.0-setup.exe` file you downloaded.
+1. Open the `Saga-…-setup.exe` file you downloaded.
 2. Windows shows a blue window, "Windows protected your PC". This is expected, as Saga is free and is not signed with a paid certificate. Click **More info**, then **Run anyway**.
 3. Follow the installer. **Sharing between computers** lets the other computers of your network join a tree you share from this one ([Working together](working-together.md)): Windows then asks for an administrator's agreement. If you do not need it, untick it, and no agreement is asked.
 
@@ -35,10 +35,16 @@ Saga then appears in the Start menu, and a double-click on a `.saga` file opens 
 Open a terminal in the folder of the downloaded file, and type:
 
 ```bash
-sudo apt install ./saga-genealogy_0.1.0_amd64.deb
+sudo apt install ./saga-genealogy_*_amd64.deb
 ```
 
 Saga then appears in the applications menu.
+
+## Update Saga
+
+[What is new](../../../CHANGELOG.md) tells what each version changes. To update, close Saga, download the new version and install it as the first time, over the old one: on a Mac, choose **Replace**. Your trees and your settings are kept.
+
+If you [work together](working-together.md) on a tree, update all the computers: they need the same version.
 
 ## Try Saga without risk
 
