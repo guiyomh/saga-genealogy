@@ -49,7 +49,7 @@ While someone edits a record, it is locked for the others: they can read it, and
 
 **Edit > Undo** takes back your own changes only.
 
-Some actions can only be done on the computer that shares: importing a file, adding photographs, downloading the images of records, renaming the tree and changing the home person.
+Some actions can only be done on the computer that shares: importing a file, adding photographs, downloading the images of records, taking records from another tree, repairing the tree, renaming it and changing the home person.
 
 ## If the connection is lost
 

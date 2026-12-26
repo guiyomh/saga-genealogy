@@ -49,7 +49,7 @@ Pendant que quelqu'un modifie une fiche, elle est verrouillée pour les autres :
 
 **Édition > Annuler** ne défait que vos propres changements.
 
-Certaines actions ne sont possibles que sur l'ordinateur qui partage : importer un fichier, ajouter des photos, télécharger les images des actes, renommer l'arbre et changer la personne souche.
+Certaines actions ne sont possibles que sur l'ordinateur qui partage : importer un fichier, ajouter des photos, télécharger les images des actes, reprendre des fiches d'un autre arbre, réparer l'arbre, le renommer et changer la personne souche.
 
 ## Si la connexion est coupée
 
