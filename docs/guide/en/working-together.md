@@ -72,7 +72,7 @@ Did someone change the same record meanwhile? Saga keeps your changes and theirs
 **“The other computer does not answer.”** Check that the tree is still shared, that the address is right and that both computers are on the same network. A “guest” Wi-Fi network often keeps computers from seeing each other.
 
 - **On a Mac**, open **System Settings**, **Privacy & Security**, **Local Network**, and check that Saga is turned on, on both Macs if there are two.
-- **On Windows**, if the firewall asks whether to allow Saga, accept for private networks.
+- **On Windows**, the firewall may keep the other computers out of a tree shared from this one. Run Saga's installer again with **Sharing between computers** ticked, and accept when Windows asks. On a computer managed by a company, the firewall may refuse all the same: share from another computer, and join from this one.
 
 **“This code does not open the tree.”** A code serves only once. Ask for another one: in **Manage**, **New code** beside your name.
 

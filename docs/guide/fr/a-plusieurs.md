@@ -72,7 +72,7 @@ Quelqu'un a modifié la même fiche entre-temps ? Saga garde vos changements et 
 **« L'autre ordinateur ne répond pas ».** Vérifiez que l'arbre est toujours partagé, que l'adresse est la bonne et que les deux ordinateurs sont sur le même réseau. Un réseau Wi-Fi « invité » empêche souvent les ordinateurs de se voir.
 
 - **Sur Mac**, ouvrez **Réglages Système**, **Confidentialité et sécurité**, **Réseau local**, et vérifiez que Saga est activé, sur les deux Mac s'il y en a deux.
-- **Sur Windows**, si le pare-feu demande s'il faut autoriser Saga, acceptez pour les réseaux privés.
+- **Sur Windows**, le pare-feu peut empêcher les autres ordinateurs de rejoindre un arbre partagé depuis celui-ci. Relancez l'installateur de Saga en laissant **Partage entre ordinateurs** coché, et acceptez quand Windows le demande. Sur un ordinateur géré par une entreprise, le pare-feu peut refuser quand même : partagez depuis un autre ordinateur, et rejoignez depuis celui-ci.
 
 **« Ce code n'ouvre pas l'arbre ».** Un code ne sert qu'une fois. Demandez-en un autre : dans **Gérer**, **Nouveau code** à côté de votre nom.
 

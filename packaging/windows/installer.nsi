@@ -1,5 +1,6 @@
 ﻿; The Windows installer of Saga, made by installer.sh. It installs for the person who runs it, without an administrator's password, and says that Saga opens .saga files.
-; With /S it asks nothing; with /D=C:\folder, last, it installs there.
+; The part "Sharing" is the exception: it asks Windows, once, for an administrator's agreement, to let the other computers of the network reach Saga. Refused, or left out, all the rest is installed.
+; With /S it asks nothing, and leaves "Sharing" out unless /SHARING is given; with /D=C:\folder, last, it installs there.
 
 Unicode true
 !include MUI2.nsh
@@ -33,6 +34,8 @@ VIAddVersionKey "LegalCopyright" "(c) 2026 The Saga Genealogy contributors. GNU 
 !define MUI_FINISHPAGE_RUN "$INSTDIR\saga-app.exe"
 
 !insertmacro MUI_PAGE_WELCOME
+!define MUI_COMPONENTSPAGE_SMALLDESC
+!insertmacro MUI_PAGE_COMPONENTS
 !insertmacro MUI_PAGE_DIRECTORY
 !insertmacro MUI_PAGE_INSTFILES
 !insertmacro MUI_PAGE_FINISH
@@ -49,6 +52,31 @@ LangString LOCK_NAME ${LANG_ENGLISH} "Lock of an open Saga family tree"
 LangString LOCK_NAME ${LANG_FRENCH} "Verrou d'un arbre Saga ouvert"
 LangString RUNNING ${LANG_ENGLISH} "Saga is open. Close it, then choose Retry."
 LangString RUNNING ${LANG_FRENCH} "Saga est ouvert. Fermez-le, puis choisissez Réessayer."
+LangString SHARING_NAME ${LANG_ENGLISH} "Sharing between computers"
+LangString SHARING_NAME ${LANG_FRENCH} "Partage entre ordinateurs"
+LangString SAGA_TEXT ${LANG_ENGLISH} "The application and its files."
+LangString SAGA_TEXT ${LANG_FRENCH} "L'application et ses fichiers."
+LangString SHARING_TEXT ${LANG_ENGLISH} "Let the other computers of your network join a tree you share from this one. Windows asks for an administrator's agreement."
+LangString SHARING_TEXT ${LANG_FRENCH} "Permet aux autres ordinateurs de votre réseau de rejoindre un arbre que vous partagez depuis celui-ci. Windows demande l'accord d'un administrateur."
+LangString SHARING_REFUSED ${LANG_ENGLISH} "Saga is installed, but Windows does not let the other computers join a tree shared from this one. To allow it later, run this installer again."
+LangString SHARING_REFUSED ${LANG_FRENCH} "Saga est installé, mais Windows ne laisse pas les autres ordinateurs rejoindre un arbre partagé depuis celui-ci. Pour l'autoriser plus tard, relancez cet installateur."
+
+; The rule of the firewall has the folder in its name: another person of this computer has their own Saga, and their own rule.
+!define RULE "Saga ($INSTDIR)"
+!define FIREWALL '"$SYSDIR\netsh.exe" advfirewall firewall'
+
+; $0 is "0" when the rule is there. Reading it needs no administrator.
+!macro FIND_RULE
+    nsExec::Exec '${FIREWALL} show rule name="${RULE}"'
+    Pop $0
+!macroend
+
+; Run these commands as an administrator, in one agreement.
+!macro AS_ADMINISTRATOR COMMANDS
+    ClearErrors
+    ExecShellWait "runas" "$SYSDIR\cmd.exe" '/s /c "${COMMANDS}"' SW_HIDE
+    ClearErrors
+!macroend
 
 ; A program that runs cannot be opened for writing.
 !macro CLOSED UN
@@ -74,7 +102,8 @@ FunctionEnd
     System::Call 'shell32::SHChangeNotify(i 0x08000000, i 0, p 0, p 0)'
 !macroend
 
-Section
+Section "Saga"
+    SectionIn RO
     Call Closed
     SetOutPath "$INSTDIR"
     File "${FILES}\*.*"
@@ -104,9 +133,47 @@ Section
     WriteRegDWORD HKCU "${UNINSTALL}" "EstimatedSize" $0
 SectionEnd
 
+; Windows writes a rule that blocks Saga when the person closes its question on the firewall, and a rule that blocks wins over one that allows: the rules of this program go first.
+Section "$(SHARING_NAME)" SHARING
+    !insertmacro FIND_RULE
+    StrCmp $0 "0" allowed
+    !insertmacro AS_ADMINISTRATOR '${FIREWALL} delete rule name=all dir=in program="$INSTDIR\saga-app.exe" & ${FIREWALL} add rule name="${RULE}" dir=in action=allow protocol=TCP remoteip=localsubnet profile=any program="$INSTDIR\saga-app.exe"'
+    !insertmacro FIND_RULE
+    StrCmp $0 "0" allowed
+    MessageBox MB_OK|MB_ICONINFORMATION "$(SHARING_REFUSED)" /SD IDOK
+    allowed:
+SectionEnd
+
+!insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
+    !insertmacro MUI_DESCRIPTION_TEXT 0 "$(SAGA_TEXT)"
+    !insertmacro MUI_DESCRIPTION_TEXT ${SHARING} "$(SHARING_TEXT)"
+!insertmacro MUI_FUNCTION_DESCRIPTION_END
+
+Function .onInit
+    IfSilent 0 asked
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/SHARING" $1
+    IfErrors 0 asked
+    SectionSetFlags ${SHARING} 0
+    asked:
+FunctionEnd
+
 ; The trees and the preferences stay. So does the folder, if something else is in it.
 Section "Uninstall"
     Call un.Closed
+
+    !insertmacro FIND_RULE
+    StrCmp $0 "0" 0 no_rule
+    IfSilent 0 remove_rule
+    ${GetParameters} $0
+    ClearErrors
+    ${GetOptions} $0 "/SHARING" $1
+    IfErrors no_rule
+    remove_rule:
+    !insertmacro AS_ADMINISTRATOR '${FIREWALL} delete rule name="${RULE}"'
+    no_rule:
+
     Delete "$SMPROGRAMS\Saga.lnk"
     Delete "$INSTDIR\saga-app.exe"
     Delete "$INSTDIR\saga.exe"

@@ -26,7 +26,7 @@ Cette autorisation se donne une seule fois.
 
 1. Ouvrez le fichier `Saga-0.1.0-setup.exe` téléchargé.
 2. Windows affiche une fenêtre bleue, « Windows a protégé votre ordinateur ». C'est normal, car Saga est gratuit et n'est pas signé avec un certificat payant. Cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
-3. Suivez l'installateur. Il ne demande pas de mot de passe d'administrateur.
+3. Suivez l'installateur. **Partage entre ordinateurs** permet aux autres ordinateurs de votre réseau de rejoindre un arbre que vous partagez depuis celui-ci ([Travailler à plusieurs](a-plusieurs.md)) : Windows demande alors l'accord d'un administrateur. Si vous n'en avez pas besoin, décochez-le, et aucun accord n'est demandé.
 
 Saga apparaît ensuite dans le menu Démarrer, et un double-clic sur un fichier `.saga` l'ouvre.
 

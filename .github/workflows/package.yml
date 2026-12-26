@@ -180,15 +180,32 @@ jobs:
           $colours = foreach ($x in 1..60) { foreach ($y in 1..40) { $image.GetPixel($x * $screen.Width / 61, $y * $screen.Height / 41).Name } }
           $colours | Group-Object | Sort-Object Count -Descending | Select-Object -First 12 Count, Name | Format-Table
           Stop-Process -Name saga-app
+      # Windows blocks the program when the person closes its question: the installer takes that back.
+      - name: The installer lets the other computers reach Saga when asked
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $app = "$env:LOCALAPPDATA\Programs\Saga\saga-app.exe"
+          function Rules { Get-NetFirewallApplicationFilter -PolicyStore ActiveStore | Where-Object Program -eq $app | Get-NetFirewallRule }
+          Get-NetFirewallRule -DisplayName "Saga (*" -ErrorAction SilentlyContinue | ForEach-Object { throw "a rule was added without being asked" }
+          New-NetFirewallRule -DisplayName "saga-app" -Direction Inbound -Program $app -Action Block | Out-Null
+          $setup = Get-Item target/package/Saga-*-setup.exe
+          if ((Start-Process $setup -ArgumentList "/S", "/SHARING" -Wait -PassThru).ExitCode -ne 0) { throw "the installer failed" }
+          $rules = @(Rules)
+          $rules | Format-Table DisplayName, Direction, Action, Enabled, Profile
+          if ($rules.Count -ne 1 -or $rules[0].Action -ne "Allow" -or $rules[0].Direction -ne "Inbound") { throw "one rule that allows Saga was expected" }
+          $from = ($rules[0] | Get-NetFirewallAddressFilter).RemoteAddress
+          if ("$from" -notmatch "LocalSubnet") { throw "the rule is open to $from" }
       - name: The uninstaller leaves nothing of Saga
         shell: pwsh
         run: |
           $saga = "$env:LOCALAPPDATA\Programs\Saga"
-          Start-Process "$saga\uninstall.exe" -ArgumentList "/S" -Wait
+          Start-Process "$saga\uninstall.exe" -ArgumentList "/S", "/SHARING" -Wait
           # It goes on from a copy of itself.
           foreach ($i in 1..30) { if (-not (Test-Path $saga)) { break }; Start-Sleep 1 }
           if (Test-Path $saga) { Get-ChildItem $saga; throw "files are left" }
           if (Test-Path "HKCU:\Software\Classes\.saga") { throw "the file type is left" }
+          if (Get-NetFirewallRule -DisplayName "Saga (*" -ErrorAction SilentlyContinue) { throw "the rule of the firewall is left" }
       - uses: actions/upload-artifact@v4
         if: always() && !inputs.keep
         with:
