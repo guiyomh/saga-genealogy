@@ -7476,8 +7476,8 @@ msgstr "Trajets"
 msgid "Density"
 msgstr "Densité"
 
-msgid "Each line follows a branch from one home to the next, from father to father."
-msgstr "Chaque trait suit une branche d’un lieu de vie au suivant, de père en père."
+msgid "The thick line follows a branch from one home to the next, from father to father, down to the person. The thin lines are the moves of its other ancestors. Once branches have met, they share one line, in the colour of the father's."
+msgstr "Le trait épais suit une branche d’un lieu de vie au suivant, de père en père, jusqu’à la personne. Les traits fins sont les déplacements de ses autres ascendants. Une fois réunies, les branches n’ont plus qu’un seul trait, à la couleur de celle du père."
 
 msgid "The larger the spot, the more events of the ancestors took place there: births, marriages, deaths."
 msgstr "Plus la tache est large, plus le lieu compte d’évènements des ascendants : naissances, mariages, décès."

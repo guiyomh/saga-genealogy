@@ -537,7 +537,7 @@ async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
 /// The "Migrations" tab shows the branches of the home person: without filters nor detail panel, at the last year; a branch is hidden by a click, "Density" counts the events, "Play" starts again from the first year and stops at the last; another person can be chosen. No tile is downloaded.
 #[gpui::test]
 async fn place_list_migrations_tab(cx: &mut TestAppContext) {
-    use saga_app::migration_view::{MigrationEvent, Mode};
+    use saga_app::migration_view::{COLORS, MigrationEvent, Mode};
     use saga_app::place_list::PlaceList;
     init(cx);
     let dir = TempDir::new("migrations-tab");
@@ -580,13 +580,40 @@ async fn place_list_migrations_tab(cx: &mut TestAppContext) {
     });
     assert!(all > 0);
 
+    // A move that several branches share, the parents' or the person's, is one line, in the colour of the first branch: the father's.
+    view.read_with(&cx, |v, _| {
+        let mut moves = std::collections::HashSet::new();
+        let (mut colors, mut shared) = (Vec::new(), 0);
+        for (i, branch) in v.shown().data.branches.iter().enumerate() {
+            for pair in branch.stops.windows(2) {
+                if moves.insert((pair[0].spot, pair[1].spot, pair[1].from)) {
+                    colors.push(COLORS[i % COLORS.len()]);
+                } else {
+                    shared += 1;
+                }
+            }
+        }
+        assert!(shared > 0, "the branches meet");
+        assert_eq!(v.main_lines(), colors);
+    });
+
     // Hidden, a branch takes its events off the map; shown again, they come back.
-    let with_events = view.read_with(&cx, |v, _| {
-        let mut branches = v.shown().data.branches.iter();
-        branches.position(|b| !b.events.is_empty()).unwrap()
+    let with_own_events = view.read_with(&cx, |v, _| {
+        // The events of the parents and of the person belong to several branches: take one with its own.
+        let branches = &v.shown().data.branches;
+        let others = |i: usize| {
+            let rest = branches.iter().enumerate().filter(move |&(j, _)| j != i);
+            rest.flat_map(|(_, b)| &b.events)
+        };
+        (0..branches.len())
+            .find(|&i| {
+                let own = &branches[i].events;
+                own.iter().any(|e| others(i).all(|o| o.event != e.event))
+            })
+            .unwrap()
     });
     let selector: &'static str =
-        Box::leak(format!("migrations-branch-{with_events}").into_boxed_str());
+        Box::leak(format!("migrations-branch-{with_own_events}").into_boxed_str());
     for expected in [false, true] {
         let row = cx.debug_bounds(selector).expect("the branch");
         cx.simulate_click(row.center(), gpui::Modifiers::none());
