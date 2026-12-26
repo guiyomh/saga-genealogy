@@ -45,6 +45,7 @@ Votre arbre reste sur votre ordinateur. Saga ne va sur Internet que pour :
 - afficher les médias dont l'adresse est sur le web, dès que vous ouvrez **Media** (sauf ceux des sites d'archives) ;
 - afficher les cartes, qui viennent d'OpenStreetMap ;
 - chercher des lieux sur Wikidata, avec leur nom et leur code seulement ;
+- chercher l'histoire des lieux sur Wikidata, avec leur code, ou le nom du pays ou de la région quand ils n'en ont pas, quand vous le demandez ;
 - télécharger le modèle de lecture, si vous le demandez.
 
 Si vous reliez vous-même un [assistant IA](assistant-ia.md) à votre arbre, ce qu'il lit, images comprises, est envoyé à l'entreprise qui le fait fonctionner.

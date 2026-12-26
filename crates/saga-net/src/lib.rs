@@ -4,6 +4,7 @@
 
 #![forbid(unsafe_code)]
 
+pub mod history;
 mod http;
 pub mod large_file;
 pub mod osm_tiles;

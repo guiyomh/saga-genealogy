@@ -5975,6 +5975,7 @@ dependencies = [
  "icu_normalizer",
  "indexmap",
  "regex",
+ "rusqlite",
  "saga-calc",
  "saga-date",
  "saga-db",

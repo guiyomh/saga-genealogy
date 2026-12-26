@@ -460,6 +460,7 @@ fn saga_manager() -> saga_calc::configmanager::SharedManager {
     {
         let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
         let _ = m.register("preferences.language", "");
+        let _ = m.register("interface.sheet-with-history", false);
         let _ = m.register("preferences.date-format-chosen", false);
         let _ = m.register("preferences.paper-chosen", false);
         if FILE.load(Ordering::Relaxed) {
@@ -519,6 +520,24 @@ pub fn date_format() -> Option<usize> {
         .iter()
         .position(|name| name == "Day Month Year" || name == "Jour Mois Année")
         .or(stored)
+}
+
+/// Whether the life on a person's sheet shows the history of their places (`crate::history`).
+pub fn sheet_with_history() -> bool {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("interface.sheet-with-history")
+        .map(|v| v.truth())
+        .unwrap_or(false)
+}
+
+pub fn set_sheet_with_history(shown: bool) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = m.set("interface.sheet-with-history", shown);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
 }
 
 fn set_language(code: Option<&str>) {

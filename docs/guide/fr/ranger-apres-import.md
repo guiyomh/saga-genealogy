@@ -52,6 +52,19 @@ Une fois les lieux rangés, Saga peut montrer où vos ascendants ont vécu, ann�
 
 Seuls les évènements qui ont une date et un lieu avec des coordonnées sont sur la carte. Saga indique combien n'y sont pas.
 
+## Voir l'histoire qu'une personne a traversée
+
+Sur la fiche d'une personne, cochez **Avec l'histoire**, à côté de **Avec sa famille** : **Sa vie** montre alors, parmi ses évènements, les guerres, les épidémies et les révolutions des pays et des régions où elle a vécu, ainsi que les pandémies, avec l'âge qu'elle avait. Sous une guerre, Saga cite les batailles qui ont eu lieu dans sa région.
+
+1. La première fois, Saga dit quels lieux n'ont pas encore été cherchés. Cliquez sur **Chercher l'histoire de ces lieux**. Il faut Internet ; seul le code des lieux est envoyé à Wikidata, ou le nom d'un pays ou d'une région quand le lieu n'a pas de code, jamais le nom ni les dates de la personne.
+2. Cliquez sur une ligne d'histoire pour voir ses dates et ce qui s'est passé près de la personne. **Lire sur Wikipédia** ouvre l'article ; **Masquer cet évènement** l'enlève de toutes les fiches.
+
+Les réponses sont gardées sur votre ordinateur, pour tous vos arbres : un pays ou un département n'est demandé qu'une fois, quelle que soit la personne. Pour tout chercher d'un coup, ouvrez **Outils**, puis **Précharger l'histoire des lieux** : l'outil liste les pays et les régions de l'arbre, les demande un par un sans presser Wikidata, et s'arrête quand vous cliquez sur **Arrêter**. Ce qui est trouvé reste acquis.
+
+Pendant la recherche, sur la fiche comme dans l'outil, Saga montre les lieux déjà cherchés, une barre d'avancement et le bouton **Arrêter**, qui agit à la fin du lieu en cours. Wikidata limite ce que chaque ordinateur peut demander : quand il demande de ralentir, Saga l'écrit et attend le temps indiqué avant de reprendre. Si l'attente demandée dépasse deux minutes, la recherche s'arrête et le message donne ce délai : relancez-la plus tard, elle reprend où elle en était.
+
+L'histoire vient de Wikidata, que chacun peut corriger : elle est plus riche pour certains pays que pour d'autres, et une guerre menée loin du pays peut manquer. Saga connaît le pays et la région d'un lieu rangé par **Ranger les lieux** ; pour un lieu resté en un seul texte, il lit le pays à la fin du texte.
+
 ## Vérifier l'arbre
 
 Dans **Outils**, sous **Contrôler l'arbre** :

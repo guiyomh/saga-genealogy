@@ -72,6 +72,8 @@ pub enum ToolId {
     NormalizeSources,
     /// "Tidy the places", a Saga addition.
     NormalizePlaces,
+    /// "Preload the history of the places", a Saga addition.
+    History,
     /// "Add the images from Geneanet", a Saga addition.
     Geneanet,
     /// "Compare with another tree", a Saga addition.
@@ -94,7 +96,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 10] = [
+pub const TOOLS: [ToolInfo; 11] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -123,6 +125,12 @@ pub const TOOLS: [ToolInfo; 10] = [
         id: ToolId::NormalizePlaces,
         name: "Tidy the places",
         description: "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates.",
+        category: Category::Tidy,
+    },
+    ToolInfo {
+        id: ToolId::History,
+        name: "Preload the history of the places",
+        description: "Asks Wikidata, once, for the wars, epidemics and revolutions of the countries and regions where the people of your tree lived, so that every sheet shows them at once with “With history”.",
         category: Category::Tidy,
     },
     ToolInfo {
@@ -186,6 +194,7 @@ impl ToolId {
             ToolId::Geneanet => "media",
             ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",
+            ToolId::History => "events",
             ToolId::Check => "tool-check",
             ToolId::RemoveUnused => "tool-unused",
             ToolId::Verify => "tool-verify",
@@ -1312,6 +1321,8 @@ pub struct LookupProgress {
     pub counts: String,
     /// The pause under way: why, and in how many seconds the lookup goes on.
     pub pause: Option<String>,
+    /// That Wikidata works on a long question, and for how long (`crate::history`).
+    pub working: Option<String>,
     /// The share of the bar, from 0.05 to 1.
     pub share: f32,
 }
@@ -1334,10 +1345,31 @@ pub fn lookup_progress(state: &LookupState, now: std::time::Instant) -> LookupPr
             }
         }
     };
-    let counts = tr("%(requests)d requests sent, %(cached)d answers from the cache")
+    let share = match state.stage {
+        Stage::Codes => 0.05,
+        Stage::Enclosing => 0.1,
+        Stage::Communes if state.total > 0 => 0.1 + 0.9 * state.done as f32 / state.total as f32,
+        Stage::Communes => 0.1,
+    };
+    LookupProgress {
+        title,
+        counts: counts_text(state),
+        pause: pause_text(state, now),
+        working: None,
+        share,
+    }
+}
+
+/// The requests sent and the answers read from the cache, in words.
+pub(crate) fn counts_text(state: &LookupState) -> String {
+    tr("%(requests)d requests sent, %(cached)d answers from the cache")
         .replace("%(requests)d", &state.requests.to_string())
-        .replace("%(cached)d", &state.cached.to_string());
-    let pause = state.pause.as_ref().map(|(until, reason)| {
+        .replace("%(cached)d", &state.cached.to_string())
+}
+
+/// The pause under way: why, and in how many seconds the lookup goes on.
+pub(crate) fn pause_text(state: &LookupState, now: std::time::Instant) -> Option<String> {
+    state.pause.as_ref().map(|(until, reason)| {
         let seconds = until.saturating_duration_since(now).as_secs_f32().ceil() as u64;
         let why = match reason {
             PauseReason::SlowDown => tr("Wikidata asks to slow down"),
@@ -1351,19 +1383,7 @@ pub fn lookup_progress(state: &LookupState, now: std::time::Instant) -> LookupPr
             .replace("%(why)s", &why)
             .replace("%(attempt)d", &state.attempt.to_string())
             .replace("%(seconds)d", &seconds.to_string())
-    });
-    let share = match state.stage {
-        Stage::Codes => 0.05,
-        Stage::Enclosing => 0.1,
-        Stage::Communes if state.total > 0 => 0.1 + 0.9 * state.done as f32 / state.total as f32,
-        Stage::Communes => 0.1,
-    };
-    LookupProgress {
-        title,
-        counts,
-        pause,
-        share,
-    }
+    })
 }
 
 /// When a place is in the place that encloses it, in the interface's language: "since 1790", "until 2015", "1960 to 2015".

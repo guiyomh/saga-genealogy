@@ -35,6 +35,7 @@ pub mod family_view;
 pub mod fonts;
 pub mod form_page;
 pub mod graph_colors;
+pub mod history;
 pub mod home_link;
 pub mod i18n;
 pub mod image_batch;

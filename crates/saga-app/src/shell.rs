@@ -379,6 +379,17 @@ pub struct Workspace {
     rail_menu_open: bool,
     /// Whether the life on the sheet shows the events of the close family.
     sheet_with_family: bool,
+    /// Whether it shows the history of the person's places (`crate::history`), what the tables have of it for the sheet shown, and the line whose panel is open.
+    sheet_with_history: bool,
+    sheet_history: Option<crate::history::SheetHistory>,
+    history_open: Option<String>,
+    /// A search of history on Wikidata that runs.
+    history_job: Option<crate::history::Job>,
+    /// Why the last search ended early.
+    history_error: Option<String>,
+    /// What answers the searches, and where the tables are: Wikidata and Saga's data directory, or a test's.
+    pub history_source: crate::history::SourceMaker,
+    pub history_path: PathBuf,
     /// Where the sheet is scrolled: back at its top when another person is shown.
     pub sheet_scroll: gpui::ScrollHandle,
     /// Where the associations of the sheet were last drawn, scrolled to when the menu "Add…" opens their form.
@@ -611,6 +622,13 @@ impl Workspace {
             sheet_more_open: false,
             rail_menu_open: false,
             sheet_with_family: true,
+            sheet_with_history: crate::preferences::sheet_with_history(),
+            sheet_history: None,
+            history_open: None,
+            history_job: None,
+            history_error: None,
+            history_source: crate::history::wikidata_source(),
+            history_path: saga_calc::history::store::Store::default_path(),
             sheet_associations: Default::default(),
             sheet_scroll: gpui::ScrollHandle::new(),
             name_form: None,
@@ -5388,6 +5406,10 @@ impl Workspace {
             self.relationship = None;
             self.sheet_scroll.set_offset(gpui::Point::default());
         }
+        if self.selected.as_deref() != Some(handle) {
+            self.history_open = None;
+            self.history_error = None;
+        }
         self.selected = Some(handle.to_owned());
         self.sheet = Some(sheet);
         self.family_handle = family;
@@ -5396,8 +5418,122 @@ impl Workspace {
         ) {
             self.list_scroll.scroll_to_item(ix, ScrollStrategy::Center);
         }
+        self.refresh_history();
         self.refresh_section(cx);
         true
+    }
+
+    /// Read from the tables the history of the person shown, when the sheet shows history. No request is made.
+    fn refresh_history(&mut self) {
+        self.sheet_history = None;
+        if !self.sheet_with_history {
+            return;
+        }
+        let (Some(tree), Some(handle)) = (&self.tree, &self.selected) else {
+            return;
+        };
+        let Ok(person) = tree.db.get_person_from_handle(handle) else {
+            return;
+        };
+        match saga_calc::history::store::Store::open(&self.history_path) {
+            Ok(store) => {
+                self.sheet_history = Some(crate::history::build(&tree.db, &person, &store));
+            }
+            Err(error) => log::warn!("history tables: {error}"),
+        }
+    }
+
+    /// The box "With history" of the sheet: show or hide the history, and remember it.
+    pub fn set_sheet_with_history(&mut self, shown: bool, cx: &mut Context<Self>) {
+        self.sheet_with_history = shown;
+        crate::preferences::set_sheet_with_history(shown);
+        self.refresh_history();
+        cx.notify();
+    }
+
+    /// The history of the sheet shown, when it shows history.
+    pub fn sheet_history(&self) -> Option<&crate::history::SheetHistory> {
+        self.sheet_history.as_ref()
+    }
+
+    /// Hide an event of history on every sheet.
+    fn hide_history(&mut self, id: &str, cx: &mut Context<Self>) {
+        if let Ok(mut store) = saga_calc::history::store::Store::open(&self.history_path) {
+            let _ = store.set_hidden(id, true);
+        }
+        self.history_open = None;
+        self.refresh_history();
+        cx.notify();
+    }
+
+    /// Ask Wikidata for the history of the places of the person shown, on a thread of its own: what is missing, or everything `again`.
+    fn search_history(&mut self, again: bool, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(history) = &self.sheet_history else {
+            return;
+        };
+        if self.history_job.is_some() {
+            return;
+        }
+        let areas = if again {
+            history.areas.clone()
+        } else {
+            history.missing.clone()
+        };
+        if areas.is_empty() {
+            return;
+        }
+        let job = crate::history::Job::default();
+        self.history_job = Some(job.clone());
+        self.history_error = None;
+        let path = self.history_path.clone();
+        let maker = self.history_source.clone();
+        let (tx, rx) = mpsc::channel();
+        std::thread::spawn(move || {
+            let _ = tx.send(crate::history::search(&path, &maker, &areas, again, &job));
+        });
+        cx.spawn_in(window, async move |this, cx| {
+            let result = loop {
+                match rx.try_recv() {
+                    Ok(result) => break result,
+                    Err(mpsc::TryRecvError::Empty) => {
+                        let _ = this.update(cx, |_, cx| cx.notify());
+                        cx.background_executor()
+                            .timer(Duration::from_millis(50))
+                            .await;
+                    }
+                    Err(mpsc::TryRecvError::Disconnected) => break Err(String::new()),
+                }
+            };
+            let _ = this.update(cx, |this, cx| {
+                this.history_job = None;
+                this.history_error = match result {
+                    Ok(outcome) => outcome.stopped.or_else(|| {
+                        outcome
+                            .failed
+                            .first()
+                            .map(|(name, error)| format!("{name}: {error}"))
+                    }),
+                    Err(error) => Some(error),
+                };
+                this.refresh_history();
+                cx.notify();
+            });
+        })
+        .detach();
+        cx.notify();
+    }
+
+    /// Whether a search of history runs from the sheet.
+    pub fn history_running(&self) -> bool {
+        self.history_job.is_some()
+    }
+
+    /// Stop the search of history after the place it is at: what was found is kept.
+    fn stop_history(&mut self, cx: &mut Context<Self>) {
+        if let Some(job) = &self.history_job {
+            job.stop();
+        }
+        cx.notify();
     }
 
     /// Whether Go > Back and Go > Forward have somewhere to go.
@@ -7253,6 +7389,36 @@ impl Workspace {
                                 this.sheet_with_family = !this.sheet_with_family;
                                 cx.notify();
                             }));
+                        let toggle_history: Navigate =
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.set_sheet_with_history(!this.sheet_with_history, cx);
+                            }));
+                        let open_history = |id: String| -> Navigate {
+                            Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.history_open =
+                                    (this.history_open.as_deref() != Some(&id)).then(|| id.clone());
+                                cx.notify();
+                            }))
+                        };
+                        let hide_history = |id: String| -> Navigate {
+                            Box::new(cx.listener(move |this: &mut Self, _, _, cx| {
+                                this.hide_history(&id, cx);
+                            }))
+                        };
+                        let search_history = |again: bool| -> Navigate {
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.search_history(again, window, cx);
+                            }))
+                        };
+                        let stop_history = || -> Navigate {
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.stop_history(cx);
+                            }))
+                        };
+                        let history_searching = self
+                            .history_job
+                            .as_ref()
+                            .map(|job| (job.progress(), job.stopping()));
                         let paths = self.tree.as_ref().map(|t| MediaPaths::of(&t.db));
                         let thumb = |line: &sheet::MediaLine| {
                             document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
@@ -7280,6 +7446,18 @@ impl Workspace {
                                 locked: locked.is_some(),
                                 with_family: self.sheet_with_family,
                                 toggle_family,
+                                history: sheet_view::HistoryFrame {
+                                    shown: self.sheet_with_history,
+                                    toggle: toggle_history,
+                                    data: self.sheet_history.as_ref(),
+                                    open: self.history_open.as_deref(),
+                                    open_line: &open_history,
+                                    hide: &hide_history,
+                                    search: &search_history,
+                                    searching: history_searching,
+                                    stop: &stop_history,
+                                    error: self.history_error.clone(),
+                                },
                                 scroll: &self.sheet_scroll,
                                 associations: &self.sheet_associations,
                                 name_form,

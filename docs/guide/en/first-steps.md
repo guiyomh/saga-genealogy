@@ -70,7 +70,7 @@ Note the source from the start: two years from now, it will tell you where that 
 - **yellow**: only part of it does;
 - **red**: no source, everything is still to be researched.
 
-On the sheet, the box under the buttons gives the detail, record by record. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family.
+On the sheet, the box under the buttons gives the detail, record by record. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family; tick **With history** to see [the wars and epidemics the person lived through](tidy-after-import.md#see-the-history-a-person-lived-through).
 
 ## Find your way around
 

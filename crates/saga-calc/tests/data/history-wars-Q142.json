@@ -1,0 +1,140 @@
+{
+"results": {
+"bindings": [
+{
+"i": {
+"value": "http://www.wikidata.org/entity/Q46083"
+},
+"up": {
+"value": "http://www.wikidata.org/entity/Q154705"
+},
+"en": {
+"xml:lang": "en",
+"value": "Franco-Prussian War"
+},
+"fr": {
+"xml:lang": "fr",
+"value": "guerre franco-allemande de 1870"
+},
+"m": {
+"value": "55"
+},
+"n": {
+"value": "98"
+},
+"s": {
+"value": "1870-07-19T00:00:00Z"
+},
+"e": {
+"value": "1871-01-28T00:00:00Z"
+}
+},
+{
+"i": {
+"value": "http://www.wikidata.org/entity/Q362"
+},
+"en": {
+"xml:lang": "en",
+"value": "World War II"
+},
+"fr": {
+"xml:lang": "fr",
+"value": "Seconde Guerre mondiale"
+},
+"m": {
+"value": "66"
+},
+"n": {
+"value": "294"
+},
+"s": {
+"value": "1939-09-01T00:00:00Z"
+},
+"e": {
+"value": "1945-09-02T00:00:00Z"
+}
+},
+{
+"i": {
+"value": "http://www.wikidata.org/entity/Q361"
+},
+"en": {
+"xml:lang": "en",
+"value": "World War I"
+},
+"fr": {
+"xml:lang": "fr",
+"value": "Première Guerre mondiale"
+},
+"m": {
+"value": "122"
+},
+"n": {
+"value": "269"
+},
+"s": {
+"value": "1914-07-28T00:00:00Z"
+},
+"e": {
+"value": "1918-11-11T00:00:00Z"
+},
+"p": {
+"value": "1918-11-11T00:00:00Z"
+}
+},
+{
+"i": {
+"value": "http://www.wikidata.org/entity/Q8676"
+},
+"en": {
+"xml:lang": "en",
+"value": "American Civil War"
+},
+"fr": {
+"xml:lang": "fr",
+"value": "guerre de Sécession"
+},
+"m": {
+"value": "1"
+},
+"n": {
+"value": "171"
+},
+"s": {
+"value": "1861-04-12T00:00:00Z"
+},
+"e": {
+"value": "1865-04-09T00:00:00Z"
+},
+"p": {
+"value": "1865-04-12T00:00:00Z"
+}
+},
+{
+"i": {
+"value": "http://www.wikidata.org/entity/Q12546"
+},
+"en": {
+"xml:lang": "en",
+"value": "Crusades"
+},
+"fr": {
+"xml:lang": "fr",
+"value": "croisade"
+},
+"m": {
+"value": "10"
+},
+"n": {
+"value": "171"
+},
+"s": {
+"value": "1095-01-01T00:00:00Z"
+},
+"e": {
+"value": "1291-01-01T00:00:00Z"
+}
+}
+]
+}
+}
