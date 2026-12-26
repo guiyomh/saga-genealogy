@@ -48,6 +48,7 @@ pub mod media_editor;
 pub mod media_list;
 mod menu;
 pub mod merge_view;
+pub mod migration_view;
 pub mod name_form;
 pub mod note_editor;
 pub mod note_list;

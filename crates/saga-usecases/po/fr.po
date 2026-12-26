@@ -7294,3 +7294,75 @@ msgstr "fichier en route"
 
 msgid "For now, media files can only be added on the computer that shares the tree."
 msgstr "Pour l'instant, les fichiers de média ne s'ajoutent que sur l'ordinateur qui partage l'arbre."
+
+msgid "Migrations"
+msgstr "Migrations"
+
+msgid "Ancestors of"
+msgstr "Ascendants de"
+
+msgid "No one chosen"
+msgstr "Aucune personne choisie"
+
+msgid "Display"
+msgstr "Affichage"
+
+msgid "Journeys"
+msgstr "Trajets"
+
+msgid "Density"
+msgstr "Densité"
+
+msgid "Each line follows a branch from one home to the next, from father to father."
+msgstr "Chaque trait suit une branche d’un lieu de vie au suivant, de père en père."
+
+msgid "The larger the spot, the more events of the ancestors took place there: births, marriages, deaths."
+msgstr "Plus la tache est large, plus le lieu compte d’évènements des ascendants : naissances, mariages, décès."
+
+msgid "The branches in %d"
+msgstr "Les branches en %d"
+
+msgid "One branch per grandparent. Click one to hide it."
+msgstr "Une branche par grand-parent. Cliquez pour la masquer."
+
+msgid "%s branch"
+msgstr "Branche %s"
+
+msgid "Hidden"
+msgstr "Masquée"
+
+msgid "%s, since %d"
+msgstr "%s, depuis %d"
+
+msgid "No trace before %d"
+msgstr "Pas de trace avant %d"
+
+msgid "No dated event in a place of the map"
+msgstr "Aucun évènement daté dans un lieu de la carte"
+
+msgid "1 event of the ancestors on the map up to %d."
+msgstr "1 évènement des ascendants placé sur la carte jusqu’en %d."
+
+msgid "%s events of the ancestors on the map up to %d."
+msgstr "%s évènements des ascendants placés sur la carte jusqu’en %d."
+
+msgid "A full circle marks where the branch lives that year, an empty circle a place it has left."
+msgstr "Un cercle plein marque le lieu où vit la branche cette année-là, un cercle vide un lieu qu’elle a quitté."
+
+msgid "Not on the map, for want of a date or of coordinates: %d. The tool \"Tidy the places\" looks for the coordinates."
+msgstr "Hors de la carte, faute de date ou de coordonnées : %d. L’outil « Ranger les lieux » cherche les coordonnées."
+
+msgid "Play"
+msgstr "Lecture"
+
+msgid "Pause"
+msgstr "Pause"
+
+msgid "Year shown"
+msgstr "Année affichée"
+
+msgid "Choose a person to see where their ancestors lived."
+msgstr "Choisissez une personne pour voir où ses ascendants ont vécu."
+
+msgid "No ancestor of this person has a dated event in a place with coordinates. The tool \"Tidy the places\" looks for the coordinates."
+msgstr "Aucun ascendant de cette personne n’a d’évènement daté dans un lieu qui a des coordonnées. L’outil « Ranger les lieux » cherche les coordonnées."

@@ -40,6 +40,18 @@ Faites ce rangement **avant** de [télécharger les images des actes](actes-et-m
 
 Les lieux qui ont des coordonnées apparaissent ensuite sur une carte, dans **Lieux** et sur la fiche des personnes.
 
+## Suivre les migrations de la famille
+
+Une fois les lieux rangés, Saga peut montrer où vos ascendants ont vécu, année après année. Ouvrez **Lieux**, puis l'onglet **Migrations**.
+
+- Saga part de la personne de référence de l'arbre. **Changer…** choisit quelqu'un d'autre.
+- Chaque grand-parent a sa branche et sa couleur. Cliquez sur une branche pour la masquer.
+- **Lecture** fait défiler les années ; vous pouvez aussi déplacer le curseur.
+- **Trajets** relie les lieux de vie d'une branche, de père en père (par la mère quand le père n'est pas connu). Un cercle plein marque le lieu où vit la branche cette année-là, un cercle vide un lieu qu'elle a quitté.
+- **Densité** montre où se concentrent les évènements de tous les ascendants.
+
+Seuls les évènements qui ont une date et un lieu avec des coordonnées sont sur la carte. Saga indique combien n'y sont pas.
+
 ## Vérifier l'arbre
 
 Dans **Outils**, sous **Contrôler l'arbre** :
