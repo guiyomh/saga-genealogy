@@ -135,7 +135,8 @@ impl ListModel for MediaList {
                 let handle = media.handle.clone()?;
                 let full = paths.full_path(&media.path).ok();
                 let url = media.path.starts_with("http://") || media.path.starts_with("https://");
-                let found = url || full.as_deref().is_some_and(|f| Path::new(f).is_file());
+                let there = full.as_deref().is_some_and(|f| Path::new(f).is_file());
+                let found = url || there || paths.coming(&media.path);
                 let attached = !db.find_backlink_handles(&handle, None).is_empty();
                 // A URL of type "unknown" or `REMOTE_MIME` is shown as an image (`remote_media::wants_image`): the "Images" filter takes it too.
                 let image = media.mime.starts_with("image")
@@ -166,7 +167,7 @@ impl ListModel for MediaList {
                     }
                 } else if let Some(full) = &full
                     && image
-                    && found
+                    && there
                 {
                     thumb = self.thumbs.cached(full, None, SIZE_NORMAL);
                     if thumb.is_none() {
@@ -239,9 +240,7 @@ impl ListModel for MediaList {
         if !date.is_empty() {
             fields.push((gramps("Date"), date));
         }
-        let found = paths
-            .full_path(&media.path)
-            .is_ok_and(|f| Path::new(&f).is_file());
+        let found = paths.found(&media.path);
         if !found && !media.path.starts_with("http") {
             fields.push((tr("File"), tr("File not found")));
         }

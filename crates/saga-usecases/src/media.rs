@@ -50,6 +50,30 @@ impl MediaPaths {
             &self.env,
         )
     }
+
+    /// Whether the file is there. On the computer of a guest, one that has not come yet is.
+    pub fn found(&self, filename: &str) -> bool {
+        let is_file = |full: &str| Path::new(full).is_file();
+        self.full_path(filename)
+            .is_ok_and(|full| is_file(&full) || self.coming(filename))
+    }
+
+    /// The tree is on another computer.
+    pub fn shared(&self) -> bool {
+        self.mediapath
+            .as_deref()
+            .is_some_and(|m| m.starts_with(saga_db::file::SHARED_MEDIA))
+    }
+
+    /// The tree is on another computer, and this file has not been copied yet.
+    pub fn coming(&self, filename: &str) -> bool {
+        self.shared()
+            && !is_remote(filename)
+            && self.full_path(filename).is_ok_and(|full| {
+                let file = Path::new(&full);
+                !file.is_file() && !file.with_extension(saga_db::file::ABSENT).exists()
+            })
+    }
 }
 
 /// `is_valid_type` of gramps/gen/mime: not a directory or a special file.

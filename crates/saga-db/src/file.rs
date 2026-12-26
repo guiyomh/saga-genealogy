@@ -362,6 +362,23 @@ pub fn expand_path(path: &str, normalize: bool, env: &FileEnv) -> Result<String,
     Ok(if normalize { abspath(&path) } else { path })
 }
 
+/// The media folder of a tree that is on another computer (a Saga addition, `port/notes.md`, M9): this, then the folder where the files are copied, whatever their paths are over there ([`shared_media_file`]).
+pub const SHARED_MEDIA: &str = "saga-shared:";
+/// The extension of an empty file that says that the other computer does not have the media file of that name.
+pub const ABSENT: &str = "absent";
+
+/// The name under which a guest keeps the file of a media path of another computer, with its extension.
+pub fn shared_media_file(filename: &str) -> String {
+    let name = filename.rsplit(['/', '\\']).next().unwrap_or_default();
+    let extension = name.rsplit_once('.').map(|(_, extension)| extension);
+    let extension = extension
+        .filter(|e| (1..=8).contains(&e.len()) && e.bytes().all(|b| b.is_ascii_alphanumeric()));
+    // Never the one of a copy in progress, nor of a missing file.
+    let extension = extension.filter(|e| !matches!(*e, "part" | ABSENT));
+    let stem = md5_hex(filename.as_bytes());
+    extension.map_or_else(|| stem.clone(), |extension| format!("{stem}.{extension}"))
+}
+
 /// `media_path`: the database's media directory, expanded (`save_path` is `db.get_save_path()`).
 pub fn media_path(
     db: &DbGeneric,
@@ -377,6 +394,9 @@ pub fn expand_media_path(
     save_path: Option<&str>,
     env: &FileEnv,
 ) -> Result<String, String> {
+    if let Some(dir) = mpath.and_then(|m| m.strip_prefix(SHARED_MEDIA)) {
+        return Ok(dir.to_owned());
+    }
     let mpath = match mpath {
         Some(m) => m.to_owned(),
         None => abspath(&env.user_pictures),
@@ -411,7 +431,14 @@ pub fn expand_media_path_full(
     save_path: Option<&str>,
     env: &FileEnv,
 ) -> Result<String, String> {
-    if filename.starts_with("http://") || filename.starts_with("https://") || isabs(filename) {
+    let url = filename.starts_with("http://") || filename.starts_with("https://");
+    if let Some(dir) = mpath
+        .and_then(|m| m.strip_prefix(SHARED_MEDIA))
+        .filter(|_| !url)
+    {
+        return Ok(join(&[dir, &shared_media_file(filename)]));
+    }
+    if url || isabs(filename) {
         return Ok(filename.to_owned());
     }
     let full = join(&[&expand_media_path(mpath, save_path, env)?, filename]);

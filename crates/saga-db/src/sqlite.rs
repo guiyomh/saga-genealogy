@@ -199,6 +199,54 @@ impl SqliteStorage {
         Ok(Self::from_connection(copy))
     }
 
+    /// The bytes of the file of the tree at `path`, as it is after its last committed transaction, whoever has it open ([`Self::snapshot`]): written to another file, they are the same tree.
+    pub fn bytes(path: &Path) -> Result<Vec<u8>, DbError> {
+        let mut copy = Self::snapshot(path)?;
+        let conn = copy.conn.as_mut();
+        let conn = conn.ok_or_else(|| DbError::Storage(path.display().to_string()))?;
+        let data = conn.serialize(rusqlite::MAIN_DB).map_err(storage_error)?;
+        Ok(data.to_vec())
+    }
+
+    /// What to change in the tree at `ours` to have the one at `theirs`, two copies of one tree ([`crate::changes`]). Neither is written.
+    pub fn differences(
+        ours: &Path,
+        theirs: &Path,
+    ) -> Result<Vec<crate::changes::ObjectChange>, DbError> {
+        let read = |ours: &Path| -> rusqlite::Result<Vec<_>> {
+            let conn = Connection::open_with_flags(ours, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+            conn.busy_timeout(std::time::Duration::from_secs(5))?;
+            conn.execute("ATTACH ?1 AS theirs", [theirs.to_string_lossy()])?;
+            let mut found = Vec::new();
+            for key in ALL_KEYS {
+                let table = table_name(key);
+                let mut query = conn.prepare(&format!(
+                    "SELECT o.handle, o.json_data, t.json_data FROM main.{table} o LEFT JOIN theirs.{table} t ON t.handle = o.handle WHERE t.handle IS NULL OR t.json_data <> o.json_data UNION ALL SELECT t.handle, NULL, t.json_data FROM theirs.{table} t LEFT JOIN main.{table} o ON o.handle = t.handle WHERE o.handle IS NULL"
+                ))?;
+                let rows = query.query_map([], |row| {
+                    let state = |text: Option<String>| text.map(|t| serde_json::from_str(&t));
+                    Ok((row.get(0)?, state(row.get(1)?), state(row.get(2)?)))
+                })?;
+                for row in rows {
+                    let (handle, old, new) = row?;
+                    found.push((key, handle, old, new));
+                }
+            }
+            Ok(found)
+        };
+        let found = read(ours).map_err(storage_error)?;
+        let bad = |error: serde_json::Error| DbError::Storage(error.to_string());
+        let changes = found.into_iter().map(|(key, handle, old, new)| {
+            Ok(crate::changes::ObjectChange {
+                key,
+                handle,
+                old: old.transpose().map_err(bad)?,
+                new: new.transpose().map_err(bad)?,
+            })
+        });
+        changes.collect()
+    }
+
     fn from_connection(conn: Connection) -> Self {
         Self {
             conn: Some(conn),

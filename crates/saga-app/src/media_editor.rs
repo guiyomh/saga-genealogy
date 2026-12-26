@@ -409,7 +409,7 @@ impl MediaEditor {
     }
 
     /// Show the images of the record chosen, or the media's alone.
-    fn show_pages(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn show_pages(&mut self, cx: &mut Context<Self>) {
         let own = self.own_file(cx);
         let handle = self.base.handle.clone();
         let transcription = |media: &Handle| {
@@ -995,6 +995,8 @@ impl Render for MediaEditor {
             tr("downloaded copy")
         } else if info.found {
             tr("file found")
+        } else if self.paths.coming(&path) {
+            tr("file on its way")
         } else {
             tr("file not found")
         });

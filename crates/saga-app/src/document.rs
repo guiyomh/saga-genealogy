@@ -119,6 +119,10 @@ pub struct DocCitation {
 pub enum FileState {
     /// The file is there; its size in pixels, (0, 0) when it is not an image that can be read.
     Found { full_path: String, size: (u32, u32) },
+    /// The tree is on another computer, and the file has not been copied yet.
+    Coming,
+    /// The other computer does not have it.
+    Absent,
     /// The file is not at its full path.
     Missing { full_path: String },
     /// The media base path names a variable that is not set.
@@ -155,6 +159,8 @@ impl Document {
                 size: imageutil::image_size(Path::new(&full_path)),
                 full_path,
             },
+            Ok(_) if paths.coming(&path) => FileState::Coming,
+            Ok(_) if paths.shared() => FileState::Absent,
             Ok(full_path) => FileState::Missing { full_path },
         };
         let mut people = Vec::new();
@@ -253,6 +259,12 @@ impl Document {
     /// Why there is no picture: the file missing, its path unresolved, or a type that is not an image.
     pub fn no_image_reason(&self) -> Option<String> {
         match &self.file {
+            FileState::Coming => Some(tr(
+                "The image is on its way from the computer that shares the tree.",
+            )),
+            FileState::Absent => Some(tr(
+                "The computer that shares the tree does not have this file.",
+            )),
             FileState::Missing { full_path } => {
                 Some(tr("The file is missing: %s").replace("%s", full_path))
             }

@@ -1,0 +1,185 @@
+//! Just enough HTTP/1.1 for a shared tree: one request for each connection, and server-sent events.
+
+use std::io::{self, BufRead, Read, Write};
+
+use serde_json::Value;
+
+use super::invalid;
+
+const MAX_HEAD: u64 = 16 * 1024;
+/// The body of a request; an answer has the limit its reader gives.
+const MAX_REQUEST: u64 = 16 * 1024 * 1024;
+/// The number of the last change a copy of the tree holds.
+const CHANGE_HEADER: &str = "saga-change";
+
+pub(super) struct Request {
+    pub method: String,
+    pub path: String,
+    pub body: Value,
+}
+
+struct Head {
+    first: String,
+    /// The length of the body.
+    length: u64,
+    change: u64,
+}
+
+fn read_head(reader: &mut impl BufRead) -> io::Result<Head> {
+    let mut head = reader.take(MAX_HEAD);
+    let mut first = String::new();
+    head.read_line(&mut first)?;
+    let (mut length, mut change) = (0, 0);
+    loop {
+        let mut line = String::new();
+        if head.read_line(&mut line)? == 0 {
+            return Err(io::ErrorKind::UnexpectedEof.into());
+        }
+        let line = line.trim_end();
+        if line.is_empty() {
+            return Ok(Head {
+                first: first.trim_end().to_owned(),
+                length,
+                change,
+            });
+        }
+        if let Some((name, value)) = line.split_once(':') {
+            let number = || value.trim().parse().map_err(|_| invalid("not a number"));
+            if name.eq_ignore_ascii_case("content-length") {
+                length = number()?;
+            } else if name.eq_ignore_ascii_case(CHANGE_HEADER) {
+                change = number()?;
+            }
+        }
+    }
+}
+
+fn read_body(reader: &mut impl Read, length: u64, limit: u64) -> io::Result<Vec<u8>> {
+    if length > limit {
+        return Err(invalid("too long"));
+    }
+    let mut body = Vec::new();
+    if reader.take(length).read_to_end(&mut body)? as u64 != length {
+        return Err(io::ErrorKind::UnexpectedEof.into());
+    }
+    Ok(body)
+}
+
+pub(super) fn read_request(reader: &mut impl BufRead) -> io::Result<Request> {
+    let Head { first, length, .. } = read_head(reader)?;
+    let mut words = first.split(' ');
+    let (Some(method), Some(path)) = (words.next(), words.next()) else {
+        return Err(invalid("not a request"));
+    };
+    let body = read_body(reader, length, MAX_REQUEST)?;
+    Ok(Request {
+        method: method.to_owned(),
+        path: path.to_owned(),
+        body: serde_json::from_slice(&body).unwrap_or(Value::Null),
+    })
+}
+
+/// A copy of the tree, which holds the changes up to the number `change`.
+pub(super) fn respond_tree(stream: &mut impl Write, change: u64, tree: &[u8]) -> io::Result<()> {
+    let head = format!(
+        "HTTP/1.1 200 -\r\nContent-Type: application/x-saga-tree\r\n{CHANGE_HEADER}: {change}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        tree.len()
+    );
+    stream.write_all(head.as_bytes())?;
+    stream.write_all(tree)
+}
+
+/// The first `length` bytes of a file.
+pub(super) fn respond_file(
+    stream: &mut impl Write,
+    file: impl Read,
+    length: u64,
+) -> io::Result<()> {
+    let head = format!(
+        "HTTP/1.1 200 -\r\nContent-Type: application/octet-stream\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n"
+    );
+    stream.write_all(head.as_bytes())?;
+    let mut file = io::BufReader::with_capacity(64 * 1024, file.take(length));
+    io::copy(&mut file, stream)?;
+    Ok(())
+}
+
+pub(super) fn respond_json(stream: &mut impl Write, status: u16, body: &Value) -> io::Result<()> {
+    let body = body.to_string();
+    let head = format!(
+        "HTTP/1.1 {status} -\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all((head + &body).as_bytes())
+}
+
+pub(super) fn start_events(stream: &mut impl Write) -> io::Result<()> {
+    stream.write_all(
+        b"HTTP/1.1 200 -\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\n",
+    )
+}
+
+pub(super) fn send_event(stream: &mut impl Write, event: &Value) -> io::Result<()> {
+    stream.write_all(format!("data: {event}\n\n").as_bytes())
+}
+
+pub(super) fn ask(
+    stream: &mut impl Write,
+    method: &str,
+    path: &str,
+    body: &Value,
+) -> io::Result<()> {
+    let body = if body.is_null() {
+        String::new()
+    } else {
+        body.to_string()
+    };
+    let head = format!(
+        "{method} {path} HTTP/1.1\r\nHost: saga\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        body.len()
+    );
+    stream.write_all((head + &body).as_bytes())
+}
+
+/// The head of an answer.
+pub(super) struct Answer {
+    pub status: u16,
+    /// The length of the body.
+    pub length: u64,
+    /// For a copy of the tree, the number of the last change it holds.
+    pub change: u64,
+}
+
+pub(super) fn read_answer(reader: &mut impl BufRead) -> io::Result<Answer> {
+    let head = read_head(reader)?;
+    let status = head
+        .first
+        .strip_prefix("HTTP/1.1 ")
+        .and_then(|rest| rest.get(..3))
+        .and_then(|status| status.parse().ok())
+        .ok_or_else(|| invalid("not an HTTP answer"))?;
+    Ok(Answer {
+        status,
+        length: head.length,
+        change: head.change,
+    })
+}
+
+/// The body of an answer in JSON.
+pub(super) fn read_json(reader: &mut impl Read, length: u64) -> io::Result<Value> {
+    serde_json::from_slice(&read_body(reader, length, MAX_REQUEST)?)
+        .map_err(|_| invalid("not JSON"))
+}
+
+/// The next event of a stream.
+pub(super) fn next_event(reader: &mut impl BufRead) -> io::Result<Value> {
+    loop {
+        let mut line = String::new();
+        if reader.by_ref().take(MAX_REQUEST).read_line(&mut line)? == 0 {
+            return Err(io::ErrorKind::UnexpectedEof.into());
+        }
+        if let Some(data) = line.strip_prefix("data: ") {
+            return serde_json::from_str(data).map_err(|_| invalid("not JSON"));
+        }
+    }
+}

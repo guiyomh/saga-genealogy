@@ -26,7 +26,7 @@ You only do this once.
 
 1. Open the `Saga-0.1.0-setup.exe` file you downloaded.
 2. Windows shows a blue window, "Windows protected your PC". This is expected, as Saga is free and is not signed with a paid certificate. Click **More info**, then **Run anyway**.
-3. Follow the installer. It asks for no administrator's password.
+3. Follow the installer. **Sharing between computers** lets the other computers of your network join a tree you share from this one ([Working together](working-together.md)): Windows then asks for an administrator's agreement. If you do not need it, untick it, and no agreement is asked.
 
 Saga then appears in the Start menu, and a double-click on a `.saga` file opens it.
 

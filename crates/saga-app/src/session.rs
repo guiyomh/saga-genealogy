@@ -113,6 +113,16 @@ pub struct PreparedTree {
     pub path: PathBuf,
     pub people: Vec<ListRow>,
     force_unlock: bool,
+    /// The copy of a tree another computer shares ([`tree::open_shared`]).
+    shared: bool,
+}
+
+/// [`read_tree`] of the copy of a tree another computer shares.
+pub fn read_shared_tree(path: &Path) -> Result<PreparedTree, OpenError> {
+    Ok(PreparedTree {
+        shared: true,
+        ..read_tree(path, false)?
+    })
 }
 
 /// The first half of the opening, for any thread: refuse a missing or locked tree, read its person list.
@@ -128,6 +138,7 @@ pub fn read_tree(path: &Path, force_unlock: bool) -> Result<PreparedTree, OpenEr
         path: path.to_owned(),
         people: person_list(&db),
         force_unlock,
+        shared: false,
     })
 }
 
@@ -137,12 +148,17 @@ pub fn open_prepared(prepared: PreparedTree) -> Result<Tree, OpenError> {
         path,
         people,
         force_unlock,
+        shared,
     } = prepared;
     let OpenedTree {
         db,
         title,
         readonly,
-    } = tree::open(&path, force_unlock)?;
+    } = if shared {
+        tree::open_shared(&path)?
+    } else {
+        tree::open(&path, force_unlock)?
+    };
     Ok(Tree {
         path,
         title,

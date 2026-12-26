@@ -128,6 +128,25 @@ pub fn open(path: &Path, force_unlock: bool) -> Result<OpenedTree, OpenError> {
     })
 }
 
+/// Open the copy of a tree another computer shares: out of the recent list, for the file goes away at the end of the visit.
+pub fn open_shared(path: &Path) -> Result<OpenedTree, OpenError> {
+    check(path, false)?;
+    let mut db = DbGeneric::load(path, false).map_err(load_error)?;
+    apply_preferences(&mut db);
+    db.signals().enable_signals();
+    let title = db.get_dbname().unwrap_or_default();
+    Ok(OpenedTree {
+        db,
+        title,
+        readonly: false,
+    })
+}
+
+/// The file of the tree at `path` as it is now, for another computer; the tree may be open in the application ([`snapshot`]).
+pub fn shared_bytes(path: &Path) -> std::io::Result<Vec<u8>> {
+    saga_db::sqlite::SqliteStorage::bytes(path).map_err(std::io::Error::other)
+}
+
 /// The tree at `path` for reading only, with the checks of [`open`] and nothing of what follows an opening: what an interface reads on another thread before it opens the tree, `DbGeneric` not being `Send` (`port/notes.md`, M7). No lock is written nor broken.
 pub fn read(path: &Path, force_unlock: bool) -> Result<DbGeneric, OpenError> {
     check(path, force_unlock)?;

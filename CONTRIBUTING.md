@@ -78,7 +78,7 @@ python3 port/tools/layers-check.py
 |---|---|---|
 | CI | `ci.yml` | Each push to a pull request or to `main`. A new push to a pull request stops the run of the last one |
 | Three systems | `platforms.yml` | Each night when `main` has changed since the last night that passed, or by hand |
-| Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand |
+| Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand, for one system or all |
 | Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
 
 A pull request is tested on Linux only. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
