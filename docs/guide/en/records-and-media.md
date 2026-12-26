@@ -68,6 +68,8 @@ A record goes to the source of its birth, marriage or death, a photograph to the
 
 The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
 
+An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the source, the people framed, the transcription with **Read the handwriting**, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
+
 ![The records on a person's sheet](../images/en/person-records.webp)
 
 On a group photograph, open the image and frame each person: Saga will know who is where.

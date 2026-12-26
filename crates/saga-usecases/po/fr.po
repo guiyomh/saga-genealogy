@@ -6976,3 +6976,9 @@ msgstr "Ajouter l’étiquette « %s »"
 
 msgid "Take off the tag “%s”"
 msgstr "Retirer l’étiquette « %s »"
+
+msgid "Rotate"
+msgstr "Pivoter"
+
+msgid "Edit the media"
+msgstr "Modifier le média"

@@ -3768,6 +3768,7 @@ impl Workspace {
                 self.refresh_section(cx);
             }
             ListEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
+            ListEvent::View(handle) => self.view_media(handle, window, cx),
             ListEvent::New(key) => self.new_object(*key, window, cx),
             ListEvent::NewIn(key, parent) => self.new_object_in(*key, parent, window, cx),
             ListEvent::Import => self.import_dialog(window, cx),
@@ -4995,6 +4996,25 @@ impl Workspace {
         self.open_document(vec![line], 0, None, window, cx);
         if let Some(view) = self.document.clone() {
             view.update(cx, |view, cx| view.open_reading(window, cx));
+        }
+    }
+
+    /// Open the image viewer on a media object of a list: the same view as from a sheet or a citation, which "Close" leaves.
+    pub fn view_media(&mut self, media: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = Some(media.to_owned());
+        let Some(line) = document::media_line(&tree.db, &media_ref) else {
+            return;
+        };
+        self.open_document(vec![line], 0, None, window, cx);
+        if let Some(view) = self.document.clone() {
+            view.update(cx, |view, cx| {
+                view.back_label = tr("Close");
+                cx.notify();
+            });
         }
     }
 

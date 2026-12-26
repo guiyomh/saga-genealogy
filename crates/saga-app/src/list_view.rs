@@ -814,6 +814,8 @@ pub enum ListEvent {
     Selected(ObjKey, Handle),
     /// Open the object's editor (double click, or Edit in the detail panel).
     Open(ObjKey, Handle),
+    /// Look at a media object in the image viewer (double click, or a click on its image in the detail panel); Edit in the detail panel opens its editor.
+    View(Handle),
     /// Add an object of this kind.
     New(ObjKey),
     /// Add an object of this kind in another one: a citation in a source, a source in a repository.
@@ -2162,6 +2164,8 @@ impl ListView {
                         if event.click_count() > 1 && group {
                             this.state.toggle(&handle);
                             cx.notify();
+                        } else if event.click_count() > 1 && key == ObjKey::Media {
+                            cx.emit(ListEvent::View(handle.clone()));
                         } else if event.click_count() > 1 {
                             cx.emit(ListEvent::Open(key, handle.clone()));
                         } else {
@@ -2353,7 +2357,9 @@ impl ListView {
                                     .hover(|d| d.bg(rgb(theme::HOVER)))
                             })
                             .on_click(cx.listener(move |this, event: &gpui::ClickEvent, _, cx| {
-                                if event.click_count() > 1 {
+                                if event.click_count() > 1 && key == ObjKey::Media {
+                                    cx.emit(ListEvent::View(handle.clone()));
+                                } else if event.click_count() > 1 {
                                     cx.emit(ListEvent::Open(key, handle.clone()));
                                 } else {
                                     this.select(&handle, cx);
@@ -2493,9 +2499,9 @@ impl ListView {
                     .bg(rgb(theme::HOVER))
                     .cursor_pointer()
                     .child(img(path).size_full().object_fit(ObjectFit::Contain))
-                    .on_click(cx.listener(move |_, _, _, cx| {
-                        cx.emit(ListEvent::Open(ObjKey::Media, media.clone()))
-                    }))
+                    .on_click(
+                        cx.listener(move |_, _, _, cx| cx.emit(ListEvent::View(media.clone()))),
+                    )
                     .into_any_element(),
             );
         }

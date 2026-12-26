@@ -68,6 +68,8 @@ Un acte va à la source de sa naissance, de son mariage ou de son décès, une p
 
 Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
 
+Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : la source, les personnes encadrées, la transcription avec **Lire l'écriture**, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
+
 ![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
 
 Sur une photo de groupe, ouvrez l'image et encadrez chaque personne : Saga saura qui est où.
