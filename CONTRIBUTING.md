@@ -100,11 +100,16 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 - **Debian and Ubuntu**: `packaging/linux/deb.sh` makes a `.deb` package in `target/package/`.
 - **Windows**, in Git Bash with [NSIS](https://nsis.sourceforge.io) installed: `packaging/windows/installer.sh` makes an installer in `target/package/`.
 
+## The Geneanet extension
+
+`extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org).
+
 ## Find your way around
 
 | Path | Content |
 |---|---|
 | `crates/` | The Rust crates of Saga |
+| `extension/` | The browser extension that takes one's images from Geneanet |
 | `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `docs/guide/` | The guide for users, in English and in French |
 | `docs/architecture.md` | The layers, the crates and where new code goes |

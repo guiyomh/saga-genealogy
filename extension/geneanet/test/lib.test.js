@@ -79,3 +79,12 @@ test("the two languages say the same things", () => {
   const read = (l) => JSON.parse(readFileSync(join(__dirname, `../_locales/${l}/messages.json`), "utf8"));
   assert.deepEqual(Object.keys(read("en")), Object.keys(read("fr")));
 });
+
+test("Chrome's extension is the one of Firefox", () => {
+  const manifest = (path) => JSON.parse(readFileSync(join(__dirname, path)));
+  const firefox = manifest("../manifest.json");
+  const chrome = manifest("../chrome/manifest.json");
+  for (const key of ["name", "description", "version", "default_locale", "icons", "content_scripts"]) assert.deepEqual(chrome[key], firefox[key], key);
+  assert.deepEqual(chrome.action, firefox.browser_action);
+  assert.deepEqual(chrome.host_permissions, firefox.permissions.filter((p) => p.startsWith("https:")));
+});
