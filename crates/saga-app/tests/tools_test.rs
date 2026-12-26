@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's ten tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's eleven tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -42,7 +42,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: ten tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: eleven tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -66,6 +66,7 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
                     "Correct the names",
                     "Tidy the sources",
                     "Tidy the places",
+                    "Preload the history of the places",
                     "Add the images from Geneanet",
                     "Compare with another tree"
                 ]

@@ -52,6 +52,19 @@ Once the places are tidy, Saga can show where your ancestors lived, year after y
 
 Only the events with a date and a place with coordinates are on the map. Saga says how many are not.
 
+## See the history a person lived through
+
+On a person's sheet, tick **With history**, beside **With their family**: **Their life** then shows, among their events, the wars, epidemics and revolutions of the countries and regions where they lived, and the pandemics, with the age they had. Under a war, Saga names the battles that took place in their region.
+
+1. The first time, Saga says which places have not been searched yet. Click **Search the history of these places**. This needs the Internet; only the code of the places is sent to Wikidata, or the name of a country or a region when the place has no code, never the name nor the dates of the person.
+2. Click a line of history to see its dates and what took place near the person. **Read on Wikipedia** opens the article; **Hide this event** takes it off every sheet.
+
+The answers are kept on your computer, for all your trees: a country or a region is asked only once, whoever the person is. To search everything at once, open **Tools**, then **Preload the history of the places**: the tool lists the countries and regions of the tree, asks for them one by one without rushing Wikidata, and stops when you click **Stop**. What is found is kept.
+
+While it searches, on the sheet as in the tool, Saga shows the places already searched, a progress bar and the **Stop** button, which acts at the end of the place it is at. Wikidata limits what each computer may ask: when it asks to slow down, Saga says so and waits the time asked before it goes on. If the wait asked is longer than two minutes, the search stops and the message gives that wait: run it again later, it goes on from where it was.
+
+The history comes from Wikidata, which anyone can correct: it is richer for some countries than for others, and a war fought far from the country may be missing. Saga knows the country and the region of a place tidied by **Tidy the places**; for a place left as one piece of text, it reads the country at the end of the text.
+
 ## Check the tree
 
 In **Tools**, under **Check the tree**:

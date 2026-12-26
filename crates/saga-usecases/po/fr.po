@@ -7529,3 +7529,114 @@ msgstr "Choisissez une personne pour voir où ses ascendants ont vécu."
 
 msgid "No ancestor of this person has a dated event in a place with coordinates. The tool \"Tidy the places\" looks for the coordinates."
 msgstr "Aucun ascendant de cette personne n’a d’évènement daté dans un lieu qui a des coordonnées. L’outil « Ranger les lieux » cherche les coordonnées."
+
+#. Saga: the history of a person's places, on the sheet
+msgid "With history"
+msgstr "Avec l’histoire"
+
+msgid "World"
+msgstr "Monde"
+
+msgid "%(place)s: %(events)s"
+msgstr "%(place)s : %(events)s"
+
+msgid "Read on Wikipedia ↗"
+msgstr "Lire sur Wikipédia ↗"
+
+msgid "Hide this event"
+msgstr "Masquer cet évènement"
+
+msgid "Wikidata has been working on the answer for %d s: a country can take several minutes."
+msgstr "Wikidata prépare sa réponse depuis %d s : un pays peut demander plusieurs minutes."
+
+msgid "The history of the world has not been searched yet."
+msgstr "L’histoire du monde n’a pas encore été cherchée."
+
+msgid "The history of %s has not been searched yet."
+msgstr "L’histoire de ces lieux n’a pas encore été cherchée : %s."
+
+msgid "Saga sends Wikidata the code or the name of these places, never the name nor the dates of the person."
+msgstr "Saga envoie à Wikidata le code ou le nom de ces lieux, jamais le nom ni les dates de la personne."
+
+msgid "Search the history of these places"
+msgstr "Chercher l’histoire de ces lieux"
+
+msgid "The search stopped: %s"
+msgstr "La recherche s’est arrêtée : %s"
+
+msgid "History of the world from Wikidata, searched on %(date)s."
+msgstr "Histoire du monde d’après Wikidata, cherchée le %(date)s."
+
+msgid "History of %(places)s from Wikidata, searched on %(date)s."
+msgstr "Histoire d’après Wikidata (%(places)s), cherchée le %(date)s."
+
+msgid "Search again"
+msgstr "Chercher à nouveau"
+
+#. Saga: the tool that preloads the history of the places
+msgid "Preload the history of the places"
+msgstr "Précharger l’histoire des lieux"
+
+msgid "Asks Wikidata, once, for the wars, epidemics and revolutions of the countries and regions where the people of your tree lived, so that every sheet shows them at once with “With history”."
+msgstr "Demande à Wikidata, une fois pour toutes, les guerres, les épidémies et les révolutions des pays et des régions où les personnes de votre arbre ont vécu : chaque fiche les montre alors tout de suite avec « Avec l’histoire »."
+
+msgid "Saga sends Wikidata the code or the name of these places, never the names nor the dates of the people. The answers are kept on this computer, for all your trees."
+msgstr "Saga envoie à Wikidata le code ou le nom de ces lieux, jamais le nom ni les dates des personnes. Les réponses sont gardées sur cet ordinateur, pour tous vos arbres."
+
+msgid "Some of these names come from places written on one line: the tool “Tidy the places” puts them in order."
+msgstr "Certains de ces noms viennent de lieux écrits sur une seule ligne : l’outil « Ranger les lieux » les met en ordre."
+
+msgid "%(done)d of %(total)d places searched · %(name)s…"
+msgstr "Lieux cherchés : %(done)d sur %(total)d · %(name)s…"
+
+msgid "Every place of this tree has been searched."
+msgstr "Tous les lieux de cet arbre ont été cherchés."
+
+msgid "1 place to search on Wikidata"
+msgstr "1 lieu à chercher sur Wikidata"
+
+msgid "%d places to search on Wikidata"
+msgstr "%d lieux à chercher sur Wikidata"
+
+msgid "Search this place"
+msgstr "Chercher ce lieu"
+
+msgid "Search the %d places"
+msgstr "Chercher les %d lieux"
+
+msgid "The search stopped before the end"
+msgstr "La recherche s’est arrêtée avant la fin"
+
+msgid "%s. What was found is kept: run the search again later for the rest."
+msgstr "%s. Ce qui a été trouvé est gardé : relancez la recherche plus tard pour le reste."
+
+msgid "%(places)d places searched, %(events)d events kept."
+msgstr "%(places)d lieux cherchés, %(events)d évènements gardés."
+
+msgid "Wikidata could not answer in time for: %s. Its history is too large for one question."
+msgstr "Wikidata n’a pas pu répondre à temps pour : %s. Son histoire est trop vaste pour une seule question."
+
+msgid "Searching…"
+msgstr "Recherche en cours…"
+
+msgid "✓ 1 event"
+msgstr "✓ 1 évènement"
+
+msgid "✓ %d events"
+msgstr "✓ %d évènements"
+
+msgid "To search"
+msgstr "À chercher"
+
+msgid "No answer in time"
+msgstr "Pas de réponse à temps"
+
+msgid "Not found on Wikidata"
+msgstr "Introuvable sur Wikidata"
+
+msgid "… and %d more"
+msgstr "… et %d autres"
+
+
+msgid "History"
+msgstr "Histoire"

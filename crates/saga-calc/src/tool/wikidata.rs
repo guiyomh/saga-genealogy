@@ -299,6 +299,8 @@ pub struct LookupState {
     pub pause: Option<(Instant, PauseReason)>,
     /// The attempt the pause is before, from 2.
     pub attempt: u64,
+    /// When the request under way was sent; none between two requests.
+    pub asked: Option<Instant>,
 }
 
 /// A [`LookupState`] to share.

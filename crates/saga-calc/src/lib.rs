@@ -12,6 +12,7 @@ pub mod dbread;
 pub mod display_name;
 pub mod display_place;
 pub mod filters;
+pub mod history;
 pub mod keyword;
 pub mod lds;
 mod ldsdata;
