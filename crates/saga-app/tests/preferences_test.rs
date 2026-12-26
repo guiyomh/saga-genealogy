@@ -821,7 +821,7 @@ async fn the_languages(cx: &mut TestAppContext) {
     assert!(in_view(&mut cx, "pref-lang-en"));
     // The wheel reaches the last line, and a click there chooses it.
     let list = cx.debug_bounds("pref-lang-list").unwrap();
-    cx.simulate_event(gpui::ScrollWheelEvent {
+    cx.simulate_event(gpui::ScrollEvent {
         position: list.center(),
         delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-5000.))),
         ..Default::default()
