@@ -1736,7 +1736,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let (title, text, button) = edit::delete_family_question(&family);
+        let (title, text, button) = edit::delete_family_question(&tree.db, &family);
         let answer = window.prompt(
             PromptLevel::Warning,
             &title,
@@ -1762,20 +1762,22 @@ impl Workspace {
         .detach();
     }
 
-    /// Delete an event, after Gramps' two questions (`EventView.remove`, then `_in_use_prompt`); the event editor showing it closes.
+    /// Delete an event, after the question of `saga_usecases::delete::delete_question`; the event editor showing it closes.
     pub fn delete_event(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
         let Some(tree) = &self.tree else {
-            return;
-        };
-        let Ok(event) = tree.db.get_event_from_handle(handle) else {
             return;
         };
         if tree.readonly {
             return;
         }
-        let (title, text, button) = edit::delete_event_question(&event);
-        let gid = edit::gid(&event);
-        let (title2, text2, yes, no) = edit::in_use_question(&tree.db, handle, &gid);
+        let Some(saga_usecases::delete::DeleteQuestion::Ask {
+            title,
+            text,
+            button,
+        }) = saga_usecases::delete::delete_question(&tree.db, ObjKey::Event, handle)
+        else {
+            return;
+        };
         let answer = window.prompt(
             PromptLevel::Warning,
             &title,
@@ -1785,21 +1787,7 @@ impl Workspace {
         );
         let handle = handle.to_owned();
         cx.spawn_in(window, async move |this, cx| {
-            if answer.await != Ok(0) {
-                return;
-            }
-            let Ok(second) = this.update_in(cx, |_, window, cx| {
-                window.prompt(
-                    PromptLevel::Warning,
-                    &title2,
-                    Some(&text2),
-                    &[yes.as_str(), no.as_str()],
-                    cx,
-                )
-            }) else {
-                return;
-            };
-            if second.await == Ok(0) {
+            if answer.await == Ok(0) {
                 let _ = this.update_in(cx, |this, window, cx| {
                     let Some(tree) = &mut this.tree else {
                         return;
@@ -3678,7 +3666,6 @@ impl Workspace {
                         title,
                         text,
                         button,
-                        in_use: (title2, text2, yes, no),
                     }) => {
                         let answer = window.prompt(
                             PromptLevel::Warning,
@@ -3688,21 +3675,7 @@ impl Workspace {
                             cx,
                         );
                         cx.spawn_in(window, async move |this, cx| {
-                            if answer.await != Ok(0) {
-                                return;
-                            }
-                            let Ok(second) = this.update_in(cx, |_, window, cx| {
-                                window.prompt(
-                                    PromptLevel::Warning,
-                                    &title2,
-                                    Some(&text2),
-                                    &[yes.as_str(), no.as_str()],
-                                    cx,
-                                )
-                            }) else {
-                                return;
-                            };
-                            if second.await == Ok(0) {
+                            if answer.await == Ok(0) {
                                 let _ = this.update_in(cx, |this, window, cx| {
                                     if let Some(tree) = &mut this.tree {
                                         let result = saga_usecases::delete::delete_object(

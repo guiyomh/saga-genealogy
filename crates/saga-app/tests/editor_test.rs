@@ -1168,9 +1168,7 @@ async fn delete_and_reorder(cx: &mut TestAppContext) {
     cx.run_until_parked();
     cx.simulate_prompt_answer("Delete");
     cx.run_until_parked();
-    assert!(cx.has_pending_prompt(), "the in-use question follows");
-    cx.simulate_prompt_answer("Yes");
-    cx.run_until_parked();
+    assert!(!cx.has_pending_prompt(), "one question, not two");
     workspace.read_with(&cx, |ws, _| {
         assert_eq!(
             ws.editor_depth(),

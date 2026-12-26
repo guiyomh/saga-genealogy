@@ -15,12 +15,11 @@ use crate::i18n::{gramps, tr};
 pub enum DeleteQuestion {
     /// The object cannot be deleted: Gramps' `ErrorDialog(title, text)`.
     Refused { title: String, text: String },
-    /// `remove_selected_objects`' question (title, text, the Delete button), then `_in_use_prompt` (title, text, Yes, No).
+    /// The question: title, text, and the label of the Delete button.
     Ask {
         title: String,
         text: String,
         button: String,
-        in_use: (String, String, String, String),
     },
 }
 
@@ -75,7 +74,110 @@ fn saga_id(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<String> {
     })
 }
 
-/// The questions of deleting the object `handle` from its list: `PlaceBaseView.remove` refuses a place that encloses others; every view then asks `remove_selected_objects`' question with its `_message1_format` (the event view names the event's type, the others the class), then `_in_use_prompt`. `None` when the object is gone.
+/// What the user calls the object: the title of a source, the name of a place, the description of an image, the start of a note, the type of an event and whose it is. Empty when it has none.
+pub fn object_name(db: &DbGeneric, key: ObjKey, handle: &str) -> String {
+    /// A text on one line, cut at 60 characters.
+    fn short(text: &str) -> String {
+        let line = text.split_whitespace().collect::<Vec<_>>().join(" ");
+        if line.chars().count() > 60 {
+            format!("{}…", line.chars().take(60).collect::<String>())
+        } else {
+            line
+        }
+    }
+    match key {
+        ObjKey::Event => {
+            let Ok(event) = db.get_event_from_handle(handle) else {
+                return String::new();
+            };
+            let kind = event.get_type().to_string();
+            let owner = db
+                .find_backlink_handles(handle, Some(&["Person"]))
+                .first()
+                .and_then(|(_, person)| db.get_person_from_handle(person).ok())
+                .map(|person| crate::edit::person_name(&person))
+                .unwrap_or_default();
+            match (owner.is_empty(), event.get_description().trim()) {
+                (false, _) => format!("{kind}, {owner}"),
+                (true, "") => kind,
+                (true, description) => format!("{kind}, {}", short(description)),
+            }
+        }
+        ObjKey::Place => db
+            .get_place_from_handle(handle)
+            .map(|place| place.get_name().get_value().to_owned())
+            .unwrap_or_default(),
+        ObjKey::Source => db
+            .get_source_from_handle(handle)
+            .map(|source| short(source.get_title()))
+            .unwrap_or_default(),
+        ObjKey::Citation => {
+            let Ok(citation) = db.get_citation_from_handle(handle) else {
+                return String::new();
+            };
+            let source = citation
+                .get_reference_handle()
+                .and_then(|source| db.get_source_from_handle(source).ok())
+                .map(|source| short(source.get_title()))
+                .unwrap_or_default();
+            let page = short(citation.get_page());
+            match (source.is_empty(), page.is_empty()) {
+                (false, false) => format!("{source}, {page}"),
+                (false, true) => source,
+                _ => page,
+            }
+        }
+        ObjKey::Repository => db
+            .get_repository_from_handle(handle)
+            .map(|repository| short(repository.get_name()))
+            .unwrap_or_default(),
+        ObjKey::Media => db
+            .get_media_from_handle(handle)
+            .map(|media| {
+                let description = short(media.get_description());
+                if description.is_empty() {
+                    let path = media.get_path().replace('\\', "/");
+                    path.rsplit('/').next().unwrap_or_default().to_owned()
+                } else {
+                    description
+                }
+            })
+            .unwrap_or_default(),
+        ObjKey::Note => db
+            .get_note_from_handle(handle)
+            .map(|note| short(&note.get()))
+            .unwrap_or_default(),
+        _ => String::new(),
+    }
+}
+
+/// What refers to the object, counted by kind in the order of the lists: "Person 2, Event 1". Empty when nothing does.
+pub fn used_by(db: &DbGeneric, handle: &str) -> String {
+    let users = db.find_backlink_handles(handle, None);
+    [
+        ObjKey::Person,
+        ObjKey::Family,
+        ObjKey::Event,
+        ObjKey::Place,
+        ObjKey::Source,
+        ObjKey::Citation,
+        ObjKey::Repository,
+        ObjKey::Media,
+        ObjKey::Note,
+    ]
+    .into_iter()
+    .filter_map(|key| {
+        let count = users
+            .iter()
+            .filter(|(class, _)| class == class_name(key))
+            .count();
+        (count > 0).then(|| format!("{} {count}", class_label(key)))
+    })
+    .collect::<Vec<_>>()
+    .join(", ")
+}
+
+/// The question of deleting the object `handle` from its list. `PlaceBaseView.remove` refuses a place that encloses others. Then one question, where Gramps asks two that name the object by its ID alone (`remove_selected_objects` then `_in_use_prompt`): the title names the object as the user knows it, the text says what uses it and that Undo brings it back (`port/notes.md`, M9). `None` when the object is gone.
 pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<DeleteQuestion> {
     let gid = saga_id(db, key, handle)?;
     if key == ObjKey::Place
@@ -90,34 +192,31 @@ pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<Dele
             ),
         });
     }
-    let kind = match key {
-        ObjKey::Event => db.get_event_from_handle(handle).ok()?.r#type.to_string(),
-        _ => class_label(key),
-    };
-    let used = !db.find_backlink_handles(handle, None).is_empty();
-    let msg = if used {
-        tr(
-            "This item is currently being used. Deleting it will remove it from the database and from all other items that reference it.",
-        )
+    let name = object_name(db, key, handle);
+    let title = if name.is_empty() {
+        tr("Delete {type} [{gid}]?")
+            .replace("{type}", &class_label(key))
+            .replace("{gid}", &gid)
     } else {
-        tr("Deleting item will remove it from the database.")
+        tr("Delete “%s”?").replace("%s", &name)
     };
-    let recover = saga_calc::string::data_recover_msg();
+    let users = used_by(db, handle);
+    let mut text = vec![format!("{} {gid}.", class_label(key))];
+    text.push(if users.is_empty() {
+        tr("Nothing in the tree uses it.")
+    } else {
+        tr("It is used by: %s. Deleting it also takes it out of them.").replace("%s", &users)
+    });
+    if key == ObjKey::Source && users.contains(&class_label(ObjKey::Citation)) {
+        text.push(tr(
+            "Its citations are deleted with it, and taken out of what they prove.",
+        ));
+    }
+    text.push(tr("Undo brings it back."));
     Some(DeleteQuestion::Ask {
-        title: tr("Delete {type} [{gid}]?")
-            .replace("{type}", &kind)
-            .replace("{gid}", &gid),
-        text: format!(
-            "{} {recover}",
-            tr("Deleting item will remove it from the database.")
-        ),
+        title,
+        text: text.join(" "),
         button: tr("_Delete").replace('_', ""),
-        in_use: (
-            tr("Delete %s?").replace("%s", &gid),
-            format!("{msg} {recover}"),
-            tr("_Yes").replace('_', ""),
-            tr("_No").replace('_', ""),
-        ),
     })
 }
 

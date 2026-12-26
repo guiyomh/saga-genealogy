@@ -660,15 +660,14 @@ async fn lists_in_the_workspace(cx: &mut TestAppContext) {
     cx.run_until_parked();
     notes.read_with(&cx, |v, _| assert_eq!(v.state.visible.len(), all));
 
-    // Delete the selected note: Gramps' question, then `_in_use_prompt`.
+    // Delete the selected note: one question, which names it.
     notes.update(&mut cx, |_, cx| {
         cx.emit(ListEvent::Delete(ObjKey::Note, note.clone()))
     });
     cx.run_until_parked();
     cx.simulate_prompt_answer("Delete");
     cx.run_until_parked();
-    cx.simulate_prompt_answer("Yes");
-    cx.run_until_parked();
+    assert!(!cx.has_pending_prompt());
     workspace.read_with(&cx, |ws, _| {
         assert!(!ws.tree().unwrap().db.has_handle(ObjKey::Note, &note))
     });

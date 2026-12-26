@@ -6933,3 +6933,27 @@ msgstr "Fermer l'arbre"
 
 msgid "Preferences, tree, About"
 msgstr "Préférences, arbre, À propos"
+
+msgid "Delete “%s”?"
+msgstr "Supprimer « %s » ?"
+
+msgid "Nothing in the tree uses it."
+msgstr "Rien dans l'arbre ne l'utilise."
+
+msgid "It is used by: %s. Deleting it also takes it out of them."
+msgstr "Utilisé par : %s. La suppression le retire aussi de ces fiches."
+
+msgid "Its citations are deleted with it, and taken out of what they prove."
+msgstr "Ses citations sont supprimées avec elle, et retirées de ce qu'elles prouvent."
+
+msgid "Undo brings it back."
+msgstr "Annuler le fait revenir."
+
+msgid "Delete the family of %(one)s and %(other)s?"
+msgstr "Supprimer la famille de %(one)s et %(other)s ?"
+
+msgid "Delete the family of %s?"
+msgstr "Supprimer la famille de %s ?"
+
+msgid "The people stay in the tree: only what joins them as a couple and as parents goes."
+msgstr "Les personnes restent dans l'arbre : seul ce qui les unit, comme couple et comme parents, disparaît."

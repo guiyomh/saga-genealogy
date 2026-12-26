@@ -22,20 +22,21 @@ fn delete_place() {
     ));
     let gainesville = db.get_place_from_saga_id("P0860").unwrap().unwrap();
     let handle = gainesville.handle.clone().unwrap();
+    // One question, which names the place and says what uses it.
     let Some(DeleteQuestion::Ask {
         title,
         text,
         button,
-        in_use,
     }) = delete::delete_question(&db, ObjKey::Place, &handle)
     else {
         panic!("no question");
     };
-    assert_eq!(title, "Delete Place [P0860]?");
-    assert!(text.starts_with("Deleting item will remove it from the database."));
+    assert_eq!(title, "Delete “Gainesville”?");
+    assert_eq!(
+        text,
+        "Place P0860. It is used by: Event 4. Deleting it also takes it out of them. Undo brings it back."
+    );
     assert_eq!(button, "Delete");
-    assert_eq!(in_use.0, "Delete P0860?");
-    assert!(in_use.1.starts_with("This item is currently being used."));
     let users = db.find_backlink_handles(&handle, None);
     assert_eq!(users.len(), 4);
     let message = delete::delete_object(&mut db, ObjKey::Place, &handle).unwrap();
@@ -84,4 +85,43 @@ fn delete_source_with_its_citations() {
     assert!(db.has_handle(ObjKey::Source, &source));
     assert!(citations.iter().all(|c| db.has_handle(ObjKey::Citation, c)));
     assert_eq!(db.find_backlink_handles(&citations[0], None), cited_by);
+}
+
+/// The question names each kind of object as the user knows it, and says when nothing uses it.
+#[test]
+fn the_question_names_the_object() {
+    let db = example_db();
+    let source = db.get_source_from_saga_id("S0000").unwrap().unwrap();
+    let handle = source.handle.clone().unwrap();
+    let Some(DeleteQuestion::Ask { title, text, .. }) =
+        delete::delete_question(&db, ObjKey::Source, &handle)
+    else {
+        panic!("no question");
+    };
+    assert_eq!(title, format!("Delete “{}”?", source.get_title()));
+    assert!(text.contains("Citation 2"), "{text}");
+    assert!(text.contains("Its citations are deleted with it"), "{text}");
+
+    let event = db
+        .iter_events()
+        .filter_map(Result::ok)
+        .find(|e| !db.find_backlink_handles(e.handle.as_ref().unwrap(), Some(&["Person"])).is_empty())
+        .unwrap();
+    let handle = event.handle.clone().unwrap();
+    let name = delete::object_name(&db, ObjKey::Event, &handle);
+    assert!(name.starts_with(&format!("{}, ", event.get_type())), "{name}");
+
+    let unused = db
+        .iter_notes()
+        .filter_map(Result::ok)
+        .find(|n| db.find_backlink_handles(n.handle.as_ref().unwrap(), None).is_empty());
+    if let Some(note) = unused {
+        let handle = note.handle.clone().unwrap();
+        let Some(DeleteQuestion::Ask { text, .. }) =
+            delete::delete_question(&db, ObjKey::Note, &handle)
+        else {
+            panic!("no question");
+        };
+        assert!(text.contains("Nothing in the tree uses it."), "{text}");
+    }
 }
