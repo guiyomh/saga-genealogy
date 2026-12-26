@@ -91,6 +91,14 @@ Dans l'arbre, un clic montre un aperçu, un double-clic recentre sur la personne
 
 ![L'arbre des ascendants](../images/fr/tree.webp)
 
+**Chercher une personne…**, en haut de l'arbre, trouve quelqu'un par son nom, ses dates ou ses lieux. Si la personne est déjà affichée, la vue glisse jusqu'à elle et marque la lignée qui la relie au centre ; sinon, l'arbre se recentre sur elle. **Centrer** en fait la personne au centre dans tous les cas.
+
+La roue dentée ouvre la **Mise en page** : l'arbre y devient **Vertical**, avec les ascendants en haut et les enfants en bas, et vous y choisissez ce qui s'affiche. Le bouton **⟲** montre tout l'arbre dans la fenêtre.
+
+**Roue**, à côté de **Arbre**, range les ascendants en anneaux autour de la personne. Les clics y font la même chose que dans l'arbre. La roue dentée propose alors le demi-cercle ou le cercle complet, et les couleurs : une par lignée, une par génération, ou celles des hommes et des femmes. **Imprimer cette roue…** ouvre le rapport de la roue avec la même forme.
+
+![La roue des ascendants](../images/fr/wheel.webp)
+
 ## Chercher
 
 Dans **Recherche**, tapez des mots dans n'importe quel ordre : nom, lieu, année. `Moreau 18*` trouve les Moreau et les évènements des années 1800 à 1899. **Se prononce comme** trouve aussi les orthographes voisines d'un nom.

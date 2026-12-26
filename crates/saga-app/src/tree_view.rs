@@ -1,11 +1,20 @@
-//! The tree view of the D4 mockup and its action menu (D4 bis): the active person's ancestors over a number of generations (`crate::pedigree`), their children on the left, drawn on a surface that pans by drag or scroll and zooms with the buttons or Ctrl and Cmd with the wheel.
+//! The tree view of the D4 mockup and its action menu (D4 bis): the active person's ancestors over a number of generations (`crate::pedigree`), their children on the left, or the ancestors above and the children under, or a wheel (`wheel`), drawn on a surface that pans by drag or scroll and zooms with the buttons or Ctrl and Cmd with the wheel.
 //!
 //! A click on a box shows the person in the preview on the right (facts, family, sources); a double click makes them the active person and centres the tree on them; a right click opens the action menu. The boxes take Gramps' colours by gender and alive status (`color_graph_box`), and a parent who is not a birth parent is joined by a dashed line, as Gramps' pedigree view draws it. The menu is a plain menu, not the mockup's radial one (`port/notes.md`, M7); its editing actions are enabled with batch 4.
 
+mod find;
+pub mod layout;
+pub mod wheel;
+mod wheel_view;
+
+use std::cell::Cell;
+use std::rc::Rc;
+use std::time::{Duration, Instant};
+
 use gpui::{
-    AnyElement, ClickEvent, Context, EventEmitter, FontWeight, MouseButton, MouseDownEvent,
-    MouseMoveEvent, Pixels, Point, Role, ScrollEvent, SharedString, Window, anchored, deferred,
-    div, point, prelude::*, px, rgb,
+    AnyElement, Bounds, ClickEvent, Context, EventEmitter, FontWeight, MouseButton, MouseDownEvent,
+    MouseMoveEvent, Pixels, Point, Role, ScrollEvent, SharedString, Window, anchored, canvas,
+    deferred, div, point, prelude::*, px, rgb,
 };
 use saga_model::baseobj::Handle;
 use saga_usecases::media::MediaPaths;
@@ -16,8 +25,12 @@ use crate::sheet::{PersonCard, PersonSheet};
 use crate::sheet_view::{caption, colors, sourcing_color, sourcing_label};
 use crate::shell::menu_label;
 use crate::thumbnails::Thumbnails;
-use crate::tree_settings::TreeSettings;
+use crate::tree_settings::{TreeSettings, WheelColors};
 use crate::{fonts, theme};
+
+pub use find::Found;
+use layout::{KIN_ROW, KinPlaces, PHOTO, Slot, elbow, kin_places, layout_spaced, layout_vertical};
+use wheel_view::WheelState;
 
 /// What the tree view asks of the workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -51,25 +64,17 @@ pub enum TreeEdit {
     Child,
 }
 
-/// A box's place on the surface, at zoom 1.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Slot {
-    pub x: f32,
-    pub y: f32,
-    pub w: f32,
-    pub h: f32,
-}
-
-impl Slot {
-    fn mid_y(&self) -> f32 {
-        self.y + self.h / 2.
+impl TreeEdit {
+    /// What adds the parent of slot `index`: a father at an odd one, a mother at an even one.
+    fn parent_at(index: usize) -> TreeEdit {
+        if index % 2 == 1 {
+            TreeEdit::Father
+        } else {
+            TreeEdit::Mother
+        }
     }
 }
 
-/// The width of the children's column, on the left of the person.
-const CHILDREN_W: f32 = 190.;
-const MARGIN: f32 = 24.;
-const COLUMN_GAP: f32 = 30.;
 /// The size of the chevrons that mark more ancestors or descendants.
 const CHEVRON: f32 = 18.;
 
@@ -102,45 +107,31 @@ fn chevron(
 pub const MIN_ZOOM: f32 = 0.4;
 pub const MAX_ZOOM: f32 = 2.;
 
-/// The size of a box in generation `g`: smaller as the tree goes back, as in the mockup.
-fn box_size(generation: usize) -> (f32, f32) {
-    match generation {
-        0 => (220., 70.),
-        1 => (222., 62.),
-        2 => (196., 56.),
-        3 => (170., 50.),
-        _ => (154., 44.),
-    }
+/// The largest zoom that shows the whole tree by itself: the text keeps its size, the wheel's grows a little.
+const FIT_ZOOM: f32 = 1.;
+const FIT_ZOOM_WHEEL: f32 = 1.4;
+/// The zoom at which a person searched for can be read.
+const READING_ZOOM: f32 = 0.8;
+/// How long the view takes to slide to a person.
+const SLIDE: Duration = Duration::from_millis(350);
+/// The room of the hint at the bottom of the surface.
+const HINT_H: f32 = 56.;
+
+/// What the view does once it knows the size of its surface.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Pending {
+    /// Show the whole tree.
+    Fit,
+    /// Slide to the person of this slot.
+    Show(usize),
 }
 
-/// The place of every slot of a tree of `generations` generations: each generation is a column, and each box is centred on the span its ancestors take in the last column.
-pub fn layout(generations: usize) -> Vec<Slot> {
-    layout_spaced(generations, 10.)
-}
-
-/// [`layout`] with `gap` between two boxes of the last column: wider when the marriage dates are written between the parents.
-pub fn layout_spaced(generations: usize, gap: f32) -> Vec<Slot> {
-    let last = generations - 1;
-    let row = box_size(last).1 + gap;
-    let height = (1usize << last) as f32 * row;
-    let mut slots = Vec::with_capacity((1 << generations) - 1);
-    let mut x = MARGIN + CHILDREN_W + COLUMN_GAP;
-    for generation in 0..generations {
-        let (w, h) = box_size(generation);
-        let count = 1usize << generation;
-        let span = height / count as f32;
-        for i in 0..count {
-            let mid = MARGIN + span * (i as f32 + 0.5);
-            slots.push(Slot {
-                x,
-                y: mid - h / 2.,
-                w,
-                h,
-            });
-        }
-        x += w + COLUMN_GAP;
-    }
-    slots
+/// A slide of the view from one place to another.
+#[derive(Debug, Clone, Copy)]
+struct Slide {
+    from: Point<Pixels>,
+    to: Point<Pixels>,
+    since: Instant,
 }
 
 /// The tree view.
@@ -161,18 +152,22 @@ pub struct TreeView {
     settings_open: bool,
     /// Where the boxes' pictures are found: the tree's media paths and the thumbnail cache.
     photos: Option<(MediaPaths, Thumbnails)>,
+    /// The search of a person.
+    finder: find::Finder,
+    /// The person searched for, whose line to the centre is marked.
+    marked: Option<Handle>,
+    /// The wheel, when the settings ask for it.
+    wheel: Option<WheelState>,
+    /// Where the surface was drawn last, in window coordinates.
+    surface: Rc<Cell<Bounds<Pixels>>>,
+    pending: Option<Pending>,
+    slide: Option<Slide>,
 }
 
 impl EventEmitter<TreeEvent> for TreeView {}
 
-impl Default for TreeView {
-    fn default() -> Self {
-        Self::new()
-    }
-}
-
 impl TreeView {
-    pub fn new() -> Self {
+    pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         TreeView {
             pedigree: None,
             preview: None,
@@ -184,6 +179,12 @@ impl TreeView {
             settings: TreeSettings::default(),
             settings_open: false,
             photos: None,
+            finder: find::Finder::new(window, cx),
+            marked: None,
+            wheel: None,
+            surface: Rc::default(),
+            pending: Some(Pending::Fit),
+            slide: None,
         }
     }
 
@@ -194,6 +195,7 @@ impl TreeView {
     /// Use these settings, without telling the workspace: it gave them.
     pub fn use_settings(&mut self, settings: TreeSettings, cx: &mut Context<Self>) {
         self.settings = settings;
+        self.make_wheel(cx);
         cx.notify();
     }
 
@@ -201,6 +203,8 @@ impl TreeView {
     pub fn set_settings(&mut self, settings: TreeSettings, cx: &mut Context<Self>) {
         if settings != self.settings {
             self.settings = settings;
+            self.make_wheel(cx);
+            self.pending = Some(Pending::Fit);
             cx.emit(TreeEvent::Settings(settings));
             cx.notify();
         }
@@ -231,14 +235,182 @@ impl TreeView {
 
     /// The slots of the boxes, with room for the marriage dates when they are shown.
     fn slots(&self) -> Vec<Slot> {
-        layout_spaced(
-            self.generations(),
-            if self.settings.show_marriage {
-                26.
-            } else {
-                10.
-            },
+        let Some(pedigree) = &self.pedigree else {
+            return Vec::new();
+        };
+        let generations = pedigree.drawn_generations(self.settings.show_unknown);
+        let marriages = self.settings.show_marriage;
+        if self.settings.vertical {
+            let mut photos = vec![false; generations];
+            if self.settings.show_images {
+                for (index, item) in pedigree.boxes.iter().enumerate() {
+                    if item.as_ref().is_some_and(|b| b.photo.is_some()) {
+                        photos[Pedigree::generation_of(index)] = true;
+                    }
+                }
+            }
+            return layout_vertical(generations, if marriages { 46. } else { 32. }, &photos);
+        }
+        layout_spaced(generations, if marriages { 26. } else { 10. })
+    }
+
+    /// The slot of a person of the tree on show.
+    fn slot_of(&self, handle: &str) -> Option<usize> {
+        self.pedigree
+            .as_ref()?
+            .boxes
+            .iter()
+            .position(|b| b.as_ref().is_some_and(|b| b.card.handle == handle))
+    }
+
+    /// The slots from the person searched for down to the centre.
+    fn marked_line(&self) -> Vec<usize> {
+        self.marked
+            .as_ref()
+            .and_then(|h| self.slot_of(h))
+            .map(Pedigree::line_of)
+            .unwrap_or_default()
+    }
+
+    /// The person searched for and marked in the tree.
+    pub fn marked(&self) -> Option<&str> {
+        self.marked.as_deref()
+    }
+
+    /// The place of the family around the person's box.
+    fn kin_places(&self, pedigree: &Pedigree, root: Slot) -> KinPlaces {
+        let (siblings, spouses) = if self.settings.extended {
+            (pedigree.siblings.len(), pedigree.spouses.len())
+        } else {
+            (0, 0)
+        };
+        kin_places(
+            root,
+            self.settings.vertical,
+            pedigree.children.len(),
+            siblings,
+            spouses,
         )
+    }
+
+    /// The place of all that is drawn, and of the person at the centre, at zoom 1.
+    fn content(&self) -> Option<(Slot, Slot)> {
+        let pedigree = self.pedigree.as_ref()?;
+        if let Some(state) = &self.wheel {
+            let mut all = state.wheel.bounds().inflate(CHEVRON + 6.);
+            if !pedigree.children.is_empty() {
+                all = all.union(&self.wheel_children(&state.wheel, pedigree.children.len()));
+            }
+            return Some((all, Slot::default()));
+        }
+        let slots = self.slots();
+        let root = *slots.first()?;
+        let mut all = slots
+            .iter()
+            .enumerate()
+            .filter(|(i, _)| pedigree.boxes[*i].is_some() || self.is_unknown(*i))
+            .fold(root, |all, (_, slot)| all.union(slot))
+            .inflate(CHEVRON + 6.);
+        let places = self.kin_places(pedigree, root);
+        if !pedigree.children.is_empty() {
+            all = all.union(&places.children.inflate(CHEVRON + 6.));
+        }
+        if self.settings.extended {
+            if !pedigree.siblings.is_empty() {
+                all = all.union(&places.siblings);
+            }
+            if !pedigree.spouses.is_empty() {
+                all = all.union(&places.spouses);
+            }
+        }
+        Some((all, root))
+    }
+
+    /// Show the whole tree in the surface; when it is too large to be read, as much of it as the smallest zoom shows, with the person at the centre in sight.
+    fn fit(&mut self) {
+        let size = self.surface.get().size;
+        let (width, height) = (size.width.as_f32(), size.height.as_f32() - HINT_H);
+        let Some((all, root)) = self.content() else {
+            return;
+        };
+        if width <= 0. || height <= 0. {
+            return;
+        }
+        let most = if self.wheel.is_some() {
+            FIT_ZOOM_WHEEL
+        } else {
+            FIT_ZOOM
+        };
+        let z = (width / all.w).min(height / all.h).clamp(MIN_ZOOM, most);
+        // Along each side: the middle when all fits, else the person's box as near the middle as leaves no empty room.
+        let place = |start: f32, length: f32, person: f32, room: f32| {
+            if length * z <= room {
+                (room - length * z) / 2. - start * z
+            } else {
+                (room / 2. - person * z).clamp(room - (start + length) * z, -start * z)
+            }
+        };
+        self.zoom = z;
+        self.slide = None;
+        self.pan = point(
+            px(place(all.x, all.w, root.mid_x(), width)),
+            px(place(all.y, all.h, root.mid_y(), height)),
+        );
+    }
+
+    /// Do what waited for the size of the surface.
+    fn do_pending(&mut self, cx: &mut Context<Self>) {
+        match self.pending.take() {
+            Some(Pending::Fit) => self.fit(),
+            Some(Pending::Show(index)) => self.show_slot(index),
+            None => return,
+        }
+        cx.notify();
+    }
+
+    /// Slide to the person of a slot, at a zoom where they can be read.
+    fn show_slot(&mut self, index: usize) {
+        let middle = if let Some(state) = &self.wheel {
+            state.wheel.middle_of(index)
+        } else {
+            self.slots().get(index).map(|s| (s.mid_x(), s.mid_y()))
+        };
+        let Some((x, y)) = middle else {
+            return;
+        };
+        let size = self.surface.get().size;
+        let centre = point(size.width / 2., size.height / 2.);
+        let before = self.zoom;
+        self.zoom = before.max(READING_ZOOM);
+        // The zoom keeps the middle of the surface where it is.
+        let from = centre - (centre - self.pan) * (self.zoom / before);
+        let to = centre - point(px(x * self.zoom), px(y * self.zoom));
+        self.pan = from;
+        self.slide = Some(Slide {
+            from,
+            to,
+            since: Instant::now(),
+        });
+    }
+
+    /// Move the view along its slide, and ask for the next frame until it ends.
+    fn follow_slide(&mut self, window: &mut Window) {
+        let Some(slide) = self.slide else {
+            return;
+        };
+        let t = (slide.since.elapsed().as_secs_f32() / SLIDE.as_secs_f32()).min(1.);
+        let eased = 1. - (1. - t).powi(3);
+        self.pan = slide.from + (slide.to - slide.from) * eased;
+        if t < 1. {
+            window.request_animation_frame();
+        } else {
+            self.slide = None;
+        }
+    }
+
+    /// Where the view is going, or is: the pan at the end of its slide.
+    pub fn target(&self) -> Point<Pixels> {
+        self.slide.map_or(self.pan, |s| s.to)
     }
 
     /// Whether `index` is an empty slot drawn as an unknown person: a missing parent of a shown person, with "Show unknown people".
@@ -258,20 +430,22 @@ impl TreeView {
         self.writable = writable;
     }
 
-    /// Show another tree: the view goes back to its origin when the person changes.
+    /// Show another tree: all of it when the person or the number of generations changes, and the view as it was after an edit.
     pub fn set_pedigree(&mut self, pedigree: Option<Pedigree>, cx: &mut Context<Self>) {
-        let same = self
-            .pedigree
-            .as_ref()
-            .and_then(|p| p.boxes[0].as_ref().map(|b| b.card.handle.clone()))
-            == pedigree
-                .as_ref()
-                .and_then(|p| p.boxes[0].as_ref().map(|b| b.card.handle.clone()));
-        if !same {
-            self.pan = point(px(0.), px(0.));
+        let shown = |p: &Option<Pedigree>| {
+            p.as_ref()
+                .and_then(|p| Some((p.boxes[0].as_ref()?.card.handle.clone(), p.generations)))
+        };
+        let (before, after) = (shown(&self.pedigree), shown(&pedigree));
+        if before != after {
+            self.pending = Some(Pending::Fit);
+        }
+        if before.map(|b| b.0) != after.map(|a| a.0) {
+            self.marked = None;
         }
         self.pedigree = pedigree;
         self.menu = None;
+        self.make_wheel(cx);
         cx.notify();
     }
 
@@ -299,14 +473,19 @@ impl TreeView {
 
     /// Zoom in (`factor` > 1) or out, within [`MIN_ZOOM`] and [`MAX_ZOOM`].
     pub fn zoom_by(&mut self, factor: f32, cx: &mut Context<Self>) {
-        self.zoom = (self.zoom * factor).clamp(MIN_ZOOM, MAX_ZOOM);
+        let before = self.zoom;
+        self.zoom = (before * factor).clamp(MIN_ZOOM, MAX_ZOOM);
+        // The middle of the surface stays where it is.
+        let size = self.surface.get().size;
+        let centre = point(size.width / 2., size.height / 2.);
+        self.slide = None;
+        self.pan = centre - (centre - self.pan) * (self.zoom / before);
         cx.notify();
     }
 
-    /// Back to zoom 1 at the origin.
+    /// Show the whole tree.
     pub fn reset_view(&mut self, cx: &mut Context<Self>) {
-        self.zoom = 1.;
-        self.pan = point(px(0.), px(0.));
+        self.pending = Some(Pending::Fit);
         cx.notify();
     }
 
@@ -324,6 +503,9 @@ impl TreeView {
     /// A click on a box: one shows the preview, two make the person active.
     pub fn click_box(&mut self, handle: &str, clicks: usize, cx: &mut Context<Self>) {
         self.menu = None;
+        if self.marked.as_deref() != Some(handle) {
+            self.marked = None;
+        }
         if clicks >= 2 {
             cx.emit(TreeEvent::Activate(handle.to_owned()));
         } else {
@@ -354,6 +536,11 @@ impl TreeView {
                 })
                 .child(glyph)
         };
+        let print = if self.settings.wheel {
+            tr("Print this wheel…")
+        } else {
+            tr("Print this tree…")
+        };
         let fewer = generations > MIN_GENERATIONS;
         let more = generations < MAX_GENERATIONS;
         div()
@@ -374,9 +561,10 @@ impl TreeView {
                     .text_size(px(16.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::INK))
-                    .mr_4()
+                    .mr_2()
                     .child(tr("Ancestors")),
             )
+            .child(self.render_finder(cx))
             .child(tr("Generations"))
             .child(
                 button("gen-fewer", tr("One generation fewer"), "−", fewer).on_click(cx.listener(
@@ -401,7 +589,7 @@ impl TreeView {
                     },
                 )),
             )
-            .child(div().w(px(18.)))
+            .child(div().w(px(6.)))
             .child(tr("Zoom"))
             .child(
                 button("zoom-out", tr("Zoom out"), "−", self.zoom > MIN_ZOOM)
@@ -413,16 +601,18 @@ impl TreeView {
                     .on_click(cx.listener(|this, _, _, cx| this.zoom_by(1.2, cx))),
             )
             .child(
-                button("zoom-reset", tr("Reset the view"), "⟲", true)
+                button("zoom-reset", tr("Show the whole tree"), "⟲", true)
                     .on_click(cx.listener(|this, _, _, cx| this.reset_view(cx))),
             )
-            .child(div().flex_1())
+            .child(self.render_modes(cx))
             .child(
                 div()
                     .id("tree-print")
                     .debug_selector(|| "tree-print".to_owned())
                     .role(Role::Button)
-                    .aria_label(tr("Print this tree…"))
+                    .flex_none()
+                    .whitespace_nowrap()
+                    .aria_label(print.clone())
                     .px_2p5()
                     .py_0p5()
                     .rounded(px(8.))
@@ -432,7 +622,7 @@ impl TreeView {
                     .text_color(rgb(theme::INK))
                     .cursor_pointer()
                     .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .child(tr("Print this tree…"))
+                    .child(print)
                     .on_click(
                         cx.listener(move |_, _, _, cx| cx.emit(TreeEvent::Print(generations))),
                     ),
@@ -445,7 +635,45 @@ impl TreeView {
             )
     }
 
-    /// The settings panel: Gramps' `PedigreeView.config_panel` ("Layout"), with Saga's extended style. The tree size is the toolbar's generations.
+    /// The choice between the tree and the wheel.
+    fn render_modes(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let mode = |id: &'static str, label: String, wheel: bool| {
+            let on = self.settings.wheel == wheel;
+            div()
+                .id(id)
+                .debug_selector(move || id.to_owned())
+                .role(Role::RadioButton)
+                .aria_label(label.clone())
+                .px_2p5()
+                .py_0p5()
+                .cursor_pointer()
+                .when(on, |d| {
+                    d.bg(rgb(theme::ACCENT_TINT))
+                        .text_color(rgb(theme::ACCENT))
+                        .font_weight(FontWeight::SEMIBOLD)
+                })
+                .when(!on, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+                .child(label)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    let mut settings = this.settings;
+                    settings.wheel = wheel;
+                    this.set_settings(settings, cx);
+                }))
+        };
+        div()
+            .ml_auto()
+            .flex_none()
+            .flex()
+            .rounded(px(8.))
+            .overflow_hidden()
+            .border_1()
+            .border_color(rgb(0xd5dadf))
+            .bg(rgb(theme::PANEL))
+            .child(mode("tree-mode-tree", tr("Tree"), false))
+            .child(mode("tree-mode-wheel", tr("Wheel"), true))
+    }
+
+    /// The settings panel: Gramps' `PedigreeView.config_panel` ("Layout"), with the wheel's options in its place when the wheel is on show, and Saga's extended style. The tree size is the toolbar's generations.
     fn render_settings(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         if !self.settings_open {
             return None;
@@ -485,8 +713,7 @@ impl TreeView {
                         this.set_settings(settings, cx);
                     }))
             };
-        let style = |id: &'static str, label: String, extended: bool| {
-            let on = s.extended == extended;
+        let choice = |id: &'static str, label: String, on: bool, set: fn(&mut TreeSettings)| {
             div()
                 .id(id)
                 .debug_selector(move || id.to_owned())
@@ -502,38 +729,104 @@ impl TreeView {
                 .child(label)
                 .on_click(cx.listener(move |this, _, _, cx| {
                     let mut settings = this.settings;
-                    settings.extended = extended;
+                    set(&mut settings);
                     this.set_settings(settings, cx);
                 }))
         };
-        Some(
+        let title = |text: String| {
             div()
-                .id("tree-settings-panel")
-                .debug_selector(|| "tree-settings-panel".to_owned())
-                .role(Role::Dialog)
-                .aria_label(tr("Layout"))
-                .absolute()
-                .top(px(64.))
-                .right(px(16.))
-                .w(px(300.))
-                .flex()
-                .flex_col()
-                .gap_1()
-                .p_4()
-                .rounded(px(12.))
-                .bg(rgb(theme::PANEL))
-                .border_1()
-                .border_color(rgb(theme::LINE))
-                .shadow_lg()
-                .occlude()
-                .text_size(px(13.))
-                .text_color(rgb(theme::INK))
+                .mt_2()
+                .text_size(px(12.))
+                .text_color(rgb(colors::MUTED_2))
+                .child(text)
+        };
+        let choices = || div().flex().flex_wrap().gap_2();
+        let unknown = check(
+            "tree-opt-unknown",
+            tr("Show unknown people"),
+            s.show_unknown,
+            |s, v| s.show_unknown = v,
+        );
+        let panel = div()
+            .id("tree-settings-panel")
+            .debug_selector(|| "tree-settings-panel".to_owned())
+            .role(Role::Dialog)
+            .aria_label(tr("Layout"))
+            .absolute()
+            .top(px(64.))
+            .right(px(16.))
+            .w(px(310.))
+            .flex()
+            .flex_col()
+            .gap_1()
+            .p_4()
+            .rounded(px(12.))
+            .bg(rgb(theme::PANEL))
+            .border_1()
+            .border_color(rgb(theme::LINE))
+            .shadow_lg()
+            .occlude()
+            .text_size(px(13.))
+            .text_color(rgb(theme::INK))
+            .child(div().font_weight(FontWeight::SEMIBOLD).child(tr("Layout")));
+        let panel = if s.wheel {
+            panel
+                .child(title(tr("Shape of the wheel")))
                 .child(
-                    div()
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .mb_1()
-                        .child(tr("Layout")),
+                    choices()
+                        .child(choice(
+                            "wheel-half",
+                            tr("Half circle"),
+                            !s.full_circle,
+                            |s| s.full_circle = false,
+                        ))
+                        .child(choice(
+                            "wheel-full",
+                            tr("Full circle"),
+                            s.full_circle,
+                            |s| s.full_circle = true,
+                        )),
                 )
+                .child(title(tr("Colours")))
+                .child(
+                    choices()
+                        .child(choice(
+                            "wheel-lines",
+                            tr("One for each line"),
+                            s.colors == WheelColors::Lines,
+                            |s| s.colors = WheelColors::Lines,
+                        ))
+                        .child(choice(
+                            "wheel-generations",
+                            tr("One for each generation"),
+                            s.colors == WheelColors::Generations,
+                            |s| s.colors = WheelColors::Generations,
+                        ))
+                        .child(choice(
+                            "wheel-genders",
+                            tr("Men and women"),
+                            s.colors == WheelColors::Genders,
+                            |s| s.colors = WheelColors::Genders,
+                        )),
+                )
+                .child(title(tr("What is shown")))
+                .child(unknown)
+        } else {
+            panel
+                .child(title(tr("Direction of the tree")))
+                .child(
+                    choices()
+                        .child(choice(
+                            "tree-horizontal",
+                            tr("Horizontal"),
+                            !s.vertical,
+                            |s| s.vertical = false,
+                        ))
+                        .child(choice("tree-vertical", tr("Vertical"), s.vertical, |s| {
+                            s.vertical = true
+                        })),
+                )
+                .child(title(tr("What is shown")))
                 .child(check(
                     "tree-opt-images",
                     tr("Show images"),
@@ -546,46 +839,35 @@ impl TreeView {
                     s.show_marriage,
                     |s, v| s.show_marriage = v,
                 ))
-                .child(check(
-                    "tree-opt-unknown",
-                    tr("Show unknown people"),
-                    s.show_unknown,
-                    |s, v| s.show_unknown = v,
-                ))
+                .child(unknown)
                 .child(check(
                     "tree-opt-tags",
                     tr("Show tags"),
                     s.show_tags,
                     |s, v| s.show_tags = v,
                 ))
+                .child(title(tr("Tree style")))
                 .child(
-                    div()
-                        .mt_2()
-                        .text_size(px(12.))
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(tr("Tree style")),
-                )
-                .child(
-                    div()
-                        .flex()
-                        .flex_wrap()
-                        .gap_2()
-                        .child(style("tree-style-standard", gramps("Standard"), false))
-                        .child(style(
+                    choices()
+                        .child(choice(
+                            "tree-style-standard",
+                            gramps("Standard"),
+                            !s.extended,
+                            |s| s.extended = false,
+                        ))
+                        .child(choice(
                             "tree-style-extended",
                             tr("Extended: siblings and spouses"),
-                            true,
+                            s.extended,
+                            |s| s.extended = true,
                         )),
                 )
-                .child(
-                    div()
-                        .mt_2()
-                        .text_size(px(12.))
-                        .text_color(rgb(colors::MUTED_2))
-                        .child(tr(
-                            "The tree size is the number of generations, in the toolbar.",
-                        )),
-                )
+        };
+        Some(
+            panel
+                .child(title(tr(
+                    "The tree size is the number of generations, in the toolbar.",
+                )))
                 .into_any_element(),
         )
     }
@@ -604,15 +886,72 @@ impl TreeView {
         let generation = Pedigree::generation_of(index);
         let photo = self.photo_of(item);
         let tag = item.tag_color.filter(|_| self.settings.show_tags);
+        let vertical = self.settings.vertical;
         let title_size = match generation {
             0 => 16.,
             1 => 15.,
             2 => 14.,
             _ => 13.,
         };
+        let years = div()
+            .flex()
+            .items_center()
+            .gap(px(5. * z))
+            .text_size(px(12. * z))
+            .text_color(rgb(colors::MUTED_2))
+            .whitespace_nowrap()
+            .children(theme::gender_icon(item.card.gender).map(|icon| {
+                gpui::svg()
+                    .path(crate::assets::icon(icon))
+                    .size(px(12. * z))
+                    .flex_none()
+                    .text_color(rgb(theme::gender_color(item.card.gender)))
+            }))
+            .child(item.card.years.clone());
+        // One line of the name, cut when it is too long.
+        let name_line = |text: String, size: f32| {
+            div()
+                .font_family(fonts::TITLE)
+                .text_size(px(size * z))
+                .text_color(rgb(theme::INK))
+                .whitespace_nowrap()
+                .text_ellipsis()
+                .child(text)
+        };
+        let words = div().min_w_0().flex().flex_col();
+        let words = if vertical {
+            // The given name above the surname: the boxes are narrow.
+            let line = |text: &str, size: f32, weight: FontWeight| {
+                name_line(text.to_owned(), size)
+                    .w_full()
+                    .text_center()
+                    .line_height(px((size + 4.) * z))
+                    .font_weight(weight)
+            };
+            words
+                .w_full()
+                .items_center()
+                .child(line(&item.given, 12., FontWeight::MEDIUM))
+                .child(line(&item.surname, title_size, FontWeight::SEMIBOLD))
+                .child(years)
+        } else {
+            words
+                .flex_1()
+                .child(
+                    name_line(item.card.name.clone(), title_size).font_weight(FontWeight::SEMIBOLD),
+                )
+                .child(years)
+        };
+        let dot = div()
+            .size(px(7. * z))
+            .flex_none()
+            .rounded_full()
+            .bg(rgb(sourcing_color(item.sourcing)))
+            .when(vertical, |d| d.absolute().right(px(6. * z)).top(px(6. * z)));
         Some(
             div()
                 .id(SharedString::from(format!("box-{index}")))
+                .debug_selector(move || format!("box-{index}"))
                 .role(Role::Button)
                 .aria_label(format!(
                     "{} {}, {}",
@@ -627,8 +966,10 @@ impl TreeView {
                 .h(px(slot.h * z))
                 .flex()
                 .items_center()
-                .gap(px(8. * z))
-                .px(px(10. * z))
+                .when(vertical, |d| {
+                    d.flex_col().justify_center().gap(px(2. * z)).px(px(6. * z))
+                })
+                .when(!vertical, |d| d.gap(px(8. * z)).px(px(10. * z)))
                 .rounded(px(12. * z))
                 .bg(rgb(item.fill))
                 .border(px(if root || selected { 2. } else { 1. }))
@@ -662,7 +1003,11 @@ impl TreeView {
                 }))
                 // "Show images": the person's picture.
                 .children(photo.map(|path| {
-                    let side = (slot.h - 14.).max(20.) * z;
+                    let side = if vertical {
+                        PHOTO - 4.
+                    } else {
+                        (slot.h - 14.).max(20.)
+                    } * z;
                     div()
                         .debug_selector(move || format!("box-{index}-photo"))
                         .size(px(side))
@@ -676,46 +1021,8 @@ impl TreeView {
                                 .object_fit(gpui::ObjectFit::Cover),
                         )
                 }))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .flex()
-                        .flex_col()
-                        .child(
-                            div()
-                                .font_family(fonts::TITLE)
-                                .text_size(px(title_size * z))
-                                .font_weight(FontWeight::SEMIBOLD)
-                                .text_color(rgb(theme::INK))
-                                .whitespace_nowrap()
-                                .text_ellipsis()
-                                .child(item.card.name.clone()),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .items_center()
-                                .gap(px(5. * z))
-                                .text_size(px(12. * z))
-                                .text_color(rgb(colors::MUTED_2))
-                                .children(theme::gender_icon(item.card.gender).map(|icon| {
-                                    gpui::svg()
-                                        .path(crate::assets::icon(icon))
-                                        .size(px(12. * z))
-                                        .flex_none()
-                                        .text_color(rgb(theme::gender_color(item.card.gender)))
-                                }))
-                                .child(item.card.years.clone()),
-                        ),
-                )
-                .child(
-                    div()
-                        .size(px(7. * z))
-                        .flex_none()
-                        .rounded_full()
-                        .bg(rgb(sourcing_color(item.sourcing))),
-                )
+                .child(words)
+                .child(dot)
                 .into_any_element(),
         )
     }
@@ -726,6 +1033,7 @@ impl TreeView {
             return Vec::new();
         };
         let last = pedigree.generations - 1;
+        let vertical = self.settings.vertical;
         let z = self.zoom;
         slots
             .iter()
@@ -734,15 +1042,20 @@ impl TreeView {
             .filter_map(|(index, slot)| {
                 let item = pedigree.boxes[index].as_ref().filter(|b| b.has_parents)?;
                 let handle = item.card.handle.clone();
+                let (left, top) = if vertical {
+                    (slot.mid_x() - CHEVRON / 2., slot.y - CHEVRON - 4.)
+                } else {
+                    (slot.right() + 4., slot.mid_y() - CHEVRON / 2.)
+                };
                 Some(
                     chevron(
                         SharedString::from(format!("more-ancestors-{index}")),
                         tr("Show the ancestors of %s").replace("%s", &item.card.name),
-                        "▸",
+                        if vertical { "▴" } else { "▸" },
                         z,
                     )
-                    .left(px((slot.x + slot.w + 4.) * z))
-                    .top(px((slot.mid_y() - CHEVRON / 2.) * z))
+                    .left(px(left * z))
+                    .top(px(top * z))
                     .on_click(cx.listener(move |this, _, _, cx| {
                         cx.stop_propagation();
                         this.click_box(&handle, 2, cx);
@@ -753,21 +1066,22 @@ impl TreeView {
             .collect()
     }
 
-    /// The lines from each person to their parents: across to the middle of the gap, along between the parents, then across to each. A parent who is not a birth parent has a dashed line.
+    /// The lines from each person to their parents: to the middle of the gap, along between the parents, then to each. A parent who is not a birth parent has a dashed line. The line of the person searched for is drawn over the others.
     fn render_lines(&self, slots: &[Slot]) -> Vec<AnyElement> {
         let Some(pedigree) = &self.pedigree else {
             return Vec::new();
         };
         let z = self.zoom;
-        let line = |x: f32, y: f32, w: f32, h: f32, dashed: bool| {
+        let vertical = self.settings.vertical;
+        let line = |at: Slot, color: u32, dashed: bool| {
             let d = div()
                 .absolute()
-                .left(px(x * z))
-                .top(px(y * z))
-                .w(px(w.max(2.) * z))
-                .h(px(h.max(2.) * z));
+                .left(px(at.x * z))
+                .top(px(at.y * z))
+                .w(px(at.w * z))
+                .h(px(at.h * z));
             if dashed {
-                let d = if w > h {
+                let d = if at.w > at.h {
                     d.border_t_2()
                 } else {
                     d.border_l_2()
@@ -776,43 +1090,47 @@ impl TreeView {
                     .border_color(rgb(0x8a939b))
                     .into_any_element()
             } else {
-                d.bg(rgb(0xc4ccc8)).into_any_element()
+                d.bg(rgb(color)).into_any_element()
             }
         };
         let mut lines = Vec::new();
-        for (index, slot) in slots.iter().enumerate() {
-            if pedigree.boxes[index].is_none() {
-                continue;
-            }
-            let parents: Vec<(Slot, bool)> = [2 * index + 1, 2 * index + 2]
-                .into_iter()
-                .filter(|p| *p < pedigree.boxes.len())
-                .filter_map(|p| match &pedigree.boxes[p] {
-                    Some(b) => Some((slots[p], b.birth)),
-                    None if self.is_unknown(p) => Some((slots[p], true)),
-                    None => None,
-                })
-                .collect();
-            if parents.is_empty() {
-                continue;
-            }
-            let x0 = slot.x + slot.w;
-            let mid = x0 + COLUMN_GAP / 2.;
-            lines.push(line(x0, slot.mid_y() - 1., mid - x0, 2., false));
-            let top = parents
-                .iter()
-                .map(|(p, _)| p.mid_y())
-                .fold(slot.mid_y(), f32::min);
-            let bottom = parents
-                .iter()
-                .map(|(p, _)| p.mid_y())
-                .fold(slot.mid_y(), f32::max);
-            lines.push(line(mid - 1., top, 2., bottom - top, false));
-            for (parent, birth) in parents {
-                lines.push(line(mid, parent.mid_y() - 1., parent.x - mid, 2., !birth));
+        for parent in 1..slots.len() {
+            let birth = match &pedigree.boxes[parent] {
+                Some(b) => b.birth,
+                None if self.is_unknown(parent) => true,
+                None => continue,
+            };
+            let [stem, bar, branch] = elbow(slots[(parent - 1) / 2], slots[parent], vertical, 2.);
+            lines.push(line(stem, 0xc4ccc8, false));
+            lines.push(line(bar, 0xc4ccc8, false));
+            lines.push(line(branch, 0xc4ccc8, !birth));
+        }
+        for parent in self.marked_line() {
+            if parent > 0 {
+                for stroke in elbow(slots[(parent - 1) / 2], slots[parent], vertical, 3.) {
+                    lines.push(line(stroke, theme::ACCENT, false));
+                }
             }
         }
         lines
+    }
+
+    /// A halo around the person searched for.
+    fn render_halo(&self, slots: &[Slot]) -> Option<AnyElement> {
+        let at = slots.get(*self.marked_line().first()?)?.inflate(5.);
+        let z = self.zoom;
+        Some(
+            div()
+                .debug_selector(|| "tree-halo".to_owned())
+                .absolute()
+                .left(px(at.x * z))
+                .top(px(at.y * z))
+                .w(px(at.w * z))
+                .h(px(at.h * z))
+                .rounded(px(16. * z))
+                .bg(rgb(0xb9d6d1))
+                .into_any_element(),
+        )
     }
 
     /// "Show unknown people": an empty box for each missing parent of a shown person, as Gramps draws it; a click adds that parent when the tree can be changed.
@@ -826,11 +1144,7 @@ impl TreeView {
             .filter(|&p| self.is_unknown(p))
             .filter_map(|p| {
                 let child = pedigree.boxes[(p - 1) / 2].as_ref()?.card.handle.clone();
-                let edit = if p % 2 == 1 {
-                    TreeEdit::Father
-                } else {
-                    TreeEdit::Mother
-                };
+                let edit = TreeEdit::parent_at(p);
                 let label = match edit {
                     TreeEdit::Father => tr("Add the father"),
                     _ => tr("Add the mother"),
@@ -889,20 +1203,33 @@ impl TreeView {
                     return None;
                 }
                 let slot = slots[index];
-                let mid = slot.x + slot.w + COLUMN_GAP / 2.;
+                let [_, bar, _] = elbow(slot, slots[father], self.settings.vertical, 2.);
+                let label = div()
+                    .px(px(4. * z))
+                    .rounded(px(4. * z))
+                    .bg(rgb(theme::BG))
+                    .child(format!("⚭ {date}"));
                 Some(
                     div()
                         .debug_selector(move || format!("marriage-{index}"))
                         .absolute()
-                        .left(px((mid + 4.) * z))
-                        .top(px((slot.mid_y() - 8.) * z))
-                        .px(px(4. * z))
-                        .rounded(px(4. * z))
-                        .bg(rgb(theme::BG))
+                        // On the line above the person of a vertical tree, beside it otherwise.
+                        .map(|d| {
+                            if self.settings.vertical {
+                                d.left(px((slot.mid_x() - 80.) * z))
+                                    .top(px((bar.y - 8.) * z))
+                                    .w(px(160. * z))
+                                    .flex()
+                                    .justify_center()
+                            } else {
+                                d.left(px((bar.x + 5.) * z))
+                                    .top(px((slot.mid_y() - 8.) * z))
+                            }
+                        })
                         .text_size(px(11. * z))
                         .text_color(rgb(colors::MUTED_2))
                         .whitespace_nowrap()
-                        .child(format!("⚭ {date}"))
+                        .child(label)
                         .into_any_element(),
                 )
             })
@@ -918,7 +1245,6 @@ impl TreeView {
             return Vec::new();
         }
         let z = self.zoom;
-        const ROW: f32 = 30.;
         let row = |id: String, card: &PersonCard, note: String, cx: &mut Context<Self>| {
             let handle = card.handle.clone();
             let menu_card = card.clone();
@@ -928,7 +1254,7 @@ impl TreeView {
                 .debug_selector(move || selector.clone())
                 .role(Role::Button)
                 .aria_label(format!("{} {}", card.name, card.years))
-                .h(px((ROW - 4.) * z))
+                .h(px((KIN_ROW - 4.) * z))
                 .flex()
                 .items_center()
                 .justify_between()
@@ -974,14 +1300,14 @@ impl TreeView {
                 .text_color(rgb(colors::MUTED_2))
                 .child(text)
         };
+        let places = self.kin_places(pedigree, root);
         let mut out = Vec::new();
         if !pedigree.siblings.is_empty() {
-            let height = 18. + ROW * pedigree.siblings.len() as f32;
             let mut column = div()
                 .absolute()
-                .left(px(root.x * z))
-                .top(px((root.y - 12. - height) * z))
-                .w(px(root.w * z))
+                .left(px(places.siblings.x * z))
+                .top(px(places.siblings.y * z))
+                .w(px(places.siblings.w * z))
                 .flex()
                 .flex_col()
                 .gap(px(4. * z))
@@ -1003,9 +1329,9 @@ impl TreeView {
         if !pedigree.spouses.is_empty() {
             let mut column = div()
                 .absolute()
-                .left(px(root.x * z))
-                .top(px((root.y + root.h + 12.) * z))
-                .w(px(root.w * z))
+                .left(px(places.spouses.x * z))
+                .top(px(places.spouses.y * z))
+                .w(px(places.spouses.w * z))
                 .flex()
                 .flex_col()
                 .gap(px(4. * z))
@@ -1026,28 +1352,34 @@ impl TreeView {
         out
     }
 
-    fn render_children(&self, root: Slot, cx: &mut Context<Self>) -> Option<AnyElement> {
+    /// The children of the person at the centre, at `at`: in rows, or in a column.
+    fn render_children(&self, at: Slot, rows: bool, cx: &mut Context<Self>) -> Option<AnyElement> {
         let pedigree = self.pedigree.as_ref()?;
         if pedigree.children.is_empty() {
             return None;
         }
         let z = self.zoom;
-        let row = 30.;
-        let height = 22. + row * pedigree.children.len() as f32;
-        let top = (root.mid_y() - height / 2.).max(MARGIN);
+        // A column on the left of the person, or rows under them.
         let mut column = div()
             .absolute()
-            .left(px(MARGIN * z))
-            .top(px(top * z))
-            .w(px(CHILDREN_W * z))
+            .left(px(at.x * z))
+            .top(px(at.y * z))
+            .w(px(at.w * z))
             .flex()
-            .flex_col()
             .gap(px(4. * z))
+            .map(|d| {
+                if rows {
+                    d.flex_wrap().justify_center()
+                } else {
+                    d.flex_col()
+                }
+            })
             .child(
                 div()
                     .text_size(px(11. * z))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(colors::MUTED_2))
+                    .when(rows, |d| d.w_full().text_center())
                     .child(format!(
                         "{} · {}",
                         gramps("Children").to_uppercase(),
@@ -1099,7 +1431,8 @@ impl TreeView {
                         }),
                     )
                     // A long given name wraps instead of being cut.
-                    .child(div().flex_1().min_w_0().child(given))
+                    .when(rows, |d| d.max_w(px(240. * z)))
+                    .child(div().min_w_0().when(!rows, |d| d.flex_1()).child(given))
                     .child(
                         div()
                             .flex_none()
@@ -1112,11 +1445,21 @@ impl TreeView {
                             chevron(
                                 SharedString::from(format!("more-descendants-{c}")),
                                 tr("Show the descendants of %s").replace("%s", &child.name),
-                                "◂",
+                                if rows { "▾" } else { "◂" },
                                 z,
                             )
-                            .left(px(-(CHEVRON + 6.) * z))
-                            .top(px(((30. - 4. - CHEVRON) / 2.) * z))
+                            // On its left in the column; after the year in the rows.
+                            .map(|d| {
+                                if rows {
+                                    d.relative().flex_none()
+                                } else {
+                                    d.left(px(-(CHEVRON + 6.) * z)).top(px(((KIN_ROW
+                                        - 4.
+                                        - CHEVRON)
+                                        / 2.)
+                                        * z))
+                                }
+                            })
                             .on_click(cx.listener(
                                 move |this, _, _, cx| {
                                     cx.stop_propagation();
@@ -1130,36 +1473,50 @@ impl TreeView {
         Some(column.into_any_element())
     }
 
-    fn render_surface(&self, cx: &mut Context<Self>) -> impl IntoElement {
+    /// The boxes of the tree, its lines and the family around the person.
+    fn render_tree(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let slots = self.slots();
-        let mut layer = div()
+        let (Some(pedigree), Some(&root)) = (&self.pedigree, slots.first()) else {
+            return Vec::new();
+        };
+        let mut out = self.render_lines(&slots);
+        let children = self.kin_places(pedigree, root).children;
+        out.extend(self.render_children(children, self.settings.vertical, cx));
+        out.extend(self.render_halo(&slots));
+        for (index, slot) in slots.iter().enumerate() {
+            out.extend(self.render_box(index, *slot, cx));
+        }
+        out.extend(self.render_unknown(&slots, cx));
+        out.extend(self.render_marriages(&slots));
+        out.extend(self.render_kin(root, cx));
+        out.extend(self.render_more_ancestors(&slots, cx));
+        out
+    }
+
+    fn render_surface(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        self.follow_slide(window);
+        let under = self
+            .wheel
+            .as_ref()
+            .zip(self.pedigree.as_ref())
+            .map(|(state, p)| self.wheel_children(&state.wheel, p.children.len()));
+        let mut drawn = if under.is_some() {
+            self.render_wheel(window, cx)
+        } else {
+            self.render_tree(cx)
+        };
+        if let Some(at) = under {
+            drawn.extend(self.render_children(at, true, cx));
+        }
+        let layer = div()
             .absolute()
             .left(self.pan.x)
             .top(self.pan.y)
-            .size_full();
-        for line in self.render_lines(&slots) {
-            layer = layer.child(line);
-        }
-        if let Some(children) = self.render_children(slots[0], cx) {
-            layer = layer.child(children);
-        }
-        for (index, slot) in slots.iter().enumerate() {
-            if let Some(element) = self.render_box(index, *slot, cx) {
-                layer = layer.child(element);
-            }
-        }
-        for element in self.render_unknown(&slots, cx) {
-            layer = layer.child(element);
-        }
-        for element in self.render_marriages(&slots) {
-            layer = layer.child(element);
-        }
-        for element in self.render_kin(slots[0], cx) {
-            layer = layer.child(element);
-        }
-        for chevron in self.render_more_ancestors(&slots, cx) {
-            layer = layer.child(chevron);
-        }
+            .size_full()
+            .children(drawn);
+        let (wheel, waits) = (under.is_some(), self.pending.is_some());
+        let surface = self.surface.clone();
+        let view = cx.entity().downgrade();
         div()
             .id("tree-surface")
             .debug_selector(|| "tree-surface".to_owned())
@@ -1174,6 +1531,7 @@ impl TreeView {
             .on_mouse_down(
                 MouseButton::Left,
                 cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                    this.slide = None;
                     this.drag = Some((event.position, this.pan));
                     if this.menu.take().is_some() {
                         cx.notify();
@@ -1194,6 +1552,8 @@ impl TreeView {
                     }
                     this.pan = pan + (event.position - start);
                     cx.notify();
+                } else if this.wheel.is_some() {
+                    this.hover_wedge(event.position, cx);
                 }
             }))
             .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
@@ -1201,10 +1561,52 @@ impl TreeView {
                 if event.modifiers.platform || event.modifiers.control {
                     this.zoom_by(if delta.y > px(0.) { 1.1 } else { 1. / 1.1 }, cx);
                 } else {
+                    this.slide = None;
                     this.pan += delta;
                     cx.notify();
                 }
             }))
+            .when(wheel, |d| {
+                d.on_click(cx.listener(|this, event: &ClickEvent, _, cx| {
+                    // The end of a drag is no click.
+                    if let ClickEvent::Mouse(mouse) = event {
+                        let moved = mouse.up.position - mouse.down.position;
+                        if moved.x.abs() > px(4.) || moved.y.abs() > px(4.) {
+                            return;
+                        }
+                    }
+                    this.click_wedge(event.position(), event.click_count(), cx);
+                }))
+                .on_mouse_down(
+                    MouseButton::Right,
+                    cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                        let card = this
+                            .wedge_at(event.position)
+                            .and_then(|i| this.pedigree.as_ref()?.boxes.get(i)?.as_ref())
+                            .map(|b| b.card.clone());
+                        if let Some(card) = card {
+                            this.open_menu(card, event.position, cx);
+                            cx.stop_propagation();
+                        }
+                    }),
+                )
+            })
+            // Where the surface is; what waited for its size is done after this frame.
+            .child(
+                canvas(
+                    move |bounds, window, cx| {
+                        surface.set(bounds);
+                        if waits {
+                            window.defer(cx, move |_, cx| {
+                                let _ = view.update(cx, |this, cx| this.do_pending(cx));
+                            });
+                        }
+                    },
+                    |_, _, _, _| {},
+                )
+                .absolute()
+                .size_full(),
+            )
             .child(layer)
             .child(
                 div()
@@ -1347,6 +1749,8 @@ impl TreeView {
     fn render_preview(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let sheet = self.preview.as_ref()?;
         let handle = sheet.card.handle.clone();
+        let centre = handle.clone();
+        let at_centre = self.slot_of(&handle) == Some(0);
         // A person as a small card, as in the children's column: the gender bar, the name, the years; a click previews them.
         let person = |id: String, card: &PersonCard, cx: &mut Context<Self>| {
             let handle = card.handle.clone();
@@ -1547,6 +1951,7 @@ impl TreeView {
                         .child(
                             div()
                                 .flex_1()
+                                .min_w_0()
                                 .flex()
                                 .flex_col()
                                 .gap_1()
@@ -1607,6 +2012,29 @@ impl TreeView {
                         }))
                         .child(tr("Open the sheet")),
                 )
+                .when(!at_centre, |d| {
+                    d.child(
+                        div()
+                            .id("preview-centre")
+                            .debug_selector(|| "preview-centre".to_owned())
+                            .role(Role::Button)
+                            .aria_label(tr("Centre the tree on this person"))
+                            .mt(px(-8.))
+                            .py_1p5()
+                            .flex()
+                            .justify_center()
+                            .rounded(px(10.))
+                            .border_1()
+                            .border_color(rgb(0xd5dadf))
+                            .text_size(px(13.))
+                            .cursor_pointer()
+                            .hover(|d| d.bg(rgb(theme::HOVER)))
+                            .on_click(cx.listener(move |_, _, _, cx| {
+                                cx.emit(TreeEvent::Activate(centre.clone()))
+                            }))
+                            .child(tr("Centre the tree on this person")),
+                    )
+                })
                 .child(rule())
                 .child(facts)
                 .child(rule())
@@ -1619,13 +2047,18 @@ impl TreeView {
 }
 
 impl Render for TreeView {
-    fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+    fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        // The size of the surface is known from the last frame: no frame then shows the new tree out of place.
+        if self.pending == Some(Pending::Fit) && self.surface.get().size.width > px(0.) {
+            self.pending = None;
+            self.fit();
+        }
         let body = if self.pedigree.is_some() {
             div()
                 .flex()
                 .flex_1()
                 .min_h_0()
-                .child(self.render_surface(cx))
+                .child(self.render_surface(window, cx))
                 .children(self.render_preview(cx))
                 .into_any_element()
         } else {
@@ -1650,29 +2083,5 @@ impl Render for TreeView {
             .child(body)
             .children(self.render_settings(cx))
             .children(self.render_menu(cx))
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn layout_centres_each_person_on_their_ancestors() {
-        let slots = layout(4);
-        assert_eq!(slots.len(), 15);
-        // The person between their parents, each parent between theirs.
-        for index in 0..7 {
-            let (father, mother) = (slots[2 * index + 1], slots[2 * index + 2]);
-            let middle = (father.mid_y() + mother.mid_y()) / 2.;
-            assert!((slots[index].mid_y() - middle).abs() < 0.01, "slot {index}");
-            assert!(father.x > slots[index].x + slots[index].w);
-        }
-        // The last generation does not overlap.
-        let last = &slots[7..];
-        for pair in last.windows(2) {
-            assert!(pair[0].y + pair[0].h <= pair[1].y);
-        }
-        assert_eq!(layout(MAX_GENERATIONS).len(), 255);
     }
 }

@@ -2730,8 +2730,8 @@ msgstr "Renommer l'arbre…"
 msgid "Reorder…"
 msgstr "Réordonner…"
 
-msgid "Reset the view"
-msgstr "Réinitialiser la vue"
+msgid "Show the whole tree"
+msgstr "Voir tout l'arbre"
 
 msgid "Rules"
 msgstr "Règles"
@@ -7529,3 +7529,87 @@ msgstr "Choisissez une personne pour voir où ses ascendants ont vécu."
 
 msgid "No ancestor of this person has a dated event in a place with coordinates. The tool \"Tidy the places\" looks for the coordinates."
 msgstr "Aucun ascendant de cette personne n’a d’évènement daté dans un lieu qui a des coordonnées. L’outil « Ranger les lieux » cherche les coordonnées."
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Search for a person…"
+msgstr "Chercher une personne…"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Search for a person"
+msgstr "Chercher une personne"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "People found"
+msgstr "Personnes trouvées"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "at the centre"
+msgstr "au centre"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "child of %s"
+msgstr "enfant de %s"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "In the tree on show"
+msgstr "Dans l'arbre affiché"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Elsewhere in your data"
+msgstr "Ailleurs dans vos données"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Centre"
+msgstr "Centrer"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "%d more: write more of the name"
+msgstr "%d de plus : précisez le nom"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Print this wheel…"
+msgstr "Imprimer cette roue…"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Wheel"
+msgstr "Roue"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Shape of the wheel"
+msgstr "Forme de la roue"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Half circle"
+msgstr "Demi-cercle"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Full circle"
+msgstr "Cercle complet"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Colours"
+msgstr "Couleurs"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "One for each line"
+msgstr "Une par lignée"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "One for each generation"
+msgstr "Une par génération"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "What is shown"
+msgstr "Contenu"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Direction of the tree"
+msgstr "Sens de l'arbre"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Horizontal"
+msgstr "Horizontal"
+
+#. Saga: the search, the direction and the wheel of the tree view
+msgid "Vertical"
+msgstr "Vertical"

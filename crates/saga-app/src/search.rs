@@ -67,6 +67,8 @@ pub struct Entry {
     pub label: String,
     /// The second line: years, date, who, place.
     pub detail: String,
+    /// A person's gender; unknown for the other objects.
+    pub gender: i64,
     /// The searched text, folded (`fold`).
     text: String,
     /// A person's events, one line each ("Birth, Lanvézec, 1870"), to say why the person matched; their folded text beside.
@@ -81,6 +83,8 @@ pub struct SearchIndex {
     pub entries: Vec<Entry>,
     /// Gramps ID (upper case) to the entry.
     by_id: HashMap<String, usize>,
+    /// A child to the names of their parents, of each family: what tells two people of the same name apart.
+    parents: HashMap<Handle, String>,
     /// How long the index took to build.
     pub built_in: Duration,
 }
@@ -163,6 +167,7 @@ impl SearchIndex {
             let id = place.get_saga_id().cloned().unwrap_or_default();
             entries.push(Entry {
                 kind: Kind::Place,
+                gender: saga_model::person::Person::UNKNOWN,
                 handle,
                 text: fold(&format!("{title} {id} {}", place.get_type())),
                 detail: place.get_type().to_string(),
@@ -268,6 +273,7 @@ impl SearchIndex {
             }
             entries.push(Entry {
                 kind: Kind::Person,
+                gender: person.get_gender(),
                 handle,
                 saga_id: id,
                 label: name,
@@ -282,6 +288,7 @@ impl SearchIndex {
             });
         }
 
+        let mut parents: HashMap<Handle, String> = HashMap::new();
         for family in db.iter_families().filter_map(Result::ok) {
             let Some(handle) = family.handle.clone() else {
                 continue;
@@ -292,6 +299,19 @@ impl SearchIndex {
                 name(family.get_father_handle()),
                 name(family.get_mother_handle()),
             );
+            let couple: Vec<&str> = [father.as_str(), mother.as_str()]
+                .into_iter()
+                .filter(|n| !n.is_empty())
+                .collect();
+            if !couple.is_empty() {
+                for child in family.get_child_ref_list() {
+                    if let Some(child) = &child.r#ref {
+                        parents
+                            .entry(child.clone())
+                            .or_insert_with(|| couple.join(" ⚭ "));
+                    }
+                }
+            }
             let label = format!("{father} ⚭ {mother}");
             let mut text = fold(&format!("{father} {mother} {}", family.get_relationship()));
             for event_ref in family.get_event_ref_list() {
@@ -307,6 +327,7 @@ impl SearchIndex {
             text.push_str(&fold(&id));
             entries.push(Entry {
                 kind: Kind::Family,
+                gender: saga_model::person::Person::UNKNOWN,
                 handle,
                 saga_id: id,
                 label,
@@ -331,6 +352,7 @@ impl SearchIndex {
             }
             entries.push(Entry {
                 kind: Kind::Event,
+                gender: saga_model::person::Person::UNKNOWN,
                 handle,
                 text: format!("{} {} {}", info.text, fold(&who), fold(&info.id)),
                 label: info.line.split(',').next().unwrap_or_default().to_owned(),
@@ -348,6 +370,7 @@ impl SearchIndex {
             let id = source.get_saga_id().cloned().unwrap_or_default();
             entries.push(Entry {
                 kind: Kind::Source,
+                gender: saga_model::person::Person::UNKNOWN,
                 handle,
                 text: fold(&format!(
                     "{} {} {} {} {id}",
@@ -379,6 +402,7 @@ impl SearchIndex {
                 .collect();
             entries.push(Entry {
                 kind: Kind::Note,
+                gender: saga_model::person::Person::UNKNOWN,
                 handle,
                 text: fold(&format!("{body} {id}")),
                 label: first,
@@ -399,8 +423,14 @@ impl SearchIndex {
         SearchIndex {
             entries,
             by_id,
+            parents,
             built_in: started.elapsed(),
         }
+    }
+
+    /// The names of a person's parents, empty when none is known.
+    pub fn parents_of(&self, handle: &str) -> &str {
+        self.parents.get(handle).map_or("", String::as_str)
     }
 
     /// The entry of a Gramps ID, any case.

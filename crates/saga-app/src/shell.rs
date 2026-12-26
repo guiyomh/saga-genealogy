@@ -62,6 +62,7 @@ use crate::sheet::{self, PersonSheet, Sourcing};
 use crate::sheet_view::{self, MediaNav, Navigate};
 use crate::thumbnails::Thumbnails;
 use crate::tools_view::{ToolRequest, ToolsEvent, ToolsView};
+use crate::tree_settings::WheelColors;
 use crate::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::{build_label, fonts, theme, welcome};
 use saga_calc::tool::recordimage::{ImageError, ImageRequest, image_request, read_manifest};
@@ -531,7 +532,7 @@ impl Workspace {
         // The tree view's settings, from its own configuration file (`crate::tree_settings`).
         let tree_settings = crate::tree_settings::TreeSettings::load();
         let tree_view = cx.new(|cx| {
-            let mut view = TreeView::new();
+            let mut view = TreeView::new(window, cx);
             view.use_settings(tree_settings, cx);
             view
         });
@@ -1242,6 +1243,9 @@ impl Workspace {
             );
         }
         let index = index.map(std::sync::Arc::new);
+        let people = index.clone();
+        self.tree_view
+            .update(cx, |view, cx| view.set_search_index(people, cx));
         self.search.update(cx, |panel, cx| {
             panel.set_index(index, cx);
             panel.set_indexing(false, cx);
@@ -5245,14 +5249,39 @@ impl Workspace {
             }
             TreeEvent::Activate(handle) => self.select(handle, cx),
             TreeEvent::Print(generations) => {
-                // The ancestor chart of the tree's centre person, the active one, over the tree's generations.
+                // The ancestor chart or the fan chart of the tree's centre person, the active one, over the tree's generations, with the shape and the colours of the wheel.
                 self.set_section(Section::Reports, cx);
                 let generations = *generations as i64;
+                let settings = self.tree_view.read(cx).settings();
                 let reports = self.reports.clone();
                 // After this update: the report reads the workspace's tree and active person.
                 window.defer(cx, move |window, cx| {
                     reports.update(cx, |view, cx| {
-                        view.open("ancestor_chart", window, cx);
+                        if settings.wheel {
+                            view.open("fan_chart", window, cx);
+                            view.set_option(
+                                "circle",
+                                saga_calc::pyvalue::PyValue::Int(if settings.full_circle {
+                                    saga_reports::drawreport::fanchart::FULL_CIRCLE
+                                } else {
+                                    saga_reports::drawreport::fanchart::HALF_CIRCLE
+                                }),
+                                cx,
+                            );
+                            // The report has no tints of men and women: its style with names in their colours is the nearest.
+                            let theme = match settings.colors {
+                                WheelColors::Lines => "lignees",
+                                WheelColors::Generations => "degrade",
+                                WheelColors::Genders => "epure",
+                            };
+                            view.set_option(
+                                "theme",
+                                saga_calc::pyvalue::PyValue::Str(theme.to_owned()),
+                                cx,
+                            );
+                        } else {
+                            view.open("ancestor_chart", window, cx);
+                        }
                         view.set_option(
                             "maxgen",
                             saga_calc::pyvalue::PyValue::Int(generations),
@@ -5919,6 +5948,8 @@ impl Workspace {
             self.select(&start, cx);
         }
         self.refresh_section(cx);
+        self.tree_view
+            .update(cx, |view, cx| view.set_search_index(None, cx));
         self.search.update(cx, |panel, cx| {
             panel.set_index(None, cx);
             if !panel.rules.is_empty() {
