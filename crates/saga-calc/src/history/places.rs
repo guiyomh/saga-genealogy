@@ -141,16 +141,11 @@ fn areas_of(db: &dyn ReadDb, handle: &str) -> Result<(Vec<AreaRef>, Vec<String>)
                 name,
             });
         }
-        // The field next to the commune is the smallest: the département before the region. A lone field, "Bourg (Aisne)", may be either.
-        let lone = country.as_ref().map(|c| c.name().to_owned());
-        region = fields
-            .into_iter()
-            .next()
-            .or(lone)
-            .map(|name| AreaRef::Name {
-                kind: AreaKind::Region,
-                name,
-            });
+        // The field next to the commune is the smallest: the département before the region.
+        region = fields.into_iter().next().map(|name| AreaRef::Name {
+            kind: AreaKind::Region,
+            name,
+        });
     }
     Ok((country.into_iter().chain(region).collect(), items))
 }

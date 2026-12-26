@@ -72,6 +72,8 @@ pub enum ToolId {
     NormalizeSources,
     /// "Tidy the places", a Saga addition.
     NormalizePlaces,
+    /// "Preload the history of the places", a Saga addition.
+    History,
     /// "Add the images from Geneanet", a Saga addition.
     Geneanet,
     /// "Compare with another tree", a Saga addition.
@@ -94,7 +96,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 10] = [
+pub const TOOLS: [ToolInfo; 11] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -123,6 +125,12 @@ pub const TOOLS: [ToolInfo; 10] = [
         id: ToolId::NormalizePlaces,
         name: "Tidy the places",
         description: "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates.",
+        category: Category::Tidy,
+    },
+    ToolInfo {
+        id: ToolId::History,
+        name: "Preload the history of the places",
+        description: "Asks Wikidata, once, for the wars, epidemics and revolutions of the countries and regions where the people of your tree lived, so that every sheet shows them at once with “With history”.",
         category: Category::Tidy,
     },
     ToolInfo {
@@ -186,6 +194,7 @@ impl ToolId {
             ToolId::Geneanet => "media",
             ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",
+            ToolId::History => "events",
             ToolId::Check => "tool-check",
             ToolId::RemoveUnused => "tool-unused",
             ToolId::Verify => "tool-verify",

@@ -33,7 +33,7 @@ impl HistorySource for FakeWikidata {
         let rows = if query.contains("Q12184") {
             vec![row(
                 "Q486633",
-                "1889–1890 pandemic",
+                "pandemic of 1889–1890",
                 "1889-05-01",
                 "1890-12-01",
                 "0",
@@ -175,7 +175,8 @@ async fn the_sheet_shows_the_history_once_it_is_searched(cx: &mut TestAppContext
         [
             ("American Civil War", "1861–1865", Some("5–9 years"), "USA"),
             (
-                "1889–1890 pandemic",
+                // A name of Wikidata gets its capital.
+                "Pandemic of 1889–1890",
                 "1889–1890",
                 Some("33–35 years"),
                 "World"
@@ -216,5 +217,76 @@ async fn the_sheet_shows_the_history_once_it_is_searched(cx: &mut TestAppContext
             .map(|l| l.title.clone())
             .collect()
     });
-    assert_eq!(titles, ["1889–1890 pandemic"]);
+    assert_eq!(titles, ["Pandemic of 1889–1890"]);
+}
+
+/// "Preload the history of the places" lists the areas of the tree, asks Wikidata for those the tables do not have, and a second run has nothing left to ask.
+#[gpui::test]
+async fn the_tool_preloads_the_history_of_the_tree(cx: &mut TestAppContext) {
+    use saga_app::history::AreaState;
+    use saga_app::tools::ToolId;
+    let (workspace, mut cx, _dir, requests) = open(cx, "history-tool").await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    tools.update(&mut cx, |v, cx| v.open(ToolId::History, cx));
+    cx.run_until_parked();
+    let rows = tools.read_with(&cx, |v, _| v.history.clone().unwrap());
+    // The world first, then the countries, then the regions; nothing was asked to list them.
+    assert_eq!(rows[0].people, None);
+    let usa = rows
+        .iter()
+        .position(|row| row.area.name() == "USA")
+        .unwrap();
+    assert_eq!(rows[usa].area.kind(), saga_calc::history::AreaKind::Country);
+    assert!(rows[usa].people.unwrap() > 100);
+    assert!(rows.iter().all(|row| row.state == AreaState::ToSearch));
+    assert_eq!(requests.load(Ordering::Relaxed), 0);
+
+    tools.update(&mut cx, |v, cx| v.search_history(cx));
+    for _ in 0..2000 {
+        if tools.read_with(&cx, |v, _| !v.history_running()) {
+            break;
+        }
+        cx.background_executor
+            .advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+        std::thread::sleep(std::time::Duration::from_millis(2));
+    }
+    let (rows, outcome) = tools.read_with(&cx, |v, _| {
+        (
+            v.history.clone().unwrap(),
+            v.history_outcome.clone().unwrap().unwrap(),
+        )
+    });
+    assert_eq!(rows[0].state, AreaState::Found(1));
+    assert_eq!(rows[usa].state, AreaState::Found(1));
+    // The other names of the example tree are no country and no region of the test's Wikidata.
+    let others = rows
+        .iter()
+        .enumerate()
+        .filter(|(index, _)| ![0, usa].contains(index));
+    assert!(others.clone().count() > 10);
+    assert!(
+        others
+            .into_iter()
+            .all(|(_, row)| row.state == AreaState::Unknown)
+    );
+    assert_eq!(
+        (outcome.asked, outcome.events, outcome.stopped),
+        (2, 2, None)
+    );
+    assert!(rows.iter().all(|row| !row.to_search()));
+
+    // The sheet then shows the history without a question.
+    workspace.update_in(&mut cx, |ws, _, cx| ws.set_sheet_with_history(true, cx));
+    cx.run_until_parked();
+    let history = workspace.read_with(&cx, |ws, _| ws.sheet_history().cloned().unwrap());
+    assert_eq!(history.lines.len(), 2);
+    assert!(history.missing.is_empty());
+
+    // A second run asks nothing.
+    let asked = requests.load(Ordering::Relaxed);
+    tools.update(&mut cx, |v, cx| v.search_history(cx));
+    cx.run_until_parked();
+    assert!(tools.read_with(&cx, |v, _| !v.history_running()));
+    assert_eq!(requests.load(Ordering::Relaxed), asked);
 }

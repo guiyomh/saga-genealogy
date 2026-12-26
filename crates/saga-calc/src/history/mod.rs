@@ -132,7 +132,7 @@ impl HistoryEvent {
         self.end.map_or(self.start.year, |end| end.year)
     }
 
-    /// Whether it is worth a line among the events of a country or of the world. A war needs three battles in the country (one skirmish brings the American Civil War to France), fifteen Wikipedias, an end, and fifty years at most (the Crusades and the Cold War of two centuries are periods, not events); an epidemic or a revolution ten Wikipedias; a pandemic fifteen and an end.
+    /// Whether it is worth a line among the events of a country or of the world. A war needs three battles in the country (one skirmish brings the American Civil War to France), fifteen Wikipedias, an end, and forty years at most (the Crusades of two centuries and the Cold War are periods, not events; the French Wars of Religion, thirty-six years, are kept); an epidemic or a revolution ten Wikipedias; a pandemic fifteen and an end.
     pub fn of_note(&self) -> bool {
         if self.label_fr.is_empty() && self.label_en.is_empty() {
             return false;
@@ -155,7 +155,7 @@ impl HistoryEvent {
 /// The fewest battles in a country for a war to be one of its wars.
 pub const MIN_BATTLES: i64 = 3;
 /// The longest war that is shown.
-pub const MAX_WAR_YEARS: i64 = 50;
+pub const MAX_WAR_YEARS: i64 = 40;
 /// A local event that is part of no war shown needs this many Wikipedias, unless it took place where the person lived.
 pub const MIN_LOCAL_SITELINKS: i64 = 5;
 /// The most local events listed under a war.
@@ -483,6 +483,9 @@ mod tests {
         assert!(!war.of_note());
         // Two centuries of crusades are a period.
         assert!(!event("c", Category::War, 1095, 1291, 171).of_note());
+        // So is the Cold War, which Wikidata gives France as a war; the Wars of Religion are not.
+        assert!(!event("k", Category::War, 1945, 1991, 211).of_note());
+        assert!(event("r", Category::War, 1562, 1598, 60).of_note());
         let mut aids = event("a", Category::Pandemic, 1959, 1959, 213);
         aids.end = None;
         assert!(!aids.of_note());

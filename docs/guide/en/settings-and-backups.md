@@ -43,6 +43,7 @@ Your tree stays on your computer. Saga goes to the Internet only to:
 - show the media whose address is on the web, as soon as you open **Media** (except those of the archives' sites);
 - show the maps, which come from OpenStreetMap;
 - look places up on Wikidata, with their name and code only;
+- look up the history of places on Wikidata, with their code only, when you ask for it;
 - download the reading model, if you ask for it.
 
 If you connect an [AI assistant](ai-assistant.md) to your tree yourself, what it reads, images included, is sent to the company that runs it.

@@ -8,7 +8,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 
 use saga_calc::ReadDb;
 use saga_calc::history::fetch::{HistorySource, Outcome, fetch};
-use saga_calc::history::places::{AreaRef, Known, known, visits};
+use saga_calc::history::places::{AreaRef, Known, item, known, tree_areas, visits};
 use saga_calc::history::store::Store;
 use saga_calc::history::{AreaEvents, AreaKind, HistoryEvent, Shown, WORLD, Ymd, select};
 use saga_date::Date;
@@ -76,6 +76,15 @@ fn names(areas: &[&AreaRef]) -> String {
     names.join(", ")
 }
 
+/// A name of Wikidata as a title: French labels start in lowercase ("guerre de Sécession").
+fn capital(label: &str) -> String {
+    let mut letters = label.chars();
+    match letters.next() {
+        Some(first) => first.to_uppercase().chain(letters).collect(),
+        None => String::new(),
+    }
+}
+
 /// The most local events named on the line itself; the panel has them all.
 const IN_SUMMARY: usize = 3;
 
@@ -139,7 +148,7 @@ fn line(
             _ => event.start.year.to_string(),
         },
         age: birth.and_then(|birth| age_span(birth, from, until)),
-        title: event.label(language).to_owned(),
+        title: capital(event.label(language)),
         scope: scope.join(", "),
         summary,
         dates: match event.end {
@@ -305,4 +314,64 @@ pub fn search(
         },
     )
     .map_err(|e| e.to_string())
+}
+
+/// What the tables have of an area, for the preloading tool.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum AreaState {
+    /// Asked, with the number of its events.
+    Found(usize),
+    /// Never asked, or more than six months ago.
+    ToSearch,
+    /// The last question failed.
+    Failed(String),
+    /// A name of a title that is no country and no region on Wikidata.
+    Unknown,
+}
+
+/// A line of the preloading tool: an area the people of the tree lived in.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AreaRow {
+    pub area: AreaRef,
+    /// The number of people who have an event there; `None` for the world.
+    pub people: Option<usize>,
+    pub state: AreaState,
+}
+
+impl AreaRow {
+    /// Whether a run of the tool asks for it.
+    pub fn to_search(&self) -> bool {
+        matches!(self.state, AreaState::ToSearch | AreaState::Failed(_))
+    }
+}
+
+/// The areas of a tree with what the tables have of each, the world first: no request is made.
+pub fn tree_rows(db: &dyn ReadDb, store: &Store) -> Vec<AreaRow> {
+    let now = saga_db::clock::time() as i64;
+    let state = |area: &AreaRef| match item(store, area) {
+        Ok(Some(Some(id))) => match store.request(&id) {
+            Ok(Some(request)) => match request.result {
+                Ok(found) if !request.stale(now) => AreaState::Found(found),
+                Ok(_) => AreaState::ToSearch,
+                Err(error) => AreaState::Failed(error),
+            },
+            _ => AreaState::ToSearch,
+        },
+        Ok(Some(None)) => AreaState::Unknown,
+        _ => AreaState::ToSearch,
+    };
+    let world = AreaRef::world();
+    let mut rows = vec![AreaRow {
+        state: state(&world),
+        area: world,
+        people: None,
+    }];
+    for (area, people) in tree_areas(db).unwrap_or_default() {
+        rows.push(AreaRow {
+            state: state(&area),
+            area,
+            people: Some(people),
+        });
+    }
+    rows
 }

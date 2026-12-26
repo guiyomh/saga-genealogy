@@ -65,7 +65,7 @@ Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où 
 - **jaune** : une partie seulement ;
 - **rouge** : aucune source, tout reste à rechercher.
 
-Sur la fiche, l'encart placé sous les boutons donne le détail, acte par acte. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches.
+Sur la fiche, l'encart placé sous les boutons donne le détail, acte par acte. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches ; cochez **Avec l'histoire** pour y voir [les guerres et les épidémies que la personne a traversées](ranger-apres-import.md#voir-lhistoire-quune-personne-a-traversée).
 
 ## Trouver son chemin
 
