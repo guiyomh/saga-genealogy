@@ -23,15 +23,13 @@ use crate::place_map::{Layer, PlaceMap, Projection};
 use crate::{editor, fonts, theme};
 
 /// The colours of the branches: fir green, blue, orange, purple.
-const COLORS: [u32; 4] = [0x0f6a62, 0x1e5fa8, 0xb4560f, 0x6a4a9c];
+pub const COLORS: [u32; 4] = [0x0f6a62, 0x1e5fa8, 0xb4560f, 0x6a4a9c];
 /// How far the line between two places bends, a share of its length, so that the branches do not hide one another.
 const BENDS: [f64; 4] = [-0.16, 0.14, -0.14, 0.12];
-/// The line that several branches follow together, once they have met.
-const JOINED: u32 = theme::INK;
 /// A line is drawn during the years before the branch arrives.
 const TRAVEL: i64 = 15;
-/// The width of the circle of a home that several branches share, in pixels, the largest.
-const HOME: f64 = 24.;
+/// The width of the circle of a home, in pixels, the largest.
+const HOME: f64 = 18.;
 /// How long "Play" takes from the first year to the last.
 const PLAY: Duration = Duration::from_secs(14);
 
@@ -102,11 +100,11 @@ fn progress(from: &Stop, to: &Stop, year: i64) -> f64 {
     (year - leaves).max(0) as f64 / (to.from - leaves).max(1) as f64
 }
 
-/// A branch at one of its homes; those that share it share one circle.
+/// A home drawn as a circle. Branches that share it share one, in the colour of the first of them: the father's, since his branches come before the mother's.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 struct Dot {
     color: u32,
-    /// The branch lives there in the year shown; otherwise it left.
+    /// A branch lives there in the year shown; otherwise it left.
     here: bool,
 }
 
@@ -114,8 +112,8 @@ struct Dot {
 #[derive(Default)]
 struct Drawing {
     routes: Vec<Route>,
-    /// By spot, the branches that have it for a home.
-    homes: BTreeMap<usize, Vec<Dot>>,
+    /// By spot.
+    homes: BTreeMap<usize, Dot>,
     /// By spot, the homes of the other lines only: their colour, and how far the longest move from or to them goes, in kilometres.
     others: BTreeMap<usize, (u32, f64)>,
     /// By spot, how many events.
@@ -301,11 +299,10 @@ impl MigrationView {
         spots
     }
 
-    /// The thick lines drawn, each with whether several branches share it.
-    pub fn main_lines(&self) -> Vec<bool> {
+    /// The colours of the thick lines drawn, in the order of the branches.
+    pub fn main_lines(&self) -> Vec<u32> {
         let routes = self.drawing().routes;
-        let main = routes.iter().filter(|r| r.main);
-        main.map(|r| r.color == JOINED).collect()
+        routes.iter().filter(|r| r.main).map(|r| r.color).collect()
     }
 
     fn drawing(&self) -> Drawing {
@@ -349,13 +346,12 @@ impl MigrationView {
                 if let Some(before) = s.checked_sub(1).map(|b| &branch.stops[b]) {
                     let part = progress(before, stop, self.year);
                     if part > 0. {
-                        // The same move the same year is that of descendants whom the branches share.
+                        // The same move the same year is that of descendants whom the branches share: one line, in the colour of the father's branch, the first.
                         let line = joined.entry((before.spot, stop.spot, stop.from));
                         match line {
                             Entry::Occupied(line) => {
                                 let line: &mut Route = &mut drawing.routes[*line.get()];
                                 line.part = line.part.max(part);
-                                line.color = JOINED;
                             }
                             Entry::Vacant(line) => {
                                 line.insert(drawing.routes.len());
@@ -366,9 +362,10 @@ impl MigrationView {
                 }
                 if stop.from <= self.year {
                     let here = now.is_some_and(|n| branch.stops[n].spot == stop.spot);
-                    let dots = drawing.homes.entry(stop.spot).or_default();
-                    if !dots.iter().any(|d| d.color == color) {
-                        dots.push(Dot { color, here });
+                    let home = drawing.homes.entry(stop.spot);
+                    let home = home.or_insert(Dot { color, here });
+                    if here && !home.here {
+                        *home = Dot { color, here };
                     }
                 }
             }
@@ -485,7 +482,7 @@ impl MigrationView {
             )
             .child(muted(match self.mode {
                 Mode::Journeys => tr(
-                    "The thick line follows a branch from one home to the next, from father to father, down to the person. The thin lines are the moves of its other ancestors. Once branches have met, a single dark line and a circle of their colours stand for them all.",
+                    "The thick line follows a branch from one home to the next, from father to father, down to the person. The thin lines are the moves of its other ancestors. Once branches have met, they share one line, in the colour of the father's.",
                 ),
                 Mode::Density => tr(
                     "The larger the spot, the more events of the ancestors took place there: births, marriages, deaths.",
@@ -779,64 +776,6 @@ fn dot(diameter: f32, color: u32, full: bool) -> gpui::Div {
         .bg(rgb(if full { color } else { theme::PANEL }))
 }
 
-/// The circle of a home: full in the colours of the branches that live there, else empty in those of the branches that left.
-fn home(dots: &[Dot]) -> AnyElement {
-    let here = dots.iter().any(|d| d.here);
-    let colors: Vec<u32> = dots
-        .iter()
-        .filter(|d| d.here == here)
-        .map(|d| d.color)
-        .collect();
-    let diameter = match (here, colors.len()) {
-        (true, 1) => 18.,
-        (true, _) => HOME as f32,
-        (false, _) => 14.,
-    };
-    if let [color] = colors[..] {
-        return dot(diameter, color, here).into_any_element();
-    }
-    canvas(
-        |_, _, _| {},
-        move |bounds, _, window, _| {
-            let (centre, radius) = (bounds.center(), diameter / 2.);
-            let sector = std::f32::consts::TAU / colors.len() as f32;
-            for (i, &color) in colors.iter().enumerate() {
-                let mut path = PathBuilder::fill();
-                path.move_to(centre);
-                const STEPS: usize = 24;
-                for step in 0..=STEPS {
-                    // From the left, so that two branches are one above the other.
-                    let angle =
-                        sector * (i as f32 + step as f32 / STEPS as f32) - std::f32::consts::PI;
-                    path.line_to(
-                        centre + point(px(radius * angle.cos()), px(radius * angle.sin())),
-                    );
-                }
-                path.close();
-                if let Ok(path) = path.build() {
-                    window.paint_path(path, rgb(color));
-                }
-            }
-            if !here {
-                let inner = px(radius - 3.);
-                window.paint_quad(
-                    gpui::fill(
-                        gpui::Bounds::new(
-                            centre - point(inner, inner),
-                            size(inner * 2., inner * 2.),
-                        ),
-                        rgb(theme::PANEL),
-                    )
-                    .corner_radii(inner),
-                );
-            }
-        },
-    )
-    .flex_none()
-    .size(px(diameter))
-    .into_any_element()
-}
-
 /// The points of the line from `a` to `b`, bent to one side, up to `part` of it.
 fn curve(a: (f64, f64), b: (f64, f64), bend: f64, part: f64) -> Vec<(f64, f64)> {
     let middle = (
@@ -867,8 +806,8 @@ fn label_place(
     view: &Projection,
 ) -> Option<[f64; 4]> {
     const HEIGHT: f64 = 20.;
-    let (left, right) = (at.0 - HOME / 2. - 1. - width, at.0 + HOME / 2. + 1.);
-    let (above, under) = (at.1 - HOME / 2. - 1. - HEIGHT, at.1 + HOME / 2. + 1.);
+    let (left, right) = (at.0 - HOME / 2. - 3. - width, at.0 + HOME / 2. + 3.);
+    let (above, under) = (at.1 - HOME / 2. - 3. - HEIGHT, at.1 + HOME / 2. + 3.);
     [
         (at.0 - width / 2., under),
         (at.0 - width / 2., above),
@@ -917,7 +856,7 @@ fn render_layer(
     let mut named: Vec<(usize, u8, usize)> = drawing
         .homes
         .iter()
-        .map(|(&spot, dots)| (spot, u8::from(!dots.iter().any(|d| d.here)), dots.len()))
+        .map(|(&spot, home)| (spot, u8::from(!home.here), 1))
         .chain(
             drawing
                 .others
@@ -1019,7 +958,7 @@ fn render_layer(
                 .bg(rgb(color))
                 .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
         }))
-        .children(drawing.homes.iter().map(|(&spot, dots)| {
+        .children(drawing.homes.iter().map(|(&spot, home)| {
             let (x, y) = at(spot);
             let name = spots[spot].name.clone();
             div()
@@ -1031,7 +970,11 @@ fn render_layer(
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(home(dots))
+                .child(dot(
+                    if home.here { HOME as f32 } else { 14. },
+                    home.color,
+                    home.here,
+                ))
                 .tooltip(move |window, cx| Tooltip::new(name.clone()).build(window, cx))
         }))
         .children(drawing.heat.iter().map(|(&spot, &events)| {

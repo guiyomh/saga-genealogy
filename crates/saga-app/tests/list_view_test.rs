@@ -537,7 +537,7 @@ async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
 /// The "Migrations" tab shows the branches of the home person: without filters nor detail panel, at the last year; a branch is hidden by a click, "Density" counts the events, "Play" starts again from the first year and stops at the last; another person can be chosen. No tile is downloaded.
 #[gpui::test]
 async fn place_list_migrations_tab(cx: &mut TestAppContext) {
-    use saga_app::migration_view::{MigrationEvent, Mode};
+    use saga_app::migration_view::{COLORS, MigrationEvent, Mode};
     use saga_app::place_list::PlaceList;
     init(cx);
     let dir = TempDir::new("migrations-tab");
@@ -580,20 +580,21 @@ async fn place_list_migrations_tab(cx: &mut TestAppContext) {
     });
     assert!(all > 0);
 
-    // A move that several branches share, the parents' or the person's, is one line.
+    // A move that several branches share, the parents' or the person's, is one line, in the colour of the first branch: the father's.
     view.read_with(&cx, |v, _| {
-        let mut moves = std::collections::HashMap::new();
-        for branch in &v.shown().data.branches {
+        let mut moves = std::collections::HashSet::new();
+        let (mut colors, mut shared) = (Vec::new(), 0);
+        for (i, branch) in v.shown().data.branches.iter().enumerate() {
             for pair in branch.stops.windows(2) {
-                let key = (pair[0].spot, pair[1].spot, pair[1].from);
-                *moves.entry(key).or_insert(0) += 1;
+                if moves.insert((pair[0].spot, pair[1].spot, pair[1].from)) {
+                    colors.push(COLORS[i % COLORS.len()]);
+                } else {
+                    shared += 1;
+                }
             }
         }
-        let lines = v.main_lines();
-        let shared = moves.values().filter(|&&n| n > 1).count();
         assert!(shared > 0, "the branches meet");
-        assert_eq!(lines.len(), moves.len());
-        assert_eq!(lines.iter().filter(|&&joined| joined).count(), shared);
+        assert_eq!(v.main_lines(), colors);
     });
 
     // Hidden, a branch takes its events off the map; shown again, they come back.
