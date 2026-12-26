@@ -2,13 +2,25 @@
 
 [Guide](README.md) · [English](../en/tidy-after-import.md)
 
-Un fichier GEDCOM apporte souvent des sources en désordre et des lieux écrits d'un seul tenant. Deux outils les rangent. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois.
+Un fichier GEDCOM apporte souvent des noms écrits de plusieurs façons, des sources en désordre et des lieux écrits d'un seul tenant. Trois outils y mettent de l'ordre. Chacun montre un aperçu : rien n'est écrit avant que vous cliquiez sur **Appliquer**, et le tout s'annule en une fois. Deux autres outils du même groupe ont leur propre page : **Ajouter les images de Geneanet**, dans [Récupérer vos images de Geneanet](actes-et-medias.md#récupérer-vos-images-de-geneanet), et **Comparer avec un autre arbre**, dans [Comparer avec un autre arbre](comparer.md).
+
+## Corriger les noms
+
+Un import mélange souvent « MOREAU », « Moreau » et « moreau ». L'outil les écrit tous de la même façon.
+
+1. Ouvrez **Outils**, puis **Corriger les noms**.
+2. Pour les noms, puis pour les prénoms, choisissez **Capitale + minuscules**, **MAJUSCULES**, **minuscules** ou **Ne pas changer**.
+3. Cliquez sur **Aperçu**, décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
+
+![L'aperçu des noms corrigés](../images/fr/correct-names.webp)
+
+Avec **Capitale + minuscules**, « DE LA TOUR » devient « de La Tour », et « McDonald » reste tel quel. Un accent absent des majuscules ne revient pas : « HELENE » devient « Helene ».
 
 ## Ranger les sources
 
 Après un import, chaque acte peut être devenu une source à part, dont le titre contient un lien vers le site des archives. L'outil en fait une bibliothèque rangée : un dépôt par service d'archives, une source par registre, une citation par acte.
 
-1. Ouvrez **Outils**, puis **Normaliser les sources à partir des liens web**.
+1. Ouvrez **Outils**, puis **Ranger les sources**.
 2. Cliquez sur **Aperçu**.
 3. Décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
 
@@ -22,7 +34,7 @@ Faites ce rangement **avant** de [télécharger les images des actes](actes-et-m
 
 « Laon, 02408, Aisne, Picardie, France » est un seul texte. L'outil en fait des lieux emboîtés (Laon, dans l'Aisne, en France), retrouve les communes sur Wikidata avec leur nom officiel et leurs coordonnées, et réunit les lieux en double.
 
-1. Ouvrez **Outils**, puis **Normaliser les lieux**.
+1. Ouvrez **Outils**, puis **Ranger les lieux**.
 2. Demandez l'aperçu. Il faut Internet ; seuls les noms et les codes des lieux sont envoyés à Wikidata, jamais les personnes.
 3. Vérifiez les fusions douteuses, décochées au départ, puis cliquez sur **Appliquer**.
 
@@ -30,6 +42,8 @@ Les lieux qui ont des coordonnées apparaissent ensuite sur une carte, dans **Li
 
 ## Vérifier l'arbre
 
-- **Vérifier les données** signale ce qui paraît impossible ou rare : une mère de 70 ans, un décès avant une naissance.
-- **Rechercher une boucle dans la base de données** trouve les personnes qui seraient leur propre ancêtre.
-- **Vérifier et réparer la base de données** corrige les liens cassés. Laissez cochée la sauvegarde qu'il propose de faire avant.
+Dans **Outils**, sous **Contrôler l'arbre** :
+
+- **Chercher les incohérences** signale ce qui paraît impossible ou rare : une mère de 70 ans, un décès avant une naissance, quelqu'un qui serait son propre ancêtre. Il ne modifie rien.
+- **Supprimer les éléments inutilisés** liste les évènements, sources, lieux, médias et notes que plus rien n'utilise, et supprime ceux que vous choisissez.
+- **Réparer l'arbre** cherche ce qui est abîmé dans le fichier : liens cassés entre les fiches, fiches vides, identifiants en double, fichiers de médias introuvables. **Vérifier l'arbre** ne change rien : Saga vous montre chaque correction qu'il propose, et la fiche concernée. Il ne corrige qu'après votre accord, et fait d'abord une copie de l'arbre, datée, que vous pouvez ouvrir.

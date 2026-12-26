@@ -288,6 +288,8 @@ pub struct NoteRow {
     /// Edited here; a note with links or styles is edited in the note editor.
     pub plain: bool,
     pub text: Entity<TextareaState>,
+    /// Taken off: it leaves its object when the page is saved.
+    pub off: bool,
 }
 
 impl NoteRow {
@@ -315,17 +317,21 @@ impl NoteRow {
             original,
             plain,
             text,
+            off: false,
         }
     }
 
     pub fn value(&self, cx: &App) -> String {
+        if self.off {
+            return String::new();
+        }
         self.text.read(cx).value().to_string()
     }
 
     /// What the row saves; `None` when it changes nothing.
     pub fn form(&self, cx: &App) -> Option<NoteForm> {
         let text = self.value(cx);
-        (self.plain && text != self.original).then(|| NoteForm {
+        ((self.plain || self.off) && text != self.original).then(|| NoteForm {
             handle: self.handle.clone(),
             text,
         })

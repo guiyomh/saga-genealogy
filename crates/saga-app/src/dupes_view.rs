@@ -13,6 +13,7 @@ use saga_usecases::merge::{self, DuplicatePair};
 use crate::editor::{button, chip};
 use crate::i18n::tr;
 use crate::sheet_view::colors;
+use crate::tools::ToolId;
 use crate::{fonts, theme};
 
 /// What the screen asks of the workspace.
@@ -397,7 +398,7 @@ impl Render for DupesView {
                     .text_size(px(26.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::INK))
-                    .child(tr("Find Possible Duplicate People")),
+                    .child(ToolId::FindDuplicates.name()),
             )
             .when(!self.status.is_empty(), |d| {
                 d.child(
@@ -419,7 +420,7 @@ impl Render for DupesView {
         div()
             .id("dupes")
             .role(Role::Main)
-            .aria_label(tr("Find Possible Duplicate People"))
+            .aria_label(ToolId::FindDuplicates.name())
             .flex_1()
             .min_w_0()
             .h_full()

@@ -6,7 +6,7 @@ Les doublons arrivent surtout après un import, ou quand deux branches se rejoig
 
 ## Les personnes en double
 
-1. Ouvrez **Outils**, puis **Recherche des doublons**.
+1. Ouvrez **Outils**, puis **Personnes en double**.
 2. Gardez le seuil **Bas** pour trouver le plus de paires, puis cliquez sur **Lancer la recherche**. **Haut** ne montre que les ressemblances les plus fortes.
 3. Choisissez une paire. Le panneau de droite dit pourquoi Saga la propose : ce qui est identique, et ce qui diffère.
 
@@ -28,7 +28,7 @@ Pour fusionner deux personnes que Saga n'a pas rapprochées, ouvrez la fiche de 
 
 Un même acte peut être cité plusieurs fois : pour la naissance, pour le père, pour la mère…
 
-1. Ouvrez **Outils**, puis **Chercher les actes en double**, et cliquez sur **Recherche**.
+1. Ouvrez **Outils**, puis **Actes en double**, et cliquez sur **Recherche**.
 2. Parcourez les onglets :
 
 | Onglet | Ce qu'il montre |
@@ -42,8 +42,6 @@ Un même acte peut être cité plusieurs fois : pour la naissance, pour le père
 3. Cochez les citations qui désignent bien le même acte, puis cliquez sur **Fusionner**. Leurs notes, images et liens vont à la première cochée.
 
 ![Des actes en double](../images/fr/duplicate-records.webp)
-
-Préférez cet outil à **Fusion des citations**, qui fusionne d'un coup, sans aperçu, toutes les citations de même source et de même page.
 
 ## Revenir en arrière
 

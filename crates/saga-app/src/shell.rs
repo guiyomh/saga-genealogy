@@ -51,6 +51,7 @@ use crate::reading::ReadingEvent;
 use crate::record_editor::{
     AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
 };
+use crate::relationship_view::{RelationshipEvent, RelationshipView};
 use crate::reorder_editor::ReorderEditor;
 use crate::reports_view::ReportsView;
 use crate::search::{self, Kind, SearchIndex, SearchRule};
@@ -466,6 +467,8 @@ pub struct Workspace {
     pub(crate) collaboration: crate::collaboration::Collaboration,
     /// The Tools section (D23 to D27).
     tools: Entity<ToolsView>,
+    /// "Relationship with…" of the person sheet, when open.
+    relationship: Option<Entity<RelationshipView>>,
     /// The Reports section (`crate::reports_view`).
     reports: Entity<ReportsView>,
     /// The find duplicates screen (D10), the merge dialog (D11, D11 bis) and the "Merge with…" search.
@@ -593,14 +596,12 @@ impl Workspace {
         })
         .detach();
         cx.on_app_quit(|this, _| {
-            if crate::preferences::get_bool("database.backup-on-exit") {
-                this.autobackup();
-            }
-            this.close_current();
-            this.end_collaboration();
+            this.leave();
             async {}
         })
         .detach();
+        // Closing the last window quits too, but the workspace goes with its window, before the application says that it quits.
+        cx.on_release(|this, _| this.leave()).detach();
         Workspace {
             rail_collapsed: false,
             list_collapsed: false,
@@ -660,6 +661,7 @@ impl Workspace {
             lists,
             sourcing_filter: None,
             welcome,
+            relationship: None,
             tools,
             reports,
             merges: Merges::default(),
@@ -3581,6 +3583,7 @@ impl Workspace {
         if self.section_enabled(section) && (self.tree.is_some() || section.without_tree()) {
             self.put_page_aside(cx);
             self.merges.dupes_shown = false;
+            self.relationship = None;
             self.section = section;
             self.refresh_section(cx);
         }
@@ -4511,6 +4514,7 @@ impl Workspace {
             }
             ToolsEvent::Open(key, handle) => self.open_object(*key, handle, window, cx),
             ToolsEvent::ViewCitation(handle) => self.view_citation(handle, window, cx),
+            ToolsEvent::OpenBackup(path) => self.open_path(path.clone(), false, window, cx),
             ToolsEvent::OpenFamily(id) => {
                 if let Some(handle) = saga_id(self, ObjKey::Family, id) {
                     self.open_object(ObjKey::Family, &handle, window, cx);
@@ -4526,13 +4530,48 @@ impl Workspace {
         }
     }
 
+    /// "Relationship with…" from the person sheet: the Relationship Calculator about this person, in place of the sheet.
+    pub fn open_relationship(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(name) = self
+            .tree
+            .as_ref()
+            .and_then(|tree| tree.db.get_person_from_handle(person).ok())
+            .map(|p| {
+                saga_calc::display_name::displayer()
+                    .display(&p)
+                    .unwrap_or_default()
+            })
+        else {
+            return;
+        };
+        let workspace = cx.entity().downgrade();
+        let person = person.to_owned();
+        let view = cx.new(|cx| RelationshipView::new(workspace, person, name, window, cx));
+        cx.subscribe(&view, |this, _, event: &RelationshipEvent, cx| {
+            this.relationship = None;
+            if let RelationshipEvent::Show(handle) = event {
+                this.select(handle, cx);
+            }
+            cx.notify();
+        })
+        .detach();
+        let filter = view.read(cx).filter.clone();
+        filter.update(cx, |state, cx| state.focus(window, cx));
+        self.relationship = Some(view);
+        cx.notify();
+    }
+
+    /// The "Relationship with…" screen, when open.
+    pub fn relationship_view(&self) -> Option<&Entity<RelationshipView>> {
+        self.relationship.as_ref()
+    }
+
     /// Run one step of a tool on the open tree, at once (the tests run tools so): whether the next step may run.
     pub fn run_tool_step(&mut self, step: ToolRequest, cx: &mut Context<Self>) -> bool {
-        let active = self.selected.clone();
         let Some(tree) = &mut self.tree else {
             return false;
         };
-        let outcome = crate::tools_view::run(&self.tools, tree, active.as_deref(), step, cx);
+        let outcome = crate::tools_view::run(&self.tools, tree, step, cx);
         if let Some(message) = outcome.changed {
             self.changed(Some(message), cx);
         }
@@ -5037,6 +5076,7 @@ impl Workspace {
         if self.selected.as_deref() != Some(handle) {
             self.name_form = None;
             self.association_form = None;
+            self.relationship = None;
             self.sheet_scroll.set_offset(gpui::Point::default());
         }
         self.selected = Some(handle.to_owned());
@@ -5608,6 +5648,15 @@ impl Workspace {
         cx.notify();
     }
 
+    /// Leave Saga: the backup on exit, then the tree closes and its lock goes. Nothing is left to do the second time.
+    fn leave(&mut self) {
+        if crate::preferences::get_bool("database.backup-on-exit") {
+            self.autobackup();
+        }
+        self.close_current();
+        self.end_collaboration();
+    }
+
     /// An automatic backup when its time has come (`preferences`, "Autobackup").
     fn backup_tick(&mut self, cx: &mut Context<Self>) {
         if crate::preferences::autobackup_interval()
@@ -5625,20 +5674,20 @@ impl Workspace {
         if self.collaboration.visiting().is_some() {
             return None;
         }
-        let tree = self.tree.as_ref()?;
+        let tree = self.tree.as_mut()?;
         if tree.db.has_changed <= self.backed_up.1 {
             return None;
         }
         self.backed_up.1 = tree.db.has_changed;
-        match crate::tools::backup(&tree.db, &tree.path, &tree.title) {
+        match crate::tools::autobackup(&mut tree.db, &tree.path, &tree.title) {
             Ok(path) => {
                 self.status = SharedString::from(
                     tr("Backup saved: %s").replace("%s", &path.display().to_string()),
                 );
                 Some(path)
             }
-            Err(errors) => {
-                log::error!("automatic backup: {}", errors.join("; "));
+            Err(error) => {
+                log::error!("automatic backup: {error}");
                 self.status = SharedString::from(tr("Error saving backup data"));
                 None
             }
@@ -6695,6 +6744,13 @@ impl Workspace {
                                 this.reports.update(cx, |view, cx| view.show_overview(cx));
                             }))
                         };
+                        let relationship = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.close_sheet_menus();
+                                this.open_relationship(&person, window, cx)
+                            }))
+                        };
                         let toggle_more = || -> Navigate {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 let open = !this.sheet_more_open;
@@ -6734,6 +6790,7 @@ impl Workspace {
                             sheet_view::SheetFrame {
                                 in_tree: &in_tree,
                                 reports: &reports,
+                                relationship: &relationship,
                                 toggle_more: &toggle_more,
                                 more,
                                 locked: locked.is_some(),
@@ -6824,7 +6881,14 @@ impl Render for Workspace {
                         && self.section != Section::Tools
                         && self.section != Section::Reports
                         && !self.section.is_list(),
-                    |d| d.child(self.render_person(cx)),
+                    |d| match self
+                        .relationship
+                        .clone()
+                        .filter(|_| self.section == Section::Person)
+                    {
+                        Some(view) => d.child(view),
+                        None => d.child(self.render_person(cx)),
+                    },
                 )
                 .into_any_element()
         } else {

@@ -110,7 +110,7 @@ impl Message {
         }
     }
 
-    fn error(title: impl Into<String>, detail: impl Into<String>) -> Self {
+    pub(crate) fn error(title: impl Into<String>, detail: impl Into<String>) -> Self {
         Message {
             kind: MessageKind::Error,
             title: title.into(),

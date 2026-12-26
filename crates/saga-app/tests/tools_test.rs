@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): the tools grouped as Gramps' Tools dialog groups them, the report of "Check and Repair Database" as cards and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, "Find database loop", each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's ten tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -9,11 +9,9 @@ use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::tools::{
-    self, Category, CheckOutcome, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel,
-    backup_name, report_cards,
+    self, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
 };
 use saga_app::tools_view::{Screen, ToolRequest};
-use saga_calc::tool::check::check;
 use saga_calc::tool::findloop::FindLoop;
 use saga_calc::tool::removeunused::collect_unused;
 use saga_calc::tool::verify::{Verify, VerifyOptions};
@@ -44,76 +42,48 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// `build_plugin_tree`: the categories by key (Family Tree Processing, Family Tree Repair, Utilities), the tools of each by name.
+/// Saga's own list, by decision of the user: ten tools in three groups, in a chosen order.
 #[test]
-fn tools_are_grouped_as_gramps_groups_them() {
+fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
-    let grouped: Vec<(Category, Vec<String>)> = tools::grouped()
+    let grouped: Vec<(String, Vec<String>)> = tools::grouped()
         .into_iter()
-        .map(|(c, tools)| (c, tools.into_iter().map(ToolId::name).collect()))
+        .map(|(c, tools)| (c.label(), tools.into_iter().map(ToolId::name).collect()))
         .collect();
+    let group = |label: &str, tools: &[&str]| {
+        (
+            label.to_owned(),
+            tools.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>(),
+        )
+    };
     assert_eq!(
         grouped,
         vec![
-            (
-                Category::Processing,
-                vec![
-                    "Add the images from Geneanet".to_owned(),
-                    "Find Possible Duplicate People".to_owned(),
-                    "Find duplicate records".to_owned(),
-                    "Merge Citations".to_owned(),
-                    "Normalise places".to_owned(),
-                    "Normalise sources from web links".to_owned(),
+            group("Duplicates", &["Duplicate people", "Duplicate records"]),
+            group(
+                "Tidy after an import",
+                &[
+                    "Correct the names",
+                    "Tidy the sources",
+                    "Tidy the places",
+                    "Add the images from Geneanet",
+                    "Compare with another tree"
                 ]
             ),
-            (
-                Category::Repair,
-                vec![
-                    "Check and Repair Database".to_owned(),
-                    "Rebuild Gender Statistics".to_owned(),
-                    "Rebuild Reference Maps".to_owned(),
-                    "Rebuild Secondary Indexes".to_owned(),
-                    "Remove Unused Objects".to_owned(),
-                ]
-            ),
-            (
-                Category::Utilities,
-                vec![
-                    "Find database loop".to_owned(),
-                    "Relationship Calculator".to_owned(),
-                    "Verify the Data".to_owned(),
+            group(
+                "Check the tree",
+                &[
+                    "Find inconsistencies",
+                    "Remove unused items",
+                    "Repair the tree"
                 ]
             ),
         ]
     );
-    assert_eq!(Category::Repair.label(), "Family Tree Repair");
-    assert!(ToolId::Check.is_batch() && ToolId::MergeCitations.is_batch());
-    assert!(!ToolId::RemoveUnused.is_batch());
 }
 
-#[test]
-fn report_cards_split_the_report() {
-    let text = "2 broken child/family links were fixed\n\tA was removed from the family of B\n\tC was removed from the family of D\n1 family with no parents or children found, removed.\n\tF0001\n3 empty objects removed:\n   1 person objects\n   2 family objects\n";
-    let cards = report_cards(text);
-    assert_eq!(cards.len(), 3);
-    assert_eq!(cards[0].title, "2 broken child/family links were fixed");
-    assert_eq!(
-        cards[0].details,
-        vec![
-            "A was removed from the family of B",
-            "C was removed from the family of D"
-        ]
-    );
-    assert_eq!(cards[1].details, vec!["F0001"]);
-    assert_eq!(
-        cards[2].details,
-        vec!["1 person objects", "2 family objects"]
-    );
-}
-
-/// Gramps' example with a child removed behind its family's back: a broken child/family link.
-fn broken_example() -> DbGeneric {
-    let mut db = example_db();
+/// Remove a child behind its family's back: a broken child/family link.
+fn break_a_link(db: &mut DbGeneric) {
     let family: Family = db
         .iter_objects::<Family>()
         .flatten()
@@ -123,61 +93,87 @@ fn broken_example() -> DbGeneric {
     let mut trans = db.transaction_begin("break", false);
     db.remove(ObjKey::Person, &child, &mut trans);
     db.transaction_commit(&mut trans).unwrap();
-    db
 }
 
-/// The window's check gives the report `saga_calc::tool::check::check` prints, as cards.
+/// `ViewManager.__backup`: `<name>-<time>` next to the tree. The backup is a tree of its own, that opens, holds the same objects and the bookmarks not written yet, and says by its name that it is a backup.
 #[test]
-fn check_gives_the_report_of_saga_calc() {
+fn a_backup_is_a_tree() {
     saga_db::clock::set_fixed(Some(1_775_692_800.0));
-    let mut reference = broken_example();
-    let text = check(&mut reference, file_env()).unwrap().unwrap();
-    let mut db = broken_example();
-    match tools::run_check(&mut db, file_env()).unwrap() {
-        CheckOutcome::Report { text: got, cards } => {
-            assert_eq!(got, text);
-            assert_eq!(cards, report_cards(&text));
-            assert!(cards[0].title.contains("broken child/family link"));
-        }
-        other => panic!("{other:?}"),
-    }
-    // A second run finds nothing left to fix.
     assert_eq!(
-        tools::run_check(&mut db, file_env()).unwrap(),
-        CheckOutcome::NoErrors
+        backup_name("Example/Tree"),
+        "Example-Tree-2026-04-09-00-00-00"
     );
     saga_db::clock::set_fixed(None);
+    let dir = TempDir::new("tools-backup-copy");
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let person = db.get_person_handles().remove(0);
+    db.bookmarks.insert(0, person);
+    let backup = tools::backup(&mut db, &path, "Example").unwrap();
+    assert_eq!(backup.parent(), path.parent());
+    assert_eq!(backup.extension().unwrap(), "saga");
+    // The time of the name is to the second: a second backup never replaces the first.
+    let name = backup.file_stem().unwrap().to_string_lossy().into_owned();
+    assert!(db.save_copy(&backup, &name, None).is_err());
+    let copy = DbGeneric::load(&backup, true).unwrap();
+    assert_eq!(copy.get_dbname(), Some(name));
+    assert_ne!(copy.get_dbname(), db.get_dbname());
+    assert_eq!(copy.bookmarks.get(), db.bookmarks.get());
+    for key in saga_db::dbconst::ALL_KEYS {
+        assert_eq!(
+            copy.iter_raw_data(key).collect::<Vec<_>>(),
+            db.iter_raw_data(key).collect::<Vec<_>>()
+        );
+    }
+    db.close().unwrap();
 }
 
-/// `ViewManager.__backup`: `<name>-<time>.gramps` next to the tree, the whole tree in Gramps XML.
+/// Ten automatic backups of a tree are kept, the last ones. Nothing else goes: neither the tree, nor the backup of a repair, another tree's backups, a backup used since, one that is open, or a file of the user's with such a name.
 #[test]
-fn backup_writes_the_whole_tree_next_to_it() {
-    assert_eq!(
-        backup_name("Example/Tree", 1_775_692_800),
-        "Example-Tree-2026-04-09-00-00-00.gramps"
-    );
-    let dir = TempDir::new("tools-backup");
+fn the_oldest_automatic_backups_go() {
+    let now = std::time::SystemTime::now();
+    let secs = now.duration_since(std::time::UNIX_EPOCH).unwrap();
+    let at = |i: u64| saga_db::clock::set_fixed(Some((secs.as_secs() + i) as f64));
+    let dir = TempDir::new("tools-autobackup");
     let path = example_saga(&dir.file("example.saga"));
-    let db = DbGeneric::load(&path, true).unwrap();
-    let backup = tools::backup(&db, &path, "Example").unwrap();
-    assert_eq!(backup.parent(), path.parent());
-    assert!(
-        backup
-            .file_name()
-            .unwrap()
-            .to_string_lossy()
-            .starts_with("Example-")
-    );
-    let mut copy = DbGeneric::new();
-    exchange::import_file(&mut copy, &backup, None, Box::new(NoUser)).unwrap();
-    assert_eq!(
-        copy.get_number_of(ObjKey::Person),
-        db.get_number_of(ObjKey::Person)
-    );
-    assert_eq!(
-        copy.get_number_of(ObjKey::Family),
-        db.get_number_of(ObjKey::Family)
-    );
+    let other = dir.file("other.saga");
+    std::fs::copy(&path, &other).unwrap();
+    let mut db = DbGeneric::load(&path, false).unwrap();
+
+    at(0);
+    let repair = tools::backup(&mut db, &path, "Example").unwrap();
+    at(1);
+    let used = tools::autobackup(&mut db, &path, "Example").unwrap();
+    std::fs::File::options()
+        .write(true)
+        .open(&used)
+        .unwrap()
+        .set_modified(now + std::time::Duration::from_secs(3600))
+        .unwrap();
+    at(2);
+    let open = tools::autobackup(&mut db, &path, "Example").unwrap();
+    saga_db::utils::write_lock_file(&open).unwrap();
+    // The other tree has the same name and the same folder.
+    let mut twin = DbGeneric::load(&other, false).unwrap();
+    at(3);
+    let twins = tools::autobackup(&mut twin, &other, "Example").unwrap();
+    twin.close().unwrap();
+    let mine = dir.file("Example-2020-01-01-00-00-00.saga");
+    std::fs::copy(&other, &mine).unwrap();
+
+    let backups: Vec<_> = (10..22)
+        .map(|i| {
+            at(i);
+            tools::autobackup(&mut db, &path, "Example").unwrap()
+        })
+        .collect();
+    saga_db::clock::set_fixed(None);
+    let kept: Vec<bool> = backups.iter().map(|b| b.exists()).collect();
+    assert_eq!(kept, [vec![false; 2], vec![true; 10]].concat());
+    for file in [&path, &other, &repair, &used, &open, &twins, &mine] {
+        assert!(file.exists(), "{}", file.display());
+    }
+    db.close().unwrap();
 }
 
 /// `VerifyResults`: the results of `Verify.run_the_tool` grouped by message, the marks, and the marks file.
@@ -318,12 +314,9 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         ToolId::Check,
         ToolId::Verify,
         ToolId::RemoveUnused,
-        ToolId::Rebuild,
-        ToolId::RebuildRefMap,
-        ToolId::RebuildGenderStat,
-        ToolId::MergeCitations,
-        ToolId::RelCalc,
         ToolId::NormalizeSources,
+        ToolId::NormalizeNames,
+        ToolId::NormalizePlaces,
         ToolId::DuplicateRecords,
     ] {
         let button = cx
@@ -333,53 +326,286 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
         cx.run_until_parked();
         assert_eq!(tools.read_with(&cx, |v, _| v.screen), Screen::Tool(tool));
     }
-    // "Find database loop" runs as it opens, as Gramps' window does.
-    let button = cx.debug_bounds("tool-FindLoop").unwrap();
+    // "Duplicate people" opens the duplicates screen.
+    let button = cx.debug_bounds("tool-FindDuplicates").unwrap();
     cx.simulate_click(button.center(), Modifiers::none());
-    cx.executor()
-        .advance_clock(std::time::Duration::from_millis(100));
     cx.run_until_parked();
-    let expected = workspace.read_with(&cx, |ws, _| FindLoop::run(&ws.tree().unwrap().db).unwrap());
-    tools.read_with(&cx, |v, _| {
-        assert_eq!(v.screen, Screen::Tool(ToolId::FindLoop));
-        assert!(v.running.is_none());
-        assert_eq!(v.loops.as_ref(), Some(&expected));
-    });
+    assert!(workspace.read_with(&cx, |ws, _| ws.duplicates_shown()));
 }
 
-/// Check and repair from the window: the backup first, then the report; the backup is a Gramps XML file next to the tree.
+/// "Find inconsistencies" looks for the loops too, and shows them above the warnings.
 #[gpui::test]
-async fn check_and_repair_backs_up_then_reports(cx: &mut TestAppContext) {
-    let dir = TempDir::new("tools-check");
+async fn inconsistencies_show_the_loops(cx: &mut TestAppContext) {
+    use saga_model::childref::ChildRef;
+    let dir = TempDir::new("tools-loops");
+    tools::set_marks_dir(Some(dir.file("marks")));
     let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let run = |cx: &mut VisualTestContext| {
+        for step in tools.read_with(cx, |v, _| v.verify_steps()) {
+            assert!(workspace.update(cx, |ws, cx| ws.run_tool_step(step, cx)));
+        }
+    };
+    run(&mut cx);
+    assert_eq!(tools.read_with(&cx, |v, _| v.loops.clone()), Some(vec![]));
+    assert!(tools.read_with(&cx, |v, _| v.verify.is_some()));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("loop-none").is_some());
+
+    // Another tree, with a father who is his own child.
+    let path = example_saga(&dir.file("loop.saga"));
+    {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        let mut family: Family = db
+            .iter_objects::<Family>()
+            .flatten()
+            .find(|f| f.get_father_handle().is_some())
+            .unwrap();
+        let mut child = ChildRef::new();
+        child.r#ref = family.get_father_handle().cloned();
+        family.add_child_ref(child);
+        let mut trans = db.transaction_begin("loop", false);
+        db.commit(&mut family, &mut trans, None);
+        db.transaction_commit(&mut trans).unwrap();
+        db.close().unwrap();
+    }
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    cx.run_until_parked();
+    assert!(tools.read_with(&cx, |v, _| v.loops.is_none()));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
+    run(&mut cx);
+    let expected = workspace.read_with(&cx, |ws, _| FindLoop::run(&ws.tree().unwrap().db).unwrap());
+    assert!(!expected.is_empty());
+    assert_eq!(tools.read_with(&cx, |v, _| v.loops.clone()), Some(expected));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("loop-row-0").is_some());
+    assert!(cx.debug_bounds("loop-none").is_none());
+    assert!(cx.debug_bounds("verify-mark-all").is_some());
+    tools::set_marks_dir(None);
+}
+
+/// "Relationship with…" on the person sheet: the relationships of the person chosen, then back to the sheet.
+#[gpui::test]
+async fn the_sheet_tells_the_relationship_with_someone(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-relationship");
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let (home, father) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let home = db.get_default_handle().unwrap();
+        let person = db.get_person_from_handle(&home).unwrap();
+        let family = person.get_parent_family_handle_list().first().unwrap();
+        let family = db.get_family_from_handle(family).unwrap();
+        (home, family.get_father_handle().unwrap().clone())
+    });
+    workspace.update(&mut cx, |ws, cx| {
+        ws.set_section(Section::Person, cx);
+        ws.select(&home, cx);
+    });
+    cx.run_until_parked();
+    let more = cx.debug_bounds("sheet-more").expect("the menu");
+    cx.simulate_click(more.center(), Modifiers::none());
+    cx.run_until_parked();
+    let link = cx.debug_bounds("sheet-relationship").expect("the link");
+    cx.simulate_click(link.center(), Modifiers::none());
+    cx.run_until_parked();
+    let view = workspace
+        .read_with(&cx, |ws, _| ws.relationship_view().cloned())
+        .expect("the screen");
+    assert!(cx.debug_bounds("relcalc-person-0").is_some());
+    view.update(&mut cx, |v, cx| v.choose(father.clone(), cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        let result = v.result.as_ref().unwrap();
+        assert_eq!(v.person, home);
+        assert_eq!(result.other.handle, father);
+        assert!(!result.lines.is_empty());
+    });
+    let back = cx.debug_bounds("relationship-back").unwrap();
+    cx.simulate_click(back.center(), Modifiers::none());
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
+    // Back on the sheet, its menu closed.
+    assert!(cx.debug_bounds("sheet-more").is_some());
+    assert!(cx.debug_bounds("sheet-relationship").is_none());
+    // Another section, or another person, leaves the screen too.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_relationship(&home, window, cx)
+    });
+    workspace.update(&mut cx, |ws, cx| ws.select(&father, cx));
+    assert!(workspace.read_with(&cx, |ws, _| ws.relationship_view().is_none()));
+}
+
+/// "Correct the names" from the window: the preview writes nothing, a choice changed makes it again, an unticked writing is left out, Apply writes the rest in one change that Edit > Undo takes back.
+#[gpui::test]
+async fn correct_names_previews_then_applies(cx: &mut TestAppContext) {
+    use saga_calc::tool::normalizenames::{Case, Options, Part, find};
+    let dir = TempDir::new("tools-names");
+    let path = example_saga(&dir.file("example.saga"));
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let settle = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        for _ in 0..3 {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+        }
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let bounds = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}"));
+        cx.simulate_click(bounds.center(), Modifiers::none());
+        settle(cx);
+    };
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::NormalizeNames, cx));
+    settle(&mut cx);
+    click(&mut cx, "names-preview");
+    assert_eq!(
+        tools.read_with(&cx, |v, _| v.names.as_ref().unwrap().options),
+        Options::default()
+    );
+    for (part, case) in [(Part::Surname, Case::Upper), (Part::Given, Case::Keep)] {
+        tools.update(&mut cx, |v, cx| v.choose_case(part, case, cx));
+        settle(&mut cx);
+    }
+    let options = Options {
+        surname: Case::Upper,
+        given: Case::Keep,
+    };
+    let expected = workspace.read_with(&cx, |ws, _| find(&ws.tree().unwrap().db, options).unwrap());
+    let model = tools.read_with(&cx, |v, _| v.names.clone().unwrap());
+    assert_eq!(model.options, options);
+    assert_eq!(model.changes, expected);
+    assert!(model.rows(Part::Given).is_empty());
+    assert!(expected.len() > 1);
+    // The tick box and its row are one target.
+    click(&mut cx, "names-tick-0");
+    assert!(!tools.read_with(&cx, |v, _| v.names.as_ref().unwrap().ticked(0)));
+    click(&mut cx, "names-apply");
+    let left = |ws: &Workspace| find(&ws.tree().unwrap().db, options).unwrap();
+    assert_eq!(
+        workspace.read_with(&cx, |ws, _| left(ws)),
+        expected[..1].to_vec()
+    );
+    assert!(tools.read_with(&cx, |v, _| v.names.is_none()
+        && v.messages.contains_key(&ToolId::NormalizeNames)));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(workspace.read_with(&cx, |ws, _| left(ws)), expected);
+}
+
+/// "Repair the tree" rebuilds the indexes after the check: the gender statistics, wrong before, are those of the people again, and stay so once the tree is closed.
+#[gpui::test]
+async fn repair_rebuilds_the_indexes(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-rebuild");
+    let path = example_saga(&dir.file("example.saga"));
+    let expected = {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        saga_calc::tool::rebuildgenderstat::rebuild_gender_stat(&mut db).unwrap();
+        let right = db.gender_stats.stats.clone();
+        db.gender_stats.clear_stats();
+        let mut trans = db.transaction_begin("empty", false);
+        db.transaction_commit(&mut trans).unwrap();
+        db.close().unwrap();
+        right
+    };
+    assert!(!expected.is_empty());
     let (workspace, mut cx) = open(cx, &dir, &path).await;
     tools::set_file_env(Some(file_env()));
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
-    let steps = tools.read_with(&cx, |v, _| v.check_steps());
-    assert_eq!(steps, vec![ToolRequest::Backup, ToolRequest::Check]);
-    for step in steps {
+    let stats = |ws: &Workspace| ws.tree().unwrap().db.gender_stats.stats.clone();
+    assert!(workspace.read_with(&cx, |ws, _| stats(ws)).is_empty());
+    for step in tools.read_with(&cx, |v, _| v.repair_steps()) {
         assert!(workspace.update(&mut cx, |ws, cx| ws.run_tool_step(step, cx)));
     }
-    let backup = tools
+    assert!(tools.read_with(&cx, |v, _| v.check.as_ref().unwrap().rebuilt));
+    assert_eq!(workspace.read_with(&cx, |ws, _| stats(ws)), expected);
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+    let db = DbGeneric::load(&path, true).unwrap();
+    assert_eq!(db.gender_stats.stats, expected);
+    tools::set_file_env(None);
+}
+
+/// "Repair the tree" from the window: Verify proposes the corrections and changes nothing; once the user agrees, the backup, the corrections, and what was done.
+#[gpui::test]
+async fn repair_proposes_then_corrects(cx: &mut TestAppContext) {
+    use saga_app::repair;
+    let dir = TempDir::new("tools-check");
+    let path = example_saga(&dir.file("example.saga"));
+    {
+        let mut db = DbGeneric::load(&path, false).unwrap();
+        break_a_link(&mut db);
+        db.close().unwrap();
+    }
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    tools::set_file_env(Some(file_env()));
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let settle = |cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        for _ in 0..5 {
+            cx.executor()
+                .advance_clock(std::time::Duration::from_millis(100));
+            cx.run_until_parked();
+        }
+    };
+    let click = |cx: &mut VisualTestContext, id: &'static str| {
+        let bounds = cx.debug_bounds(id).unwrap_or_else(|| panic!("{id}"));
+        cx.simulate_click(bounds.center(), Modifiers::none());
+        settle(cx);
+    };
+    let dump = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| saga_db::dump::dump(&ws.tree().unwrap().db))
+    };
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::Check, cx));
+    settle(&mut cx);
+    let before = dump(&cx);
+
+    click(&mut cx, "check-run");
+    let proposed = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert!(!proposed.repaired && !proposed.stale);
+    assert!(repair::corrections(&proposed.checked) > 0);
+    assert!(dump(&cx) == before, "Verify changed the tree");
+    assert!(tools.read_with(&cx, |v, _| v.backup_result.is_none()));
+    assert_eq!(
+        std::fs::read_dir(path.parent().unwrap())
+            .unwrap()
+            .flatten()
+            .filter(|e| e.path().extension().is_some_and(|x| x == "saga"))
+            .count(),
+        1
+    );
+
+    // A change to the tree: the corrections proposed are to be looked for again.
+    workspace.update(&mut cx, |ws, cx| ws.changed(None, cx));
+    settle(&mut cx);
+    assert!(tools.read_with(&cx, |v, _| v.check.as_ref().unwrap().stale));
+    assert!(cx.debug_bounds("check-repair").is_none());
+    click(&mut cx, "check-leave");
+    assert!(tools.read_with(&cx, |v, _| v.check.is_none()));
+    click(&mut cx, "check-run");
+
+    click(&mut cx, "check-repair");
+    let done = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert!(done.repaired && done.rebuilt);
+    assert_eq!(done.checked.findings, proposed.checked.findings);
+    let (backup, _) = tools
         .read_with(&cx, |v, _| v.backup_result.clone())
         .unwrap()
         .unwrap();
-    assert!(backup.exists());
     assert_eq!(backup.parent(), path.parent());
-    let done = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
-    assert!(matches!(
-        done.outcome,
-        Ok(CheckOutcome::NoErrors | CheckOutcome::Report { .. })
-    ));
-    // The check is one transaction of the tree, as Gramps' batch transaction.
-    assert_eq!(
-        workspace.read_with(&cx, |ws, _| ws.undo_labels().0),
-        Some("Undo Check Integrity".to_owned())
-    );
-    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
-    tools.update(&mut cx, |v, cx| v.open(ToolId::Check, cx));
-    cx.run_until_parked();
-    assert!(cx.debug_bounds("check-close").is_some());
+    let copy = DbGeneric::load(&backup, true).unwrap();
+    assert!(saga_db::dump::dump(&copy)["tables"] == before["tables"]);
+    assert!(cx.debug_bounds("check-open-backup").is_some());
+
+    click(&mut cx, "check-run");
+    let left = tools.read_with(&cx, |v, _| v.check.clone()).unwrap();
+    assert_eq!(repair::corrections(&left.checked), 0);
     tools::set_file_env(None);
 }
 
@@ -389,10 +615,10 @@ fn check_without_the_media_variable_says_why() {
     let mut vars: std::collections::BTreeMap<String, String> = std::env::vars().collect();
     vars.remove("SAGA_RESOURCES");
     let mut db = example_db();
-    let error = tools::run_check(&mut db, FileEnv::from_vars(vars)).unwrap_err();
+    let error = tools::repair(&mut db, FileEnv::from_vars(vars)).unwrap_err();
     assert!(tools::error_text(&error).contains("SAGA_RESOURCES"));
     // The transaction was rolled back: the tree can be checked again.
-    assert!(tools::run_check(&mut db, file_env()).is_ok());
+    assert!(tools::repair(&mut db, file_env()).is_ok());
 }
 
 /// Remove unused objects from the window: the marked rows go in one transaction, which Edit > Undo takes back.
@@ -1083,4 +1309,123 @@ async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) 
     });
     workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     assert_eq!(workspace.read_with(&cx, |ws, _| count(ws)), before);
+}
+
+/// "Compare with another tree", a Saga addition: another file is refused with words, the people of both trees come ticked and the absent ones not, a relative ticked beside a person is ticked among the absent, and Add is one change.
+#[gpui::test]
+async fn another_tree_is_compared_and_what_is_ticked_is_added(cx: &mut TestAppContext) {
+    use saga_app::compare::{CompareSource, CompareTab, Reply};
+    let dir = TempDir::new("tools-compare");
+    let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-calc/tests/data");
+    let path = dir.file("tree.saga");
+    DbGeneric::create(&path, "tree").unwrap().close().unwrap();
+    exchange::import_into_tree(&path, &data.join("compare-mine.ged"), Box::new(NoUser)).unwrap();
+
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let people = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_people())
+    };
+    let before = people(&cx);
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| v.open(ToolId::CompareTrees, cx));
+    let run = |cx: &mut VisualTestContext, step| {
+        workspace.update(cx, |ws, cx| ws.run_tool_step(step, cx));
+        tools.update(cx, |v, cx| v.finished(cx));
+        cx.run_until_parked();
+    };
+    let source = |name: &str| {
+        ToolRequest::CompareRead(CompareSource {
+            file: data.join(name),
+            folder: None,
+            owner: String::new(),
+        })
+    };
+    run(&mut cx, source("geneanet.tar"));
+    tools.read_with(&cx, |v, _| {
+        assert!(v.compare.model.is_none());
+        assert!(v.errors[&ToolId::CompareTrees].contains("geneanet.tar"));
+    });
+    run(&mut cx, source("compare-theirs.ged"));
+
+    let totals = |cx: &VisualTestContext| {
+        tools.read_with(cx, |v, _| v.compare.model.as_ref().unwrap().choice().1)
+    };
+    let click = |cx: &mut VisualTestContext, id: String| {
+        let id: &'static str = Box::leak(id.into_boxed_str());
+        let at = cx.debug_bounds(id).unwrap_or_else(|| panic!("no {id}"));
+        cx.simulate_click(at.center(), Modifiers::none());
+        cx.run_until_parked();
+    };
+    let first = totals(&cx);
+    tools.read_with(&cx, |v, _| {
+        let model = v.compare.model.as_ref().unwrap();
+        // The name typed is empty: the file's author.
+        assert_eq!(model.owner, "Paul Girard");
+        assert_eq!(model.picked(CompareTab::Common), (3, 3));
+        // A place that nothing in the tree holds loses its capitals all the same.
+        let places = model.found.common.iter().flat_map(|s| &s.rows);
+        let places: Vec<_> = places.filter(|r| r.new_place.is_some()).collect();
+        assert!(
+            places
+                .iter()
+                .any(|r| r.theirs == "Rezé (44)" && r.written == "REZÉ (44)")
+        );
+        assert_eq!(model.picked(CompareTab::Absent).0, 0);
+    });
+    // Of one of the three, only another date is offered, which is not ticked.
+    assert_eq!((first.common.0, first.absent), (2, (0, 0, 0)));
+
+    // Everyone, off and on.
+    click(&mut cx, "compare-everyone".to_owned());
+    assert_eq!(totals(&cx), Default::default());
+    click(&mut cx, "compare-everyone".to_owned());
+    assert_eq!(totals(&cx), first);
+
+    // The parents of everyone: the same people are ticked among the absent.
+    click(&mut cx, "compare-category-Parents".to_owned());
+    let with_parents = totals(&cx);
+    assert!(with_parents.absent.0 > 0);
+    assert_eq!(with_parents.common, first.common);
+    click(&mut cx, "compare-category-Parents".to_owned());
+    assert_eq!(totals(&cx), first);
+
+    // One person of the absent, by a click on their tick.
+    click(&mut cx, "compare-tab-absent".to_owned());
+    click(&mut cx, "compare-tick-0".to_owned());
+    let chosen = totals(&cx);
+    assert_eq!((chosen.common, chosen.absent.0), (first.common, 1));
+    // Without their dates.
+    click(&mut cx, "compare-category-Dates".to_owned());
+    assert!(totals(&cx).absent.1 < chosen.absent.1);
+
+    // Saga is not sure of someone: "I do not know" for each leaves them aside.
+    click(&mut cx, "compare-tab-confirm".to_owned());
+    let doubts = tools.read_with(&cx, |v, _| {
+        v.compare.model.as_ref().unwrap().count(CompareTab::Confirm)
+    });
+    assert!(doubts > 0);
+    for _ in 1..doubts {
+        click(&mut cx, "compare-unknown".to_owned());
+    }
+    tools.update(&mut cx, |v, cx| v.answer_compare(Reply::Unknown, cx));
+    run(&mut cx, ToolRequest::CompareAgain);
+    tools.read_with(&cx, |v, _| {
+        let model = v.compare.model.as_ref().unwrap();
+        assert_eq!(model.given, [0, 0, doubts]);
+        assert!(model.question().is_none());
+    });
+
+    run(&mut cx, ToolRequest::CompareAdd);
+    assert_eq!(people(&cx), before + 1);
+    tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty(), "{:?}", v.errors);
+        assert_eq!(v.compare.done.unwrap().people, 1);
+    });
+    // The tree changed: the comparison is made again, and offers nothing twice.
+    run(&mut cx, ToolRequest::CompareAgain);
+    let after = totals(&cx);
+    assert_eq!(after, Default::default(), "{after:?}");
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    assert_eq!(people(&cx), before);
 }

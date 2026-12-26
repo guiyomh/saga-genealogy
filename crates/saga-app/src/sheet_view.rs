@@ -628,6 +628,8 @@ pub struct SheetFrame<'a> {
     pub in_tree: &'a dyn Fn() -> Navigate,
     /// "Reports": the Reports section, on this person.
     pub reports: &'a dyn Fn() -> Navigate,
+    /// "Relationship with…": the Relationship Calculator, about this person.
+    pub relationship: &'a dyn Fn() -> Navigate,
     /// Opens or closes the menu "•••".
     pub toggle_more: &'a dyn Fn() -> Navigate,
     /// When that menu is open, what closes it on a click outside.
@@ -2095,7 +2097,7 @@ fn header_menu(id: &'static str, close: MouseDownOut, items: Vec<AnyElement>) ->
     )
 }
 
-/// The menu "•••": the tree, the reports, the home person, the merge, then the deletion, apart and in red. A tree open for reading only offers the first two.
+/// The menu "•••": the tree, the reports, the relationship with someone, the home person, the merge, then the deletion, apart and in red. A tree open for reading only offers the first three.
 fn render_more_menu(
     sheet: &PersonSheet,
     frame: &SheetFrame,
@@ -2131,6 +2133,12 @@ fn render_more_menu(
             tr("Reports"),
             theme::INK,
             (frame.reports)(),
+        ),
+        item(
+            "sheet-relationship",
+            tr("Relationship with…"),
+            theme::INK,
+            (frame.relationship)(),
         ),
     ];
     if let Some(edit) = edit {

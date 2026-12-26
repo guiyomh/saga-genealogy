@@ -411,6 +411,70 @@ async fn new_person_on_the_page(cx: &mut TestAppContext) {
     assert_eq!(counts(&cx), before);
 }
 
+/// "Take off" beside an occupation, another name and a note, "Delete" on an event: what is new goes at once, a known event waits for the save, with what its event holds.
+#[gpui::test]
+async fn take_off_on_the_page(cx: &mut TestAppContext) {
+    use saga_app::person_editor::{BIRTH, DEATH};
+    let (workspace, mut cx, _dir, _home) = open(cx, "editor-take-off").await;
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(950.)));
+    let events = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_events())
+    };
+    let before = events(&cx);
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+    let editor = person_editor(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("given", "Lewis", window, cx);
+        e.set_field("surname", "Testman", window, cx);
+        e.set_gender(Person::MALE, cx);
+        e.set_field("occupation", "Synthetic farmer", window, cx);
+        e.add_occupation(window, cx);
+        e.set_new_note("A synthetic note.", window, cx);
+        e.set_date(BIRTH, "1850", window, cx);
+        assert!(!e.can_delete(BIRTH), "nothing to delete yet");
+    });
+    click("person-occupation-off-1", &mut cx);
+    click("person-more-names", &mut cx);
+    click("person-name-new", &mut cx);
+    click("person-name-new", &mut cx);
+    click("person-name-off-1", &mut cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_name(0, "Louis", "Testman", window, cx)
+    });
+    save(&editor, &mut cx);
+    assert_eq!(events(&cx), before + 2);
+    let read = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            db.get_person_from_handle(ws.selected().unwrap()).unwrap()
+        })
+    };
+    let lewis = read(&cx);
+    assert_eq!(lewis.alternate_names.len(), 1);
+    assert_eq!(lewis.get_note_list().len(), 1);
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_person(lewis.handle.clone(), window, cx)
+    });
+    let editor = person_editor(&workspace, &cx);
+    click("person-occupation-off-0", &mut cx);
+    assert!(editor.read_with(&cx, |e, cx| e.is_changed(cx)));
+    click("person-occupation-keep-0", &mut cx);
+    assert!(!editor.read_with(&cx, |e, cx| e.is_changed(cx)));
+    click("person-occupation-off-0", &mut cx);
+    click("person-name-off-0", &mut cx);
+    click("person-birth-delete", &mut cx);
+    assert!(!editor.read_with(&cx, |e, _| e.can_delete(DEATH)));
+    click("person-contents-5", &mut cx);
+    click("person-note-0-off", &mut cx);
+    save(&editor, &mut cx);
+    let lewis = read(&cx);
+    assert_eq!(events(&cx), before);
+    assert!(lewis.get_event_ref_list().is_empty());
+    assert!(lewis.alternate_names.is_empty());
+    assert!(lewis.get_note_list().is_empty());
+}
+
 /// The page takes the place of the sheet: going elsewhere keeps it as a draft, which comes back; the pencil of a birth opens it on that part, and the one of another event opens the event editor.
 #[gpui::test]
 async fn the_page_and_the_sheet(cx: &mut TestAppContext) {

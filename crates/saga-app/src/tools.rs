@@ -1,17 +1,17 @@
-//! The model of the Tools section (D23 to D27), without GPUI: the tools Saga ports and their categories, the report of "Check and Repair Database" as cards, the backup made before it, the marks of "Verify the Data" and "Remove Unused Objects", and the file where the marks of "Verify the Data" are kept.
+//! The model of the Tools section (D23 to D27), without GPUI: the tools Saga ports and their categories, the repair and the backup made before it, the marks of "Verify the Data" and "Remove Unused Objects", and the file where the marks of "Verify the Data" are kept.
 //!
 //! What each tool computes or repairs is `saga_calc::tool`'s; this module ports what Gramps' windows add around it:
-//! - the Tools dialog (gramps/gui/plug/_dialogs.py, `PluginDialog.build_plugin_tree`, with `tool_categories` of gramps/gui/plug/tool.py and the registrations of gramps/plugins/tool/tools.gpr.py): the categories in the order of their keys, the tools of each by name;
-//! - `CheckReport` of gramps/plugins/tool/check.py, whose text [`report_cards`] splits into cards;
-//! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the Gramps XML backup, which Saga writes before a repair ([`backup`]);
+//! - the list of the tools, Saga's own since M9 (Gramps has the Tools dialog of gramps/gui/plug/_dialogs.py and the registrations of gramps/plugins/tool/tools.gpr.py);
+//! - `ViewManager.__backup` of gramps/gui/viewmanager.py, the backup, which Saga writes as a copy of the tree ([`backup`]);
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`VerifyModel`], [`load_ignored`], [`save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`RecordsModel`] over `saga_calc::tool::duplicaterecords`);
 //! - the people and the images of "Add the images from Geneanet", a Saga addition ([`GeneanetModel`] over `saga_calc::tool::geneanet`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`NormalizeModel`] over `saga_calc::tool::normalizesources`);
+//! - the preview of "Correct the names", a Saga addition ([`NamesModel`] over `saga_calc::tool::normalizenames`);
 //! - the preview of "Normalise places", a Saga addition ([`PlacesModel`] over `saga_calc::tool::normalizeplaces`).
 //!
-//! Deviations are recorded in `port/notes.md`, M7, batch 12.
+//! Deviations are recorded in `port/notes.md`, M7, batch 12, and M9.
 
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
@@ -19,9 +19,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use saga_calc::tool::ToolError;
-use saga_calc::tool::check::check;
+use saga_calc::tool::check::{self, Checked};
 use saga_calc::tool::duplicaterecords::{GroupKind, RecordGroup};
 use saga_calc::tool::geneanet::{Candidate, PlannedImage, PlannedPerson, Recording};
+use saga_calc::tool::normalizenames::{self, NameChange, Part};
 use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
 use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
@@ -30,194 +31,139 @@ use saga_calc::tool::wikidata::{LookupState, PauseReason, Stage};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::file::FileEnv;
+use saga_db::generic::DbError;
 use saga_model::baseobj::Handle;
+use saga_usecases::geneanet::Choice;
 use serde_json::{Value, json};
 
-use crate::i18n::{gramps, tr};
-use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
-use saga_usecases::geneanet::Choice;
+use crate::i18n::tr;
 
 // ---- The tools and their categories ------------------------------------
 
-/// The categories of `tool_categories` (gramps/gui/plug/tool.py).
+/// The groups of the Tools section, by what one comes to do: Saga's own, in place of the categories of `tool_categories` (gramps/gui/plug/tool.py), by decision of the user (`port/notes.md`, M9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Category {
-    Debug,
-    Analysis,
-    Processing,
-    Repair,
-    RevisionControl,
-    Utilities,
+    Duplicates,
+    Tidy,
+    Control,
 }
 
 impl Category {
-    /// The first item of the category's pair, by which the Tools dialog sorts its categories.
-    pub fn key(self) -> &'static str {
-        match self {
-            Category::Debug => "ToolDebug",
-            Category::Analysis => "ToolAnExp",
-            Category::Processing => "ToolProc",
-            Category::Repair => "ToolRep",
-            Category::RevisionControl => "ToolRev",
-            Category::Utilities => "ToolUtil",
-        }
-    }
-
     /// The category's name.
     pub fn label(self) -> String {
         tr(match self {
-            Category::Debug => "Debug",
-            Category::Analysis => "Analysis and Exploration",
-            Category::Processing => "Family Tree Processing",
-            Category::Repair => "Family Tree Repair",
-            Category::RevisionControl => "Revision Control",
-            Category::Utilities => "Utilities",
+            Category::Duplicates => "Duplicates",
+            Category::Tidy => "Tidy after an import",
+            Category::Control => "Check the tree",
         })
     }
 }
 
-/// The tools of gramps/plugins/tool/ that Saga ports (`saga_calc::tool`).
+/// The tools of the Tools section, over `saga_calc::tool`. Two of them do the work of several tools of Gramps; "Merge Citations" is not offered, and the Relationship Calculator is on the person sheet (`crate::relationship_view`): decision of the user (`port/notes.md`, M9).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ToolId {
+    /// Gramps' "Find Possible Duplicate People".
     FindDuplicates,
-    MergeCitations,
-    Check,
-    Rebuild,
-    RebuildRefMap,
-    RebuildGenderStat,
-    RemoveUnused,
-    RelCalc,
-    Verify,
-    FindLoop,
-    /// "Normalise sources from web links", a Saga addition.
-    NormalizeSources,
-    /// "Normalise places", a Saga addition.
-    NormalizePlaces,
-    /// "Find duplicate records", a Saga addition.
+    /// "Duplicate records", a Saga addition.
     DuplicateRecords,
+    /// "Correct the names", a Saga addition.
+    NormalizeNames,
+    /// "Tidy the sources", a Saga addition.
+    NormalizeSources,
+    /// "Tidy the places", a Saga addition.
+    NormalizePlaces,
     /// "Add the images from Geneanet", a Saga addition.
     Geneanet,
+    /// "Compare with another tree", a Saga addition.
+    CompareTrees,
+    /// Gramps' "Verify the Data" and "Find database loop".
+    Verify,
+    /// Gramps' "Remove Unused Objects".
+    RemoveUnused,
+    /// Gramps' "Check and Repair Database", then its "Rebuild Secondary Indexes", "Rebuild Reference Maps" and "Rebuild Gender Statistics".
+    Check,
 }
 
-/// A tool's registration in gramps/plugins/tool/tools.gpr.py: its id, name, description (msgids) and category.
+/// What the Tools section shows of a tool: its name, description (msgids) and category.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct ToolInfo {
     pub id: ToolId,
-    pub saga_id: &'static str,
     pub name: &'static str,
     pub description: &'static str,
     pub category: Category,
 }
 
-/// The registrations of the tools Saga ports, as tools.gpr.py writes them.
-pub const TOOLS: [ToolInfo; 14] = [
+/// The tools, in the order they are shown.
+pub const TOOLS: [ToolInfo; 10] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
-        saga_id: "dupfind",
-        name: "Find Possible Duplicate People",
-        description: "Searches the entire database, looking for individual entries that may represent the same person.",
-        category: Category::Processing,
-    },
-    ToolInfo {
-        id: ToolId::MergeCitations,
-        saga_id: "mergecitations",
-        name: "Merge Citations",
-        description: "Searches the entire database, looking for citations that have the same Volume/Page, Date and Confidence.",
-        category: Category::Processing,
+        name: "Duplicate people",
+        description: "Finds the people who may be the same person, and lets you compare them and merge them pair by pair.",
+        category: Category::Duplicates,
     },
     ToolInfo {
         id: ToolId::DuplicateRecords,
-        saga_id: "duplicaterecords",
-        name: "Find duplicate records",
+        name: "Duplicate records",
         description: "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose.",
-        category: Category::Processing,
+        category: Category::Duplicates,
     },
     ToolInfo {
-        id: ToolId::Geneanet,
-        saga_id: "geneanet",
-        name: "Add the images from Geneanet",
-        description: "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there.",
-        category: Category::Processing,
+        id: ToolId::NormalizeNames,
+        name: "Correct the names",
+        description: "Writes all the surnames and given names in one way: in uppercase, in lowercase, or with a capital then lowercase.",
+        category: Category::Tidy,
     },
     ToolInfo {
         id: ToolId::NormalizeSources,
-        saga_id: "normalizesources",
-        name: "Normalise sources from web links",
+        name: "Tidy the sources",
         description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
-        category: Category::Processing,
+        category: Category::Tidy,
     },
     ToolInfo {
         id: ToolId::NormalizePlaces,
-        saga_id: "normalizeplaces",
-        name: "Normalise places",
+        name: "Tidy the places",
         description: "Turns flat places such as “Laon, 02408, Aisne, Picardie, France” into a hierarchy of places, finds the communes on Wikidata (official name, code, coordinates, dated enclosing places) and merges the duplicates.",
-        category: Category::Processing,
+        category: Category::Tidy,
     },
     ToolInfo {
-        id: ToolId::Check,
-        saga_id: "check",
-        name: "Check and Repair Database",
-        description: "Checks the database for integrity problems, fixing the problems that it can",
-        category: Category::Repair,
+        id: ToolId::Geneanet,
+        name: "Add the images from Geneanet",
+        description: "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there.",
+        category: Category::Tidy,
     },
     ToolInfo {
-        id: ToolId::Rebuild,
-        saga_id: "rebuild",
-        name: "Rebuild Secondary Indexes",
-        description: "Rebuilds secondary indexes",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RebuildRefMap,
-        saga_id: "rebuild_refmap",
-        name: "Rebuild Reference Maps",
-        description: "Rebuilds reference maps",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RebuildGenderStat,
-        saga_id: "rebuild_genstats",
-        name: "Rebuild Gender Statistics",
-        description: "Rebuilds gender statistics for name gender guessing...",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RemoveUnused,
-        saga_id: "remove_unused",
-        name: "Remove Unused Objects",
-        description: "Removes unused objects from the database",
-        category: Category::Repair,
-    },
-    ToolInfo {
-        id: ToolId::RelCalc,
-        saga_id: "relcalc",
-        name: "Relationship Calculator",
-        description: "Calculates the relationship between two people",
-        category: Category::Utilities,
+        id: ToolId::CompareTrees,
+        name: "Compare with another tree",
+        description: "Shows what someone else's tree has more than yours, and adds what you choose.",
+        category: Category::Tidy,
     },
     ToolInfo {
         id: ToolId::Verify,
-        saga_id: "verify",
-        name: "Verify the Data",
-        description: "Verifies the data against user-defined tests",
-        category: Category::Utilities,
+        name: "Find inconsistencies",
+        description: "Lists what seems impossible or rare, such as a death before a birth, and the people who would be their own ancestor. Changes nothing.",
+        category: Category::Control,
     },
     ToolInfo {
-        id: ToolId::FindLoop,
-        saga_id: "loop",
-        name: "Find database loop",
-        description: "Searches the entire database, looking for a possible loop.",
-        category: Category::Utilities,
+        id: ToolId::RemoveUnused,
+        name: "Remove unused items",
+        description: "Lists the events, sources, places, media and notes that nothing in the tree uses, and removes those you choose.",
+        category: Category::Control,
+    },
+    ToolInfo {
+        id: ToolId::Check,
+        name: "Repair the tree",
+        description: "Looks for broken links and missing records in the file of the tree, shows you the corrections, and makes them once you agree.",
+        category: Category::Control,
     },
 ];
 
 impl ToolId {
-    /// The tool's registration.
+    /// What the section shows of the tool.
     pub fn info(self) -> &'static ToolInfo {
         TOOLS
             .iter()
             .find(|info| info.id == self)
-            .expect("every tool is registered")
+            .expect("every tool is in the list")
     }
 
     /// The tool's name.
@@ -234,18 +180,15 @@ impl ToolId {
     pub fn icon(self) -> &'static str {
         match self {
             ToolId::FindDuplicates => "tool-duplicates",
-            ToolId::MergeCitations | ToolId::DuplicateRecords => "tool-merge",
+            ToolId::DuplicateRecords => "tool-merge",
+            ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
             ToolId::Geneanet => "media",
+            ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::Check => "tool-check",
-            ToolId::Rebuild => "tool-rebuild",
-            ToolId::RebuildRefMap => "tool-refmap",
-            ToolId::RebuildGenderStat => "tool-genderstats",
             ToolId::RemoveUnused => "tool-unused",
-            ToolId::RelCalc => "tool-relcalc",
             ToolId::Verify => "tool-verify",
-            ToolId::FindLoop => "tool-loop",
         }
     }
 
@@ -253,77 +196,21 @@ impl ToolId {
     pub fn category(self) -> Category {
         self.info().category
     }
-
-    /// Whether Gramps runs the tool as a `BatchTool`, which asks about the undo history first.
-    pub fn is_batch(self) -> bool {
-        matches!(self, ToolId::Check | ToolId::MergeCitations)
-    }
 }
 
-/// `build_plugin_tree`: the categories that have a tool, sorted by their key (each new category goes in front of the previous ones, after a reverse sort), and the tools of each sorted by translated name.
+/// The categories with the tools of each, in the order of [`TOOLS`].
 pub fn grouped() -> Vec<(Category, Vec<ToolId>)> {
-    let mut categories: Vec<Category> = Vec::new();
+    let mut groups: Vec<(Category, Vec<ToolId>)> = Vec::new();
     for info in &TOOLS {
-        if !categories.contains(&info.category) {
-            categories.push(info.category);
+        match groups.last_mut() {
+            Some((category, tools)) if *category == info.category => tools.push(info.id),
+            _ => groups.push((info.category, vec![info.id])),
         }
     }
-    categories.sort_by_key(|c| c.key());
-    categories
-        .into_iter()
-        .map(|category| {
-            let mut tools: Vec<ToolId> = TOOLS
-                .iter()
-                .filter(|info| info.category == category)
-                .map(|info| info.id)
-                .collect();
-            tools.sort_by_key(|id| id.name());
-            (category, tools)
-        })
-        .collect()
+    groups
 }
 
 // ---- Check and repair --------------------------------------------------
-
-/// A card of D24: a line of the report, with the lines under it.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ReportCard {
-    pub title: String,
-    pub details: Vec<String>,
-}
-
-/// What a run of "Check and Repair Database" gave.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub enum CheckOutcome {
-    /// The tree is read-only: Gramps runs nothing.
-    ReadOnly,
-    /// `OkDialog(_("No errors were found"), _("The database has passed internal checks"))`.
-    NoErrors,
-    /// The text of `CheckReport`, and its cards.
-    Report {
-        text: String,
-        cards: Vec<ReportCard>,
-    },
-}
-
-/// Split the text of `CheckReport` into cards: a line that does not start with a tab or spaces starts a card, the indented lines under it are its details.
-pub fn report_cards(text: &str) -> Vec<ReportCard> {
-    let mut cards: Vec<ReportCard> = Vec::new();
-    for line in text.lines() {
-        if line.trim().is_empty() {
-            continue;
-        }
-        let indented = line.starts_with('\t') || line.starts_with(' ');
-        match cards.last_mut() {
-            Some(card) if indented => card.details.push(line.trim().to_owned()),
-            _ => cards.push(ReportCard {
-                title: line.trim().to_owned(),
-                details: Vec::new(),
-            }),
-        }
-    }
-    cards
-}
 
 thread_local! {
     /// The file environment of the check in this thread, for tests: `None` is the process's.
@@ -353,61 +240,105 @@ pub fn error_text(error: &ToolError) -> String {
     }
 }
 
-/// `Check.__init__` in the window: the passes in one batch transaction, then the report; an error rolls the transaction back. The dialog Gramps shows for each missing media file is not asked: the references are kept and listed, as from the command line.
-pub fn run_check(db: &mut DbGeneric, env: FileEnv) -> Result<CheckOutcome, ToolError> {
-    let checked = match check(db, env) {
-        Ok(checked) => checked,
-        Err(error) => {
-            // `DbTxn.__exit__` aborts the transaction on an exception: `check` returns its error with the transaction open.
-            db.transaction_abort(&mut saga_db::txn::DbTxn::new("", true));
-            return Err(error);
-        }
-    };
-    Ok(match checked {
-        None => CheckOutcome::ReadOnly,
-        Some(text)
-            if text == gramps("No errors were found: the database has passed internal checks.") =>
-        {
-            CheckOutcome::NoErrors
-        }
-        Some(text) => CheckOutcome::Report {
-            cards: report_cards(&text),
-            text,
-        },
+/// `Check.__init__` in the window, once the user agreed to the corrections: the passes in one batch transaction; an error rolls it back. `None` when the tree is read-only. The dialog Gramps shows for each missing media file is not asked: the references are kept and listed, as from the command line.
+pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
+    check::repair(db, env).inspect_err(|_| {
+        // `DbTxn.__exit__` aborts the transaction on an exception: `check::repair` returns its error with the transaction open.
+        db.transaction_abort(&mut saga_db::txn::DbTxn::new("", true));
     })
 }
 
-/// The name of a backup, as `ViewManager.__backup` writes it: `<tree name>-<%Y-%m-%d-%H-%M-%S>.gramps`. The time is UTC, as Saga's other times (`port/notes.md`, M2); a path separator in the name becomes a hyphen.
-pub fn backup_name(title: &str, secs: i64) -> String {
-    let days = secs.div_euclid(86_400);
-    let rest = secs.rem_euclid(86_400);
-    // 2440588 is the serial day number of 1970-01-01.
-    let (y, m, d) = saga_date::gcalendar::gregorian_ymd(2_440_588 + days);
-    let name = title.replace(['/', '\\'], "-");
+/// The name of a backup without its extension, as `ViewManager.__backup` writes it: `<tree name>-<%Y-%m-%d-%H-%M-%S>`, in the user's time zone; a path separator in the name becomes a hyphen.
+pub fn backup_name(title: &str) -> String {
     format!(
-        "{name}-{y:04}-{m:02}-{d:02}-{:02}-{:02}-{:02}.gramps",
-        rest / 3600,
-        rest / 60 % 60,
-        rest % 60
+        "{}-{}",
+        title.replace(['/', '\\'], "-"),
+        saga_db::clock::strftime("%Y-%m-%d-%H-%M-%S")
     )
 }
 
-/// `ViewManager.__backup`: the whole tree in Gramps XML, compressed (`database.compress-backup`), without any proxy. It goes in the folder of the preferences (`database.backup-path`); while that setting is Gramps' default, the home folder, Saga writes it next to the tree's file.
-pub fn backup(db: &DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, Vec<String>> {
-    let dir = crate::preferences::backup_path()
+/// The folder of the backups: the one of the preferences (`database.backup-path`) or, while that setting is Gramps' default, the home folder, the folder of the tree's file.
+fn backup_dir(tree_path: &Path) -> PathBuf {
+    crate::preferences::backup_path()
         .or_else(|| tree_path.parent().map(Path::to_path_buf))
-        .unwrap_or_else(|| PathBuf::from("."));
-    let path = dir.join(backup_name(title, saga_db::clock::time() as i64));
-    let choice = ExportChoice {
-        format: ExportFormat::GrampsXml,
-        compress: true,
-        witnesses: true,
-        content: Content::Whole,
-        hide_living: false,
-        private: false,
-    };
-    let mut user = saga_db::user::NoUser;
-    exchange::export_tree(db, &path, &choice, &mut user).map(|report| report.path)
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+/// How many automatic backups of a tree are kept.
+pub const AUTOBACKUPS_KEPT: usize = 10;
+
+/// The backup before a repair, never removed: a copy of the tree in a `.saga` file, which opens as any tree, under the name of its file so that nobody takes it for the original (user's request; Gramps writes its XML, `port/notes.md`, M9).
+pub fn backup(db: &mut DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, DbError> {
+    let name = backup_name(title);
+    let path = backup_dir(tree_path).join(format!("{name}.saga"));
+    db.save_copy(&path, &name, None).map(|()| path)
+}
+
+/// `ViewManager.__backup`, for the automatic backups: as [`backup`], then the oldest automatic backups of this tree are removed, all but [`AUTOBACKUPS_KEPT`] (user's request).
+pub fn autobackup(db: &mut DbGeneric, tree_path: &Path, title: &str) -> Result<PathBuf, DbError> {
+    let name = backup_name(title);
+    let dir = backup_dir(tree_path);
+    let path = dir.join(format!("{name}.saga"));
+    db.save_copy(&path, &name, Some(tree_path))?;
+    for old in old_autobackups(&dir, tree_path) {
+        if let Err(error) = std::fs::remove_file(&old) {
+            log::warn!("{}: {error}", old.display());
+        }
+    }
+    Ok(path)
+}
+
+/// The automatic backups of the tree at `tree_path` in `dir` that are one too many, the oldest ones. Only a file that Saga marked as an automatic backup of this very tree counts, and only while nobody has used it: one that is open, or that was written since, may hold the work of a user who went back to it.
+fn old_autobackups(dir: &Path, tree_path: &Path) -> Vec<PathBuf> {
+    let mut backups: Vec<(f64, PathBuf)> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter_map(|entry| {
+            let path = entry.path();
+            let at = untouched_autobackup(&path, tree_path)?;
+            Some((at, path))
+        })
+        .collect();
+    backups.sort_by(|a, b| b.0.total_cmp(&a.0));
+    backups
+        .into_iter()
+        .skip(AUTOBACKUPS_KEPT)
+        .map(|(_, path)| path)
+        .collect()
+}
+
+/// When the automatic backup at `path` was made; `None` when it is anything else, or was used since.
+fn untouched_autobackup(path: &Path, tree_path: &Path) -> Option<f64> {
+    /// The seconds between the mark of a backup and the end of its writing.
+    const WRITING: f64 = 10.;
+    if !has_backup_name(path) || path == tree_path || saga_db::utils::lock_path(path).exists() {
+        return None;
+    }
+    let written = std::fs::metadata(path).ok()?.modified().ok()?;
+    let written = written
+        .duration_since(std::time::UNIX_EPOCH)
+        .ok()?
+        .as_secs_f64();
+    let mut db = DbGeneric::load(path, true).ok()?;
+    let mark = db.get_metadata(saga_db::generic::AUTOBACKUP_KEY, Value::Null);
+    db.close().ok()?;
+    let at = mark["at"].as_f64()?;
+    (mark["of"].as_str()? == tree_path.to_string_lossy() && written <= at + WRITING).then_some(at)
+}
+
+/// Whether a file is named as [`backup_name`] does, so that no other tree is even opened.
+fn has_backup_name(path: &Path) -> bool {
+    const TIME: &str = "-0000-00-00-00-00-00";
+    path.extension().is_some_and(|e| e == "saga")
+        && path.file_stem().is_some_and(|stem| {
+            let stem = stem.to_string_lossy();
+            let shape: String = stem
+                .chars()
+                .map(|c| if c.is_ascii_digit() { '0' } else { c })
+                .collect();
+            shape.ends_with(TIME)
+        })
 }
 
 // ---- Verify the data ---------------------------------------------------
@@ -982,6 +913,66 @@ impl RecordsModel {
             })
             .filter(|list| list.len() > 1)
             .collect()
+    }
+}
+
+// ---- Correct the names ----------------------------------------------------
+
+/// The name of the transaction of "Correct the names".
+pub const NAMES_TRANSACTION: &str = "Correct the names";
+
+/// The preview of "Correct the names": the writings to change, and those unticked.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NamesModel {
+    pub options: normalizenames::Options,
+    pub changes: Vec<NameChange>,
+    pub excluded: normalizenames::Excluded,
+}
+
+impl NamesModel {
+    pub fn new(options: normalizenames::Options, changes: Vec<NameChange>) -> Self {
+        NamesModel {
+            options,
+            changes,
+            excluded: normalizenames::Excluded::new(),
+        }
+    }
+
+    pub fn ticked(&self, index: usize) -> bool {
+        let change = &self.changes[index];
+        !self
+            .excluded
+            .contains(&(change.part, change.before.clone()))
+    }
+
+    pub fn toggle(&mut self, index: usize) {
+        let change = &self.changes[index];
+        let key = (change.part, change.before.clone());
+        if !self.excluded.remove(&key) {
+            self.excluded.insert(key);
+        }
+    }
+
+    /// Tick or untick every writing of a part.
+    pub fn tick_all(&mut self, part: Part, on: bool) {
+        self.excluded.retain(|(p, _)| *p != part);
+        if !on {
+            let keys = self.changes.iter().filter(|c| c.part == part);
+            self.excluded
+                .extend(keys.map(|c| (c.part, c.before.clone())));
+        }
+    }
+
+    /// The rows of a part, indexes into [`NamesModel::changes`].
+    pub fn rows(&self, part: Part) -> Vec<usize> {
+        (0..self.changes.len())
+            .filter(|&i| self.changes[i].part == part)
+            .collect()
+    }
+
+    /// The number of writings that Apply changes.
+    pub fn count(&self) -> usize {
+        self.changes.len() - self.excluded.len()
     }
 }
 

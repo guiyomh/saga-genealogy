@@ -264,6 +264,9 @@ const BOOKMARK_KEYS: [(&str, ()); 9] = [
 /// The metadata holding the title of a tree (`name.txt` in Gramps).
 pub const NAME_KEY: &str = "saga_name";
 
+/// The metadata key of an automatic backup: the tree it copies (`of`) and when (`at`, in seconds since the epoch). A Saga addition.
+pub const AUTOBACKUP_KEY: &str = "saga_autobackup";
+
 /// The metadata of a table's `*map_index` counter.
 fn map_index_key(key: ObjKey) -> &'static str {
     match key {
@@ -577,6 +580,36 @@ impl DbGeneric {
     /// The first storage error since the last call (`port/notes.md`, M5).
     pub fn take_storage_error(&mut self) -> Option<DbError> {
         self.storage.take_error().map(DbError::Storage)
+    }
+
+    /// Write the whole tree in a new file at `path`, a tree of its own named `title`, while this one stays open; `autobackup_of` marks it as an automatic backup of that tree. A Saga addition.
+    pub fn save_copy(
+        &mut self,
+        path: &Path,
+        title: &str,
+        autobackup_of: Option<&Path>,
+    ) -> Result<(), DbError> {
+        if !self.readonly {
+            // The bookmarks and the like are only written at close.
+            self.set_all_metadata();
+        }
+        if let Some(err) = self.take_storage_error() {
+            return Err(err);
+        }
+        self.storage.save_copy(path)?;
+        let mut copy = crate::sqlite::SqliteStorage::open(path, false)?;
+        copy.set_metadata(NAME_KEY, &Value::from(title));
+        let mark = autobackup_of.map_or(
+            Value::Null,
+            |of| serde_json::json!({"of": of.to_string_lossy(), "at": crate::clock::time()}),
+        );
+        copy.set_metadata(AUTOBACKUP_KEY, &mark);
+        let error = copy.take_error();
+        copy.close();
+        match error.or_else(|| copy.take_error()) {
+            Some(err) => Err(DbError::Storage(err)),
+            None => Ok(()),
+        }
     }
 
     /// `close`: write the attributes into the metadata, close the storage, then remove the lock of a tree opened for writing (Gramps removes it whatever the mode). Returns the first storage error, if any.
