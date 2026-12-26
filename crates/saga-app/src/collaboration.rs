@@ -23,7 +23,9 @@ use crate::editor::{text_input, value};
 use crate::i18n::tr;
 use crate::joint_editing::{Holding, Link};
 use crate::session;
+use crate::shared_media::{HostMedia, MediaCopies};
 use crate::shell::Workspace;
+use crate::thumbnails::SHARED_DIR;
 
 /// Between two looks at what the other computers did.
 const POLL: Duration = Duration::from_millis(25);
@@ -31,6 +33,9 @@ const POLL: Duration = Duration::from_millis(25);
 const HOLD_POLLS: usize = 4;
 const CHANGE_POLLS: usize = 40;
 const TYPING_POLLS: usize = 200;
+/// The looks between two checks of the media files that came, and between two readings of a list that shows them.
+const MEDIA_POLLS: usize = 16;
+const LIST_POLLS: usize = 160;
 /// The looks during which a message stays.
 const TOAST_POLLS: usize = 280;
 
@@ -117,6 +122,7 @@ fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
 /// This window shares its tree.
 pub(crate) struct Sharing {
     pub(crate) host: Arc<Host>,
+    pub(crate) media: Arc<HostMedia>,
     path: PathBuf,
     pub(crate) title: String,
     /// What is not told change by change, at the last look (`DbGeneric::shared_settings`).
@@ -129,6 +135,10 @@ pub(crate) struct Visiting {
     pub(crate) events: Rc<Receiver<GuestEvent>>,
     pub(crate) link: Rc<RefCell<Link>>,
     dir: PathBuf,
+    /// The media files of the tree.
+    pub(crate) media: MediaCopies,
+    /// Some came since the lists were read.
+    media_came: bool,
     /// The address as it is shown.
     pub(crate) address: String,
     pub(crate) member: Option<Membership>,
@@ -210,7 +220,6 @@ pub struct Collaboration {
     /// The address to give the others, looked at when the window that shows it opens.
     pub(crate) address: Option<String>,
     pub(crate) name: Entity<InputState>,
-    pub(crate) invited: Entity<InputState>,
     pub(crate) join_address: Entity<InputState>,
     pub(crate) join_code: Entity<InputState>,
     /// What the editors of this window hold.
@@ -225,10 +234,9 @@ impl Collaboration {
     pub fn new(window: &mut Window, cx: &mut Context<Workspace>) -> Self {
         let mut input = |placeholder: String| text_input(window, cx, "", placeholder);
         let name = input(String::new());
-        let invited = input(tr("Their first name"));
         let join_address = input("192.168.1.20".to_owned());
         let join_code = input("K7M-42P".to_owned());
-        for field in [&name, &invited, &join_address, &join_code] {
+        for field in [&name, &join_address, &join_code] {
             cx.subscribe_in(field, window, |this, _, event: &InputEvent, window, cx| {
                 if let InputEvent::PressEnter { .. } = event {
                     this.confirm_collaboration(window, cx);
@@ -246,7 +254,6 @@ impl Collaboration {
             toast_polls: 0,
             address: None,
             name,
-            invited,
             join_address,
             join_code,
             holding: Holding::default(),
@@ -291,10 +298,6 @@ impl Collaboration {
 
     pub fn name_field(&self) -> &Entity<InputState> {
         &self.name
-    }
-
-    pub fn invited_field(&self) -> &Entity<InputState> {
-        &self.invited
     }
 
     /// The address and the code to join a tree.
@@ -365,7 +368,7 @@ fn join_error(error: &ShareError) -> String {
             tr("The other computer has another version of Saga. Install the same one on both.")
         }
         ShareError::Code => tr(
-            "This code does not open the tree. Check it, or ask for a new one: a code serves only once.",
+            "This code does not open the tree. Check it: there is a new one each time the tree is shared.",
         ),
         ShareError::Revoked => tr("You are not invited to this tree any more. Ask for a new code."),
         ShareError::Stopped => tr("The tree is not shared any more."),
@@ -416,7 +419,6 @@ impl Workspace {
         let state = &self.collaboration;
         let field = match &dialog {
             Some(Share | Manage { renaming: true }) => Some(&state.name),
-            Some(Manage { renaming: false }) => Some(&state.invited),
             Some(Join) if value(&state.name, cx).is_empty() => Some(&state.name),
             Some(Join) => Some(&state.join_address),
             _ => None,
@@ -433,7 +435,9 @@ impl Workspace {
         match self.collaboration.dialog {
             Some(CollaborationDialog::Share) => self.start_sharing(window, cx),
             Some(CollaborationDialog::Manage { renaming: true }) => self.rename_host(window, cx),
-            Some(CollaborationDialog::Manage { renaming: false }) => self.invite(window, cx),
+            Some(CollaborationDialog::Manage { renaming: false }) => {
+                self.show_collaboration(None, window, cx)
+            }
             Some(CollaborationDialog::Stop) => self.stop_sharing(window, cx),
             Some(CollaborationDialog::Join) => self.join_from_form(window, cx),
             Some(CollaborationDialog::Ended { .. }) => self.show_collaboration(None, window, cx),
@@ -464,6 +468,7 @@ impl Workspace {
         };
         let (path, title) = (tree.path.clone(), tree.title.clone());
         let settings = tree.db.shared_settings();
+        let media = Arc::new(HostMedia::new(&tree.db));
         let Some(name) = self.take_name(cx) else {
             return;
         };
@@ -476,6 +481,10 @@ impl Workspace {
             self.collaboration.store.guests(&path),
             share::PORT,
             Box::new(move || saga_usecases::tree::shared_bytes(&file)),
+            Box::new({
+                let media = Arc::clone(&media);
+                move |path| media.find(path)
+            }),
             Box::new(move |event| {
                 let _ = tx.lock().map(|tx| tx.send(event));
             }),
@@ -489,6 +498,7 @@ impl Workspace {
         };
         self.collaboration.role = Role::Host(Sharing {
             host,
+            media,
             path,
             title,
             settings: Some(settings),
@@ -533,6 +543,9 @@ impl Workspace {
                     if polls % CHANGE_POLLS == 0 {
                         this.tell_settings();
                     }
+                    if polls % MEDIA_POLLS == 0 {
+                        this.show_media_that_came(polls % LIST_POLLS == 0, cx);
+                    }
                     if polls % TYPING_POLLS == 0 {
                         this.watch_typing(cx);
                     }
@@ -568,6 +581,9 @@ impl Workspace {
         let Role::Host(sharing) = &mut self.collaboration.role else {
             return;
         };
+        if let Some(tree) = &self.tree {
+            sharing.media.look(&tree.db);
+        }
         let settings = self.tree.as_ref().map(|tree| tree.db.shared_settings());
         if settings != sharing.settings {
             if settings.is_some() {
@@ -599,42 +615,60 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Invite the person whose name is typed.
-    pub fn invite(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let name = value(&self.collaboration.invited, cx).trim().to_owned();
-        let Some(host) = self.collaboration.sharing().cloned() else {
-            return;
-        };
-        if name.is_empty() {
-            self.collaboration.error = Some(tr("Type the first name of the person to invite."));
-            return cx.notify();
-        }
-        self.collaboration.error = host.invite(&name).err().map(|error| error.to_string());
-        self.set_field(|c| &c.invited, "", window, cx);
-        cx.notify();
-    }
-
-    pub(crate) fn renew_guest(&mut self, id: &str, cx: &mut Context<Self>) {
+    /// Give another code to those who are not there yet.
+    pub fn renew_code(&mut self, cx: &mut Context<Self>) {
         if let Some(host) = self.collaboration.sharing() {
-            self.collaboration.error = host.renew(id).err().map(|error| error.to_string());
+            self.collaboration.error = host.renew_code().err().map(|error| error.to_string());
         }
         cx.notify();
     }
 
     /// Let a guest change the tree, or only read it.
     pub fn allow_guest(&mut self, id: &str, write: bool, cx: &mut Context<Self>) {
-        if let Some(host) = self.collaboration.sharing() {
-            host.allow(id, write);
+        if let Some(host) = self.collaboration.sharing().cloned() {
+            let done = host.allow(id, write);
+            self.code_changed(done, !write, cx);
         }
-        cx.notify();
     }
 
     /// Take a guest's access away.
     pub fn revoke_guest(&mut self, id: &str, cx: &mut Context<Self>) {
-        if let Some(host) = self.collaboration.sharing() {
-            host.revoke(id);
+        if let Some(host) = self.collaboration.sharing().cloned() {
+            let done = host.revoke(id);
+            self.code_changed(done, true, cx);
+        }
+    }
+
+    fn code_changed(&mut self, done: std::io::Result<()>, changed: bool, cx: &mut Context<Self>) {
+        self.collaboration.error = done.err().map(|error| error.to_string());
+        if changed && self.collaboration.error.is_none() {
+            let text = tr("The code has changed: the earlier one does not open the tree any more.");
+            self.toast(text, cx);
         }
         cx.notify();
+    }
+
+    /// On a guest's computer, the media files on the screen are copied first.
+    pub(crate) fn want_media<'a>(&self, paths: impl DoubleEndedIterator<Item = &'a str>) {
+        if let Role::Guest(visit) = &self.collaboration.role {
+            visit.media.want(paths);
+        }
+    }
+
+    /// Show the media files copied since the last look; the lists less often, for they are read whole.
+    fn show_media_that_came(&mut self, lists: bool, cx: &mut Context<Self>) {
+        let Role::Guest(visit) = &mut self.collaboration.role else {
+            return;
+        };
+        if !visit.shown {
+            return;
+        }
+        let came = visit.media.arrived();
+        visit.media_came |= !came.is_empty();
+        let lists = lists && std::mem::take(&mut visit.media_came);
+        if !came.is_empty() || lists {
+            self.media_came(&came, lists, cx);
+        }
     }
 
     fn rename_host(&mut self, window: &mut Window, cx: &mut Context<Self>) {
@@ -673,7 +707,11 @@ impl Workspace {
                 self.collaboration.error = Some(tr("Type the code you were given."));
                 return cx.notify();
             }
-            (false, _) => Entry::Code { address, code },
+            (false, known) => Entry::Code {
+                known: known.cloned(),
+                address,
+                code,
+            },
         };
         self.ask_before_joining(entry, window, cx);
     }
@@ -736,8 +774,18 @@ impl Workspace {
                 let _ = tx.send(event);
             }),
         );
+        let media = MediaCopies::start(&visit.media(), dir.join(SHARED_DIR));
+        let media = match media {
+            Ok(media) => media,
+            Err(error) => {
+                self.collaboration.error = Some(error.to_string());
+                return cx.notify();
+            }
+        };
         let events = Rc::new(events);
         self.collaboration.role = Role::Guest(Box::new(Visiting {
+            media,
+            media_came: false,
             visit: Rc::new(visit),
             events: Rc::clone(&events),
             link: Rc::default(),
@@ -978,7 +1026,11 @@ impl Workspace {
     }
 
     /// Show the copy of the visited tree in place of the user's own tree.
-    fn show_copy(&mut self, tree: session::Tree, window: &mut Window, cx: &mut Context<Self>) {
+    fn show_copy(&mut self, mut tree: session::Tree, window: &mut Window, cx: &mut Context<Self>) {
+        if let Role::Guest(visit) = &self.collaboration.role {
+            tree.db.copy_media_to(visit.media.dir());
+            visit.media.offer(&tree.db);
+        }
         // The user's tree closes: a sharing or a visit shown would end with it.
         self.set_tree(tree, window, cx);
         if let Role::Guest(visit) = &mut self.collaboration.role {

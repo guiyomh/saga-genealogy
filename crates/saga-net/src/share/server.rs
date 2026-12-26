@@ -2,11 +2,15 @@
 //!
 //! The guests come from the local network only ([`super::is_local`]). They read the tree, and those allowed to change it send each change here: the interface that has the tree open writes it ([`HostEvent::Change`]), then everyone hears of it in the order of the writing ([`Host::end_change`]).
 //!
+//! One code opens the tree to everyone for as long as it is shared: each guest who comes with it gives their name and gets a key of their own, which opens the tree the next times without a code. The code changes when a guest's access is taken away or lessened, for they know it.
+//!
 //! What someone is editing is held for them ([`Host::hold`]) until they are done or gone.
 
 use std::collections::{BTreeMap, BTreeSet};
+use std::fs::File;
 use std::io::{self, BufReader, Read};
 use std::net::{Shutdown, TcpListener, TcpStream};
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, channel};
 use std::sync::{Arc, Mutex};
@@ -18,21 +22,18 @@ use serde_json::{Value, json};
 use super::secure::{self, Key, Kind, Secret, SecureStream};
 use super::{Lock, PING, Refusal, SILENCE, WRITE, http, is_local, lock};
 
-/// The wrong codes an invitation bears: with 32 768 second halves, guessing one is hopeless.
-const MAX_FAILURES: u32 = 5;
+/// The wrong tries a code bears: with 32 768 second halves, guessing one is hopeless.
+const MAX_FAILURES: u32 = 10;
 /// The connections answered at once.
 const MAX_CONNECTIONS: usize = 64;
 
-/// Someone invited to a tree, as the preferences of its owner keep it.
+/// Someone who came to a tree, as the preferences of its owner keep it.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Guest {
     id: String,
-    /// What the owner typed, then the name the guest gave.
+    /// The name the guest gave.
     name: String,
-    /// The code of the invitation, until it is used.
-    code: Option<String>,
-    failures: u32,
-    key: Option<Key>,
+    key: Key,
     /// May change the tree.
     write: bool,
 }
@@ -42,9 +43,7 @@ impl Guest {
         json!({
             "id": self.id,
             "name": self.name,
-            "code": self.code,
-            "failures": self.failures,
-            "key": self.key.map(|key| secure::to_hex(&key)),
+            "key": secure::to_hex(&self.key),
             "write": self.write,
         })
     }
@@ -53,9 +52,7 @@ impl Guest {
         Some(Guest {
             id: value["id"].as_str()?.to_owned(),
             name: value["name"].as_str()?.to_owned(),
-            code: value["code"].as_str().map(str::to_owned),
-            failures: value["failures"].as_u64().unwrap_or(0) as u32,
-            key: value["key"].as_str().and_then(secure::key_from_hex),
+            key: secure::key_from_hex(value["key"].as_str()?)?,
             write: value["write"].as_bool().unwrap_or(true),
         })
     }
@@ -66,10 +63,6 @@ impl Guest {
 pub struct GuestState {
     pub id: String,
     pub name: String,
-    /// The code to give them, before their first visit.
-    pub code: Option<String>,
-    /// Their code was tried wrongly too often and serves no more.
-    pub blocked: bool,
     pub online: bool,
     /// They may change the tree.
     pub write: bool,
@@ -80,7 +73,7 @@ pub struct GuestState {
 pub enum HostEvent {
     Joined(String),
     Left(String),
-    /// The guests are not the same: to be shown, and kept.
+    /// The guests are not the same, or the code: to be shown, and the guests kept.
     Guests,
     /// Not the same records are being edited ([`Host::locks`]).
     Locks,
@@ -128,6 +121,8 @@ impl Proposal {
 
 /// Reads the file of the tree as it is now.
 pub type ReadTree = Box<dyn Fn() -> io::Result<Vec<u8>> + Send + Sync>;
+/// Where the file of a media of the tree is, by the path the tree gives; `None` for what is not one of them.
+pub type FindMedia = Box<dyn Fn(&str) -> Option<PathBuf> + Send + Sync>;
 pub type Notify = Box<dyn Fn(HostEvent) + Send + Sync>;
 
 struct Subscriber {
@@ -138,6 +133,9 @@ struct Subscriber {
 
 struct State {
     host: String,
+    /// What lets a new guest in, and how many times it was tried wrongly.
+    code: String,
+    failures: u32,
     guests: Vec<Guest>,
     subscribers: Vec<Subscriber>,
     next: usize,
@@ -232,6 +230,7 @@ pub struct Host {
     open: AtomicBool,
     connections: AtomicUsize,
     read_tree: ReadTree,
+    find_media: FindMedia,
     notify: Notify,
 }
 
@@ -242,22 +241,26 @@ impl std::fmt::Debug for Host {
 }
 
 impl Host {
-    /// Share the tree called `title`, under the name `host`, with `guests`, on `port` or on a free one when another program has it (0: a free one).
+    /// Share the tree called `title`, under the name `host`, with a new code and the `guests` of the earlier times, on `port` or on a free one when another program has it (0: a free one).
     pub fn start(
         host: &str,
         title: &str,
         guests: Vec<Guest>,
         port: u16,
         read_tree: ReadTree,
+        find_media: FindMedia,
         notify: Notify,
     ) -> io::Result<Arc<Self>> {
         let listener =
             TcpListener::bind(("0.0.0.0", port)).or_else(|_| TcpListener::bind(("0.0.0.0", 0)))?;
+        let code = secure::new_code()?;
         let hub = Arc::new(Host {
             title: title.to_owned(),
             port: listener.local_addr()?.port(),
             state: Mutex::new(State {
                 host: host.to_owned(),
+                code,
+                failures: 0,
                 guests,
                 subscribers: Vec::new(),
                 next: 0,
@@ -268,6 +271,7 @@ impl Host {
             open: AtomicBool::new(true),
             connections: AtomicUsize::new(0),
             read_tree,
+            find_media,
             notify,
         });
         let server = Arc::clone(&hub);
@@ -286,8 +290,6 @@ impl Host {
             .map(|g| GuestState {
                 id: g.id.clone(),
                 name: g.name.clone(),
-                code: g.code.clone().filter(|_| g.failures < MAX_FAILURES),
-                blocked: g.code.is_some() && g.failures >= MAX_FAILURES,
                 online: state.online(&g.id),
                 write: g.write,
             })
@@ -304,39 +306,26 @@ impl Host {
         lock(&self.state).people()
     }
 
-    /// Invite someone: a code for their first visit.
-    pub fn invite(&self, name: &str) -> io::Result<()> {
-        let id = secure::new_id()?;
+    /// The code to give the others; `None` when it was tried wrongly too often and serves no more ([`Self::renew_code`]).
+    pub fn code(&self) -> Option<String> {
+        let state = lock(&self.state);
+        (state.failures < MAX_FAILURES).then(|| state.code.clone())
+    }
+
+    /// Another code in place of the one there is. Who came already needs none.
+    pub fn renew_code(&self) -> io::Result<()> {
+        let code = secure::new_code()?;
         let mut state = lock(&self.state);
-        let code = free_code(&state.guests)?;
-        state.guests.push(Guest {
-            id,
-            name: name.to_owned(),
-            code: Some(code),
-            failures: 0,
-            key: None,
-            write: true,
-        });
+        state.code = code;
+        state.failures = 0;
         drop(state);
         (self.notify)(HostEvent::Guests);
         Ok(())
     }
 
-    /// Give a new code to a guest whose code is blocked, or who lost what their computer kept.
-    pub fn renew(&self, guest: &str) -> io::Result<()> {
-        let mut state = lock(&self.state);
-        let code = free_code(&state.guests)?;
-        if let Some(guest) = state.guests.iter_mut().find(|g| g.id == guest) {
-            guest.code = Some(code);
-            guest.failures = 0;
-        }
-        drop(state);
-        (self.notify)(HostEvent::Guests);
-        Ok(())
-    }
-
-    /// Take a guest's access away: they leave at once.
-    pub fn revoke(&self, guest: &str) {
+    /// Take a guest's access away: they leave at once, and the code they know serves no more.
+    pub fn revoke(&self, guest: &str) -> io::Result<()> {
+        self.renew_code()?;
         let mut state = lock(&self.state);
         state.guests.retain(|g| g.id != guest);
         for subscriber in state.subscribers.iter().filter(|s| s.guest == guest) {
@@ -348,10 +337,14 @@ impl Host {
         drop(state);
         (self.notify)(HostEvent::Guests);
         (self.notify)(HostEvent::Locks);
+        Ok(())
     }
 
-    /// Let a guest change the tree, or only read it.
-    pub fn allow(&self, guest: &str, write: bool) {
+    /// Let a guest change the tree, or only read it: the code they know, which lets in people who may change it, then serves no more.
+    pub fn allow(&self, guest: &str, write: bool) -> io::Result<()> {
+        if !write {
+            self.renew_code()?;
+        }
         let mut state = lock(&self.state);
         if let Some(guest) = state.guests.iter_mut().find(|g| g.id == guest) {
             guest.write = write;
@@ -365,6 +358,7 @@ impl Host {
         drop(state);
         (self.notify)(HostEvent::Guests);
         (self.notify)(HostEvent::Locks);
+        Ok(())
     }
 
     /// Who is editing what.
@@ -477,15 +471,14 @@ impl Host {
         match kind {
             Kind::Guest => {
                 let guest = state.guests.iter().find(|g| g.id == id)?;
-                guest.key.map(Secret::Key)
+                Some(Secret::Key(guest.key))
             }
             Kind::Code => {
-                let guest = with_code(&mut state.guests, id)?;
-                if guest.failures >= MAX_FAILURES {
+                let (half, password) = secure::code_halves(&state.code)?;
+                if half != id || state.failures >= MAX_FAILURES {
                     return None;
                 }
-                guest.failures += 1;
-                let (_, password) = secure::code_halves(guest.code.as_deref()?)?;
+                state.failures += 1;
                 Some(Secret::Password(password))
             }
         }
@@ -510,11 +503,8 @@ impl Host {
         let stream = reader.get_mut();
         match (kind, request.method.as_str(), request.path.as_str()) {
             (Kind::Code, "POST", "/guests") => {
-                let answer = self.admit(&id, request.body["name"].as_str())?;
-                match answer {
-                    Some(answer) => http::respond_json(stream, 200, &answer)?,
-                    None => http::respond_json(stream, 403, &json!({}))?,
-                }
+                let answer = self.admit(request.body["name"].as_str())?;
+                http::respond_json(stream, 200, &answer)?;
                 (self.notify)(HostEvent::Guests);
                 Ok(())
             }
@@ -527,6 +517,15 @@ impl Host {
                         log::error!("shared tree: {error}");
                         http::respond_json(stream, 500, &json!({}))
                     }
+                }
+            }
+            (Kind::Guest, "POST", "/media") => {
+                let path = request.body["path"].as_str().unwrap_or_default();
+                let file = (self.find_media)(path).and_then(|path| File::open(path).ok());
+                let length = file.as_ref().and_then(|file| file.metadata().ok());
+                match (file, length.filter(|data| data.is_file())) {
+                    (Some(file), Some(data)) => http::respond_file(stream, file, data.len()),
+                    _ => http::respond_json(stream, 404, &json!({})),
                 }
             }
             (Kind::Guest, "POST", path @ ("/changes" | "/locks")) => {
@@ -552,18 +551,21 @@ impl Host {
         }
     }
 
-    /// The code was right: it serves no more, and the guest gets a key.
-    fn admit(&self, half: &str, name: Option<&str>) -> io::Result<Option<Value>> {
-        let key = secure::new_key()?;
-        let mut state = lock(&self.state);
-        let Some(guest) = with_code(&mut state.guests, half) else {
-            return Ok(None);
+    /// The code was right: someone new, who gets a key.
+    fn admit(&self, name: Option<&str>) -> io::Result<Value> {
+        let (id, key) = (secure::new_id()?, secure::new_key()?);
+        let answer = json!({"id": id, "key": secure::to_hex(&key)});
+        let mut guest = Guest {
+            id,
+            name: String::new(),
+            key,
+            write: true,
         };
-        guest.code = None;
-        guest.failures = 0;
-        guest.key = Some(key);
-        set_name(guest, name);
-        Ok(Some(json!({"id": guest.id, "key": secure::to_hex(&key)})))
+        set_name(&mut guest, name);
+        let mut state = lock(&self.state);
+        state.failures = 0;
+        state.guests.push(guest);
+        Ok(answer)
     }
 
     /// The name of a guest who is there and may change the tree.
@@ -728,26 +730,5 @@ fn set_name(guest: &mut Guest, name: Option<&str>) {
             .filter(|c| !c.is_control())
             .take(MAX_NAME)
             .collect();
-    }
-}
-
-fn with_code<'a>(guests: &'a mut [Guest], half: &str) -> Option<&'a mut Guest> {
-    guests.iter_mut().find(|g| {
-        let code = g.code.as_deref().and_then(secure::code_halves);
-        code.is_some_and(|(first, _)| first == half)
-    })
-}
-
-/// A code whose first half names no other guest.
-fn free_code(guests: &[Guest]) -> io::Result<String> {
-    loop {
-        let code = secure::new_code()?;
-        let half = |code: &str| secure::code_halves(code).map(|(first, _)| first);
-        if guests
-            .iter()
-            .all(|g| g.code.as_deref().and_then(half) != half(&code))
-        {
-            return Ok(code);
-        }
     }
 }

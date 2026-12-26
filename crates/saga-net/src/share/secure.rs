@@ -1,6 +1,6 @@
 //! The encrypted connection of a shared tree: Noise (`Noise_NNpsk0_25519_ChaChaPoly_BLAKE2s`), with a key both computers know.
 //!
-//! The first time, they know a code only. Its first half names the invitation, and the second is the password of a SPAKE2 exchange, which gives both the same key if they have the same password, and lets who listens or guesses try one password for each connection to the server, never more. The server counts them ([`super::server`]). Afterwards the key is the one the server gave the guest.
+//! The first time, they know a code only. Its first half says which code it is, and the second is the password of a SPAKE2 exchange, which gives both the same key if they have the same password, and lets who listens or guesses try one password for each connection to the server, never more. The server counts them ([`super::server`]). Afterwards the key is the one the server gave the guest.
 
 use std::io::{self, Read, Write};
 
@@ -179,7 +179,7 @@ impl<S: Read + Write> SecureStream<S> {
         ))
     }
 
-    /// Come with the code of an invitation.
+    /// Come with the code of the sharing.
     pub(super) fn with_code(stream: S, code: &str) -> Result<Self, ShareError> {
         let (id, password) = code_halves(code).ok_or(ShareError::Code)?;
         Self::initiate(stream, Kind::Code, &id, Secret::Password(password))

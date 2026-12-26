@@ -24,6 +24,7 @@ use serde_json::Value;
 use crate::collaboration::{CollaborationDialog, Role};
 use crate::i18n::tr;
 use crate::merge_view::MergeModel;
+use crate::shared_media::HostMedia;
 use crate::shell::{OpenEditor, Workspace};
 
 /// Without typing for so long, what an editor holds is free for the others; the typing stays.
@@ -100,6 +101,9 @@ pub(crate) fn refusal_text(refusal: &Refusal) -> String {
             tr("Someone has just changed this record. Close it, then open it again.")
         }
         Refusal::ReadOnly => tr("You can read this tree, not change it."),
+        Refusal::Media => {
+            tr("For now, media files can only be added on the computer that shares the tree.")
+        }
         Refusal::Busy => tr("The computer that shares the tree is busy. Try again in a moment."),
         Refusal::Cut => tr(
             "The connection is lost. What you typed stays here: save it when the connection is back.",
@@ -122,7 +126,7 @@ fn told(change: &Change) -> Value {
 
 /// The changes made on the computer that shares the tree.
 #[derive(Debug)]
-struct HostWatch(Arc<Host>);
+struct HostWatch(Arc<Host>, Arc<HostMedia>);
 
 impl Watch for HostWatch {
     fn ask(&mut self, change: &Change) -> Result<(), String> {
@@ -131,6 +135,9 @@ impl Watch for HostWatch {
     }
 
     fn done(&mut self, change: &Change, written: bool) {
+        if written {
+            self.1.written(change);
+        }
         self.0.end_change(
             None,
             (written && !change.batch).then(|| told(change)).as_ref(),
@@ -196,7 +203,10 @@ impl Workspace {
     pub(crate) fn watch_tree(&mut self) {
         let watch: Option<Box<dyn Watch>> = match &self.collaboration.role {
             Role::Alone => None,
-            Role::Host(sharing) => Some(Box::new(HostWatch(Arc::clone(&sharing.host)))),
+            Role::Host(sharing) => Some(Box::new(HostWatch(
+                Arc::clone(&sharing.host),
+                Arc::clone(&sharing.media),
+            ))),
             Role::Guest(visit) => Some(Box::new(GuestWatch {
                 visit: Rc::clone(&visit.visit),
                 link: Rc::clone(&visit.link),
@@ -229,6 +239,11 @@ impl Workspace {
         let (Some(change), true) = (change, self.tree.is_some()) else {
             return proposal.answer(Err(Refusal::Busy));
         };
+        if let Role::Host(sharing) = &self.collaboration.role
+            && !sharing.media.allows(&change)
+        {
+            return proposal.answer(Err(Refusal::Media));
+        }
         let by = Some(proposal.guest.as_str());
         if let Err(refusal) = host.start_change(by, handles(&change)) {
             return proposal.answer(Err(refusal));
@@ -279,7 +294,12 @@ impl Workspace {
                 return;
             };
             match tree.db.apply(&change, false) {
-                Ok(true) => written.push(change),
+                Ok(true) => {
+                    if let Role::Guest(visit) = &self.collaboration.role {
+                        visit.media.offer_changed(&change);
+                    }
+                    written.push(change);
+                }
                 Ok(false) => {}
                 Err(error) => {
                     log::error!("a change of the shared tree: {error}");

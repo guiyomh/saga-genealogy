@@ -24,6 +24,8 @@ pub const THUMBSCALE: f64 = 96.0;
 pub const THUMBSCALE_LARGE: f64 = 180.0;
 /// The longest side of a picture of the person sheet: twice its size there, for a Retina screen.
 pub const THUMBSCALE_SHEET: f64 = 480.0;
+/// The folder of the copies of the media files of another computer (`crate::shared_media`).
+pub(crate) const SHARED_DIR: &str = "shared-media";
 /// `REMOTE_MIME`.
 pub use saga_xml::mime::REMOTE_MIME;
 
@@ -99,7 +101,14 @@ impl Thumbnails {
             .map(|r| format!("?{}", rectangle_str(r)))
             .unwrap_or_default();
         let prehash = format!("{path}{extra}");
-        self.size_dir(size)
+        // A Saga addition: the thumbnails of a tree that is on another computer go with the copies of its files, at the end of the visit.
+        let copies = Path::new(path).parent();
+        let copies = copies.filter(|dir| dir.file_name().is_some_and(|n| n == SHARED_DIR));
+        let thumbs = copies.map(|dir| Thumbnails::new(dir.join("thumbnails")));
+        thumbs
+            .as_ref()
+            .unwrap_or(self)
+            .size_dir(size)
             .join(format!("{}.png", md5_hex(prehash.as_bytes())))
     }
 

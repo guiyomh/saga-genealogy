@@ -89,6 +89,21 @@ pub(super) fn respond_tree(stream: &mut impl Write, change: u64, tree: &[u8]) ->
     stream.write_all(tree)
 }
 
+/// The first `length` bytes of a file.
+pub(super) fn respond_file(
+    stream: &mut impl Write,
+    file: impl Read,
+    length: u64,
+) -> io::Result<()> {
+    let head = format!(
+        "HTTP/1.1 200 -\r\nContent-Type: application/octet-stream\r\nContent-Length: {length}\r\nConnection: close\r\n\r\n"
+    );
+    stream.write_all(head.as_bytes())?;
+    let mut file = io::BufReader::with_capacity(64 * 1024, file.take(length));
+    io::copy(&mut file, stream)?;
+    Ok(())
+}
+
 pub(super) fn respond_json(stream: &mut impl Write, status: u16, body: &Value) -> io::Result<()> {
     let body = body.to_string();
     let head = format!(

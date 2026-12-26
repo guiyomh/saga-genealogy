@@ -76,6 +76,7 @@ pub mod search;
 pub mod search_view;
 pub mod selection;
 pub mod session;
+mod shared_media;
 pub mod sheet;
 pub mod sheet_view;
 pub mod shell;

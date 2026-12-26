@@ -549,7 +549,7 @@ impl Workspace {
         Some(match state.dialog()? {
             CollaborationDialog::Share => dialog(
                 tr("Share %s").replace("%s", &title),
-                tr("The people you invite open this tree from their own computer, on the same network."),
+                tr("The others open this tree from their own computer, on the same network."),
                 560.,
                 vec![name().into_any_element()],
                 error,
@@ -573,7 +573,7 @@ impl Workspace {
                         note(text.replace("%s", &lock.name), true)
                     })
                     .chain([note(
-                        tr("The people you invited can come back without a code the next time you share this tree."),
+                        tr("Those who joined can come back without a code the next time you share this tree."),
                         false,
                     )])
                     .map(IntoElement::into_any_element)
@@ -600,7 +600,7 @@ impl Workspace {
                     )
                     .into_any_element(),
                     field(
-                        tr("Your code"),
+                        tr("Code"),
                         &state.join_code,
                         Some(tr("Asked the first time only")),
                     )
@@ -692,7 +692,7 @@ impl Workspace {
         })
     }
 
-    /// The address, the people and the invitations.
+    /// The address, the code and the people.
     fn render_manage(
         &self,
         sharing: &Sharing,
@@ -700,40 +700,74 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> AnyElement {
         let state = &self.collaboration;
-        let shown = state.address.clone();
-        let copied = shown.clone();
+        let code = sharing.host.code();
+        let copied = state.address.clone().zip(code.clone());
+        let big = |label: String, text: String| {
+            div()
+                .child(
+                    div()
+                        .text_size(px(13.))
+                        .text_color(rgb(theme::MUTED))
+                        .child(label),
+                )
+                .child(
+                    div()
+                        .text_size(px(24.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .text_color(rgb(theme::INK))
+                        .child(text),
+                )
+        };
+        let address = state.address.clone();
+        let address = address.unwrap_or_else(|| tr("No network: connect this computer"));
+        let blocked = code.is_none();
+        let about = if blocked {
+            tr("Too many wrong codes were typed: make a new one.")
+        } else {
+            tr("The same code for everyone, until you stop sharing. Each one types their own name.")
+        };
         let address = div()
             .flex()
-            .items_center()
-            .gap_3()
+            .flex_col()
+            .gap_2()
             .px_4()
             .py_3()
             .rounded(px(12.))
             .bg(rgb(0xeaf3f1))
             .child(
                 div()
-                    .flex_1()
-                    .child(
-                        div()
-                            .text_size(px(13.))
-                            .text_color(rgb(theme::MUTED))
-                            .child(tr("Address to give the others")),
-                    )
-                    .child(
-                        div()
-                            .text_size(px(22.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(theme::INK))
-                            .child(
-                                shown.unwrap_or_else(|| tr("No network: connect this computer")),
-                            ),
-                    ),
+                    .flex()
+                    .items_center()
+                    .gap_8()
+                    .child(big(tr("Address"), address))
+                    .children(code.map(|code| {
+                        big(tr("Code"), code).debug_selector(|| "collaboration-code".to_owned())
+                    }))
+                    .child(div().flex_1())
+                    .children(copied.map(|(address, code)| {
+                        button("collaboration-copy", tr("Copy"), false, false).on_click(
+                            move |_, _, cx| {
+                                let text = tr("Address: %(address)s, code: %(code)s")
+                                    .replace("%(address)s", &address)
+                                    .replace("%(code)s", &code);
+                                cx.write_to_clipboard(ClipboardItem::new_string(text))
+                            },
+                        )
+                    })),
             )
-            .children(copied.map(|address| {
-                button("collaboration-copy", tr("Copy"), false, false).on_click(move |_, _, cx| {
-                    cx.write_to_clipboard(ClipboardItem::new_string(address.clone()))
-                })
-            }));
+            .child(
+                div()
+                    .flex()
+                    .items_center()
+                    .gap_3()
+                    .text_size(px(13.))
+                    .text_color(rgb(if blocked { CUT } else { theme::MUTED }))
+                    .child(div().flex_1().min_w_0().child(about))
+                    .child(
+                        crate::editor::link("collaboration-renew".to_owned(), tr("New code"))
+                            .on_click(cx.listener(|this, _, _, cx| this.renew_code(cx))),
+                    ),
+            );
         let me = sharing.host.people().into_iter().next().unwrap_or_default();
         let me = if renaming {
             div()
@@ -756,7 +790,13 @@ impl Workspace {
             )
         };
         let guests = sharing.host.guests();
-        let guests = (!guests.is_empty()).then(|| {
+        let guests = if guests.is_empty() {
+            div()
+                .id("collaboration-nobody")
+                .text_size(px(14.))
+                .text_color(rgb(theme::MUTED))
+                .child(tr("Nobody has joined yet."))
+        } else {
             div()
                 .id("collaboration-guests")
                 .max_h(px(260.))
@@ -770,34 +810,23 @@ impl Workspace {
                         .enumerate()
                         .map(|(i, guest)| render_guest(i, guest, cx)),
                 )
-        });
-        let invite = div()
-            .flex()
-            .items_end()
-            .gap_2p5()
-            .child(field(tr("Invite someone"), &state.invited, None))
-            .child(
-                button(
-                    "collaboration-invite",
-                    tr("Create their code"),
-                    false,
-                    false,
-                )
-                .on_click(act(cx, |this, window, cx| this.invite(window, cx))),
-            );
+        };
         let privacy = div()
             .text_size(px(13.))
             .text_color(rgb(theme::MUTED))
-            .child(tr("A person you invite sees the whole tree, living people and private records included. They do not see the photos yet."));
+            .child(tr("Whoever has the code sees the whole tree, with living people, private records and images."));
         dialog(
             tr("Sharing of %s").replace("%s", &sharing.title),
-            tr("Open to the people you invited, as long as this tree stays open here."),
+            tr(
+                "Open to those who have the address and the code, as long as this tree stays open here.",
+            ),
             680.,
-            [address.into_any_element(), me.into_any_element()]
-                .into_iter()
-                .chain(guests.map(IntoElement::into_any_element))
-                .chain([invite.into_any_element(), privacy.into_any_element()])
-                .collect(),
+            vec![
+                address.into_any_element(),
+                me.into_any_element(),
+                guests.into_any_element(),
+                privacy.into_any_element(),
+            ],
             state.error.clone(),
             vec![
                 button("collaboration-stop", tr("Stop sharing"), false, true)
@@ -895,7 +924,7 @@ fn person_line(name: &str, color: u32, title: String, text: String) -> Div {
         )
 }
 
-/// A guest: their code before the first visit, and the cross that takes their access away.
+/// A guest: what they may do, and the cross that takes their access away.
 fn render_guest(i: usize, guest: &GuestState, cx: &mut Context<Workspace>) -> AnyElement {
     let color = if guest.online {
         person_color(i + 1)
@@ -904,35 +933,14 @@ fn render_guest(i: usize, guest: &GuestState, cx: &mut Context<Workspace>) -> An
     };
     let text = if guest.online {
         tr("Connected")
-    } else if guest.blocked {
-        tr("Wrong code typed too often: give a new one")
-    } else if guest.code.is_some() {
-        tr("Not connected yet, with this code:")
     } else {
         tr("Not connected")
     };
-    let (renewed, revoked) = (guest.id.clone(), guest.id.clone());
+    let revoked = guest.id.clone();
     let remove = tr("Take the access of %s away").replace("%s", &guest.name);
     let tip = SharedString::from(remove.clone());
     person_line(&guest.name, color, guest.name.clone(), text)
-        .children(guest.code.clone().map(|code| {
-            div()
-                .px_2p5()
-                .py_1()
-                .rounded(px(8.))
-                .bg(rgb(theme::ACCENT_TINT))
-                .text_size(px(18.))
-                .font_weight(FontWeight::SEMIBOLD)
-                .text_color(rgb(theme::INK))
-                .child(code)
-        }))
         .child(render_rights(i, guest, cx))
-        .when(!guest.online && guest.code.is_none(), |d| {
-            d.child(
-                crate::editor::link(format!("collaboration-renew-{i}"), tr("New code"))
-                    .on_click(cx.listener(move |this, _, _, cx| this.renew_guest(&renewed, cx))),
-            )
-        })
         .child(
             div()
                 .id(("collaboration-revoke", i))

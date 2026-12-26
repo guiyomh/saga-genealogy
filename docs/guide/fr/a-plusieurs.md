@@ -15,21 +15,20 @@ Deux personnes ou plus peuvent modifier le même arbre en même temps, chacune s
 
 1. Ouvrez votre arbre. En bas à gauche, sous **Collaboration**, cliquez sur **Partager**.
 2. Indiquez votre nom, celui que les autres verront, puis cliquez sur **Partager**.
-3. Sous **Inviter quelqu'un**, tapez le prénom de la personne et cliquez sur **Créer son code**.
-4. Donnez-lui l'**adresse** et son **code**.
+3. Donnez aux autres l'**adresse** et le **code** qui s'affichent. **Copier** les met ensemble dans le presse-papiers.
 
-![L'adresse à donner et le code de Marie](../images/fr/share-tree.webp)
+![L'adresse et le code à donner, et Marie qui a rejoint l'arbre](../images/fr/share-tree.webp)
 
-Il faut un code par personne. Il ne sert qu'une fois : ensuite, Saga la reconnaît.
+Le même code sert à tout le monde, jusqu'à l'arrêt du partage. Chacun indique son propre nom en arrivant. Il y a un nouveau code à chaque partage, mais Saga reconnaît les personnes déjà venues : elles n'ont plus besoin de code.
 
-Une personne invitée voit **tout l'arbre**, y compris les personnes vivantes et les fiches privées. À côté de son nom, choisissez **Peut modifier** ou **Peut consulter**. La croix lui retire son accès.
+Une personne qui rejoint l'arbre voit **tout**, y compris les personnes vivantes, les fiches privées et les images. À côté de son nom, choisissez **Peut modifier** ou **Peut consulter**. La croix lui retire son accès. Quand vous limitez ou retirez un accès, le code change : donnez le nouveau à ceux qui ne sont pas encore venus.
 
-Le partage dure tant que l'arbre reste ouvert sur votre ordinateur. Cliquez sur **Gérer** pour revoir l'adresse, inviter quelqu'un d'autre ou **Arrêter le partage**.
+Le partage dure tant que l'arbre reste ouvert sur votre ordinateur. Cliquez sur **Gérer** pour revoir l'adresse et le code, ou pour **Arrêter le partage**.
 
 ## Rejoindre un arbre
 
 1. En bas à gauche, cliquez sur **Rejoindre**. Le bouton est aussi là quand aucun arbre n'est ouvert.
-2. Indiquez votre nom, l'adresse et votre code, puis cliquez sur **Rejoindre**.
+2. Indiquez votre nom, l'adresse et le code, puis cliquez sur **Rejoindre**.
 
 ![Rejoindre l'arbre d'Anne](../images/fr/join-tree.webp)
 
@@ -63,7 +62,7 @@ Quelqu'un a modifié la même fiche entre-temps ? Saga garde vos changements et 
 
 ## Bon à savoir
 
-- Les personnes invitées ne voient pas encore les photos ni les images des actes.
+- Les images arrivent peu à peu sur les autres ordinateurs, en commençant par celles qui sont à l'écran. Elles en sont effacées quand la personne quitte l'arbre.
 - Les sauvegardes se font sur l'ordinateur qui partage l'arbre. Voir [Réglages et sauvegardes](reglages-et-sauvegardes.md).
 - Ce qui passe d'un ordinateur à l'autre est chiffré.
 
@@ -74,6 +73,6 @@ Quelqu'un a modifié la même fiche entre-temps ? Saga garde vos changements et 
 - **Sur Mac**, ouvrez **Réglages Système**, **Confidentialité et sécurité**, **Réseau local**, et vérifiez que Saga est activé, sur les deux Mac s'il y en a deux.
 - **Sur Windows**, le pare-feu peut empêcher les autres ordinateurs de rejoindre un arbre partagé depuis celui-ci. Relancez l'installateur de Saga en laissant **Partage entre ordinateurs** coché, et acceptez quand Windows le demande. Sur un ordinateur géré par une entreprise, le pare-feu peut refuser quand même : partagez depuis un autre ordinateur, et rejoignez depuis celui-ci.
 
-**« Ce code n'ouvre pas l'arbre ».** Un code ne sert qu'une fois. Demandez-en un autre : dans **Gérer**, **Nouveau code** à côté de votre nom.
+**« Ce code n'ouvre pas l'arbre ».** Le code change à chaque partage. Demandez celui qui s'affiche dans **Gérer** sur l'autre ordinateur, ou un autre avec **Nouveau code**.
 
 **« L'autre ordinateur a une autre version de Saga ».** Installez la même version sur les deux.

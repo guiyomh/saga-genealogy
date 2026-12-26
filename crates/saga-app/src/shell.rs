@@ -2030,6 +2030,7 @@ impl Workspace {
             _ => tr("New Media"),
         };
         let db = &tree.db;
+        self.want_media(std::iter::once(media.path.as_str()));
         let entity = cx.new(|cx| MediaEditor::new(db, media, title, window, cx));
         cx.subscribe_in(
             &entity,
@@ -4707,6 +4708,7 @@ impl Workspace {
                     && crate::document::is_image(line)
             });
         }
+        self.want_media(large.iter().chain(&lines).map(|line| line.path.as_str()));
         if lines.is_empty() && large.is_empty() {
             return;
         }
@@ -4729,6 +4731,28 @@ impl Workspace {
         .detach();
     }
 
+    /// Media files of the tree visited have come: draw them where they are shown, and read the `lists` again.
+    pub(crate) fn media_came(&mut self, came: &[String], lists: bool, cx: &mut Context<Self>) {
+        let shown = self.document.as_ref().and_then(|view| {
+            let view = view.read(cx);
+            came.contains(&view.document.path).then_some(view.index)
+        });
+        if let Some(index) = shown {
+            self.show_document(index, cx);
+        }
+        if let Some(OpenEditor::Media(editor)) = self.editor().cloned() {
+            editor.update(cx, |editor, cx| editor.show_pages(cx));
+        }
+        if lists {
+            for view in self.lists.values() {
+                view.update(cx, |view, _| view.invalidate());
+            }
+            self.refresh_section(cx);
+        } else if !came.is_empty() {
+            self.make_thumbnails(cx);
+        }
+    }
+
     /// The document view, when it is open.
     pub fn document(&self) -> Option<&Entity<DocumentView>> {
         self.document.as_ref()
@@ -4747,6 +4771,8 @@ impl Workspace {
             return;
         };
         let paths = MediaPaths::of(&tree.db);
+        let first = lines.get(index).into_iter();
+        self.want_media(first.chain(&lines).map(|line| line.path.as_str()));
         let Some(document) = lines
             .get(index)
             .and_then(|line| Document::build(&tree.db, &paths, &line.handle))
@@ -4923,9 +4949,11 @@ impl Workspace {
             return;
         };
         let paths = MediaPaths::of(&tree.db);
-        let Some(handle) = view.read(cx).strip.get(index).map(|l| l.handle.clone()) else {
+        let Some(line) = view.read(cx).strip.get(index).cloned() else {
             return;
         };
+        self.want_media(std::iter::once(line.path.as_str()));
+        let handle = line.handle;
         match Document::build(&tree.db, &paths, &handle) {
             Some(document) => {
                 let known = transcription::known(&tree.db, &handle);
@@ -5167,7 +5195,7 @@ impl Workspace {
                 .get_default_handle()
                 .filter(|h| !h.is_empty())
                 .and_then(|h| Some((h.clone(), label(&h)?))),
-            mediapath: tree.db.get_mediapath().filter(|p| !p.is_empty()),
+            mediapath: tree.db.own_mediapath().filter(|p| !p.is_empty()),
             people: tree
                 .people
                 .iter()

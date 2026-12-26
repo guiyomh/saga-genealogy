@@ -329,7 +329,7 @@ impl DbGeneric {
             "title": get(NAME_KEY),
             "home": self.get_default_handle(),
             "formats": self.name_formats,
-            "media": self.get_mediapath(),
+            "media": self.own_mediapath(),
             "owner": get("researcher"),
             "groups": groups,
         })
@@ -344,7 +344,7 @@ impl DbGeneric {
         self.set_default_person_handle(other.get_default_handle().as_deref());
         self.name_formats.clone_from(&other.name_formats);
         self.set_metadata("name_formats", Value::Array(self.name_formats.clone()));
-        self.set_mediapath(other.get_mediapath().as_deref());
+        self.set_mediapath(other.own_mediapath().as_deref());
         let owner = other.get_researcher().clone();
         self.set_researcher(&owner);
         for name in self.get_name_group_keys() {

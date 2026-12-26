@@ -15,14 +15,16 @@ use saga_app::editor::EditorEvent;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_db::DbGeneric;
-use saga_db::changes::Change;
+use saga_db::changes::{Change, ObjectChange};
 use saga_db::dbconst::ObjKey;
+use saga_model::media::Media;
 use saga_model::person::Person;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
-use saga_net::share::client::{Entry, GuestEvent, Visit};
+use saga_net::share::client::{Entry, GuestEvent, MediaCopy, Visit};
 use saga_net::share::server::{Guest, Host, HostEvent};
 use saga_net::share::{Refusal, ShareError};
+use saga_usecases::media::MediaPaths;
 
 async fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, VisualTestContext) {
     cx.update(|cx| {
@@ -73,6 +75,15 @@ fn add_person(tree: &mut session::Tree, given: &str) {
     tree.db.transaction_commit(&mut trans).unwrap();
 }
 
+fn add_media(db: &mut DbGeneric, path: &str) {
+    let mut media = Media::new();
+    media.path = path.to_owned();
+    media.mime = "image/png".to_owned();
+    let mut trans = db.transaction_begin("add", false);
+    db.add_media(&mut media, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+}
+
 /// What changing the gender of someone changes, on a copy of the tree.
 fn change_gender(db: &mut DbGeneric, handle: &str, gender: i64) -> Change {
     let mut person = db.get_person_from_handle(handle).unwrap();
@@ -121,6 +132,9 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     tree(&path, "Henri");
     let mut open = session::open_tree(&path, false).unwrap();
     add_person(&mut open, "Louise");
+    let photo = dir.file("henri.png");
+    image::RgbImage::new(20, 10).save(&photo).unwrap();
+    add_media(&mut open.db, &photo.to_string_lossy());
     open.close();
     let (ws, mut cx) = window(cx).await;
     let cx = &mut cx;
@@ -130,34 +144,29 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
 
     // Share, under a name.
     click(cx, "collaboration-share");
-    let set = |cx: &mut VisualTestContext, invite: bool, text: &'static str| {
+    let set = |cx: &mut VisualTestContext, text: &'static str| {
         ws.update_in(cx, |ws, window, cx| {
-            let c = ws.collaboration();
-            let field = if invite {
-                c.invited_field()
-            } else {
-                c.name_field()
-            };
-            let field = field.clone();
+            let field = ws.collaboration().name_field().clone();
             field.update(cx, |state, cx| state.set_value(text, window, cx));
         });
     };
-    set(cx, false, " ");
+    set(cx, " ");
     click(cx, "collaboration-ok");
     assert!(ws.read_with(cx, |ws, _| ws.collaboration().error().is_some()));
-    set(cx, false, "Anne");
+    set(cx, "Anne");
     click(cx, "collaboration-ok");
     let host = ws.read_with(cx, |ws, _| ws.collaboration().sharing().unwrap().clone());
 
-    // Invite someone, who comes and reads the tree while it is open here.
-    set(cx, true, "Marie");
-    click(cx, "collaboration-invite");
-    let code = host.guests()[0].code.clone().unwrap();
+    // Someone comes with the code shown, and reads the tree while it is open here.
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("collaboration-code").is_some());
+    let code = host.code().unwrap();
     let (tx, events) = channel();
     let visit = Visit::start(
         Entry::Code {
             address: format!("127.0.0.1:{}", host.port()),
-            code,
+            code: code.clone(),
+            known: None,
         },
         "Marie",
         &dir.0,
@@ -179,6 +188,21 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     wait_for(cx, |_| host.people() == ["Anne", "Marie"]);
     wait_for(cx, |cx| cx.debug_bounds("collaboration-toast").is_some());
 
+    // The images of the tree reach her, and no other file.
+    let media = visit.media();
+    let picture = dir.file("copy.png");
+    let ask = |path: &Path| {
+        media
+            .copy(&path.to_string_lossy(), u64::MAX, &picture)
+            .unwrap()
+    };
+    assert!(matches!(ask(&photo), MediaCopy::Copied(_)));
+    assert_eq!(
+        std::fs::read(&picture).unwrap(),
+        std::fs::read(&photo).unwrap()
+    );
+    assert_eq!(ask(&path), MediaCopy::Absent);
+
     // What changes here reaches her.
     ws.update_in(cx, |ws, window, cx| {
         let louise = ws.tree().unwrap().people[1].row.handle.clone();
@@ -198,7 +222,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     assert_eq!(theirs.get_number_of_people(), 1);
 
     // What she changes is written here at once, and undone by her alone.
-    let ask = |cx: &mut VisualTestContext, change: &Change| {
+    let ask_change = |cx: &mut VisualTestContext, change: &Change| {
         let change = change.to_json();
         std::thread::scope(|scope| {
             let answer = scope.spawn(|| visit.change(&change));
@@ -210,7 +234,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     let own = undo(cx);
     let henri = theirs.get_person_handles().remove(0);
     let change = change_gender(&mut theirs, &henri, 1);
-    assert!(ask(cx, &change).is_ok());
+    assert!(ask_change(cx, &change).is_ok());
     let gender = |cx: &mut VisualTestContext| {
         ws.read_with(cx, |ws, _| {
             let db = &ws.tree().unwrap().db;
@@ -221,7 +245,23 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     assert_eq!(undo(cx), own);
     next_change();
     // The same again is made on what is not there any more.
-    assert_eq!(ask(cx, &change), Err(Refusal::Changed));
+    assert_eq!(ask_change(cx, &change), Err(Refusal::Changed));
+
+    // Nor can she have one by giving its path to a media object.
+    let before = theirs.get_media_handles();
+    add_media(&mut theirs, &path.to_string_lossy());
+    let handles = theirs.get_media_handles();
+    let added = handles.into_iter().find(|h| !before.contains(h)).unwrap();
+    let secret = Change {
+        objects: vec![ObjectChange {
+            key: ObjKey::Media,
+            new: theirs.get_raw_data(ObjKey::Media, &added),
+            handle: added,
+            old: None,
+        }],
+        ..Change::default()
+    };
+    assert_eq!(ask_change(cx, &secret), Err(Refusal::Media));
 
     // What is edited here is not hers, and what she edits is not ours.
     ws.update_in(cx, |ws, window, cx| {
@@ -229,7 +269,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     });
     let change = change_gender(&mut theirs, &henri, 0);
     let locked = Refusal::Locked("Anne".to_owned());
-    assert_eq!(ask(cx, &change), Err(locked.clone()));
+    assert_eq!(ask_change(cx, &change), Err(locked.clone()));
     assert_eq!(visit.hold(std::slice::from_ref(&henri)), Err(locked));
     ws.update(cx, |ws, cx| ws.close_editor(false, cx));
     wait_for(cx, |_| host.locks().is_empty());
@@ -257,7 +297,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
         ws.watch_typing_for(Duration::ZERO, cx);
     });
     wait_for(cx, |_| host.locks().is_empty());
-    assert!(ask(cx, &change).is_ok());
+    assert!(ask_change(cx, &change).is_ok());
     save(&ws, cx, 3);
     assert_eq!(gender(cx), 0);
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
@@ -288,7 +328,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     save(&ws, cx, 1);
     theirs.apply(&next_change(), false).unwrap();
     wait_for(cx, |_| host.locks().is_empty());
-    assert!(ask(cx, &change_gender(&mut theirs, &henri, 2)).is_ok());
+    assert!(ask_change(cx, &change_gender(&mut theirs, &henri, 2)).is_ok());
     ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
     assert!(cx.has_pending_prompt());
     cx.simulate_prompt_answer("Close");
@@ -319,7 +359,8 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     let host = again.read_with(&cx2, |ws, _| ws.collaboration().sharing().unwrap().clone());
     assert_eq!(host.people(), ["Anne"]);
     let guests = host.guests();
-    assert_eq!((guests[0].name.as_str(), &guests[0].code), ("Marie", &None));
+    assert_eq!(guests[0].name, "Marie");
+    assert_ne!(host.code().unwrap(), code);
 }
 
 /// Another window of the same process, as a new start: it reads what was kept.
@@ -360,13 +401,13 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
             guests,
             port,
             Box::new(move || saga_usecases::tree::shared_bytes(&file.lock().unwrap())),
+            Box::new(|_| None),
             Box::new(|_| {}),
         )
         .unwrap()
     };
     let host = start(Vec::new(), 0);
-    host.invite("Marie").unwrap();
-    let code = host.guests()[0].code.clone().unwrap();
+    let code = host.code().unwrap();
 
     let fill = |cx: &mut VisualTestContext, address: String, code: String| {
         ws.update_in(cx, |ws, window, cx| {
@@ -472,12 +513,17 @@ fn serve_again(path: &Path, guests: Vec<Guest>, port: u16) -> Arc<Host> {
     let (tx, events) = channel();
     let tx = Mutex::new(tx);
     let file = path.to_owned();
+    let photos = path.parent().unwrap().to_owned();
     let host = Host::start(
         "Guillaume",
         "Famille Moreau",
         guests,
         port,
         Box::new(move || saga_usecases::tree::shared_bytes(&file)),
+        Box::new(move |path| {
+            let name = path.strip_prefix(r"C:\Photos\")?;
+            Some(photos.join(name))
+        }),
         Box::new(move |event| {
             let _ = tx.lock().unwrap().send(event);
         }),
@@ -518,14 +564,17 @@ struct Other {
 }
 
 fn visit(host: &Host, dir: &TempDir, name: &str) -> Other {
-    host.invite(name).unwrap();
-    let code = host.guests().last().unwrap().code.clone().unwrap();
+    let code = host.code().unwrap();
     let dir = dir.file(name);
     std::fs::create_dir_all(&dir).unwrap();
     let (tx, events) = channel();
     let address = format!("127.0.0.1:{}", host.port());
     let visit = Visit::start(
-        Entry::Code { address, code },
+        Entry::Code {
+            address,
+            code,
+            known: None,
+        },
         name,
         &dir,
         Box::new(move |event| {
@@ -557,8 +606,7 @@ impl Other {
 
 /// Join the tree of `host` in the window, as Marie.
 fn join(ws: &Entity<Workspace>, cx: &mut VisualTestContext, host: &Host) {
-    host.invite("Marie").unwrap();
-    let code = host.guests().last().unwrap().code.clone().unwrap();
+    let code = host.code().unwrap();
     click(cx, "collaboration-join");
     ws.update_in(cx, |ws, window, cx| {
         let (a, c) = ws.collaboration().join_fields();
@@ -582,6 +630,11 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
     add_person(&mut tree, "Louise");
     let handles: Vec<String> = tree.db.get_person_handles();
     let (henri, louise) = (handles[0].clone(), handles[1].clone());
+    // The paths of a computer with Windows.
+    let photo = dir.file("henri.png");
+    image::RgbImage::new(20, 10).save(&photo).unwrap();
+    add_media(&mut tree.db, r"C:\Photos\henri.png");
+    add_media(&mut tree.db, r"C:\Photos\lost.png");
     tree.close();
     let host = serve(&theirs);
     let mut paul = visit(&host, &dir, "Paul");
@@ -598,6 +651,20 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
             db.get_person_from_handle(handle).unwrap().gender
         })
     };
+
+    // The images come, but the one the other computer does not have.
+    let paths = ws.read_with(cx, |ws, _| MediaPaths::of(&ws.tree().unwrap().db));
+    let (there, lost) = (r"C:\Photos\henri.png", r"C:\Photos\lost.png");
+    wait_for(cx, |_| !paths.coming(there) && !paths.coming(lost));
+    assert!(paths.found(there) && !paths.found(lost));
+    let copy = std::path::PathBuf::from(paths.full_path(there).unwrap());
+    assert_eq!(
+        std::fs::read(&copy).unwrap(),
+        std::fs::read(&photo).unwrap()
+    );
+    let thumbs = ws.read_with(cx, |ws, _| ws.thumbnails().clone());
+    let thumb = thumbs.build_thumb_path(&copy.to_string_lossy(), None, 0);
+    assert!(thumb.starts_with(copy.parent().unwrap()));
 
     // A change made here is on the other computers.
     ws.update_in(cx, |ws, window, cx| {
@@ -637,11 +704,11 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
 
     // Only reading, then editing again.
     let id = host.guests()[1].id.clone();
-    host.allow(&id, false);
+    host.allow(&id, false).unwrap();
     wait_for(cx, |cx| {
         shown(&ws, cx).is_some_and(|(_, readonly)| readonly)
     });
-    host.allow(&id, true);
+    host.allow(&id, true).unwrap();
     wait_for(cx, |cx| {
         shown(&ws, cx).is_some_and(|(_, readonly)| !readonly)
     });
@@ -653,6 +720,9 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
     let kept = DbGeneric::load_snapshot(&theirs).unwrap();
     assert_eq!(ours, stored(&kept));
     paul.db.close().unwrap();
+    // Nothing stays of the images.
+    ws.update_in(cx, |ws, window, cx| ws.leave_shared(window, cx));
+    wait_for(cx, |_| !copy.exists());
     host.stop();
 }
 

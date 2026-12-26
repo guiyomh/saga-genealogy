@@ -61,8 +61,12 @@ impl Membership {
 /// How a computer comes to a tree.
 #[derive(Debug, Clone)]
 pub enum Entry {
-    /// The first time: the address, with its port ([`super::parse_address`]), and the code.
-    Code { address: String, code: String },
+    /// The first time: the address, with its port ([`super::parse_address`]), and the code. What this computer keeps of a tree joined at the same address (`known`) is tried first: someone who types the code again stays the same guest.
+    Code {
+        address: String,
+        code: String,
+        known: Option<Membership>,
+    },
     /// Later.
     Member(Membership),
 }
@@ -111,6 +115,68 @@ struct Shared {
     member: Option<Membership>,
 }
 
+/// Copies the media files of the tree visited; for another thread than the visit's.
+#[derive(Clone)]
+pub struct MediaReader {
+    shared: Arc<(Mutex<Shared>, Condvar)>,
+}
+
+impl std::fmt::Debug for MediaReader {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MediaReader").finish_non_exhaustive()
+    }
+}
+
+/// What came of the copy of a media file.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MediaCopy {
+    /// Its length.
+    Copied(u64),
+    /// The other computer has no such file.
+    Absent,
+    /// Longer than asked for.
+    TooLong,
+}
+
+impl MediaReader {
+    /// The visit is over: nothing more to copy.
+    pub fn left(&self) -> bool {
+        lock(&self.shared.0).left
+    }
+
+    /// Copy the file of the media the tree knows by `path` to `file`, unless it is longer than `limit`.
+    pub fn copy(&self, path: &str, limit: u64, file: &Path) -> io::Result<MediaCopy> {
+        let member = lock(&self.shared.0).member.clone();
+        let member = member.ok_or(io::ErrorKind::NotConnected)?;
+        let stream = dial(&member.address, SILENCE)?;
+        let secure = SecureStream::with_key(stream, &member.id, member.key);
+        let mut reader = BufReader::new(secure.map_err(|_| invalid("not a member"))?);
+        http::ask(reader.get_mut(), "POST", "/media", &json!({"path": path}))?;
+        let head = http::read_answer(&mut reader)?;
+        if head.status != 200 {
+            return Ok(MediaCopy::Absent);
+        }
+        if head.length > limit {
+            return Ok(MediaCopy::TooLong);
+        }
+        // Whole or not at all under its name.
+        let part = file.with_extension("part");
+        let copied = std::fs::File::create(&part)
+            .and_then(|mut out| io::copy(&mut reader.take(head.length), &mut out));
+        match copied {
+            Ok(copied) if copied == head.length => {
+                std::fs::rename(&part, file)?;
+                Ok(MediaCopy::Copied(copied))
+            }
+            other => {
+                let _ = std::fs::remove_file(&part);
+                other?;
+                Err(io::ErrorKind::UnexpectedEof.into())
+            }
+        }
+    }
+}
+
 /// A visit to a shared tree. It lasts until [`Visit::leave`], or the end of the value.
 pub struct Visit {
     shared: Arc<(Mutex<Shared>, Condvar)>,
@@ -136,6 +202,13 @@ impl Visit {
         };
         thread::spawn(move || follower.run());
         Visit { shared }
+    }
+
+    /// To copy the media files of the tree.
+    pub fn media(&self) -> MediaReader {
+        MediaReader {
+            shared: Arc::clone(&self.shared),
+        }
     }
 
     /// Try again now, rather than at the end of the wait.
@@ -331,7 +404,24 @@ impl Follower {
     fn member(&mut self) -> Result<Membership, ShareError> {
         let (address, code) = match &self.entry {
             Entry::Member(member) => return Ok(member.clone()),
-            Entry::Code { address, code } => (address.clone(), code.clone()),
+            Entry::Code {
+                address,
+                code,
+                known,
+            } => {
+                if let Some(known) = known.clone() {
+                    let stream = self.connect(address)?;
+                    match SecureStream::with_key(stream, &known.id, known.key) {
+                        Ok(_) => {
+                            self.keep(&known);
+                            return Ok(known);
+                        }
+                        Err(ShareError::Revoked) => {}
+                        Err(error) => return Err(error),
+                    }
+                }
+                (address.clone(), code.clone())
+            }
         };
         let mut reader = BufReader::new(SecureStream::with_code(self.connect(&address)?, &code)?);
         http::ask(

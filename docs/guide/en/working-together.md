@@ -15,21 +15,20 @@ Two people or more can change the same tree at the same time, each on their own 
 
 1. Open your tree. At the bottom left, under **Collaboration**, click **Share**.
 2. Type your name, the one the others will see, then click **Share**.
-3. Under **Invite someone**, type the first name of the person and click **Create their code**.
-4. Give them the **address** and their **code**.
+3. Give the others the **address** and the **code** that show. **Copy** puts both in the clipboard.
 
-![The address to give and Marie's code](../images/en/share-tree.webp)
+![The address and the code to give, and Marie who has joined the tree](../images/en/share-tree.webp)
 
-Each person needs their own code. It serves only once: after that, Saga knows them.
+The same code serves everyone, until you stop sharing. Each one types their own name when they join. There is a new code each time you share, but Saga knows the people who came before: they need no code any more.
 
-A person you invite sees **the whole tree**, living people and private records included. Beside their name, choose **Can edit** or **Can view**. The cross takes their access away.
+A person who joins the tree sees **everything**, with living people, private records and images. Beside their name, choose **Can edit** or **Can view**. The cross takes their access away. When you limit an access or take it away, the code changes: give the new one to those who have not come yet.
 
-The sharing lasts as long as the tree stays open on your computer. Click **Manage** to see the address again, invite someone else or **Stop sharing**.
+The sharing lasts as long as the tree stays open on your computer. Click **Manage** to see the address and the code again, or to **Stop sharing**.
 
 ## Join a tree
 
 1. At the bottom left, click **Join**. The button is also there when no tree is open.
-2. Type your name, the address and your code, then click **Join**.
+2. Type your name, the address and the code, then click **Join**.
 
 ![Joining Anne's tree](../images/en/join-tree.webp)
 
@@ -63,7 +62,7 @@ Did someone change the same record meanwhile? Saga keeps your changes and theirs
 
 ## Good to know
 
-- The people you invite do not see the photographs or the images of records yet.
+- The images come little by little to the other computers, those on the screen first. They are deleted there when the person leaves the tree.
 - The backups are made on the computer that shares the tree. See [Settings and backups](settings-and-backups.md).
 - What goes from one computer to the other is encrypted.
 
@@ -74,6 +73,6 @@ Did someone change the same record meanwhile? Saga keeps your changes and theirs
 - **On a Mac**, open **System Settings**, **Privacy & Security**, **Local Network**, and check that Saga is turned on, on both Macs if there are two.
 - **On Windows**, the firewall may keep the other computers out of a tree shared from this one. Run Saga's installer again with **Sharing between computers** ticked, and accept when Windows asks. On a computer managed by a company, the firewall may refuse all the same: share from another computer, and join from this one.
 
-**“This code does not open the tree.”** A code serves only once. Ask for another one: in **Manage**, **New code** beside your name.
+**“This code does not open the tree.”** The code changes each time the tree is shared. Ask for the one shown in **Manage** on the other computer, or for another one with **New code**.
 
 **“The other computer has another version of Saga.”** Install the same version on both.

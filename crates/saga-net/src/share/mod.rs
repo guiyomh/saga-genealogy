@@ -1,6 +1,6 @@
 //! A tree shared between computers of one local network: the Saga that has it open serves it ([`server`]), others join it with an address and a code ([`client`]).
 //!
-//! Requests and answers are HTTP/1.1 with JSON, one request per connection, and a stream of server-sent events that says what happens on the other side (`port/notes.md`, M9). All of it goes through an encrypted connection ([`secure`]): the code of an invitation serves once, to agree on a key that both computers keep.
+//! Requests and answers are HTTP/1.1 with JSON, one request per connection, and a stream of server-sent events that says what happens on the other side (`port/notes.md`, M9). All of it goes through an encrypted connection ([`secure`]): the code of the sharing, the same for everyone and new each time, serves to agree on a key that both computers keep.
 
 pub mod client;
 mod http;
@@ -15,7 +15,7 @@ use std::time::Duration;
 use serde_json::{Value, json};
 
 /// Two versions of Saga with other numbers refuse each other.
-pub const PROTOCOL: u16 = 2;
+pub const PROTOCOL: u16 = 3;
 /// The port a shared tree is served on, unless another program has it.
 pub const PORT: u16 = 41790;
 
@@ -34,7 +34,7 @@ pub enum ShareError {
     Address,
     /// The other Saga has another version.
     Version,
-    /// The code is wrong, was used already, or was tried too often.
+    /// The code is wrong, is an earlier one, or was tried too often.
     Code,
     /// This computer is not invited any more.
     Revoked,
@@ -53,6 +53,8 @@ pub enum Refusal {
     Changed,
     /// The guest may only read.
     ReadOnly,
+    /// The change brings the path of a file the tree does not have.
+    Media,
     /// The owner's Saga is doing something else.
     Busy,
     /// The connection is lost.
@@ -65,6 +67,7 @@ impl Refusal {
             Refusal::Locked(name) => json!({"refused": "locked", "by": name}),
             Refusal::Changed => json!({"refused": "changed"}),
             Refusal::ReadOnly => json!({"refused": "read-only"}),
+            Refusal::Media => json!({"refused": "media"}),
             Refusal::Busy | Refusal::Cut => json!({"refused": "busy"}),
         }
     }
@@ -74,6 +77,7 @@ impl Refusal {
             Some("locked") => Refusal::Locked(value["by"].as_str().unwrap_or_default().to_owned()),
             Some("changed") => Refusal::Changed,
             Some("read-only") => Refusal::ReadOnly,
+            Some("media") => Refusal::Media,
             _ => Refusal::Busy,
         }
     }

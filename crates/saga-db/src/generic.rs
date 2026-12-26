@@ -208,6 +208,8 @@ pub struct DbGeneric {
     /// What the next transaction started from, and whether the last one took something from another computer (`crate::combine`).
     pub(crate) since: Option<crate::combine::Since>,
     pub(crate) combined: bool,
+    /// Where the media files are copied, for a tree that is on another computer.
+    media_copies: Option<String>,
     /// `self.transaction is not None`: a transaction is open.
     in_transaction: bool,
     templates: Vec<IdTemplate>,
@@ -343,6 +345,7 @@ impl DbGeneric {
             watch: None,
             since: None,
             combined: false,
+            media_copies: None,
             in_transaction: false,
             templates: vec![
                 IdTemplate {
@@ -1594,8 +1597,19 @@ impl DbGeneric {
         }
     }
 
-    /// `get_mediapath`.
+    /// `get_mediapath`; for a tree that is on another computer, where its files are copied ([`crate::file::SHARED_MEDIA`]).
     pub fn get_mediapath(&self) -> Option<String> {
+        self.media_copies.clone().or_else(|| self.own_mediapath())
+    }
+
+    /// The tree is on another computer: its media files are copied in `dir`.
+    pub fn copy_media_to(&mut self, dir: &Path) {
+        let dir = saga_model::path::text(dir);
+        self.media_copies = Some(format!("{}{dir}", crate::file::SHARED_MEDIA));
+    }
+
+    /// The media path the tree keeps.
+    pub fn own_mediapath(&self) -> Option<String> {
         self.storage
             .get_metadata("media-path")
             .and_then(|v| v.as_str().map(str::to_owned))

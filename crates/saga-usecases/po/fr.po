@@ -6553,17 +6553,14 @@ msgid "Attach %s"
 msgstr "Joindre %s"
 
 #. Saga: a tree shared between computers
-msgid "Their first name"
-msgstr "Son prénom"
-
 msgid "This address is not complete."
 msgstr "Cette adresse n'est pas complète."
 
 msgid "The other computer has another version of Saga. Install the same one on both."
 msgstr "L'autre ordinateur a une autre version de Saga. Installez la même sur les deux."
 
-msgid "This code does not open the tree. Check it, or ask for a new one: a code serves only once."
-msgstr "Ce code n'ouvre pas l'arbre. Vérifiez-le, ou demandez-en un nouveau : un code ne sert qu'une fois."
+msgid "This code does not open the tree. Check it: there is a new one each time the tree is shared."
+msgstr "Ce code n'ouvre pas l'arbre. Vérifiez-le : il y en a un nouveau à chaque partage."
 
 msgid "You are not invited to this tree any more. Ask for a new code."
 msgstr "Vous n'avez plus accès à cet arbre. Demandez un nouveau code."
@@ -6585,9 +6582,6 @@ msgstr "%s a rejoint votre arbre"
 
 msgid "%s is no longer connected"
 msgstr "%s n'est plus en ligne"
-
-msgid "Type the first name of the person to invite."
-msgstr "Indiquez le prénom de la personne à inviter."
 
 msgid "Type the code you were given."
 msgstr "Saisissez le code qu'on vous a donné."
@@ -6649,8 +6643,8 @@ msgstr "Les autres vous verront sous ce nom"
 msgid "Share %s"
 msgstr "Partager %s"
 
-msgid "The people you invite open this tree from their own computer, on the same network."
-msgstr "Les personnes que vous invitez ouvriront cet arbre depuis leur ordinateur, sur le même réseau."
+msgid "The others open this tree from their own computer, on the same network."
+msgstr "Les autres ouvrent cet arbre depuis leur propre ordinateur, sur le même réseau."
 
 msgid "Stop sharing?"
 msgstr "Arrêter le partage ?"
@@ -6658,8 +6652,8 @@ msgstr "Arrêter le partage ?"
 msgid "Nobody can open %s from another computer any more."
 msgstr "Plus personne ne pourra ouvrir %s depuis un autre ordinateur."
 
-msgid "The people you invited can come back without a code the next time you share this tree."
-msgstr "Les personnes invitées pourront revenir sans code la prochaine fois que vous partagerez cet arbre."
+msgid "Those who joined can come back without a code the next time you share this tree."
+msgstr "Les personnes venues dans l'arbre pourront revenir sans code la prochaine fois que vous le partagerez."
 
 msgid "Stop sharing"
 msgstr "Arrêter le partage"
@@ -6667,8 +6661,8 @@ msgstr "Arrêter le partage"
 msgid "Shown by Saga on the other computer"
 msgstr "Affichée dans Saga sur l'autre ordinateur"
 
-msgid "Your code"
-msgstr "Votre code"
+msgid "Code"
+msgstr "Code"
 
 msgid "Asked the first time only"
 msgstr "Demandé la première fois seulement"
@@ -6709,8 +6703,8 @@ msgstr "Vous ne pouvez plus ouvrir %s pour le moment."
 msgid "Back to the welcome screen"
 msgstr "Retour à l'accueil"
 
-msgid "Address to give the others"
-msgstr "Adresse à donner aux autres"
+msgid "The same code for everyone, until you stop sharing. Each one types their own name."
+msgstr "Le même code pour tout le monde, jusqu'à l'arrêt du partage. Chacun indique son propre nom."
 
 msgid "No network: connect this computer"
 msgstr "Pas de réseau : connectez cet ordinateur"
@@ -6727,17 +6721,17 @@ msgstr "Le nom que les autres voient"
 msgid "Change my name"
 msgstr "Changer de nom"
 
-msgid "Invite someone"
-msgstr "Inviter quelqu'un"
+msgid "Nobody has joined yet."
+msgstr "Personne n'a encore rejoint l'arbre."
 
-msgid "Create their code"
-msgstr "Créer son code"
+msgid "Too many wrong codes were typed: make a new one."
+msgstr "Trop de mauvais codes ont été tapés : créez-en un nouveau."
 
 msgid "Sharing of %s"
 msgstr "Partage de %s"
 
-msgid "Open to the people you invited, as long as this tree stays open here."
-msgstr "Ouvert aux personnes invitées, tant que cet arbre reste ouvert ici."
+msgid "Open to those who have the address and the code, as long as this tree stays open here."
+msgstr "Ouvert à ceux qui ont l'adresse et le code, tant que cet arbre reste ouvert ici."
 
 msgid "Trees of other computers"
 msgstr "Arbres d'autres ordinateurs"
@@ -6745,11 +6739,11 @@ msgstr "Arbres d'autres ordinateurs"
 msgid "Connected"
 msgstr "En ligne"
 
-msgid "Wrong code typed too often: give a new one"
-msgstr "Trop de codes faux : donnez-en un nouveau"
+msgid "Address: %(address)s, code: %(code)s"
+msgstr "Adresse : %(address)s, code : %(code)s"
 
-msgid "Not connected yet, with this code:"
-msgstr "Première visite avec ce code :"
+msgid "The code has changed: the earlier one does not open the tree any more."
+msgstr "Le code a changé : l'ancien n'ouvre plus l'arbre."
 
 msgid "Not connected"
 msgstr "Hors ligne"
@@ -6775,8 +6769,8 @@ msgstr "Un arbre partagé par un autre ordinateur"
 msgid "The connection is back, and the tree is up to date."
 msgstr "Connexion rétablie, l'arbre est à jour."
 
-msgid "A person you invite sees the whole tree, living people and private records included. They do not see the photos yet."
-msgstr "Une personne invitée voit tout l'arbre, y compris les personnes vivantes et les fiches privées. Elle ne voit pas encore les photos."
+msgid "Whoever has the code sees the whole tree, with living people, private records and images."
+msgstr "Qui a le code voit tout l'arbre, avec les personnes vivantes, les fiches privées et les images."
 
 msgid "%s is editing this record. You can change it as soon as they have finished."
 msgstr "%s modifie cette fiche. Vous pourrez la modifier dès que %s aura terminé."
@@ -7288,3 +7282,15 @@ msgstr "Latitude"
 
 msgid "Longitude"
 msgstr "Longitude"
+
+msgid "The image is on its way from the computer that shares the tree."
+msgstr "L'image arrive de l'ordinateur qui partage l'arbre."
+
+msgid "The computer that shares the tree does not have this file."
+msgstr "L'ordinateur qui partage l'arbre n'a pas ce fichier."
+
+msgid "file on its way"
+msgstr "fichier en route"
+
+msgid "For now, media files can only be added on the computer that shares the tree."
+msgstr "Pour l'instant, les fichiers de média ne s'ajoutent que sur l'ordinateur qui partage l'arbre."

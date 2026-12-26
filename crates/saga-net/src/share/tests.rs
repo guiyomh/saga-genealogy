@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use serde_json::json;
 
-use super::client::{Entry, GuestEvent, Membership, Visit};
+use super::client::{Entry, GuestEvent, MediaCopy, Membership, Visit};
 use super::server::{Guest, Host, HostEvent};
 use super::{Lock, Refusal, ShareError, parse_address, show_address};
 
@@ -30,6 +30,7 @@ fn share(guests: Vec<Guest>) -> Shared {
         guests,
         0,
         Box::new(move || Ok(read.lock().unwrap().clone())),
+        Box::new(|path| (path == "photos/henri.jpg").then(photo)),
         Box::new(move |event| {
             let _ = tx.lock().unwrap().send(event);
         }),
@@ -38,14 +39,22 @@ fn share(guests: Vec<Guest>) -> Shared {
     Shared { host, events, tree }
 }
 
+/// The only media file of the tree.
+fn photo() -> PathBuf {
+    let file = std::env::temp_dir().join(format!("saga-share-{}.jpg", std::process::id()));
+    if !file.exists() {
+        std::fs::write(&file, vec![3; 300_000]).unwrap();
+    }
+    file
+}
+
 impl Shared {
     fn address(&self) -> String {
         format!("127.0.0.1:{}", self.host.port())
     }
 
-    fn invite(&self) -> String {
-        self.host.invite("Marie").unwrap();
-        self.host.guests().last().unwrap().code.clone().unwrap()
+    fn code(&self) -> String {
+        self.host.code().unwrap()
     }
 
     fn until(&self, wanted: &HostEvent) {
@@ -83,8 +92,20 @@ fn join(entry: Entry, name: &str) -> Guesting {
 }
 
 fn with_code(shared: &Shared, code: &str) -> Guesting {
+    named(shared, code, "Marie-Anne")
+}
+
+fn named(shared: &Shared, code: &str, name: &str) -> Guesting {
     let (address, code) = (shared.address(), code.to_owned());
-    join(Entry::Code { address, code }, "Marie-Anne")
+    let known = None;
+    join(
+        Entry::Code {
+            address,
+            code,
+            known,
+        },
+        name,
+    )
 }
 
 impl Guesting {
@@ -121,7 +142,7 @@ impl Guesting {
 #[test]
 fn a_guest_joins_with_a_code_then_comes_back_without_it() {
     let shared = share(Vec::new());
-    let code = shared.invite();
+    let code = shared.code();
     // As a person types it.
     let guest = with_code(
         &shared,
@@ -133,12 +154,22 @@ fn a_guest_joins_with_a_code_then_comes_back_without_it() {
     shared.until(&HostEvent::Joined("Marie-Anne".to_owned()));
     assert_eq!(shared.host.people(), ["Anne", "Marie-Anne"]);
     let state = shared.host.guests().remove(0);
-    assert!(state.online && state.code.is_none() && !state.blocked);
+    assert!(state.online && state.write);
     guest.visit.leave();
     shared.until(&HostEvent::Left("Marie-Anne".to_owned()));
 
-    // The code serves once.
-    assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
+    // Typed again, the code brings back the same guest.
+    let guest = join(
+        Entry::Code {
+            address: shared.address(),
+            code: code.clone(),
+            known: Some(member.clone()),
+        },
+        "Marie-Anne",
+    );
+    assert_eq!(guest.member().id, member.id);
+    assert_eq!(shared.host.guests().len(), 1);
+    drop(guest);
 
     // Both sides keep what they need, over a restart.
     let guests: Vec<Guest> = shared.host.saved_guests();
@@ -147,6 +178,7 @@ fn a_guest_joins_with_a_code_then_comes_back_without_it() {
         .map(|g| Guest::from_json(&g.to_json()).unwrap());
     let mut again = share(guests.collect());
     shared.host.stop();
+    assert_ne!(again.code(), code);
     again.tree = Arc::clone(&again.tree);
     let mut saved = member.to_json();
     saved["address"] = again.address().into();
@@ -161,7 +193,7 @@ fn a_guest_joins_with_a_code_then_comes_back_without_it() {
 #[test]
 fn a_change_reaches_the_guests() {
     let shared = share(Vec::new());
-    let guest = with_code(&shared, &shared.invite());
+    let guest = with_code(&shared, &shared.code());
     guest.tree();
     *shared.tree.lock().unwrap() = b"changed".to_vec();
     shared.host.changed();
@@ -169,37 +201,56 @@ fn a_change_reaches_the_guests() {
 }
 
 #[test]
-fn stopping_and_revoking_end_the_visits() {
+fn one_code_serves_everyone_until_someone_is_put_out() {
     let shared = share(Vec::new());
-    let (one, two) = (shared.invite(), shared.invite());
-    let first = with_code(&shared, &one);
+    let code = shared.code();
+    let first = named(&shared, &code, "Marie");
     first.tree();
-    let second = with_code(&shared, &two);
+    let second = named(&shared, &code, "Paul");
     second.tree();
+    assert_eq!(shared.host.people(), ["Anne", "Marie", "Paul"]);
     let member = first.member();
-    let id = shared.host.guests()[0].id.clone();
-    shared.host.revoke(&id);
+    let id = member.id.clone();
+    shared.host.revoke(&id).unwrap();
     assert_eq!(first.end(), ShareError::Revoked);
     assert_eq!(join(Entry::Member(member), "x").end(), ShareError::Revoked);
+    // She knows the code: it is another one.
+    assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
+    named(&shared, &shared.code(), "Louise").tree();
     shared.host.stop();
     assert_eq!(second.end(), ShareError::Stopped);
 }
 
 #[test]
-fn a_code_is_blocked_after_five_wrong_tries() {
+fn a_code_is_blocked_after_ten_wrong_tries() {
     let shared = share(Vec::new());
-    let code = shared.invite();
+    let code = shared.code();
     let last = if code.ends_with('2') { "3" } else { "2" };
     let wrong = format!("{}{last}", &code[..code.len() - 1]);
-    for _ in 0..5 {
+    for _ in 0..10 {
         assert_eq!(with_code(&shared, &wrong).end(), ShareError::Code);
     }
-    let state = shared.host.guests().remove(0);
-    assert!(state.blocked && state.code.is_none());
+    assert_eq!(shared.host.code(), None);
     assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
-    shared.host.renew(&state.id).unwrap();
-    let code = shared.host.guests()[0].code.clone().unwrap();
-    with_code(&shared, &code).tree();
+    shared.host.renew_code().unwrap();
+    with_code(&shared, &shared.code()).tree();
+}
+
+#[test]
+fn the_media_files_of_the_tree_are_copied_and_no_other() {
+    let shared = share(Vec::new());
+    let guest = with_code(&shared, &shared.code());
+    guest.tree();
+    let media = guest.visit.media();
+    let copy = guest.dir.join("copy.jpg");
+    let ask = |path: &str, limit| media.copy(path, limit, &copy).unwrap();
+    assert_eq!(ask("photos/henri.jpg", 299_999), MediaCopy::TooLong);
+    assert!(!copy.exists());
+    assert_eq!(ask("photos/henri.jpg", 300_000), MediaCopy::Copied(300_000));
+    assert_eq!(std::fs::read(&copy).unwrap(), vec![3; 300_000]);
+    for path in ["/etc/passwd", "photos/../photos/henri.jpg", ""] {
+        assert_eq!(ask(path, u64::MAX), MediaCopy::Absent, "{path}");
+    }
 }
 
 /// The interface of the owner: it writes what `count` guests' changes ask, unless they hold a record of another.
@@ -226,9 +277,9 @@ fn handles(names: &[&str]) -> Vec<String> {
 #[test]
 fn everyone_hears_of_a_change_in_order() {
     let shared = share(Vec::new());
-    let (one, two) = (shared.invite(), shared.invite());
-    let (first, second) = (with_code(&shared, &one), with_code(&shared, &two));
+    let first = with_code(&shared, &shared.code());
     first.tree();
+    let second = with_code(&shared, &shared.code());
     second.tree();
     let change = |handle: &str| json!({"handle": handle});
     std::thread::scope(|scope| {
@@ -265,9 +316,9 @@ fn everyone_hears_of_a_change_in_order() {
 fn what_someone_edits_is_held_for_them() {
     let shared = share(Vec::new());
     let host = &shared.host;
-    let (one, two) = (shared.invite(), shared.invite());
-    let (first, second) = (with_code(&shared, &one), with_code(&shared, &two));
+    let first = with_code(&shared, &shared.code());
     first.tree();
+    let second = with_code(&shared, &shared.code());
     second.tree();
     let name = "Marie-Anne".to_owned();
     assert_eq!(first.visit.hold(&handles(&["a", "b"])), Ok(0));
@@ -305,11 +356,11 @@ fn what_someone_edits_is_held_for_them() {
 #[test]
 fn a_guest_who_only_reads_changes_nothing() {
     let shared = share(Vec::new());
-    let guest = with_code(&shared, &shared.invite());
+    let guest = with_code(&shared, &shared.code());
     guest.tree();
     assert_eq!(guest.visit.hold(&handles(&["a"])), Ok(0));
     let id = shared.host.guests()[0].id.clone();
-    shared.host.allow(&id, false);
+    shared.host.allow(&id, false).unwrap();
     guest.next(|event| (event == GuestEvent::Rights(false)).then_some(()));
     assert!(shared.host.locks().is_empty());
     let change = json!({"handle": "a"});
@@ -318,7 +369,7 @@ fn a_guest_who_only_reads_changes_nothing() {
     let saved = shared.host.saved_guests()[0].to_json();
     assert_eq!(saved["write"], false);
     // The interface does not answer: the change is not written later.
-    shared.host.allow(&id, true);
+    shared.host.allow(&id, true).unwrap();
     assert_eq!(guest.visit.change(&change), Err(Refusal::Busy));
     let late = loop {
         if let HostEvent::Change(late) = shared.events.recv_timeout(WAIT).unwrap() {
@@ -333,9 +384,16 @@ fn a_guest_who_only_reads_changes_nothing() {
 fn a_lost_connection_comes_back() {
     let shared = share(Vec::new());
     let relay = Relay::start(shared.address());
-    let code = shared.invite();
+    let code = shared.code();
     let address = relay.address.clone();
-    let guest = join(Entry::Code { address, code }, "Marie");
+    let guest = join(
+        Entry::Code {
+            address,
+            code,
+            known: None,
+        },
+        "Marie",
+    );
     guest.tree();
     relay.cut();
     guest.next(|event| matches!(event, GuestEvent::Waiting(_)).then_some(()));
@@ -348,12 +406,13 @@ fn nothing_passes_in_clear() {
     let shared = share(Vec::new());
     *shared.tree.lock().unwrap() = b"Famille Moreau, un secret".repeat(10);
     let relay = Relay::start(shared.address());
-    let code = shared.invite();
+    let code = shared.code();
     let address = relay.address.clone();
     let guest = join(
         Entry::Code {
             address,
             code: code.clone(),
+            known: None,
         },
         "Marie-Anne",
     );
@@ -362,7 +421,7 @@ fn nothing_passes_in_clear() {
     assert!(seen.len() > 1000);
     let (first, second) = code.split_once('-').unwrap();
     let found = |text: &str| seen.windows(text.len()).any(|w| w == text.as_bytes());
-    // The first half only names the invitation.
+    // The first half only says which code it is.
     assert!(found(first));
     for text in [second, "Marie-Anne", "Moreau", "secret", "HTTP"] {
         assert!(!found(text), "{text}");
