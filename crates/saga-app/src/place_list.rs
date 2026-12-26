@@ -33,6 +33,8 @@ pub struct PlaceList {
     /// The places "Tidy the places" looks at, and those that nothing uses, counted by the last load.
     to_tidy: usize,
     unused: usize,
+    /// The groups of places that look alike, and those set aside as different places.
+    alike: (usize, usize),
 }
 
 /// The model of this list: the rail entry is enabled.
@@ -253,6 +255,10 @@ impl ListModel for PlaceList {
         Some(self.to_tidy)
     }
 
+    fn places_alike(&self) -> (usize, usize) {
+        self.alike
+    }
+
     fn hierarchy(&self) -> bool {
         self.tab == 0
     }
@@ -269,6 +275,10 @@ impl ListModel for PlaceList {
         drop(display);
         let count = |filter: usize| rows.iter().filter(|r| r.flags & (1 << filter) != 0).count();
         (self.to_tidy, self.unused) = (count(1), count(2));
+        self.alike = (
+            saga_usecases::places::alike(db).map_or(0, |groups| groups.len()),
+            saga_usecases::places::distinct(db).len(),
+        );
         if self.tab != 0 {
             return rows;
         }

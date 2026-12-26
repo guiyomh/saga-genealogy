@@ -50,6 +50,15 @@ The **Used by** column says what each place is used for. The **To tidy** filter 
 
 **Undo** takes it all back at once.
 
+### Merge the places that look alike
+
+When the same place seems to be written in several ways, such as "VALBRUNE (Haute-Vière)" and "Valbrune, 88, Haute-Vière, France", Saga says so above the list of places. Click **See them**.
+
+- Saga compares the names whatever the capitals, the accents and the dashes, and reads "St" as "Saint". It also proposes long names with a single letter of difference, and says so: check them.
+- Two places of the same name are not proposed together when their department, their type or their coordinates show that they are different. A name alone that could be either of them is not proposed.
+- **Merge…** opens the same window as from the list. First untick the places that are not the same one.
+- **Different places** sets the group aside: Saga does not propose it any more. **Propose them again**, at the foot of the page, brings back all the groups set aside.
+
 ## Follow the family's migrations
 
 Once the places are tidy, Saga can show where your ancestors lived, year after year. Open **Places**, then the **Migrations** tab.

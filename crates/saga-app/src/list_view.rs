@@ -245,6 +245,10 @@ pub trait ListModel {
     fn places_to_tidy(&self) -> Option<usize> {
         None
     }
+    /// How many groups of places look alike, and how many were set aside as different places (`crate::alike_view`).
+    fn places_alike(&self) -> (usize, usize) {
+        (0, 0)
+    }
     /// The rows form a hierarchy (places).
     fn hierarchy(&self) -> bool {
         false
@@ -878,6 +882,8 @@ pub enum ListEvent {
     SetRecordNumber(Handle, String),
     /// Open the tool "Tidy the places" (`crate::places_view`).
     TidyPlaces,
+    /// Open the page of the places that look alike (`crate::alike_view`).
+    AlikePlaces,
     /// Merge the places ticked, delete those that nothing uses, or put them in another place, after a dialog (`crate::places_view`).
     Places(crate::places_view::Action),
     /// "+ Add files" of the media list: choose files, one media object each (`saga_usecases::media::add_files`).
@@ -3069,6 +3075,7 @@ impl Render for ListView {
                 .flex_col()
                 .child(self.render_header(cx))
                 .children(self.batch.as_ref().map(|b| self.render_batch(b, cx)))
+                .children(self.render_alike_line(cx))
                 .child(content)
                 // Under the rows: over them, it would move them away from the pointer at the first tick.
                 .children(self.render_places_bar(cx))

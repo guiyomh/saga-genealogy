@@ -5,6 +5,7 @@
 #![forbid(unsafe_code)]
 
 pub mod about;
+pub mod alike_view;
 pub mod app;
 pub mod assets;
 pub mod association_form;

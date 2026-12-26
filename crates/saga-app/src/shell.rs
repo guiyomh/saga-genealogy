@@ -488,6 +488,8 @@ pub struct Workspace {
     pub(crate) merges: Merges,
     /// What is done with the places ticked in their list, asked over the window.
     pub(crate) places_dialog: Option<Entity<crate::places_view::PlacesDialog>>,
+    /// The page of the places that look alike, over the list of places.
+    pub(crate) alike_places: Option<Entity<crate::alike_view::AlikeView>>,
 }
 
 /// Where an import goes.
@@ -690,6 +692,7 @@ impl Workspace {
             reports,
             merges: Merges::default(),
             places_dialog: None,
+            alike_places: None,
         }
     }
 
@@ -3843,6 +3846,7 @@ impl Workspace {
             self.put_page_aside(cx);
             self.merges.dupes_shown = false;
             self.relationship = None;
+            self.alike_places = None;
             self.section = section;
             self.refresh_section(cx);
         }
@@ -3903,6 +3907,7 @@ impl Workspace {
                 }
             }
             ListEvent::TidyPlaces => self.tidy_places(cx),
+            ListEvent::AlikePlaces => self.open_alike_places(window, cx),
             ListEvent::Places(action) => self.open_places_dialog(*action, window, cx),
             ListEvent::DownloadImages => self.download_images(window, cx),
             ListEvent::DownloadWebImages => self.download_web_images(window, cx),
@@ -4859,7 +4864,7 @@ impl Workspace {
     }
 
     /// Build the view of the section shown, for the active person.
-    fn refresh_section(&mut self, cx: &mut Context<Self>) {
+    pub(crate) fn refresh_section(&mut self, cx: &mut Context<Self>) {
         if self.section == Section::Exchange {
             self.refresh_exchange(cx);
         }
@@ -4909,6 +4914,7 @@ impl Workspace {
                     let writable = !tree.readonly;
                     view.update(cx, |view, cx| view.load(&tree.db, writable, cx));
                 }
+                self.refresh_alike_places(cx);
             }
             _ => {}
         }
@@ -6222,6 +6228,7 @@ impl Workspace {
     /// File > Close.
     pub fn close_tree(&mut self, cx: &mut Context<Self>) {
         self.places_dialog = None;
+        self.alike_places = None;
         self.close_current();
         self.show_image_batch(cx);
         self.show_web_batch(cx);
@@ -7537,9 +7544,13 @@ impl Render for Workspace {
                 .when(self.section == Section::Search, |d| {
                     d.child(self.search.clone())
                 })
-                .when_some(self.lists.get(&self.section).cloned(), |d, view| {
-                    d.child(view)
-                })
+                .map(
+                    |d| match (self.alike_places(), self.lists.get(&self.section)) {
+                        (Some(alike), _) => d.child(alike.clone()),
+                        (None, Some(list)) => d.child(list.clone()),
+                        (None, None) => d,
+                    },
+                )
                 .when(self.section == Section::Tools, |d| {
                     d.child(self.tools.clone())
                 })
