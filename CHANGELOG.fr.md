@@ -4,6 +4,10 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- L'extension qui reprend vos photos et vos actes de Geneanet existe aussi pour **Chrome**. Elle s'appelle maintenant « Saga : mes images Geneanet (non officiel) ». Si Geneanet refuse une image, elle s'en souvient après un redémarrage et attend que vous cliquiez sur **Réessayer**.
+
 ## 0.2.0 (décembre 2026)
 
 Vos arbres, vos réglages et vos filtres de la version 0.1.0 sont repris tels quels.

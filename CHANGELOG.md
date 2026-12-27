@@ -4,6 +4,10 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
+
 ## 0.2.0 (December 2026)
 
 Your trees, settings and filters of version 0.1.0 are kept as they are.

@@ -39,11 +39,13 @@ An imported tree may hold media that are only web addresses. In **Media**, **Dow
 
 ## Get your images back from Geneanet
 
-Geneanet's GEDCOM export gives one small image per person, and no record. Saga's Firefox extension keeps the photographs and the records of the people you look at in **your own** Geneanet tree, then Saga puts them in the right place.
+Geneanet's GEDCOM export gives one small image per person, and no record. Saga's extension for Firefox and Chrome keeps the photographs and the records of the people you look at in **your own** Geneanet tree, then Saga puts them in the right place.
 
-**In Firefox**
+**In Firefox or Chrome**
 
-1. Install the extension: download Saga's code, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `extension/geneanet/manifest.json`. Firefox forgets it when it closes.
+1. Install the extension.
+   - Firefox: download Saga's code, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `extension/geneanet/manifest.json`. Firefox forgets it when it closes.
+   - Chrome, version 148 or later: the extension is not distributed yet, you have to [build it](../../../CONTRIBUTING.md#the-geneanet-extension). Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose its folder. Keep that folder: Chrome uses it at each start.
 2. Sign in to Geneanet and open your tree.
 3. Click Saga's icon, then **Start**, and click the people you want.
 4. Click **Finish and save the file**.
