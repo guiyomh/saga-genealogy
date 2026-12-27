@@ -105,6 +105,13 @@ fn retry_after(header: &str) -> u64 {
     }
 }
 
+/// The reason Wikimedia's error page gives for a refusal: "Error: 429, <reason> at <date>".
+fn refusal_reason(page: &str) -> Option<&str> {
+    let (_, reason) = page.split_once("Error: 429, ")?;
+    let end = reason.find(['<', '\n']).unwrap_or(reason.len());
+    Some(reason[..end].trim())
+}
+
 /// What to do after a `429`, `502`, `503` or `504`.
 #[derive(Debug, PartialEq, Eq)]
 enum Next {
@@ -327,7 +334,16 @@ impl WikidataLookup {
                 .headers()
                 .get("retry-after")
                 .map(|v| retry_after(v.to_str().unwrap_or_default()));
-            log::warn!("Wikidata: HTTP {status}, Retry-After {asked:?} s, attempt {attempt}");
+            let page = response
+                .body_mut()
+                .with_config()
+                .limit(100_000)
+                .read_to_string()
+                .unwrap_or_default();
+            log::warn!(
+                "Wikidata: HTTP {status}, Retry-After {asked:?} s, attempt {attempt}: {}",
+                refusal_reason(&page).unwrap_or("no reason given")
+            );
             let reason = if status == 429 {
                 PauseReason::SlowDown
             } else {
@@ -602,6 +618,16 @@ mod tests {
         for odd in ["Sun, 27 Dec 2026 19:14:00 GMT", "", "-5", "NaN"] {
             assert_eq!(retry_after(odd), LONGEST_WAIT, "{odd}");
         }
+    }
+
+    #[test]
+    fn the_reason_of_a_refusal_is_read() {
+        let page = "<p>Upstream caches: cp1 int<br>Error: 429, Aggressively rate-limiting to 1 req / min at Sun, 27 Dec 2026 19:16:35 GMT<br><details>";
+        assert_eq!(
+            refusal_reason(page),
+            Some("Aggressively rate-limiting to 1 req / min at Sun, 27 Dec 2026 19:16:35 GMT")
+        );
+        assert_eq!(refusal_reason("<h1>Too many requests</h1>"), None);
     }
 
     #[test]
