@@ -4,6 +4,7 @@
 //!
 //! The file carries Saga's format version in its metadata (`saga_format_version`), checked at opening as `DbGeneric.load` checks Gramps' schema version.
 
+use saga_model::person::Gender;
 use std::collections::VecDeque;
 use std::path::Path;
 
@@ -759,7 +760,7 @@ impl Storage for SqliteStorage {
                     saga_id: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
                     surname: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
                     given_name: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
-                    gender: row.get::<_, Option<i64>>(4)?.unwrap_or(2),
+                    gender: Gender::of_stored(row.get::<_, Option<i64>>(4)?.unwrap_or(2)),
                 })
             })?;
             rows.collect::<rusqlite::Result<Vec<_>>>()

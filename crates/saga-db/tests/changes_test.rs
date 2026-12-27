@@ -1,5 +1,6 @@
 //! Saga's tests of the changes several computers make to one tree (`saga_db::changes`), which Gramps does not have.
 
+use saga_model::person::Gender;
 use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -67,7 +68,7 @@ fn add_person(db: &mut DbGeneric) -> (String, String) {
     .unwrap()
 }
 
-fn set_gender(db: &mut DbGeneric, handle: &str, gender: i64) -> Result<(), DbError> {
+fn set_gender(db: &mut DbGeneric, handle: &str, gender: Gender) -> Result<(), DbError> {
     db.with_txn("Edit", |db, trans| {
         let mut person = db.get_person_from_handle(handle)?;
         person.gender = gender;
@@ -101,7 +102,7 @@ fn a_change_makes_the_other_copy_the_same() {
     // Again, nothing changes.
     assert!(!other.apply(&last(&log), false).unwrap());
 
-    set_gender(&mut db, &person, 1).unwrap();
+    set_gender(&mut db, &person, Gender::Male).unwrap();
     assert!(other.apply(&last(&log), true).unwrap());
     assert!(db.undo().unwrap());
     assert!(other.apply(&last(&log), true).unwrap());
@@ -118,7 +119,7 @@ fn a_refused_change_is_not_written() {
     log.borrow_mut().refuse = Some("busy".to_owned());
     let before = state(&db);
     let refused = Err(DbError::Refused("busy".to_owned()));
-    assert_eq!(set_gender(&mut db, &person, 1), refused);
+    assert_eq!(set_gender(&mut db, &person, Gender::Male), refused);
     // An undo refused can be tried again.
     assert_eq!(db.undo().map(|_| ()), refused);
     assert_eq!(state(&db), before);
@@ -132,12 +133,12 @@ fn a_refused_change_is_not_written() {
 fn what_another_changed_since_is_not_undone() {
     let (mut db, log) = watched();
     let (person, _) = add_person(&mut db);
-    set_gender(&mut db, &person, 1).unwrap();
+    set_gender(&mut db, &person, Gender::Male).unwrap();
     let (mut other, others) = watched();
     for change in log.borrow().asked.iter() {
         other.apply(change, true).unwrap();
     }
-    set_gender(&mut other, &person, 0).unwrap();
+    set_gender(&mut other, &person, Gender::Female).unwrap();
     db.apply(&last(&others), true).unwrap();
     let before = state(&db);
     assert_eq!(db.undo(), Err(DbError::Changed));
@@ -152,8 +153,8 @@ fn a_change_made_on_an_older_state_is_refused() {
     let (mut other, others) = watched();
     other.apply(&last(&log), true).unwrap();
     // Both change the same person.
-    set_gender(&mut db, &person, 1).unwrap();
-    set_gender(&mut other, &person, 0).unwrap();
+    set_gender(&mut db, &person, Gender::Male).unwrap();
+    set_gender(&mut other, &person, Gender::Female).unwrap();
     let before = state(&db);
     assert_eq!(db.apply(&last(&others), true), Err(DbError::Changed));
     assert_eq!(state(&db), before);
@@ -230,7 +231,7 @@ fn a_new_copy_of_the_file_gives_the_changes_to_make() {
     assert_eq!(SqliteStorage::differences(&ours, &theirs), Ok(Vec::new()));
 
     let mut other = DbGeneric::load(&theirs, false).unwrap();
-    set_gender(&mut other, &kept, 1).unwrap();
+    set_gender(&mut other, &kept, Gender::Male).unwrap();
     other
         .with_txn("Delete", |db, trans| -> Result<(), DbError> {
             db.remove_person(&gone, trans);

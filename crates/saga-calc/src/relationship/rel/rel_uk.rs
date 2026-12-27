@@ -10,6 +10,7 @@ use crate::relationship::{
     FEMALE, HALF_SIB_FATHER, HALF_SIB_MOTHER, INLAW, Language, MALE, NORM_SIB, REL_FATHER,
     REL_MOTHER, Raise, STEP_SIB, UNKNOWN, UNKNOWN_SIB,
 };
+use saga_model::person::Gender;
 
 const LEVEL_NAME: [&str; 21] = [
     "",
@@ -112,7 +113,7 @@ fn level_at<'t>(table: &[&'t str], level: i64) -> &'t str {
 }
 
 /// `get_sword_distaff`: the line, by father or by mother, of an ancestor.
-fn get_sword_distaff(level: i64, reltocommon: &str, gender: i64) -> Result<&'static str, Raise> {
+fn get_sword_distaff(level: i64, reltocommon: &str, gender: Gender) -> Result<&'static str, Raise> {
     if level <= 1 {
         return Ok("");
     }
@@ -467,7 +468,7 @@ fn get_nephew_niece_unknown(level: i64, reltocommon: &str, inlaw: &str) -> Resul
 }
 
 /// `get_level`.
-fn get_level(level: i64, gender: i64) -> String {
+fn get_level(level: i64, gender: Gender) -> String {
     let (table, suffix) = if gender == MALE {
         (&LEVEL_NAME_MALE, "юрідний")
     } else if gender == FEMALE {
@@ -491,8 +492,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -682,8 +683,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {

@@ -2,6 +2,7 @@
 
 mod common;
 
+use saga_model::person::Gender;
 use std::collections::BTreeMap;
 
 use saga_calc::ReadDb;
@@ -87,10 +88,18 @@ fn constants_match_gramps() {
             ),
             (
                 "gender".into(),
-                record["gender"].clone(),
+                // Gramps answers "Invalid" for -1 and 4; a `Gender` cannot hold them, so only the four are compared.
                 json!(
-                    (-1..5)
-                        .map(|g| json!([g, string::format_gender(g)]))
+                    record["gender"]
+                        .as_array()
+                        .unwrap()
+                        .iter()
+                        .filter(|pair| Gender::try_from(pair[0].as_i64().unwrap()).is_ok())
+                        .collect::<Vec<_>>()
+                ),
+                json!(
+                    (0..4)
+                        .map(|g| json!([g, string::format_gender(Gender::of_stored(g))]))
                         .collect::<Vec<_>>()
                 ),
             ),

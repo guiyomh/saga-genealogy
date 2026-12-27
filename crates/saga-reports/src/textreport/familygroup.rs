@@ -2,6 +2,7 @@
 //!
 //! Deviations (`port/notes.md`, M8): the options read the database through a lookup of a family by Gramps ID ([`FamilyOfId`]), as `FamilyGroupOptions` keeps the database; a filter's matches come in handle order, where Gramps gives them in the order of a Python `set` (`GenericFilter.apply`). `CacheProxyDb` only caches reads and is not ported. Photographs of the parents and children are an option of Saga ([`PHOTOS`]).
 
+use saga_model::person::Gender;
 use std::rc::Rc;
 
 use saga_calc::dbread::ReadDb;
@@ -770,7 +771,7 @@ impl FamilyGroup<'_> {
 }
 
 /// Gramps' word for a spouse of this gender, married or not.
-fn spouse_msgid(gender: i64, married: bool) -> &'static str {
+fn spouse_msgid(gender: Gender, married: bool) -> &'static str {
     match gender {
         Person::MALE if married => "Husband",
         Person::FEMALE if married => "Wife",

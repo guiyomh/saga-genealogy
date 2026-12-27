@@ -4,6 +4,7 @@
 //!
 //! Navigation keeps a history of the people shown, with a cursor, as Gramps' navigation views do (gramps/gui/views/navigationview.py, `History` of gramps/gui/navigator… is `n/a`): Go > Back, Forward and Home. The active person is remembered in the tree's metadata (`saga-active-person`) and shown again when the tree is opened; without one, the home person, else the first of the list.
 
+use saga_model::person::Gender;
 use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
@@ -2700,7 +2701,7 @@ impl Workspace {
             let (title, text, buttons) = edit::gender_dialog();
             let labels: Vec<&str> = buttons.iter().map(|(l, _)| l.as_str()).collect();
             let answer = window.prompt(PromptLevel::Info, &title, Some(&text), &labels, cx);
-            let genders: Vec<i64> = buttons.iter().map(|(_, g)| *g).collect();
+            let genders: Vec<Gender> = buttons.iter().map(|(_, g)| *g).collect();
             let editor = editor.clone();
             cx.spawn_in(window, async move |this, cx| {
                 if let Ok(index) = answer.await {

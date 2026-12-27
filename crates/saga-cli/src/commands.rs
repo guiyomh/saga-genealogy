@@ -200,7 +200,7 @@ enum Gender {
 }
 
 impl Gender {
-    fn value(self) -> i64 {
+    fn value(self) -> saga_model::person::Gender {
         match self {
             Gender::Female => Person::FEMALE,
             Gender::Male => Person::MALE,

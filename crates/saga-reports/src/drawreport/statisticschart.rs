@@ -4,6 +4,7 @@
 //!
 //! Deviations (`port/notes.md`, M8): the options read the database through a lookup of a person by Gramps ID ([`PersonOfId`]), as `RelGraphOptions` does; `CacheProxyDb` only caches reads and is not ported.
 
+use saga_model::person::Gender;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -266,15 +267,17 @@ impl OptionsClass for StatisticsChartOptions {
         no_years.set_help(&tr("Whether to include people without known birth years."));
         menu.add_option(&category_name, "no_years", no_years);
 
-        let mut gender =
-            MenuOption::enumerated_list(&tr("Genders included"), PyValue::Int(Person::UNKNOWN));
+        let mut gender = MenuOption::enumerated_list(
+            &tr("Genders included"),
+            PyValue::Int(Person::UNKNOWN.code()),
+        );
         for (value, name) in [
             (Person::UNKNOWN, "All"),
             (Person::MALE, "Men"),
             (Person::FEMALE, "Women"),
             (Person::OTHER, "Other"),
         ] {
-            gender.add_item(PyValue::Int(value), &tr(name));
+            gender.add_item(PyValue::Int(value.code()), &tr(name));
         }
         gender.set_help(&tr("Select which genders are included into statistics."));
         menu.add_option(&category_name, "gender", gender);
@@ -915,7 +918,7 @@ pub fn make_statistics(
     let show_empty_information = get_bool("show_empty_information");
     let year_from = get_int("year_from");
     let year_to = get_int("year_to");
-    let gender = get_int("gender");
+    let gender = Gender::of_stored(get_int("gender"));
 
     let living_value = value_of(menu, "living_people");
     let living_desc = menu

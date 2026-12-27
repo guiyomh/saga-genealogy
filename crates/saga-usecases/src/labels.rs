@@ -7,6 +7,7 @@ use saga_calc::tool::duplicaterecords::Subject;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback};
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 
 /// The years of a person, "1842–1911", "1842–?" or "?–1911", from their birth and death or the events standing for them; empty when neither is known.
@@ -44,12 +45,12 @@ pub fn place_of(db: &dyn ReadDb, event: &Event) -> String {
 }
 
 /// The name of a gender, with Gramps' msgids.
-pub fn gender_name(gender: i64) -> String {
+pub fn gender_name(gender: Gender) -> String {
     let msgid = match gender {
-        Person::FEMALE => "female",
-        Person::MALE => "male",
-        3 => "other",
-        _ => "unknown",
+        Gender::Female => "female",
+        Gender::Male => "male",
+        Gender::Other => "other",
+        Gender::Unknown => "unknown",
     };
     crate::i18n::gramps(msgid)
 }

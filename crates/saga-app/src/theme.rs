@@ -2,6 +2,7 @@
 
 use gpui::App;
 use gpui_component::Theme;
+use saga_model::person::Gender;
 
 use crate::fonts;
 
@@ -31,22 +32,22 @@ pub const OTHER: u32 = 0x7b6896;
 pub const DANGER: u32 = 0xc2410c;
 
 /// The colour of a person's gender mark.
-pub fn gender_color(gender: i64) -> u32 {
+pub fn gender_color(gender: Gender) -> u32 {
     match gender {
-        1 => MALE,
-        0 => FEMALE,
-        3 => OTHER,
-        _ => MUTED,
+        Gender::Male => MALE,
+        Gender::Female => FEMALE,
+        Gender::Other => OTHER,
+        Gender::Unknown => MUTED,
     }
 }
 
 /// The fill and border of a person's box in the tree, Saga's palette in place of Gramps' `colors.*` preferences (see `port/notes.md`, M7): a light tint of the gender's colour, with that colour as border while the person is alive and a dark one after.
-pub fn tree_box(alive: bool, gender: i64) -> (u32, u32) {
+pub fn tree_box(alive: bool, gender: Gender) -> (u32, u32) {
     let fill = match gender {
-        1 => 0xe2e6ee,
-        0 => 0xf5e6da,
-        3 => 0xebe5f1,
-        _ => 0xe9ebe6,
+        Gender::Male => 0xe2e6ee,
+        Gender::Female => 0xf5e6da,
+        Gender::Other => 0xebe5f1,
+        Gender::Unknown => 0xe9ebe6,
     };
     let border = if alive {
         gender_color(gender)
@@ -57,11 +58,11 @@ pub fn tree_box(alive: bool, gender: i64) -> (u32, u32) {
 }
 
 /// The icon of a gender, for men and women.
-pub fn gender_icon(gender: i64) -> Option<&'static str> {
+pub fn gender_icon(gender: Gender) -> Option<&'static str> {
     match gender {
-        1 => Some("male"),
-        0 => Some("female"),
-        _ => None,
+        Gender::Male => Some("male"),
+        Gender::Female => Some("female"),
+        Gender::Other | Gender::Unknown => None,
     }
 }
 

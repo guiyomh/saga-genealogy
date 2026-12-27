@@ -21,6 +21,7 @@ use saga_model::media::Media;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::notebase::NoteBase;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
@@ -204,7 +205,7 @@ pub fn should_guess_gender(person: &Person) -> bool {
 }
 
 /// `_given_focus_out_event`: the gender the database's statistics guess from a given name.
-pub fn guess_gender(db: &DbGeneric, given: &str) -> i64 {
+pub fn guess_gender(db: &DbGeneric, given: &str) -> Gender {
     db.gender_stats.guess_gender(given)
 }
 
@@ -259,7 +260,7 @@ pub fn needs_gender_dialog(person: &Person) -> bool {
 }
 
 /// The `GenderDialog`: title, text and the buttons with the gender each gives.
-pub fn gender_dialog() -> (String, String, Vec<(String, i64)>) {
+pub fn gender_dialog() -> (String, String, Vec<(String, Gender)>) {
     (
         tr("Unknown gender specified"),
         tr(

@@ -2,6 +2,7 @@
 //!
 //! What a field holds is what is saved: a place or a source that the tree does not have is made, and the page says so under the field.
 
+use saga_model::person::Gender;
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -468,7 +469,7 @@ impl Presence {
         }
     }
 
-    fn gender(self) -> i64 {
+    fn gender(self) -> Gender {
         match self {
             Presence::Godfather => Person::MALE,
             Presence::Godmother => Person::FEMALE,

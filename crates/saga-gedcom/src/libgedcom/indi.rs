@@ -242,7 +242,7 @@ impl GedcomParser<'_> {
     /// `__person_sex`.
     pub fn person_sex(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         if let GedData::Sex(sex) = line.data {
-            let _ = Self::person(state).borrow_mut().set_gender(sex);
+            Self::person(state).borrow_mut().set_gender(sex);
         }
         Ok(())
     }

@@ -4,6 +4,7 @@
 //!
 //! Where Gramps raises a Python exception it does not catch (a line that is not UTF-8, a missing field), the import stops and its batch transaction is rolled back: Saga returns [`GwError::Exception`] and rolls the transaction back.
 
+use saga_model::person::Gender;
 use std::sync::LazyLock;
 
 use indexmap::IndexMap;
@@ -717,7 +718,7 @@ impl<'db> GeneWebParser<'db> {
         &mut self,
         fields: &[String],
         mut idx: usize,
-        gender: Option<i64>,
+        gender: Option<Gender>,
         father_surname: Option<&str>,
     ) -> GwResult<(usize, Person)> {
         let father_surname = father_surname.filter(|s| !s.is_empty());
@@ -749,7 +750,7 @@ impl<'db> GeneWebParser<'db> {
         if person.gender == Person::UNKNOWN
             && let Some(gender) = gender
         {
-            let _ = person.set_gender(gender);
+            person.set_gender(gender);
         }
         self.db.commit_person(&mut person, &mut self.trans, None);
 

@@ -6,6 +6,7 @@
 //!
 //! Errors: as Gramps raises at the failing call, every operation returns its own error, a [`StorageError`] that says what kind of failure it is (`port/notes.md`, M5 and M9).
 
+use saga_model::person::Gender;
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
 use std::path::Path;
@@ -63,7 +64,7 @@ pub struct PersonListRow {
     /// The given name of the primary name, as the `given_name` column.
     pub given_name: String,
     /// `Person.gender`: 0 female, 1 male, 2 unknown, 3 other.
-    pub gender: i64,
+    pub gender: Gender,
 }
 
 impl PersonListRow {
@@ -75,7 +76,7 @@ impl PersonListRow {
             saga_id: data["saga_id"].as_str().unwrap_or("").to_owned(),
             surname,
             given_name,
-            gender: data["gender"].as_i64().unwrap_or(2),
+            gender: Gender::of_stored(data["gender"].as_i64().unwrap_or(2)),
         }
     }
 }

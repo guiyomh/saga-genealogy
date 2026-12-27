@@ -8,6 +8,7 @@
 //!
 //! Not ported: the `__main__` test code, replaced by the oracle fixture.
 
+use saga_model::person::Gender;
 use std::sync::atomic::{AtomicU8, Ordering};
 
 use crate::relationship::tables::{NEPHEW_LEVEL, NIECE_LEVEL};
@@ -69,7 +70,7 @@ fn format(template: Option<&str>, arg: &str) -> Result<String, Raise> {
 }
 
 /// The index of a gender in the tables, as a Python dict keyed by gender.
-fn gender_index(gender: i64) -> Option<usize> {
+fn gender_index(gender: Gender) -> Option<usize> {
     match gender {
         MALE => Some(0),
         FEMALE => Some(1),
@@ -87,12 +88,12 @@ const SPOUSES: [[&str; 2]; 3] = [
 const SPOUSES_PLURAL: [&str; 2] = ["супруги", "супругов"];
 
 /// `_spouses[gender][genitive]`.
-fn spouses(gender: i64, genitive: bool) -> Option<&'static str> {
+fn spouses(gender: Gender, genitive: bool) -> Option<&'static str> {
     gender_index(gender).map(|g| SPOUSES[g][genitive as usize])
 }
 
 /// `_spouse_gender`.
-fn spouse_gender(gender: i64) -> i64 {
+fn spouse_gender(gender: Gender) -> Gender {
     if gender == MALE {
         FEMALE
     } else if gender == FEMALE {
@@ -103,7 +104,7 @@ fn spouse_gender(gender: i64) -> i64 {
 }
 
 /// `_parent_gender`.
-fn parent_gender(parent: char) -> i64 {
+fn parent_gender(parent: char) -> Gender {
     if parent == REL_MOTHER || parent == REL_MOTHER_NOTBIRTH {
         FEMALE
     } else if parent == REL_FATHER || parent == REL_FATHER_NOTBIRTH {
@@ -120,7 +121,7 @@ const STEP_NAMES: [[&str; 2]; 3] = [
     ["неродной", "неродного"],
 ];
 
-fn step_name(gender: i64, genitive: bool) -> Option<&'static str> {
+fn step_name(gender: Gender, genitive: bool) -> Option<&'static str> {
     gender_index(gender).map(|g| STEP_NAMES[g][genitive as usize])
 }
 
@@ -270,8 +271,8 @@ enum DirectKind {
 struct Direct {
     kind: DirectKind,
     level: i64,
-    gender_a: i64,
-    gender_b: i64,
+    gender_a: Gender,
+    gender_b: Gender,
     in_law_a: bool,
     in_law_b: bool,
     only_birth: Option<bool>,
@@ -281,8 +282,8 @@ impl Direct {
     fn new(
         kind: DirectKind,
         level: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
         only_birth: Option<bool>,
@@ -622,7 +623,7 @@ const JUNIOR_STEREOTYPED_PLURALS: [Pair; 3] = [
 ];
 
 /// `Sibling.sibling_types[sib_type][gender][genitive]`.
-fn sibling_types(sib_type: i64, gender: i64, genitive: bool) -> Option<&'static str> {
+fn sibling_types(sib_type: i64, gender: Gender, genitive: bool) -> Option<&'static str> {
     let names: [[&str; 2]; 3] = match sib_type {
         HALF_SIB_FATHER => [
             ["единокровный", "единокровного"],
@@ -658,8 +659,8 @@ struct Collateral {
     kind: CollateralKind,
     ga: i64,
     gb: i64,
-    gender_a: i64,
-    gender_b: i64,
+    gender_a: Gender,
+    gender_b: Gender,
     reltocommon_a: String,
     reltocommon_b: String,
     in_law_a: bool,
@@ -683,8 +684,8 @@ impl Collateral {
         kind: CollateralKind,
         ga: i64,
         gb: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         in_law_a: bool,
@@ -1035,8 +1036,8 @@ impl Collateral {
 struct State<'a> {
     ga: i64,
     gb: i64,
-    gender_a: i64,
-    gender_b: i64,
+    gender_a: Gender,
+    gender_b: Gender,
     reltocommon_a: &'a str,
     reltocommon_b: &'a str,
     only_birth: Option<bool>,
@@ -1046,7 +1047,7 @@ struct State<'a> {
 }
 
 impl State<'_> {
-    fn collateral(&self, kind: CollateralKind, gender_b: i64) -> Collateral {
+    fn collateral(&self, kind: CollateralKind, gender_b: Gender) -> Collateral {
         Collateral::new(
             kind,
             self.ga,
@@ -1062,7 +1063,7 @@ impl State<'_> {
         )
     }
 
-    fn direct(&self, kind: DirectKind, level: i64, gender_b: i64) -> Direct {
+    fn direct(&self, kind: DirectKind, level: i64, gender_b: Gender) -> Direct {
         Direct::new(
             kind,
             level,
@@ -1087,7 +1088,7 @@ impl State<'_> {
     }
 
     /// `_get_uncle` and `_get_aunt`.
-    fn get_uncle_aunt(&self, level: i64, gender: i64) -> Result<Option<String>, Raise> {
+    fn get_uncle_aunt(&self, level: i64, gender: Gender) -> Result<Option<String>, Raise> {
         if level > 1 {
             self.collateral(CollateralKind::Senior, gender)
                 .get_name(false)
@@ -1100,7 +1101,7 @@ impl State<'_> {
     }
 
     /// `_get_nephew` and `_get_niece`.
-    fn get_nephew_niece(&self, gender: i64) -> Result<Option<String>, Raise> {
+    fn get_nephew_niece(&self, gender: Gender) -> Result<Option<String>, Raise> {
         self.collateral(CollateralKind::Junior, gender)
             .get_name(false)
     }
@@ -1115,8 +1116,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -1179,8 +1180,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {

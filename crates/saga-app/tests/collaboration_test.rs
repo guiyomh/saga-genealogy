@@ -2,6 +2,7 @@
 
 mod common;
 
+use saga_model::person::Gender;
 use std::path::Path;
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
@@ -85,7 +86,7 @@ fn add_media(db: &mut DbGeneric, path: &str) {
 }
 
 /// What changing the gender of someone changes, on a copy of the tree.
-fn change_gender(db: &mut DbGeneric, handle: &str, gender: i64) -> Change {
+fn change_gender(db: &mut DbGeneric, handle: &str, gender: Gender) -> Change {
     let mut person = db.get_person_from_handle(handle).unwrap();
     person.gender = gender;
     let mut trans = db.transaction_begin("Edit", false);
@@ -96,7 +97,7 @@ fn change_gender(db: &mut DbGeneric, handle: &str, gender: i64) -> Change {
 }
 
 /// Give another gender to the person being edited, and save.
-fn save(ws: &Entity<Workspace>, cx: &mut VisualTestContext, gender: i64) {
+fn save(ws: &Entity<Workspace>, cx: &mut VisualTestContext, gender: Gender) {
     ws.update(cx, |ws, cx| {
         let Some(OpenEditor::Person(editor)) = ws.editor().cloned() else {
             panic!("no person edited");
@@ -233,7 +234,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     let undo = |cx: &mut VisualTestContext| ws.read_with(cx, |ws, _| ws.undo_labels().0);
     let own = undo(cx);
     let henri = theirs.get_person_handles().remove(0);
-    let change = change_gender(&mut theirs, &henri, 1);
+    let change = change_gender(&mut theirs, &henri, Gender::Male);
     assert!(ask_change(cx, &change).is_ok());
     let gender = |cx: &mut VisualTestContext| {
         ws.read_with(cx, |ws, _| {
@@ -241,7 +242,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
             db.get_person_from_handle(&henri).unwrap().gender
         })
     };
-    assert_eq!(gender(cx), 1);
+    assert_eq!(gender(cx), Gender::Male);
     assert_eq!(undo(cx), own);
     next_change();
     // The same again is made on what is not there any more.
@@ -267,7 +268,7 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     ws.update_in(cx, |ws, window, cx| {
         ws.edit_person(Some(henri.clone()), window, cx)
     });
-    let change = change_gender(&mut theirs, &henri, 0);
+    let change = change_gender(&mut theirs, &henri, Gender::Female);
     let locked = Refusal::Locked("Anne".to_owned());
     assert_eq!(ask_change(cx, &change), Err(locked.clone()));
     assert_eq!(visit.hold(std::slice::from_ref(&henri)), Err(locked));
@@ -298,8 +299,8 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     });
     wait_for(cx, |_| host.locks().is_empty());
     assert!(ask_change(cx, &change).is_ok());
-    save(&ws, cx, 3);
-    assert_eq!(gender(cx), 0);
+    save(&ws, cx, Gender::Other);
+    assert_eq!(gender(cx), Gender::Female);
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
     ws.read_with(cx, |ws, _| {
         let choice = ws.choice().unwrap();
@@ -314,9 +315,9 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     });
     // Back to the typing, then what was typed here is kept.
     click(cx, "collaboration-cancel");
-    save(&ws, cx, 3);
+    save(&ws, cx, Gender::Other);
     click(cx, "collaboration-ok");
-    assert_eq!(gender(cx), 3);
+    assert_eq!(gender(cx), Gender::Other);
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 0);
     next_change();
     theirs.apply(&next_change(), false).unwrap();
@@ -325,14 +326,14 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     ws.update_in(cx, |ws, window, cx| {
         ws.edit_person(Some(henri.clone()), window, cx)
     });
-    save(&ws, cx, 1);
+    save(&ws, cx, Gender::Male);
     theirs.apply(&next_change(), false).unwrap();
     wait_for(cx, |_| host.locks().is_empty());
-    assert!(ask_change(cx, &change_gender(&mut theirs, &henri, 2)).is_ok());
+    assert!(ask_change(cx, &change_gender(&mut theirs, &henri, Gender::Unknown)).is_ok());
     ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
     assert!(cx.has_pending_prompt());
     cx.simulate_prompt_answer("Close");
-    assert_eq!(gender(cx), 2);
+    assert_eq!(gender(cx), Gender::Unknown);
     // The one before is next: it cannot be undone either.
     ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
     cx.simulate_prompt_answer("Close");
@@ -674,24 +675,27 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
         paul.visit.hold(std::slice::from_ref(&henri)),
         Err(Refusal::Locked("Marie".to_owned()))
     );
-    save(&ws, cx, 1);
+    save(&ws, cx, Gender::Male);
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 0);
     paul.write_next();
-    assert_eq!(paul.db.get_person_from_handle(&henri).unwrap().gender, 1);
+    assert_eq!(
+        paul.db.get_person_from_handle(&henri).unwrap().gender,
+        Gender::Male
+    );
     wait_for(cx, |_| host.locks().is_empty());
 
     // Another guest's comes here, and undoing takes back our own only.
-    let change = change_gender(&mut paul.db, &louise, 0);
+    let change = change_gender(&mut paul.db, &louise, Gender::Female);
     paul.visit.change(&change.to_json()).unwrap();
-    wait_for(cx, |cx| gender(cx, &louise) == 0);
+    wait_for(cx, |cx| gender(cx, &louise) == Gender::Female);
     paul.write_next();
     ws.update_in(cx, |ws, window, cx| ws.undo(window, cx));
     assert!(!cx.has_pending_prompt());
     paul.write_next();
     let get = |db: &DbGeneric, h: &str| db.get_person_from_handle(h).unwrap().gender;
-    assert_ne!(get(&paul.db, &henri), 1);
-    assert_eq!(get(&paul.db, &louise), 0);
-    assert_eq!(gender(cx, &louise), 0);
+    assert_ne!(get(&paul.db, &henri), Gender::Male);
+    assert_eq!(get(&paul.db, &louise), Gender::Female);
+    assert_eq!(gender(cx, &louise), Gender::Female);
 
     // What another edits is locked here.
     paul.visit.hold(std::slice::from_ref(&louise)).unwrap();
@@ -747,7 +751,7 @@ async fn what_is_typed_outlives_a_cut(cx: &mut TestAppContext) {
         let Some(OpenEditor::Person(editor)) = ws.editor().cloned() else {
             panic!("no person edited");
         };
-        editor.update(cx, |e, cx| e.set_gender(1, cx));
+        editor.update(cx, |e, cx| e.set_gender(Gender::Male, cx));
     });
 
     let (guests, port) = (host.saved_guests(), host.port());
@@ -762,14 +766,14 @@ async fn what_is_typed_outlives_a_cut(cx: &mut TestAppContext) {
     ));
     click(cx, "collaboration-ok");
     assert!(shown(&ws, cx).is_some());
-    save(&ws, cx, 1);
+    save(&ws, cx, Gender::Male);
     assert!(cx.has_pending_prompt());
     cx.simulate_prompt_answer("Close");
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
 
     let mut own = DbGeneric::load(&theirs, false).unwrap();
     let mut person = own.get_person_from_handle(&henri).unwrap();
-    person.gender = 0;
+    person.gender = Gender::Female;
     person.primary_name.call = "Riton".to_owned();
     let mut trans = own.transaction_begin("Edit", false);
     own.commit_person(&mut person, &mut trans, None);
@@ -781,7 +785,7 @@ async fn what_is_typed_outlives_a_cut(cx: &mut TestAppContext) {
         return;
     }
     wait_for(cx, |cx| ws.read_with(cx, |ws, _| !ws.collaboration().cut()));
-    save(&ws, cx, 1);
+    save(&ws, cx, Gender::Male);
     assert_eq!(dialog(cx), Some(CollaborationDialog::Choose));
     ws.read_with(cx, |ws, _| {
         let choice = ws.choice().unwrap();
@@ -794,7 +798,7 @@ async fn what_is_typed_outlives_a_cut(cx: &mut TestAppContext) {
     assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 0);
     let kept = DbGeneric::load_snapshot(&theirs).unwrap();
     let person = kept.get_person_from_handle(&henri).unwrap();
-    assert_eq!(person.gender, 1);
+    assert_eq!(person.gender, Gender::Male);
     assert_eq!(person.primary_name.call, "Riton");
     host.stop();
 }

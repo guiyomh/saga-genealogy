@@ -1802,7 +1802,7 @@ impl<'a> GrampsParser<'a> {
             "X" => Person::OTHER,
             _ => Person::UNKNOWN,
         };
-        let _ = cur!(self.person, "person").set_gender(gender);
+        cur!(self.person, "person").set_gender(gender);
         Ok(())
     }
 

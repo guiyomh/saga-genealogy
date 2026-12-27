@@ -4,6 +4,7 @@
 //!
 //! A query is words, all of which must match (and). A word matches when the object's text contains it, case and accents ignored; a word ending in `*` matches a word of the text that starts with it (`18*`: any year 18xx). A person's text holds their name, Gramps ID, and the type, year and place of their events, so `delorme lanvézec 18*` finds the Delormes with an event at Lanvézec in the 1800s. A query that is a Gramps ID also offers to go to that object. "Sounds like" matches the people's names by soundex (gramps/gen/soundex.py).
 
+use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -68,7 +69,7 @@ pub struct Entry {
     /// The second line: years, date, who, place.
     pub detail: String,
     /// A person's gender; unknown for the other objects.
-    pub gender: i64,
+    pub gender: Gender,
     /// The searched text, folded (`fold`).
     text: String,
     /// A person's events, one line each ("Birth, Lanvézec, 1870"), to say why the person matched; their folded text beside.

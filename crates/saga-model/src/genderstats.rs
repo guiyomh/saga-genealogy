@@ -4,16 +4,16 @@
 
 use indexmap::IndexMap;
 
-use crate::person::Person;
+use crate::person::{Gender, Person};
 
 /// `Person.FEMALE`.
-pub const FEMALE: i64 = Person::FEMALE;
+pub const FEMALE: Gender = Person::FEMALE;
 /// `Person.MALE`.
-pub const MALE: i64 = Person::MALE;
+pub const MALE: Gender = Person::MALE;
 /// `Person.UNKNOWN`.
-pub const UNKNOWN: i64 = Person::UNKNOWN;
+pub const UNKNOWN: Gender = Person::UNKNOWN;
 /// `Person.OTHER`.
-pub const OTHER: i64 = Person::OTHER;
+pub const OTHER: Gender = Person::OTHER;
 
 /// The (male, female, unknown) counts of one first name.
 pub type NameCounts = (i64, i64, i64);
@@ -59,7 +59,7 @@ impl GenderStats {
     }
 
     /// `count_name`: count one more person of `gender` named `name`.
-    pub fn count_name(&mut self, name: &str, gender: i64) {
+    pub fn count_name(&mut self, name: &str, gender: Gender) {
         let keyname = get_key_from_name(name);
         if keyname.is_empty() {
             return;
@@ -85,22 +85,20 @@ impl GenderStats {
     }
 
     /// `_set_stats`: add one (or remove one, with `undo`, never below zero) to the count of `gender`; a gender outside the four codes changes nothing but still records the key.
-    pub fn set_stats(&mut self, keyname: &str, gender: i64, undo: bool) {
+    pub fn set_stats(&mut self, keyname: &str, gender: Gender, undo: bool) {
         let (mut male, mut female, mut unknown) = self.name_stats(keyname);
         let increment = if undo { -1 } else { 1 };
-        if gender == MALE {
-            male = (male + increment).max(0);
-        } else if gender == FEMALE {
-            female = (female + increment).max(0);
-        } else if gender == UNKNOWN || gender == OTHER {
-            unknown = (unknown + increment).max(0);
+        match gender {
+            Gender::Male => male = (male + increment).max(0),
+            Gender::Female => female = (female + increment).max(0),
+            Gender::Unknown | Gender::Other => unknown = (unknown + increment).max(0),
         }
         self.stats
             .insert(keyname.to_owned(), (male, female, unknown));
     }
 
     /// `guess_gender`: the gender most given to the first word of `name`.
-    pub fn guess_gender(&self, name: &str) -> i64 {
+    pub fn guess_gender(&self, name: &str) -> Gender {
         let name = get_key_from_name(name);
         let Some(&(male, female, unknown)) = self.stats.get(&name).filter(|_| !name.is_empty())
         else {

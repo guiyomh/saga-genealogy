@@ -1,5 +1,6 @@
 //! What the other tree says of a person, line by line.
 
+use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet};
 
 use indexmap::IndexMap;
@@ -497,7 +498,7 @@ impl<'a> Rows<'a> {
     }
 
     /// A person of theirs, or of the user's, with their years, and their gender.
-    fn label(&self, is_theirs: bool, handle: &Handle) -> (String, i64) {
+    fn label(&self, is_theirs: bool, handle: &Handle) -> (String, Gender) {
         let db = if is_theirs { self.theirs.db } else { self.mine };
         let Ok(person) = db.get_person_from_handle(handle) else {
             return (String::new(), Person::UNKNOWN);

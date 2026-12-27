@@ -1,5 +1,6 @@
 //! The search of a person on the tree screen (a Saga addition): a field in the toolbar, and under it the people found, those of the tree on show first. The index and the way it reads a query are those of the Search screen (`crate::search`).
 
+use saga_model::person::Gender;
 use std::ops::Range;
 use std::sync::Arc;
 
@@ -24,7 +25,7 @@ const LIMIT: usize = 40;
 pub struct Found {
     pub handle: Handle,
     pub name: String,
-    pub gender: i64,
+    pub gender: Gender,
     /// The second line: the years, then the relationship to the person at the centre, the parents, or the event that the query named.
     pub detail: String,
     /// The slot of the person in the tree on show.

@@ -42,6 +42,56 @@ impl std::fmt::Display for InvalidGender {
 
 impl std::error::Error for InvalidGender {}
 
+/// The gender of a person: the four codes of `Person.FEMALE`, `MALE`, `UNKNOWN` and `OTHER`.
+///
+/// A deviation: Gramps keeps the code as an integer, checked by `set_gender` only. Here a person cannot hold another code.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Default)]
+pub enum Gender {
+    Female,
+    Male,
+    #[default]
+    Unknown,
+    Other,
+}
+
+impl Gender {
+    /// The code Gramps keeps: 0 female, 1 male, 2 unknown, 3 other.
+    pub const fn code(self) -> i64 {
+        match self {
+            Gender::Female => 0,
+            Gender::Male => 1,
+            Gender::Unknown => 2,
+            Gender::Other => 3,
+        }
+    }
+
+    /// The gender a stored code stands for. A code that is none of the four, which Gramps would keep as it is, is read as unknown.
+    pub fn of_stored(code: i64) -> Self {
+        Self::try_from(code).unwrap_or_default()
+    }
+}
+
+impl TryFrom<i64> for Gender {
+    type Error = InvalidGender;
+
+    /// The `ValueError` of `Person.set_gender` for a code that is not one of the four.
+    fn try_from(code: i64) -> Result<Self, InvalidGender> {
+        match code {
+            0 => Ok(Gender::Female),
+            1 => Ok(Gender::Male),
+            2 => Ok(Gender::Unknown),
+            3 => Ok(Gender::Other),
+            _ => Err(InvalidGender(code)),
+        }
+    }
+}
+
+impl From<Gender> for i64 {
+    fn from(gender: Gender) -> Self {
+        gender.code()
+    }
+}
+
 /// `Person`: an individual, with names, gender, events, families and the lists of its mixins.
 ///
 /// The fields follow the order in which `__init__` sets them. Gramps keeps the gender in the private `__gender` behind the `gender` property; here it is the public field `gender`, which [`Person::set_gender`] checks as the property setter does.
@@ -65,7 +115,7 @@ pub struct Person {
     pub parent_family_list: Vec<Handle>,
     pub alternate_names: Vec<Name>,
     pub person_ref_list: Vec<PersonRef>,
-    pub gender: i64,
+    pub gender: Gender,
     pub death_ref_index: i64,
     pub birth_ref_index: i64,
 }
@@ -131,13 +181,13 @@ fn handles_schema(title: &str) -> Value {
 
 impl Person {
     /// `Person.OTHER`.
-    pub const OTHER: i64 = 3;
+    pub const OTHER: Gender = Gender::Other;
     /// `Person.UNKNOWN`.
-    pub const UNKNOWN: i64 = 2;
+    pub const UNKNOWN: Gender = Gender::Unknown;
     /// `Person.MALE`.
-    pub const MALE: i64 = 1;
+    pub const MALE: Gender = Gender::Male;
     /// `Person.FEMALE`.
-    pub const FEMALE: i64 = 0;
+    pub const FEMALE: Gender = Gender::Female;
 
     /// `Person()`.
     pub fn new() -> Self {
@@ -284,16 +334,12 @@ impl Person {
         String::new()
     }
 
-    /// `set_gender`: `Err` for a code other than the four genders, where Gramps raises `ValueError`.
-    pub fn set_gender(&mut self, gender: i64) -> Result<(), InvalidGender> {
-        if ![Self::MALE, Self::FEMALE, Self::OTHER, Self::UNKNOWN].contains(&gender) {
-            return Err(InvalidGender(gender));
-        }
+    /// `set_gender`. The `ValueError` Gramps raises for a code other than the four genders is `Gender::try_from`.
+    pub fn set_gender(&mut self, gender: Gender) {
         self.gender = gender;
-        Ok(())
     }
 
-    pub fn get_gender(&self) -> i64 {
+    pub fn get_gender(&self) -> Gender {
         self.gender
     }
 
@@ -533,7 +579,7 @@ impl BaseObject for Person {
         json!([
             self.handle,
             self.saga_id,
-            self.gender,
+            self.gender.code(),
             self.primary_name.serialize(),
             serialized(&self.alternate_names),
             self.death_ref_index,
@@ -579,7 +625,7 @@ impl BaseObject for Person {
             "death_ref_index": self.death_ref_index,
             "birth_ref_index": self.birth_ref_index,
             "_class": "Person",
-            "gender": self.gender,
+            "gender": self.gender.code(),
         })
     }
 
@@ -638,7 +684,7 @@ impl FromState for Person {
         let person_ref_list = from_serialized(&items[20], "Person.person_ref_list")?;
         self.handle = read::opt_string(&items[0], "Person.handle")?;
         self.saga_id = read::opt_string(&items[1], "Person.saga_id")?;
-        self.gender = read::int(&items[2], "Person.gender")?;
+        self.gender = Gender::of_stored(read::int(&items[2], "Person.gender")?);
         self.primary_name = primary_name;
         self.alternate_names = alternate_names;
         self.death_ref_index = read::int(&items[5], "Person.death_ref_index")?;
@@ -668,7 +714,7 @@ impl FromState for Person {
         let gender = state
             .get("gender")
             .ok_or_else(|| StateError("KeyError: 'gender'".to_owned()))?;
-        self.gender = read::int(gender, "Person.gender")?;
+        self.gender = Gender::of_stored(read::int(gender, "Person.gender")?);
         for (key, value) in state {
             match key.as_str() {
                 "handle" => self.handle = read::opt_string(value, "Person.handle")?,

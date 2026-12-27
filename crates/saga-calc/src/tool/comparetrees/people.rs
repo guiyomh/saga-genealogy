@@ -1,5 +1,6 @@
 //! Who is who in two trees: the people that are surely the same, and those to ask the user about.
 
+use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet, VecDeque};
 
 use indexmap::IndexMap;
@@ -47,7 +48,7 @@ pub(super) struct Facts {
     whole: HashSet<String>,
     /// The surname and the first given name.
     short: HashSet<String>,
-    gender: i64,
+    gender: Gender,
     birth: Option<Day>,
     death: Option<Day>,
     pub father: Option<Handle>,

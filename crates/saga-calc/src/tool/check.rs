@@ -4,6 +4,7 @@
 //!
 //! Gramps walks several Python sets (`invalid_*_references`, the deduplicated parent family list), in an order that changes from run to run; Saga walks them in sorted order (`port/notes.md`, M6). Kept from Gramps: the quirks listed in `port/notes.md`, M6 (a stale family handle in one broken-link entry, items skipped while a list shrinks under its loop, every note committed by `check_note_links`, the duplicate spouse report that lists the broken parent links, the tag line written twice).
 
+use saga_model::person::Gender;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 
@@ -1006,7 +1007,7 @@ impl<'a> CheckIntegrity<'a> {
     pub fn check_parent_relationships(&mut self) -> Result<(), ToolError> {
         for family_handle in self.handles(ObjKey::Family) {
             let mut family: Family = self.load(&family_handle)?;
-            let gender = |handle: &Option<Handle>| -> Result<Option<i64>, ToolError> {
+            let gender = |handle: &Option<Handle>| -> Result<Option<Gender>, ToolError> {
                 match handle.as_deref() {
                     Some(h) if !h.is_empty() => Ok(Some(self.load::<Person>(h)?.gender)),
                     _ => Ok(None),

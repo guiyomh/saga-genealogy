@@ -11,6 +11,7 @@ use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::placebase::PlaceBase;
@@ -42,7 +43,7 @@ pub struct PersonEdit {
     pub given: Option<String>,
     /// The primary surname of the primary name.
     pub surname: Option<String>,
-    pub gender: Option<i64>,
+    pub gender: Option<Gender>,
     pub birth: VitalEdit,
     pub death: VitalEdit,
 }

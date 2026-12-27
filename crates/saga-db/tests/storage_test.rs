@@ -1,5 +1,6 @@
 //! Saga's own storage tests (M5): transactions on every storage, storage errors, the format version of `.saga` files, and the attributes `close` writes and `load` reads back. Gramps' own cases are in `db_test.rs`.
 
+use saga_model::person::Gender;
 use std::path::{Path, PathBuf};
 
 use saga_db::dbconst::ObjKey;
@@ -407,14 +408,14 @@ fn person_list_rows_match_the_json() {
             }
             let mut person = Person::default();
             person.set_primary_name(name);
-            person.set_gender(gender).unwrap();
+            person.set_gender(Gender::of_stored(gender));
             handles.push(db.add_person(&mut person, &mut trans, true).unwrap());
         }
         db.transaction_commit(&mut trans).unwrap();
 
         let mut trans = db.transaction_begin("edit", false);
         let mut person = db.get_person_from_handle(&handles[0]).unwrap();
-        person.set_gender(3).unwrap();
+        person.set_gender(Gender::Other);
         db.commit_person(&mut person, &mut trans, None);
         db.remove_person(&handles[1], &mut trans);
         db.transaction_commit(&mut trans).unwrap();
@@ -434,7 +435,7 @@ fn person_list_rows_match_the_json() {
         let row = |handle: &str| rows.iter().find(|r| r.handle == handle).unwrap();
         assert_eq!(row(&handles[0]).surname, "Delorme");
         assert_eq!(row(&handles[0]).given_name, "Augustin");
-        assert_eq!(row(&handles[0]).gender, 3);
+        assert_eq!(row(&handles[0]).gender, Gender::Other);
         assert!(row(&handles[0]).saga_id.starts_with('I'));
         assert_eq!(row(&handles[2]).surname, "");
         assert_eq!(row(&handles[3]).given_name, "Marie-Anne");
