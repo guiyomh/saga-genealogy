@@ -324,7 +324,8 @@ fn run(db: &mut DbGeneric, env: FileEnv, as_gramps: bool) -> Result<Option<Check
 
 /// What [`repair`] would correct, without a change to the tree: the passes correct as they look, one after the other, so they run on a copy of the tree, which is then thrown away. A Saga addition; a read-only tree can be verified too.
 pub fn verify(db: &mut DbGeneric, env: FileEnv) -> Result<Checked, ToolError> {
-    let dir = PrivateDir::new().map_err(|error| DbError::Storage(error.to_string()))?;
+    let dir = PrivateDir::new()
+        .map_err(|error| DbError::Storage(saga_db::StorageError::Io(error.to_string())))?;
     let path = dir.0.join("copy.saga");
     db.save_copy(&path, "", None)?;
     let mut copy = DbGeneric::load(&path, false)?;
@@ -932,7 +933,8 @@ impl<'a> CheckIntegrity<'a> {
         let empty = T::default().get_object_state();
         let empty = empty.as_object().cloned().unwrap_or_default();
         let mut found = Vec::new();
-        for (handle, data) in self.db.iter_raw_data(T::KEY) {
+        for row in self.db.iter_raw_data(T::KEY) {
+            let (handle, data) = row?;
             let is_empty = empty
                 .iter()
                 .filter(|(key, _)| !["change", "saga_id", "handle"].contains(&key.as_str()))

@@ -714,7 +714,11 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
     });
 
     // All three have the same tree.
-    let stored = |db: &DbGeneric| -> Vec<_> { db.iter_raw_data(ObjKey::Person).collect() };
+    let stored = |db: &DbGeneric| -> Vec<_> {
+        db.iter_raw_data(ObjKey::Person)
+            .map(Result::unwrap)
+            .collect()
+    };
     let ours = ws.read_with(cx, |ws, _| stored(&ws.tree().unwrap().db));
     assert_eq!(ours, stored(&paul.db));
     let kept = DbGeneric::load_snapshot(&theirs).unwrap();

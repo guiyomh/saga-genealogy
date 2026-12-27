@@ -239,7 +239,8 @@ impl GedcomParser {
             None => None,
         };
         let mut place_names: IndexMap<String, Vec<String>> = IndexMap::new();
-        for (handle, val) in dbase.iter_raw_data(ObjKey::Place) {
+        for row in dbase.iter_raw_data(ObjKey::Place) {
+            let (handle, val) = row?;
             let title = val
                 .get("title")
                 .and_then(serde_json::Value::as_str)

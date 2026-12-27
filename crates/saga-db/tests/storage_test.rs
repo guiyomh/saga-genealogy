@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use saga_db::dbconst::ObjKey;
 use saga_db::exceptions::DbException;
 use saga_db::sqlite::{FORMAT_KEY, FORMAT_VERSION, SqliteStorage};
-use saga_db::storage::{MemoryStorage, Storage};
+use saga_db::storage::{MemoryStorage, Storage, StorageError};
 use saga_db::{DbError, DbGeneric};
 use saga_model::person::Person;
 use saga_model::researcher::Researcher;
@@ -90,7 +90,7 @@ fn failed_write_fails_the_commit() {
     add_person(&mut db, &mut trans);
     let err = db.transaction_commit(&mut trans).unwrap_err();
     assert!(
-        matches!(err, DbError::Storage(ref m) if m.contains("readonly")),
+        matches!(err, DbError::Storage(StorageError::ReadOnly(_))),
         "{err}"
     );
     assert_eq!(db.get_number_of_people(), 0);
@@ -113,6 +113,56 @@ fn an_aborted_write_error_does_not_fail_the_next_transaction() {
     let mut trans = db.transaction_begin("nothing", false);
     db.transaction_commit(&mut trans).unwrap();
     db.readonly = true;
+    db.close().unwrap();
+}
+
+/// A tree of one person whose stored record is not JSON any more, as a damaged file gives: the tree and the person's handle.
+fn tree_with_a_damaged_person(path: &Path) -> (DbGeneric, String) {
+    let mut db = DbGeneric::create(path, "Damaged").unwrap();
+    let handle = db
+        .with_txn("add", |db, trans| Ok::<_, DbError>(add_person(db, trans)))
+        .unwrap();
+    db.close().unwrap();
+    rusqlite::Connection::open(path)
+        .unwrap()
+        .execute("UPDATE person SET json_data = 'damaged'", [])
+        .unwrap();
+    (DbGeneric::load(path, false).unwrap(), handle)
+}
+
+/// A record that cannot be read is an error of the storage, not a missing handle (`port/notes.md`, M9).
+#[test]
+fn an_unreadable_record_is_not_a_missing_handle() {
+    let dir = TempDir::new("unreadable");
+    let (mut db, handle) = tree_with_a_damaged_person(&dir.file("tree.saga"));
+    let err = db.get_person_from_handle(&handle).unwrap_err();
+    assert!(
+        matches!(err, DbError::Storage(StorageError::Corrupt(_))),
+        "{err}"
+    );
+    assert!(matches!(
+        db.iter_people().next(),
+        Some(Err(DbError::Storage(StorageError::Corrupt(_))))
+    ));
+    assert!(matches!(
+        db.iter_raw_data(ObjKey::Person).next(),
+        Some(Err(DbError::Storage(StorageError::Corrupt(_))))
+    ));
+    db.close().unwrap();
+}
+
+/// A read that failed before a transaction does not fail that transaction: only what fails inside it does (`port/notes.md`, M9).
+#[test]
+fn a_failed_read_does_not_fail_the_next_transaction() {
+    let dir = TempDir::new("stale-error");
+    let (mut db, handle) = tree_with_a_damaged_person(&dir.file("tree.saga"));
+    assert_eq!(db.get_raw_data(ObjKey::Person, &handle), None);
+    let mut trans = db.transaction_begin("tag", false);
+    let mut tag = saga_model::tag::Tag::new();
+    tag.set_name("kept");
+    db.add_tag(&mut tag, &mut trans);
+    db.transaction_commit(&mut trans).unwrap();
+    assert_eq!(db.get_number_of_tags(), 1);
     db.close().unwrap();
 }
 
@@ -243,7 +293,10 @@ fn iteration_reads_every_page() {
     let mut trans = db.transaction_begin("many", true);
     let handles: Vec<String> = (0..2500).map(|_| add_person(&mut db, &mut trans)).collect();
     db.transaction_commit(&mut trans).unwrap();
-    let read: Vec<String> = db.iter_raw_data(ObjKey::Person).map(|(h, _)| h).collect();
+    let read: Vec<String> = db
+        .iter_raw_data(ObjKey::Person)
+        .map(|row| row.unwrap().0)
+        .collect();
     assert_eq!(read, handles);
     assert_eq!(db.iter_people().count(), 2500);
 }
@@ -294,7 +347,10 @@ fn person_list_rows_match_the_json() {
 
         let mut expected: Vec<PersonListRow> = db
             .iter_raw_data(ObjKey::Person)
-            .map(|(handle, data)| PersonListRow::from_data(&handle, &data))
+            .map(|row| {
+                let (handle, data) = row.unwrap();
+                PersonListRow::from_data(&handle, &data)
+            })
             .collect();
         expected.sort_by(|a, b| a.handle.cmp(&b.handle));
         let mut rows = db.get_person_list_rows();

@@ -4,7 +4,7 @@
 //!
 //! The orders every backend gives, and the oracle checks: handle lists sorted (the primary key index), Gramps ID lists sorted with equal IDs in insertion order (the `saga_id` index), iterations in insertion order (table scan, rowid order, which an update keeps), the first row by insertion for an ID or a tag name several rows share, backlinks in insertion order of the reference rows.
 //!
-//! Errors: Gramps raises at the failing call. A backend here records its first error and reads return nothing meanwhile; [`Storage::take_error`] returns it, and `DbGeneric::transaction_commit` and `DbGeneric::close` report it, rolling a transaction back (`port/notes.md`, M5).
+//! Errors: as Gramps raises at the failing call, every operation returns its own error, a [`StorageError`] that says what kind of failure it is (`port/notes.md`, M5 and M9).
 
 use std::collections::{BTreeMap, HashMap};
 use std::fmt;
@@ -17,6 +17,38 @@ use serde_json::Value;
 
 use crate::dbconst::{ALL_KEYS, ObjKey};
 use crate::generic::DbError;
+
+/// Why the storage could not read or write.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StorageError {
+    /// Another program holds the file: trying again later may work.
+    Busy(String),
+    /// The file, or the tree, cannot be written.
+    ReadOnly(String),
+    /// What was read is not what a tree holds: a damaged file, or a row that is not JSON.
+    Corrupt(String),
+    /// The disk or the file system failed, or the file is not where it should be.
+    Io(String),
+    /// The storage was closed.
+    Closed,
+    /// Any other failure, with the message of the backend.
+    Other(String),
+}
+
+impl fmt::Display for StorageError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            StorageError::Busy(msg)
+            | StorageError::ReadOnly(msg)
+            | StorageError::Corrupt(msg)
+            | StorageError::Io(msg)
+            | StorageError::Other(msg) => write!(f, "{msg}"),
+            StorageError::Closed => write!(f, "the tree is closed"),
+        }
+    }
+}
+
+impl std::error::Error for StorageError {}
 
 /// One row of the `reference` table: `(obj_handle, obj_class, ref_handle, ref_class)`.
 pub type ReferenceRow = (Handle, String, Handle, String);
@@ -53,114 +85,120 @@ pub trait Storage: fmt::Debug {
     // ---- objects ------------------------------------------------------
 
     /// `_get_raw_data`: the stored state.
-    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value>;
+    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError>;
 
     /// `_get_raw_from_id_data`, and `get_tag_from_name` for the `tag` table: the first row, by insertion, whose `saga_id` (for `tag`, `name`) is `value`.
-    fn get_raw_from_secondary(&self, key: ObjKey, value: &str) -> Option<Value>;
+    fn get_raw_from_secondary(
+        &self,
+        key: ObjKey,
+        value: &str,
+    ) -> Result<Option<Value>, StorageError>;
 
     /// `_has_handle`.
-    fn has_handle(&self, key: ObjKey, handle: &str) -> bool;
+    fn has_handle(&self, key: ObjKey, handle: &str) -> Result<bool, StorageError>;
 
     /// `_has_saga_id` (for `tag`, a row with that name).
-    fn has_secondary(&self, key: ObjKey, value: &str) -> bool;
+    fn has_secondary(&self, key: ObjKey, value: &str) -> Result<bool, StorageError>;
 
     /// `SELECT handle FROM <table>`: sorted.
-    fn get_handles(&self, key: ObjKey) -> Vec<Handle>;
+    fn get_handles(&self, key: ObjKey) -> Result<Vec<Handle>, StorageError>;
 
     /// `_get_saga_ids`: sorted, equal IDs in insertion order. Empty for `tag`, which has no Gramps ID.
-    fn get_saga_ids(&self, key: ObjKey) -> Vec<String>;
+    fn get_saga_ids(&self, key: ObjKey) -> Result<Vec<String>, StorageError>;
 
     /// `_get_number_of`.
-    fn get_number_of(&self, key: ObjKey) -> usize;
+    fn get_number_of(&self, key: ObjKey) -> Result<usize, StorageError>;
 
     /// `_iter_raw_data`: `(handle, state)` in insertion order.
-    fn iter_raw_data(&self, key: ObjKey) -> Box<dyn Iterator<Item = (Handle, Value)> + '_>;
+    fn iter_raw_data(
+        &self,
+        key: ObjKey,
+    ) -> Box<dyn Iterator<Item = Result<(Handle, Value), StorageError>> + '_>;
 
     /// The `INSERT` or `UPDATE` of `_commit_base` and `_commit_raw`, with `_update_secondary_values`: an update keeps the row's place.
-    fn put(&mut self, key: ObjKey, handle: &str, data: &Value);
+    fn put(&mut self, key: ObjKey, handle: &str, data: &Value) -> Result<(), StorageError>;
 
     /// The `DELETE` of `_do_remove`: the removed state, if the row was there.
-    fn remove(&mut self, key: ObjKey, handle: &str) -> Option<Value>;
+    fn remove(&mut self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError>;
 
     // ---- references ---------------------------------------------------
 
     /// `SELECT ref_class, ref_handle FROM reference WHERE obj_handle = ?`.
-    fn get_references(&self, obj_handle: &str) -> Vec<(String, Handle)>;
+    fn get_references(&self, obj_handle: &str) -> Result<Vec<(String, Handle)>, StorageError>;
 
     /// `DELETE FROM reference WHERE obj_handle = ?`.
-    fn delete_references(&mut self, obj_handle: &str);
+    fn delete_references(&mut self, obj_handle: &str) -> Result<(), StorageError>;
 
     /// `DELETE FROM reference WHERE obj_handle = ? AND ref_handle = ?` (`undo_reference`).
-    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str);
+    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str) -> Result<(), StorageError>;
 
     /// `INSERT INTO reference`.
-    fn insert_reference(&mut self, row: &ReferenceRow);
+    fn insert_reference(&mut self, row: &ReferenceRow) -> Result<(), StorageError>;
 
     /// `DELETE FROM reference` (`reindex_reference_map`).
-    fn clear_references(&mut self);
+    fn clear_references(&mut self) -> Result<(), StorageError>;
 
     /// `SELECT obj_class, obj_handle FROM reference WHERE ref_handle = ?`, in insertion order.
-    fn find_backlinks(&self, ref_handle: &str) -> Vec<(String, Handle)>;
+    fn find_backlinks(&self, ref_handle: &str) -> Result<Vec<(String, Handle)>, StorageError>;
 
     // ---- metadata -----------------------------------------------------
 
     /// The `metadata` row of `key`.
-    fn get_metadata(&self, key: &str) -> Option<Value>;
+    fn get_metadata(&self, key: &str) -> Result<Option<Value>, StorageError>;
 
     /// `_set_metadata`.
-    fn set_metadata(&mut self, key: &str, value: &Value);
+    fn set_metadata(&mut self, key: &str, value: &Value) -> Result<(), StorageError>;
 
     /// `_get_metadata_keys`: sorted, as SQLite reads the primary key index.
-    fn get_metadata_keys(&self) -> Vec<String>;
+    fn get_metadata_keys(&self) -> Result<Vec<String>, StorageError>;
 
     // ---- name groups --------------------------------------------------
 
     /// `get_name_group_keys`: sorted.
-    fn get_name_group_keys(&self) -> Vec<String>;
+    fn get_name_group_keys(&self) -> Result<Vec<String>, StorageError>;
 
     /// The `grouping` of `name`.
-    fn get_name_group(&self, name: &str) -> Option<String>;
+    fn get_name_group(&self, name: &str) -> Result<Option<String>, StorageError>;
 
     /// `set_name_group_mapping`: `None` removes the mapping.
-    fn set_name_group(&mut self, name: &str, group: Option<&str>);
+    fn set_name_group(&mut self, name: &str, group: Option<&str>) -> Result<(), StorageError>;
 
     // ---- people -------------------------------------------------------
 
     /// `get_surname_list`: `SELECT DISTINCT surname FROM person ORDER BY surname`.
-    fn get_surname_list(&self) -> Vec<String>;
+    fn get_surname_list(&self) -> Result<Vec<String>, StorageError>;
 
     /// The person list rows, in no set order: the SQLite storage reads them from its covering index `person_list`.
-    fn get_person_list_rows(&self) -> Vec<PersonListRow>;
+    fn get_person_list_rows(&self) -> Result<Vec<PersonListRow>, StorageError>;
 
     /// `get_gender_stats`, in row order.
-    fn get_gender_stats(&self) -> IndexMap<String, NameCounts>;
+    fn get_gender_stats(&self) -> Result<IndexMap<String, NameCounts>, StorageError>;
 
     /// `save_gender_stats`.
-    fn save_gender_stats(&mut self, stats: &IndexMap<String, NameCounts>);
+    fn save_gender_stats(
+        &mut self,
+        stats: &IndexMap<String, NameCounts>,
+    ) -> Result<(), StorageError>;
 
     // ---- transactions -------------------------------------------------
 
     /// `BEGIN`.
-    fn begin(&mut self);
+    fn begin(&mut self) -> Result<(), StorageError>;
 
     /// `COMMIT`.
-    fn commit(&mut self);
+    fn commit(&mut self) -> Result<(), StorageError>;
 
     /// `ROLLBACK`.
-    fn rollback(&mut self);
-
-    /// The first error since the last call, if any.
-    fn take_error(&mut self) -> Option<String>;
+    fn rollback(&mut self) -> Result<(), StorageError>;
 
     /// `_close`.
-    fn close(&mut self) {}
+    fn close(&mut self) -> Result<(), StorageError> {
+        Ok(())
+    }
 
     /// Write the whole tree, as it is now, in a new file at `path`. A Saga addition; only a storage that is a file does it.
     fn save_copy(&self, path: &Path) -> Result<(), DbError> {
-        Err(DbError::Storage(format!(
-            "{}: this tree is not a file",
-            path.display()
-        )))
+        Err(StorageError::Other(format!("{}: this tree is not a file", path.display())).into())
     }
 
     /// What the backend adds to `get_summary`: the `get_summary` of gramps/plugins/db/dbapi/sqlite.py. Nothing for the memory storage.
@@ -446,93 +484,111 @@ impl MemoryStorage {
 }
 
 impl Storage for MemoryStorage {
-    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value> {
-        self.table(key).rows.get(handle).cloned()
+    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError> {
+        Ok({ self.table(key).rows.get(handle).cloned() })
     }
 
-    fn get_raw_from_secondary(&self, key: ObjKey, value: &str) -> Option<Value> {
-        self.table(key).first_with(value).cloned()
+    fn get_raw_from_secondary(
+        &self,
+        key: ObjKey,
+        value: &str,
+    ) -> Result<Option<Value>, StorageError> {
+        Ok({ self.table(key).first_with(value).cloned() })
     }
 
-    fn has_handle(&self, key: ObjKey, handle: &str) -> bool {
-        self.table(key).rows.contains_key(handle)
+    fn has_handle(&self, key: ObjKey, handle: &str) -> Result<bool, StorageError> {
+        Ok({ self.table(key).rows.contains_key(handle) })
     }
 
-    fn has_secondary(&self, key: ObjKey, value: &str) -> bool {
-        self.table(key).index.contains_key(value)
+    fn has_secondary(&self, key: ObjKey, value: &str) -> Result<bool, StorageError> {
+        Ok({ self.table(key).index.contains_key(value) })
     }
 
-    fn get_handles(&self, key: ObjKey) -> Vec<Handle> {
-        let mut handles: Vec<Handle> = self.table(key).rows.keys().cloned().collect();
-        handles.sort();
-        handles
+    fn get_handles(&self, key: ObjKey) -> Result<Vec<Handle>, StorageError> {
+        Ok({
+            let mut handles: Vec<Handle> = self.table(key).rows.keys().cloned().collect();
+            handles.sort();
+            handles
+        })
     }
 
-    fn get_saga_ids(&self, key: ObjKey) -> Vec<String> {
-        if key == ObjKey::Tag {
-            return Vec::new();
-        }
-        let mut ids: Vec<String> = self
-            .table(key)
-            .rows
-            .values()
-            .filter_map(|d| d.get("saga_id").and_then(Value::as_str).map(str::to_owned))
-            .collect();
-        ids.sort();
-        ids
+    fn get_saga_ids(&self, key: ObjKey) -> Result<Vec<String>, StorageError> {
+        Ok({
+            if key == ObjKey::Tag {
+                return Ok(Vec::new());
+            }
+            let mut ids: Vec<String> = self
+                .table(key)
+                .rows
+                .values()
+                .filter_map(|d| d.get("saga_id").and_then(Value::as_str).map(str::to_owned))
+                .collect();
+            ids.sort();
+            ids
+        })
     }
 
-    fn get_number_of(&self, key: ObjKey) -> usize {
-        self.table(key).rows.len()
+    fn get_number_of(&self, key: ObjKey) -> Result<usize, StorageError> {
+        Ok({ self.table(key).rows.len() })
     }
 
-    fn iter_raw_data(&self, key: ObjKey) -> Box<dyn Iterator<Item = (Handle, Value)> + '_> {
+    fn iter_raw_data(
+        &self,
+        key: ObjKey,
+    ) -> Box<dyn Iterator<Item = Result<(Handle, Value), StorageError>> + '_> {
         Box::new(
             self.table(key)
                 .rows
                 .iter()
-                .map(|(h, v)| (h.clone(), v.clone())),
+                .map(|(h, v)| Ok((h.clone(), v.clone()))),
         )
     }
 
-    fn put(&mut self, key: ObjKey, handle: &str, data: &Value) {
+    fn put(&mut self, key: ObjKey, handle: &str, data: &Value) -> Result<(), StorageError> {
         let old = self.table_mut(key).put(key, handle, data.clone());
         self.log(|| Undo::Put {
             key,
             handle: handle.to_owned(),
             old,
         });
+        Ok(())
     }
 
-    fn remove(&mut self, key: ObjKey, handle: &str) -> Option<Value> {
-        let (position, data) = self.table_mut(key).remove(key, handle)?;
-        if self.log.is_none() {
-            return Some(data);
-        }
-        self.log(|| Undo::Remove {
-            key,
-            handle: handle.to_owned(),
-            position,
-            data: data.clone(),
-        });
-        Some(data)
+    fn remove(&mut self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError> {
+        Ok({
+            let Some((position, data)) = self.table_mut(key).remove(key, handle) else {
+                return Ok(None);
+            };
+            if self.log.is_none() {
+                return Ok(Some(data));
+            }
+            self.log(|| Undo::Remove {
+                key,
+                handle: handle.to_owned(),
+                position,
+                data: data.clone(),
+            });
+            Some(data)
+        })
     }
 
-    fn get_references(&self, obj_handle: &str) -> Vec<(String, Handle)> {
-        let refs = &self.data.references;
-        refs.by_obj
-            .get(obj_handle)
-            .into_iter()
-            .flatten()
-            .filter_map(|rowid| refs.rows.get(rowid))
-            .map(|(_, _, ref_handle, ref_class)| (ref_class.clone(), ref_handle.clone()))
-            .collect()
+    fn get_references(&self, obj_handle: &str) -> Result<Vec<(String, Handle)>, StorageError> {
+        Ok({
+            let refs = &self.data.references;
+            refs.by_obj
+                .get(obj_handle)
+                .into_iter()
+                .flatten()
+                .filter_map(|rowid| refs.rows.get(rowid))
+                .map(|(_, _, ref_handle, ref_class)| (ref_class.clone(), ref_handle.clone()))
+                .collect()
+        })
     }
 
-    fn delete_references(&mut self, obj_handle: &str) {
+    fn delete_references(&mut self, obj_handle: &str) -> Result<(), StorageError> {
         let refs = &mut self.data.references;
         let Some(rowids) = refs.by_obj.remove(obj_handle) else {
-            return;
+            return Ok(());
         };
         let rows: Vec<(u64, ReferenceRow)> = rowids
             .iter()
@@ -543,12 +599,13 @@ impl Storage for MemoryStorage {
             rowids,
             rows,
         });
+        Ok(())
     }
 
-    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str) {
+    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str) -> Result<(), StorageError> {
         let refs = &mut self.data.references;
         let Some(rowids) = refs.by_obj.get_mut(obj_handle) else {
-            return;
+            return Ok(());
         };
         let before = rowids.clone();
         let mut removed = Vec::new();
@@ -569,18 +626,20 @@ impl Storage for MemoryStorage {
                 rows: removed,
             });
         }
+        Ok(())
     }
 
-    fn insert_reference(&mut self, row: &ReferenceRow) {
+    fn insert_reference(&mut self, row: &ReferenceRow) -> Result<(), StorageError> {
         self.data.references.insert(row);
         let rowid = self.data.references.next_rowid;
         self.log(|| Undo::InsertReference {
             obj_handle: row.0.clone(),
             rowid,
         });
+        Ok(())
     }
 
-    fn clear_references(&mut self) {
+    fn clear_references(&mut self) -> Result<(), StorageError> {
         let next_rowid = self.data.references.next_rowid;
         let old = std::mem::replace(
             &mut self.data.references,
@@ -590,47 +649,55 @@ impl Storage for MemoryStorage {
             },
         );
         self.log(|| Undo::ClearReferences(old));
+        Ok(())
     }
 
-    fn find_backlinks(&self, ref_handle: &str) -> Vec<(String, Handle)> {
-        self.data
-            .references
-            .rows
-            .values()
-            .filter(|row| row.2 == ref_handle)
-            .map(|(obj_handle, obj_class, _, _)| (obj_class.clone(), obj_handle.clone()))
-            .collect()
+    fn find_backlinks(&self, ref_handle: &str) -> Result<Vec<(String, Handle)>, StorageError> {
+        Ok({
+            self.data
+                .references
+                .rows
+                .values()
+                .filter(|row| row.2 == ref_handle)
+                .map(|(obj_handle, obj_class, _, _)| (obj_class.clone(), obj_handle.clone()))
+                .collect()
+        })
     }
 
-    fn get_metadata(&self, key: &str) -> Option<Value> {
-        self.data.metadata.get(key).cloned()
+    fn get_metadata(&self, key: &str) -> Result<Option<Value>, StorageError> {
+        Ok({ self.data.metadata.get(key).cloned() })
     }
 
-    fn set_metadata(&mut self, key: &str, value: &Value) {
+    fn set_metadata(&mut self, key: &str, value: &Value) -> Result<(), StorageError> {
         let old = self.data.metadata.insert(key.to_owned(), value.clone());
         self.log(|| Undo::Metadata {
             key: key.to_owned(),
             old,
         });
+        Ok(())
     }
 
-    fn get_metadata_keys(&self) -> Vec<String> {
-        let mut keys: Vec<String> = self.data.metadata.keys().cloned().collect();
-        keys.sort();
-        keys
+    fn get_metadata_keys(&self) -> Result<Vec<String>, StorageError> {
+        Ok({
+            let mut keys: Vec<String> = self.data.metadata.keys().cloned().collect();
+            keys.sort();
+            keys
+        })
     }
 
-    fn get_name_group_keys(&self) -> Vec<String> {
-        let mut keys: Vec<String> = self.data.name_groups.keys().cloned().collect();
-        keys.sort();
-        keys
+    fn get_name_group_keys(&self) -> Result<Vec<String>, StorageError> {
+        Ok({
+            let mut keys: Vec<String> = self.data.name_groups.keys().cloned().collect();
+            keys.sort();
+            keys
+        })
     }
 
-    fn get_name_group(&self, name: &str) -> Option<String> {
-        self.data.name_groups.get(name).cloned()
+    fn get_name_group(&self, name: &str) -> Result<Option<String>, StorageError> {
+        Ok({ self.data.name_groups.get(name).cloned() })
     }
 
-    fn set_name_group(&mut self, name: &str, group: Option<&str>) {
+    fn set_name_group(&mut self, name: &str, group: Option<&str>) -> Result<(), StorageError> {
         match group {
             Some(group) => {
                 let old = self
@@ -653,57 +720,65 @@ impl Storage for MemoryStorage {
                 }
             }
         }
+        Ok(())
     }
 
-    fn get_surname_list(&self) -> Vec<String> {
-        let mut surnames: Vec<String> = self
-            .table(ObjKey::Person)
-            .rows
-            .values()
-            .map(|data| person_names(data).1)
-            .collect();
-        surnames.sort();
-        surnames.dedup();
-        surnames
+    fn get_surname_list(&self) -> Result<Vec<String>, StorageError> {
+        Ok({
+            let mut surnames: Vec<String> = self
+                .table(ObjKey::Person)
+                .rows
+                .values()
+                .map(|data| person_names(data).1)
+                .collect();
+            surnames.sort();
+            surnames.dedup();
+            surnames
+        })
     }
 
-    fn get_person_list_rows(&self) -> Vec<PersonListRow> {
-        self.table(ObjKey::Person)
-            .rows
-            .iter()
-            .map(|(handle, data)| PersonListRow::from_data(handle, data))
-            .collect()
+    fn get_person_list_rows(&self) -> Result<Vec<PersonListRow>, StorageError> {
+        Ok({
+            self.table(ObjKey::Person)
+                .rows
+                .iter()
+                .map(|(handle, data)| PersonListRow::from_data(handle, data))
+                .collect()
+        })
     }
 
-    fn get_gender_stats(&self) -> IndexMap<String, NameCounts> {
-        self.data.gender_stats.clone()
+    fn get_gender_stats(&self) -> Result<IndexMap<String, NameCounts>, StorageError> {
+        Ok({ self.data.gender_stats.clone() })
     }
 
-    fn save_gender_stats(&mut self, stats: &IndexMap<String, NameCounts>) {
+    fn save_gender_stats(
+        &mut self,
+        stats: &IndexMap<String, NameCounts>,
+    ) -> Result<(), StorageError> {
         let old = std::mem::replace(&mut self.data.gender_stats, stats.clone());
         self.log(|| Undo::GenderStats(old));
+        Ok(())
     }
 
-    fn begin(&mut self) {
+    fn begin(&mut self) -> Result<(), StorageError> {
         if self.log.is_none() {
             self.log = Some(Vec::new());
         }
+        Ok(())
     }
 
-    fn commit(&mut self) {
+    fn commit(&mut self) -> Result<(), StorageError> {
         self.log = None;
+        Ok(())
     }
 
-    fn rollback(&mut self) {
+    fn rollback(&mut self) -> Result<(), StorageError> {
         if let Some(log) = self.log.take() {
             for undo in log.into_iter().rev() {
                 self.undo(undo);
             }
         }
-    }
-
-    fn take_error(&mut self) -> Option<String> {
-        None
+        Ok(())
     }
 }
 
@@ -722,32 +797,38 @@ mod tests {
         let mut storage = MemoryStorage::new();
         for i in 0..10_000 {
             let handle = format!("h{i:05}");
-            storage.put(
-                ObjKey::Person,
-                &handle,
-                &person(&handle, &format!("I{i:05}")),
-            );
-            storage.insert_reference(&(
-                handle.clone(),
-                "Person".into(),
-                "h00000".into(),
-                "Person".into(),
-            ));
+            storage
+                .put(
+                    ObjKey::Person,
+                    &handle,
+                    &person(&handle, &format!("I{i:05}")),
+                )
+                .unwrap();
+            storage
+                .insert_reference(&(
+                    handle.clone(),
+                    "Person".into(),
+                    "h00000".into(),
+                    "Person".into(),
+                ))
+                .unwrap();
         }
         let before = storage.copied;
         for i in 0..1_000 {
-            storage.begin();
+            storage.begin().unwrap();
             let handle = format!("h{i:05}");
-            storage.put(
-                ObjKey::Person,
-                &handle,
-                &person(&handle, &format!("X{i:05}")),
-            );
-            storage.delete_references(&handle);
+            storage
+                .put(
+                    ObjKey::Person,
+                    &handle,
+                    &person(&handle, &format!("X{i:05}")),
+                )
+                .unwrap();
+            storage.delete_references(&handle).unwrap();
             if i % 2 == 0 {
-                storage.commit();
+                storage.commit().unwrap();
             } else {
-                storage.rollback();
+                storage.rollback().unwrap();
             }
         }
         let copied = storage.copied - before;
@@ -788,63 +869,87 @@ mod tests {
         for i in 0..6 {
             let handle = format!("h{i}");
             // h0 and h3 share an ID, so the secondary index holds a list.
-            storage.put(
-                ObjKey::Person,
-                &handle,
-                &person(&handle, &format!("I{}", i % 3)),
-            );
-            storage.insert_reference(&(
-                handle.clone(),
-                "Person".into(),
-                "h0".into(),
-                "Person".into(),
-            ));
-            storage.insert_reference(&(
-                handle.clone(),
-                "Person".into(),
-                "h1".into(),
-                "Person".into(),
-            ));
+            storage
+                .put(
+                    ObjKey::Person,
+                    &handle,
+                    &person(&handle, &format!("I{}", i % 3)),
+                )
+                .unwrap();
+            storage
+                .insert_reference(&(
+                    handle.clone(),
+                    "Person".into(),
+                    "h0".into(),
+                    "Person".into(),
+                ))
+                .unwrap();
+            storage
+                .insert_reference(&(
+                    handle.clone(),
+                    "Person".into(),
+                    "h1".into(),
+                    "Person".into(),
+                ))
+                .unwrap();
         }
-        storage.put(ObjKey::Tag, "t1", &json!({"handle": "t1", "name": "ToDo"}));
+        storage
+            .put(ObjKey::Tag, "t1", &json!({"handle": "t1", "name": "ToDo"}))
+            .unwrap();
         for key in ["a", "b", "c"] {
-            storage.set_metadata(key, &json!(key));
-            storage.set_name_group(key, Some("G"));
+            storage.set_metadata(key, &json!(key)).unwrap();
+            storage.set_name_group(key, Some("G")).unwrap();
         }
-        storage.save_gender_stats(&IndexMap::new());
+        storage.save_gender_stats(&IndexMap::new()).unwrap();
         let before = state(&storage);
 
-        storage.begin();
-        storage.put(ObjKey::Person, "h1", &person("h1", "I0"));
-        storage.put(ObjKey::Person, "h9", &person("h9", "I1"));
-        storage.remove(ObjKey::Person, "h0");
-        storage.remove(ObjKey::Person, "h4");
-        storage.put(ObjKey::Person, "h4", &person("h4", "I7"));
-        storage.put(ObjKey::Person, "h3", &person("h3", "I2"));
-        storage.remove(ObjKey::Tag, "t1");
-        storage.delete_references("h2");
-        storage.delete_reference("h3", "h1");
-        storage.insert_reference(&("h9".into(), "Person".into(), "h5".into(), "Person".into()));
-        storage.clear_references();
-        storage.insert_reference(&("h5".into(), "Person".into(), "h9".into(), "Person".into()));
-        storage.set_metadata("b", &json!(2));
-        storage.set_metadata("d", &json!(4));
-        storage.set_name_group("b", None);
-        storage.set_name_group("a", Some("H"));
-        storage.set_name_group("e", Some("E"));
-        storage.save_gender_stats(&IndexMap::from([("X".to_owned(), NameCounts::default())]));
+        storage.begin().unwrap();
+        storage
+            .put(ObjKey::Person, "h1", &person("h1", "I0"))
+            .unwrap();
+        storage
+            .put(ObjKey::Person, "h9", &person("h9", "I1"))
+            .unwrap();
+        storage.remove(ObjKey::Person, "h0").unwrap();
+        storage.remove(ObjKey::Person, "h4").unwrap();
+        storage
+            .put(ObjKey::Person, "h4", &person("h4", "I7"))
+            .unwrap();
+        storage
+            .put(ObjKey::Person, "h3", &person("h3", "I2"))
+            .unwrap();
+        storage.remove(ObjKey::Tag, "t1").unwrap();
+        storage.delete_references("h2").unwrap();
+        storage.delete_reference("h3", "h1").unwrap();
+        storage
+            .insert_reference(&("h9".into(), "Person".into(), "h5".into(), "Person".into()))
+            .unwrap();
+        storage.clear_references().unwrap();
+        storage
+            .insert_reference(&("h5".into(), "Person".into(), "h9".into(), "Person".into()))
+            .unwrap();
+        storage.set_metadata("b", &json!(2)).unwrap();
+        storage.set_metadata("d", &json!(4)).unwrap();
+        storage.set_name_group("b", None).unwrap();
+        storage.set_name_group("a", Some("H")).unwrap();
+        storage.set_name_group("e", Some("E")).unwrap();
+        storage
+            .save_gender_stats(&IndexMap::from([("X".to_owned(), NameCounts::default())]))
+            .unwrap();
         let changed = state(&storage);
         assert_ne!(changed, before);
-        storage.rollback();
+        storage.rollback().unwrap();
         assert_eq!(state(&storage), before);
 
-        storage.begin();
-        storage.put(ObjKey::Person, "h9", &person("h9", "I1"));
-        storage.remove(ObjKey::Person, "h2");
-        storage.commit();
-        storage.begin();
-        storage.rollback();
-        assert!(storage.has_handle(ObjKey::Person, "h9"));
-        assert!(!storage.has_handle(ObjKey::Person, "h2"));
+        storage.begin().unwrap();
+        storage
+            .put(ObjKey::Person, "h9", &person("h9", "I1"))
+            .unwrap();
+        storage.remove(ObjKey::Person, "h2").unwrap();
+        storage.commit().unwrap();
+        storage.begin().unwrap();
+        storage.rollback().unwrap();
+        assert!(storage.has_handle(ObjKey::Person, "h9").unwrap());
+        assert!(!storage.has_handle(ObjKey::Person, "h2").unwrap());
     }
 }

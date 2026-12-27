@@ -17,7 +17,7 @@ use saga_model::tag::Tag;
 use serde_json::{Value, json};
 
 use crate::dbconst::{ObjKey, TXNADD, TXNUPD};
-use crate::generic::{DbError, DbGeneric, DbObject, NAME_KEY, from_state};
+use crate::generic::{DbError, DbGeneric, DbObject, NAME_KEY, from_state, note};
 use crate::txn::DbTxn;
 
 /// The state of an object before and after a change, `None` where it does not exist.
@@ -303,7 +303,7 @@ impl DbGeneric {
         trans: &mut DbTxn,
     ) -> Result<(), DbError> {
         let object: T = from_state(new)?;
-        self.storage.put(T::KEY, handle, new);
+        note(&self.fault, self.storage.put(T::KEY, handle, new));
         self.update_backlinks(&object, handle, trans);
         let kind = if old.is_some() { TXNUPD } else { TXNADD };
         trans.add(

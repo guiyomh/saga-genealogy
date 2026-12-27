@@ -77,7 +77,10 @@ fn set_gender(db: &mut DbGeneric, handle: &str, gender: i64) -> Result<(), DbErr
 fn state(db: &DbGeneric) -> Vec<(ObjKey, String, serde_json::Value)> {
     let mut all = Vec::new();
     for key in saga_db::dbconst::ALL_KEYS {
-        all.extend(db.iter_raw_data(key).map(|(h, data)| (key, h, data)));
+        all.extend(db.iter_raw_data(key).map(|row| {
+            let (h, data) = row.unwrap();
+            (key, h, data)
+        }));
     }
     all
 }
