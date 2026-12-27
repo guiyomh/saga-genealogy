@@ -30,12 +30,22 @@
     if (changes.recording) record(Boolean(changes.recording.newValue));
   });
 
+  // Chrome passes no blob in a message, only text.
+  const dataUrl = (blob) => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(reader.result);
+    reader.onerror = () => reject(reader.error);
+    reader.readAsDataURL(blob);
+  });
+
   // The image as the browser has it already, if the person opened it: no request leaves.
   browser.runtime.onMessage.addListener((message) => {
     if (message.type !== "cached") return undefined;
-    // The page's own `fetch`, whose cache has what the page showed.
-    return content.fetch(message.url, { cache: "only-if-cached", mode: "same-origin" })
+    // Firefox gives the page's own `fetch`, whose cache has what the page showed, as `content.fetch`; in Chrome, `fetch` is the page's.
+    const get = typeof content === "undefined" ? fetch : content.fetch;
+    return get(message.url, { cache: "only-if-cached", mode: "same-origin" })
       .then((answer) => (answer.ok ? answer.blob() : null))
+      .then((blob) => blob && dataUrl(blob))
       .catch(() => null);
   });
 })();

@@ -6,6 +6,8 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
+
 ### Corrections
 
 - A source or citation whose save was refused, then saved again, no longer has its note twice.

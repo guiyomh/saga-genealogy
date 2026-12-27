@@ -14,7 +14,7 @@
     "https://gw.geneanet.org/*",
     "https://www.geneanet.org/*"
   ],
-  "background": { "scripts": ["lib.js", "store.js", "background.js"], "persistent": true },
+  "background": { "scripts": ["lib.js", "store.js", "archive.js", "background.js"], "persistent": true },
   "browser_action": {
     "default_title": "__MSG_name__",
     "default_popup": "popup.html",
