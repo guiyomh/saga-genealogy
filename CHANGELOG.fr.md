@@ -4,6 +4,10 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **Chercher sur d'autres sites…**, dans le menu ••• d'une personne, ouvre dans votre navigateur une recherche déjà remplie sur Filae, Geneanet, FamilySearch, FranceArchives et d'autres, et la page des registres du département. À côté d'un événement sans source, **Chercher cet acte** fait de même pour cet acte. Vous voyez ce qui est envoyé avant que rien ne parte, et vous choisissez ou ajoutez des sites dans les Préférences.
+
 ## 0.2.0 (décembre 2026)
 
 Vos arbres, vos réglages et vos filtres de la version 0.1.0 sont repris tels quels.

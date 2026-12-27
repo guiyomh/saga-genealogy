@@ -4,7 +4,7 @@
 
 Les Préférences s'ouvrent avec ⌘, sur Mac et Ctrl+, sur Linux.
 
-Elles tiennent en six pages : **Général** (langue, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, chercheur, format des identifiants), **Lecture des actes** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
+Elles tiennent en sept pages : **Général** (langue, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
 
 ## Sauvegarder votre arbre
 
@@ -30,6 +30,19 @@ Dans les Préférences, page **Général**, décochez **Suivre la langue du syst
 
 Dans les Préférences, page **Affichage**, choisissez comment s'affichent les noms et les dates. Tant que vous ne choisissez rien, Saga écrit les dates avec le mois en lettres, `9 juin 1893`, dans les listes comme sur les fiches ; vous pouvez préférer `1893-06-09` ou `09/06/1893`.
 
+## Choisir les sites de recherche
+
+Dans les Préférences, page **Sites de recherche**, cochez les sites que propose [**Chercher sur d'autres sites…**](actes-et-medias.md#chercher-un-acte-sur-dautres-sites).
+
+Pour ajouter le vôtre, celui d'un cercle généalogique par exemple :
+
+1. Cherchez quelqu'un sur ce site, puis copiez l'adresse de la page des résultats.
+2. Dans Saga, cliquez sur **Ajouter un site**, donnez-lui un nom et collez l'adresse.
+3. Dans l'adresse, sélectionnez le nom que vous aviez cherché, puis cliquez sur **Nom** : `%(surname)s` prend sa place. Faites de même pour les prénoms et les années.
+4. Vérifiez l'exemple, puis cliquez sur **Enregistrer**.
+
+**Importer une liste…** reprend un fichier CSV de WebSearch, une extension de Gramps. Saga n'en garde que les recherches de personnes et de lieux.
+
 ## « Retirer le verrou ? »
 
 Saga verrouille un arbre pendant qu'il est ouvert, avec un petit fichier `.sagalock` posé à côté. Si l'ordinateur s'est arrêté brusquement, le verrou reste, et Saga vous interroge à l'ouverture suivante.
@@ -47,6 +60,8 @@ Votre arbre reste sur votre ordinateur. Saga ne va sur Internet que pour :
 - chercher des lieux sur Wikidata, avec leur nom et leur code seulement ;
 - chercher l'histoire des lieux sur Wikidata, avec leur code, ou le nom du pays ou de la région quand ils n'en ont pas, quand vous le demandez ;
 - télécharger le modèle de lecture, si vous le demandez.
+
+**Chercher sur d'autres sites…** ouvre votre navigateur : le site choisi reçoit alors le nom, le lieu et les années affichés dans la fenêtre, et rien avant que vous cliquiez sur **Ouvrir**.
 
 Si vous reliez vous-même un [assistant IA](assistant-ia.md) à votre arbre, ce qu'il lit, images comprises, est envoyé à l'entreprise qui le fait fonctionner.
 

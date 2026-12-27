@@ -335,6 +335,8 @@ pub struct PersonSheet {
     pub nick: String,
     /// Whether the person is marked private.
     pub private: bool,
+    /// Whether they can be searched on other sites (`saga_calc::websearch::searchable`): not someone who may be alive.
+    pub searchable: bool,
     /// The person's tags: name and colour (`crate::pedigree::parse_color`).
     pub tags: Vec<(String, Option<u32>)>,
     /// The person's attributes: type, value, and whether a citation backs it. The private ones are shown too: the sheet is the user's own view.
@@ -912,6 +914,7 @@ impl PersonSheet {
             title: person.get_primary_name().get_title().trim().to_owned(),
             nick: person.get_primary_name().get_nick_name().trim().to_owned(),
             private: person.private,
+            searchable: saga_calc::websearch::searchable(db, &person),
             tags: person
                 .tag_list
                 .iter()

@@ -1,0 +1,362 @@
+//! Searches on other websites (`saga_calc::websearch`), on synthetic trees: no network.
+
+use saga_calc::websearch::registers::{of_place, table};
+use saga_calc::websearch::store::Store;
+use saga_calc::websearch::{
+    BadAddress, Field, Query, Scope, check, fill, read_sites, saga_sites, searchable, subjects,
+    write_sites,
+};
+use saga_db::generic::DbGeneric;
+use saga_db::txn::DbTxn;
+use saga_model::AttributeType;
+use saga_model::attribute::Attribute;
+use saga_model::event::Event;
+use saga_model::eventref::EventRef;
+use saga_model::eventtype::EventType;
+use saga_model::family::Family;
+use saga_model::person::Person;
+use saga_model::place::Place;
+use saga_model::placename::PlaceName;
+use saga_model::placeref::PlaceRef;
+use saga_model::placetype::PlaceType;
+use saga_model::sagatype::SagaType;
+use saga_model::surname::Surname;
+
+fn query(scope: Scope) -> Query {
+    Query {
+        scope,
+        surname: "Moreau".into(),
+        given: "Élise Anne".into(),
+        place: "Laon".into(),
+        from: "1828".into(),
+        to: "1899".into(),
+        ..Query::default()
+    }
+}
+
+fn url(template: &str, query: &Query) -> Option<String> {
+    fill(template, query).map(|link| link.url)
+}
+
+#[test]
+fn test_fill_encodes_the_values() {
+    let link = fill(
+        "https://a.org/?n=%(surname)s&g=%(given)s",
+        &query(Scope::Life),
+    )
+    .unwrap();
+    assert_eq!(link.url, "https://a.org/?n=Moreau&g=%C3%89lise%20Anne");
+    assert_eq!(link.sent, [Field::Surname, Field::Given]);
+    // A name cannot add a parameter of its own.
+    let sly = Query {
+        surname: "a&b=c#d".into(),
+        ..Query::default()
+    };
+    assert_eq!(
+        url("https://a.org/?n=%(surname)s", &sly).unwrap(),
+        "https://a.org/?n=a%26b%3Dc%23d"
+    );
+}
+
+#[test]
+fn test_an_empty_field_is_not_sent() {
+    let template = "https://a.org/s?go=1&n=%(surname)s&p=%(place)s&y=%(year_from)s";
+    let mut q = query(Scope::Life);
+    q.place = "  ".into();
+    let link = fill(template, &q).unwrap();
+    assert_eq!(link.url, "https://a.org/s?go=1&n=Moreau&y=1828");
+    assert_eq!(link.sent, [Field::Surname, Field::From]);
+    // Nothing to send: no link, rather than the front page of the site.
+    assert_eq!(fill(template, &Query::default()), None);
+    // A key in the path cannot be left out.
+    assert_eq!(url("https://a.org/%(place)s?n=%(surname)s", &q), None);
+    // The sign that joined an empty name goes too.
+    q.given.clear();
+    assert_eq!(
+        url(
+            "https://a.org/#q=\"%(surname)s\"&all=%(surname)s+%(given)s",
+            &q
+        )
+        .unwrap(),
+        "https://a.org/#q=%22Moreau%22&all=Moreau"
+    );
+}
+
+#[test]
+fn test_the_years_follow_the_scope() {
+    let template =
+        "https://a.org/?n=%(surname)s&b=%(birth_year)s&m=%(marriage_year)s&d=%(death_year)s";
+    let of = |scope| url(template, &query(scope)).unwrap();
+    assert_eq!(of(Scope::Life), "https://a.org/?n=Moreau&b=1828&d=1899");
+    assert_eq!(of(Scope::Birth), "https://a.org/?n=Moreau&b=1828");
+    assert_eq!(of(Scope::Marriage), "https://a.org/?n=Moreau&m=1828");
+    assert_eq!(of(Scope::Death), "https://a.org/?n=Moreau&d=1899");
+    assert_eq!(of(Scope::Other), "https://a.org/?n=Moreau");
+}
+
+#[test]
+fn test_addresses_that_cannot_be_used() {
+    for bad in [
+        "ftp://a.org",
+        "javascript:alert(1)",
+        "https://",
+        "https://%(surname)s.org/",
+        "https://me@a.org/",
+        "a.org",
+    ] {
+        assert_eq!(check(bad), Err(BadAddress::NotWeb), "{bad}");
+    }
+    assert_eq!(
+        check("https://a.org/?x=%(shoe_size)s"),
+        Err(BadAddress::UnknownKey("shoe_size".into()))
+    );
+    assert_eq!(check("https://a.org/?x=%(birth_year)s"), Ok(()));
+}
+
+#[test]
+fn test_saga_sites_are_all_usable() {
+    let list = read_sites(include_str!("../src/websearch/sites.csv"), false);
+    assert_eq!(list.left_out, 0);
+    let full = Query {
+        familysearch: "ABCD-123".into(),
+        ..query(Scope::Life)
+    };
+    for site in &list.sites {
+        assert!(site.url.starts_with("https://"), "{}", site.name);
+        let link = site.link(&full).unwrap();
+        assert!(!link.url.contains("%("), "{}", link.url);
+        assert!(!link.sent.is_empty());
+    }
+    let filae = list.sites.iter().find(|s| s.name == "Filae").unwrap();
+    assert_eq!(
+        filae.link(&full).unwrap().url,
+        "https://www.filae.com/search?ln=Moreau&fn=%C3%89lise%20Anne&sy=1828&ey=1899"
+    );
+    let page = &list.sites[0];
+    assert_eq!(page.takes(), [Field::FamilySearch]);
+    assert_eq!(page.link(&query(Scope::Life)), None);
+}
+
+#[test]
+fn test_websearch_lists_are_read() {
+    let text = "\u{feff}Navigation type,Title,Is enabled,URL,Comment\r\n\
+        \"People, Families\",\"One, \"\"two\"\"\",1,https://a.org/?n=%(surname)s,Hello\r\n\
+        People,Off,0,https://b.org/?n=%(surname)s,\r\n\
+        Sources,Books,1,https://c.org/?t=%(source_title)s,\r\n\
+        People,Odd,1,https://d.org/?t=%(unknown)s,\r\n\
+        *,Off,1,https://e.org/,\r\n";
+    let list = read_sites(text, true);
+    assert_eq!(list.left_out, 2);
+    let names: Vec<&str> = list.sites.iter().map(|s| s.name.as_str()).collect();
+    assert_eq!(names, ["One, \"two\"", "Off", "Off (2)"]);
+    assert!(!list.sites[1].enabled);
+    assert_eq!(
+        read_sites(&write_sites(&list.sites), true).sites,
+        list.sites
+    );
+}
+
+#[test]
+fn test_store_keeps_the_user_sites_apart() {
+    let dir = std::env::temp_dir().join(format!("saga-websearch-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let mut store = Store::open(&dir).unwrap();
+    assert_eq!(store.sites, saga_sites());
+    store.set_enabled("Gallica", false).unwrap();
+    store.set_registers(false).unwrap();
+    let kept = store
+        .save_site(None, "Filae", "https://mine.org/?n=%(surname)s")
+        .unwrap();
+    assert_eq!(kept, "Filae (2)");
+    store.set_opened("I0001", "Filae", "2026-12-27").unwrap();
+    let (added, left_out) = store
+        .import("People,Again,1,https://mine.org/?n=%(surname)s,\nPeople,New,1,https://n.org/?n=%(surname)s,\n")
+        .unwrap();
+    assert_eq!((added, left_out), (1, 1));
+
+    let mut again = Store::open(&dir).unwrap();
+    assert_eq!(again, store);
+    assert_eq!(again.opened("I0001", "Filae"), Some("2026-12-27"));
+    assert_eq!(again.opened("I0002", "Filae"), None);
+    let mine = std::fs::read_to_string(dir.join("sites.csv")).unwrap();
+    assert!(!mine.contains("filae.com"), "{mine}");
+
+    // One of Saga's cannot be removed; the user's can be changed, then removed.
+    again.remove("Filae").unwrap();
+    assert!(again.sites.iter().any(|s| s.name == "Filae"));
+    assert_eq!(
+        again
+            .save_site(Some("Filae (2)"), "Mine", "https://mine.org/")
+            .unwrap(),
+        "Mine"
+    );
+    again.remove("Mine").unwrap();
+    assert_eq!(again.sites.iter().filter(|s| s.mine).count(), 1);
+    // A file that cannot be read is not written over.
+    std::fs::write(dir.join("state.json"), "{").unwrap();
+    assert!(Store::open(&dir).is_err());
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+fn place(
+    db: &mut DbGeneric,
+    trans: &mut DbTxn,
+    name: &str,
+    kind: i32,
+    inside: Option<&str>,
+) -> String {
+    let mut place = Place::new();
+    place.name = PlaceName {
+        value: name.to_owned(),
+        ..PlaceName::new()
+    };
+    place.place_type = PlaceType::from_value(kind);
+    if let Some(parent) = inside {
+        place.placeref_list.push(PlaceRef {
+            r#ref: Some(parent.to_owned()),
+            ..PlaceRef::new()
+        });
+    }
+    db.add_place(&mut place, trans, true).unwrap()
+}
+
+#[test]
+fn test_every_department_has_its_registers() {
+    assert_eq!(table().len(), 101);
+    for registers in table() {
+        assert_eq!(check(&registers.url), Ok(()), "{}", registers.name);
+        assert!(!registers.url.contains("%("));
+    }
+}
+
+#[test]
+fn test_registers_of_flat_places() {
+    let mut db = DbGeneric::new();
+    let mut trans = db.transaction_begin("setup", false);
+    for (title, commune, code) in [
+        ("Laon, 02408, Aisne, Picardie, France", "Laon", Some("02")),
+        ("Laon, Aisne", "Laon", Some("02")),
+        ("Rouen, Seine-Inférieure, France", "Rouen", Some("76")),
+        ("Paris, France", "Paris", Some("75")),
+        ("Paris", "Paris", Some("75")),
+        ("Vienne", "Vienne", None),
+        ("Liège, Province de Liège, Belgique", "Liège", Some("BE")),
+        // Names of departments, in other countries.
+        ("Porrentruy, Jura, Suisse", "Porrentruy", None),
+        ("Vienne, Autriche", "Vienne", None),
+        ("Sainte-Croix", "Sainte-Croix", None),
+    ] {
+        let handle = place(&mut db, &mut trans, title, PlaceType::UNKNOWN, None);
+        let found = of_place(&db, &handle).unwrap();
+        assert_eq!(found.commune, commune, "{title}");
+        assert_eq!(found.registers.map(|r| r.code.as_str()), code, "{title}");
+    }
+    assert_eq!(of_place(&db, "").unwrap().commune, "");
+}
+
+/// Élise: born at a hamlet of Laon in 1828, married about 1859, dead in 1899 at Rouen, with a census and a number of FamilySearch. Then a child of today.
+fn tree() -> (DbGeneric, String, String, String) {
+    let mut db = DbGeneric::new();
+    let mut trans = db.transaction_begin("setup", false);
+    let t = &mut trans;
+    let france = place(&mut db, t, "France", PlaceType::COUNTRY, None);
+    let aisne = place(&mut db, t, "Aisne", PlaceType::DEPARTMENT, Some(&france));
+    let laon = place(&mut db, t, "Laon", PlaceType::CITY, Some(&aisne));
+    let hamlet = place(&mut db, t, "Semilly", PlaceType::HAMLET, Some(&laon));
+    let rouen = place(
+        &mut db,
+        t,
+        "Rouen, Seine-Maritime, France",
+        PlaceType::UNKNOWN,
+        None,
+    );
+    let mut event = |db: &mut DbGeneric, kind: i32, year: i64, place: &str| {
+        let mut event = Event::new();
+        event.r#type = EventType::from_value(kind);
+        event.date.set_yr_mon_day(year, 0, 0, None).unwrap();
+        event.place = place.to_owned();
+        let handle = db.add_event(&mut event, t, true).unwrap();
+        EventRef {
+            r#ref: Some(handle),
+            ..EventRef::new()
+        }
+    };
+    let birth = event(&mut db, EventType::BIRTH, 1828, &hamlet);
+    let census = event(&mut db, EventType::CENSUS, 1872, &laon);
+    let death = event(&mut db, EventType::DEATH, 1899, &rouen);
+    let marriage = event(&mut db, EventType::MARRIAGE, 1859, "");
+    let born_now = event(&mut db, EventType::BIRTH, 2015, &laon);
+    let census_handle = census.r#ref.clone().unwrap();
+
+    let mut elise = Person::new();
+    elise.primary_name.first_name = "Élise Anne".to_owned();
+    elise.primary_name.surname_list = vec![Surname {
+        surname: "Moreau".to_owned(),
+        ..Surname::new()
+    }];
+    elise.event_ref_list = vec![birth, census, death];
+    elise.birth_ref_index = 0;
+    elise.death_ref_index = 2;
+    let mut number = Attribute::new();
+    number.r#type = AttributeType::from_xml_str("_FSFTID");
+    number.value = "ABCD-123".to_owned();
+    elise.attribute_list.push(number);
+    let elise = db.add_person(&mut elise, t, true).unwrap();
+    let mut family = Family::new();
+    family.mother_handle = Some(elise.clone());
+    family.event_ref_list = vec![marriage];
+    let family = db.add_family(&mut family, t, true).unwrap();
+    let mut person = db.get_person_from_handle(&elise).unwrap();
+    person.family_list.push(family);
+    db.commit_person(&mut person, t, None);
+
+    let mut child = Person::new();
+    child.event_ref_list = vec![born_now];
+    child.birth_ref_index = 0;
+    let child = db.add_person(&mut child, t, true).unwrap();
+    (db, elise, child, census_handle)
+}
+
+#[test]
+fn test_subjects_of_a_person() {
+    let (db, elise, _, census) = tree();
+    let elise = db.get_person_from_handle(&elise).unwrap();
+    let all = subjects(&db, &elise, None, "fr").unwrap();
+    let seen: Vec<_> = all
+        .iter()
+        .map(|s| {
+            (
+                s.query.scope,
+                s.query.place.as_str(),
+                s.query.from.as_str(),
+                s.query.to.as_str(),
+                s.registers.map(|r| r.code.as_str()),
+            )
+        })
+        .collect();
+    assert_eq!(
+        seen,
+        [
+            (Scope::Life, "Laon", "1828", "1899", Some("02")),
+            (Scope::Birth, "Laon", "1828", "1828", Some("02")),
+            (Scope::Marriage, "", "1859", "1859", None),
+            (Scope::Death, "Rouen", "1899", "1899", Some("76")),
+        ]
+    );
+    assert_eq!(all[0].query.surname, "Moreau");
+    assert_eq!(all[0].query.familysearch, "ABCD-123");
+    let asked = subjects(&db, &elise, Some(&census), "fr").unwrap();
+    assert_eq!(asked.len(), 5);
+    assert_eq!(asked[4].event.as_deref(), Some(census.as_str()));
+    assert_eq!(asked[4].query.scope, Scope::Other);
+}
+
+#[test]
+fn test_the_living_are_not_searched() {
+    let (db, elise, child, _) = tree();
+    assert!(searchable(&db, &db.get_person_from_handle(&elise).unwrap()));
+    assert!(!searchable(
+        &db,
+        &db.get_person_from_handle(&child).unwrap()
+    ));
+}

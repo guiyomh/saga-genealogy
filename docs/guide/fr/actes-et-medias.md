@@ -2,6 +2,25 @@
 
 [Guide](README.md) · [English](../en/records-and-media.md)
 
+## Chercher un acte sur d'autres sites
+
+Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet, FamilySearch, FranceArchives, Gallica, Retronews ou Find a Grave, et la page des registres du département.
+
+1. Sur la fiche d'une personne, ouvrez le menu **•••**, puis **Chercher sur d'autres sites…**. Ou bien, à côté de « Aucune source : à rechercher », cliquez sur **Chercher cet acte ›**.
+2. Choisissez ce que vous cherchez : toute sa vie, ou l'acte d'un événement.
+3. Vérifiez **Ce que les sites recevront**. Corrigez un champ, ou videz-le pour ne pas l'envoyer : un nom seul trouve parfois plus qu'un nom complet.
+4. Cliquez sur **Ouvrir ↗** à côté d'un site.
+
+![La recherche d'un acte de décès](../images/fr/web-search.webp)
+
+La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place.
+
+Saga ne lit pas les réponses des sites. Quand vous avez trouvé l'acte, copiez son adresse et collez-la dans l'événement. Saga se souvient du jour où vous avez ouvert un site pour quelqu'un, sur cet ordinateur seulement.
+
+Si la personne a un identifiant FamilySearch dans votre arbre (l'attribut `_FSFTID`), sa page sur FamilySearch est proposée aussi.
+
+La recherche n'est pas proposée pour une personne peut-être encore en vie. Pour choisir les sites ou en ajouter, voyez les [réglages](reglages-et-sauvegardes.md#choisir-les-sites-de-recherche).
+
 ## Télécharger l'image d'un acte
 
 Quand une citation contient le lien d'un acte sur le site d'un service d'archives pris en charge, Saga peut en récupérer l'image et la garder dans votre arbre.

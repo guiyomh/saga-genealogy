@@ -401,7 +401,10 @@ pub struct Workspace {
     /// The sheet's association form, when open (`crate::association_form`).
     pub(crate) association_form: Option<crate::association_form::AssociationForm>,
     /// The Preferences window (D9), when open.
-    preferences: Option<Entity<crate::preferences::Preferences>>,
+    pub(crate) preferences: Option<Entity<crate::preferences::Preferences>>,
+    /// "Search on other sites…", when open, and where its sites are kept (`crate::web_search`): Saga's data directory, or a test's.
+    pub(crate) web_search: Option<Entity<crate::web_search::WebSearch>>,
+    pub web_search_dir: PathBuf,
     /// The window's width at the last render, for the layout of the sheet and the family view.
     viewport_width: f32,
     /// A tree being opened on a background thread.
@@ -639,6 +642,8 @@ impl Workspace {
             tag_form: None,
             association_form: None,
             preferences: None,
+            web_search: None,
+            web_search_dir: saga_calc::websearch::store::Store::default_dir(),
             viewport_width: 1280.,
             collaboration,
             tree: None,
@@ -3846,6 +3851,7 @@ impl Workspace {
             self.put_page_aside(cx);
             self.merges.dupes_shown = false;
             self.relationship = None;
+            self.web_search = None;
             self.alike_places = None;
             self.section = section;
             self.refresh_section(cx);
@@ -5416,6 +5422,7 @@ impl Workspace {
             self.name_form = None;
             self.association_form = None;
             self.relationship = None;
+            self.web_search = None;
             self.sheet_scroll.set_offset(gpui::Point::default());
         }
         if self.selected.as_deref() != Some(handle) {
@@ -5582,7 +5589,8 @@ impl Workspace {
             return;
         }
         let info = self.preferences_tree();
-        let view = cx.new(|cx| crate::preferences::Preferences::new(info, window, cx));
+        let sites = self.web_search_dir.clone();
+        let view = cx.new(|cx| crate::preferences::Preferences::new(info, &sites, window, cx));
         cx.subscribe_in(&view, window, |this, _, event, window, cx| {
             this.preferences_event(event.clone(), window, cx)
         })
@@ -7384,6 +7392,13 @@ impl Workspace {
                                 this.open_relationship(&person, window, cx)
                             }))
                         };
+                        let search = |event: Option<Handle>| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.close_sheet_menus();
+                                this.open_web_search(&person, event.as_deref(), window, cx)
+                            }))
+                        };
                         let toggle_more = || -> Navigate {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 let open = !this.sheet_more_open;
@@ -7455,6 +7470,7 @@ impl Workspace {
                                 in_tree: &in_tree,
                                 reports: &reports,
                                 relationship: &relationship,
+                                search: sheet.searchable.then_some(&search),
                                 toggle_more: &toggle_more,
                                 more,
                                 locked: locked.is_some(),
@@ -7638,6 +7654,7 @@ impl Render for Workspace {
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
             .children(self.places_dialog.clone())
+            .children(self.web_search.clone())
             .children(self.preferences.clone())
             .children(self.render_collaboration_overlay(cx))
     }

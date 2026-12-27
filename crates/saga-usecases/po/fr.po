@@ -7879,3 +7879,198 @@ msgstr "%d groupes de lieux semblent être le même lieu écrit autrement."
 
 msgid "See them"
 msgstr "Les voir"
+
+msgid "Search on other sites"
+msgstr "Chercher sur d'autres sites"
+
+msgid "Search on other sites…"
+msgstr "Chercher sur d'autres sites…"
+
+msgid "Search for this record"
+msgstr "Chercher cet acte"
+
+msgid "Search for the birth record"
+msgstr "Chercher l'acte de naissance"
+
+msgid "Search for the marriage record"
+msgstr "Chercher l'acte de mariage"
+
+msgid "Search for the death record"
+msgstr "Chercher l'acte de décès"
+
+msgid "Search for a record: %s"
+msgstr "Chercher un acte : %s"
+
+msgid "Whole life"
+msgstr "Toute sa vie"
+
+msgid "What the sites will receive"
+msgstr "Ce que les sites recevront"
+
+msgid "Commune"
+msgstr "Commune"
+
+msgid "From (year)"
+msgstr "De (année)"
+
+msgid "To (year)"
+msgstr "À (année)"
+
+msgid "Nothing is sent before you open a site. A field left empty is not sent."
+msgstr "Rien ne part avant que vous ouvriez un site. Un champ vidé n'est pas envoyé."
+
+msgid "%(from)s to %(to)s"
+msgstr "%(from)s à %(to)s"
+
+msgid "Receives nothing."
+msgstr "Ne reçoit rien."
+
+msgid "Receives: %s."
+msgstr "Reçoit : %s."
+
+msgid "Already opened on %s"
+msgstr "Déjà ouvert le %s"
+
+msgid "For %(place)s"
+msgstr "Pour %(place)s"
+
+msgid "For %(place)s, in %(year)s"
+msgstr "Pour %(place)s, en %(year)s"
+
+msgid "For %(place)s, from %(from)s to %(to)s"
+msgstr "Pour %(place)s, de %(from)s à %(to)s"
+
+msgid "The page of the registers. Nothing is sent: choose %s there."
+msgstr "Page des registres. Rien n'est envoyé : choisissez %s sur place."
+
+msgid "Copied"
+msgstr "Copié"
+
+msgid "Copy the commune"
+msgstr "Copier la commune"
+
+msgid "By name"
+msgstr "Par le nom"
+
+msgid "No site can be searched with what the fields have. Give at least a surname."
+msgstr "Aucun site ne peut chercher avec ce que les champs contiennent. Donnez au moins un nom."
+
+msgid "Fewer sites"
+msgstr "Moins de sites"
+
+msgid "1 more site"
+msgstr "Un autre site"
+
+msgid "%d more sites"
+msgstr "%d autres sites"
+
+msgid "Choose the sites…"
+msgstr "Choisir les sites…"
+
+msgid "The list of sites cannot be read: %s"
+msgstr "La liste des sites ne peut pas être lue : %s"
+
+msgid "The day of this search could not be kept: %s"
+msgstr "Le jour de cette recherche n'a pas pu être gardé : %s"
+
+msgid "FamilySearch person page"
+msgstr "FamilySearch, sa page"
+
+msgid "A free account is needed."
+msgstr "Compte gratuit demandé."
+
+msgid "Year of birth"
+msgstr "Année de naissance"
+
+msgid "Year of death"
+msgstr "Année de décès"
+
+msgid "Place of birth"
+msgstr "Lieu de naissance"
+
+msgid "surname"
+msgstr "nom"
+
+msgid "given names"
+msgstr "prénoms"
+
+msgid "place"
+msgstr "lieu"
+
+msgid "years"
+msgstr "années"
+
+msgid "FamilySearch identifier"
+msgstr "identifiant FamilySearch"
+
+msgid "The address must start with https:// or http:// and the name of the site."
+msgstr "L'adresse doit commencer par https:// ou http:// et le nom du site."
+
+msgid "Saga does not know %s."
+msgstr "Saga ne connaît pas %s."
+
+msgid "The list of sites could not be kept: %s"
+msgstr "La liste des sites n'a pas pu être enregistrée : %s"
+
+msgid "Genealogy society"
+msgstr "Cercle généalogique"
+
+msgid "Give the site a name."
+msgstr "Donnez un nom au site."
+
+msgid "Sites added: %(added)s. Lines left out: %(left)s."
+msgstr "Sites ajoutés : %(added)s. Lignes laissées de côté : %(left)s."
+
+msgid "Propose %s"
+msgstr "Proposer %s"
+
+msgid "Proposed"
+msgstr "Proposé"
+
+msgid "Site"
+msgstr "Site"
+
+msgid "Receives"
+msgstr "Reçoit"
+
+msgid "Added by"
+msgstr "Ajouté par"
+
+msgid "Registers of the archives"
+msgstr "Registres des archives"
+
+msgid "nothing: the page of the department"
+msgstr "rien : la page du département"
+
+msgid "Your site"
+msgstr "Votre site"
+
+msgid "Name of the site"
+msgstr "Nom du site"
+
+msgid "Address of its search"
+msgstr "Adresse de sa recherche"
+
+msgid "Insert:"
+msgstr "Insérer :"
+
+msgid "Search for someone on the site, copy the address of the page of results, then select in it each word you had typed and click what it is."
+msgstr "Cherchez quelqu'un sur le site, copiez l'adresse de la page des résultats, puis sélectionnez-y chaque mot que vous aviez tapé et cliquez sur ce qu'il est."
+
+msgid "Example with Jean Baptiste Moreau"
+msgstr "Exemple avec Jean Baptiste Moreau"
+
+msgid "Remove this site"
+msgstr "Retirer ce site"
+
+msgid "Search sites"
+msgstr "Sites de recherche"
+
+msgid "The sites proposed by “Search on other sites…” in the menu ••• of a person. An update of Saga may correct its own sites; it never touches yours."
+msgstr "Les sites que propose « Chercher sur d'autres sites… », dans le menu ••• d'une personne. Une mise à jour de Saga peut corriger ses sites. Elle ne touche jamais aux vôtres."
+
+msgid "Import a list…"
+msgstr "Importer une liste…"
+
+msgid "Add a site"
+msgstr "Ajouter un site"

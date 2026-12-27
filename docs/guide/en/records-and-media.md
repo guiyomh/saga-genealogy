@@ -2,6 +2,25 @@
 
 [Guide](README.md) · [Français](../fr/actes-et-medias.md)
 
+## Search for a record on other sites
+
+Saga opens in your browser a search already filled in on Filae, Geneanet, FamilySearch, FranceArchives, Gallica, Retronews or Find a Grave, and the page of the registers of the French department.
+
+1. On the sheet of a person, open the menu **•••**, then **Search on other sites…**. Or, beside "No source: to be researched", click **Search for this record ›**.
+2. Choose what you are looking for: the whole life, or the record of an event.
+3. Check **What the sites will receive**. Correct a field, or empty it so that it is not sent: a surname alone sometimes finds more than a full name.
+4. Click **Open ↗** beside a site.
+
+![The search for a death record](../images/en/web-search.webp)
+
+The first line is the archives of the place, when Saga recognises the French department, or the State Archives for a place in Belgium. These sites do not search by name: **Copy the commune** saves you typing it there.
+
+Saga does not read the answers of the sites. When you have found the record, copy its address and paste it into the event. Saga remembers the day you opened a site for someone, on this computer only.
+
+If the person has a FamilySearch identifier in your tree (the attribute `_FSFTID`), their page on FamilySearch is proposed too.
+
+The search is not proposed for someone who may still be alive. To choose the sites or add some, see the [settings](settings-and-backups.md#choose-the-search-sites).
+
 ## Download the image of a record
 
 When a citation holds the link to a record on the website of a supported archive, Saga can fetch its image and keep it in your tree.
