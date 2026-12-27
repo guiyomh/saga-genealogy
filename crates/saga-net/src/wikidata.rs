@@ -56,8 +56,8 @@ struct Turn {
     /// The earliest next request, and the earliest next question to the query service.
     next: Option<Instant>,
     next_query: Option<Instant>,
-    /// Until when Wikidata refuses everything. A time of the clock, which goes on while the computer sleeps.
-    refused_until: Option<SystemTime>,
+    /// Until when a service, by its address, refuses everything: the query service and the API of the names each have their own limits. A time of the clock, which goes on while the computer sleeps.
+    refused_until: BTreeMap<String, SystemTime>,
 }
 
 impl Turn {
@@ -78,9 +78,10 @@ impl Turn {
         }
     }
 
-    /// The end of the refusal under way at `now`.
-    fn refusal(&self, now: SystemTime) -> Option<SystemTime> {
-        self.refused_until.filter(|until| *until > now)
+    /// The end of the refusal of `url` under way at `now`.
+    fn refusal(&self, url: &str, now: SystemTime) -> Option<SystemTime> {
+        let until = self.refused_until.get(url).copied();
+        until.filter(|until| *until > now)
     }
 }
 
@@ -286,7 +287,7 @@ impl WikidataLookup {
     ) -> Result<Answer, LookupError> {
         let pace = self.pace.clone();
         let mut turn = pace.lock();
-        if let Some(until) = turn.refusal(SystemTime::now()) {
+        if let Some(until) = turn.refusal(url, SystemTime::now()) {
             return Err(LookupError::Refused { until });
         }
         let wait = turn.wait(url, Instant::now());
@@ -301,7 +302,9 @@ impl WikidataLookup {
         match &answer {
             // The other searches wait too.
             Ok(Answer::Later(wait, _)) => turn.next = turn.next.max(Some(Instant::now() + *wait)),
-            Err(LookupError::Refused { until }) => turn.refused_until = Some(*until),
+            Err(LookupError::Refused { until }) => {
+                turn.refused_until.insert(url.to_owned(), *until);
+            }
             _ => {}
         }
         answer
@@ -689,8 +692,12 @@ mod tests {
         let mut second = lookup();
         assert_eq!(second.get_from(&root, &[]), Err(refused));
         assert_eq!((first.requests, second.requests), (1, 0));
+        // Another service of Wikidata is still asked: the names of places are not held back by a refusal of the query service.
+        assert_eq!(pace.lock().refusal(API, SystemTime::now()), None);
         // Once the wait is over, Wikidata is asked again.
-        pace.lock().refused_until = Some(SystemTime::now() - Duration::from_secs(1));
+        pace.lock()
+            .refused_until
+            .insert(root.clone(), SystemTime::now() - Duration::from_secs(1));
         assert!(matches!(
             second.get_from(&root, &[]),
             Err(LookupError::Unreachable(_))
