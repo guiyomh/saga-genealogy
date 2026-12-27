@@ -59,6 +59,8 @@ pub enum Refusal {
     Busy,
     /// The connection is lost.
     Cut,
+    /// The guest is not invited any more: the owner put them out, or sharing began again with another code. Never sent: the guest's side says it when the owner's does not know it any more.
+    Revoked,
 }
 
 impl Refusal {
@@ -68,7 +70,7 @@ impl Refusal {
             Refusal::Changed => json!({"refused": "changed"}),
             Refusal::ReadOnly => json!({"refused": "read-only"}),
             Refusal::Media => json!({"refused": "media"}),
-            Refusal::Busy | Refusal::Cut => json!({"refused": "busy"}),
+            Refusal::Busy | Refusal::Cut | Refusal::Revoked => json!({"refused": "busy"}),
         }
     }
 

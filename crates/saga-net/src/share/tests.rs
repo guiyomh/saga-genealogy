@@ -213,6 +213,11 @@ fn one_code_serves_everyone_until_someone_is_put_out() {
     let id = member.id.clone();
     shared.host.revoke(&id).unwrap();
     assert_eq!(first.end(), ShareError::Revoked);
+    // What she then tries to save is refused for what it is, not as a lost connection.
+    assert_eq!(
+        first.visit.change(&serde_json::json!({"late": true})),
+        Err(Refusal::Revoked)
+    );
     assert_eq!(join(Entry::Member(member), "x").end(), ShareError::Revoked);
     // She knows the code: it is another one.
     assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
@@ -508,4 +513,14 @@ impl Relay {
             let _ = stream.shutdown(std::net::Shutdown::Both);
         }
     }
+}
+
+/// A guest kept without the right to write, as a file of another version might hold, may only read.
+#[test]
+fn a_guest_without_a_written_right_only_reads() {
+    let key = "0".repeat(64);
+    let kept = serde_json::json!({"id": "a", "name": "Marie", "key": key});
+    assert_eq!(Guest::from_json(&kept).unwrap().to_json()["write"], false);
+    let kept = serde_json::json!({"id": "a", "name": "Marie", "key": key, "write": true});
+    assert_eq!(Guest::from_json(&kept).unwrap().to_json()["write"], true);
 }

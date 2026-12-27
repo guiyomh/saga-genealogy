@@ -186,6 +186,34 @@ fn list(dir: &Path, depth: usize, files: &mut Vec<PathBuf>) {
     }
 }
 
+/// A copy of `image` in `dir`, in a new file that only the user may read: the folder of temporary files is everyone's, so the copy never follows a name that is already there (a file or a link someone else put), and a record of the family is not left readable by the other users of the computer.
+fn private_copy(image: &Path, dir: &Path) -> std::io::Result<PathBuf> {
+    static COPIES: AtomicU64 = AtomicU64::new(0);
+    let mut source = std::fs::File::open(image)?;
+    loop {
+        let path = dir.join(format!(
+            "saga-transcribe-{}-{}",
+            std::process::id(),
+            COPIES.fetch_add(1, Ordering::Relaxed)
+        ));
+        let mut options = std::fs::OpenOptions::new();
+        options.write(true).create_new(true);
+        #[cfg(unix)]
+        std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
+        match options.open(&path) {
+            Ok(mut copy) => {
+                if let Err(error) = std::io::copy(&mut source, &mut copy) {
+                    let _ = std::fs::remove_file(&path);
+                    return Err(error);
+                }
+                return Ok(path);
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {}
+            Err(error) => return Err(error),
+        }
+    }
+}
+
 /// The image as the program can be given it: `--image` takes several files separated by commas, so a file whose path has one is copied under another name for the time of the reading.
 struct ImageFile {
     path: PathBuf,
@@ -194,24 +222,15 @@ struct ImageFile {
 
 impl ImageFile {
     fn new(image: &Path) -> Result<Self, TranscribeError> {
-        static COPIES: AtomicU64 = AtomicU64::new(0);
         if !image.to_string_lossy().contains(',') {
             return Ok(ImageFile {
                 path: image.to_owned(),
                 copied: false,
             });
         }
-        let copy = ImageFile {
-            path: std::env::temp_dir().join(format!(
-                "saga-transcribe-{}-{}",
-                std::process::id(),
-                COPIES.fetch_add(1, Ordering::Relaxed)
-            )),
-            copied: true,
-        };
-        std::fs::copy(image, &copy.path)
+        let path = private_copy(image, &std::env::temp_dir())
             .map_err(|error| TranscribeError::Failed(format!("{}: {error}", image.display())))?;
-        Ok(copy)
+        Ok(ImageFile { path, copied: true })
     }
 
     fn path(&self) -> &Path {
@@ -262,12 +281,20 @@ fn wait(mut child: Child, cancel: &AtomicBool) -> Result<String, TranscribeError
     }))
 }
 
-fn read_all(mut from: impl Read + Send + 'static) -> thread::JoinHandle<String> {
-    thread::spawn(move || {
-        let mut bytes = Vec::new();
-        let _ = from.read_to_end(&mut bytes);
-        String::from_utf8_lossy(&bytes).into_owned()
-    })
+/// The most that is kept of what the program writes: the text of a page is a few thousand characters, and a program gone wrong must not fill the memory.
+const MAX_OUTPUT: u64 = 8 * 1024 * 1024;
+
+/// What `from` gives, up to [`MAX_OUTPUT`]; the rest is read and dropped, so that the program is never left waiting to write.
+fn read_all(from: impl Read + Send + 'static) -> thread::JoinHandle<String> {
+    thread::spawn(move || read_bounded(from, MAX_OUTPUT))
+}
+
+fn read_bounded(from: impl Read, limit: u64) -> String {
+    let mut bytes = Vec::new();
+    let mut kept = from.take(limit);
+    let _ = kept.read_to_end(&mut bytes);
+    let _ = std::io::copy(&mut kept.into_inner(), &mut std::io::sink());
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 /// The text of the model's answer: what is between `<output>` and `</output>`, which CHURRO sometimes writes once for each block of the page; the whole answer when it has no such tag.
@@ -282,5 +309,55 @@ fn parse(answer: &str) -> Transcription {
     Transcription {
         text: blocks.join("\n\n"),
         complete,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The copy of an image is a new file of the user alone, and a name that is taken is left to whoever took it.
+    #[test]
+    fn the_copy_of_an_image_is_private_and_new() {
+        let dir = std::env::temp_dir().join(format!("saga-transcribe-test-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let image = dir.join("a,b.jpg");
+        std::fs::write(&image, b"image").unwrap();
+        // Someone else took the names that come next.
+        let first = private_copy(&image, &dir).unwrap();
+        let number: u64 = first
+            .to_string_lossy()
+            .rsplit('-')
+            .next()
+            .unwrap()
+            .parse()
+            .unwrap();
+        let taken: Vec<PathBuf> = (number + 1..number + 4)
+            .map(|n| dir.join(format!("saga-transcribe-{}-{n}", std::process::id())))
+            .collect();
+        for path in &taken {
+            std::fs::write(path, b"theirs").unwrap();
+        }
+        let copy = private_copy(&image, &dir).unwrap();
+        assert_eq!(std::fs::read(&copy).unwrap(), b"image");
+        assert!(!taken.contains(&copy));
+        for path in &taken {
+            assert_eq!(std::fs::read(path).unwrap(), b"theirs");
+        }
+        #[cfg(unix)]
+        {
+            use std::os::unix::fs::PermissionsExt;
+            let mode = std::fs::metadata(&copy).unwrap().permissions().mode();
+            assert_eq!(mode & 0o777, 0o600);
+        }
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
+
+    /// What the program writes beyond the limit is read and dropped.
+    #[test]
+    fn the_output_kept_is_bounded() {
+        let output = std::io::repeat(b'a').take(1000);
+        assert_eq!(read_bounded(output, 10), "a".repeat(10));
+        assert_eq!(read_bounded(&b"short"[..], 10), "short");
     }
 }

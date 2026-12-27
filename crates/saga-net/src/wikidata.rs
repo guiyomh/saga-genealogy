@@ -433,7 +433,8 @@ impl PlaceLookup for WikidataLookup {
     fn entities(&mut self, ids: &[String]) -> Result<Vec<Entity>, LookupError> {
         let mut found = Vec::new();
         let mut missing = Vec::new();
-        for id in ids {
+        // An identifier names a file of the cache: only what Wikidata calls one goes there.
+        for id in ids.iter().filter(|id| is_entity_id(id)) {
             match self.read(&format!("{id}.json")) {
                 Some(value) => found.extend(Entity::from_json(&value)),
                 None => missing.push(id.clone()),
@@ -453,7 +454,7 @@ impl PlaceLookup for WikidataLookup {
             if let Some(entities) = value.get("entities").and_then(Value::as_object) {
                 for (id, entity) in entities {
                     let trimmed = trim(entity);
-                    if entity.get("missing").is_none() {
+                    if entity.get("missing").is_none() && is_entity_id(id) {
                         self.write(&format!("{id}.json"), &trimmed);
                     }
                     found.extend(Entity::from_json(&trimmed));
@@ -462,6 +463,14 @@ impl PlaceLookup for WikidataLookup {
         }
         Ok(found)
     }
+}
+
+/// A Wikidata identifier: `Q`, `P` or `L`, then digits, as `Q90`. Anything else, from an answer or from a tree, is not used as the name of a file.
+fn is_entity_id(id: &str) -> bool {
+    let mut chars = id.chars();
+    matches!(chars.next(), Some('Q' | 'P' | 'L'))
+        && (1..=20).contains(&(id.len() - 1))
+        && chars.all(|c| c.is_ascii_digit())
 }
 
 #[cfg(test)]
@@ -517,5 +526,17 @@ mod tests {
         let offline = WikidataLookup::new(Some(dir.clone()), true);
         assert!(offline.read("Q1.json").is_some());
         offline.clear_cache().unwrap();
+    }
+
+    /// What is not an identifier of Wikidata is never the name of a file of the cache.
+    #[test]
+    fn only_identifiers_name_cache_files() {
+        assert!(is_entity_id("Q90"));
+        assert!(is_entity_id("P131"));
+        for bad in [
+            "", "Q", "q90", "Q9a", "../Q90", "Q90/..", "Q90.json", "Q 90",
+        ] {
+            assert!(!is_entity_id(bad), "{bad}");
+        }
     }
 }

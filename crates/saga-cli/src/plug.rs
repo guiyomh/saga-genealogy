@@ -743,16 +743,16 @@ impl CommandLineReport {
     }
 }
 
-/// `cl_report(database, name, category, report_class, options_class, options_str_dict)`: make the report, or show its options. A report that fails prints Gramps' "Failed to write report." and the error.
+/// `cl_report(database, name, category, report_class, options_class, options_str_dict)`: make the report, or show its options. A report that fails prints Gramps' "Failed to write report." and the error; `false` then, for the code the command ends with (`port/notes.md`, M9).
 pub fn cl_report(
     database: &DbGeneric,
     pdata: &PluginData,
     options_str_dict: IndexMap<String, String>,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) {
+) -> bool {
     let Some(class) = saga_reports::registry::options_class(database, pdata) else {
-        return;
+        return true;
     };
     let clr = CommandLineReport::new(
         database,
@@ -764,7 +764,7 @@ pub fn cl_report(
         err,
     );
     if clr.show.is_some() {
-        return;
+        return true;
     }
     let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
     let style = clr
@@ -793,7 +793,9 @@ pub fn cl_report(
         if !msg2.is_empty() {
             let _ = writeln!(err, "{msg2}");
         }
+        return false;
     }
+    true
 }
 
 /// The options class of a book: `ReportOptions` has no menu and no styles.
@@ -803,7 +805,7 @@ impl OptionsClass for BookOptions {
     fn add_menu_options(&self, _menu: &mut saga_reports::menu::Menu) {}
 }
 
-/// `cl_book(database, name, book, options_str_dict)`: make the book, or show its options. Each item's options are given to its menu, the style sheets of the items make the book's, and the reports are written one after the other in one document, with a page break between two. A report that fails prints Gramps' "Failed to make '%s' report." and its messages, and the document is not written. Saga writes books in PDF and puts text reports in them; a drawn report stops the book (`port/notes.md`, M8).
+/// `cl_book(database, name, book, options_str_dict)`: make the book, or show its options. Each item's options are given to its menu, the style sheets of the items make the book's, and the reports are written one after the other in one document, with a page break between two. A report that fails prints Gramps' "Failed to make '%s' report." and its messages, and the document is not written. Saga writes books in PDF and puts text reports in them; a drawn report stops the book (`port/notes.md`, M8). `false` when the book was not written.
 pub fn cl_book(
     database: &DbGeneric,
     name: &str,
@@ -811,7 +813,7 @@ pub fn cl_book(
     options_str_dict: IndexMap<String, String>,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) {
+) -> bool {
     let clr = CommandLineReport::new(
         database,
         name,
@@ -822,7 +824,7 @@ pub fn cl_book(
         err,
     );
     if clr.show.is_some() {
-        return;
+        return true;
     }
     let filename = clr.option_class.get_output().unwrap_or_default().to_owned();
     let result = saga_reports::report::run::write_book_file(
@@ -850,7 +852,9 @@ pub fn cl_book(
         if !msg2.is_empty() {
             let _ = writeln!(err, "{msg2}");
         }
+        return false;
     }
+    true
 }
 
 /// The help of an option in Saga's words; it is already translated.

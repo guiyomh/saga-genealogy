@@ -204,6 +204,39 @@ fn server_info() -> Value {
     json!({"name": "saga", "title": "Saga Genealogy", "version": env!("CARGO_PKG_VERSION")})
 }
 
+/// The longest message read: far more than a call of a tool, a transcription included, and not what a program gone wrong can send without an end of line.
+const MAX_LINE: usize = 16 * 1024 * 1024;
+
+/// The next line of `input` in `line`: `None` at the end of the input, `Some(false)` for a line longer than `limit`, which is read to its end and dropped.
+fn read_line(
+    input: &mut dyn BufRead,
+    line: &mut Vec<u8>,
+    limit: usize,
+) -> std::io::Result<Option<bool>> {
+    let (mut any, mut fits) = (false, true);
+    loop {
+        let buffer = input.fill_buf()?;
+        if buffer.is_empty() {
+            return Ok(any.then_some(fits));
+        }
+        any = true;
+        let (taken, ended) = match buffer.iter().position(|&byte| byte == b'\n') {
+            Some(at) => (at + 1, true),
+            None => (buffer.len(), false),
+        };
+        if fits && line.len() + taken > limit {
+            fits = false;
+            line.clear();
+        } else if fits {
+            line.extend_from_slice(&buffer[..taken]);
+        }
+        input.consume(taken);
+        if ended {
+            return Ok(Some(fits));
+        }
+    }
+}
+
 /// Read `input` up to the next call of a tool, answering what needs no tree on the way; `None` at its end.
 fn next_call(
     write: bool,
@@ -213,8 +246,13 @@ fn next_call(
     let mut line = Vec::new();
     loop {
         line.clear();
-        if input.read_until(b'\n', &mut line)? == 0 {
-            return Ok(None);
+        match read_line(input, &mut line, MAX_LINE)? {
+            None => return Ok(None),
+            Some(true) => {}
+            Some(false) => {
+                refuse(out, &Value::Null, PARSE_ERROR, "Request too long", None)?;
+                continue;
+            }
         }
         if line.trim_ascii().is_empty() {
             continue;
@@ -294,5 +332,26 @@ fn next_call(
             }
             _ => refuse(out, &id, METHOD_NOT_FOUND, "Method not found", None)?,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A line longer than the limit is dropped whole, and the lines after it are read.
+    #[test]
+    fn a_line_too_long_is_dropped() {
+        let mut input = std::io::BufReader::with_capacity(4, &b"short\nfar too long\nnext"[..]);
+        let mut line = Vec::new();
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), Some(true));
+        assert_eq!(line, b"short\n");
+        line.clear();
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), Some(false));
+        assert!(line.is_empty());
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), Some(true));
+        assert_eq!(line, b"next");
+        line.clear();
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), None);
     }
 }

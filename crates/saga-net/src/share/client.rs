@@ -14,6 +14,8 @@ use super::{Lock, Refusal, SILENCE, ShareError, WRITE, http, invalid, lock};
 
 /// Between two tries.
 const RETRY: Duration = Duration::from_secs(2);
+/// The longest tree copied: a tree with all its records is a few hundred megabytes at most, and the disk of a guest is not filled on the word of the other computer.
+const MAX_TREE: u64 = 4 * 1024 * 1024 * 1024;
 
 /// What a computer keeps of a tree it joined, to come back without a code.
 #[derive(Clone, PartialEq, Eq)]
@@ -242,8 +244,12 @@ impl Visit {
             let stream = dial(&member.address, WRITE / 2)?;
             // The other side waits for its interface: once, then once more when it began to write.
             stream.set_read_timeout(Some(WRITE * 2 + WRITE / 2))?;
-            let secure = SecureStream::with_key(stream, &member.id, member.key);
-            let secure = secure.map_err(|_| invalid("not a member"))?;
+            let secure = match SecureStream::with_key(stream, &member.id, member.key) {
+                Ok(secure) => secure,
+                // Not a lost connection: waiting for it to come back would be in vain.
+                Err(ShareError::Revoked) => return Ok(Err(Refusal::Revoked)),
+                Err(_) => return Err(invalid("not a member")),
+            };
             let mut reader = BufReader::new(secure);
             http::ask(reader.get_mut(), "POST", path, body)?;
             let head = http::read_answer(&mut reader)?;
@@ -441,7 +447,7 @@ impl Follower {
         Ok(member)
     }
 
-    /// Copy the tree in a new file.
+    /// Copy the tree in a new file, unless it is said longer than [`MAX_TREE`].
     fn read_tree(&mut self, member: &Membership) -> Result<(), ShareError> {
         let stream = dial(&member.address, SILENCE)?;
         let mut reader = BufReader::new(SecureStream::with_key(stream, &member.id, member.key)?);
@@ -451,7 +457,7 @@ impl Follower {
             length,
             change,
         } = http::read_answer(&mut reader)?;
-        if status != 200 {
+        if status != 200 || length > MAX_TREE {
             return Err(ShareError::Failed("the tree could not be read".to_owned()));
         }
         self.copies += 1;

@@ -281,7 +281,7 @@ fn run_cli_case(case: &Value, kind: &str, ix: usize) -> Value {
     got
 }
 
-/// Gramps' output as Saga writes it: where it names Gramps, Saga does (`port/notes.md`, M9).
+/// Gramps' output as Saga writes it: where it names Gramps, Saga does, and what failed is the code of the command (`port/notes.md`, M9).
 fn in_sagas_words(mut case: Value) -> Value {
     for stream in ["stdout", "stderr"] {
         if let Some(text) = case[stream].as_str() {
@@ -291,6 +291,20 @@ fn in_sagas_words(mut case: Value) -> Value {
                 .collect();
             case[stream] = json!(text);
         }
+    }
+    // What Gramps says failed and ends with 0, Saga ends with 1 (`port/notes.md`, M9).
+    const FAILURES: [&str; 5] = [
+        "Unknown tool name.",
+        "Unknown report name.",
+        "Unknown book name.",
+        "Failed to write report. ",
+        "Failed to start tool.",
+    ];
+    let said_failed = case["stderr"]
+        .as_str()
+        .is_some_and(|text| FAILURES.iter().any(|failure| text.contains(failure)));
+    if said_failed && case["exit"] == json!(0) {
+        case["exit"] = json!(1);
     }
     if let Some(errors) = case
         .pointer_mut("/parser/errors")

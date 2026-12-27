@@ -59,14 +59,12 @@ pub struct AscendPerson<'a> {
 }
 
 impl<'a> AscendPerson<'a> {
-    /// `AscendPerson(dbase, maxgen, maxfill)`.
+    /// `AscendPerson(dbase, maxgen, maxfill)`. Gramps asserts `maxgen > 0` and `maxfill >= 0`, which a report option of 0 given on the command line fails; here such a value becomes the least that is allowed (`port/notes.md`, M9).
     pub fn new(database: &'a dyn ReadDb, maxgen: i64, maxfill: i64) -> Self {
-        assert!(maxgen > 0);
-        assert!(maxfill >= 0);
         AscendPerson {
             database,
-            max_generations: maxgen,
-            fill_out: maxfill,
+            max_generations: maxgen.max(1),
+            fill_out: maxfill.max(0),
             people_seen: HashSet::new(),
         }
     }
@@ -202,5 +200,19 @@ impl<'a> AscendPerson<'a> {
             .map_err(H::Error::from)?;
         let family = person.get_main_parents_family_handle().cloned();
         self.iterate(handler, 1, 1, Some(person_handle), family.as_deref())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A number of generations of 0, as `maxgen=0` on the command line gives, does not stop Saga: it is one generation.
+    #[test]
+    fn no_generation_is_one_generation() {
+        let db = saga_db::DbGeneric::new();
+        let ascend = AscendPerson::new(&db, 0, -1);
+        assert_eq!(ascend.max_generations, 1);
+        assert_eq!(ascend.fill_out, 0);
     }
 }

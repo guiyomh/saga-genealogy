@@ -53,7 +53,8 @@ impl Guest {
             id: value["id"].as_str()?.to_owned(),
             name: value["name"].as_str()?.to_owned(),
             key: secure::key_from_hex(value["key"].as_str()?)?,
-            write: value["write"].as_bool().unwrap_or(true),
+            // A guest whose right is not written may read: the least is given, not the most.
+            write: value["write"].as_bool().unwrap_or(false),
         })
     }
 }

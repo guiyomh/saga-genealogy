@@ -69,6 +69,23 @@ fn to_str(value: &str) -> String {
     }
 }
 
+/// What came of a tool asked on the command line.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Outcome {
+    /// The name is not one of Saga's tools.
+    Unknown,
+    /// The tool ran, or showed its options.
+    Done,
+    /// The tool said why it could not run or finish: the command ends with a code that is not 0, where Gramps ends with 0 (`port/notes.md`, M9).
+    Failed,
+}
+
+impl Outcome {
+    fn of(done: bool) -> Self {
+        if done { Outcome::Done } else { Outcome::Failed }
+    }
+}
+
 /// `cli_tool`: read the options (`CommandLineTool`), show them if asked (`show=all` or `show=<option>`), else run the tool. Whether `id` was one of Saga's tools.
 pub fn cli_tool(
     db: &mut DbGeneric,
@@ -77,18 +94,28 @@ pub fn cli_tool(
     mut options_str_dict: IndexMap<String, String>,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) -> bool {
+) -> Outcome {
     if !CLI_TOOLS.iter().any(|(tool, _)| *tool == id) {
-        return false;
+        return Outcome::Unknown;
     }
     let show = options_str_dict.shift_remove("show");
     if id == "normalizesources" {
-        normalize_sources(db, options_str_dict, show.as_deref(), out, err);
-        return true;
+        return Outcome::of(normalize_sources(
+            db,
+            options_str_dict,
+            show.as_deref(),
+            out,
+            err,
+        ));
     }
     if id == "normalizeplaces" {
-        normalize_places(db, options_str_dict, show.as_deref(), out, err);
-        return true;
+        return Outcome::of(normalize_places(
+            db,
+            options_str_dict,
+            show.as_deref(),
+            out,
+            err,
+        ));
     }
     // `init_options`: the central person, then the tool's options.
     let mut options = VerifyOptions::default();
@@ -122,7 +149,7 @@ pub fn cli_tool(
                 out,
                 "   Use 'show=option' to see description and acceptable values"
             );
-            return true;
+            return Outcome::Done;
         }
         Some("id") => {
             let _ = writeln!(out, "   id=ID\tID of a central person.");
@@ -136,7 +163,7 @@ pub fn cli_tool(
                     person.saga_id.clone().unwrap_or_default()
                 );
             }
-            return true;
+            return Outcome::Done;
         }
         Some(key) if tool_options.contains(&key) => {
             let (_, form, description, values) = OPTIONS_HELP
@@ -161,7 +188,7 @@ pub fn cli_tool(
                 }
                 HelpValues::Missing => {}
             }
-            return true;
+            return Outcome::Done;
         }
         _ => {}
     }
@@ -175,7 +202,7 @@ pub fn cli_tool(
             None,
         )
     {
-        return true;
+        return Outcome::Done;
     }
     // `tool_class(...)`; Gramps logs an exception as "Failed to start tool.".
     let printed: Result<Vec<String>, String> = match id {
@@ -194,12 +221,13 @@ pub fn cli_tool(
             for line in lines {
                 let _ = writeln!(out, "{line}");
             }
+            Outcome::Done
         }
         Err(error) => {
             let _ = writeln!(err, "Failed to start tool.\n{error}");
+            Outcome::Failed
         }
     }
-    true
 }
 
 /// "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of the run, and with `apply=1` the run. `exclude=<key>[;<key>…]` leaves out sites (`ad44`, `geneanet`…) or registers (`ark:/…`).
@@ -209,7 +237,7 @@ fn normalize_sources(
     show: Option<&str>,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) {
+) -> bool {
     const HELP: [(&str, &str); 2] = [
         (
             "apply",
@@ -230,13 +258,13 @@ fn normalize_sources(
                 out,
                 "   Use 'show=option' to see description and acceptable values"
             );
-            return;
+            return true;
         }
         Some(key) => {
             if let Some((key, help)) = HELP.iter().find(|(k, _)| *k == key) {
                 let _ = writeln!(out, "   {key}{help}");
             }
-            return;
+            return true;
         }
         None => {}
     }
@@ -261,7 +289,7 @@ fn normalize_sources(
         Ok(plan) => plan.without(&excluded),
         Err(error) => {
             let _ = writeln!(err, "Failed to start tool.\n{error}");
-            return;
+            return false;
         }
     };
     for line in plan.report() {
@@ -272,7 +300,7 @@ fn normalize_sources(
             out,
             "\nNothing was written: run again with apply=1 to apply."
         );
-        return;
+        return true;
     }
     match apply(db, &plan, TRANSACTION) {
         Ok(done) => {
@@ -285,9 +313,11 @@ fn normalize_sources(
                 done.citations_new,
                 done.sources_removed
             );
+            true
         }
         Err(error) => {
             let _ = writeln!(err, "{error}");
+            false
         }
     }
 }
@@ -299,7 +329,7 @@ fn normalize_places(
     show: Option<&str>,
     out: &mut dyn Write,
     err: &mut dyn Write,
-) {
+) -> bool {
     use saga_calc::tool::normalizeplaces as places;
     use saga_net::wikidata::WikidataLookup;
     const HELP: [(&str, &str); 4] = [
@@ -330,13 +360,13 @@ fn normalize_places(
                 out,
                 "   Use 'show=option' to see description and acceptable values"
             );
-            return;
+            return true;
         }
         Some(key) => {
             if let Some((key, help)) = HELP.iter().find(|(k, _)| *k == key) {
                 let _ = writeln!(out, "   {key}{help}");
             }
-            return;
+            return true;
         }
         None => {}
     }
@@ -365,7 +395,7 @@ fn normalize_places(
         Ok(collected) => collected,
         Err(error) => {
             let _ = writeln!(err, "Failed to start tool.\n{error}");
-            return;
+            return false;
         }
     };
     let mut lookup = WikidataLookup::new(Some(WikidataLookup::default_cache()), offline);
@@ -377,7 +407,7 @@ fn normalize_places(
                 err,
                 "{error}\nRun again with offline=1 to use only the answers kept from earlier runs."
             );
-            return;
+            return false;
         }
     };
     let plan = places::build_plan(&collected, &resolution, &places::Options::default());
@@ -393,7 +423,7 @@ fn normalize_places(
             out,
             "\nNothing was written: run again with apply=1 to apply."
         );
-        return;
+        return true;
     }
     match places::apply(db, &plan, places::TRANSACTION) {
         Ok(done) => {
@@ -402,9 +432,11 @@ fn normalize_places(
                 "\nApplied: {} places created, {} changed, {} merged.",
                 done.created, done.changed, done.merged
             );
+            true
         }
         Err(error) => {
             let _ = writeln!(err, "{error}");
+            false
         }
     }
 }

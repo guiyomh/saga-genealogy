@@ -108,6 +108,7 @@ pub(crate) fn refusal_text(refusal: &Refusal) -> String {
         Refusal::Cut => tr(
             "The connection is lost. What you typed stays here: save it when the connection is back.",
         ),
+        Refusal::Revoked => tr("You are not invited to this tree any more. Ask for a new code."),
     }
 }
 
