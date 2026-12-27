@@ -18,6 +18,7 @@ use saga_usecases::exchange::{Content, ExportChoice, with_proxies};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::tree;
 use saga_usecases::visible::VisibleDb;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
 use self::tools::Refusal;
@@ -171,8 +172,58 @@ fn write_result(out: &mut dyn Write, call: &Call, result: Value) -> std::io::Res
     respond(out, &call.id, call.modern, result)
 }
 
-fn write_line(out: &mut dyn Write, message: &Value) -> std::io::Result<()> {
-    writeln!(out, "{message}")?;
+/// A JSON-RPC message as it comes in: a request (`method` and `id`), a notification (`method` alone) or an answer (`result` or `error`).
+#[derive(Debug, Deserialize)]
+struct Message {
+    /// `Some(Value::Null)` for an id that is there and null, `None` for no id.
+    #[serde(default, deserialize_with = "present")]
+    id: Option<Value>,
+    method: Option<String>,
+    #[serde(default)]
+    params: Value,
+    #[serde(default, deserialize_with = "present")]
+    result: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    error: Option<Value>,
+}
+
+/// A field that is there, whatever it holds: serde alone reads a null as an absent field.
+fn present<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, D::Error> {
+    Value::deserialize(deserializer).map(Some)
+}
+
+/// A JSON-RPC answer as it goes out.
+#[derive(Debug, Serialize)]
+struct Answer<'a> {
+    jsonrpc: &'static str,
+    id: &'a Value,
+    #[serde(flatten)]
+    outcome: Outcome<'a>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Outcome<'a> {
+    Result(Value),
+    Error(RpcError<'a>),
+}
+
+#[derive(Debug, Serialize)]
+struct RpcError<'a> {
+    code: i64,
+    message: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    data: Option<Value>,
+}
+
+fn write_line(out: &mut dyn Write, id: &Value, outcome: Outcome) -> std::io::Result<()> {
+    let answer = Answer {
+        jsonrpc: "2.0",
+        id,
+        outcome,
+    };
+    serde_json::to_writer(&mut *out, &answer)?;
+    out.write_all(b"\n")?;
     out.flush()
 }
 
@@ -186,7 +237,7 @@ fn respond(
         result["resultType"] = json!("complete");
         result["_meta"] = json!({"io.modelcontextprotocol/serverInfo": server_info()});
     }
-    write_line(out, &json!({"jsonrpc": "2.0", "id": id, "result": result}))
+    write_line(out, id, Outcome::Result(result))
 }
 
 fn refuse(
@@ -196,11 +247,12 @@ fn refuse(
     message: &str,
     data: Option<Value>,
 ) -> std::io::Result<()> {
-    let mut error = json!({"code": code, "message": message});
-    if let Some(data) = data {
-        error["data"] = data;
-    }
-    write_line(out, &json!({"jsonrpc": "2.0", "id": id, "error": error}))
+    let error = RpcError {
+        code,
+        message,
+        data,
+    };
+    write_line(out, id, Outcome::Error(error))
 }
 
 fn server_info() -> Value {
@@ -265,17 +317,22 @@ fn next_call(
             continue;
         };
         let id = message.get("id").cloned();
-        let Some(method) = message.get("method").and_then(Value::as_str) else {
+        let Ok(message) = serde_json::from_value::<Message>(message) else {
+            let id = id.unwrap_or(Value::Null);
+            refuse(out, &id, INVALID_REQUEST, "Invalid request", None)?;
+            continue;
+        };
+        let Some(method) = message.method.as_deref() else {
             // An answer to a request: the server sends none.
-            if message.get("result").is_none() && message.get("error").is_none() {
-                let id = id.unwrap_or(Value::Null);
+            if message.result.is_none() && message.error.is_none() {
+                let id = message.id.unwrap_or(Value::Null);
                 refuse(out, &id, INVALID_REQUEST, "Invalid request", None)?;
             }
             continue;
         };
         // A notification asks for no answer.
-        let Some(id) = id else { continue };
-        let params = message.get("params").cloned().unwrap_or_default();
+        let Some(id) = message.id else { continue };
+        let params = message.params;
         let version = params["_meta"][VERSION_KEY].as_str();
         if let Some(asked) = version.filter(|version| *version != MODERN) {
             let data = json!({"supported": [MODERN], "requested": asked});

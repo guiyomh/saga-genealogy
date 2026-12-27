@@ -44,6 +44,7 @@ ignore = [
     { id = "RUSTSEC-2026-0206", reason = "rustybuzz is unmaintained and has no successor yet; krilla, which writes the PDFs, depends on it" },
     { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 is left only in zbus_xml, which reads the D-Bus descriptions shipped with its own crates when Saga is compiled; saga-xml reads the users' files with 0.41" },
     { id = "RUSTSEC-2026-0195", reason = "the same quick-xml 0.38 of zbus_xml, at compile time only" },
+    { id = "RUSTSEC-2026-0724", reason = "zbus 5, which GPUI's Linux platform pins through ashpd and accesskit and which has no corrected 5.x: Saga only speaks on the session bus of its own user, where the worst is that the file dialogs and the screen reader stop answering until Saga is restarted; zbus 6 is updated" },
 ]
 
 [bans]

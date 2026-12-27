@@ -7,9 +7,11 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use serde_json::{Value, json};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
-use super::secure::{self, Key, SecureStream};
+use super::secure::{Key, SecureStream};
+use super::wire::{self, Event, Held, MediaAsked, Named, Numbered};
 use super::{Lock, Refusal, SILENCE, ShareError, WRITE, http, invalid, lock};
 
 /// Between two tries.
@@ -18,14 +20,17 @@ const RETRY: Duration = Duration::from_secs(2);
 const MAX_TREE: u64 = 4 * 1024 * 1024 * 1024;
 
 /// What a computer keeps of a tree it joined, to come back without a code.
-#[derive(Clone, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Membership {
     /// Where the tree is shared, with its port.
     pub address: String,
     pub id: String,
+    #[serde(with = "wire::hex_key")]
     key: Key,
     /// The tree and its owner, as they were at the last visit.
+    #[serde(default)]
     pub title: String,
+    #[serde(default)]
     pub host: String,
 }
 
@@ -38,25 +43,14 @@ impl std::fmt::Debug for Membership {
 
 impl Membership {
     pub fn to_json(&self) -> Value {
-        json!({
-            "address": self.address,
-            "id": self.id,
-            "key": secure::to_hex(&self.key),
-            "title": self.title,
-            "host": self.host,
-        })
+        serde_json::to_value(self).expect("texts and a key in hexadecimal are always JSON")
     }
 
     pub fn from_json(value: &Value) -> Option<Self> {
-        let text = |key: &str| value[key].as_str().map(str::to_owned);
-        Some(Membership {
-            address: text("address")?,
-            // It names a file: letters and digits only.
-            id: text("id").filter(|id| id.bytes().all(|b| b.is_ascii_alphanumeric()))?,
-            key: secure::key_from_hex(value["key"].as_str()?)?,
-            title: text("title").unwrap_or_default(),
-            host: text("host").unwrap_or_default(),
-        })
+        let member: Membership = serde_json::from_value(value.clone()).ok()?;
+        // The id names a file: letters and digits only.
+        let named = member.id.bytes().all(|b| b.is_ascii_alphanumeric());
+        named.then_some(member)
     }
 }
 
@@ -153,7 +147,10 @@ impl MediaReader {
         let stream = dial(&member.address, SILENCE)?;
         let secure = SecureStream::with_key(stream, &member.id, member.key);
         let mut reader = BufReader::new(secure.map_err(|_| invalid("not a member"))?);
-        http::ask(reader.get_mut(), "POST", "/media", &json!({"path": path}))?;
+        let asked = MediaAsked {
+            path: path.to_owned(),
+        };
+        http::ask(reader.get_mut(), "POST", "/media", &asked)?;
         let head = http::read_answer(&mut reader)?;
         if head.status != 200 {
             return Ok(MediaCopy::Absent);
@@ -235,10 +232,15 @@ impl Visit {
 
     /// Hold the records being edited here, and no other ones. The number of the last change: this computer must have it before it shows them for editing.
     pub fn hold(&self, handles: &[String]) -> Result<u64, Refusal> {
-        self.ask("/locks", &json!({"handles": handles}))
+        self.ask(
+            "/locks",
+            &Held {
+                handles: handles.to_vec(),
+            },
+        )
     }
 
-    fn ask(&self, path: &str, body: &Value) -> Result<u64, Refusal> {
+    fn ask(&self, path: &str, body: &impl Serialize) -> Result<u64, Refusal> {
         let member = lock(&self.shared.0).member.clone().ok_or(Refusal::Cut)?;
         let answer = || -> io::Result<Result<u64, Refusal>> {
             let stream = dial(&member.address, WRITE / 2)?;
@@ -254,9 +256,10 @@ impl Visit {
             http::ask(reader.get_mut(), "POST", path, body)?;
             let head = http::read_answer(&mut reader)?;
             let answer = http::read_json(&mut reader, head.length)?;
-            Ok(match (head.status, answer["number"].as_u64()) {
-                (200, Some(number)) => Ok(number),
-                _ => Err(Refusal::from_json(&answer)),
+            let number = serde_json::from_value::<Numbered>(answer.clone());
+            Ok(match (head.status, number) {
+                (200, Ok(Numbered { number })) => Ok(number),
+                _ => Err(Refusal::of(answer)),
             })
         };
         answer().unwrap_or_else(|error| {
@@ -330,7 +333,9 @@ impl Follower {
     fn follow(&mut self) -> Result<std::convert::Infallible, ShareError> {
         let mut member = self.member()?;
         lock(&self.shared.0).member = Some(member.clone());
-        let body = json!({"name": self.name});
+        let body = Named {
+            name: Some(self.name.clone()),
+        };
         let secure =
             SecureStream::with_key(self.connect(&member.address)?, &member.id, member.key)?;
         let mut reader = BufReader::new(secure);
@@ -343,20 +348,14 @@ impl Follower {
         // A change that comes while the tree is read is behind it in the stream.
         self.read_tree(&member)?;
         loop {
-            let event = http::next_event(&mut reader)?;
-            match event["type"].as_str() {
-                Some("tree") => {
-                    let title = event["title"].as_str().unwrap_or_default();
+            match http::next_event(&mut reader)? {
+                Event::Tree { title } => {
                     if member.title != title {
-                        member.title = title.to_owned();
+                        member.title = title;
                         self.keep(&member);
                     }
                 }
-                Some("people") => {
-                    let people = event["people"].as_array().into_iter().flatten();
-                    let people: Vec<String> = people
-                        .filter_map(|p| p.as_str().map(str::to_owned))
-                        .collect();
+                Event::People { people } => {
                     if let Some(host) = people.first()
                         && *host != member.host
                     {
@@ -365,38 +364,23 @@ impl Follower {
                     }
                     self.tell(GuestEvent::People(people));
                 }
-                Some("change") => {
-                    let text = |key: &str| event[key].as_str().unwrap_or_default().to_owned();
-                    self.tell(GuestEvent::Change {
-                        number: event["number"].as_u64().unwrap_or(0),
-                        by: text("by"),
-                        name: text("name"),
-                        change: event["change"].clone(),
-                    });
-                }
-                Some("locks") => {
-                    let locks = event["locks"].as_array().into_iter().flatten();
-                    let text = |value: &Value| value.as_str().map(str::to_owned);
-                    let locks = locks.filter_map(|lock| {
-                        let handles = lock["handles"].as_array()?.iter();
-                        Some(Lock {
-                            id: text(&lock["id"])?,
-                            name: text(&lock["name"])?,
-                            handles: handles.filter_map(text).collect(),
-                        })
-                    });
-                    self.tell(GuestEvent::Locks(locks.collect()));
-                }
-                Some("rights") => {
-                    self.tell(GuestEvent::Rights(
-                        event["write"].as_bool().unwrap_or(false),
-                    ));
-                }
-                Some("changed") => self.read_tree(&member)?,
-                Some("revoked") => return Err(ShareError::Revoked),
-                Some("stopped") => return Err(ShareError::Stopped),
-                // What a later version says, and the pings.
-                _ => {}
+                Event::Change {
+                    number,
+                    by,
+                    name,
+                    change,
+                } => self.tell(GuestEvent::Change {
+                    number,
+                    by,
+                    name,
+                    change,
+                }),
+                Event::Locks { locks } => self.tell(GuestEvent::Locks(locks)),
+                Event::Rights { write } => self.tell(GuestEvent::Rights(write)),
+                Event::Changed => self.read_tree(&member)?,
+                Event::Revoked => return Err(ShareError::Revoked),
+                Event::Stopped => return Err(ShareError::Stopped),
+                Event::Ping | Event::Later => {}
             }
         }
     }
@@ -434,7 +418,9 @@ impl Follower {
             reader.get_mut(),
             "POST",
             "/guests",
-            &json!({"name": self.name}),
+            &Named {
+                name: Some(self.name.clone()),
+            },
         )?;
         let head = http::read_answer(&mut reader)?;
         if head.status != 200 {

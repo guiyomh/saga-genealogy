@@ -6,13 +6,14 @@ pub mod client;
 mod http;
 mod secure;
 pub mod server;
+mod wire;
 
 use std::io;
 use std::net::{IpAddr, SocketAddr, UdpSocket};
 use std::sync::{Mutex, MutexGuard};
 use std::time::Duration;
 
-use serde_json::{Value, json};
+use serde::{Deserialize, Serialize};
 
 /// Two versions of Saga with other numbers refuse each other.
 pub const PROTOCOL: u16 = 3;
@@ -63,30 +64,8 @@ pub enum Refusal {
     Revoked,
 }
 
-impl Refusal {
-    fn to_json(&self) -> Value {
-        match self {
-            Refusal::Locked(name) => json!({"refused": "locked", "by": name}),
-            Refusal::Changed => json!({"refused": "changed"}),
-            Refusal::ReadOnly => json!({"refused": "read-only"}),
-            Refusal::Media => json!({"refused": "media"}),
-            Refusal::Busy | Refusal::Cut | Refusal::Revoked => json!({"refused": "busy"}),
-        }
-    }
-
-    fn from_json(value: &Value) -> Self {
-        match value["refused"].as_str() {
-            Some("locked") => Refusal::Locked(value["by"].as_str().unwrap_or_default().to_owned()),
-            Some("changed") => Refusal::Changed,
-            Some("read-only") => Refusal::ReadOnly,
-            Some("media") => Refusal::Media,
-            _ => Refusal::Busy,
-        }
-    }
-}
-
 /// The records someone is editing: nobody else may change them.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Lock {
     /// The guest, or empty for the owner of the tree.
     pub id: String,
