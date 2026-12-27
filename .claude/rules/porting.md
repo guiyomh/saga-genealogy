@@ -7,10 +7,4 @@
 - 1:1 is the method, not the goal. A part whose port is done may be detached from Gramps, only by a decision of the user recorded in `port/notes.md`; see "Leaving Gramps" in `port/plans/usecases.md`. Until then it follows Gramps.
 - An error of Gramps that loses, exposes or misreads data is not kept in silence: tell the user, and propose the correction as a recorded deviation.
 
-## Porting a unit, step by step
-
-1. Find the unit's line in `port/ledger/units/` and read the Gramps module and its tests in `upstream/`.
-2. Port the module and its test cases, under their Gramps names.
-3. Record any deviation in `port/notes.md`, under the unit's milestone.
-4. Update the unit's line: status, deviations, and the most precise passing test as proof.
-5. Run `just check`.
+To port a unit, follow the steps of the `port-unit` skill: `.claude/skills/port-unit/SKILL.md`.
