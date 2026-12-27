@@ -103,7 +103,7 @@ pub fn fetch_with(cache: &Path, id: TileId, download: bool) -> Option<PathBuf> {
 }
 
 fn get(path: &Path, id: TileId) -> Result<(), String> {
-    let bytes = saga_net::osm_tiles::download(id.z, id.x, id.y)?;
+    let bytes = saga_net::osm_tiles::download(id.z, id.x, id.y).map_err(|e| e.to_string())?;
     if image::guess_format(&bytes).ok() != Some(image::ImageFormat::Png) {
         return Err("not a PNG".to_owned());
     }

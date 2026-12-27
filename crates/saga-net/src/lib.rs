@@ -8,6 +8,7 @@
 
 pub mod history;
 mod http;
+pub use http::HttpError;
 pub mod large_file;
 pub mod osm_tiles;
 pub mod recordimage;

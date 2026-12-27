@@ -2,7 +2,7 @@
 //!
 //! The User-Agent names Saga, as the tile usage policy asks (<https://operations.osmfoundation.org/policies/tiles/>). The rest of the policy (the cache, one download at a time, a failed tile not asked again) is kept by the caller, `saga_app::osm_map`.
 
-use crate::http;
+use crate::http::{self, HttpError};
 
 /// The largest tile downloaded, in bytes.
 const MAX_BYTES: u64 = 1_000_000;
@@ -13,7 +13,7 @@ pub fn tile_url(z: u8, x: u32, y: u32) -> String {
 }
 
 /// Download a tile. Blocking: run it on a background thread.
-pub fn download(z: u8, x: u32, y: u32) -> Result<Vec<u8>, String> {
+pub fn download(z: u8, x: u32, y: u32) -> Result<Vec<u8>, HttpError> {
     let agent = http::config(
         10,
         30,
