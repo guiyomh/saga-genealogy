@@ -45,11 +45,11 @@ pub fn logo() -> Arc<Image> {
 
 /// The colours of D0 that the other screens do not use.
 mod colors {
-    pub const VERSION: u32 = 0x5d6670;
-    pub const STATUS: u32 = 0x3d474f;
-    pub const TRACK: u32 = 0xdfe6e3;
-    pub const FOOTER: u32 = 0x8a939b;
-    pub const RULE: u32 = 0xe3e6e2;
+    pub(super) const VERSION: u32 = 0x5d6670;
+    pub(super) const STATUS: u32 = 0x3d474f;
+    pub(super) const TRACK: u32 = 0xdfe6e3;
+    pub(super) const FOOTER: u32 = 0x8a939b;
+    pub(super) const RULE: u32 = 0xe3e6e2;
 }
 
 /// The splash screen's view: the start-up step in progress.

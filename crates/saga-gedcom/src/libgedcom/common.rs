@@ -33,7 +33,7 @@ use crate::pyconv::py_strip;
 use crate::tr;
 
 /// `time.strptime` of `%d %m %Y` and an optional `%H:%M:%S` or `%H:%M`, then `time.mktime` in UTC: the seconds, or `None` for a `ValueError`.
-pub fn strptime_mktime(day: i64, month: i64, year: i64, tstr: Option<&str>) -> Option<i64> {
+pub(super) fn strptime_mktime(day: i64, month: i64, year: i64, tstr: Option<&str>) -> Option<i64> {
     static HMS: LazyLock<Regex> = LazyLock::new(|| {
         Regex::new(r"^(2[0-3]|[0-1]\d|\d):([0-5]\d|\d):(6[0-1]|[0-5]\d|\d)$")
             .unwrap_or_else(|e| panic!("{e}"))

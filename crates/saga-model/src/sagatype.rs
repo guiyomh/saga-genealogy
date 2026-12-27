@@ -451,6 +451,8 @@ macro_rules! saga_type {
 }
 
 #[cfg(test)]
+// `saga_type!` declares public items, as for the types of the crate.
+#[allow(unreachable_pub)]
 mod tests {
     use super::SagaType;
 

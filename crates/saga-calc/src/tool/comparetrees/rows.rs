@@ -188,7 +188,7 @@ pub(super) struct Rows<'a> {
 
 impl<'a> Rows<'a> {
     #[allow(clippy::too_many_arguments)]
-    pub fn new(
+    pub(super) fn new(
         mine: &'a dyn ReadDb,
         theirs: &'a Theirs<'a>,
         surnames: Surnames,
@@ -213,18 +213,18 @@ impl<'a> Rows<'a> {
         }
     }
 
-    pub fn plans(self) -> (HashMap<Handle, EventPlan>, HashMap<Handle, PlaceMatch>) {
+    pub(super) fn plans(self) -> (HashMap<Handle, EventPlan>, HashMap<Handle, PlaceMatch>) {
         (self.events, self.places)
     }
 
     /// The name of a person of theirs, as the user would write it.
-    pub fn name(&self, mut person: Person) -> String {
+    pub(super) fn name(&self, mut person: Person) -> String {
         person.primary_name = self.surnames.apply(&person.primary_name);
         name_of(&person)
     }
 
     /// By surname, then by given name.
-    pub fn sort_key(&self, theirs: &Handle) -> (String, String) {
+    pub(super) fn sort_key(&self, theirs: &Handle) -> (String, String) {
         let person = self.theirs.db.get_person_from_handle(theirs);
         let name = person.map(|p| p.primary_name).unwrap_or_default();
         let surname = crate::tool::finddupes::get_surnames(&name);
@@ -601,7 +601,7 @@ impl<'a> Rows<'a> {
         }
     }
 
-    pub fn side(
+    pub(super) fn side(
         &mut self,
         theirs: &Handle,
         mine: Option<&Handle>,
@@ -738,7 +738,7 @@ impl<'a> Rows<'a> {
         })
     }
 
-    pub fn doubt(&self, theirs: &Handle, mine: &Handle) -> Option<Doubt> {
+    pub(super) fn doubt(&self, theirs: &Handle, mine: &Handle) -> Option<Doubt> {
         let of = |is_theirs: bool, people: &People, handle: &Handle| {
             let db = if is_theirs { self.theirs.db } else { self.mine };
             let person = db.get_person_from_handle(handle).ok()?;
