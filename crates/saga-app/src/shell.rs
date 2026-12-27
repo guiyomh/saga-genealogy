@@ -81,6 +81,7 @@ mod media;
 mod merging;
 mod person;
 mod preferences;
+mod read_fault;
 mod record_images;
 mod records;
 mod render;
@@ -452,6 +453,8 @@ pub struct Workspace {
     /// The generations the tree view shows.
     generations: usize,
     status: SharedString,
+    /// The tree that could not be read, the error of its storage, and whether the band that says so is shown.
+    read_fault: Option<(PathBuf, SharedString, bool)>,
     /// The editors open, one over the other, with the key of their draft and where what they save goes back; the last is shown.
     pub(crate) editors: Vec<(EditorKey, OpenEditor, Return)>,
     /// The editors closed without Cancel or Save, by key: kept in memory for the session.
@@ -683,6 +686,7 @@ impl Workspace {
                 crate::pedigree::MAX_GENERATIONS,
             ),
             status: SharedString::default(),
+            read_fault: None,
             editors: Vec::new(),
             drafts: HashMap::new(),
             drafts_over: HashMap::new(),
@@ -736,6 +740,7 @@ pub(crate) fn dirs_home() -> PathBuf {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.viewport_width = f32::from(window.viewport_size().width);
+        self.note_read_fault();
         let dupes = self
             .duplicates()
             .filter(|_| self.merges.dupes_shown && self.tree.is_some())
@@ -813,6 +818,7 @@ impl Render for Workspace {
             .bg(rgb(theme::BG))
             .font_family(fonts::TEXT)
             .children(self.render_collaboration_band(cx))
+            .children(self.render_read_fault(cx))
             .child(
                 div()
                     .flex()

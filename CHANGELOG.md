@@ -16,6 +16,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Undo** that fails leaves the change to undo, and says so.
 - A tree closed by an error is no longer left locked.
 - A record that cannot be read is reported as an error of the file, not as a missing record.
+- If Saga cannot read a part of the open tree, a red band says so at once at the top of the window, with the error. Before, the list was only shorter, and the error came out when the tree was closed.
 - Someone taken out of a shared tree is told so when they save, instead of "the connection is lost".
 - The settings of sharing (`sharing.json`) that cannot be read are kept aside instead of being replaced by empty ones.
 - On the command line, a report asked with 0 generations is made with one; an export, a report or a tool that fails ends the command with code 1, so that a script can tell.
