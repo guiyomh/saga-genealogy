@@ -12,6 +12,8 @@ workspace = true
 
 # The only crate that reaches the network, and it knows no interface (`docs/architecture.md`).
 [dependencies]
+# Opens the `deflate` answers of Wikidata, which `ureq` does not read.
+flate2 = "1"
 log = "0.4"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
