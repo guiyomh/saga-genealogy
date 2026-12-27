@@ -1151,7 +1151,7 @@ impl Workspace {
         self.collaboration.toast = None;
         self.collaboration.holding = Holding::default();
         if let Some(tree) = &mut self.tree {
-            tree.db.set_watch(None);
+            saga_usecases::shared::watch(&mut tree.db, None);
         }
         match std::mem::replace(&mut self.collaboration.role, Role::Alone) {
             Role::Alone => {}

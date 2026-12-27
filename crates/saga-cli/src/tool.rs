@@ -2,15 +2,12 @@
 //!
 //! The rest of gramps/gui/plug/ is replaced by the new interface (`port/ledger/units/gui.md`). The tools Saga runs from the command line are those of `saga_calc::tool` that Gramps registers with `TOOL_MODE_CLI`: `check`, `rebuild`, `rebuild_genstats`, `rebuild_refmap` and `verify`, and Saga's own `normalizesources` and `normalizeplaces` (`port/notes.md`). Gramps also lists `chtype`, `evname` and `reorder_ids`, not ported yet (`port/notes.md`, M6). Options saved by an earlier run (Gramps' `tool_options.xml`) are not read: Saga does not save tool options.
 
+use saga_usecases::tools;
 use std::io::Write;
 
 use indexmap::IndexMap;
 use saga_calc::display_name::displayer;
-use saga_calc::tool::check::check;
-use saga_calc::tool::normalizesources::{TRANSACTION, Wording, apply, build_plan};
-use saga_calc::tool::rebuild::rebuild;
-use saga_calc::tool::rebuildgenderstat::rebuild_gender_stat;
-use saga_calc::tool::rebuildrefmap::rebuild_ref_map;
+use saga_calc::tool::normalizesources::{TRANSACTION, Wording, build_plan};
 use saga_calc::tool::verify::{HelpValues, OPTIONS_HELP, Verify, VerifyOptions};
 use saga_db::DbGeneric;
 use saga_db::file::FileEnv;
@@ -206,12 +203,12 @@ pub fn cli_tool(
     }
     // `tool_class(...)`; Gramps logs an exception as "Failed to start tool.".
     let printed: Result<Vec<String>, Box<dyn std::error::Error>> = match id {
-        "check" => check(db, FileEnv::from_process())
+        "check" => tools::check_as_gramps(db, FileEnv::from_process())
             .map(|text| text.into_iter().collect())
             .map_err(Into::into),
-        "rebuild" => rebuild(db).map_err(Into::into),
-        "rebuild_genstats" => rebuild_gender_stat(db).map_err(Into::into),
-        "rebuild_refmap" => rebuild_ref_map(db).map_err(Into::into),
+        "rebuild" => tools::rebuild_secondary(db).map_err(Into::into),
+        "rebuild_genstats" => tools::rebuild_gender_statistics(db).map_err(Into::into),
+        "rebuild_refmap" => tools::rebuild_reference_maps(db).map_err(Into::into),
         _ => Verify::run_the_tool(db, options)
             .map(|results| results.iter().map(|r| r.cli_line()).collect())
             .map_err(Into::into),
@@ -302,7 +299,7 @@ fn normalize_sources(
         );
         return true;
     }
-    match apply(db, &plan, TRANSACTION) {
+    match tools::normalize_sources(db, &plan, TRANSACTION) {
         Ok(done) => {
             let _ = writeln!(
                 out,
@@ -425,7 +422,7 @@ fn normalize_places(
         );
         return true;
     }
-    match places::apply(db, &plan, places::TRANSACTION) {
+    match tools::normalize_places(db, &plan, places::TRANSACTION) {
         Ok(done) => {
             let _ = writeln!(
                 out,

@@ -30,11 +30,8 @@ use saga_calc::tool::findloop::{FindLoop, LoopRow};
 use saga_calc::tool::geneanet::{self, Action, Place, ReadError, Recording};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
-use saga_calc::tool::normalizesources::{self, NormalizePlan, TRANSACTION, build_plan};
-use saga_calc::tool::rebuild::rebuild;
-use saga_calc::tool::rebuildgenderstat::rebuild_gender_stat;
-use saga_calc::tool::rebuildrefmap::rebuild_ref_map;
-use saga_calc::tool::removeunused::{UnusedRow, collect_unused, do_remove};
+use saga_calc::tool::normalizesources::{NormalizePlan, TRANSACTION, build_plan};
+use saga_calc::tool::removeunused::{UnusedRow, collect_unused};
 use saga_calc::tool::verify::{Verify, VerifyOptions};
 use saga_calc::tool::wikidata::{LookupError, LookupStatus, PlaceLookup};
 use saga_db::dbconst::ObjKey;
@@ -980,7 +977,7 @@ pub fn run(
             if tree.readonly || rows.is_empty() {
                 return outcome;
             }
-            match do_remove(&mut tree.db, &rows) {
+            match saga_usecases::tools::remove_unused(&mut tree.db, &rows) {
                 Ok(()) => {
                     outcome.changed = Some(gramps("Remove unused objects"));
                     view.update(cx, |v, cx| {
@@ -997,12 +994,8 @@ pub fn run(
             if tree.readonly {
                 return outcome;
             }
-            // The gender statistics last: the rebuild of the secondary indexes reads them back from the file.
-            let result = rebuild(&mut tree.db)
-                .and_then(|_| rebuild_ref_map(&mut tree.db))
-                .and_then(|_| rebuild_gender_stat(&mut tree.db));
-            match result {
-                Ok(_) => {
+            match saga_usecases::tools::rebuild_all(&mut tree.db) {
+                Ok(()) => {
                     outcome.changed = Some(tool.name());
                     view.update(cx, |v, cx| {
                         if let Some(done) = &mut v.check {
@@ -1038,7 +1031,7 @@ pub fn run(
                 return outcome;
             }
             let name = tr(tools::RECORDS_TRANSACTION);
-            match duplicaterecords::merge(&mut tree.db, &lists, &name) {
+            match saga_usecases::tools::merge_duplicates(&mut tree.db, &lists, &name) {
                 Ok(count) => {
                     outcome.changed = Some(name);
                     view.update(cx, |v, cx| {
@@ -1076,7 +1069,7 @@ pub fn run(
                 return outcome;
             }
             let title = tr(tools::NAMES_TRANSACTION);
-            match names::apply(&mut tree.db, options, &excluded, &title) {
+            match saga_usecases::tools::correct_names(&mut tree.db, options, &excluded, &title) {
                 Ok(count) => {
                     outcome.changed = Some(title);
                     view.update(cx, |v, cx| {
@@ -1206,7 +1199,7 @@ pub fn run(
             if tree.readonly || plan.moves.is_empty() {
                 return outcome;
             }
-            match normalizesources::apply(&mut tree.db, &plan, &tr(TRANSACTION)) {
+            match saga_usecases::tools::normalize_sources(&mut tree.db, &plan, &tr(TRANSACTION)) {
                 Ok(done) => {
                     outcome.changed = Some(tr(TRANSACTION));
                     let text = tr("%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Undo takes it all back.")
@@ -1232,7 +1225,11 @@ pub fn run(
             if tree.readonly || plan.nodes.is_empty() {
                 return outcome;
             }
-            match places::apply(&mut tree.db, &plan, &tr(places::TRANSACTION)) {
+            match saga_usecases::tools::normalize_places(
+                &mut tree.db,
+                &plan,
+                &tr(places::TRANSACTION),
+            ) {
                 Ok(done) => {
                     outcome.changed = Some(tr(places::TRANSACTION));
                     let text = tr("%(created)d places created, %(changed)d changed, %(merged)d merged. Undo takes it all back.")

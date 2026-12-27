@@ -216,7 +216,7 @@ impl Workspace {
             })),
         };
         if let Some(tree) = &mut self.tree {
-            tree.db.set_watch(watch);
+            saga_usecases::shared::watch(&mut tree.db, watch);
         }
     }
 
@@ -254,8 +254,8 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        match tree.db.apply(&change, true) {
-            Ok(_) => {
+        match saga_usecases::shared::write_proposal(&mut tree.db, &change) {
+            Ok(()) => {
                 let number = host.end_change(by, Some(&told(&change)));
                 proposal.answer(Ok(number));
                 self.changed_by(&proposal.name, &[change], cx);
@@ -295,7 +295,7 @@ impl Workspace {
             let Some(tree) = &mut self.tree else {
                 return;
             };
-            match tree.db.apply(&change, false) {
+            match saga_usecases::shared::write_theirs(&mut tree.db, &change) {
                 Ok(true) => {
                     if let Role::Guest(visit) = &self.collaboration.role {
                         visit.media.offer_changed(&change);
@@ -331,15 +331,10 @@ impl Workspace {
         };
         self.write_changes("", vec![change], cx);
         if let Some(tree) = &mut self.tree
-            && let Ok(mut other) = saga_db::DbGeneric::load(path, true)
+            && saga_usecases::shared::take_settings(&mut tree.db, path)
         {
-            if tree.db.shared_settings() != other.shared_settings() {
-                tree.db.take_settings(&other);
-                tree.title = tree.db.get_dbname().unwrap_or_default();
-                saga_usecases::tree::apply_preferences(&mut tree.db);
-                self.changed(None, cx);
-            }
-            let _ = other.close();
+            tree.title = tree.db.get_dbname().unwrap_or_default();
+            self.changed(None, cx);
         }
         let _ = std::fs::remove_file(path);
         self.settle_unanswered(cx);
@@ -651,7 +646,8 @@ impl Workspace {
         let holding = &mut self.collaboration.holding;
         let stale = holding.stale.get(&editor.id());
         if let Some(tree) = &mut self.tree {
-            tree.db.save_since(stale.map(|stale| stale.since.clone()));
+            let since = stale.map(|stale| stale.since.clone());
+            saga_usecases::shared::save_from(&mut tree.db, since);
         }
         holding.saving = Some((editor.clone(), editor.state(cx)));
     }
