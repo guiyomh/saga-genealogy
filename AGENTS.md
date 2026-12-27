@@ -41,6 +41,7 @@ python3 port/tools/ledger-check.py
 python3 port/tools/po-check.py
 python3 port/tools/layers-check.py
 python3 port/tools/errors-check.py
+python3 port/tools/size-check.py
 ```
 
 `just` lists every recipe.

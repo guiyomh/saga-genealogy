@@ -17,4 +17,6 @@ paths:
 - A function borrows what it does not keep (`&mut DbGeneric`), and does not take a value to give it back at the end: an early return would lose it.
 - A closed set of values is an `enum`, not a string or a number compared in several places; texts and numbers are read into it once, at the edge (file, preference, command line).
 - A helper exists once, in the lowest crate that can hold it. Python's `int()` and `str.strip()` are `saga_i18n::pystr`; a crate that needs another error wraps that function, it does not write the parsing again.
+- A source has one subject and at most 1,500 lines; past that, cut it by subject into modules of a folder (`shell.rs` and `shell/`). `just size-check` enforces it: the files that were longer are listed in `port/tools/size-known.txt` and do not grow, so what is added to them goes in a module of its own.
+- Code that Saga adds to Gramps (a screen, a tool, a report theme, the shared tree) arrives with tests of what it gives, in the same pull request: the values, not only that it runs. A port has its Gramps tests and its oracle; Saga's own code has no other model than its tests.
 - New crates inherit the workspace package fields and lints (`[lints] workspace = true`).
