@@ -4,6 +4,7 @@
 
 mod album;
 mod kit;
+mod layout;
 mod lignees;
 pub mod model;
 pub mod people;
@@ -64,6 +65,15 @@ impl Theme {
             Theme::Album => "album",
             Theme::Recit => "recit",
             Theme::Lignees => "lignees",
+        }
+    }
+
+    /// How the theme lays out each kind of page.
+    fn layout(self) -> &'static dyn layout::Layout {
+        match self {
+            Theme::Album => &album::Album,
+            Theme::Recit => &recit::Recit,
+            Theme::Lignees => &lignees::Lignees,
         }
     }
 
@@ -572,11 +582,7 @@ fn lay_out(
             };
             let mut first = true;
             for page in &part.pages {
-                let mut made = match look.theme {
-                    Theme::Album => album::sheets(page, &cx),
-                    Theme::Recit => recit::sheets(page, &cx),
-                    Theme::Lignees => lignees::sheets(page, &cx),
-                };
+                let mut made = layout::sheets(look.theme.layout(), page, &cx);
                 if first && let Some(node) = made.first_mut().and_then(|s| s.body.first_mut()) {
                     *node = node.clone().mark(format!("t:{i}"));
                     first = false;

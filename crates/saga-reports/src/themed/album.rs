@@ -1,5 +1,7 @@
 //! Album: photographs first, on white pages with green titles.
 
+use super::model::Branch;
+use super::people::Photo;
 use std::rc::Rc;
 
 use saga_chart::boxes::{Node, Place, Sheet, Sides, TextAlign, column, draw, row, space};
@@ -10,6 +12,7 @@ use super::kit::{
     Cx, Frame, Ground, Icon, MapLook, Mention, Prose, Shape, Type, flow, icon, indexed, map, photo,
     pin, rows, silhouette, whole,
 };
+use super::layout::{End, Layout, Numbered, Rank, Relative};
 use super::model::{
     Anniversary, Child, Entry, Family, Grid, Groups, Kin, Kind, Life, Page, Partner, PlaceCard,
     Row, Sources, dates, kin, wedding,
@@ -180,151 +183,223 @@ fn card(cx: &Cx, person: Option<&Rc<Person>>, role: &str, detail: &str) -> Node 
     }
 }
 
-pub fn sheets(page: &Page, cx: &Cx) -> Vec<Sheet> {
-    let w = &cx.words;
-    match page {
-        Page::Cover {
-            title,
-            subtitle,
-            footer,
-            photo: image,
-        } => vec![cover(cx, title, subtitle, footer, image.as_ref())],
-        Page::Contents => vec![contents(cx, page)],
-        Page::Index => index(cx, page),
-        Page::Text {
-            title,
-            top,
-            middle,
-            bottom,
-        } => vec![text(cx, title, top, middle, bottom)],
-        Page::Life(life) => sheet_of(cx, life),
-        Page::Family(f) => vec![family(cx, f)],
-        Page::Numbered { groups, .. } => {
-            let mut body = vec![headed(cx, page)];
-            for (i, (title, people)) in groups.iter().enumerate() {
-                body.push(h2(title, if i == 0 { 0.0 } else { 28.0 }));
-                let cells = people.iter().map(|(number, person, name)| {
-                    let place = person.as_ref().and_then(|p| p.birth.as_ref());
-                    let detail = person.as_ref().map(|p| {
-                        let place = place.map_or("", |b| b.place.as_str());
-                        joined(&[&known(cx, p), place])
-                    });
-                    row(vec![
-                        H2.size(17.0).t(number).width(34.0),
-                        mini(cx, person.as_ref(), name, detail.as_deref()).flex(1.0),
-                    ])
-                    .gap(4.0)
-                    .place(Place::Center)
+/// Album, as a layout.
+pub struct Album;
+
+impl Layout for Album {
+    fn cover(
+        &self,
+        cx: &Cx,
+        _: &Page,
+        title: &str,
+        subtitle: &str,
+        footer: &str,
+        image: Option<&Photo>,
+    ) -> Vec<Sheet> {
+        vec![cover(cx, title, subtitle, footer, image)]
+    }
+
+    fn contents(&self, cx: &Cx, page: &Page) -> Vec<Sheet> {
+        vec![contents(cx, page)]
+    }
+
+    fn index(&self, cx: &Cx, page: &Page) -> Vec<Sheet> {
+        index(cx, page)
+    }
+
+    fn text(
+        &self,
+        cx: &Cx,
+        _: &Page,
+        title: &str,
+        top: &[Para],
+        middle: &[Para],
+        bottom: &[Para],
+    ) -> Vec<Sheet> {
+        vec![text(cx, title, top, middle, bottom)]
+    }
+
+    fn life(&self, cx: &Cx, _: &Page, life: &Life) -> Vec<Sheet> {
+        sheet_of(cx, life)
+    }
+
+    fn family(&self, cx: &Cx, _: &Page, f: &Family) -> Vec<Sheet> {
+        vec![family(cx, f)]
+    }
+
+    fn numbered(&self, cx: &Cx, page: &Page, groups: &Groups<Numbered>) -> Vec<Sheet> {
+        let mut body = vec![headed(cx, page)];
+        for (i, (title, people)) in groups.iter().enumerate() {
+            body.push(h2(title, if i == 0 { 0.0 } else { 28.0 }));
+            let cells = people.iter().map(|(number, person, name)| {
+                let place = person.as_ref().and_then(|p| p.birth.as_ref());
+                let detail = person.as_ref().map(|p| {
+                    let place = place.map_or("", |b| b.place.as_str());
+                    joined(&[&known(cx, p), place])
                 });
-                body.extend(rows(2, 24.0, 14.0, cells.collect()));
-            }
-            vec![sheet(cx, 64.0, body)]
+                row(vec![
+                    H2.size(17.0).t(number).width(34.0),
+                    mini(cx, person.as_ref(), name, detail.as_deref()).flex(1.0),
+                ])
+                .gap(4.0)
+                .place(Place::Center)
+            });
+            body.extend(rows(2, 24.0, 14.0, cells.collect()));
         }
-        Page::Detailed {
-            groups, sources, ..
-        } => vec![detailed(cx, page, groups, sources)],
-        Page::Tree { rows: branches, .. } => {
-            let mut body = vec![headed(cx, page)];
-            for branch in branches {
-                let partners = branch.partners.join(", ");
-                let mut detail = branch
-                    .person
+        vec![sheet(cx, 64.0, body)]
+    }
+
+    fn detailed(
+        &self,
+        cx: &Cx,
+        page: &Page,
+        _: bool,
+        groups: &Groups<Entry>,
+        sources: &Sources,
+    ) -> Vec<Sheet> {
+        vec![detailed(cx, page, groups, sources)]
+    }
+
+    fn tree(&self, cx: &Cx, page: &Page, branches: &[Branch]) -> Vec<Sheet> {
+        let w = &cx.words;
+        let mut body = vec![headed(cx, page)];
+        for branch in branches {
+            let partners = branch.partners.join(", ");
+            let mut detail = branch
+                .person
+                .as_ref()
+                .map(|p| known(cx, p))
+                .unwrap_or_default();
+            if !partners.is_empty() {
+                let with = w.with("with %s", &partners);
+                detail = [detail, with]
+                    .into_iter()
+                    .filter(|t| !t.is_empty())
+                    .collect::<Vec<_>>()
+                    .join(" · ");
+            }
+            let level = branch.level;
+            let step = if level > 8 { 20.0 } else { 38.0 };
+            let mut cells = Vec::new();
+            if level > 0 {
+                cells.push(draw(step * level as f32, 66.0, move |_, h| {
+                    (0..level)
+                        .map(|i| {
+                            let r = Rect::new(i as f32 * step + 21.0, 0.0, 2.0, h);
+                            Item::fill(Path::rect(r), Fill::solid(TINT))
+                        })
+                        .collect()
+                }));
+            }
+            cells.push(mini(cx, branch.person.as_ref(), &branch.name, Some(&detail)).flex(1.0));
+            body.push(row(cells).place(Place::Center).min_height(66.0).whole());
+        }
+        vec![sheet(cx, 64.0, body)]
+    }
+
+    fn kinship(&self, cx: &Cx, page: &Page, groups: &Groups<Relative>) -> Vec<Sheet> {
+        let mut body = vec![headed(cx, page)];
+        for (i, (title, people)) in groups.iter().enumerate() {
+            body.push(h2(title, if i == 0 { 0.0 } else { 22.0 }));
+            let cells = people.iter().map(|(person, name)| match person {
+                Some(p) => indexed(
+                    column(vec![
+                        FACE.shaped(Shape::Round(12.0)).portrait(p, 84.0, 84.0),
+                        STRONG.size(14.0).linked(&p.name, cx.link_to(p)).top(6.0),
+                        SMALL.t(&known(cx, p)),
+                    ]),
+                    p,
+                ),
+                None => column(vec![STRONG.size(14.0).t(name)]),
+            });
+            body.extend(rows(4, 18.0, 16.0, cells.collect()));
+        }
+        vec![sheet(cx, 56.0, body)]
+    }
+
+    fn calendar(
+        &self,
+        cx: &Cx,
+        page: &Page,
+        months: &Groups<Anniversary>,
+        lines: &[String],
+    ) -> Vec<Sheet> {
+        calendar(cx, page, months, lines)
+    }
+
+    fn counts(
+        &self,
+        cx: &Cx,
+        page: &Page,
+        _: &Rc<Person>,
+        rows: &[(String, usize, usize)],
+        _: &[Vec<bool>],
+    ) -> Vec<Sheet> {
+        vec![counts(cx, page, rows)]
+    }
+
+    fn ends(&self, cx: &Cx, page: &Page, groups: &Groups<End>) -> Vec<Sheet> {
+        let w = &cx.words;
+        let mut body = vec![headed(cx, page)];
+        for (title, people) in groups {
+            body.push(h2(title, 14.0));
+            for (person, name, path) in people {
+                let mut lines = vec![H2.size(18.0).color(INK).linked(
+                    person.as_ref().map_or(name.as_str(), |p| p.name.as_str()),
+                    person.as_ref().and_then(|p| cx.link_to(p)),
+                )];
+                if let Some(p) = person {
+                    lines.push(SMALL.t(&known(cx, p)));
+                }
+                lines.push(SMALL.size(14.0).t(&path.join(" › ")));
+                let face = person
                     .as_ref()
-                    .map(|p| known(cx, p))
-                    .unwrap_or_default();
-                if !partners.is_empty() {
-                    let with = w.with("with %s", &partners);
-                    detail = [detail, with]
-                        .into_iter()
-                        .filter(|t| !t.is_empty())
-                        .collect::<Vec<_>>()
-                        .join(" · ");
-                }
-                let level = branch.level;
-                let step = if level > 8 { 20.0 } else { 38.0 };
-                let mut cells = Vec::new();
-                if level > 0 {
-                    cells.push(draw(step * level as f32, 66.0, move |_, h| {
-                        (0..level)
-                            .map(|i| {
-                                let r = Rect::new(i as f32 * step + 21.0, 0.0, 2.0, h);
-                                Item::fill(Path::rect(r), Fill::solid(TINT))
-                            })
-                            .collect()
-                    }));
-                }
-                cells.push(mini(cx, branch.person.as_ref(), &branch.name, Some(&detail)).flex(1.0));
-                body.push(row(cells).place(Place::Center).min_height(66.0).whole());
-            }
-            vec![sheet(cx, 64.0, body)]
-        }
-        Page::Kinship { groups, .. } => {
-            let mut body = vec![headed(cx, page)];
-            for (i, (title, people)) in groups.iter().enumerate() {
-                body.push(h2(title, if i == 0 { 0.0 } else { 22.0 }));
-                let cells = people.iter().map(|(person, name)| match person {
-                    Some(p) => indexed(
-                        column(vec![
-                            FACE.shaped(Shape::Round(12.0)).portrait(p, 84.0, 84.0),
-                            STRONG.size(14.0).linked(&p.name, cx.link_to(p)).top(6.0),
-                            SMALL.t(&known(cx, p)),
-                        ]),
-                        p,
-                    ),
-                    None => column(vec![STRONG.size(14.0).t(name)]),
+                    .map_or_else(|| missing(64.0, 76.0), |p| FACE.portrait(p, 64.0, 76.0));
+                let node = row(vec![
+                    face,
+                    column(lines).gap(2.0).flex(1.0),
+                    pill(&w.t("Parents to find")),
+                ])
+                .gap(18.0)
+                .place(Place::Center)
+                .pads(10.0, 16.0, 10.0, 10.0)
+                .radius(12.0)
+                .whole()
+                .bottom(13.0);
+                let node = hair(Sides::All, node);
+                body.push(match person {
+                    Some(p) => indexed(node, p),
+                    None => node,
                 });
-                body.extend(rows(4, 18.0, 16.0, cells.collect()));
             }
-            vec![sheet(cx, 56.0, body)]
         }
-        Page::Calendar { months, lines, .. } => calendar(cx, page, months, lines),
-        Page::Counts { rows, .. } => vec![counts(cx, page, rows)],
-        Page::Ends { groups, .. } => {
-            let mut body = vec![headed(cx, page)];
-            for (title, people) in groups {
-                body.push(h2(title, 14.0));
-                for (person, name, path) in people {
-                    let mut lines = vec![H2.size(18.0).color(INK).linked(
-                        person.as_ref().map_or(name.as_str(), |p| p.name.as_str()),
-                        person.as_ref().and_then(|p| cx.link_to(p)),
-                    )];
-                    if let Some(p) = person {
-                        lines.push(SMALL.t(&known(cx, p)));
-                    }
-                    lines.push(SMALL.size(14.0).t(&path.join(" › ")));
-                    let face = person
-                        .as_ref()
-                        .map_or_else(|| missing(64.0, 76.0), |p| FACE.portrait(p, 64.0, 76.0));
-                    let node = row(vec![
-                        face,
-                        column(lines).gap(2.0).flex(1.0),
-                        pill(&w.t("Parents to find")),
-                    ])
-                    .gap(18.0)
-                    .place(Place::Center)
-                    .pads(10.0, 16.0, 10.0, 10.0)
-                    .radius(12.0)
-                    .whole()
-                    .bottom(13.0);
-                    let node = hair(Sides::All, node);
-                    body.push(match person {
-                        Some(p) => indexed(node, p),
-                        None => node,
-                    });
-                }
-            }
-            vec![sheet(cx, 64.0, body)]
-        }
-        Page::Places(places) => places.iter().map(|p| place(cx, p)).collect(),
-        Page::Records { groups, footer, .. } => vec![records(cx, page, groups, footer)],
-        Page::Notes(grid) => vec![notes(cx, page, grid)],
-        Page::Tag { name, grids } => vec![tag(cx, page, name, grids)],
-        Page::Summary { groups } => vec![summary(cx, page, groups)],
-        Page::Plain { title, paras } => {
-            let mut body = vec![head(cx, title, "")];
-            body.extend(paras.iter().map(|p| prose(BODY).p(p).bottom(8.0)));
-            vec![sheet(cx, 64.0, body)]
-        }
+        vec![sheet(cx, 64.0, body)]
+    }
+
+    fn places(&self, cx: &Cx, _: &Page, places: &[PlaceCard]) -> Vec<Sheet> {
+        places.iter().map(|p| place(cx, p)).collect()
+    }
+
+    fn records(&self, cx: &Cx, page: &Page, groups: &Groups<Rank>, footer: &str) -> Vec<Sheet> {
+        vec![records(cx, page, groups, footer)]
+    }
+
+    fn notes(&self, cx: &Cx, page: &Page, grid: &Grid) -> Vec<Sheet> {
+        vec![notes(cx, page, grid)]
+    }
+
+    fn tag(&self, cx: &Cx, page: &Page, name: &str, grids: &[Grid]) -> Vec<Sheet> {
+        vec![tag(cx, page, name, grids)]
+    }
+
+    fn summary(&self, cx: &Cx, page: &Page, groups: &Groups<(String, String)>) -> Vec<Sheet> {
+        vec![summary(cx, page, groups)]
+    }
+
+    fn plain(&self, cx: &Cx, _: &Page, title: &str, paras: &[Para]) -> Vec<Sheet> {
+        let mut body = vec![head(cx, title, "")];
+        body.extend(paras.iter().map(|p| prose(BODY).p(p).bottom(8.0)));
+        vec![sheet(cx, 64.0, body)]
     }
 }
 
@@ -1299,8 +1374,6 @@ fn place(cx: &Cx, place: &PlaceCard) -> Sheet {
     }
     sheet(cx, 64.0, body)
 }
-
-type Rank = (String, String, Vec<Rc<Person>>);
 
 fn records(cx: &Cx, page: &Page, groups: &Groups<Rank>, footer: &str) -> Sheet {
     let mut body = vec![headed(cx, page)];
