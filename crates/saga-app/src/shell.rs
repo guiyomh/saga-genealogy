@@ -2325,29 +2325,14 @@ impl Workspace {
         let open = OpenEditor::Record(editor.clone());
         let record = editor.read(cx).result(cx);
         let note_text = editor.read(cx).note_text(cx).trim().to_owned();
-        // A source's or citation's new note is saved first, as `EditNote` inside their editor.
-        let mut new_note = None;
-        if matches!(record, Record::Source(_) | Record::Citation(_)) && !note_text.is_empty() {
-            let mut note = saga_model::note::Note::new(&note_text);
-            if let Err(error) = edit::save_note(&mut tree.db, &mut note) {
-                return self.refused(&open, error, window, cx);
-            }
-            new_note = note.handle.clone();
-        }
-        use saga_model::notebase::NoteBase;
+        // A source's or citation's new note is written with it: a refused save leaves no note behind.
         let (result, saved) = match record {
             Record::Source(mut o) => {
-                if let Some(h) = new_note {
-                    o.add_note(h);
-                }
-                let r = edit::save_source(&mut tree.db, &mut o);
+                let r = edit::save_source_with_note(&mut tree.db, &mut o, &note_text);
                 (r, o.handle.clone().map(|h| (h, o.get_title().clone())))
             }
             Record::Citation(mut o) => {
-                if let Some(h) = new_note {
-                    o.add_note(h);
-                }
-                let r = edit::save_citation(&mut tree.db, &mut o);
+                let r = edit::save_citation_with_note(&mut tree.db, &mut o, &note_text);
                 (r, o.handle.clone().map(|h| (h, o.get_page().clone())))
             }
             Record::Place(mut o) => {
