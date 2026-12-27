@@ -18,7 +18,7 @@ use super::tables::*;
 use crate::pyconv::py_strip;
 use crate::tr;
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// `self.def_src.add_attribute(sattr)`, when there is a default source.
     fn def_src_attr(&mut self, attr_type: &str, value: String) {
         if self.use_def_src

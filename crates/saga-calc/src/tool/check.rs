@@ -300,7 +300,7 @@ pub fn check(db: &mut DbGeneric, env: FileEnv) -> Result<Option<String>, ToolErr
     Ok(run(db, env, true)?.map(|checked| checked.text))
 }
 
-/// [`check`] from the window, once the user has seen what [`verify`] found: the same passes, but for what Gramps does and that corrects nothing (`CheckIntegrity::as_gramps`; `port/notes.md`, M9). On an error, the transaction is left open: the caller aborts it.
+/// [`check`] from the window, once the user has seen what [`verify`] found: the same passes, but for what Gramps does and that corrects nothing (`CheckIntegrity::as_gramps`; `port/notes.md`, M9). An error rolls the transaction back.
 pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
     run(db, env, false)
 }
@@ -312,7 +312,11 @@ fn run(db: &mut DbGeneric, env: FileEnv, as_gramps: bool) -> Result<Option<Check
     let trans = db.transaction_begin(&tr("Check Integrity"), true);
     let mut checker = CheckIntegrity::new(db, trans, env);
     checker.as_gramps = as_gramps;
-    checker.passes()?;
+    if let Err(err) = checker.passes() {
+        // `DbTxn.__exit__` aborts the transaction on an exception.
+        checker.db.transaction_abort(&mut checker.trans);
+        return Err(err);
+    }
     let mut trans = std::mem::replace(&mut checker.trans, DbTxn::new("", true));
     checker.db.transaction_commit(&mut trans)?;
     if checker.bad_backlinks > 0 {

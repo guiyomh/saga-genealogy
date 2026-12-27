@@ -230,8 +230,8 @@ pub fn parse_date(field: &str) -> GwResult<Option<Date>> {
 }
 
 /// `GeneWebParser`.
-pub struct GeneWebParser {
-    pub db: DbGeneric,
+pub struct GeneWebParser<'db> {
+    pub db: &'db mut DbGeneric,
     trans: DbTxn,
     lines: Vec<Vec<u8>>,
     pos: usize,
@@ -266,8 +266,8 @@ fn split_lines(data: &[u8]) -> Vec<Vec<u8>> {
     out
 }
 
-impl GeneWebParser {
-    pub fn new(db: DbGeneric, data: &[u8]) -> Self {
+impl<'db> GeneWebParser<'db> {
+    pub fn new(db: &'db mut DbGeneric, data: &[u8]) -> Self {
         GeneWebParser {
             db,
             trans: DbTxn::new(&tr("GeneWeb import"), true),
@@ -1127,9 +1127,9 @@ pub fn import_data(database: &mut DbGeneric, filename: &str) -> GwOutcome {
         }
     };
     let mut txn = database.transaction_begin(&tr("GeneWeb import"), true);
-    let mut parser = GeneWebParser::new(std::mem::take(database), &data);
+    let mut parser = GeneWebParser::new(database, &data);
     let result = parser.parse_geneweb_file();
-    *database = parser.db;
+    drop(parser);
     let result = match result {
         Ok(()) => database.transaction_commit(&mut txn).map_err(GwError::Db),
         Err(err) => {

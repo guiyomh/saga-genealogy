@@ -461,7 +461,7 @@ pub fn import_bytes_with_user(
     match result {
         Ok(info) => Ok(info),
         Err(err) => {
-            database.transaction_abort(&mut saga_db::DbTxn::new("", true));
+            database.abort_open_transaction();
             Err(match err {
                 ImportError::Read(_, msg) => ImportError::Read(
                     tr("Error reading %s").replace("%s", filename),

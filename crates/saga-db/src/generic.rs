@@ -52,6 +52,34 @@ pub(crate) fn note<T: Default>(
     })
 }
 
+/// An open transaction and its database ([`DbGeneric::transaction`]). Dropped without [`Transaction::commit`], it is rolled back, so that no path out of a function leaves a transaction open.
+pub struct Transaction<'db> {
+    db: &'db mut DbGeneric,
+    trans: DbTxn,
+    open: bool,
+}
+
+impl Transaction<'_> {
+    /// The database and the transaction, for the calls that take both.
+    pub fn parts(&mut self) -> (&mut DbGeneric, &mut DbTxn) {
+        (self.db, &mut self.trans)
+    }
+
+    /// `transaction_commit`. On an error the transaction is rolled back.
+    pub fn commit(mut self) -> Result<(), DbError> {
+        self.open = false;
+        self.db.transaction_commit(&mut self.trans)
+    }
+}
+
+impl Drop for Transaction<'_> {
+    fn drop(&mut self) {
+        if self.open {
+            self.db.transaction_abort(&mut self.trans);
+        }
+    }
+}
+
 /// The errors Gramps raises from the database.
 #[derive(Debug, Clone, PartialEq)]
 pub enum DbError {
@@ -249,6 +277,8 @@ pub struct DbGeneric {
     bm_changes: u64,
     /// `_directory`: the `.saga` file, for a tree on disk.
     save_path: Option<PathBuf>,
+    /// This tree wrote the lock beside its file, and removes it when it closes. A copy read in memory, or a tree opened read-only, did not, and leaves alone the lock of whoever holds the file.
+    holds_lock: bool,
     pub readonly: bool,
     pub name_formats: Vec<Value>,
     pub owner: Researcher,
@@ -261,6 +291,16 @@ pub struct DbGeneric {
     pub repo_bookmarks: DbBookmarks,
     pub media_bookmarks: DbBookmarks,
     pub note_bookmarks: DbBookmarks,
+}
+
+/// A tree that holds the lock of its file and is dropped without [`DbGeneric::close`] is closed all the same: its bookmarks and counters are written and its lock is removed, so that an error path that lets the tree go does not leave it locked. An error of that close has nobody to go to; call `close` to see it.
+impl Drop for DbGeneric {
+    fn drop(&mut self) {
+        if self.holds_lock {
+            self.abort_open_transaction();
+            let _ = self.close();
+        }
+    }
 }
 
 impl Default for DbGeneric {
@@ -384,6 +424,7 @@ impl DbGeneric {
             features: IndexMap::new(),
             bm_changes: 0,
             save_path: None,
+            holds_lock: false,
             readonly: false,
             name_formats: Vec::new(),
             owner: Researcher::default(),
@@ -416,6 +457,7 @@ impl DbGeneric {
         let mut db = Self::with_storage(Box::new(storage));
         db.readonly = readonly;
         db.save_path = Some(path.to_owned());
+        db.holds_lock = !readonly;
         Ok(db)
     }
 
@@ -439,6 +481,7 @@ impl DbGeneric {
         crate::utils::write_lock_file(path)
             .map_err(|err| StorageError::Io(format!("{}: {err}", path.display())))?;
         db.save_path = Some(path.to_owned());
+        db.holds_lock = true;
         Ok(db)
     }
 
@@ -648,7 +691,7 @@ impl DbGeneric {
         Ok(copy.close()?)
     }
 
-    /// `close`: write the attributes into the metadata, close the storage, then remove the lock of a tree opened for writing (Gramps removes it whatever the mode). Returns the first storage error, if any.
+    /// `close`: write the attributes into the metadata, close the storage, then remove the lock this tree wrote (Gramps removes it whatever the mode). Returns the first storage error, if any.
     pub fn close(&mut self) -> Result<(), DbError> {
         if !self.readonly {
             self.set_all_metadata();
@@ -656,7 +699,7 @@ impl DbGeneric {
         let error = self.take_storage_error();
         let closed = self.storage.close();
         if let Some(path) = self.save_path.take()
-            && !self.readonly
+            && std::mem::take(&mut self.holds_lock)
         {
             crate::utils::clear_lock_file(&path);
         }
@@ -1038,16 +1081,46 @@ impl DbGeneric {
         msg: &str,
         body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
     ) -> Result<R, E> {
-        let mut trans = self.transaction_begin(msg, false);
-        match body(self, &mut trans) {
-            Ok(result) => {
-                self.transaction_commit(&mut trans)?;
-                Ok(result)
-            }
-            Err(err) => {
-                self.transaction_abort(&mut trans);
-                Err(err)
-            }
+        self.scoped(msg, false, body)
+    }
+
+    /// [`DbGeneric::with_txn`] for a batch transaction, which emits no signal per object and whose caller asks for a rebuild (`DbTxn(msg, db, batch=True)`).
+    pub fn with_batch_txn<R, E: From<DbError>>(
+        &mut self,
+        msg: &str,
+        body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
+    ) -> Result<R, E> {
+        self.scoped(msg, true, body)
+    }
+
+    fn scoped<R, E: From<DbError>>(
+        &mut self,
+        msg: &str,
+        batch: bool,
+        body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
+    ) -> Result<R, E> {
+        let mut transaction = self.transaction(msg, batch);
+        let (db, trans) = transaction.parts();
+        let result = body(db, trans)?;
+        transaction.commit()?;
+        Ok(result)
+    }
+
+    /// A transaction that aborts itself: rolled back when it is dropped without [`Transaction::commit`], on an early return as on a panic.
+    pub fn transaction(&mut self, msg: &str, batch: bool) -> Transaction<'_> {
+        let trans = self.transaction_begin(msg, batch);
+        Transaction {
+            db: self,
+            trans,
+            open: true,
+        }
+    }
+
+    /// `ROLLBACK` of the transaction that is open, if any, for a caller that no longer holds its `DbTxn`. The undo history is untouched: an open transaction is not in it yet.
+    pub fn abort_open_transaction(&mut self) {
+        if self.in_transaction {
+            self.roll_back();
+            self.in_transaction = false;
         }
     }
 
@@ -1132,7 +1205,11 @@ impl DbGeneric {
         }
         let result = self.replay(&txn, true);
         self.tell_watch(change.as_ref(), result.is_ok());
-        self.undodb.redoq.push_back(txn);
+        match result {
+            Ok(()) => self.undodb.redoq.push_back(txn),
+            // Nothing was undone: the transaction is still the next one to undo.
+            Err(_) => self.undodb.undoq.push_back(txn),
+        }
         result.map(|()| true)
     }
 
@@ -1153,7 +1230,11 @@ impl DbGeneric {
         }
         let result = self.replay(&txn, false);
         self.tell_watch(change.as_ref(), result.is_ok());
-        self.undodb.undoq.push_back(txn);
+        match result {
+            Ok(()) => self.undodb.undoq.push_back(txn),
+            // Nothing was redone: the transaction is still the next one to redo.
+            Err(_) => self.undodb.redoq.push_back(txn),
+        }
         result.map(|()| true)
     }
 
@@ -1188,10 +1269,12 @@ impl DbGeneric {
                     .push(record.handle.clone());
             }
         }
+        // The screens are told once the replay is written, not before: a replay that fails changed nothing.
+        self.txn_commit()?;
         for (signal, handles) in undo_sigs(&sigs, undo) {
             self.emit_handles(&signal, &handles);
         }
-        self.txn_commit()
+        Ok(())
     }
 
     /// `undo_reference`: put back or take away a row of the reference table.

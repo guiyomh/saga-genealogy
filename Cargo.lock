@@ -6046,6 +6046,7 @@ version = "0.2.0"
 dependencies = [
  "indexmap",
  "regex",
+ "rusqlite",
  "saga-calc",
  "saga-date",
  "saga-db",

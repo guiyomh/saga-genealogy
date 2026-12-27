@@ -166,6 +166,80 @@ fn a_failed_read_does_not_fail_the_next_transaction() {
     db.close().unwrap();
 }
 
+/// A transaction dropped without a commit is rolled back, on an early return as on an error of the block; committed, it is kept.
+#[test]
+fn a_transaction_left_open_is_rolled_back() {
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::in_memory().unwrap()));
+    {
+        let mut transaction = db.transaction("dropped", false);
+        let (db, trans) = transaction.parts();
+        add_person(db, trans);
+    }
+    assert_eq!(db.get_number_of_people(), 0);
+    let failed: Result<(), DbError> = db.with_batch_txn("failed", |db, trans| {
+        add_person(db, trans);
+        Err(DbError::Changed)
+    });
+    assert_eq!(failed, Err(DbError::Changed));
+    assert_eq!(db.get_number_of_people(), 0);
+    let mut transaction = db.transaction("kept", true);
+    let (inner, trans) = transaction.parts();
+    add_person(inner, trans);
+    transaction.commit().unwrap();
+    assert_eq!(db.get_number_of_people(), 1);
+    // A transaction opened afterwards is not disturbed by the ones rolled back.
+    db.with_txn("next", |db, trans| Ok::<_, DbError>(add_person(db, trans)))
+        .unwrap();
+    assert_eq!(db.get_number_of_people(), 2);
+}
+
+/// A tree that is dropped without `close` leaves no lock behind and keeps its bookmarks.
+#[test]
+fn a_dropped_tree_is_closed() {
+    let dir = TempDir::new("dropped");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::create(&path, "Dropped").unwrap();
+    assert!(saga_db::utils::lock_path(&path).is_file());
+    db.bookmarks.append("h1".to_owned());
+    // A copy read meanwhile is not the holder of the lock: it leaves it, even made writable.
+    let mut copy = DbGeneric::load_snapshot(&path).unwrap();
+    copy.readonly = false;
+    drop(copy);
+    assert!(saga_db::utils::lock_path(&path).is_file());
+    drop(db);
+    assert!(!saga_db::utils::lock_path(&path).is_file());
+    let db = DbGeneric::load(&path, true).unwrap();
+    assert_eq!(db.bookmarks.get(), ["h1".to_owned()]);
+}
+
+/// An undo that the storage refuses undoes nothing: the transaction is still the one to undo, nothing is to redo, and no screen is told of a change.
+#[test]
+fn a_failed_undo_stays_to_undo() {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    let dir = TempDir::new("undo");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::create(&path, "Undo").unwrap();
+    db.with_txn("add", |db, trans| Ok::<_, DbError>(add_person(db, trans)))
+        .unwrap();
+    let told = Rc::new(Cell::new(0));
+    let count = Rc::clone(&told);
+    db.connect(
+        "person-delete",
+        Box::new(move |_| count.set(count.get() + 1)),
+    );
+    // The table goes away under the tree, as a damaged file would have it.
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute("DROP TABLE person", [])
+        .unwrap();
+    assert!(matches!(db.undo(), Err(DbError::Storage(_))));
+    assert_eq!(db.get_undodb().undo_count(), 1);
+    assert_eq!(db.get_undodb().redo_count(), 0);
+    assert_eq!(told.get(), 0);
+}
+
 /// A new file carries the format version; a newer one is refused with `DbVersionError`, an older one too while no upgrade exists.
 #[test]
 fn format_version_is_checked() {

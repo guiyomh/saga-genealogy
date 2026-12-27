@@ -13,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 INTERFACES = ("saga-app", "saga-cli")
 WRITES = {
-    "opens a transaction": re.compile(r"\b(transaction_begin|with_txn)\b"),
+    "opens a transaction": re.compile(r"\b(transaction_begin|with_txn|with_batch_txn)\b|\.\s*transaction\s*\("),
     "changes an object of the tree": re.compile(r"\bdb\s*\.\s*(add|commit|remove|delete)(_\w+)?\s*\("),
     "writes a setting of the tree": re.compile(
         r"\.\s*(set_metadata|set_mediapath|set_default_person_handle|set_researcher|set_name_group_mapping|set_id_prefix|set_prefixes)\s*\(|\bdb\s*\.\s*name_formats\s*=[^=]"
