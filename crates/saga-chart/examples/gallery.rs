@@ -5,11 +5,11 @@ use saga_chart::specimen::specimen;
 use saga_chart::style::Theme;
 use saga_chart::svg::{self, SvgOptions};
 
-fn main() -> Result<(), String> {
+fn main() -> Result<(), Box<dyn std::error::Error>> {
     let dir = std::env::args()
         .nth(1)
         .unwrap_or_else(|| "target/chart-gallery".to_owned());
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir)?;
     let mut written = 0;
     for base in Theme::all() {
         for (theme, suffix) in [(base.clone(), ""), (base.monochrome(), "-bw")] {
@@ -47,7 +47,7 @@ fn main() -> Result<(), String> {
                 (format!("{name}-a4.pdf"), saga_chart::pdf::write(&a4)?),
             ];
             for (file, bytes) in files {
-                std::fs::write(format!("{dir}/{file}"), bytes).map_err(|e| e.to_string())?;
+                std::fs::write(format!("{dir}/{file}"), bytes)?;
                 written += 1;
             }
         }

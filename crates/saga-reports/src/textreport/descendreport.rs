@@ -15,7 +15,6 @@ use saga_model::person::Person;
 use super::{preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -187,7 +186,7 @@ impl Printinfo<'_> {
         self.locale
             .name_display
             .display(person)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// `__date_place`: the date and/or place an event happened.
@@ -200,9 +199,11 @@ impl Printinfo<'_> {
             .r#type
             .get_abbreviation_with(self.locale.translation.as_ref());
         if !event.place.is_empty() {
-            let place = saga_calc::display_place::displayer()
-                .display_event(self.database, Some(&event), self.pformat)
-                .map_err(report_error)?;
+            let place = saga_calc::display_place::displayer().display_event(
+                self.database,
+                Some(&event),
+                self.pformat,
+            )?;
             Ok(format!("{abbrev} {date} - {place}"))
         } else {
             Ok(format!("{abbrev} {date}"))
@@ -220,10 +221,8 @@ impl Printinfo<'_> {
         let mut string = String::new();
 
         if self.showlifespan {
-            string +=
-                &self.date_place(get_birth_or_fallback(db, person, None).map_err(report_error)?)?;
-            let tmp =
-                self.date_place(get_death_or_fallback(db, person, None).map_err(report_error)?)?;
+            string += &self.date_place(get_birth_or_fallback(db, person, None)?)?;
+            let tmp = self.date_place(get_death_or_fallback(db, person, None)?)?;
             if !string.is_empty() && !tmp.is_empty() {
                 string += &self.locale.tr(", "); // Arabic OK
             }
@@ -236,17 +235,14 @@ impl Printinfo<'_> {
 
         if let Some(family) = family {
             if self.showmarriage {
-                let tmp = self.date_place(
-                    get_marriage_or_fallback(db, family, None).map_err(report_error)?,
-                )?;
+                let tmp = self.date_place(get_marriage_or_fallback(db, family, None)?)?;
                 if !tmp.is_empty() {
                     string += &(self.locale.tr(", ") + &tmp); // Arabic OK
                 }
             }
 
             if self.showdivorce {
-                let tmp = self
-                    .date_place(get_divorce_or_fallback(db, family, None).map_err(report_error)?)?;
+                let tmp = self.date_place(get_divorce_or_fallback(db, family, None)?)?;
                 if !tmp.is_empty() {
                     string += &(self.locale.tr(", ") + &tmp); // Arabic OK
                 }
@@ -270,7 +266,7 @@ impl Printinfo<'_> {
     ) -> Result<String, ReportError> {
         let display_num = self.numbering.number(level);
         doc.start_paragraph(&format!("DR-Level{}", level.min(32)), Some(&display_num));
-        let mark = get_person_mark(self.database, Some(person)).map_err(report_error)?;
+        let mark = get_person_mark(self.database, Some(person))?;
         if self.showgender {
             doc.write_text(&format!("{} ", get_gender_symbol(person)), None, false);
         }
@@ -298,11 +294,8 @@ impl Printinfo<'_> {
         // Currently print_spouses is the same for all numbering systems.
         let style = format!("DR-Spouse{}", level.min(32));
         if let Some(spouse_handle) = spouse_handle {
-            let spouse = self
-                .database
-                .get_person_from_handle(spouse_handle)
-                .map_err(report_error)?;
-            let mark = get_person_mark(self.database, Some(&spouse)).map_err(report_error)?;
+            let spouse = self.database.get_person_from_handle(spouse_handle)?;
+            let mark = get_person_mark(self.database, Some(&spouse))?;
             doc.start_paragraph(&style, None);
             let mut name = self.name_of(&spouse)?;
             if self.showgender {
@@ -342,7 +335,7 @@ impl Printinfo<'_> {
         person: &Person,
         display_num: &str,
     ) -> Result<(), ReportError> {
-        let mark = get_person_mark(self.database, Some(person)).map_err(report_error)?;
+        let mark = get_person_mark(self.database, Some(person))?;
         doc.start_paragraph(&format!("DR-Spouse{}", level.min(32)), None);
         let mut name = self.name_of(person)?;
         if self.showgender {
@@ -390,10 +383,7 @@ impl RecurseDown<'_> {
             .or_insert_with(|| ref_str.clone());
 
         for family_handle in person.get_family_handle_list() {
-            let family = self
-                .database
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.database.get_family_from_handle(family_handle)?;
 
             let spouse_handle = find_spouse(person, Some(&family));
 
@@ -404,10 +394,7 @@ impl RecurseDown<'_> {
                 (self.showdups, printed, spouse_handle.as_deref())
             {
                 // Just print a reference
-                let spouse = self
-                    .database
-                    .get_person_from_handle(spouse_handle)
-                    .map_err(report_error)?;
+                let spouse = self.database.get_person_from_handle(spouse_handle)?;
                 self.obj_print
                     .print_reference(doc, level, &spouse, &reference)?;
             } else {
@@ -430,8 +417,7 @@ impl RecurseDown<'_> {
                 for child_ref in family.get_child_ref_list() {
                     let child = self
                         .database
-                        .get_person_from_handle(child_ref.r#ref.as_deref().unwrap_or(""))
-                        .map_err(report_error)?;
+                        .get_person_from_handle(child_ref.r#ref.as_deref().unwrap_or(""))?;
                     self.recurse(doc, level + 1, &child, Some(&ref_str))?;
                 }
             }
@@ -463,15 +449,12 @@ pub fn write_report(
         let want_ids = value_of(menu, "inc_id").truth();
 
         let pid = value_of(menu, "pid").py_str();
-        let center_person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let center_person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
 
         // Initialize the Printinfo class
         let showdups = value_of(menu, "dups").truth();
@@ -500,10 +483,7 @@ pub fn write_report(
         };
 
         // `write_report`.
-        let name = locale
-            .name_display
-            .display(&center_person)
-            .map_err(report_error)?;
+        let name = locale.name_display.display(&center_person)?;
         super::heading(doc, &|s: &str| locale.tr(s), "Descendant Report", &name);
         doc.start_paragraph("DR-Title", None);
         // feature request 2356: avoid genitive form

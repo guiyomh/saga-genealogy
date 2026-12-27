@@ -32,6 +32,7 @@ pub mod empty_state;
 pub mod event_block;
 pub mod event_list;
 pub mod exchange_view;
+pub mod failure;
 pub mod family;
 pub mod family_editor;
 mod family_editor_view;

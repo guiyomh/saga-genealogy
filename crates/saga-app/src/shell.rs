@@ -5467,7 +5467,7 @@ impl Workspace {
             .await
             {
                 Some(answer) => answer,
-                None => Err(String::new()),
+                None => Err(crate::failure::Failure(String::new())),
             };
             let _ = this.update(cx, |this, cx| {
                 this.history_job = None;
@@ -5478,7 +5478,7 @@ impl Workspace {
                             .first()
                             .map(|(name, error)| format!("{name}: {error}"))
                     }),
-                    Err(error) => Some(error),
+                    Err(crate::failure::Failure(error)) => Some(error),
                 };
                 this.refresh_history();
                 cx.notify();

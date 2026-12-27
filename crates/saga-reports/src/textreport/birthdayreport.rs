@@ -24,7 +24,7 @@ use crate::docgen::{
     FONT_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, PARA_ALIGN_LEFT, PARA_ALIGN_RIGHT,
     ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::{BORN, DIED, MARR, report_error};
+use crate::drawreport::ancestortree::{BORN, DIED, MARR};
 use crate::drawreport::calendarreport::{
     URL_HOMEPAGE, capitalize, countries, days_in_month, footer_line, format_named, saga_title,
 };
@@ -137,11 +137,7 @@ impl BirthdayReport<'_> {
             },
             None => primary_name.clone(),
         };
-        let display = self
-            .locale
-            .name_display
-            .display_name(Some(&name))
-            .map_err(report_error)?;
+        let display = self.locale.name_display.display_name(Some(&name))?;
         Ok(if self.inc_gid {
             format!("{display} ({})", person.saga_id.as_deref().unwrap_or(""))
         } else {
@@ -172,9 +168,7 @@ impl BirthdayReport<'_> {
             .ok()
             .and_then(|i| countries.get(i))
             .ok_or_else(|| ReportError::new("IndexError: list index out of range", ""))?;
-        holiday_table
-            .load_holidays(self.year, country)
-            .map_err(report_error)?;
+        holiday_table.load_holidays(self.year, country)?;
         for month in 1..13_u32 {
             for day in 1..32_u32 {
                 for holiday_name in holiday_table.get_holidays(month, day).to_vec() {
@@ -193,11 +187,7 @@ impl BirthdayReport<'_> {
     }
 
     fn probably_alive(&self, person: &Person, date: &Date) -> Result<bool, ReportError> {
-        Ok(
-            probably_alive(person, self.database, Some(date), 0, None, None, None)
-                .map_err(report_error)?
-                .alive,
-        )
+        Ok(probably_alive(person, self.database, Some(date), 0, None, None, None)?.alive)
     }
 
     /// The surname of the husband a wife takes with `maiden_name` "spouse_first" or "spouse_last".
@@ -216,10 +206,7 @@ impl BirthdayReport<'_> {
         let Some(fhandle) = fhandle else {
             return Ok(None);
         };
-        let fam = self
-            .database
-            .get_family_from_handle(fhandle)
-            .map_err(report_error)?;
+        let fam = self.database.get_family_from_handle(fhandle)?;
         if fam.get_mother_handle() == person.handle.as_ref() {
             if let Some(father_handle) = non_empty(&fam.father_handle) {
                 if let Ok(father) = self.database.get_person_from_handle(father_handle) {
@@ -243,14 +230,12 @@ impl BirthdayReport<'_> {
         if !self.relationships {
             return Ok(String::new());
         }
-        let (relation, _, _) = rel_calc
-            .get_one_relationship(
-                self.database,
-                Some(&self.center_person),
-                person,
-                Some(&self.locale.locale),
-            )
-            .map_err(report_error)?;
+        let (relation, _, _) = rel_calc.get_one_relationship(
+            self.database,
+            Some(&self.center_person),
+            person,
+            Some(&self.locale.locale),
+        )?;
         // FIXME this won't work for RTL languages
         Ok(if relation.is_empty() {
             String::new()
@@ -273,23 +258,17 @@ impl BirthdayReport<'_> {
         filter: &saga_calc::filters::GenericFilter,
     ) -> Result<(), ReportError> {
         let all = self.database.get_person_handles();
-        let people = filter
-            .apply(self.database, Some(&all), false)
-            .map_err(report_error)?;
+        let people = filter.apply(self.database, Some(&all), false)?;
         let translation = self.locale.translation.clone();
         let ngettext = |msgid: &str, n: i64| translation.ngettext(msgid, msgid, n);
         let mut rel_calc = get_relationship_calculator(true, Some(&self.locale.locale));
         for person_handle in &people {
-            let person = self
-                .database
-                .get_person_from_handle(person_handle)
-                .map_err(report_error)?;
+            let person = self.database.get_person_from_handle(person_handle)?;
             let mut short_name = self.get_name(&person, None)?;
             let birth_date = match person.get_birth_ref() {
                 Some(birth_ref) => Some(
                     self.database
-                        .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or(""))
-                        .map_err(report_error)?
+                        .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or(""))?
                         .date,
                 ),
                 None => None,
@@ -338,10 +317,7 @@ impl BirthdayReport<'_> {
             }
             if self.anniversaries {
                 for fhandle in person.get_family_handle_list() {
-                    let fam = self
-                        .database
-                        .get_family_from_handle(fhandle)
-                        .map_err(report_error)?;
+                    let fam = self.database.get_family_from_handle(fhandle)?;
                     // with next person if the father is not "person"; this will keep from duplicating the anniversary
                     if fam.get_father_handle() != person.handle.as_ref() {
                         continue;
@@ -359,8 +335,7 @@ impl BirthdayReport<'_> {
                     for event_ref in &fam.event_ref_list {
                         let event = self
                             .database
-                            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                            .map_err(report_error)?;
+                            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
                         let etype = event.r#type.value();
                         if [EventType::MARRIAGE, EventType::MARR_ALT].contains(&etype) {
                             are_married = true;
@@ -380,8 +355,7 @@ impl BirthdayReport<'_> {
                     for event_ref in &fam.event_ref_list {
                         let event = self
                             .database
-                            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                            .map_err(report_error)?;
+                            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
                         if !event.date.is_valid() {
                             continue;
                         }
@@ -433,8 +407,7 @@ impl BirthdayReport<'_> {
             let death_date = match person.get_death_ref() {
                 Some(death_ref) => Some(
                     self.database
-                        .get_event_from_handle(death_ref.r#ref.as_deref().unwrap_or(""))
-                        .map_err(report_error)?
+                        .get_event_from_handle(death_ref.r#ref.as_deref().unwrap_or(""))?
                         .date,
                 ),
                 None => None,
@@ -514,12 +487,8 @@ impl BirthdayReport<'_> {
         if self.relationships {
             let name = self.center_person.get_primary_name();
             doc.start_paragraph("BIR-Text3style", None);
-            let mark =
-                get_person_mark(self.database, Some(&self.center_person)).map_err(report_error)?;
-            let name = locale
-                .name_display
-                .display_name(Some(name))
-                .map_err(report_error)?;
+            let mark = get_person_mark(self.database, Some(&self.center_person))?;
+            let name = locale.name_display.display_name(Some(name))?;
             // feature request 2356: avoid genitive form
             let text = locale
                 .tr("Relationships shown are to %s")
@@ -553,7 +522,7 @@ impl BirthdayReport<'_> {
         for day in 1..=days_in_month(self.year, month) {
             let mut started_day = false;
             for (p, p_obj, _) in self.calendar.get(&(month, day)).into_iter().flatten() {
-                let mark = get_person_mark(self.database, p_obj.as_ref()).map_err(report_error)?;
+                let mark = get_person_mark(self.database, p_obj.as_ref())?;
                 let p = p.replace('\n', " ");
                 if !started_day {
                     doc.start_paragraph("BIR-Daystyle", None);
@@ -640,7 +609,7 @@ impl BirthdayReport<'_> {
             doc.start_cell("Saga-DayRow", 1);
             doc.start_table("Events", "Saga-DayEvents");
             for (_, person, fact) in items {
-                let mark = get_person_mark(self.database, person.as_ref()).map_err(report_error)?;
+                let mark = get_person_mark(self.database, person.as_ref())?;
                 self.compose_fact(doc, fact, mark.as_ref());
             }
             doc.end_table();
@@ -716,15 +685,12 @@ pub fn write_report(
             locale: Some(report_locale(&trans, name_formats, name_format)),
         };
         stdoptions::run_name_format_option(&mut base, menu);
-        let center_person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let center_person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
         let locale = base.locale.as_ref().expect("set above");
         let mut report = BirthdayReport {
             database: db,

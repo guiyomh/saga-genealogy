@@ -905,8 +905,7 @@ impl<'a> CheckIntegrity<'a> {
         let save_path = self.save_path.clone();
         for objectid in self.handles(ObjKey::Media) {
             let obj: Media = self.load(&objectid)?;
-            let photo_name = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)
-                .map_err(ToolError::File)?;
+            let photo_name = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)?;
             if !photo_name.is_empty()
                 && !photo_name.starts_with("http://")
                 && !photo_name.starts_with("https://")
@@ -1482,8 +1481,7 @@ impl<'a> CheckIntegrity<'a> {
         let save_path = self.save_path.clone();
         for objectid in self.handles(ObjKey::Media) {
             let mut obj: Media = self.load(&objectid)?;
-            let full_path = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)
-                .map_err(ToolError::File)?;
+            let full_path = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)?;
             let new_checksum = create_checksum(&full_path);
             if new_checksum != obj.checksum {
                 obj.checksum = new_checksum;

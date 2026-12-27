@@ -45,6 +45,7 @@ use saga_net::wikidata::WikidataLookup;
 use crate::compare::CompareSource;
 use crate::compare_view::CompareState;
 use crate::editor::{button, chip, label};
+use crate::failure::Failure;
 use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::shell::{Workspace, menu_label};
@@ -251,7 +252,7 @@ pub struct ToolsView {
     pub from_places: bool,
     pub running: Option<Running>,
     /// The backup made before the last repair: its file and the time, or why it failed.
-    pub backup_result: Option<Result<(PathBuf, String), String>>,
+    pub backup_result: Option<Result<(PathBuf, String), Failure>>,
     pub check: Option<CheckDone>,
     /// Whether the verifications without a problem are listed too.
     check_others: bool,
@@ -299,7 +300,7 @@ pub struct ToolsView {
     /// "Preload the history of the places": the areas of the tree with what the tables have, the search that runs and what the last one did.
     pub history: Option<Vec<crate::history::AreaRow>>,
     history_job: Option<crate::history::Job>,
-    pub history_outcome: Option<Result<saga_calc::history::fetch::Outcome, String>>,
+    pub history_outcome: Option<Result<saga_calc::history::fetch::Outcome, Failure>>,
     /// The text Gramps shows at the end of the simple tools: title and message, by tool.
     pub messages: HashMap<ToolId, (String, String)>,
     /// The error that stopped the last run, by tool.
@@ -472,7 +473,7 @@ impl ToolsView {
             .await
             {
                 Some(answer) => answer,
-                None => Err(String::new()),
+                None => Err(Failure(String::new())),
             };
             let _ = this.update(cx, |this, cx| {
                 this.history_job = None;
@@ -583,7 +584,7 @@ impl ToolsView {
                     ));
                 }
             }
-            Some(Err(error)) if !error.is_empty() => {
+            Some(Err(Failure(error))) if !error.is_empty() => {
                 column = column.child(banner(
                     true,
                     Some(tr("The tool stopped on an error")),
@@ -907,7 +908,7 @@ pub fn run(
         ToolRequest::Backup => {
             let result = tools::backup(&mut tree.db, &tree.path, &tree.title)
                 .map(|path| (path, saga_db::clock::strftime("%H:%M")))
-                .map_err(|e| e.to_string());
+                .map_err(|e| Failure(e.to_string()));
             outcome.go_on = result.is_ok();
             view.update(cx, |v, cx| {
                 v.backup_result = Some(result);

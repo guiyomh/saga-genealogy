@@ -1068,9 +1068,9 @@ impl<'a> GrampsParser<'a> {
                 let env = &self.options.env;
                 let save = self.options.save_path.as_deref();
                 let current = media_path(self.db, save, env)
-                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {k}")))?;
+                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {}", k.0)))?;
                 let new = expand_media_path(Some(&self.mediapath), save, env)
-                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {k}")))?;
+                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {}", k.0)))?;
                 if current != new {
                     self.info.messages.push((
                         tr("Could not change media path"),

@@ -467,7 +467,7 @@ fn line(db: &DbGeneric, person: &Person) -> String {
 
 fn find(tree: &str, text: &str, out: &mut dyn Write, err: &mut dyn Write) -> Result<(), Failure> {
     let db = read(tree)?;
-    let people = person::search_people(&db, text)?;
+    let people = person::search_people(&db, text).map_err(|error| Failure(1, error.to_string()))?;
     if people.is_empty() {
         let _ = writeln!(err, "{}", tr("No person found."));
     }

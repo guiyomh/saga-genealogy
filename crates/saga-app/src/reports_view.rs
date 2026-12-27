@@ -34,6 +34,7 @@ use saga_reports::menu::{MenuOption, OptionKind};
 use saga_reports::report::options::report_options_file;
 
 use crate::editor::{Picker, button, chip, link, object_choices};
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::printing::Printer;
 use crate::reports::{self, Active, ReportForm};
@@ -87,11 +88,11 @@ pub struct ReportsView {
     /// Why the options could not be saved.
     pub save_error: Option<String>,
     /// The file of the last export, or the error that stopped it.
-    pub exported: Option<Result<String, String>>,
+    pub exported: Option<Result<String, Failure>>,
     /// The format, paper and mosaic of the export.
     pub choice: Option<reports::ExportChoice>,
     /// The mosaics suggested for the chart and the preview of the chosen one, or why they could not be made.
-    pub layout: Option<Result<reports::Layout, String>>,
+    pub layout: Option<Result<reports::Layout, Failure>>,
     /// The preview, as an image.
     preview: Option<std::sync::Arc<gpui::Image>>,
     /// The number of the latest layout asked for: an older one that comes back late is dropped.
@@ -293,7 +294,7 @@ impl ReportsView {
     }
 
     /// A layout made: with no mosaic chosen yet, the one sheet suggested, whose preview is made next.
-    fn laid_out(&mut self, result: Result<reports::Layout, String>, cx: &mut Context<Self>) {
+    fn laid_out(&mut self, result: Result<reports::Layout, Failure>, cx: &mut Context<Self>) {
         self.laying_out = false;
         self.preview = result
             .as_ref()
@@ -389,7 +390,7 @@ impl ReportsView {
     fn print_file(&mut self, name: &str, cx: &mut Context<Self>) -> Option<PathBuf> {
         let folder = std::env::temp_dir().join("saga-print");
         if let Err(error) = std::fs::create_dir_all(&folder) {
-            self.exported = Some(Err(format!("{}: {error}", folder.display())));
+            self.exported = Some(Err(Failure::new(format!("{}: {error}", folder.display()))));
             cx.notify();
             return None;
         }
@@ -408,7 +409,7 @@ impl ReportsView {
         let tree_path = self.tree_path(cx);
         let (Some(form), Some(choice), Some(tree_path)) = (self.form.as_mut(), choice, tree_path)
         else {
-            self.exported = Some(Err(tr("No tree is open.")));
+            self.exported = Some(Err(tr("No tree is open.").into()));
             cx.notify();
             return;
         };
@@ -1046,7 +1047,7 @@ impl ReportsView {
                         .rounded(px(12.))
                         .text_size(px(13.))
                         .bg(rgb(0xfbe3df))
-                        .child(message.clone())
+                        .child(message.0.clone())
                         .into_any_element(),
                 );
             }
@@ -1276,7 +1277,7 @@ impl ReportsView {
                 card = card.child(choice_line(tr("By hand"), by_hand));
             }
         }
-        if let Some(message) = error {
+        if let Some(Failure(message)) = error {
             card = card.child(muted(message));
         }
         // The preview keeps its room while it is made: the last one, dimmed, under the word that it is being made, so that nothing below moves.

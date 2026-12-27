@@ -3,6 +3,7 @@
 //! The collections, lists, parsers and handlers of both files are in [`crate::options`]. Gramps' report options class is a subclass of `MenuReportOptions` that overrides `add_menu_options`, `make_default_style` and `get_subject`; here a report gives those as an [`OptionsClass`], and [`ReportOptions`] holds the state. The document the handler carries in Gramps (`handler.doc`, set by the report dialog or the command line) is kept by the report itself (`port/notes.md`, M8).
 
 use indexmap::IndexMap;
+use saga_calc::pyconv::PyException;
 use saga_calc::pyvalue::PyValue;
 
 use crate::docgen::StyleSheet;
@@ -26,7 +27,7 @@ pub fn report_options_file() -> String {
 }
 
 /// The collection of `report_options.xml` a report handler reads, with the paper preferences.
-pub fn report_collection(filename: &str) -> Result<OptionListCollection, String> {
+pub fn report_collection(filename: &str) -> Result<OptionListCollection, PyException> {
     OptionListCollection::new(
         filename,
         Flavour::Report(LastCommon::from_config()),
@@ -158,7 +159,7 @@ impl DocOptions {
     }
 
     /// `load_previous_values`: a `DocOptionHandler` on `report_options.xml`.
-    pub fn load_previous_values(&mut self, filename: &str) -> Result<(), String> {
+    pub fn load_previous_values(&mut self, filename: &str) -> Result<(), PyException> {
         let collection = OptionListCollection::new(filename, Flavour::Doc, &GRAMPS_DOCGEN_NAMES)?;
         let (handler, _) = OptionHandler::new(
             &self.options.name,

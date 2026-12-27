@@ -85,7 +85,7 @@ fn book_json(book: &Book) -> Value {
     })
 }
 
-fn read_list(xml: Option<&str>) -> Result<BookList, String> {
+fn read_list(xml: Option<&str>) -> Result<BookList, saga_calc::pyconv::PyException> {
     let mut list = BookList::empty("unused.xml");
     if let Some(xml) = xml {
         list.parse_text(xml, &make_item)?;
@@ -101,7 +101,7 @@ fn book_lists_read_and_write_as_gramps_does() {
         let name = case["name"].as_str().unwrap_or("?");
         let list = read_list(case["xml"].as_str());
         if let Some(escapes) = case["escapes"].as_str() {
-            if list.as_ref().err().map(String::as_str) != Some(escapes) {
+            if list.as_ref().err().map(|e| e.0.as_str()) != Some(escapes) {
                 failures.push(format!(
                     "{name}: Gramps raises {escapes}, Saga gives {:?}",
                     list.err()

@@ -10,6 +10,7 @@ mod catalogue;
 pub mod lexeme;
 mod own;
 pub mod plural;
+pub mod pystr;
 
 use std::sync::{Arc, RwLock};
 

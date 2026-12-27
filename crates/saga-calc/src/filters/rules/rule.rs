@@ -435,37 +435,12 @@ pub static RULE: RuleClass = RuleClass {
 
 /// Python's `int(text)` for the decimal text of a rule argument: white space around, a sign, and underscores between digits; a `ValueError` otherwise.
 pub fn py_int(text: &str) -> Result<i64, Error> {
-    let bad = || {
+    crate::pyconv::py_int(text).ok_or_else(|| {
         Error::raise(
             "ValueError",
             format!("invalid literal for int() with base 10: '{text}'"),
         )
-    };
-    let trimmed = text.trim();
-    let (negative, digits) = match trimmed.as_bytes().first() {
-        Some(b'-') => (true, &trimmed[1..]),
-        Some(b'+') => (false, &trimmed[1..]),
-        _ => (false, trimmed),
-    };
-    if digits.is_empty()
-        || digits.starts_with('_')
-        || digits.ends_with('_')
-        || digits.contains("__")
-    {
-        return Err(bad());
-    }
-    let mut value: i64 = 0;
-    for c in digits.chars() {
-        if c == '_' {
-            continue;
-        }
-        let digit = c.to_digit(10).ok_or_else(bad)?;
-        value = value
-            .checked_mul(10)
-            .and_then(|v| v.checked_add(i64::from(digit)))
-            .ok_or_else(bad)?;
-    }
-    Ok(if negative { -value } else { value })
+    })
 }
 
 #[cfg(test)]

@@ -120,10 +120,22 @@ impl Change {
     }
 }
 
+/// A change that a [`Watch`] does not allow; the field is the reason, in the user's language, shown as it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refused(pub String);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Refused {}
+
 /// Hears of the changes made here.
 pub trait Watch: std::fmt::Debug {
     /// Before a change is written; the text of a refusal is shown to the user.
-    fn ask(&mut self, change: &Change) -> Result<(), String>;
+    fn ask(&mut self, change: &Change) -> Result<(), Refused>;
 
     /// The change allowed was written, or could not be.
     fn done(&mut self, change: &Change, written: bool);
@@ -173,7 +185,9 @@ impl DbGeneric {
 
     pub(crate) fn ask_watch(&mut self, change: Option<&Change>) -> Result<(), DbError> {
         match (&mut self.watch, change) {
-            (Some(watch), Some(change)) => watch.ask(change).map_err(DbError::Refused),
+            (Some(watch), Some(change)) => watch
+                .ask(change)
+                .map_err(|Refused(reason)| DbError::Refused(reason)),
             _ => Ok(()),
         }
     }

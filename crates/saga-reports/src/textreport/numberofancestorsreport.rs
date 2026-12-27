@@ -9,7 +9,6 @@ use saga_calc::display_name::NameFormat;
 use super::{preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -31,15 +30,12 @@ pub fn write_report(
     // `run_private_data_option`; this report has no living people option.
     stdoptions::with_report_database(database, menu, Some(&llocale), &mut |db| {
         let pid = value_of(menu, "pid").py_str();
-        let person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
         let mut base = ReportBase {
             database: db,
             standalone: false,
@@ -63,7 +59,7 @@ pub fn write_report(
         let mut total_theoretical = 0.0_f64;
         thisgen.insert(person.handle.clone().unwrap_or_default(), 1);
 
-        let name = locale.name_display.display(&person).map_err(report_error)?;
+        let name = locale.name_display.display(&person)?;
         super::heading(
             doc,
             &|s: &str| locale.tr(s),
@@ -107,13 +103,9 @@ pub fn write_report(
 
             let temp = std::mem::take(&mut thisgen);
             for (person_handle, person_data) in temp {
-                let person = db
-                    .get_person_from_handle(&person_handle)
-                    .map_err(report_error)?;
+                let person = db.get_person_from_handle(&person_handle)?;
                 if let Some(family_handle) = person.get_main_parents_family_handle() {
-                    let family = db
-                        .get_family_from_handle(family_handle)
-                        .map_err(report_error)?;
+                    let family = db.get_family_from_handle(family_handle)?;
                     for parent in [&family.father_handle, &family.mother_handle]
                         .into_iter()
                         .flatten()

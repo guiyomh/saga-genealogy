@@ -388,7 +388,7 @@ pub fn write_book_file(
     let user_data = saga_calc::config::user_dirs().user_data.clone();
     let style = book::prepare_book(book, &user_data).map_err(|message| BookFailure {
         item: None,
-        messages: (message, String::new()),
+        messages: (message.0, String::new()),
     })?;
     if let Some(look) = book.look.filter(|_| format == "pdf") {
         return themed::write(

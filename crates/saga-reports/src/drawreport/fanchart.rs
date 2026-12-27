@@ -15,7 +15,7 @@ use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark};
 use crate::docgen::{
     FONT_SANS_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::{report_error, value_of};
+use crate::drawreport::ancestortree::value_of;
 use crate::drawreport::chartstyle::{CivilLights, fan_style_of};
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
@@ -255,9 +255,7 @@ fn get_info(
     person_handle: &str,
     generation: usize,
 ) -> Result<Vec<String>, ReportError> {
-    let person = database
-        .get_person_from_handle(person_handle)
-        .map_err(report_error)?;
+    let person = database.get_person_from_handle(person_handle)?;
     let p_pn = person.get_primary_name();
     let calendar = saga_calc::config::config()
         .get("preferences.calendar-format-report")
@@ -278,11 +276,11 @@ fn get_info(
         }
         text
     };
-    let bth = match get_birth_or_fallback(database, &person, None).map_err(report_error)? {
+    let bth = match get_birth_or_fallback(database, &person, None)? {
         Some(birth) => year_of(&birth.event.date, birth.event.get_type().is_birth()),
         None => String::new(),
     };
-    let dth = match get_death_or_fallback(database, &person, None).map_err(report_error)? {
+    let dth = match get_death_or_fallback(database, &person, None)? {
         Some(death) => year_of(&death.event.date, death.event.get_type().is_death()),
         None => String::new(),
     };
@@ -342,15 +340,12 @@ pub fn make_fan(
     let flip_text = value_of(menu, "flip_text").truth();
     let exclude_title = value_of(menu, "exclude_title").truth();
     let pid = value_of(menu, "pid").py_str();
-    let center = database
-        .get_person_from_saga_id(&pid)
-        .map_err(report_error)?
-        .ok_or_else(|| {
-            ReportError::new(
-                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                "",
-            )
-        })?;
+    let center = database.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+        ReportError::new(
+            &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+            "",
+        )
+    })?;
 
     // `apply_filter`: index 1 is the centre person, 2i and 2i+1 the parents of i.
     let slots = 1usize << max_generations;
@@ -364,16 +359,12 @@ pub fn make_fan(
         }
         map[index - 1] = Some(handle.clone());
         text[index - 1] = get_info(database, locale, circle, &handle, index.ilog2() as usize)?;
-        let person = database
-            .get_person_from_handle(&handle)
-            .map_err(report_error)?;
+        let person = database.get_person_from_handle(&handle)?;
         if let Some(family_handle) = person
             .get_main_parents_family_handle()
             .filter(|h| !h.is_empty())
         {
-            let family = database
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = database.get_family_from_handle(family_handle)?;
             let mother = family.get_mother_handle().cloned().unwrap_or_default();
             let father = family.get_father_handle().cloned().unwrap_or_default();
             stack.push((mother, index * 2 + 1));
@@ -432,8 +423,8 @@ pub fn make_fan(
         let handle = map[index].clone();
         let (mut mark, mut accent) = (None, Accent::Unknown);
         if let Some(h) = &handle {
-            let person = database.get_person_from_handle(h).map_err(report_error)?;
-            mark = get_person_mark(database, Some(&person)).map_err(report_error)?;
+            let person = database.get_person_from_handle(h)?;
+            mark = get_person_mark(database, Some(&person))?;
             accent = match person.gender {
                 Person::MALE => Accent::Male,
                 Person::FEMALE => Accent::Female,

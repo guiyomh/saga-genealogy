@@ -11,6 +11,7 @@ use std::sync::{Arc, Mutex};
 
 use saga_model::path;
 
+use crate::pyconv::PyException;
 use crate::pyvalue::{PyType, PyValue};
 
 /// The Python exception `ConfigManager` raises.
@@ -675,8 +676,7 @@ pub(crate) use saga_model::sagatype::py_strip;
 
 /// `int(text)`.
 pub(crate) fn py_int(text: &str) -> Result<i64, ConfigError> {
-    let clean: String = py_strip(text).chars().filter(|c| *c != '_').collect();
-    clean.parse::<i64>().map_err(|_| {
+    crate::pyconv::py_int(text).ok_or_else(|| {
         ConfigError::Value(format!(
             "invalid literal for int() with base 10: {}",
             crate::pyvalue::str_repr(text)
@@ -704,7 +704,7 @@ struct RawConfigParser {
 
 impl RawConfigParser {
     /// `read`: an error stops the whole read, as `ConfigManager.load` catches it.
-    fn read(text: &str) -> Result<Self, String> {
+    fn read(text: &str) -> Result<Self, PyException> {
         let mut parser = RawConfigParser::default();
         // Values as lists of lines, joined at the end (`_join_multiline_values`).
         let mut defaults: Dict<Vec<String>> = Dict::new();
@@ -758,7 +758,7 @@ impl RawConfigParser {
                 if header == "DEFAULT" {
                     cursect = Some(header);
                 } else if sections.contains(&header) {
-                    return Err(format!("DuplicateSectionError: {header}"));
+                    return Err(format!("DuplicateSectionError: {header}").into());
                 } else {
                     sections.insert(&header, Dict::new());
                     cursect = Some(header);
@@ -767,7 +767,7 @@ impl RawConfigParser {
                 continue;
             }
             let Some(sect) = cursect.clone() else {
-                return Err("MissingSectionHeaderError".to_owned());
+                return Err("MissingSectionHeaderError".into());
             };
             // `OPTCRE`: `(?P<option>.*?)\s*(?P<vi>=|:)\s*(?P<value>.*)$`.
             let Some(pos) = value.find(['=', ':']) else {
@@ -783,7 +783,7 @@ impl RawConfigParser {
             }
             let val = py_strip(&value[pos + 1..]).to_owned();
             if seen_options.contains(&(sect.clone(), option.clone())) {
-                return Err(format!("DuplicateOptionError: {sect} {option}"));
+                return Err(format!("DuplicateOptionError: {sect} {option}").into());
             }
             seen_options.push((sect.clone(), option.clone()));
             if sect == "DEFAULT" {
@@ -794,7 +794,7 @@ impl RawConfigParser {
             optname = Some(option);
         }
         if errors {
-            return Err("ParsingError".to_owned());
+            return Err("ParsingError".into());
         }
         let join = |lines: &Vec<String>| lines.join("\n").trim_end().to_owned();
         for (key, lines) in defaults.iter() {

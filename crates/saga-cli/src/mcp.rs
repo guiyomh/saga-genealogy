@@ -20,6 +20,8 @@ use saga_usecases::tree;
 use saga_usecases::visible::VisibleDb;
 use serde_json::{Value, json};
 
+use self::tools::Refusal;
+
 /// The version whose requests carry their own version.
 const MODERN: &str = "2026-07-28";
 /// The versions with a handshake, the latest first.
@@ -101,7 +103,7 @@ pub fn serve(
         });
         match read {
             Ok(done) => done?,
-            Err(message) => failed = Some(message),
+            Err(Refusal(message)) => failed = Some(message),
         }
         if let Some(message) = failed {
             write_result(out, &first, tools::failure(&message))?;
@@ -116,8 +118,8 @@ fn with_tree(
     path: &Path,
     shown: Shown,
     f: &mut dyn FnMut(&tools::Tree<'_>) -> std::io::Result<()>,
-) -> Result<std::io::Result<()>, String> {
-    let mut db = tree::snapshot(path).map_err(|error| error.message())?;
+) -> Result<std::io::Result<()>, Refusal> {
+    let mut db = tree::snapshot(path).map_err(|error| Refusal(error.message()))?;
     tree::apply_preferences(&mut db);
     let mut done = Ok(());
     view(&db, path, shown, &mut |tree| done = f(tree))?;
@@ -130,7 +132,7 @@ fn view(
     path: &Path,
     shown: Shown,
     f: &mut dyn FnMut(&tools::Tree<'_>),
-) -> Result<(), String> {
+) -> Result<(), Refusal> {
     let paths = MediaPaths::of(db);
     let title = tree::tree_title(path);
     let mut give = |visible: &dyn ReadDb| {
@@ -154,10 +156,11 @@ fn view(
     }
     with_proxies(db, &choice, &mut |proxy| {
         let cache = CacheProxyDb::new(proxy);
-        let view = VisibleDb::new(&cache).map_err(|error| error.to_string())?;
+        let view = VisibleDb::new(&cache).map_err(|error| Refusal(error.to_string()))?;
         give(&view);
         Ok(())
-    })?
+    })
+    .map_err(|error| Refusal(error.to_string()))?
 }
 
 fn answer(call: &Call, tree: &tools::Tree<'_>, out: &mut dyn Write) -> std::io::Result<()> {

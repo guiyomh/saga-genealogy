@@ -11,7 +11,7 @@ use std::time::{Duration, Instant};
 
 use gpui::{Context, EntityId, Window};
 use saga_db::DbError;
-use saga_db::changes::{Change, ObjectChange, Watch};
+use saga_db::changes::{Change, ObjectChange, Refused, Watch};
 use saga_db::combine::{Conflict, Since};
 use saga_db::dbconst::{ALL_KEYS, ObjKey};
 use saga_model::baseobj::Handle;
@@ -130,9 +130,9 @@ fn told(change: &Change) -> Value {
 struct HostWatch(Arc<Host>, Arc<HostMedia>);
 
 impl Watch for HostWatch {
-    fn ask(&mut self, change: &Change) -> Result<(), String> {
+    fn ask(&mut self, change: &Change) -> Result<(), Refused> {
         let answer = self.0.start_change(None, handles(change));
-        answer.map_err(|refusal| refusal_text(&refusal))
+        answer.map_err(|refusal| Refused(refusal_text(&refusal)))
     }
 
     fn done(&mut self, change: &Change, written: bool) {
@@ -170,11 +170,11 @@ struct GuestWatch {
 }
 
 impl Watch for GuestWatch {
-    fn ask(&mut self, change: &Change) -> Result<(), String> {
+    fn ask(&mut self, change: &Change) -> Result<(), Refused> {
         if change.batch {
-            return Err(tr(
+            return Err(Refused(tr(
                 "This changes the whole tree: it can only be done on the computer that shares it.",
-            ));
+            )));
         }
         let cut = self.link.borrow().cut;
         let answer = if cut {
@@ -186,7 +186,7 @@ impl Watch for GuestWatch {
         if answer == Err(Refusal::Cut) && !link.cut {
             link.unanswered = Some(change.clone());
         }
-        self.number = answer.map_err(|refusal| refusal_text(&refusal))?;
+        self.number = answer.map_err(|refusal| Refused(refusal_text(&refusal)))?;
         link.own.insert(self.number);
         Ok(())
     }

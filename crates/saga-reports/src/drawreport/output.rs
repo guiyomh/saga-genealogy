@@ -240,7 +240,8 @@ pub fn write(pages: &[Page], format: &str, filename: &str) -> Result<(), (String
             Ok(())
         }
         _ => {
-            let bytes = saga_chart::pdf::write(pages).map_err(|e| (could_not(&names[0]), e))?;
+            let bytes =
+                saga_chart::pdf::write(pages).map_err(|e| (could_not(&names[0]), e.to_string()))?;
             std::fs::write(&names[0], bytes).map_err(|e| (could_not(&names[0]), e.to_string()))
         }
     }

@@ -45,13 +45,17 @@ const BATCH: usize = 50;
 const LONGEST_WAIT: u64 = 120;
 
 /// The seconds to wait before attempt `attempt + 1`, after a `429`, `502`, `503` or `504` that asks for `asked` seconds (`Retry-After`); or why the request is given up: after five attempts, and at once when the wait asked is longer than [`LONGEST_WAIT`], which is never cut short.
-pub(crate) fn wait_after(status: u16, asked: Option<u64>, attempt: u64) -> Result<u64, String> {
+pub(crate) fn wait_after(
+    status: u16,
+    asked: Option<u64>,
+    attempt: u64,
+) -> Result<u64, LookupError> {
     match asked {
-        Some(seconds) if seconds > LONGEST_WAIT => Err(format!(
+        Some(seconds) if seconds > LONGEST_WAIT => Err(LookupError(format!(
             "Wikidata: HTTP {status}, retry after {} min",
             seconds.div_ceil(60)
-        )),
-        _ if attempt > 5 => Err(format!("Wikidata: HTTP {status}")),
+        ))),
+        _ if attempt > 5 => Err(LookupError(format!("Wikidata: HTTP {status}"))),
         Some(seconds) => Ok(seconds),
         None => Ok(5 * attempt),
     }
@@ -210,7 +214,7 @@ impl WikidataLookup {
                     .get("retry-after")
                     .and_then(|v| v.to_str().ok())
                     .and_then(|v| v.trim().parse::<u64>().ok());
-                let wait = wait_after(status, asked, attempt).map_err(LookupError)?;
+                let wait = wait_after(status, asked, attempt)?;
                 let reason = if status == 429 {
                     PauseReason::SlowDown
                 } else {
@@ -485,12 +489,14 @@ mod tests {
         // A long one ends the request at once: asking again sooner would make the refusal last.
         assert_eq!(
             wait_after(429, Some(1000), 1),
-            Err("Wikidata: HTTP 429, retry after 17 min".to_owned())
+            Err(LookupError(
+                "Wikidata: HTTP 429, retry after 17 min".to_owned()
+            ))
         );
         // Five attempts at most.
         assert_eq!(
             wait_after(429, Some(30), 6),
-            Err("Wikidata: HTTP 429".to_owned())
+            Err(LookupError("Wikidata: HTTP 429".to_owned()))
         );
     }
 

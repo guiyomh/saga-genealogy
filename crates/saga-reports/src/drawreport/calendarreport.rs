@@ -29,7 +29,7 @@ use crate::docgen::{
     FONT_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, PARA_ALIGN_LEFT, PARA_ALIGN_RIGHT,
     ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::{report_error, value_of};
+use crate::drawreport::ancestortree::value_of;
 use crate::graph::relgraph::PersonOfId;
 use crate::libs::libholiday::{HolidayTable, g2iso};
 use crate::menu::{Menu, MenuOption, Signal};
@@ -575,15 +575,11 @@ impl CalendarReport<'_> {
     }
 
     fn mark(&self, person: &Person) -> Result<Option<IndexMark>, ReportError> {
-        get_person_mark(self.database, Some(person)).map_err(report_error)
+        get_person_mark(self.database, Some(person)).map_err(ReportError::from)
     }
 
     fn probably_alive(&self, person: &Person, date: &Date) -> Result<bool, ReportError> {
-        Ok(
-            probably_alive(person, self.database, Some(date), 0, None, None, None)
-                .map_err(report_error)?
-                .alive,
-        )
+        Ok(probably_alive(person, self.database, Some(date), 0, None, None, None)?.alive)
     }
 
     /// `__get_holidays`.
@@ -594,9 +590,7 @@ impl CalendarReport<'_> {
             .ok()
             .and_then(|i| countries.get(i))
             .ok_or_else(|| ReportError::new("IndexError: list index out of range", ""))?;
-        holiday_table
-            .load_holidays(self.year, country)
-            .map_err(report_error)?;
+        holiday_table.load_holidays(self.year, country)?;
         for month in 1..13_u32 {
             for day in 1..32_u32 {
                 for holiday_name in holiday_table.get_holidays(month, day).to_vec() {
@@ -628,10 +622,7 @@ impl CalendarReport<'_> {
                 family_list.last()
             };
             if let Some(family_handle) = family_handle {
-                let family = self
-                    .database
-                    .get_family_from_handle(family_handle)
-                    .map_err(report_error)?;
+                let family = self.database.get_family_from_handle(family_handle)?;
                 let husband_handle = family.get_father_handle().filter(|h| !h.is_empty());
                 if family.get_mother_handle() == person.handle.as_ref() {
                     if let Some(husband_handle) = husband_handle {
@@ -655,8 +646,7 @@ impl CalendarReport<'_> {
         };
         let birth_event = self
             .database
-            .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or_default())
-            .map_err(report_error)?;
+            .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or_default())?;
         let birth_date = &birth_event.date;
         if !birth_date.is_valid() {
             return Ok(());
@@ -708,8 +698,7 @@ impl CalendarReport<'_> {
             }
             let event = self
                 .database
-                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())
-                .map_err(report_error)?;
+                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())?;
             if [
                 EventType::DIVORCE,
                 EventType::ANNULMENT,
@@ -736,8 +725,7 @@ impl CalendarReport<'_> {
             }
             let event = self
                 .database
-                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())
-                .map_err(report_error)?;
+                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())?;
             if [EventType::MARRIAGE, EventType::MARR_ALT].contains(&event.r#type.value()) {
                 return Ok(Some(event));
             }
@@ -752,10 +740,7 @@ impl CalendarReport<'_> {
         }
         let mut families = Vec::new();
         for handle in person.get_family_handle_list() {
-            let family = self
-                .database
-                .get_family_from_handle(handle)
-                .map_err(report_error)?;
+            let family = self.database.get_family_from_handle(handle)?;
             // `is_father`, then `marriage_still_active`.
             if person.handle.as_ref() == family.get_father_handle()
                 && self.marriage_still_active(&family)?
@@ -769,11 +754,7 @@ impl CalendarReport<'_> {
         for family in families {
             // `get_wife`.
             let wife = match family.get_mother_handle().filter(|h| !h.is_empty()) {
-                Some(handle) => Some(
-                    self.database
-                        .get_person_from_handle(handle)
-                        .map_err(report_error)?,
-                ),
+                Some(handle) => Some(self.database.get_person_from_handle(handle)?),
                 None => None,
             };
             let event = self.marriage_event(&family)?;
@@ -845,8 +826,7 @@ impl CalendarReport<'_> {
         };
         let death_event = self
             .database
-            .get_event_from_handle(death_ref.r#ref.as_deref().unwrap_or_default())
-            .map_err(report_error)?;
+            .get_event_from_handle(death_ref.r#ref.as_deref().unwrap_or_default())?;
         if !death_event.date.is_valid() {
             return Ok(());
         }
@@ -890,11 +870,7 @@ pub fn make_calendar(
         .ok_or_else(|| ReportError::new("IndexError: list index out of range", ""))?;
 
     let pid = get_str("pid");
-    if database
-        .get_person_from_saga_id(&pid)
-        .map_err(report_error)?
-        .is_none()
-    {
+    if database.get_person_from_saga_id(&pid)?.is_none() {
         return Err(ReportError::new(
             &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
             "",
@@ -937,13 +913,9 @@ pub fn make_calendar(
     }
     // `collect_data`.
     let all = database.get_person_handles();
-    let people = filter
-        .apply(database, Some(&all), false)
-        .map_err(report_error)?;
+    let people = filter.apply(database, Some(&all), false)?;
     for person_handle in &people {
-        let person = database
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = database.get_person_from_handle(person_handle)?;
         report.add_birthday(&person)?;
         report.add_anniversaries(&person)?;
         report.add_death_date(&person)?;

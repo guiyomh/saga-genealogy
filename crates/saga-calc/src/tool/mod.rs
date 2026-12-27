@@ -38,7 +38,7 @@ pub enum ToolError {
     Filter(crate::filters::Error),
     Display(crate::utils_db::DisplayError),
     /// A media path that cannot be expanded (`expand_path`).
-    File(String),
+    File(saga_db::file::UnknownVariable),
 }
 
 impl std::fmt::Display for ToolError {
@@ -56,6 +56,12 @@ impl std::fmt::Display for ToolError {
 }
 
 impl std::error::Error for ToolError {}
+
+impl From<saga_db::file::UnknownVariable> for ToolError {
+    fn from(err: saga_db::file::UnknownVariable) -> Self {
+        ToolError::File(err)
+    }
+}
 
 impl From<saga_db::DbError> for ToolError {
     fn from(err: saga_db::DbError) -> Self {

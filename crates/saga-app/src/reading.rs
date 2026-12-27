@@ -17,6 +17,7 @@ use saga_transcribe::{TranscribeError, Transcription};
 use saga_usecases::transcription::Known;
 
 use crate::editor::{button, error_banner, label, link, text_input, value};
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::reading_model::Installation;
 use crate::{imageutil, theme};
@@ -89,7 +90,7 @@ struct Part {
 }
 
 impl Part {
-    fn of(image: &Path, area: Option<Rect>) -> Result<Self, String> {
+    fn of(image: &Path, area: Option<Rect>) -> Result<Self, Failure> {
         static PARTS: AtomicU64 = AtomicU64::new(0);
         let known = image
             .extension()
@@ -101,7 +102,7 @@ impl Part {
                 made: false,
             });
         }
-        let picture = imageutil::open(image).map_err(|e| e.to_string())?;
+        let picture = imageutil::open(image)?;
         let part = Part {
             path: std::env::temp_dir().join(format!(
                 "saga-reading-{}-{}.png",
@@ -112,8 +113,7 @@ impl Part {
         };
         imageutil::crop_image(picture, area)
             .to_rgb8()
-            .save(&part.path)
-            .map_err(|e| e.to_string())?;
+            .save(&part.path)?;
         Ok(part)
     }
 }
@@ -248,7 +248,8 @@ impl Reading {
                 let (image, area): (PathBuf, Option<Rect>) = parts[index].clone();
                 let (model, context, cancel) = (model.clone(), context.to_owned(), cancel.clone());
                 executor.spawn(async move {
-                    let part = Part::of(&image, area).map_err(TranscribeError::Failed)?;
+                    let part = Part::of(&image, area)
+                        .map_err(|Failure(text)| TranscribeError::Failed(text))?;
                     model.read(&part.path, &context, &cancel)
                 })
             };

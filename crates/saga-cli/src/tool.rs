@@ -205,16 +205,16 @@ pub fn cli_tool(
         return Outcome::Done;
     }
     // `tool_class(...)`; Gramps logs an exception as "Failed to start tool.".
-    let printed: Result<Vec<String>, String> = match id {
+    let printed: Result<Vec<String>, Box<dyn std::error::Error>> = match id {
         "check" => check(db, FileEnv::from_process())
             .map(|text| text.into_iter().collect())
-            .map_err(|e| e.to_string()),
-        "rebuild" => rebuild(db).map_err(|e| e.to_string()),
-        "rebuild_genstats" => rebuild_gender_stat(db).map_err(|e| e.to_string()),
-        "rebuild_refmap" => rebuild_ref_map(db).map_err(|e| e.to_string()),
+            .map_err(Into::into),
+        "rebuild" => rebuild(db).map_err(Into::into),
+        "rebuild_genstats" => rebuild_gender_stat(db).map_err(Into::into),
+        "rebuild_refmap" => rebuild_ref_map(db).map_err(Into::into),
         _ => Verify::run_the_tool(db, options)
             .map(|results| results.iter().map(|r| r.cli_line()).collect())
-            .map_err(|e| e.to_string()),
+            .map_err(Into::into),
     };
     match printed {
         Ok(lines) => {

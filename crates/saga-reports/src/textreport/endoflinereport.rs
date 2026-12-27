@@ -12,7 +12,6 @@ use crate::docgen::{
     FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet, TableCellStyle,
     TableStyle,
 };
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -43,15 +42,12 @@ pub fn write_report(
         };
         stdoptions::run_date_format_option(&mut base, menu);
         let pid = value_of(menu, "pid").py_str();
-        let center_person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let center_person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");
 
@@ -84,17 +80,15 @@ fn get_eol(
         person_is_eol = true;
     } else {
         for family_handle in families {
-            let family = db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = db.get_family_from_handle(family_handle)?;
             let father_handle = non_empty(&family.father_handle);
             let mother_handle = non_empty(&family.mother_handle);
             if let Some(handle) = father_handle {
-                let father = db.get_person_from_handle(handle).map_err(report_error)?;
+                let father = db.get_person_from_handle(handle)?;
                 get_eol(db, eol_map, &father, generation + 1, &new_pedigree)?;
             }
             if let Some(handle) = mother_handle {
-                let mother = db.get_person_from_handle(handle).map_err(report_error)?;
+                let mother = db.get_person_from_handle(handle)?;
                 get_eol(db, eol_map, &mother, generation + 1, &new_pedigree)?;
             }
             if father_handle.is_none() || mother_handle.is_none() {
@@ -126,7 +120,7 @@ impl EndOfLine<'_> {
         self.locale
             .name_display
             .display(person)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// `write_report`.
@@ -200,27 +194,22 @@ impl EndOfLine<'_> {
         doc: &mut dyn TextDoc,
         person_handle: &str,
     ) -> Result<(), ReportError> {
-        let person = self
-            .db
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = self.db.get_person_from_handle(person_handle)?;
 
         let name = self.name_of(&person)?;
-        let mark = get_person_mark(self.db, Some(&person)).map_err(report_error)?;
+        let mark = get_person_mark(self.db, Some(&person))?;
         let mut birth_date = String::new();
         if let Some(birth_ref) = person.get_birth_ref() {
             let event = self
                 .db
-                .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or(""))?;
             birth_date = self.locale.get_date(event.get_date_object());
         }
         let mut death_date = String::new();
         if let Some(death_ref) = person.get_death_ref() {
             let event = self
                 .db
-                .get_event_from_handle(death_ref.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_event_from_handle(death_ref.r#ref.as_deref().unwrap_or(""))?;
             death_date = self.locale.get_date(event.get_date_object());
         }
         let mut dates = String::new();
@@ -247,10 +236,7 @@ impl EndOfLine<'_> {
     ) -> Result<(), ReportError> {
         let mut names = Vec::new();
         for person_handle in pedigree {
-            let person = self
-                .db
-                .get_person_from_handle(person_handle)
-                .map_err(report_error)?;
+            let person = self.db.get_person_from_handle(person_handle)?;
             names.push(self.name_of(&person)?);
         }
         let text = names.join(" -- ");

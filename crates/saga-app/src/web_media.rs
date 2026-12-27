@@ -9,6 +9,7 @@ use saga_calc::tool::recordimage::ImageError;
 use saga_calc::tool::recordimagebatch::{Batch, Left, Outcome, Step, Why, web_site};
 use saga_usecases::media::{self, MediaPaths, WebImage, WebMedia};
 
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::image_batch::{BatchLine, Problem, slow_text, wait_text};
 use crate::record_image::error_text;
@@ -95,7 +96,7 @@ impl WebBatch {
 }
 
 /// The copy of the image at a URL: the one in the cache, else downloaded now; with what the batch does next.
-fn fetch(thumb_dir: &Path, url: &str, request: &FetchWeb) -> (Outcome, Result<PathBuf, String>) {
+fn fetch(thumb_dir: &Path, url: &str, request: &FetchWeb) -> (Outcome, Result<PathBuf, Failure>) {
     if let Some(copy) = remote_media::cached(thumb_dir, url) {
         return (Outcome::Present { asked: false }, Ok(copy));
     }
@@ -110,7 +111,7 @@ fn fetch(thumb_dir: &Path, url: &str, request: &FetchWeb) -> (Outcome, Result<Pa
                 ImageError::SlowDown(after) => Outcome::SlowDown(after.map(Duration::from_secs)),
                 _ => Outcome::Failed,
             };
-            (outcome, Err(error_text(&error)))
+            (outcome, Err(error_text(&error).into()))
         }
     }
 }
@@ -259,7 +260,7 @@ impl Workspace {
                         fetched.push((web.clone(), file));
                         None
                     }
-                    Err(error) => {
+                    Err(Failure(error)) => {
                         log::warn!("web image {}: {error}", web.url);
                         finished.then(|| problem(web, error))
                     }

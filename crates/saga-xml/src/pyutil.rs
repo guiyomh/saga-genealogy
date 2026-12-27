@@ -52,27 +52,7 @@ pub fn splitlines(text: &str) -> Vec<&str> {
 }
 
 /// `int(text)` for a base-10 string: surrounding whitespace, a sign, digits with single underscores between them. `None` where Python raises `ValueError`.
-pub fn py_int(text: &str) -> Option<i64> {
-    let s = strip(text);
-    let (neg, digits) = match s.as_bytes().first() {
-        Some(b'-') => (true, &s[1..]),
-        Some(b'+') => (false, &s[1..]),
-        _ => (false, s),
-    };
-    if digits.is_empty()
-        || digits.starts_with('_')
-        || digits.ends_with('_')
-        || digits.contains("__")
-    {
-        return None;
-    }
-    let mut value: i64 = 0;
-    for c in digits.chars().filter(|&c| c != '_') {
-        let d = c.to_digit(10)?;
-        value = value.checked_mul(10)?.checked_add(i64::from(d))?;
-    }
-    Some(if neg { -value } else { value })
-}
+pub use saga_i18n::pystr::py_int;
 
 /// `str.isdigit()`, for ASCII and the other Unicode decimal digits Rust knows as numeric.
 pub fn isdigit(text: &str) -> bool {

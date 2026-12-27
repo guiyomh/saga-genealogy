@@ -243,7 +243,7 @@ pub fn error_text(error: &ToolError) -> String {
     match error {
         ToolError::File(variable) => {
             tr("The media path of the tree names %s, which is not set: the media files cannot be found.")
-                .replace("%s", variable)
+                .replace("%s", &variable.0)
         }
         _ => error.to_string(),
     }

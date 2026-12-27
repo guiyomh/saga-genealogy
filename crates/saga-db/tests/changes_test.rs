@@ -4,7 +4,7 @@ use std::cell::RefCell;
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use saga_db::changes::{Change, ObjectChange, Watch};
+use saga_db::changes::{Change, ObjectChange, Refused, Watch};
 use saga_db::dbconst::ObjKey;
 use saga_db::sqlite::SqliteStorage;
 use saga_db::{DbError, DbGeneric};
@@ -25,10 +25,12 @@ struct Log {
 struct Ear(Rc<RefCell<Log>>);
 
 impl Watch for Ear {
-    fn ask(&mut self, change: &Change) -> Result<(), String> {
+    fn ask(&mut self, change: &Change) -> Result<(), Refused> {
         let mut log = self.0.borrow_mut();
         log.asked.push(change.clone());
-        log.refuse.clone().map_or(Ok(()), Err)
+        log.refuse
+            .clone()
+            .map_or(Ok(()), |reason| Err(Refused(reason)))
     }
 
     fn done(&mut self, _: &Change, written: bool) {

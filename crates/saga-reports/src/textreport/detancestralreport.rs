@@ -33,7 +33,6 @@ use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{
     FONT_SANS_SERIF, FONT_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::report_error;
 use crate::libs::libnarrate::{Narrator, NarratorOptions};
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
@@ -134,35 +133,37 @@ impl DetAncestorReport<'_> {
     }
 
     fn person(&self, handle: &str) -> Result<Person, ReportError> {
-        self.db.get_person_from_handle(handle).map_err(report_error)
+        self.db
+            .get_person_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn family(&self, handle: &str) -> Result<Family, ReportError> {
-        self.db.get_family_from_handle(handle).map_err(report_error)
+        self.db
+            .get_family_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn display(&self, person: &Person) -> Result<String, ReportError> {
         self.locale
             .name_display
             .display(person)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     fn display_name(&self, person: &Person) -> Result<String, ReportError> {
         self.locale
             .name_display
             .display_name(Some(person.get_primary_name()))
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     fn mark(&self, person: &Person) -> Result<Option<IndexMark>, ReportError> {
-        get_person_mark(self.db, Some(person)).map_err(report_error)
+        get_person_mark(self.db, Some(person)).map_err(ReportError::from)
     }
 
     fn alive(&self, person: &Person) -> Result<bool, ReportError> {
-        Ok(probably_alive(person, self.db, None, 0, None, None, None)
-            .map_err(report_error)?
-            .alive)
+        Ok(probably_alive(person, self.db, None, 0, None, None, None)?.alive)
     }
 
     /// `_get_date(date)` with full dates, else the year, as Python writes it with `"%s"`; "" for what Python tests as false (an empty string, the year 0).
@@ -181,12 +182,10 @@ impl DetAncestorReport<'_> {
     fn insert_image(&self, doc: &mut dyn TextDoc, photo: &MediaRef) -> Result<(), ReportError> {
         let media = self
             .db
-            .get_media_from_handle(photo.r#ref.as_deref().unwrap_or(""))
-            .map_err(report_error)?;
+            .get_media_from_handle(photo.r#ref.as_deref().unwrap_or(""))?;
         let filename = (self.media.path_full)(self.db, media.get_path());
         if let Some((title, warning)) =
-            insert_image(self.db, doc, photo, &filename, 4.0, 4.0, "", None, "right")
-                .map_err(report_error)?
+            insert_image(self.db, doc, photo, &filename, 4.0, 4.0, "", None, "right")?
         {
             (self.media.warn)(&title, &warning);
         }
@@ -557,10 +556,7 @@ impl DetAncestorReport<'_> {
         notehandle: &str,
         style: &str,
     ) -> Result<(), ReportError> {
-        let note = self
-            .db
-            .get_note_from_handle(notehandle)
-            .map_err(report_error)?;
+        let note = self.db.get_note_from_handle(notehandle)?;
         doc.write_styled_note(
             note.get_styledtext(),
             note.format,
@@ -575,16 +571,15 @@ impl DetAncestorReport<'_> {
     fn write_event(&self, doc: &mut dyn TextDoc, event_ref: &EventRef) -> Result<(), ReportError> {
         let mut text = String::new();
         let event_handle = event_ref.r#ref.as_deref().unwrap_or("");
-        let event: Event = self
-            .db
-            .get_event_from_handle(event_handle)
-            .map_err(report_error)?;
+        let event: Event = self.db.get_event_from_handle(event_handle)?;
 
         let date = self.date_text(event.get_date_object());
 
-        let place = saga_calc::display_place::displayer()
-            .display_event(self.db, Some(&event), self.s.place_format)
-            .map_err(report_error)?;
+        let place = saga_calc::display_place::displayer().display_event(
+            self.db,
+            Some(&event),
+            self.s.place_format,
+        )?;
 
         doc.start_paragraph("DAR-MoreDetails", None);
         if !date.is_empty() && !place.is_empty() {
@@ -621,8 +616,7 @@ impl DetAncestorReport<'_> {
                     .replace("%(str1)s", &event_name)
                     .replace("%(str2)s", &text)
             } else {
-                let primaries = get_participant_from_event(self.db, event_handle, false)
-                    .map_err(report_error)?;
+                let primaries = get_participant_from_event(self.db, event_handle, false)?;
                 self.tr("%(event_role)s at %(event_name)s of %(primary_person)s: %(event_text)s")
                     .replace("%(event_role)s", &self.tr(&role.xml_str()))
                     .replace("%(event_name)s", &event_name)
@@ -897,8 +891,7 @@ impl DetAncestorReport<'_> {
                 for event_ref in mate.get_primary_event_ref_list(&EventRoleType::default()) {
                     let event = self
                         .db
-                        .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                        .map_err(report_error)?;
+                        .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
                     let etype = event.get_type().value();
                     if etype == EventType::BAPTISM
                         || etype == EventType::BURIAL
@@ -1082,15 +1075,12 @@ pub fn write_report_with_media(
         let blankdate = flag("repdate");
         let pid = value_of(menu, "pid").py_str();
 
-        let center_person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let center_person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
 
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");

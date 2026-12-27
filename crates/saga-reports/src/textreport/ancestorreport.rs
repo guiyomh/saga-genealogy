@@ -10,7 +10,6 @@ use saga_model::childreftype::ChildRefType;
 use super::{preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::libs::libnarrate::{Narrator, NarratorOptions};
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
@@ -57,9 +56,7 @@ fn apply_filter(
     let mut father_handle: Option<String> = None;
     let mut mother_handle: Option<String> = None;
     for family_handle in person.get_parent_family_handle_list() {
-        let family = database
-            .get_family_from_handle(family_handle)
-            .map_err(report_error)?;
+        let family = database.get_family_from_handle(family_handle)?;
 
         // filter the child_ref_list to find the reference that matches
         // the passed person. There should be exactly one, but there is
@@ -132,15 +129,12 @@ pub fn write_report(
         let want_ids = value_of(menu, "inc_id").truth();
 
         let pid = value_of(menu, "pid").py_str();
-        let center_person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let center_person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
 
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");
@@ -169,10 +163,7 @@ pub fn write_report(
 
         // Write the title line. Set an INDEX mark so that this section will be
         // identified as a major category if this is included in a Book report.
-        let name = locale
-            .name_display
-            .display_formal(&center_person)
-            .map_err(report_error)?;
+        let name = locale.name_display.display_formal(&center_person)?;
         // feature request 2356: avoid genitive form
         let title = locale
             .tr("Ahnentafel Report for %s")
@@ -212,8 +203,8 @@ pub fn write_report(
             let Ok(person) = db.get_person_from_handle(handle) else {
                 continue;
             };
-            let name = locale.name_display.display(&person).map_err(report_error)?;
-            let mark = get_person_mark(db, Some(&person)).map_err(report_error)?;
+            let name = locale.name_display.display(&person)?;
+            let mark = get_person_mark(db, Some(&person))?;
 
             // write the name in bold
             doc.start_bold();

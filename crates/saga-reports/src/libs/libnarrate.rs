@@ -144,10 +144,6 @@ pub(crate) fn percent_format(
     Ok(out)
 }
 
-fn report_error(err: impl std::fmt::Display) -> ReportError {
-    ReportError::new(&err.to_string(), "")
-}
-
 /// A table of birth sentences: `[name_index][gender]`, then the succinct sentence (Gramps' third item).
 struct Born {
     gendered: [[&'static str; 3]; 2],
@@ -1797,12 +1793,10 @@ impl<'a> Narrator<'a> {
 
     /// `_pd.display_event(db, event, fmt=place_format)`, after Gramps' `get_place_from_handle`.
     fn event_place(&self, event: &Event) -> Result<String, ReportError> {
-        self.db
-            .get_place_from_handle(&event.place)
-            .map_err(report_error)?;
+        self.db.get_place_from_handle(&event.place)?;
         place_displayer()
             .display_event(self.db, Some(event), self.place_format)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     fn is_hebrew(&self) -> bool {
@@ -1821,11 +1815,7 @@ impl<'a> Narrator<'a> {
             .and_then(|r| r.r#ref.as_deref())
             .filter(|h| !h.is_empty())
         {
-            Some(handle) => Ok(Some(
-                self.db
-                    .get_event_from_handle(handle)
-                    .map_err(report_error)?,
-            )),
+            Some(handle) => Ok(Some(self.db.get_event_from_handle(handle)?)),
             None => Ok(None),
         }
     }
@@ -1990,8 +1980,7 @@ impl<'a> Narrator<'a> {
         for event_ref in &self.person()?.event_ref_list {
             let event = self
                 .db
-                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
             if event.get_type().value() == event_type
                 && event_ref.role.value() == EventRoleType::PRIMARY
             {
@@ -2106,21 +2095,17 @@ impl<'a> Narrator<'a> {
 
         let mut spouse_name = String::new();
         if let Some(spouse_handle) = find_spouse(self.person()?, Some(family)) {
-            let spouse = self
-                .db
-                .get_person_from_handle(&spouse_handle)
-                .map_err(report_error)?;
+            let spouse = self.db.get_person_from_handle(&spouse_handle)?;
             spouse_name = match name_display {
                 None => name_displayer().display(&spouse),
                 Some(nd) => nd.display(&spouse),
-            }
-            .map_err(report_error)?;
+            }?;
         }
         if spouse_name.is_empty() {
             spouse_name = self.translate("Unknown"); // not: _("Unknown")
         }
 
-        let event = find_marriage(self.db, family).map_err(report_error)?;
+        let event = find_marriage(self.db, family)?;
         if let Some(event) = &event {
             let mdate = self.event_date(event);
             if mdate.truth() {
@@ -2191,9 +2176,7 @@ impl<'a> Narrator<'a> {
         father_name: &str,
         mother_name: &str,
     ) -> Result<String, ReportError> {
-        let alive = probably_alive(self.person()?, self.db, None, 0, None, None, None)
-            .map_err(report_error)?
-            .alive;
+        let alive = probably_alive(self.person()?, self.db, None, 0, None, None, None)?.alive;
         let dead = usize::from(!alive);
 
         let index = self.next_name_index();
@@ -2245,7 +2228,7 @@ impl<'a> Narrator<'a> {
                     self.db
                         .get_event_from_handle(r.r#ref.as_deref().unwrap_or(""))
                         .map(|e| e.get_date_object().clone())
-                        .map_err(report_error)
+                        .map_err(ReportError::from)
                 })
                 .transpose()
         };

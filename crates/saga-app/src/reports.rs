@@ -29,6 +29,7 @@ use saga_reports::report::options::{OptionsClass, ReportOptions, report_collecti
 use saga_reports::report::paper::paper_sizes;
 use saga_reports::report::run::{self, Output};
 
+use crate::failure::Failure;
 use crate::i18n::tr;
 
 /// The Graphviz options (`GVOptions`) that Saga's own layout of the graphs reads: the direction, the pages, the note. The others (fonts, spacing, lines, resolution) are Graphviz's and are not shown.
@@ -425,8 +426,8 @@ pub fn reopen(
     pdata: &'static PluginData,
     values: &[(String, PyValue)],
     options_file: &str,
-) -> Result<(DbGeneric, ReportForm), String> {
-    let db = DbGeneric::load(tree_path, true).map_err(|e| e.to_string())?;
+) -> Result<(DbGeneric, ReportForm), Failure> {
+    let db = DbGeneric::load(tree_path, true)?;
     let mut form = ReportForm::open(&db, pdata, &Active::default(), options_file)
         .ok_or_else(|| tr("This report cannot be made on this tree."))?;
     for (name, value) in values {
@@ -674,7 +675,7 @@ impl ReportForm {
         db: &DbGeneric,
         choice: &ExportChoice,
         filename: &str,
-    ) -> Result<(), String> {
+    ) -> Result<(), Failure> {
         self.options.parse_user_options();
         let paper = self.paper(choice);
         let style = self.style();
@@ -699,11 +700,11 @@ impl ReportForm {
                 texts: &chart_texts(),
             },
         )
-        .map_err(joined)
+        .map_err(|messages| joined(messages).into())
     }
 
     /// The mosaics Saga suggests for the chart on `choice`'s paper, one for each number of sheets up to [`MAX_SHEETS`], and the preview of the mosaic chosen (an SVG document); for a report that takes no mosaic, nothing.
-    pub fn layout(&mut self, db: &DbGeneric, choice: &ExportChoice) -> Result<Layout, String> {
+    pub fn layout(&mut self, db: &DbGeneric, choice: &ExportChoice) -> Result<Layout, Failure> {
         if !takes_mosaic(self.pdata) {
             return Ok(Layout::default());
         }
