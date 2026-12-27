@@ -184,7 +184,7 @@ fn card(cx: &Cx, person: Option<&Rc<Person>>, role: &str, detail: &str) -> Node 
 }
 
 /// Album, as a layout.
-pub struct Album;
+pub(super) struct Album;
 
 impl Layout for Album {
     fn cover(

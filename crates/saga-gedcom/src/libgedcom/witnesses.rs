@@ -35,7 +35,7 @@ pub struct FamilyWitness {
 }
 
 /// The role a `RELA` names: a standard role, whatever its case (`Witness`, `witness`), else a custom one; `Unknown` without `RELA`.
-pub fn role_from_rela(rela: Option<&str>) -> EventRoleType {
+pub(super) fn role_from_rela(rela: Option<&str>) -> EventRoleType {
     let Some(text) = rela.map(str::trim).filter(|t| !t.is_empty()) else {
         return EventRoleType::from_value(EventRoleType::UNKNOWN);
     };

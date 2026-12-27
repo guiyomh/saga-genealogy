@@ -35,7 +35,7 @@ use super::tables::*;
 use crate::tr;
 
 /// `urllib.parse.urlparse(url).scheme`.
-pub fn url_scheme(url: &str) -> String {
+pub(super) fn url_scheme(url: &str) -> String {
     let Some(i) = url.find(':') else {
         return String::new();
     };
@@ -56,7 +56,7 @@ pub fn url_scheme(url: &str) -> String {
 }
 
 /// `MEDIA_MAP.get(text.lower(), (SourceMediaType.CUSTOM, text))` as a `SourceMediaType`.
-pub fn media_type(text: &str) -> SourceMediaType {
+pub(super) fn media_type(text: &str) -> SourceMediaType {
     match get(MEDIA_MAP, text.to_lowercase().as_str()) {
         Some(value) => SourceMediaType::from_value(value),
         None => SourceMediaType::from_tuple(Some((SourceMediaType::CUSTOM, Some(text)))),
@@ -64,7 +64,7 @@ pub fn media_type(text: &str) -> SourceMediaType {
 }
 
 /// The mime type of a media path: `mimetypes.guess_type`, else the form.
-pub fn mime_type_of(path: &str, form: &str) -> String {
+pub(super) fn mime_type_of(path: &str, form: &str) -> String {
     let full_path = saga_db::file::abspath(path);
     if let Some(value) = crate::mimetypes::guess_type(&full_path) {
         value.to_owned()

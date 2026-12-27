@@ -263,7 +263,7 @@ fn relative(cx: &Cx, person: Option<&Rc<Person>>, hue: Hue, size: (f32, f32)) ->
 }
 
 /// Lignées, as a layout.
-pub struct Lignees;
+pub(super) struct Lignees;
 
 impl Layout for Lignees {
     fn cover(

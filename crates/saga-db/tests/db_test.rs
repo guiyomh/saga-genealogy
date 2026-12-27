@@ -50,10 +50,10 @@ mod tempdir {
 
     static COUNTER: AtomicUsize = AtomicUsize::new(0);
 
-    pub struct TempDir(PathBuf);
+    pub(crate) struct TempDir(PathBuf);
 
     impl TempDir {
-        pub fn new() -> Self {
+        pub(crate) fn new() -> Self {
             let n = COUNTER.fetch_add(1, Ordering::SeqCst);
             let path = std::env::temp_dir().join(format!(
                 "saga-db-test-{}-{n}-{:?}",
@@ -65,7 +65,7 @@ mod tempdir {
             Self(path)
         }
 
-        pub fn path(&self) -> &Path {
+        pub(crate) fn path(&self) -> &Path {
             &self.0
         }
     }

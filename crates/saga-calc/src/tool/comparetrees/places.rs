@@ -97,7 +97,7 @@ pub(super) fn text_of(db: &dyn ReadDb, handle: &str) -> String {
 }
 
 impl Places {
-    pub fn of(db: &dyn ReadDb) -> Self {
+    pub(super) fn of(db: &dyn ReadDb) -> Self {
         let places: HashMap<Handle, Place> = db
             .iter_places()
             .filter_map(Result::ok)
@@ -208,7 +208,7 @@ impl Places {
     }
 
     /// Where a place of theirs, by its text, is in the tree.
-    pub fn locate(&self, text: &str) -> PlaceMatch {
+    pub(super) fn locate(&self, text: &str) -> PlaceMatch {
         if let Some(index) = self.by_text.get(&key(text)) {
             return PlaceMatch::Known(self.known[*index].handle.clone());
         }
@@ -273,7 +273,7 @@ impl Places {
     }
 
     /// Whether a place is inside another, or is it.
-    pub fn is_in(&self, inner: &Handle, outer: &Handle) -> bool {
+    pub(super) fn is_in(&self, inner: &Handle, outer: &Handle) -> bool {
         inner == outer
             || self
                 .by_handle

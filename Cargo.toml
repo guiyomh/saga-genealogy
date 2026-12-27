@@ -13,6 +13,8 @@ publish = false
 unsafe_code = "forbid"
 # A `Result` is handled or passed on; `let _ =` says in the code that it is left.
 unused_must_use = "deny"
+# What does not leave its crate says so: `pub(crate)`, or `pub(super)`. `pub` is for what another crate may call.
+unreachable_pub = "warn"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

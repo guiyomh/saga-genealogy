@@ -2,6 +2,8 @@
 
 use std::path::{Path, PathBuf};
 
+// The same file is a public module of the crate, whose tests call it.
+#[allow(unreachable_pub)]
 #[path = "src/checkout.rs"]
 mod checkout;
 
