@@ -10,7 +10,7 @@ What changes for you from one version to the next, the latest first. The files t
 
 ### Corrections
 
-- **The history of places** is asked of Wikidata at a slower pace, which respects its limit per computer. If it still refuses, the message gives the hour and the day to run the search again, instead of a wait without a date.
+- **The history of places** is asked of Wikidata's new search service: the old one, which closes in June 2027, refused nearly everything Saga asked. If Wikidata one day asks to wait, the message gives the hour and the day to run the search again, instead of a wait without a date.
 - A source or citation whose save was refused, then saved again, no longer has its note twice.
 - A tree that an import could not read stays open as it was, where it could be left empty and locked.
 - **Check and Repair** that stops on an error changes nothing; before, half of its corrections could be written by the next change.

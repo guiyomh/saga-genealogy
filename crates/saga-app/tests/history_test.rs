@@ -379,12 +379,6 @@ fn the_search_says_where_it_stands_and_why_it_waits() {
         Some("Wikidata asks to slow down: pause, attempt 2 of 6 in 12 s")
     );
     assert_eq!(line.working, None);
-    // The rest Saga takes by itself is no failed attempt.
-    state.pause = Some((start + Duration::from_secs(9), PauseReason::Rest));
-    assert_eq!(
-        search_progress(&state, start).pause.as_deref(),
-        Some("Pause of 9 s between two questions, so as not to press Wikidata")
-    );
     // The world has no name, and the bar shows from the start.
     let line = search_progress(
         &LookupState {

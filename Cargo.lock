@@ -6193,7 +6193,6 @@ dependencies = [
 name = "saga-net"
 version = "0.2.0"
 dependencies = [
- "flate2",
  "getrandom 0.4.4",
  "log",
  "saga-calc",

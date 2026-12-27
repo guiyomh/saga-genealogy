@@ -3084,9 +3084,6 @@ msgstr "Wikidata est momentanément indisponible (HTTP %d)"
 msgid "Wikidata's servers are busy"
 msgstr "Les serveurs de Wikidata sont surchargés"
 
-msgid "Pause of %d s between two questions, so as not to press Wikidata"
-msgstr "Pause de %d s entre deux questions, pour ménager Wikidata"
-
 msgid "Wikidata asks to wait until %(time)s on %(date)s"
 msgstr "Wikidata demande d’attendre jusqu’à %(time)s, le %(date)s"
 

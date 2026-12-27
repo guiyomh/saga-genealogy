@@ -1,14 +1,12 @@
 //! The Wikidata lookup of "Normalise places": a Saga addition, Gramps has no such tool (`port/plans/normalize-places.md`, `port/notes.md`).
 //!
-//! [`WikidataLookup`] answers what [`saga_calc::tool::normalizeplaces::resolve`] asks ([`PlaceLookup`]) from Wikidata's API (the query service `query.wikidata.org/sparql` for the items that hold a code; the API `www.wikidata.org/w/api.php`, `wbsearchentities` and `wbgetentities`, for the rest), one request at a time, and keeps every answer in a cache directory, so that a second run works offline. Only place names and codes are sent, never people.
+//! [`WikidataLookup`] answers what [`saga_calc::tool::normalizeplaces::resolve`] asks ([`PlaceLookup`]) from Wikidata's API (the query service `query-next.wikidata.org/sparql` for the items that hold a code; the API `www.wikidata.org/w/api.php`, `wbsearchentities` and `wbgetentities`, for the rest), one request at a time, and keeps every answer in a cache directory, so that a second run works offline. Only place names and codes are sent, never people.
 
 use std::collections::BTreeMap;
-use std::io::Read;
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant, SystemTime};
 
-use flate2::read::ZlibDecoder;
 use saga_calc::tool::wikidata::{
     Entity, LookupError, LookupStatus, PauseReason, PlaceLookup, trim,
 };
@@ -37,21 +35,14 @@ pub struct WikidataLookup {
 
 /// The API's address.
 const API: &str = "https://www.wikidata.org/w/api.php";
-/// The query service, for the items that hold a code.
-pub(crate) const SPARQL: &str = "https://query.wikidata.org/sparql";
-/// The least time between two requests.
+/// The query service, for the items that hold a code and for the history of places: its second version, which replaces `query.wikidata.org`, switched off in June 2027 (https://www.wikidata.org/wiki/Wikidata:SPARQL_query_service/API).
+pub(crate) const SPARQL: &str = "https://query-next.wikidata.org/sparql";
+/// The least time between two requests. The query service allows 4 a second and 240 a minute.
 const SPACING: Duration = Duration::from_millis(400);
 /// How long an answer is kept: after six months it is asked again, so that a correction on Wikidata reaches the tree. Offline, an older answer still serves.
 pub const MAX_AGE: Duration = Duration::from_secs(183 * 24 * 3600);
 /// The most items in one `wbgetentities`.
 const BATCH: usize = 50;
-
-/// The least time between two questions to the query service, from one start to the next: since its outage of 2026 Wikimedia allows some clients one a minute, and refuses the next one for 17 minutes. A little more than that minute, for the time a question travels.
-const QUERY_SPACING: Duration = Duration::from_secs(65);
-/// The longest rest after a question to the query service.
-const LONGEST_REST: Duration = Duration::from_secs(60);
-/// The rests worth a word in the progress line.
-const TOLD_REST: Duration = Duration::from_secs(2);
 
 /// The longest wait Saga makes by itself after a refusal, in seconds: past it, Wikidata has set the client aside, and asking again sooner makes that last.
 const LONGEST_WAIT: u64 = 120;
@@ -59,30 +50,23 @@ const LONGEST_WAIT: u64 = 120;
 /// When Wikidata may be asked again.
 #[derive(Debug, Default)]
 struct Turn {
-    /// The earliest next request, and the earliest next question to the query service.
+    /// The earliest next request.
     next: Option<Instant>,
-    next_query: Option<Instant>,
     /// Until when a service, by its address, refuses everything: the query service and the API of the names each have their own limits. A time of the clock, which goes on while the computer sleeps.
     refused_until: BTreeMap<String, SystemTime>,
 }
 
 impl Turn {
-    /// How long to wait at `now` before a request to `url`.
-    fn wait(&self, url: &str, now: Instant) -> Duration {
-        let query = self.next_query.filter(|_| url == SPARQL);
+    /// How long to wait at `now` before a request.
+    fn wait(&self, now: Instant) -> Duration {
         self.next
-            .max(query)
             .map(|next| next.saturating_duration_since(now))
             .unwrap_or_default()
     }
 
-    /// Note that a request to `url` sent at `sent` ended at `now`. The query service allows a client one question a minute ([`QUERY_SPACING`]), and 60 seconds of work in every 60: resting as long as the question took uses half of that at most.
-    fn done(&mut self, url: &str, sent: Instant, now: Instant) {
-        self.next = self.next.max(Some(now + SPACING));
-        if url == SPARQL {
-            let rest = now.duration_since(sent).min(LONGEST_REST);
-            self.next_query = Some((now + rest).max(sent + QUERY_SPACING));
-        }
+    /// Send nothing before `next`.
+    fn hold_until(&mut self, next: Instant) {
+        self.next = self.next.max(Some(next));
     }
 
     /// The end of the refusal of `url` under way at `now`.
@@ -120,6 +104,16 @@ fn refusal_reason(page: &str) -> Option<&str> {
     Some(reason[..end].trim())
 }
 
+/// Whether the body of a `504` says that the query service cut the question after its minute, and not that it is out of reach: asked again, the same question would be cut again.
+fn was_cut(page: &str) -> bool {
+    serde_json::from_str::<Value>(page).is_ok_and(|error| {
+        matches!(
+            error["errorType"].as_str(),
+            Some("gateway_timeout" | "backend_timeout")
+        )
+    })
+}
+
 /// What to do after a `429`, `502`, `503` or `504`.
 #[derive(Debug, PartialEq, Eq)]
 enum Next {
@@ -154,27 +148,13 @@ pub fn contact(email: &str) -> Option<String> {
     fits.then(|| email.to_owned())
 }
 
-/// The compressions Wikimedia's robot policy asks its clients to accept, as https://www.wikidata.org/wiki/Wikidata:Data_access writes them. Left to itself `ureq` says `gzip` alone, and the query service then refuses the request.
-const ENCODINGS: &str = "gzip,deflate";
-
-/// The text of an answer, `limit` bytes at most. `ureq` opens `gzip`; `deflate`, which it does not know, is opened here.
+/// The text of an answer, `limit` bytes at most.
 fn text(response: &mut Response<Body>, limit: u64) -> Result<String, ureq::Error> {
-    let deflate = response
-        .headers()
-        .get("content-encoding")
-        .is_some_and(|v| v.as_bytes().eq_ignore_ascii_case(b"deflate"));
-    let body = response.body_mut().with_config().limit(limit);
-    if !deflate {
-        return body.read_to_string();
-    }
-    let mut text = String::new();
-    let read = ZlibDecoder::new(body.reader())
-        .take(limit + 1)
-        .read_to_string(&mut text)?;
-    if read as u64 > limit {
-        return Err(ureq::Error::BodyExceedsLimit(limit));
-    }
-    Ok(text)
+    response
+        .body_mut()
+        .with_config()
+        .limit(limit)
+        .read_to_string()
 }
 
 /// Where Wikimedia can reach the authors of Saga: its policy asks every client for a contact.
@@ -260,7 +240,6 @@ impl WikidataLookup {
         self.agent.get_or_insert_with(|| {
             http::config(15, 120, &user_agent(contact.as_deref()))
                 .http_status_as_error(false)
-                .accept_encoding(ENCODINGS)
                 .build()
                 .new_agent()
         })
@@ -286,7 +265,7 @@ impl WikidataLookup {
         self.status.lock().pause = None;
     }
 
-    /// One request to `url`, in its turn; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most; a wait asked of more than two minutes ends the request ([`wait_after`]), and no other is sent before it is over.
+    /// One request to `url`, in its turn; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most; a wait asked of more than two minutes ends the request ([`wait_after`]), and no other is sent before it is over. A question the query service cut is not asked again.
     pub(crate) fn get_from(
         &mut self,
         url: &str,
@@ -321,18 +300,12 @@ impl WikidataLookup {
         if let Some(until) = turn.refusal(url, SystemTime::now()) {
             return Err(LookupError::Refused { until });
         }
-        let wait = turn.wait(url, Instant::now());
-        if wait >= TOLD_REST {
-            self.pause(wait, PauseReason::Rest, attempt);
-        } else {
-            std::thread::sleep(wait);
-        }
-        let sent = Instant::now();
+        std::thread::sleep(turn.wait(Instant::now()));
         let answer = self.send(url, params, attempt);
-        turn.done(url, sent, Instant::now());
+        turn.hold_until(Instant::now() + SPACING);
         match &answer {
             // The other searches wait too.
-            Ok(Answer::Later(wait, _)) => turn.next = turn.next.max(Some(Instant::now() + *wait)),
+            Ok(Answer::Later(wait, _)) => turn.hold_until(Instant::now() + *wait),
             Err(LookupError::Refused { until }) => {
                 turn.refused_until.insert(url.to_owned(), *until);
             }
@@ -369,6 +342,9 @@ impl WikidataLookup {
                 .get("retry-after")
                 .map(|v| retry_after(v.to_str().unwrap_or_default()));
             let page = text(&mut response, 100_000).unwrap_or_default();
+            if status == 504 && was_cut(&page) {
+                return Err(LookupError::Status(status));
+            }
             log::warn!(
                 "Wikidata: HTTP {status}, Retry-After {asked:?} s, attempt {attempt}: {}",
                 refusal_reason(&page).unwrap_or("no reason given")
@@ -663,31 +639,9 @@ mod tests {
         assert_eq!(refusal_reason("<h1>Too many requests</h1>"), None);
     }
 
-    #[test]
-    fn the_query_service_gets_one_question_a_minute_and_rests_after_a_long_one() {
-        let sent = Instant::now();
-        let seconds = Duration::from_secs;
-        let mut turn = Turn::default();
-        assert_eq!(turn.wait(SPARQL, sent), Duration::ZERO);
-        // A quick answer: the next question waits for the minute, counted from the question.
-        let now = sent + seconds(5);
-        turn.done(SPARQL, sent, now);
-        assert_eq!(turn.wait(SPARQL, now), QUERY_SPACING - seconds(5));
-        assert_eq!(turn.wait(SPARQL, sent + QUERY_SPACING), Duration::ZERO);
-        // The API of the names is another service: only the least time between two requests.
-        assert_eq!(turn.wait(API, now), SPACING);
-        // A long one: Saga rests as long as it took, a minute at most.
-        let now = sent + seconds(40);
-        turn.done(SPARQL, sent, now);
-        assert_eq!(turn.wait(SPARQL, now), seconds(40));
-        let now = sent + seconds(110);
-        turn.done(SPARQL, sent, now);
-        assert_eq!(turn.wait(SPARQL, now), LONGEST_REST);
-    }
-
     /// A server that answers one request with this status and these headers, then `body`; it gives the head of the request.
     fn answering(head: &'static str, body: Vec<u8>) -> (String, std::thread::JoinHandle<String>) {
-        use std::io::Write;
+        use std::io::{Read, Write};
         let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
         let root = format!("http://{}", listener.local_addr().unwrap());
         let server = std::thread::spawn(move || {
@@ -711,38 +665,18 @@ mod tests {
     }
 
     #[test]
-    fn both_compressions_wikimedia_asks_for_are_accepted_and_read() {
-        use std::io::Write;
-        let json = br#"{"boolean": true}"#;
-        let level = flate2::Compression::default();
-        let mut gzip = flate2::write::GzEncoder::new(Vec::new(), level);
-        gzip.write_all(json).unwrap();
-        let mut deflate = flate2::write::ZlibEncoder::new(Vec::new(), level);
-        deflate.write_all(json).unwrap();
-        for (head, body) in [
-            ("200 OK", json.to_vec()),
-            ("200 OK\r\nContent-Encoding: gzip", gzip.finish().unwrap()),
-            (
-                "200 OK\r\nContent-Encoding: deflate",
-                deflate.finish().unwrap(),
-            ),
-        ] {
-            let (root, server) = answering(head, body);
-            let mut lookup = WikidataLookup {
-                pace: Pace::default(),
-                ..WikidataLookup::new(None, false)
-            };
-            assert_eq!(
-                lookup.get_from(&root, &[]),
-                Ok(json!({"boolean": true})),
-                "{head}"
-            );
-            let request = server.join().unwrap();
-            assert!(
-                request.contains("\r\naccept-encoding: gzip,deflate\r\n"),
-                "{request}"
-            );
-        }
+    fn a_question_that_is_cut_is_not_asked_again() {
+        let body = br#"{"errorType": "gateway_timeout", "message": "Operation timed out."}"#;
+        let (root, server) = answering("504 Gateway Timeout", body.to_vec());
+        let mut lookup = WikidataLookup {
+            pace: Pace::default(),
+            ..WikidataLookup::new(None, false)
+        };
+        assert_eq!(lookup.get_from(&root, &[]), Err(LookupError::Status(504)));
+        assert_eq!(lookup.requests, 1);
+        server.join().unwrap();
+        // The page of a gateway in trouble is no answer of the service: the request is tried again.
+        assert!(!was_cut("<h1>504 Gateway Timeout</h1>"));
     }
 
     #[test]

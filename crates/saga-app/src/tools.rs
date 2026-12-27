@@ -1369,10 +1369,6 @@ pub(crate) fn pause_text(state: &LookupState, now: std::time::Instant) -> Option
     state.pause.as_ref().map(|(until, reason)| {
         let seconds = until.saturating_duration_since(now).as_secs_f32().ceil() as u64;
         let why = match reason {
-            PauseReason::Rest => {
-                return tr("Pause of %d s between two questions, so as not to press Wikidata")
-                    .replace("%d", &seconds.to_string());
-            }
             PauseReason::SlowDown => tr("Wikidata asks to slow down"),
             PauseReason::Unavailable(status) => {
                 tr("Wikidata is unavailable for a moment (HTTP %d)")

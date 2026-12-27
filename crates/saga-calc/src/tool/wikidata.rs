@@ -302,8 +302,6 @@ pub enum PauseReason {
     Unavailable(u16),
     /// `maxlag` or "too busy": Wikidata's servers are busy.
     Busy,
-    /// Saga rests after a question that took long, to stay within what Wikidata allows.
-    Rest,
 }
 
 /// Where a lookup stands, for the progress line: shared between the thread that looks up and the window.

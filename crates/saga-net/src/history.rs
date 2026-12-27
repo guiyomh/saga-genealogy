@@ -8,8 +8,10 @@ use serde_json::Value;
 
 use crate::wikidata::{SPARQL, WikidataLookup};
 
-/// What the query service answers to a question it cut after its minute: this one is too heavy, the next may pass.
-const CUT: LookupError = LookupError::Status(500);
+/// Whether the query service failed on this question alone, so that the next may pass: it cut it after its minute (`504`), or its engine gave it up (`500`).
+fn is_too_heavy(error: &LookupError) -> bool {
+    matches!(error, LookupError::Status(500 | 504))
+}
 
 impl HistorySource for WikidataLookup {
     fn watch(&mut self, status: LookupStatus) {
@@ -24,7 +26,7 @@ impl HistorySource for WikidataLookup {
         }
         self.get_from(SPARQL, &[("query", query), ("format", "json")])
             .map_err(|error| {
-                if error == CUT {
+                if is_too_heavy(&error) {
                     SourceError::TooHeavy(error.to_string())
                 } else {
                     SourceError::Stopped(error)

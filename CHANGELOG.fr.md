@@ -10,7 +10,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ### Corrections
 
-- **L'histoire des lieux** est demandée à Wikidata à un rythme plus lent, qui respecte sa limite par ordinateur. S'il refuse quand même, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
+- **L'histoire des lieux** est demandée au nouveau service de recherche de Wikidata : l'ancien, qui ferme en juin 2027, refusait presque toutes les demandes de Saga. Si Wikidata demande un jour d'attendre, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
 - Une source ou une citation dont l'enregistrement a été refusé, puis refait, n'a plus sa note en double.
 - Un arbre qu'un import n'a pas pu lire reste ouvert tel qu'il était, là où il pouvait se retrouver vide et verrouillé.
 - **Vérifier et réparer** qui s'arrête sur une erreur ne change rien ; auparavant, la moitié de ses corrections pouvait être écrite par le changement suivant.
