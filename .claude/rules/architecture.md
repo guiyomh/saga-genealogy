@@ -8,7 +8,7 @@ paths:
 
 `docs/architecture.md` describes the layers and says where new code goes. Read it before adding a crate, a dependency between crates, or a module.
 
-- Dependencies point down: show (`saga-app`, `saga-cli`), act (`saga-usecases`), know how (`saga-calc`, `saga-reports`, `saga-gedcom`, `saga-xml`, `saga-net`…), keep (`saga-db`), name (`saga-model`, `saga-date`, `saga-i18n`). Ask the user before adding a dependency between two crates.
+- Dependencies point down: show (`saga-app`, `saga-cli`), act (`saga-usecases`), know how (`saga-calc`, `saga-reports`, `saga-gedcom`, `saga-xml`, `saga-net`…), keep (`saga-db`), name (`saga-model`, `saga-date`, `saga-i18n`). Ask the user before adding a dependency between two crates. `just layers-check` enforces the direction: it knows the layer of each crate and the dependencies allowed inside a layer.
 - A rule exists once. Before writing one in `saga-app` or `saga-cli`, look for it in the other; if both need it, it goes below them.
 - No transaction in `saga-app` or `saga-cli`: what opens, changes, imports or exports a tree goes in `saga-usecases`. `just layers-check` enforces it.
 - A transaction goes through `DbGeneric::with_txn`, which takes everything back when the work fails; after a bare `transaction_begin`, every error must reach `transaction_abort`.

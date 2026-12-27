@@ -2,11 +2,11 @@
 
 #![allow(dead_code)]
 
-pub mod schema {
+pub(crate) mod schema {
     use serde_json::Value;
 
     /// The JSON Schema keywords the Gramps schemas use (`type`, `enum`, `properties`, `items`, `maxLength`, `minimum`, `maximum`, `minItems`, `maxItems`, `oneOf`), checked as `jsonschema.validate` does; `title` and `format` (not asserted by default) are annotations. Returns the path and the reason of each violation.
-    pub fn violations(
+    pub(crate) fn violations(
         instance: &Value,
         schema: &Value,
         path: &str,
@@ -137,7 +137,7 @@ pub mod schema {
     }
 
     /// `jsonschema.validate` as a result: `Ok` when `instance` is valid against `schema`, the violations otherwise.
-    pub fn validate(schema: &Value, instance: &Value) -> Result<(), Vec<(String, String)>> {
+    pub(crate) fn validate(schema: &Value, instance: &Value) -> Result<(), Vec<(String, String)>> {
         let mut out = Vec::new();
         violations(instance, schema, "", &mut out);
         if out.is_empty() { Ok(()) } else { Err(out) }

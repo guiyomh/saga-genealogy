@@ -11,7 +11,7 @@ use saga_model::surname::Surname;
 use serde_json::{Value, json};
 
 /// A `Name` from `name_state` of `display_fixture.py`.
-pub fn make_name(state: &Value) -> Name {
+pub(crate) fn make_name(state: &Value) -> Name {
     let s = |i: usize| state[i].as_str().unwrap().to_owned();
     let mut name = Name::new();
     name.first_name = s(0);
@@ -36,7 +36,7 @@ pub fn make_name(state: &Value) -> Name {
 }
 
 /// A result as the fixture records it: the text, or `["raise", <exception>]`.
-pub fn outcome(result: Result<String, NameDisplayError>) -> Value {
+pub(crate) fn outcome(result: Result<String, NameDisplayError>) -> Value {
     match result {
         Ok(text) => json!(text),
         Err(err) => {
@@ -52,7 +52,7 @@ pub fn outcome(result: Result<String, NameDisplayError>) -> Value {
 }
 
 /// `functions_of` of the fixture.
-pub fn functions_of(nd: &NameDisplay, db: &dyn ReadDb, name: &Name) -> Value {
+pub(crate) fn functions_of(nd: &NameDisplay, db: &dyn ReadDb, name: &Name) -> Value {
     json!({
         "display_name": outcome(nd.display_name(Some(name))),
         "sorted_name": outcome(nd.sorted_name(name)),
@@ -66,7 +66,7 @@ pub fn functions_of(nd: &NameDisplay, db: &dyn ReadDb, name: &Name) -> Value {
 }
 
 /// `names_section` of the fixture, compared entry by entry; the differences found.
-pub fn names_section(
+pub(crate) fn names_section(
     nd: &NameDisplay,
     db: &dyn ReadDb,
     section: &Value,
@@ -99,7 +99,7 @@ pub fn names_section(
 }
 
 /// Fail with the first differences.
-pub fn report(section: &str, failures: &[String]) {
+pub(crate) fn report(section: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{section}: {} differ:\n{}",
@@ -113,7 +113,7 @@ pub fn report(section: &str, failures: &[String]) {
     );
 }
 
-pub fn strings(value: &Value) -> Vec<String> {
+pub(crate) fn strings(value: &Value) -> Vec<String> {
     value
         .as_array()
         .unwrap()

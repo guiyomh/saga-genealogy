@@ -14,7 +14,7 @@ use super::words::{Words, capital};
 
 /// A thing told, with the year it stands beside.
 #[derive(Debug, Clone, Default)]
-pub struct Told {
+pub(super) struct Told {
     /// Its place in the order of the life.
     sort: i64,
     pub year: String,
@@ -38,7 +38,7 @@ fn named(cx: &Cx, person: &Person) -> String {
 }
 
 /// A sentence without its full stop, with the place and the date. `year` writes the year too; without it, the reader sees it in the margin.
-pub fn event(w: &Words, what: &str, fact: &Fact, year: bool) -> String {
+pub(super) fn event(w: &Words, what: &str, fact: &Fact, year: bool) -> String {
     let mut text = what.to_owned();
     if !fact.place.is_empty() {
         text = w.fill("%s in %s|place", &[&text, &fact.place]);
@@ -58,7 +58,7 @@ pub fn event(w: &Words, what: &str, fact: &Fact, year: bool) -> String {
 }
 
 /// "He is the son of Émile Marchand and Rose Gautier", or nothing without parents.
-pub fn parents(w: &Words, gender: Gender, names: &[String]) -> String {
+pub(super) fn parents(w: &Words, gender: Gender, names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => {
@@ -81,7 +81,7 @@ pub fn parents(w: &Words, gender: Gender, names: &[String]) -> String {
 }
 
 /// What happens in a birth, a death, a wedding…, said of someone; `None` for the events that are only named.
-pub fn verb(w: &Words, code: i32, who: &str, gender: Gender) -> Option<String> {
+pub(super) fn verb(w: &Words, code: i32, who: &str, gender: Gender) -> Option<String> {
     let id = match code {
         EventType::BIRTH => "%s is born",
         EventType::DEATH => "%s dies",
@@ -131,7 +131,7 @@ fn small(text: &str) -> Vec<Para> {
 }
 
 /// The life, year after year.
-pub fn life(cx: &Cx, life: &Life) -> Vec<Told> {
+pub(super) fn life(cx: &Cx, life: &Life) -> Vec<Told> {
     let w = &cx.words;
     let person = &life.person;
     let gender = person.gender;

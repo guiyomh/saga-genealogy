@@ -35,7 +35,7 @@ use crate::pyconv::{py_int, py_strip};
 use crate::tr;
 
 /// A `SrcAttribute` of the type and value.
-pub fn src_attr(attr_type: &str, value: String) -> SrcAttribute {
+pub(super) fn src_attr(attr_type: &str, value: String) -> SrcAttribute {
     let mut sattr = SrcAttribute::new();
     sattr.r#type = SrcAttributeType::from_string(attr_type);
     sattr.value = value;

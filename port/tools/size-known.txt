@@ -1,0 +1,27 @@
+# The sources longer than the ceiling of port/tools/size-check.py when the check was written, with their length in lines.
+# A file listed here may shrink, never grow. Lower its number when it shrinks; remove its line once it is under the ceiling.
+1771 crates/saga-app/src/editor.rs
+3098 crates/saga-app/src/list_view.rs
+2693 crates/saga-app/src/preferences.rs
+1725 crates/saga-app/src/record_editor.rs
+2078 crates/saga-app/src/reports_view.rs
+2780 crates/saga-app/src/sheet_view.rs
+2087 crates/saga-app/src/tree_view.rs
+1590 crates/saga-calc/src/relationship/mod.rs
+1961 crates/saga-calc/src/tool/check.rs
+2087 crates/saga-calc/src/tool/normalizeplaces.rs
+1648 crates/saga-chart/src/typeset.rs
+2108 crates/saga-date/src/date.rs
+1573 crates/saga-date/src/dateparser.rs
+2113 crates/saga-db/src/generic.rs
+1982 crates/saga-reports/src/docgen/pdfdoc.rs
+2296 crates/saga-reports/src/libs/libnarrate.rs
+1512 crates/saga-reports/src/textreport/detancestralreport.rs
+1704 crates/saga-reports/src/textreport/detdescendantreport.rs
+1641 crates/saga-reports/src/textreport/familygroup.rs
+1539 crates/saga-reports/src/textreport/indivcomplete.rs
+1594 crates/saga-reports/src/themed/album.rs
+2141 crates/saga-reports/src/themed/lignees.rs
+1697 crates/saga-reports/src/themed/model.rs
+1657 crates/saga-reports/src/themed/recit.rs
+3831 crates/saga-xml/src/importxml.rs

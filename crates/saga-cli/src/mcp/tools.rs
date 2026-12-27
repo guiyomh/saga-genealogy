@@ -48,7 +48,7 @@ const IMAGE_SIDE: u32 = 1568;
 const JPEG_QUALITY: u8 = 85;
 
 /// What the tools read.
-pub struct Tree<'a> {
+pub(super) struct Tree<'a> {
     pub db: &'a dyn ReadDb,
     pub paths: &'a MediaPaths,
     pub title: &'a str,
@@ -58,7 +58,7 @@ pub struct Tree<'a> {
 }
 
 /// Why a tool has no answer: a sentence for the assistant.
-pub struct Refusal(pub String);
+pub(super) struct Refusal(pub String);
 
 impl From<DbError> for Refusal {
     fn from(error: DbError) -> Self {
@@ -66,7 +66,7 @@ impl From<DbError> for Refusal {
     }
 }
 
-pub type Answer = Result<Value, Refusal>;
+pub(super) type Answer = Result<Value, Refusal>;
 
 const NAMES: [&str; 12] = [
     "tree_summary",
@@ -83,12 +83,12 @@ const NAMES: [&str; 12] = [
     "search_sources",
 ];
 
-pub fn exists(name: &str) -> bool {
+pub(super) fn exists(name: &str) -> bool {
     NAMES.contains(&name)
 }
 
 /// The tools that read, for `tools/list`: always in the same order.
-pub fn list() -> Vec<Value> {
+pub(super) fn list() -> Vec<Value> {
     let id = |what: &str| json!({"type": "string", "description": what});
     let paged = |mut properties: Value| {
         properties["offset"] =
@@ -217,12 +217,12 @@ pub fn list() -> Vec<Value> {
 }
 
 /// An answer that says why there is none, which the assistant reads.
-pub fn failure(message: &str) -> Value {
+pub(super) fn failure(message: &str) -> Value {
     json!({"content": [{"type": "text", "text": message}], "isError": true})
 }
 
 /// The result of `tools/call`.
-pub fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
+pub(super) fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
     let mut picture = None;
     let answer = match name {
         "tree_summary" => tree.summary(),
@@ -252,7 +252,7 @@ pub fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
     }
 }
 
-pub fn text_of(arguments: &Value, key: &str) -> Result<String, Refusal> {
+pub(super) fn text_of(arguments: &Value, key: &str) -> Result<String, Refusal> {
     arguments[key]
         .as_str()
         .map(|text| text.trim().to_owned())
@@ -868,7 +868,7 @@ impl Tree<'_> {
     }
 
     /// All the assistant may see of an object: the answer of the tool that reads it.
-    pub fn show(&self, what: &Object) -> Answer {
+    pub(super) fn show(&self, what: &Object) -> Answer {
         let arguments = json!({"id": what.id});
         match what.class {
             ObjKey::Person => self.person(&arguments),
@@ -884,7 +884,7 @@ impl Tree<'_> {
     }
 
     /// An object in short: its class, its ID and what it is; refused when the assistant does not see it.
-    pub fn name(&self, what: &Object) -> Answer {
+    pub(super) fn name(&self, what: &Object) -> Answer {
         let (db, id) = (self.db, what.id.as_str());
         let (class, handle) = match what.class {
             ObjKey::Person => ("Person", db.get_person_from_saga_id(id)?.map(|o| o.handle)),

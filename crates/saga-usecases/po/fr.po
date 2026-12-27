@@ -7891,3 +7891,12 @@ msgstr "%d groupes de lieux semblent être le même lieu écrit autrement."
 
 msgid "See them"
 msgstr "Les voir"
+
+msgid "Saga could not read all of this tree"
+msgstr "Saga n'a pas pu lire tout cet arbre"
+
+msgid "What is shown may be incomplete. Close the tree and open it again; if this comes back, go back to a backup."
+msgstr "Ce qui est affiché peut être incomplet. Fermez l'arbre et rouvrez-le ; si cela revient, repartez d'une sauvegarde."
+
+msgid "Hide"
+msgstr "Masquer"

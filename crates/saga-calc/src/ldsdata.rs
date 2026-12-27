@@ -3,7 +3,7 @@
 //! Generated from Gramps 6.0.8 `data/lds.xml`; `upstream/` is not in the repository, so the table is.
 
 /// `(name, code)` for each `<code>` of each `<temple>`.
-pub const TEMPLE_CODES: &[(&str, &str)] = &[
+pub(crate) const TEMPLE_CODES: &[(&str, &str)] = &[
     ("Aba, Nigeria", "ABA"),
     ("Accra, Ghana", "ACCRA"),
     ("Adelaide, Australia", "ADELA"),

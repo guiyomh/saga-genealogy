@@ -160,19 +160,19 @@ pub struct Theme {
 /// Saga's colours, as the interface uses them (`crates/saga-app/src/theme.rs`).
 mod colors {
     use crate::scene::Color;
-    pub const ACCENT: Color = Color::hex(0x0f6a62);
-    pub const INK: Color = Color::hex(0x1d2521);
-    pub const MUTED: Color = Color::hex(0x6b7570);
-    pub const LINE: Color = Color::hex(0xdfe3de);
-    pub const MALE: Color = Color::hex(0x3b6ea8);
-    pub const FEMALE: Color = Color::hex(0xa8456b);
-    pub const UNKNOWN: Color = Color::hex(0x8a918d);
-    pub const SEPIA: Color = Color::hex(0x8a6d4b);
-    pub const BARK: Color = Color::hex(0x6b4f36);
-    pub const LEAF: Color = Color::hex(0x4f7f3a);
-    pub const LEAF_DEEP: Color = Color::hex(0x2f6b45);
-    pub const LEAF_OLIVE: Color = Color::hex(0x8a8f2e);
-    pub const LEAF_GREY: Color = Color::hex(0x7d8f78);
+    pub(super) const ACCENT: Color = Color::hex(0x0f6a62);
+    pub(super) const INK: Color = Color::hex(0x1d2521);
+    pub(super) const MUTED: Color = Color::hex(0x6b7570);
+    pub(super) const LINE: Color = Color::hex(0xdfe3de);
+    pub(super) const MALE: Color = Color::hex(0x3b6ea8);
+    pub(super) const FEMALE: Color = Color::hex(0xa8456b);
+    pub(super) const UNKNOWN: Color = Color::hex(0x8a918d);
+    pub(super) const SEPIA: Color = Color::hex(0x8a6d4b);
+    pub(super) const BARK: Color = Color::hex(0x6b4f36);
+    pub(super) const LEAF: Color = Color::hex(0x4f7f3a);
+    pub(super) const LEAF_DEEP: Color = Color::hex(0x2f6b45);
+    pub(super) const LEAF_OLIVE: Color = Color::hex(0x8a8f2e);
+    pub(super) const LEAF_GREY: Color = Color::hex(0x7d8f78);
 }
 
 impl Theme {

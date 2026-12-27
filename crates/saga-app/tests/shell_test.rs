@@ -368,3 +368,49 @@ async fn delete_undo_redo(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("rail-menu").is_none());
     workspace.read_with(&cx, |ws, _| assert!(ws.tree().is_none()));
 }
+
+/// A read of the tree that fails where Saga has no error to return is told at once, in a band over the window, with the error of the storage; "Hide" takes the band away, and a tree that reads well shows none (`port/notes.md`, M9).
+#[gpui::test]
+async fn a_tree_that_cannot_be_read_says_so_at_once(cx: &mut TestAppContext) {
+    init(cx);
+    let dir = TempDir::new("read-fault");
+    let path = example_saga(&dir.file("example.saga"));
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+
+    let tree = session::open_tree(&path, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.read_fault(), None));
+    assert!(cx.debug_bounds("read-fault").is_none());
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+    cx.run_until_parked();
+
+    // The storage of this tree answers no more: every read fails.
+    let mut tree = session::open_tree(&path, false).unwrap();
+    tree.db.close().unwrap();
+    assert_eq!(tree.db.get_number_of_people(), 0);
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(
+            ws.read_fault().map(ToString::to_string).as_deref(),
+            Some("the tree is closed")
+        );
+    });
+    let hide = cx
+        .debug_bounds("read-fault-hide")
+        .expect("the band is shown");
+    cx.simulate_click(hide.center(), Modifiers::none());
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| assert_eq!(ws.read_fault(), None));
+    assert!(cx.debug_bounds("read-fault").is_none());
+}
