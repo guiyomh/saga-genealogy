@@ -14,7 +14,7 @@ use super::wikidata::{
 };
 use super::{AreaKind, Category, HistoryEvent};
 use crate::tool::normalizeplaces::{Level, SEARCH_LANGUAGES, level};
-use crate::tool::wikidata::{Entity, LookupStatus};
+use crate::tool::wikidata::{Entity, LookupError, LookupStatus};
 
 /// Why Wikidata gave no answer.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -22,7 +22,7 @@ pub enum SourceError {
     /// The question was too heavy for the service, which cut it: this area has no answer, the next one may.
     TooHeavy(String),
     /// Wikidata cannot be reached or asks to slow down: nothing more is asked.
-    Stopped(String),
+    Stopped(LookupError),
 }
 
 /// What [`fetch`] asks of Wikidata.
@@ -50,7 +50,7 @@ pub struct Outcome {
     /// The names that are no country on Wikidata.
     pub unknown: Vec<String>,
     /// Why the run ended before its last area.
-    pub stopped: Option<String>,
+    pub stopped: Option<LookupError>,
 }
 
 /// The most classes in one question.
@@ -186,7 +186,11 @@ pub fn fetch(
                         }
                         id
                     }
-                    Err(SourceError::TooHeavy(error) | SourceError::Stopped(error)) => {
+                    Err(SourceError::TooHeavy(error)) => {
+                        outcome.stopped = Some(LookupError::Other(error));
+                        break;
+                    }
+                    Err(SourceError::Stopped(error)) => {
                         outcome.stopped = Some(error);
                         break;
                     }
@@ -261,7 +265,9 @@ mod tests {
         fn sparql(&mut self, query: &str) -> Result<Value, SourceError> {
             self.asked.push(query.to_owned());
             if self.down {
-                return Err(SourceError::Stopped("no network".to_owned()));
+                return Err(SourceError::Stopped(LookupError::Unreachable(
+                    "no network".to_owned(),
+                )));
             }
             if self
                 .heavy
@@ -445,7 +451,10 @@ mod tests {
             item("Q183", AreaKind::Country),
         ];
         let outcome = run(&mut store, &mut fake, &areas, false, 300);
-        assert_eq!(outcome.stopped.as_deref(), Some("no network"));
+        assert_eq!(
+            outcome.stopped,
+            Some(LookupError::Unreachable("no network".to_owned()))
+        );
         assert_eq!(fake.asked.len(), 1);
         // Nothing is kept of an area that was not answered: it is still to ask.
         assert_eq!(store.request("Q31").unwrap(), None);

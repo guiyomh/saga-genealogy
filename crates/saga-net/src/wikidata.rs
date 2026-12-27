@@ -4,7 +4,8 @@
 
 use std::collections::BTreeMap;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::sync::{Arc, LazyLock, Mutex, MutexGuard, PoisonError};
+use std::time::{Duration, Instant, SystemTime};
 
 use saga_calc::tool::wikidata::{
     Entity, LookupError, LookupStatus, PauseReason, PlaceLookup, trim,
@@ -24,7 +25,7 @@ pub struct WikidataLookup {
     agent: Option<ureq::Agent>,
     /// How Wikidata can reach the user, in the User-Agent: the researcher's email of the preferences, when there is one.
     contact: Option<String>,
-    last: Option<Instant>,
+    pace: Pace,
     /// The number of requests sent, for the progress line.
     pub requests: usize,
     status: LookupStatus,
@@ -41,19 +42,90 @@ pub const MAX_AGE: Duration = Duration::from_secs(183 * 24 * 3600);
 /// The most items in one `wbgetentities`.
 const BATCH: usize = 50;
 
+/// The longest rest after a question to the query service.
+const LONGEST_REST: Duration = Duration::from_secs(60);
+/// The rests worth a word in the progress line.
+const TOLD_REST: Duration = Duration::from_secs(2);
+
 /// The longest wait Saga makes by itself after a refusal, in seconds: past it, Wikidata has set the client aside, and asking again sooner makes that last.
 const LONGEST_WAIT: u64 = 120;
 
-/// The seconds to wait before attempt `attempt + 1`, after a `429`, `502`, `503` or `504` that asks for `asked` seconds (`Retry-After`); or why the request is given up: after five attempts, and at once when the wait asked is longer than [`LONGEST_WAIT`], which is never cut short.
-pub(crate) fn wait_after(status: u16, asked: Option<u64>, attempt: u64) -> Result<u64, String> {
+/// When Wikidata may be asked again.
+#[derive(Debug, Default)]
+struct Turn {
+    /// The earliest next request, and the earliest next question to the query service.
+    next: Option<Instant>,
+    next_query: Option<Instant>,
+    /// Until when Wikidata refuses everything. A time of the clock, which goes on while the computer sleeps.
+    refused_until: Option<SystemTime>,
+}
+
+impl Turn {
+    /// How long to wait at `now` before a request to `url`.
+    fn wait(&self, url: &str, now: Instant) -> Duration {
+        let query = self.next_query.filter(|_| url == SPARQL);
+        self.next
+            .max(query)
+            .map(|next| next.saturating_duration_since(now))
+            .unwrap_or_default()
+    }
+
+    /// Note that a request to `url` ended at `now` after `took`. The query service allows a client (User-Agent and address) 60 seconds of work in every 60: resting as long as the question took uses half of that at most.
+    fn done(&mut self, url: &str, now: Instant, took: Duration) {
+        self.next = self.next.max(Some(now + SPACING));
+        if url == SPARQL {
+            self.next_query = Some(now + took.clamp(SPACING, LONGEST_REST));
+        }
+    }
+
+    /// The end of the refusal under way at `now`.
+    fn refusal(&self, now: SystemTime) -> Option<SystemTime> {
+        self.refused_until.filter(|until| *until > now)
+    }
+}
+
+/// The turn, shared by the searches: the one that holds it is the only one to ask.
+#[derive(Clone, Default)]
+struct Pace(Arc<Mutex<Turn>>);
+
+impl Pace {
+    fn lock(&self) -> MutexGuard<'_, Turn> {
+        self.0.lock().unwrap_or_else(PoisonError::into_inner)
+    }
+}
+
+/// Wikidata sees one client, whatever the number of searches: they all take their turn here.
+static PACE: LazyLock<Pace> = LazyLock::new(Pace::default);
+
+/// The seconds a `Retry-After` asks for. Wikimedia writes them with decimals at times ("11.000"); a header that cannot be read asks for the longest wait Saga makes, never for none.
+fn retry_after(header: &str) -> u64 {
+    match header.trim().parse::<f64>() {
+        Ok(seconds) if seconds.is_finite() && seconds >= 0. => seconds.ceil() as u64,
+        _ => LONGEST_WAIT,
+    }
+}
+
+/// What to do after a `429`, `502`, `503` or `504`.
+#[derive(Debug, PartialEq, Eq)]
+enum Next {
+    /// Ask again after this wait.
+    Again(Duration),
+    /// Ask nothing more before this wait is over.
+    Refused(Duration),
+    /// Give the request up.
+    GiveUp,
+}
+
+/// The seconds to wait before attempt `attempt + 1`, after a `429`, `502`, `503` or `504` that asks for `asked` seconds (`Retry-After`); or that the request is given up: after five attempts, and at once when the wait asked is longer than [`LONGEST_WAIT`], which is never cut short.
+fn wait_after(asked: Option<u64>, attempt: u64) -> Next {
     match asked {
-        Some(seconds) if seconds > LONGEST_WAIT => Err(format!(
-            "Wikidata: HTTP {status}, retry after {} min",
-            seconds.div_ceil(60)
-        )),
-        _ if attempt > 5 => Err(format!("Wikidata: HTTP {status}")),
-        Some(seconds) => Ok(seconds),
-        None => Ok(5 * attempt),
+        // A day at most, should the header be absurd.
+        Some(seconds) if seconds > LONGEST_WAIT => {
+            Next::Refused(Duration::from_secs(seconds.min(24 * 3600)))
+        }
+        _ if attempt > 5 => Next::GiveUp,
+        Some(seconds) => Next::Again(Duration::from_secs(seconds)),
+        None => Next::Again(Duration::from_secs(5 * attempt)),
     }
 }
 
@@ -67,13 +139,23 @@ pub fn contact(email: &str) -> Option<String> {
     fits.then(|| email.to_owned())
 }
 
-/// The User-Agent Wikimedia's policy asks for: the client, its version, what it does, how to reach its user, the library.
+/// Where Wikimedia can reach the authors of Saga: its policy asks every client for a contact.
+const HOME: &str = "https://github.com/guiyomh/saga-genealogy";
+
+/// The User-Agent Wikimedia's policy asks for: the client, its version, how to reach its authors, what it does, how to reach its user when they gave an email, the library.
 pub fn user_agent(contact: Option<&str>) -> String {
     let contact = contact.map(|c| format!("; {c}")).unwrap_or_default();
     format!(
-        "Saga/{} (genealogy software; place normalisation{contact}) ureq/3",
+        "Saga/{} ({HOME}; genealogy software{contact}) ureq/3",
         env!("CARGO_PKG_VERSION")
     )
+}
+
+/// What a request gave.
+enum Answer {
+    Value(Value),
+    /// To ask again after this wait, for this reason.
+    Later(Duration, PauseReason),
 }
 
 impl WikidataLookup {
@@ -84,7 +166,7 @@ impl WikidataLookup {
             offline,
             agent: None,
             contact: contact(saga_calc::utils_config::get_researcher().get_email()),
-            last: None,
+            pace: PACE.clone(),
             requests: 0,
             status: LookupStatus::default(),
         }
@@ -165,7 +247,7 @@ impl WikidataLookup {
         self.status.lock().pause = None;
     }
 
-    /// One request to `url`, spaced from the last; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most; a wait asked of more than two minutes ends the request ([`wait_after`]).
+    /// One request to `url`, in its turn; a `429`, `502`, `503` or `504`, or an API error that says the servers are busy, waits (as `Retry-After` says) and tries again, five times at most; a wait asked of more than two minutes ends the request ([`wait_after`]), and no other is sent before it is over.
     pub(crate) fn get_from(
         &mut self,
         url: &str,
@@ -179,77 +261,109 @@ impl WikidataLookup {
     fn ask(&mut self, url: &str, params: &[(&str, &str)]) -> Result<Value, LookupError> {
         let mut attempt = 0;
         loop {
-            if let Some(last) = self.last {
-                let since = last.elapsed();
-                if since < SPACING {
-                    std::thread::sleep(SPACING - since);
-                }
-            }
-            self.last = Some(Instant::now());
-            self.requests += 1;
-            {
-                let mut state = self.status.lock();
-                state.requests += 1;
-                state.asked = Some(Instant::now());
-            }
-            let mut request = self.agent().get(url).header(
-                "Accept",
-                "application/sparql-results+json, application/json",
-            );
-            for (key, value) in params {
-                request = request.query(*key, *value);
-            }
-            let mut response = request
-                .call()
-                .map_err(|e| LookupError(format!("Wikidata: {e}")))?;
-            let status = response.status().as_u16();
-            if matches!(status, 429 | 502 | 503 | 504) {
-                attempt += 1;
-                let asked = response
-                    .headers()
-                    .get("retry-after")
-                    .and_then(|v| v.to_str().ok())
-                    .and_then(|v| v.trim().parse::<u64>().ok());
-                let wait = wait_after(status, asked, attempt).map_err(LookupError)?;
-                let reason = if status == 429 {
-                    PauseReason::SlowDown
-                } else {
-                    PauseReason::Unavailable(status)
-                };
-                self.pause(Duration::from_secs(wait), reason, attempt + 1);
-                continue;
-            }
-            if status != 200 {
-                return Err(LookupError(format!("Wikidata: HTTP {status}")));
-            }
-            let body = response
-                .body_mut()
-                .with_config()
-                .limit(100_000_000)
-                .read_to_string()
-                .map_err(|e| LookupError(format!("Wikidata: {e}")))?;
-            let value: Value =
-                serde_json::from_str(&body).map_err(|e| LookupError(format!("Wikidata: {e}")))?;
-            if let Some(error) = value.get("error") {
-                let code = error
-                    .get("code")
-                    .and_then(Value::as_str)
-                    .unwrap_or_default();
-                if code == "maxlag" || code.contains("too-busy") {
-                    attempt += 1;
-                    if attempt > 5 {
-                        return Err(LookupError("Wikidata: server too busy".to_owned()));
-                    }
-                    self.pause(
-                        Duration::from_secs(5 * attempt),
-                        PauseReason::Busy,
-                        attempt + 1,
-                    );
-                    continue;
-                }
-                return Err(LookupError(format!("Wikidata: {error}")));
-            }
-            return Ok(value);
+            let (wait, reason) = match self.ask_once(url, params, attempt + 1)? {
+                Answer::Value(value) => return Ok(value),
+                Answer::Later(wait, reason) => (wait, reason),
+            };
+            attempt += 1;
+            self.pause(wait, reason, attempt + 1);
+        }
+    }
+
+    /// Wait for the turn, then send the request once: attempt number `attempt`.
+    fn ask_once(
+        &mut self,
+        url: &str,
+        params: &[(&str, &str)],
+        attempt: u64,
+    ) -> Result<Answer, LookupError> {
+        let pace = self.pace.clone();
+        let mut turn = pace.lock();
+        if let Some(until) = turn.refusal(SystemTime::now()) {
+            return Err(LookupError::Refused { until });
+        }
+        let wait = turn.wait(url, Instant::now());
+        if wait >= TOLD_REST {
+            self.pause(wait, PauseReason::Rest, attempt);
+        } else {
+            std::thread::sleep(wait);
+        }
+        let sent = Instant::now();
+        let answer = self.send(url, params, attempt);
+        turn.done(url, Instant::now(), sent.elapsed());
+        match &answer {
+            // The other searches wait too.
+            Ok(Answer::Later(wait, _)) => turn.next = turn.next.max(Some(Instant::now() + *wait)),
+            Err(LookupError::Refused { until }) => turn.refused_until = Some(*until),
+            _ => {}
+        }
+        answer
+    }
+
+    fn send(
+        &mut self,
+        url: &str,
+        params: &[(&str, &str)],
+        attempt: u64,
+    ) -> Result<Answer, LookupError> {
+        self.requests += 1;
+        {
+            let mut state = self.status.lock();
+            state.requests += 1;
+            state.asked = Some(Instant::now());
+        }
+        let mut request = self.agent().get(url).header(
+            "Accept",
+            "application/sparql-results+json, application/json",
+        );
+        for (key, value) in params {
+            request = request.query(*key, *value);
+        }
+        let unreachable = |e: &dyn std::fmt::Display| LookupError::Unreachable(e.to_string());
+        let mut response = request.call().map_err(|e| unreachable(&e))?;
+        let status = response.status().as_u16();
+        if matches!(status, 429 | 502 | 503 | 504) {
+            let asked = response
+                .headers()
+                .get("retry-after")
+                .map(|v| retry_after(v.to_str().unwrap_or_default()));
+            log::warn!("Wikidata: HTTP {status}, Retry-After {asked:?} s, attempt {attempt}");
+            let reason = if status == 429 {
+                PauseReason::SlowDown
+            } else {
+                PauseReason::Unavailable(status)
+            };
+            return match wait_after(asked, attempt) {
+                Next::Again(wait) => Ok(Answer::Later(wait, reason)),
+                Next::Refused(wait) => Err(LookupError::Refused {
+                    until: SystemTime::now() + wait,
+                }),
+                Next::GiveUp => Err(LookupError::Status(status)),
+            };
+        }
+        if status != 200 {
+            return Err(LookupError::Status(status));
+        }
+        let body = response
+            .body_mut()
+            .with_config()
+            .limit(100_000_000)
+            .read_to_string()
+            .map_err(|e| unreachable(&e))?;
+        let value: Value = serde_json::from_str(&body).map_err(|e| unreachable(&e))?;
+        let Some(error) = value.get("error") else {
+            return Ok(Answer::Value(value));
+        };
+        let code = error
+            .get("code")
+            .and_then(Value::as_str)
+            .unwrap_or_default();
+        if code != "maxlag" && !code.contains("too-busy") {
+            return Err(LookupError::Other(format!("Wikidata: {error}")));
+        }
+        match wait_after(None, attempt) {
+            Next::Again(wait) => Ok(Answer::Later(wait, PauseReason::Busy)),
+            _ => Err(LookupError::Busy),
         }
     }
 
@@ -470,19 +584,92 @@ mod tests {
 
     #[test]
     fn a_long_wait_asked_by_wikidata_is_never_cut_short() {
+        let seconds = Duration::from_secs;
         // A short wait is made, as asked.
-        assert_eq!(wait_after(429, Some(30), 1), Ok(30));
-        assert_eq!(wait_after(503, None, 2), Ok(10));
+        assert_eq!(wait_after(Some(30), 1), Next::Again(seconds(30)));
+        assert_eq!(wait_after(None, 2), Next::Again(seconds(10)));
         // A long one ends the request at once: asking again sooner would make the refusal last.
-        assert_eq!(
-            wait_after(429, Some(1000), 1),
-            Err("Wikidata: HTTP 429, retry after 17 min".to_owned())
-        );
+        assert_eq!(wait_after(Some(1000), 1), Next::Refused(seconds(1000)));
         // Five attempts at most.
-        assert_eq!(
-            wait_after(429, Some(30), 6),
-            Err("Wikidata: HTTP 429".to_owned())
-        );
+        assert_eq!(wait_after(Some(30), 6), Next::GiveUp);
+    }
+
+    #[test]
+    fn a_retry_after_that_cannot_be_read_still_makes_saga_wait() {
+        assert_eq!(retry_after("1000"), 1000);
+        assert_eq!(retry_after(" 11.000 "), 11);
+        assert_eq!(retry_after("0.2"), 1);
+        for odd in ["Sun, 27 Dec 2026 19:14:00 GMT", "", "-5", "NaN"] {
+            assert_eq!(retry_after(odd), LONGEST_WAIT, "{odd}");
+        }
+    }
+
+    #[test]
+    fn the_query_service_rests_as_long_as_it_worked() {
+        let now = Instant::now();
+        let seconds = Duration::from_secs;
+        let mut turn = Turn::default();
+        assert_eq!(turn.wait(SPARQL, now), Duration::ZERO);
+        turn.done(SPARQL, now, seconds(20));
+        assert_eq!(turn.wait(SPARQL, now), seconds(20));
+        assert_eq!(turn.wait(SPARQL, now + seconds(20)), Duration::ZERO);
+        // The API of the names is another service: only the least time between two requests.
+        assert_eq!(turn.wait(API, now), SPACING);
+        turn.done(SPARQL, now, Duration::ZERO);
+        assert_eq!(turn.wait(SPARQL, now), SPACING);
+        turn.done(SPARQL, now, seconds(110));
+        assert_eq!(turn.wait(SPARQL, now), LONGEST_REST);
+    }
+
+    /// A server that answers one request with `429` and this `Retry-After`.
+    fn refusing(retry_after: &'static str) -> (String, std::thread::JoinHandle<()>) {
+        use std::io::{Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let root = format!("http://{}", listener.local_addr().unwrap());
+        let server = std::thread::spawn(move || {
+            let (mut stream, _) = listener.accept().unwrap();
+            let mut head = Vec::new();
+            let mut buf = [0u8; 4096];
+            while !head.ends_with(b"\r\n\r\n") {
+                let n = stream.read(&mut buf).unwrap();
+                assert!(n > 0, "the request stops before its end");
+                head.extend_from_slice(&buf[..n]);
+            }
+            let answer = format!(
+                "HTTP/1.1 429 Too Many Requests\r\nRetry-After: {retry_after}\r\nContent-Length: 0\r\nConnection: close\r\n\r\n"
+            );
+            stream.write_all(answer.as_bytes()).unwrap();
+        });
+        (root, server)
+    }
+
+    #[test]
+    fn no_search_asks_again_before_the_end_of_a_refusal() {
+        let (root, server) = refusing("1000");
+        let pace = Pace::default();
+        let lookup = || WikidataLookup {
+            pace: pace.clone(),
+            ..WikidataLookup::new(None, false)
+        };
+        let mut first = lookup();
+        let refused = first.get_from(&root, &[]).unwrap_err();
+        let LookupError::Refused { until } = refused else {
+            panic!("{refused:?}");
+        };
+        let left = until.duration_since(SystemTime::now()).unwrap();
+        assert!((990..=1000).contains(&left.as_secs()), "{left:?}");
+        server.join().unwrap();
+        // The server is gone: a request would fail otherwise. Another search is told the same, and sends nothing.
+        let mut second = lookup();
+        assert_eq!(second.get_from(&root, &[]), Err(refused));
+        assert_eq!((first.requests, second.requests), (1, 0));
+        // Once the wait is over, Wikidata is asked again.
+        pace.lock().refused_until = Some(SystemTime::now() - Duration::from_secs(1));
+        assert!(matches!(
+            second.get_from(&root, &[]),
+            Err(LookupError::Unreachable(_))
+        ));
+        assert_eq!(second.requests, 1);
     }
 
     #[test]
@@ -496,8 +683,15 @@ mod tests {
         assert_eq!(contact("a@b.org) evil"), None);
         let agent = user_agent(Some("a@example.org"));
         assert!(agent.starts_with("Saga/"));
-        assert!(agent.ends_with("(genealogy software; place normalisation; a@example.org) ureq/3"));
-        assert!(user_agent(None).ends_with("(genealogy software; place normalisation) ureq/3"));
+        assert!(agent.ends_with(
+            "(https://github.com/guiyomh/saga-genealogy; genealogy software; a@example.org) ureq/3"
+        ));
+        // Without an email, Wikimedia can still reach the authors of Saga.
+        assert!(
+            user_agent(None).ends_with(
+                "(https://github.com/guiyomh/saga-genealogy; genealogy software) ureq/3"
+            )
+        );
     }
 
     #[test]

@@ -4,6 +4,12 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+### Corrections
+
+- **The history of places** is asked of Wikidata at a slower pace, which respects its limit per computer. If it still refuses, the message gives the hour and the day to run the search again, instead of a wait without a date.
+
 ## 0.2.0 (December 2026)
 
 Your trees, settings and filters of version 0.1.0 are kept as they are.

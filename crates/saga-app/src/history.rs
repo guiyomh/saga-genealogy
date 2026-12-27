@@ -5,14 +5,14 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use saga_calc::ReadDb;
 use saga_calc::history::fetch::{HistorySource, Outcome, fetch};
 use saga_calc::history::places::{AreaLine, AreaRef, Known, item, known, tree_areas, visits};
 use saga_calc::history::store::Store;
 use saga_calc::history::{AreaEvents, AreaKind, HistoryEvent, Shown, WORLD, Ymd, select};
-use saga_calc::tool::wikidata::{LookupState, LookupStatus};
+use saga_calc::tool::wikidata::{LookupError, LookupState, LookupStatus};
 use saga_date::Date;
 use saga_model::person::Person;
 use saga_net::wikidata::WikidataLookup;
@@ -338,6 +338,17 @@ pub fn search_progress(state: &LookupState, now: Instant) -> LookupProgress {
         pause: crate::tools::pause_text(state, now),
         working,
         share: (state.done as f32 / state.total.max(1) as f32).clamp(0.05, 1.),
+    }
+}
+
+/// What the preloading tool says at `now` of a search that `error` ended.
+pub fn stopped_text(error: &LookupError, now: SystemTime) -> String {
+    match error {
+        LookupError::Refused { until } if *until <= now => tr(
+            "The wait Wikidata asked for is over. What was found is kept: run the search again for the rest.",
+        ),
+        _ => tr("%s. What was found is kept: run the search again later for the rest.")
+            .replace("%s", &crate::tools::lookup_error_text(error)),
     }
 }
 

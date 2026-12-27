@@ -1087,7 +1087,7 @@ impl RecordEditor {
                             .await;
                     }
                     Err(mpsc::TryRecvError::Disconnected) => {
-                        break Err(saga_calc::tool::wikidata::LookupError(tr(
+                        break Err(saga_calc::tool::wikidata::LookupError::Other(tr(
                             "The lookup stopped.",
                         )));
                     }
@@ -1096,7 +1096,7 @@ impl RecordEditor {
             let _ = this.update(cx, |this, cx| {
                 this.suggest = match result {
                     Ok(found) => Suggest::Found(found),
-                    Err(error) => Suggest::Failed(error.to_string()),
+                    Err(error) => Suggest::Failed(crate::tools::lookup_error_text(&error)),
                 };
                 cx.notify();
             });

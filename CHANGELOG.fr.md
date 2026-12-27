@@ -4,6 +4,12 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+### Corrections
+
+- **L'histoire des lieux** est demandée à Wikidata à un rythme plus lent, qui respecte sa limite par ordinateur. S'il refuse quand même, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
+
 ## 0.2.0 (décembre 2026)
 
 Vos arbres, vos réglages et vos filtres de la version 0.1.0 sont repris tels quels.

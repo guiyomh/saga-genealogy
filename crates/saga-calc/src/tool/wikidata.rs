@@ -4,7 +4,7 @@
 
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
-use std::time::Instant;
+use std::time::{Instant, SystemTime};
 
 use serde_json::Value;
 
@@ -253,11 +253,32 @@ pub fn trim(value: &Value) -> Value {
 
 /// Why a lookup failed.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct LookupError(pub String);
+pub enum LookupError {
+    /// Wikidata refuses every question until then.
+    Refused { until: SystemTime },
+    /// The HTTP status that ended the lookup.
+    Status(u16),
+    /// Wikidata's servers are too busy, attempt after attempt.
+    Busy,
+    /// No answer came: no network, a time limit, an answer cut short.
+    Unreachable(String),
+    /// Anything else, in words.
+    Other(String),
+}
 
 impl std::fmt::Display for LookupError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.write_str(&self.0)
+        match self {
+            Self::Refused { until } => {
+                let left = until.duration_since(SystemTime::now()).unwrap_or_default();
+                let minutes = left.as_secs().div_ceil(60);
+                write!(f, "Wikidata: asks to wait {minutes} min")
+            }
+            Self::Status(status) => write!(f, "Wikidata: HTTP {status}"),
+            Self::Busy => f.write_str("Wikidata: server too busy"),
+            Self::Unreachable(error) => write!(f, "Wikidata: {error}"),
+            Self::Other(error) => f.write_str(error),
+        }
     }
 }
 
@@ -281,6 +302,8 @@ pub enum PauseReason {
     Unavailable(u16),
     /// `maxlag` or "too busy": Wikidata's servers are busy.
     Busy,
+    /// Saga rests after a question that took long, to stay within what Wikidata allows.
+    Rest,
 }
 
 /// Where a lookup stands, for the progress line: shared between the thread that looks up and the window.

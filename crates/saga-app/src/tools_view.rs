@@ -17,7 +17,7 @@ use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::path::PathBuf;
 use std::sync::{Arc, mpsc};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
 use gpui::{
     App, ClickEvent, ClipboardItem, Context, Entity, EventEmitter, FontWeight, PathPromptOptions,
@@ -566,8 +566,7 @@ impl ToolsView {
                     column = column.child(banner(
                         true,
                         Some(tr("The search stopped before the end")),
-                        tr("%s. What was found is kept: run the search again later for the rest.")
-                            .replace("%s", error),
+                        crate::history::stopped_text(error, SystemTime::now()),
                     ));
                 } else {
                     column = column.child(banner(
@@ -843,7 +842,7 @@ impl ToolsView {
                             .await;
                     }
                     Err(mpsc::TryRecvError::Disconnected) => {
-                        break Err(LookupError(tr("The lookup stopped.")));
+                        break Err(LookupError::Other(tr("The lookup stopped.")));
                     }
                 }
             };
@@ -873,7 +872,8 @@ impl ToolsView {
                 self.errors.insert(
                     tool,
                     format!(
-                        "{error}\n{}",
+                        "{}\n{}",
+                        tools::lookup_error_text(&error),
                         tr("Tick “Use only the answers kept from earlier runs” to work without Wikidata.")
                     ),
                 );
