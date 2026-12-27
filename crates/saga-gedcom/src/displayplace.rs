@@ -9,8 +9,8 @@ use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
 use saga_model::sagatype::SagaType;
 
-use crate::location::get_location_list;
 use crate::pyconv::py_int;
+use saga_calc::location::get_location_list;
 
 /// `PlaceFormat`.
 #[derive(Debug, Clone, PartialEq)]

@@ -41,6 +41,11 @@ pub fn is_python_space(c: char) -> bool {
     c.is_whitespace() || ('\u{1c}'..='\u{1f}').contains(&c)
 }
 
+/// Python `str.strip()`. The one version of it: the other crates use this one.
+pub fn py_strip(text: &str) -> &str {
+    text.trim_matches(is_python_space)
+}
+
 /// A Python dict built from (key, value) pairs: a repeated key keeps its first position and its last value.
 fn dict<K: PartialEq, V>(pairs: impl Iterator<Item = (K, V)>) -> Vec<(K, V)> {
     let mut out: Vec<(K, V)> = Vec::new();

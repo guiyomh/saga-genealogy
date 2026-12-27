@@ -671,9 +671,7 @@ fn strftime_now() -> String {
 }
 
 /// Python's `str.strip()`.
-pub(crate) fn py_strip(text: &str) -> &str {
-    text.trim_matches(|c: char| c.is_whitespace() || ('\x1c'..='\x1f').contains(&c))
-}
+pub(crate) use saga_model::sagatype::py_strip;
 
 /// `int(text)`.
 pub(crate) fn py_int(text: &str) -> Result<i64, ConfigError> {

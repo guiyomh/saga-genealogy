@@ -10,9 +10,7 @@ pub fn is_py_space(c: char) -> bool {
 }
 
 /// Python's `str.strip()`.
-pub fn py_strip(text: &str) -> &str {
-    text.trim_matches(is_py_space)
-}
+pub use saga_model::sagatype::py_strip;
 
 /// Python's `str.lstrip()`.
 pub fn py_lstrip(text: &str) -> &str {

@@ -42,10 +42,7 @@ fn first_second(first: &str, second: &str) -> String {
     percent_named(&template, &[("first", first), ("second", second)])
 }
 
-/// Python `str.strip()`.
-pub(crate) fn py_strip(s: &str) -> &str {
-    s.trim_matches(crate::sagatype::is_python_space)
-}
+pub(crate) use crate::sagatype::py_strip;
 
 /// `SurnameBase`: an object with a list of surnames.
 pub trait SurnameBase {

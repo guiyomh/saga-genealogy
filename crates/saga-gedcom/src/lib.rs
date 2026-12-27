@@ -14,7 +14,6 @@ pub mod importgeneweb;
 pub mod libformatting;
 pub mod libgedcom;
 pub mod libmixin;
-pub mod location;
 pub mod mimetypes;
 mod mimetypes_data;
 pub mod options;

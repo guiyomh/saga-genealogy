@@ -32,7 +32,7 @@ use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
-use saga_model::sagatype::{SagaType, is_python_space};
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surnamebase::SurnameBase;
 
@@ -102,10 +102,7 @@ fn cal_map(key: Option<&str>) -> Calendar {
     }
 }
 
-/// Python's `str.strip()`.
-fn py_strip(text: &str) -> &str {
-    text.trim_matches(is_python_space)
-}
+use saga_model::sagatype::py_strip;
 
 /// Python's `int(text)` for the digits of a date.
 fn py_int(text: &str) -> GwResult<i64> {

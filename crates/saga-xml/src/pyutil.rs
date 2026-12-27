@@ -13,9 +13,7 @@ pub fn rs(text: &str) -> String {
 }
 
 /// `str.strip()`.
-pub fn strip(text: &str) -> &str {
-    text.trim_matches(is_python_space)
-}
+pub use saga_model::sagatype::py_strip as strip;
 
 /// `str.splitlines()`: the line boundaries of Python, ends dropped.
 pub fn splitlines(text: &str) -> Vec<&str> {
