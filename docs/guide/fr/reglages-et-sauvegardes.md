@@ -24,7 +24,7 @@ Une sauvegarde sur le même disque ne protège pas d'une panne. De temps en temp
 
 ## Changer la langue
 
-Dans les Préférences, page **Général**, décochez **Suivre la langue du système** et choisissez une langue. Le changement s'applique au prochain lancement. Les textes propres à Saga n'existent pour l'instant qu'en français et en anglais ; ceux qui viennent de Gramps sont traduits dans plus de trente langues.
+Dans les Préférences, page **Général**, décochez **Suivre la langue du système** et choisissez une langue : faites défiler la liste, ou tapez les premières lettres de son nom. Une coche marque la langue choisie. Le changement s'applique au prochain lancement. Les textes propres à Saga n'existent pour l'instant qu'en français et en anglais ; ceux qui viennent de Gramps sont traduits dans plus de trente langues.
 
 ## Choisir l'écriture des noms et des dates
 

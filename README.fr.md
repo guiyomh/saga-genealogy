@@ -20,19 +20,19 @@ Saga est un logiciel gratuit, pour Mac, Windows et Linux, qui sert à construire
 
 ## Télécharger et installer
 
-> **La première version, 0.1.0, est en préparation.** Elle n'est pas encore à télécharger : elle paraîtra sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
+Prenez la dernière version sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases). Ce qui change de l'une à l'autre est dans les [Nouveautés](CHANGELOG.fr.md).
 
 | Votre ordinateur | Le fichier à choisir |
 |---|---|
-| Mac à processeur Apple (M1 ou plus récent) | `Saga-0.1.0.dmg` |
-| Windows 10 ou 11 | `Saga-0.1.0-setup.exe` |
-| Ubuntu 24.04 ou plus récent, Debian 13 ou plus récent | `saga-genealogy_0.1.0_amd64.deb` |
+| Mac à processeur Apple (M1 ou plus récent) | `Saga-….dmg` |
+| Windows 10 ou 11 | `Saga-…-setup.exe` |
+| Ubuntu 24.04 ou plus récent, Debian 13 ou plus récent | `saga-genealogy_…_amd64.deb` |
 
 **Sur Mac**, glissez Saga dans le dossier Applications. La première fois, macOS refuse de l'ouvrir : allez dans **Réglages Système**, **Confidentialité et sécurité**, puis cliquez sur **Ouvrir quand même**.
 
 **Sur Windows**, ouvrez le fichier. La première fois, Windows vous avertit : cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**.
 
-**Sur Ubuntu et Debian**, tapez `sudo apt install ./saga-genealogy_0.1.0_amd64.deb` dans le dossier du fichier.
+**Sur Ubuntu et Debian**, tapez `sudo apt install ./saga-genealogy_*_amd64.deb` dans le dossier du fichier.
 
 [L'installation pas à pas](docs/guide/fr/installer.md)
 
@@ -76,13 +76,13 @@ Dans **Rapports**, choisissez un arbre, une fiche ou une liste, et exportez-le e
 
 ### Demander à un assistant IA
 
-Reliez Claude Code à votre arbre : il y cherche ce que vous demandez, lit l'image d'un acte et prépare des corrections, que vous acceptez ou refusez. C'est facultatif, et ce qu'il lit est envoyé à l'entreprise qui le fait fonctionner. La version 0.1.0 ne contient pas encore cette fonction.
+Reliez Claude Code à votre arbre : il y cherche ce que vous demandez, lit l'image d'un acte et prépare des corrections, que vous acceptez ou refusez. C'est facultatif, et ce qu'il lit est envoyé à l'entreprise qui le fait fonctionner.
 
 [Travailler avec un assistant IA](docs/guide/fr/assistant-ia.md)
 
 ### Travailler à plusieurs
 
-Partagez votre arbre avec les autres ordinateurs de la maison : chacun le modifie depuis le sien, et voit aussitôt ce que font les autres. La version 0.1.0 ne contient pas encore cette fonction.
+Partagez votre arbre avec les autres ordinateurs de la maison : chacun le modifie depuis le sien, et voit aussitôt ce que font les autres.
 
 [Travailler à plusieurs sur le même arbre](docs/guide/fr/a-plusieurs.md)
 

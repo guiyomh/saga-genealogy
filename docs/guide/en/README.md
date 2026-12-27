@@ -6,7 +6,7 @@ This guide is for anyone who wants to research their family with Saga. You need 
 
 | Page | What it covers |
 |---|---|
-| [Install Saga](install.md) | Downloading, installing and opening Saga for the first time, on a Mac and on Linux |
+| [Install Saga](install.md) | Downloading, installing and opening Saga for the first time, on a Mac, Windows and Linux, and updating it |
 | [First steps](first-steps.md) | Starting a tree from scratch, adding people, finding your way around |
 | [Import and export](import-export.md) | Bringing a tree from Geneanet, Gramps or another program, and sending it elsewhere |
 | [Find and merge duplicates](duplicates.md) | People and records entered twice |

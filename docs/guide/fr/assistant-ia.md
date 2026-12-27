@@ -6,7 +6,7 @@ Vous pouvez demander à un assistant comme Claude de chercher dans votre arbre, 
 
 C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
 
-> **La version 0.1.0 ne contient pas encore cette fonction.** Elle arrivera avec la suivante.
+> Depuis la version 0.2.0.
 
 ## Ce que l'assistant peut faire
 

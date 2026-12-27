@@ -6,7 +6,7 @@ Ce guide s'adresse à vous qui voulez faire votre généalogie avec Saga. Aucune
 
 | Page | Ce que vous y trouverez |
 |---|---|
-| [Installer Saga](installer.md) | Télécharger, installer et ouvrir Saga pour la première fois, sur Mac et sur Linux |
+| [Installer Saga](installer.md) | Télécharger, installer et ouvrir Saga pour la première fois, sur Mac, Windows et Linux, et le mettre à jour |
 | [Premiers pas](premiers-pas.md) | Commencer un arbre de zéro, ajouter des personnes, trouver son chemin dans Saga |
 | [Importer et exporter](importer-exporter.md) | Reprendre un arbre de Geneanet, Gramps ou un autre logiciel, et l'envoyer ailleurs |
 | [Chercher et fusionner les doublons](doublons.md) | Les personnes et les actes entrés deux fois |

@@ -1430,6 +1430,9 @@ msgstr "Aucun lieu pour l'instant"
 msgid "No repository yet"
 msgstr "Aucun dépôt pour l'instant"
 
+msgid "No language found"
+msgstr "Aucune langue trouvée"
+
 msgid "No loop was found: no one is their own ancestor."
 msgstr "Aucune boucle trouvée : personne n'est son propre ancêtre."
 
