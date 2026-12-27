@@ -28,7 +28,7 @@ Run `just check` before committing. It runs, in order:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo deny check licenses
+cargo deny check
 python3 port/tools/ledger-check.py
 python3 port/tools/po-check.py
 python3 port/tools/layers-check.py

@@ -2,6 +2,8 @@
 //!
 //! Ports the translation interface Gramps uses everywhere (`gramps/gen/utils/grampstranslation.py`, `Translator.sgettext` and `ngettext`) and the process-wide locale Gramps keeps in `gramps/gen/const.py` (`GRAMPS_LOCALE`). [`English`] is the untranslated catalogue; [`Catalogue`] reads the Gramps `.po` files of the date languages, embedded at build time ([`Catalogue::for_language`]).
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 mod catalogue;

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that the interfaces do not change a tree themselves (`docs/architecture.md`).
 
-Fails if a source of `saga-app` or `saga-cli` opens a transaction, changes an object or writes a setting of the tree: what changes a tree is a function of `saga-usecases`, which every interface calls. The tests of these crates may, to prepare a tree. Undo and redo are not looked for: they replay what a use case did.
+Fails if a source of `saga-app` or `saga-cli` opens a transaction, changes an object or writes a setting of the tree: what changes a tree is a function of `saga-usecases`, which every interface calls. The tests of these crates may, to prepare a tree. Undo and redo are not looked for: they replay what a use case did. The writes of the shared tree are refused outside the two files that still hold them.
 """
 
 from __future__ import annotations
@@ -18,6 +18,12 @@ WRITES = {
     "writes a setting of the tree": re.compile(
         r"\.\s*(set_metadata|set_mediapath|set_default_person_handle|set_researcher|set_name_group_mapping|set_id_prefix|set_prefixes)\s*\(|\bdb\s*\.\s*name_formats\s*=[^=]"
     ),
+}
+# The shared tree is still written by the window, in these files only: they are to move to `saga-usecases`, and no other file may join them.
+SHARED = re.compile(r"\.\s*(save_since|set_watch|take_settings)\s*\(")
+SHARED_KNOWN = {
+    "crates/saga-app/src/collaboration.rs",
+    "crates/saga-app/src/joint_editing.rs",
 }
 COMMENT = re.compile(r"^[ \t]*//.*$", re.MULTILINE)
 
@@ -37,6 +43,13 @@ def main() -> int:
                     line = text.count("\n", 0, match.start()) + 1
                     call = "".join(match.group().split())
                     errors.append(f"{path.relative_to(ROOT)}:{line}: {what}: {call}")
+            if str(path.relative_to(ROOT)) not in SHARED_KNOWN:
+                for match in SHARED.finditer(text):
+                    line = text.count("\n", 0, match.start()) + 1
+                    call = "".join(match.group().split())
+                    errors.append(
+                        f"{path.relative_to(ROOT)}:{line}: writes the shared tree: {call}"
+                    )
 
     for error in errors:
         print(f"error: {error}", file=sys.stderr)

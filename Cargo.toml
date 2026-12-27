@@ -11,6 +11,8 @@ publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+# A `Result` is handled or passed on; `let _ =` says in the code that it is left.
+unused_must_use = "deny"
 
 [workspace.lints.clippy]
 all = { level = "warn", priority = -1 }

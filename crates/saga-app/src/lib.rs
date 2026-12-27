@@ -2,6 +2,8 @@
 //!
 //! The interface is new and ports no file of `gramps/gui` (`n/a` in the ledger). Where Gramps keeps a rule in its GTK code, the module that ports it names the Gramps file and function in its header. The view data (`session`) is built without GPUI and tested with plain `cargo test`; the views are tested with GPUI's headless test context.
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod about;

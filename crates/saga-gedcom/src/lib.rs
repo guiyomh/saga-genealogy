@@ -2,6 +2,8 @@
 //!
 //! Ports `gramps/plugins/lib/libgedcom.py` (the GEDCOM reader), `gramps/plugins/importer/importgedcom.py`, `gramps/plugins/export/exportgedcom.py`, `gramps/plugins/importer/importgeneweb.py`, and the utilities they use: `gramps/plugins/lib/libmixin.py`, `gramps/gen/utils/location.py`, `place.py`, `libformatting.py`, and part of `gramps/gen/display/place.py`.
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod displayplace;

@@ -1,4 +1,4 @@
-# cargo-deny configuration. Only `cargo deny check licenses` is required by CI.
+# cargo-deny configuration. CI runs `cargo deny check`: the licenses, the known vulnerabilities of the dependencies, and where they come from.
 # Saga is AGPL-3.0-only: every dependency must use a license compatible with it.
 
 [graph]
@@ -37,9 +37,21 @@ allow = [
 # Workspace crates are not published; their own license is still checked.
 ignore = false
 
+[advisories]
+# An advisory that does not reach Saga is listed here with the reason; the others fail the check until the dependency is updated.
+ignore = [
+    { id = "RUSTSEC-2026-0620", reason = "curve25519-dalek: only its AVX-512 backend is wrong, which needs a nightly compiler or a build flag Saga does not set" },
+    { id = "RUSTSEC-2026-0206", reason = "rustybuzz is unmaintained and has no successor yet; krilla, which writes the PDFs, depends on it" },
+    { id = "RUSTSEC-2026-0194", reason = "quick-xml 0.38 is left only in zbus_xml, which reads the D-Bus descriptions shipped with its own crates when Saga is compiled; saga-xml reads the users' files with 0.41" },
+    { id = "RUSTSEC-2026-0195", reason = "the same quick-xml 0.38 of zbus_xml, at compile time only" },
+]
+
 [bans]
-multiple-versions = "warn"
+# GPUI brings two versions of many crates: nothing Saga can settle.
+multiple-versions = "allow"
 wildcards = "deny"
+# The crates of the workspace depend on one another by path, without a version.
+allow-wildcard-paths = true
 
 [sources]
 unknown-registry = "deny"

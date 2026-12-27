@@ -12,7 +12,7 @@ workspace = true
 [dependencies]
 flate2 = "1"
 indexmap = "2"
-quick-xml = "0.38"
+quick-xml = "0.41"
 regex = "1"
 saga-calc = { path = "../saga-calc" }
 saga-date = { path = "../saga-date" }

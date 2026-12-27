@@ -2,6 +2,8 @@
 //!
 //! The model runs in a program of its own, `llama-mtmd-cli` of llama.cpp, which Saga starts for one image and which ends with it: its memory is given back, and its crash is not Saga's. [`Model::in_dir`] finds the program and the model's two files, [`Model::read`] reads an image. Nothing leaves the computer. The text is a draft: names, dates and ages are what the model misreads most, so the user corrects it before it is kept.
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod compare;

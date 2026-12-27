@@ -21,6 +21,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 ### Sécurité
 
 - Les images confiées à la lecture des écritures sont copiées dans un fichier que vous seul pouvez lire.
+- Les bibliothèques dont Saga se sert pour chiffrer un arbre partagé et lire les fichiers XML sont mises à jour pour les failles qui leur sont connues.
 - Saga ne demande que des adresses web (`http`, `https`), et borne ce qu'il accepte d'un autre ordinateur, d'un assistant et de la lecture des écritures.
 
 ## 0.2.0 (décembre 2026)

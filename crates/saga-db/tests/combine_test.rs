@@ -174,3 +174,117 @@ fn what_the_others_deleted_does_not_come_back() {
     assert_eq!(both(&typed, 0), Err(DbError::Changed));
     assert_eq!(both(&event, 0), Ok((0, false)));
 }
+
+/// The same change made by both is no conflict, and a record the editor did not start from is saved as typed.
+#[test]
+fn the_same_change_twice_is_no_conflict() {
+    let (mut db, handle, _) = tree();
+    let since = since(&db, &[(ObjKey::Person, &handle)]);
+    let mut mine = db.get_person_from_handle(&handle).unwrap();
+    let mut theirs = mine.clone();
+    theirs.primary_name.first_name = "Lise".to_owned();
+    save(&mut db, &theirs).unwrap();
+    mine.primary_name.first_name = "Lise".to_owned();
+    mine.primary_name.call = "Lili".to_owned();
+    db.save_since(Some(since));
+    save(&mut db, &mine).unwrap();
+    let saved = db.get_person_from_handle(&handle).unwrap();
+    assert_eq!(saved.primary_name.first_name, "Lise");
+    assert_eq!(saved.primary_name.call, "Lili");
+
+    // Not in what the editor started from: written as it is, the others' change with it.
+    theirs.gender = 1;
+    save(&mut db, &theirs).unwrap();
+    mine.gender = 0;
+    db.save_since(Some(Since::default()));
+    save(&mut db, &mine).unwrap();
+    assert!(!db.take_combined());
+    assert_eq!(db.get_person_from_handle(&handle).unwrap().gender, 0);
+}
+
+/// What each one added to a list is kept.
+#[test]
+fn what_each_added_to_a_list_is_kept() {
+    let (mut db, handle, [birth, death]) = tree();
+    let since = since(&db, &[(ObjKey::Person, &handle)]);
+    let mut mine = db.get_person_from_handle(&handle).unwrap();
+    let mut theirs = mine.clone();
+    let [baptism, burial] = [(); 2].map(|()| {
+        db.with_txn("Add", |db, t| db.add(&mut Event::default(), t, true))
+            .unwrap()
+    });
+    theirs.event_ref_list.push(reference(&baptism));
+    save(&mut db, &theirs).unwrap();
+    mine.event_ref_list.push(reference(&burial));
+    db.save_since(Some(since));
+    save(&mut db, &mine).unwrap();
+    let saved = db.get_person_from_handle(&handle).unwrap();
+    let mut events: Vec<&str> = saved
+        .event_ref_list
+        .iter()
+        .filter_map(|r| r.r#ref.as_deref())
+        .collect();
+    events.sort_unstable();
+    let mut expected = [birth.as_str(), death.as_str(), &baptism, &burial];
+    expected.sort_unstable();
+    assert_eq!(events, expected);
+    // The birth and the death are still the first two events.
+    assert_eq!((saved.birth_ref_index, saved.death_ref_index), (0, 1));
+}
+
+/// A record deleted here that someone else changed meanwhile is not deleted: the save is refused.
+#[test]
+fn what_the_others_changed_is_not_deleted() {
+    let (mut db, handle, _) = tree();
+    let since = since(&db, &[(ObjKey::Person, &handle)]);
+    let mut theirs = db.get_person_from_handle(&handle).unwrap();
+    theirs.primary_name.call = "Lou".to_owned();
+    save(&mut db, &theirs).unwrap();
+    db.save_since(Some(since));
+    let deleted: Result<(), DbError> = db.with_txn("Delete", |db, trans| {
+        db.remove(ObjKey::Person, &handle, trans);
+        Ok(())
+    });
+    assert_eq!(deleted, Err(DbError::Changed));
+    assert_eq!(db.get_number_of_people(), 1);
+}
+
+/// Whatever fields each one changes, when they are not the same fields, the record saved holds the changes of both and no conflict is found.
+#[test]
+fn changes_to_different_fields_never_conflict() {
+    type Change = fn(&mut Person, &str);
+    let fields: [Change; 4] = [
+        |p, v| p.primary_name.first_name = v.to_owned(),
+        |p, v| p.primary_name.call = v.to_owned(),
+        |p, v| p.primary_name.title = v.to_owned(),
+        |p, v| p.gender = v.len() as i64 % 3,
+    ];
+    let apply = |person: &mut Person, set: usize, value: &str| {
+        for (bit, change) in fields.iter().enumerate() {
+            if set & (1 << bit) != 0 {
+                change(person, value);
+            }
+        }
+    };
+    for mine_set in 0..16usize {
+        for theirs_set in (0..16usize).filter(|theirs| theirs & mine_set == 0) {
+            let (mut db, handle, _) = tree();
+            let since = since(&db, &[(ObjKey::Person, &handle)]);
+            let mut mine = db.get_person_from_handle(&handle).unwrap();
+            let mut theirs = mine.clone();
+            apply(&mut theirs, theirs_set, "t");
+            save(&mut db, &theirs).unwrap();
+            apply(&mut mine, mine_set, "mi");
+            db.save_since(Some(since));
+            save(&mut db, &mine).unwrap();
+            let mut expected = theirs.clone();
+            apply(&mut expected, mine_set, "mi");
+            let saved = db.get_person_from_handle(&handle).unwrap();
+            assert_eq!(
+                (&saved.primary_name, saved.gender),
+                (&expected.primary_name, expected.gender),
+                "mine {mine_set:04b}, theirs {theirs_set:04b}"
+            );
+        }
+    }
+}

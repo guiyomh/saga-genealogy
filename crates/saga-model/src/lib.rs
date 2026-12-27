@@ -2,6 +2,8 @@
 //!
 //! Ports `gramps/gen/lib` (people, families, events, places, sources, citations, repositories, media, notes, tags) at milestone M2: the Gramps types (`SagaType` and its subclasses), and the foundation the objects share (`BaseObject`, `TableObject`, `PrimaryObject`, `SecondaryObject`, the handle mixins, `DateBase`, `json_utils`).
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod address;

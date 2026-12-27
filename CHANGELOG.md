@@ -21,6 +21,7 @@ What changes for you from one version to the next, the latest first. The files t
 ### Safety
 
 - The images handed to the handwriting reader are copied in a file that only you can read.
+- The libraries Saga uses to encrypt a shared tree and to read XML files are updated for the flaws known in them.
 - Saga only asks for web addresses (`http`, `https`), and bounds what it accepts from another computer, from an assistant and from the handwriting reader.
 
 ## 0.2.0 (December 2026)

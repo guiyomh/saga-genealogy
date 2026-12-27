@@ -23,9 +23,9 @@ lint:
 test:
     cargo test --workspace
 
-# Check dependency licenses against the AGPL v3 policy
+# Check the dependencies: licenses against the AGPL v3 policy, known vulnerabilities, sources
 licenses:
-    cargo deny check licenses
+    cargo deny check
 
 # Fetch the pinned Gramps release into upstream/ (pass --force to replace it)
 fetch-upstream *args:

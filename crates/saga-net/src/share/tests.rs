@@ -524,3 +524,42 @@ fn a_guest_without_a_written_right_only_reads() {
     let kept = serde_json::json!({"id": "a", "name": "Marie", "key": key, "write": true});
     assert_eq!(Guest::from_json(&kept).unwrap().to_json()["write"], true);
 }
+
+/// What comes from the network and is not a request or an answer is refused, never read without end nor a reason to stop: a request cut anywhere, bytes changed, a length that lies. The changes are drawn from a fixed seed.
+#[test]
+fn what_is_not_a_request_is_refused() {
+    use super::http::{read_answer, read_request};
+
+    let valid =
+        b"POST /changes HTTP/1.1\r\nContent-Length: 13\r\nX-Change: 4\r\n\r\n{\"number\": 4}";
+    let mut seed = 0x5A6A_2026_1227_0003u64;
+    let mut draw = |below: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % below.max(1) as u64) as usize
+    };
+    for _ in 0..2000 {
+        let mut bytes = valid.to_vec();
+        match draw(3) {
+            0 => bytes.truncate(draw(bytes.len())),
+            1 => {
+                for _ in 0..=draw(4) {
+                    let at = draw(bytes.len());
+                    bytes[at] = draw(256) as u8;
+                }
+            }
+            _ => {
+                let length = format!("Content-Length: {}", u64::MAX - draw(3) as u64);
+                bytes = String::from_utf8_lossy(&bytes)
+                    .replace("Content-Length: 13", &length)
+                    .into_bytes();
+            }
+        }
+        let _ = read_request(&mut io::BufReader::new(&bytes[..]));
+        let _ = read_answer(&mut io::BufReader::new(&bytes[..]));
+    }
+    // A length beyond what a request may hold is refused before anything is kept for it.
+    let huge = b"POST /changes HTTP/1.1\r\nContent-Length: 99999999999\r\n\r\n";
+    assert!(read_request(&mut io::BufReader::new(&huge[..])).is_err());
+}
