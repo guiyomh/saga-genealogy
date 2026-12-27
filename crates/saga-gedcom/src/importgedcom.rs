@@ -74,13 +74,12 @@ pub fn import_data_with_user(
     }
     // Gramps parses in one batch transaction, which a `GedcomError` rolls back.
     let mut txn = database.transaction_begin(&tr("GEDCOM import"), true);
-    let db = std::mem::take(database);
     let default_source = config()
         .get("preferences.default-source")
         .is_ok_and(|v| v.truth());
     let default_tag = import_tag_name();
     let mut gedparse = match GedcomParser::new(
-        db,
+        database,
         &data,
         filename,
         &stage_one,
@@ -116,7 +115,7 @@ pub fn import_data_with_user(
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();
     outcome.warnings = std::mem::take(&mut gedparse.warnings);
-    *database = gedparse.dbase;
+    drop(gedparse);
     let result = match result {
         Ok(()) => database
             .transaction_commit(&mut txn)

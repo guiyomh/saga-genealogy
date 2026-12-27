@@ -122,3 +122,35 @@ fn a_failed_new_family_is_taken_back() {
         )
     });
 }
+
+/// The note typed in a citation's editor is written with the citation: a refused save leaves no note, so that saving again does not make two (`port/notes.md`, M9).
+#[test]
+fn a_refused_citation_leaves_no_note() {
+    use saga_model::citation::Citation;
+    use saga_model::notebase::NoteBase;
+    use saga_model::src::Source;
+
+    let mut db = DbGeneric::new();
+    // No source is selected: the save is refused.
+    let mut citation = Citation::new();
+    let refused = edit::save_citation_with_note(&mut db, &mut citation, "seen in the register");
+    assert!(matches!(refused, Err(edit::SaveError::Dialog { .. })));
+    assert_eq!(db.get_number_of_notes(), 0);
+
+    // Saved again with its source, it has one note, and one undo takes both away.
+    let mut source = Source::new();
+    source.set_title("Register".to_owned());
+    edit::save_source(&mut db, &mut source).unwrap();
+    let mut citation = Citation::new();
+    citation.set_reference_handle(source.handle.clone());
+    edit::save_citation_with_note(&mut db, &mut citation, "seen in the register").unwrap();
+    assert_eq!(db.get_number_of_notes(), 1);
+    let saved = db
+        .get_citation_from_handle(citation.handle.as_ref().unwrap())
+        .unwrap();
+    let note = db.get_note_from_handle(&saved.get_note_list()[0]).unwrap();
+    assert_eq!(note.get(), "seen in the register");
+    assert!(db.undo().unwrap());
+    assert_eq!(db.get_number_of_notes(), 0);
+    assert_eq!(db.get_number_of_citations(), 0);
+}

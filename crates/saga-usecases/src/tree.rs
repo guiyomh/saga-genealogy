@@ -272,7 +272,7 @@ pub fn load_error(error: DbError) -> OpenError {
             | DbException::Supported(..),
         )
         | DbError::NotSagaTree(_) => OpenError::Database(error.to_string()),
-        DbError::Storage(message) => OpenError::Database(message),
+        DbError::Storage(error) => OpenError::Database(error.to_string()),
         other => OpenError::Database(format!(
             "{}\n{}\n\n{other}",
             gramps("Low level database corruption detected"),

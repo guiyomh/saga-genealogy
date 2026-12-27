@@ -244,7 +244,7 @@ impl RecordPicture {
                             cx.drop_image(before, None);
                         }
                     }
-                    Err(error) => this.error = Some(error),
+                    Err(crate::failure::Failure(error)) => this.error = Some(error),
                 }
                 cx.notify();
             });

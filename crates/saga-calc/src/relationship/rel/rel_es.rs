@@ -10,6 +10,7 @@ use crate::relationship::{
     FEMALE, HALF_SIB_FATHER, HALF_SIB_MOTHER, Language, MALE, NORM_SIB, Raise, STEP, STEP_SIB,
     UNKNOWN, UNKNOWN_SIB, fill,
 };
+use saga_model::person::Gender;
 
 /// `RelationshipCalculator`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -387,7 +388,7 @@ fn get_male_cousin(
     lower: bool,
     step: &str,
     inlaw: &str,
-    gender_c: i64,
+    gender_c: Gender,
 ) -> Result<String, Raise> {
     let prim = if step.is_empty() {
         "primo"
@@ -444,7 +445,7 @@ fn get_female_cousin(
     lower: bool,
     step: &str,
     inlaw: &str,
-    gender_c: i64,
+    gender_c: Gender,
 ) -> Result<String, Raise> {
     let prim = if step.is_empty() {
         "prima"
@@ -507,7 +508,7 @@ fn get_sibling(level: i64, step: &str, inlaw: &str) -> Result<String, Raise> {
 }
 
 /// The gender of the ancestor named by `reltocommon[index]`: `"f"` a father, `"m"` a mother.
-fn gender_c(reltocommon: &str, index: i64) -> Result<i64, Raise> {
+fn gender_c(reltocommon: &str, index: i64) -> Result<Gender, Raise> {
     Ok(match char_at(reltocommon, index)? {
         'f' => MALE,
         'm' => FEMALE,
@@ -598,8 +599,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -724,8 +725,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {

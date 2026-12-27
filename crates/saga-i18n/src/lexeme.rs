@@ -79,6 +79,30 @@ pub fn lexgettext(translation: &dyn Translation, msgid: &str, context: &str) -> 
     }
 }
 
+/// The exception Python's `str.format` would raise on a template ([`py_format`]): the field is its text (`KeyError: 'name'`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FormatError(pub String);
+
+impl std::fmt::Display for FormatError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for FormatError {}
+
+impl From<String> for FormatError {
+    fn from(text: String) -> Self {
+        FormatError(text)
+    }
+}
+
+impl From<&str> for FormatError {
+    fn from(text: &str) -> Self {
+        FormatError(text.to_owned())
+    }
+}
+
 /// An argument of [`py_format`].
 #[derive(Debug, Clone, Copy)]
 pub enum Arg<'a> {
@@ -88,7 +112,7 @@ pub enum Arg<'a> {
 }
 
 /// The subset of Python `str.format` used by the date formats: `{{`, `}}`, `{name}`, `{name:d}` and `{name.forms[KEY]}`. Errors stand for the `KeyError`, `AttributeError` or `ValueError` Python would raise.
-pub fn py_format(template: &str, args: &[(&str, Arg<'_>)]) -> Result<String, String> {
+pub fn py_format(template: &str, args: &[(&str, Arg<'_>)]) -> Result<String, FormatError> {
     let mut out = String::new();
     let mut chars = template.chars().peekable();
     while let Some(c) = chars.next() {
@@ -101,14 +125,14 @@ pub fn py_format(template: &str, args: &[(&str, Arg<'_>)]) -> Result<String, Str
                 chars.next();
                 out.push('}');
             }
-            '}' => return Err("Single '}' encountered in format string".to_owned()),
+            '}' => return Err("Single '}' encountered in format string".into()),
             '{' => {
                 let mut field = String::new();
                 loop {
                     match chars.next() {
                         Some('}') => break,
                         Some(ch) => field.push(ch),
-                        None => return Err("expected '}' before end of string".to_owned()),
+                        None => return Err("expected '}' before end of string".into()),
                     }
                 }
                 let (field, spec) = match field.split_once(':') {
@@ -130,7 +154,9 @@ pub fn py_format(template: &str, args: &[(&str, Arg<'_>)]) -> Result<String, Str
                         .ok_or_else(|| format!("KeyError: '{form}'"))?
                         .to_owned(),
                     (_, Some(_)) => {
-                        return Err(format!("AttributeError: '{name}' has no attribute 'forms'"));
+                        return Err(
+                            format!("AttributeError: '{name}' has no attribute 'forms'").into()
+                        );
                     }
                     (Arg::Str(s), None) => s.to_owned(),
                     (Arg::Int(i), None) => i.to_string(),
@@ -143,10 +169,11 @@ pub fn py_format(template: &str, args: &[(&str, Arg<'_>)]) -> Result<String, Str
                         _ => {
                             return Err(format!(
                                 "ValueError: Unknown format code 'd' for '{name}'"
-                            ));
+                            )
+                            .into());
                         }
                     },
-                    Some(other) => return Err(format!("unsupported format spec '{other}'")),
+                    Some(other) => return Err(format!("unsupported format spec '{other}'").into()),
                 }
             }
             _ => out.push(c),

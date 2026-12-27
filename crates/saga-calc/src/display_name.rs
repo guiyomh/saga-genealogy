@@ -17,6 +17,7 @@ use saga_model::surname::Surname;
 use crate::config::config;
 use crate::configmanager::py_strip;
 use crate::dbread::ReadDb;
+use crate::pyconv::{PyException, is_py_space};
 use crate::sagalocale::SagaLocale;
 
 /// `ARABIC_COMMA` of gramps/gen/const.py.
@@ -54,11 +55,6 @@ impl std::error::Error for NameDisplayError {}
 /// `sgettext` of this module.
 fn tr(msgid: &str, context: &str) -> String {
     saga_i18n::glocale().sgettext(msgid, context)
-}
-
-/// Python's `str.isspace()` for one character.
-fn is_py_space(c: char) -> bool {
-    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
 }
 
 /// Python's `str.split()`.
@@ -540,7 +536,7 @@ fn make_fn(format_str: &str) -> Compiled {
 }
 
 /// Python's `template % args`, every argument a `str`; the error is Python's message.
-fn py_percent(template: &str, args: &[String]) -> Result<String, String> {
+fn py_percent(template: &str, args: &[String]) -> Result<String, PyException> {
     let chars: Vec<char> = template.chars().collect();
     let mut out = String::new();
     let mut next = 0usize;
@@ -590,7 +586,7 @@ fn py_percent(template: &str, args: &[String]) -> Result<String, String> {
             i += 1;
         }
         let Some(&conv) = chars.get(i) else {
-            return Err(incomplete());
+            return Err(incomplete().into());
         };
         i += 1;
         if conv == '%' {
@@ -629,14 +625,16 @@ fn py_percent(template: &str, args: &[String]) -> Result<String, String> {
             'd' | 'i' | 'u' | 'o' | 'x' | 'X' | 'e' | 'E' | 'f' | 'F' | 'g' | 'G' => {
                 return Err(format!(
                     "TypeError: %{conv} format: a real number is required, not str"
-                ));
+                )
+                .into());
             }
             _ => {
                 return Err(format!(
                     "ValueError: unsupported format character '{conv}' (0x{:x}) at index {}",
                     conv as u32,
                     i - 1
-                ));
+                )
+                .into());
             }
         };
         if let Some(p) = precision
@@ -977,7 +975,7 @@ impl NameDisplay {
     }
 
     /// Run a compiled format on a name; the error is Python's message.
-    fn run(&self, name: &Name, format_str: &str) -> Result<String, String> {
+    fn run(&self, name: &Name, format_str: &str) -> Result<String, PyException> {
         match &*self.compiled(format_str) {
             Compiled::Fn { template, params } => {
                 let values: Vec<String> = params
@@ -997,7 +995,7 @@ impl NameDisplay {
                 py_percent(template, &values).map(|text| cleanup_name(&text))
             }
             Compiled::ErrFn => Ok(tr("ERROR, Edit Name format in Preferences", "")),
-            Compiled::Raise(err) => Err(err.clone()),
+            Compiled::Raise(err) => Err(PyException(err.clone())),
         }
     }
 
@@ -1016,7 +1014,8 @@ impl NameDisplay {
         name: &Name,
         format_str: &str,
     ) -> Result<String, NameDisplayError> {
-        self.run(name, format_str).map_err(NameDisplayError::new)
+        self.run(name, format_str)
+            .map_err(|PyException(text)| NameDisplayError::new(text))
     }
 
     fn apply(&self, num: i64, name: &Name) -> Result<String, NameDisplayError> {

@@ -8,7 +8,6 @@
 //! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `saga_usecases::edit`. The note of a source or citation is edited in `crate::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
 
 use std::collections::{BTreeMap, HashSet};
-use std::sync::mpsc;
 use std::time::Duration;
 
 use gpui::{
@@ -1072,26 +1071,23 @@ impl RecordEditor {
         self.suggest = Suggest::Looking;
         let maker = self.lookup_maker.clone();
         let options = crate::tools::places_options();
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             let mut lookup = maker(false);
-            let _ = tx.send(places::suggest(&text, lookup.as_mut(), &options));
+            places::suggest(&text, lookup.as_mut(), &options)
         });
         cx.spawn(async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(Duration::from_millis(100))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => {
-                        break Err(saga_calc::tool::wikidata::LookupError::Other(tr(
-                            "The lookup stopped.",
-                        )));
-                    }
-                }
+            let result = match crate::background::answer(
+                &rx,
+                Duration::from_millis(100),
+                cx,
+                |_| {},
+            )
+            .await
+            {
+                Some(answer) => answer,
+                None => Err(saga_calc::tool::wikidata::LookupError::Other(tr(
+                    "The lookup stopped.",
+                ))),
             };
             let _ = this.update(cx, |this, cx| {
                 this.suggest = match result {

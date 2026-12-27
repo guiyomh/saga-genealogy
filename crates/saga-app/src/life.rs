@@ -1,5 +1,6 @@
 //! "Their life" on the person sheet: every event of the person and of their families on one timeline, each with the age it happened at, among the events of their close family (a Saga addition, the user's design of 2026-12-25; `port/notes.md`, M9). Gramps shows the person's and the family's events in the "Events" tab of the person editor (gramps/gui/editors/displaytabs/eventembedlist.py), with the age, and those of the relatives in its timeline reports only.
 
+use saga_model::person::Gender;
 use std::collections::HashMap;
 
 use saga_calc::ReadDb;
@@ -133,7 +134,7 @@ fn age_words(least: i64, most: i64, about: bool) -> String {
 }
 
 /// A text whose translation follows the gender of the person it speaks of ("Né", "Née").
-pub fn by_gender(text: &str, gender: i64) -> String {
+pub fn by_gender(text: &str, gender: Gender) -> String {
     let language = crate::i18n::current_language();
     let context = match gender {
         Person::MALE => "|male",
@@ -150,7 +151,7 @@ pub fn headline(
     date: &Date,
     event: &EventLine,
     age: Option<&str>,
-    gender: i64,
+    gender: Gender,
 ) -> String {
     let words = if event.date_words.is_empty() {
         &event.date

@@ -8,6 +8,7 @@ use saga_model::eventref::EventRef;
 use saga_model::genderstats::GenderStats;
 use saga_model::json_utils;
 use saga_model::notebase::NoteBase;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
 use serde_json::{Value, json};
@@ -166,7 +167,11 @@ fn check_mutation(person: &Person, m: &Value) {
         "add_parent_family_handle" => {
             work.add_parent_family_handle(str_arg(&args[0]).to_owned());
         }
-        "gender" => ret = json!(work.set_gender(args[0].as_i64().unwrap()).is_ok()),
+        "gender" => {
+            // `Person.set_gender` raises `ValueError` for a code that is none of the four: here the code has no `Gender`.
+            let gender = Gender::try_from(args[0].as_i64().unwrap());
+            ret = json!(gender.map(|gender| work.set_gender(gender)).is_ok());
+        }
         "replace_citation_references" => {
             work.replace_citation_references(str_arg(&args[0]), str_arg(&args[1]));
         }
@@ -253,4 +258,19 @@ fn genderstats_count_person_matches_gramps() {
 fn schema_matches_gramps() {
     let data = fixture();
     assert_eq!(Person::get_schema().to_string(), data["schema"].to_string());
+}
+
+/// A deviation from Gramps, recorded in `port/notes.md`: the gender is one of four values, and a stored code that is none of them is read as unknown instead of being kept.
+#[test]
+fn a_gender_is_one_of_four_values() {
+    for code in 0..4 {
+        assert_eq!(Gender::try_from(code).unwrap().code(), code);
+        assert_eq!(Gender::of_stored(code).code(), code);
+    }
+    for code in [-1, 4, 99] {
+        assert!(Gender::try_from(code).is_err(), "{code}");
+        assert_eq!(Gender::of_stored(code), Gender::Unknown, "{code}");
+    }
+    assert_eq!(Gender::default(), Gender::Unknown);
+    assert_eq!(Person::default().get_gender(), Gender::Unknown);
 }

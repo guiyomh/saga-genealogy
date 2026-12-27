@@ -30,7 +30,6 @@ use crate::docgen::{
     FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, PARA_ALIGN_RIGHT, ParagraphStyle, StyleSheet,
     TableCellStyle, TableStyle,
 };
-use crate::drawreport::ancestortree::report_error;
 use crate::graph::relgraph::PersonOfId;
 use crate::menu::{Menu, MenuOption, Signal};
 use crate::report::ReportError;
@@ -110,18 +109,20 @@ impl IndivCompleteReport<'_> {
     }
 
     fn get_person(&self, handle: &str) -> Result<Person, ReportError> {
-        self.db.get_person_from_handle(handle).map_err(report_error)
+        self.db
+            .get_person_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn mark(&self, person: &Person) -> Result<Option<IndexMark>, ReportError> {
-        get_person_mark(self.db, Some(person)).map_err(report_error)
+        get_person_mark(self.db, Some(person)).map_err(ReportError::from)
     }
 
     fn display(&self, person: &Person) -> Result<String, ReportError> {
         self.locale
             .name_display
             .display(person)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// `attr.get_type().type2base()`: Gramps raises `IndexError` out of its table.
@@ -140,23 +141,20 @@ impl IndivCompleteReport<'_> {
         if place_handle.is_empty() {
             return Ok((String::new(), String::new()));
         }
-        let place = self
-            .db
-            .get_place_from_handle(place_handle)
-            .map_err(report_error)?;
-        let place_name = saga_calc::display_place::displayer()
-            .display(self.db, Some(&place), Some(date), self.s.place_format)
-            .map_err(report_error)?;
+        let place = self.db.get_place_from_handle(place_handle)?;
+        let place_name = saga_calc::display_place::displayer().display(
+            self.db,
+            Some(&place),
+            Some(date),
+            self.s.place_format,
+        )?;
         let place_endnote = self.cite_endnote(&place, "")?;
         Ok((place_name, place_endnote))
     }
 
     /// A note with its Gramps ID when asked, as `write_styled_note(text, note.get_format(), "IDS-Normal", contains_html=...)`.
     fn write_note_text(&self, doc: &mut dyn TextDoc, notehandle: &str) -> Result<(), ReportError> {
-        let note = self
-            .db
-            .get_note_from_handle(notehandle)
-            .map_err(report_error)?;
+        let note = self.db.get_note_from_handle(notehandle)?;
         let mut text = note.get_styledtext().clone();
         if self.s.use_saga_id {
             // `StyledText + str`: the tags are kept.
@@ -324,10 +322,7 @@ impl IndivCompleteReport<'_> {
                 continue;
             }
 
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
 
             // Get the mother and father relationships
             let mut frel = String::new();
@@ -391,14 +386,12 @@ impl IndivCompleteReport<'_> {
         let Some(rel_calc) = self.rel_calc.as_mut() else {
             return Ok(());
         };
-        let (home_relationship, _, _) = rel_calc
-            .get_one_relationship(
-                self.db,
-                Some(home_person),
-                &self.person,
-                Some(&self.locale.locale),
-            )
-            .map_err(report_error)?;
+        let (home_relationship, _, _) = rel_calc.get_one_relationship(
+            self.db,
+            Some(home_person),
+            &self.person,
+            Some(&self.locale.locale),
+        )?;
         if home_relationship.is_empty() {
             return Ok(());
         }
@@ -430,11 +423,7 @@ impl IndivCompleteReport<'_> {
             let name_type = self.tr(&name.get_type().xml_str());
             doc.start_row();
             self.write_cell(doc, &name_type, None, None, "IDS-Normal", 1);
-            let text = self
-                .locale
-                .name_display
-                .display_name(Some(name))
-                .map_err(report_error)?;
+            let text = self.locale.name_display.display_name(Some(name))?;
             let endnotes = self.cite_endnote(name, "")?;
             self.write_cell(doc, &text, Some(&endnotes), None, "IDS-Normal", 1);
             doc.end_row();
@@ -570,10 +559,7 @@ impl IndivCompleteReport<'_> {
 
         self.section_head(doc, "tags", &self.tr("Tags"), 2);
         for tag_handle in thlist {
-            let tag = self
-                .db
-                .get_tag_from_handle(tag_handle)
-                .map_err(report_error)?;
+            let tag = self.db.get_tag_from_handle(tag_handle)?;
             tags.push(tag.name);
         }
         tags.sort();
@@ -596,10 +582,7 @@ impl IndivCompleteReport<'_> {
         let mut i_total = 0;
         for media_ref in &media_list {
             if let Some(media_handle) = media_ref.r#ref.as_deref().filter(|h| !h.is_empty()) {
-                let media = self
-                    .db
-                    .get_media_from_handle(media_handle)
-                    .map_err(report_error)?;
+                let media = self.db.get_media_from_handle(media_handle)?;
                 if media.get_mime_type().starts_with("image") {
                     i_total += 1;
                 }
@@ -632,8 +615,7 @@ impl IndivCompleteReport<'_> {
         for media_ref in &media_list {
             let media = self
                 .db
-                .get_media_from_handle(media_ref.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_media_from_handle(media_ref.r#ref.as_deref().unwrap_or(""))?;
             let mime_type = media.get_mime_type();
             if !mime_type.starts_with("image") {
                 continue;
@@ -647,9 +629,7 @@ impl IndivCompleteReport<'_> {
             let filename = (self.media.path_full)(self.db, media.get_path());
             if let Some((title, warning)) = insert_image(
                 self.db, doc, media_ref, &filename, 5.0, 5.0, "", None, "center",
-            )
-            .map_err(report_error)?
-            {
+            )? {
                 (self.media.warn)(&title, &warning);
             }
             let attrs: Vec<Attribute> = media
@@ -684,10 +664,7 @@ impl IndivCompleteReport<'_> {
 
         for family_handle in &family_handle_list {
             doc.start_table("three", "IDS-IndTable");
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
             self.family_notes_list
                 .extend(family.note_list.iter().cloned());
             let spouse_id = if self.person.handle.as_ref() == family.get_father_handle() {
@@ -777,8 +754,7 @@ impl IndivCompleteReport<'_> {
         for (ind, event_ref) in event_ref_list.iter().enumerate() {
             let event = self
                 .db
-                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
             if event.get_type().value() == EventType::CENSUS && !self.s.use_census {
                 continue;
             }
@@ -822,8 +798,7 @@ impl IndivCompleteReport<'_> {
         for event_ref in &self.person.event_ref_list {
             let event = self
                 .db
-                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
             let value = event.get_type().value();
             let mut group = *type2group
                 .get(&value)
@@ -925,10 +900,7 @@ impl IndivCompleteReport<'_> {
             .get_main_parents_family_handle()
             .filter(|h| !h.is_empty())
         {
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
             if let Some(father_inst_id) = family.get_father_handle().filter(|h| !h.is_empty()) {
                 let father_inst = self.get_person(father_inst_id)?;
                 father = self.get_name(&father_inst)?;
@@ -949,8 +921,7 @@ impl IndivCompleteReport<'_> {
             let media0 = &media_list[0];
             let media = self
                 .db
-                .get_media_from_handle(media0.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_media_from_handle(media0.r#ref.as_deref().unwrap_or(""))?;
             let mime0 = media.get_mime_type().clone();
             self.mime0 = Some(mime0.clone());
             if mime0.starts_with("image") {
@@ -1185,7 +1156,7 @@ pub fn write_report_with_media(
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");
 
-        let home_person = db.get_default_person().map_err(report_error)?; // might be None
+        let home_person = db.get_default_person()?; // might be None
         let rel_calc = (s.increlname && home_person.is_some())
             .then(|| get_relationship_calculator(true, Some(&locale.locale)));
 
@@ -1206,9 +1177,7 @@ pub fn write_report_with_media(
         // `write_report`.
         let plist = db.get_handles_sorted(ObjKey::Person, &locale.locale);
         let ind_list = match &filter {
-            Some(filter) => filter
-                .apply(db, Some(&plist), false)
-                .map_err(report_error)?,
+            Some(filter) => filter.apply(db, Some(&plist), false)?,
             None => plist,
         };
         if ind_list.is_empty() {

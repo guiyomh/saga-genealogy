@@ -17,6 +17,7 @@ use saga_date::Date;
 use saga_model::person::Person;
 use saga_net::wikidata::WikidataLookup;
 
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::life::{age_span, birth_of, bounds, death_of};
 use crate::tools::LookupProgress;
@@ -359,8 +360,8 @@ pub fn search(
     areas: &[AreaRef],
     again: bool,
     job: &Job,
-) -> Result<Outcome, String> {
-    let mut store = Store::open(path).map_err(|e| e.to_string())?;
+) -> Result<Outcome, Failure> {
+    let mut store = Store::open(path)?;
     let mut source = maker();
     source.watch(job.status.clone());
     job.status.lock().total = areas.len();
@@ -379,7 +380,7 @@ pub fn search(
             !job.stopping()
         },
     )
-    .map_err(|e| e.to_string())
+    .map_err(Failure::from)
 }
 
 /// What the tables have of an area, for the preloading tool.

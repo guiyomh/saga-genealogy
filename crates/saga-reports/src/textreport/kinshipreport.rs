@@ -10,7 +10,6 @@ use saga_model::datebase::DateBase;
 use super::{non_empty, preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -44,15 +43,12 @@ pub fn write_report(
         let int = |name: &str| value_of(menu, name).as_int().unwrap_or(0);
         let truth = |name: &str| value_of(menu, name).truth();
         let pid = value_of(menu, "pid").py_str();
-        let person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
         stdoptions::run_name_format_option(&mut base, menu);
         let locale = base.locale.as_ref().expect("set above");
         let rel_calc = get_relationship_calculator(true, Some(&locale.locale));
@@ -98,11 +94,7 @@ impl Kinship<'_> {
         person: &saga_model::person::Person,
         person_handle: &str,
     ) -> Result<(), ReportError> {
-        let pname = self
-            .locale
-            .name_display
-            .display(person)
-            .map_err(report_error)?;
+        let pname = self.locale.name_display.display(person)?;
 
         super::heading(doc, &|s: &str| self.locale.tr(s), "Kinship Report", &pname);
         doc.start_paragraph("KIN-Title", None);
@@ -161,7 +153,7 @@ impl Kinship<'_> {
         self.rel_calc
             .language
             .get_plural_relationship_string(ga, gb, "", "", true, false, in_law_b)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// `traverse_down`: the descendants of the person, down to `max_descend`. `ga` is the number of generations from the main person to the common ancestor, `gb` from this person to the common ancestor; `skip_handle` is the descendant that brought us to this generation.
@@ -205,18 +197,12 @@ impl Kinship<'_> {
     /// `get_parent_handles`: the parents of the person's main family.
     fn get_parent_handles(&self, person_handle: &str) -> Result<Vec<String>, ReportError> {
         let mut parent_handles = Vec::new();
-        let person = self
-            .db
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = self.db.get_person_from_handle(person_handle)?;
         if let Some(family_handle) = person
             .get_main_parents_family_handle()
             .filter(|h| !h.is_empty())
         {
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
             if let Some(father_handle) = non_empty(&family.father_handle) {
                 parent_handles.push(father_handle.clone());
             }
@@ -230,15 +216,9 @@ impl Kinship<'_> {
     /// `get_spouse_handles`: the spouses of the person, once each.
     fn get_spouse_handles(&self, person_handle: &str) -> Result<Vec<String>, ReportError> {
         let mut spouses: Vec<String> = Vec::new();
-        let person = self
-            .db
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = self.db.get_person_from_handle(person_handle)?;
         for family_handle in person.get_family_handle_list() {
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
             let father_handle = non_empty(&family.father_handle);
             let mother_handle = non_empty(&family.mother_handle);
             let mut spouse_handle = None;
@@ -262,15 +242,9 @@ impl Kinship<'_> {
     /// `get_children_handles`: the children of all the person's families.
     fn get_children_handles(&self, person_handle: &str) -> Result<Vec<String>, ReportError> {
         let mut children = Vec::new();
-        let person = self
-            .db
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = self.db.get_person_from_handle(person_handle)?;
         for family_handle in person.get_family_handle_list() {
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
             for child_ref in family.get_child_ref_list() {
                 children.push(child_ref.r#ref.clone().unwrap_or_default());
             }
@@ -304,27 +278,20 @@ impl Kinship<'_> {
 
     /// `write_person`: the name of the person, with the dates of birth and death.
     fn write_person(&self, doc: &mut dyn TextDoc, person_handle: &str) -> Result<(), ReportError> {
-        let person = self
-            .db
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = self.db.get_person_from_handle(person_handle)?;
 
-        let mut name = self
-            .locale
-            .name_display
-            .display(&person)
-            .map_err(report_error)?;
+        let mut name = self.locale.name_display.display(&person)?;
         if self.inc_ids {
             name = format!("{}: {name}", person.saga_id.as_deref().unwrap_or(""));
         }
-        let mark = get_person_mark(self.db, Some(&person)).map_err(report_error)?;
+        let mark = get_person_mark(self.db, Some(&person))?;
         let mut birth_date = String::new();
-        if let Some(birth) = get_birth_or_fallback(self.db, &person, None).map_err(report_error)? {
+        if let Some(birth) = get_birth_or_fallback(self.db, &person, None)? {
             birth_date = self.locale.get_date(birth.event.get_date_object());
         }
 
         let mut death_date = String::new();
-        if let Some(death) = get_death_or_fallback(self.db, &person, None).map_err(report_error)? {
+        if let Some(death) = get_death_or_fallback(self.db, &person, None)? {
             death_date = self.locale.get_date(death.event.get_date_object());
         }
         let mut dates = String::new();

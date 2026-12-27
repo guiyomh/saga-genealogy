@@ -7,7 +7,7 @@
 use std::path::{Path, PathBuf};
 
 use saga_calc::remotemedia::is_remote;
-use saga_db::file::{FileEnv, expand_media_path_full};
+use saga_db::file::{FileEnv, UnknownVariable, expand_media_path_full};
 use saga_db::generic::DbGeneric;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
@@ -42,7 +42,7 @@ impl MediaPaths {
     }
 
     /// `media_path_full`: a URL or an absolute path as it is, else the path under the expanded media base path; `Err` with the variable when the base path names one that is not set.
-    pub fn full_path(&self, filename: &str) -> Result<String, String> {
+    pub fn full_path(&self, filename: &str) -> Result<String, UnknownVariable> {
         expand_media_path_full(
             self.mediapath.as_deref(),
             filename,

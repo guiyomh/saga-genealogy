@@ -358,7 +358,8 @@ impl Tree<'_> {
     }
 
     fn search(&self, arguments: &Value) -> Answer {
-        let found = search_people(self.db, &text_of(arguments, "text")?).map_err(Refusal)?;
+        let found = search_people(self.db, &text_of(arguments, "text")?)
+            .map_err(|error| Refusal(error.to_string()))?;
         let handles: Vec<Handle> = found.into_iter().filter_map(|p| p.handle).collect();
         page(&handles, arguments, |h| self.who_is(h))
     }

@@ -5,6 +5,7 @@
 //! Not ported: `get_parents`, which nothing calls, and the `__main__` test code, replaced by the oracle fixture.
 
 use crate::relationship::{Language, MALE, Raise};
+use saga_model::person::Gender;
 
 const LEVEL_NAME: [&str; 31] = [
     "",
@@ -125,7 +126,11 @@ fn get_niece(level: i64) -> Result<String, Raise> {
 }
 
 /// `get_relationship(secondRel, firstRel, orig_person_gender, other_person_gender)[0]`.
-fn get_relationship(second_rel: i64, first_rel: i64, other_gender: i64) -> Result<String, Raise> {
+fn get_relationship(
+    second_rel: i64,
+    first_rel: i64,
+    other_gender: Gender,
+) -> Result<String, Raise> {
     let male = other_gender == MALE;
     if first_rel == 0 {
         if second_rel == 0 {
@@ -189,8 +194,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         _reltocommon_a: &str,
         _reltocommon_b: &str,
         _only_birth: bool,
@@ -203,8 +208,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         _sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         _in_law_a: bool,
         _in_law_b: bool,
     ) -> Result<String, Raise> {

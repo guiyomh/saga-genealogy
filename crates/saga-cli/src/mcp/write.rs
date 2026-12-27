@@ -304,8 +304,7 @@ impl<'a> Writer<'a> {
         let mut answer = None;
         view(db, self.path, self.shown, &mut |tree| {
             answer = f.take().map(|f| f(tree));
-        })
-        .map_err(Refusal)?;
+        })?;
         answer.unwrap_or_else(|| Err(Refusal("The tree was not read.".to_owned())))
     }
 

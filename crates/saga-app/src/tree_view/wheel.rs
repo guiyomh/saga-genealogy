@@ -2,6 +2,7 @@
 //!
 //! The angles and the turns of the text are those of `FanChart.draw_circular` and `draw_radial` (gramps/plugins/drawreport/fanchart.py), and `saga_chart::fan` draws the wedges and their text, as it does for the report. GPUI turns no text: the wheel is an SVG picture, made again at each zoom, and a click is found by its angle and its distance to the centre.
 
+use saga_model::person::Gender;
 use std::sync::Arc;
 
 use saga_chart::fan::{self, FanChart, FanStyle, LineRole, TextFlow, Wedge};
@@ -119,8 +120,8 @@ impl Wheel {
                 end: start + step,
                 drawn: true,
                 accent: match item.as_ref().map(|b| b.card.gender) {
-                    Some(1) => Accent::Male,
-                    Some(0) => Accent::Female,
+                    Some(Gender::Male) => Accent::Male,
+                    Some(Gender::Female) => Accent::Female,
                     _ => Accent::Unknown,
                 },
                 lines: item

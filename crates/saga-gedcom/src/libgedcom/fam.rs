@@ -77,7 +77,7 @@ pub fn mime_type_of(path: &str, form: &str) -> String {
     }
 }
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// The family of the state.
     fn family(state: &CurrentState) -> Shared<saga_model::family::Family> {
         state
@@ -293,7 +293,7 @@ impl GedcomParser {
         family.borrow_mut().lds_ord_list_mut()[index] = lds_ord.borrow().clone();
         if let (Some(place), Some(fields)) = (&sub_state.place, &sub_state.place_fields) {
             let mut p = place.borrow().clone();
-            let place_title = self.pd.display(&self.dbase, Some(&p), None, None)?;
+            let place_title = self.pd.display(&*self.dbase, Some(&p), None, None)?;
             fields
                 .borrow()
                 .load_place(&mut self.place_import, &mut p, &place_title);

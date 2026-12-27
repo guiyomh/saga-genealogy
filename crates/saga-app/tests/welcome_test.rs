@@ -439,7 +439,9 @@ async fn demonstration_tree_of_an_older_format(cx: &mut TestAppContext) {
     let source = session::demo_source().unwrap();
     session::prepare_demo(&source).unwrap();
     let mut storage = SqliteStorage::open(&demo, false).unwrap();
-    storage.set_metadata(FORMAT_KEY, &json!(MIN_FORMAT_VERSION - 1));
+    storage
+        .set_metadata(FORMAT_KEY, &json!(MIN_FORMAT_VERSION - 1))
+        .unwrap();
     drop(storage);
 
     let (workspace, mut cx) = window(cx).await;

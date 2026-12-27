@@ -12,6 +12,7 @@ use saga_db::storage::PersonListRow;
 use saga_db::{DbError, DbGeneric};
 use saga_usecases::tree::{self, OpenError, OpenedTree, load_error};
 
+use crate::failure::Failure;
 use crate::i18n::{gramps, tr};
 
 /// One row of the person list: the light row of `saga-db` and its sort key.
@@ -441,7 +442,7 @@ pub fn remove_question(name: &str) -> (String, String, String) {
 }
 
 /// `DbManager.__really_delete_db`: delete the tree's file, with its lock and SQLite's journal files, and take it out of the recent list. Gramps deletes the tree's directory.
-pub fn remove_tree(path: &Path) -> Result<(), String> {
+pub fn remove_tree(path: &Path) -> Result<(), Failure> {
     std::fs::remove_file(path).map_err(|e| {
         format!(
             "{}\n{}",
@@ -522,17 +523,17 @@ fn set_aside(path: &Path) -> std::io::Result<()> {
 }
 
 /// Make the demonstration tree, if it is not there yet: import `example.gramps` into a new tree at [`demo_path`] (`import_new_db`), titled "Demonstration tree". One of a format this version no longer reads is set aside, not deleted: the user may have changed it. Returns its path.
-pub fn prepare_demo(source: &Path) -> Result<PathBuf, String> {
+pub fn prepare_demo(source: &Path) -> Result<PathBuf, Failure> {
     let path = demo_path();
     if path.is_file() {
         // A locked tree is open in another Saga: opening it says so.
         if is_locked(&path) || !is_outdated(&path) {
             return Ok(path);
         }
-        set_aside(&path).map_err(|e| e.to_string())?;
+        set_aside(&path)?;
     }
     if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+        std::fs::create_dir_all(dir)?;
     }
     let (path, _, _) =
         saga_usecases::exchange::import_new_db(source, &path, Box::new(saga_db::user::NoUser))
@@ -544,9 +545,9 @@ pub fn prepare_demo(source: &Path) -> Result<PathBuf, String> {
                     .collect::<Vec<_>>()
                     .join("\n")
             })?;
-    let mut db = DbGeneric::load(&path, false).map_err(|e| e.to_string())?;
+    let mut db = DbGeneric::load(&path, false)?;
     saga_usecases::exchange::rename_database(&mut db, &path, &tr("Demonstration tree"));
-    db.close().map_err(|e| e.to_string())?;
+    db.close()?;
     Ok(path)
 }
 

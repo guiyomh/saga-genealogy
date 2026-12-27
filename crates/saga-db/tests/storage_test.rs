@@ -1,11 +1,12 @@
 //! Saga's own storage tests (M5): transactions on every storage, storage errors, the format version of `.saga` files, and the attributes `close` writes and `load` reads back. Gramps' own cases are in `db_test.rs`.
 
+use saga_model::person::Gender;
 use std::path::{Path, PathBuf};
 
 use saga_db::dbconst::ObjKey;
 use saga_db::exceptions::DbException;
 use saga_db::sqlite::{FORMAT_KEY, FORMAT_VERSION, SqliteStorage};
-use saga_db::storage::{MemoryStorage, Storage};
+use saga_db::storage::{MemoryStorage, Storage, StorageError};
 use saga_db::{DbError, DbGeneric};
 use saga_model::person::Person;
 use saga_model::researcher::Researcher;
@@ -90,7 +91,7 @@ fn failed_write_fails_the_commit() {
     add_person(&mut db, &mut trans);
     let err = db.transaction_commit(&mut trans).unwrap_err();
     assert!(
-        matches!(err, DbError::Storage(ref m) if m.contains("readonly")),
+        matches!(err, DbError::Storage(StorageError::ReadOnly(_))),
         "{err}"
     );
     assert_eq!(db.get_number_of_people(), 0);
@@ -114,6 +115,130 @@ fn an_aborted_write_error_does_not_fail_the_next_transaction() {
     db.transaction_commit(&mut trans).unwrap();
     db.readonly = true;
     db.close().unwrap();
+}
+
+/// A tree of one person whose stored record is not JSON any more, as a damaged file gives: the tree and the person's handle.
+fn tree_with_a_damaged_person(path: &Path) -> (DbGeneric, String) {
+    let mut db = DbGeneric::create(path, "Damaged").unwrap();
+    let handle = db
+        .with_txn("add", |db, trans| Ok::<_, DbError>(add_person(db, trans)))
+        .unwrap();
+    db.close().unwrap();
+    rusqlite::Connection::open(path)
+        .unwrap()
+        .execute("UPDATE person SET json_data = 'damaged'", [])
+        .unwrap();
+    (DbGeneric::load(path, false).unwrap(), handle)
+}
+
+/// A record that cannot be read is an error of the storage, not a missing handle (`port/notes.md`, M9).
+#[test]
+fn an_unreadable_record_is_not_a_missing_handle() {
+    let dir = TempDir::new("unreadable");
+    let (mut db, handle) = tree_with_a_damaged_person(&dir.file("tree.saga"));
+    let err = db.get_person_from_handle(&handle).unwrap_err();
+    assert!(
+        matches!(err, DbError::Storage(StorageError::Corrupt(_))),
+        "{err}"
+    );
+    assert!(matches!(
+        db.iter_people().next(),
+        Some(Err(DbError::Storage(StorageError::Corrupt(_))))
+    ));
+    assert!(matches!(
+        db.iter_raw_data(ObjKey::Person).next(),
+        Some(Err(DbError::Storage(StorageError::Corrupt(_))))
+    ));
+    db.close().unwrap();
+}
+
+/// A read that failed before a transaction does not fail that transaction: only what fails inside it does (`port/notes.md`, M9).
+#[test]
+fn a_failed_read_does_not_fail_the_next_transaction() {
+    let dir = TempDir::new("stale-error");
+    let (mut db, handle) = tree_with_a_damaged_person(&dir.file("tree.saga"));
+    assert_eq!(db.get_raw_data(ObjKey::Person, &handle), None);
+    let mut trans = db.transaction_begin("tag", false);
+    let mut tag = saga_model::tag::Tag::new();
+    tag.set_name("kept");
+    db.add_tag(&mut tag, &mut trans);
+    db.transaction_commit(&mut trans).unwrap();
+    assert_eq!(db.get_number_of_tags(), 1);
+    db.close().unwrap();
+}
+
+/// A transaction dropped without a commit is rolled back, on an early return as on an error of the block; committed, it is kept.
+#[test]
+fn a_transaction_left_open_is_rolled_back() {
+    let mut db = DbGeneric::with_storage(Box::new(SqliteStorage::in_memory().unwrap()));
+    {
+        let mut transaction = db.transaction("dropped", false);
+        let (db, trans) = transaction.parts();
+        add_person(db, trans);
+    }
+    assert_eq!(db.get_number_of_people(), 0);
+    let failed: Result<(), DbError> = db.with_batch_txn("failed", |db, trans| {
+        add_person(db, trans);
+        Err(DbError::Changed)
+    });
+    assert_eq!(failed, Err(DbError::Changed));
+    assert_eq!(db.get_number_of_people(), 0);
+    let mut transaction = db.transaction("kept", true);
+    let (inner, trans) = transaction.parts();
+    add_person(inner, trans);
+    transaction.commit().unwrap();
+    assert_eq!(db.get_number_of_people(), 1);
+    // A transaction opened afterwards is not disturbed by the ones rolled back.
+    db.with_txn("next", |db, trans| Ok::<_, DbError>(add_person(db, trans)))
+        .unwrap();
+    assert_eq!(db.get_number_of_people(), 2);
+}
+
+/// A tree that is dropped without `close` leaves no lock behind and keeps its bookmarks.
+#[test]
+fn a_dropped_tree_is_closed() {
+    let dir = TempDir::new("dropped");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::create(&path, "Dropped").unwrap();
+    assert!(saga_db::utils::lock_path(&path).is_file());
+    db.bookmarks.append("h1".to_owned());
+    // A copy read meanwhile is not the holder of the lock: it leaves it, even made writable.
+    let mut copy = DbGeneric::load_snapshot(&path).unwrap();
+    copy.readonly = false;
+    drop(copy);
+    assert!(saga_db::utils::lock_path(&path).is_file());
+    drop(db);
+    assert!(!saga_db::utils::lock_path(&path).is_file());
+    let db = DbGeneric::load(&path, true).unwrap();
+    assert_eq!(db.bookmarks.get(), ["h1".to_owned()]);
+}
+
+/// An undo that the storage refuses undoes nothing: the transaction is still the one to undo, nothing is to redo, and no screen is told of a change.
+#[test]
+fn a_failed_undo_stays_to_undo() {
+    use std::cell::Cell;
+    use std::rc::Rc;
+
+    let dir = TempDir::new("undo");
+    let path = dir.file("tree.saga");
+    let mut db = DbGeneric::create(&path, "Undo").unwrap();
+    db.with_txn("add", |db, trans| Ok::<_, DbError>(add_person(db, trans)))
+        .unwrap();
+    let told = Rc::new(Cell::new(0));
+    let count = Rc::clone(&told);
+    db.connect(
+        "person-delete",
+        Box::new(move |_| count.set(count.get() + 1)),
+    );
+    // The table goes away under the tree, as a damaged file would have it.
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute("DROP TABLE person", [])
+        .unwrap();
+    assert!(matches!(db.undo(), Err(DbError::Storage(_))));
+    assert_eq!(db.get_undodb().undo_count(), 1);
+    assert_eq!(db.get_undodb().redo_count(), 0);
+    assert_eq!(told.get(), 0);
 }
 
 /// A new file carries the format version; a newer one is refused with `DbVersionError`, an older one too while no upgrade exists.
@@ -243,7 +368,10 @@ fn iteration_reads_every_page() {
     let mut trans = db.transaction_begin("many", true);
     let handles: Vec<String> = (0..2500).map(|_| add_person(&mut db, &mut trans)).collect();
     db.transaction_commit(&mut trans).unwrap();
-    let read: Vec<String> = db.iter_raw_data(ObjKey::Person).map(|(h, _)| h).collect();
+    let read: Vec<String> = db
+        .iter_raw_data(ObjKey::Person)
+        .map(|row| row.unwrap().0)
+        .collect();
     assert_eq!(read, handles);
     assert_eq!(db.iter_people().count(), 2500);
 }
@@ -280,21 +408,24 @@ fn person_list_rows_match_the_json() {
             }
             let mut person = Person::default();
             person.set_primary_name(name);
-            person.set_gender(gender).unwrap();
+            person.set_gender(Gender::of_stored(gender));
             handles.push(db.add_person(&mut person, &mut trans, true).unwrap());
         }
         db.transaction_commit(&mut trans).unwrap();
 
         let mut trans = db.transaction_begin("edit", false);
         let mut person = db.get_person_from_handle(&handles[0]).unwrap();
-        person.set_gender(3).unwrap();
+        person.set_gender(Gender::Other);
         db.commit_person(&mut person, &mut trans, None);
         db.remove_person(&handles[1], &mut trans);
         db.transaction_commit(&mut trans).unwrap();
 
         let mut expected: Vec<PersonListRow> = db
             .iter_raw_data(ObjKey::Person)
-            .map(|(handle, data)| PersonListRow::from_data(&handle, &data))
+            .map(|row| {
+                let (handle, data) = row.unwrap();
+                PersonListRow::from_data(&handle, &data)
+            })
             .collect();
         expected.sort_by(|a, b| a.handle.cmp(&b.handle));
         let mut rows = db.get_person_list_rows();
@@ -304,7 +435,7 @@ fn person_list_rows_match_the_json() {
         let row = |handle: &str| rows.iter().find(|r| r.handle == handle).unwrap();
         assert_eq!(row(&handles[0]).surname, "Delorme");
         assert_eq!(row(&handles[0]).given_name, "Augustin");
-        assert_eq!(row(&handles[0]).gender, 3);
+        assert_eq!(row(&handles[0]).gender, Gender::Other);
         assert!(row(&handles[0]).saga_id.starts_with('I'));
         assert_eq!(row(&handles[2]).surname, "");
         assert_eq!(row(&handles[3]).given_name, "Marie-Anne");

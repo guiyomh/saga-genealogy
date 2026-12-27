@@ -4,6 +4,7 @@
 //!
 //! Deviations (`port/notes.md`, M8): the options read the database through a lookup of a person by Gramps ID ([`PersonOfId`]), as `RelGraphOptions` does; `CacheProxyDb` only caches reads and is not ported.
 
+use saga_model::person::Gender;
 use std::collections::HashMap;
 use std::rc::Rc;
 
@@ -22,7 +23,7 @@ use crate::docgen::{
     FONT_SANS_SERIF, FONT_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, PARA_ALIGN_LEFT,
     ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::{report_error, value_of};
+use crate::drawreport::ancestortree::value_of;
 pub use crate::graph::relgraph::PersonOfId;
 use crate::menu::{Menu, MenuOption, Signal};
 use crate::report::ReportError;
@@ -266,15 +267,17 @@ impl OptionsClass for StatisticsChartOptions {
         no_years.set_help(&tr("Whether to include people without known birth years."));
         menu.add_option(&category_name, "no_years", no_years);
 
-        let mut gender =
-            MenuOption::enumerated_list(&tr("Genders included"), PyValue::Int(Person::UNKNOWN));
+        let mut gender = MenuOption::enumerated_list(
+            &tr("Genders included"),
+            PyValue::Int(Person::UNKNOWN.code()),
+        );
         for (value, name) in [
             (Person::UNKNOWN, "All"),
             (Person::MALE, "Men"),
             (Person::FEMALE, "Women"),
             (Person::OTHER, "Other"),
         ] {
-            gender.add_item(PyValue::Int(value), &tr(name));
+            gender.add_item(PyValue::Int(value.code()), &tr(name));
         }
         gender.set_help(&tr("Select which genders are included into statistics."));
         menu.add_option(&category_name, "gender", gender);
@@ -491,15 +494,11 @@ pub fn estimate_age(
     let Some(bhandle) = bhandle.filter(|h| !h.is_empty()) else {
         return Ok((-1, -1));
     };
-    let bevent = dbase
-        .get_event_from_handle(&bhandle)
-        .map_err(report_error)?;
+    let bevent = dbase.get_event_from_handle(&bhandle)?;
     let bdata = to_calendar(&bevent.date, calendar);
     let ddata = match dhandle.filter(|h| !h.is_empty()) {
         Some(dhandle) => {
-            let devent = dbase
-                .get_event_from_handle(&dhandle)
-                .map_err(report_error)?;
+            let devent = dbase.get_event_from_handle(&dhandle)?;
             to_calendar(&devent.date, calendar)
         }
         None => match today {
@@ -578,7 +577,7 @@ impl Extract<'_> {
             |r: Option<&saga_model::eventref::EventRef>| -> Result<Option<Obj>, ReportError> {
                 match r.and_then(|r| r.r#ref.as_ref()) {
                     Some(h) => Ok(Some(Obj::Event(Box::new(
-                        self.db.get_event_from_handle(h).map_err(report_error)?,
+                        self.db.get_event_from_handle(h)?,
                     )))),
                     None => Ok(None),
                 }
@@ -592,10 +591,7 @@ impl Extract<'_> {
                 // `get_child_handles`: the children of every family of the person, biological or not.
                 let mut children = Vec::new();
                 for fam_handle in person.get_family_handle_list() {
-                    let fam = self
-                        .db
-                        .get_family_from_handle(fam_handle)
-                        .map_err(report_error)?;
+                    let fam = self.db.get_family_from_handle(fam_handle)?;
                     for child_ref in fam.get_child_ref_list() {
                         children.push(child_ref.r#ref.clone().unwrap_or_default());
                     }
@@ -606,17 +602,11 @@ impl Extract<'_> {
                 // `get_marriage_handles`: the marriage events of the person's married families.
                 let mut marriages = Vec::new();
                 for family_handle in person.get_family_handle_list() {
-                    let family = self
-                        .db
-                        .get_family_from_handle(family_handle)
-                        .map_err(report_error)?;
+                    let family = self.db.get_family_from_handle(family_handle)?;
                     if family.get_relationship().value() == FamilyRelType::MARRIED {
                         for event_ref in family.get_event_ref_list() {
                             let handle = event_ref.r#ref.clone().unwrap_or_default();
-                            let event = self
-                                .db
-                                .get_event_from_handle(&handle)
-                                .map_err(report_error)?;
+                            let event = self.db.get_event_from_handle(&handle)?;
                             let role = event_ref.get_role();
                             if event.get_type().value() == EventType::MARRIAGE
                                 && (role.is_family() || role.is_primary())
@@ -654,10 +644,7 @@ impl Extract<'_> {
         let mut ages = Vec::new();
         let mut errors = Vec::new();
         for child_handle in child_handles {
-            let child = self
-                .db
-                .get_person_from_handle(child_handle)
-                .map_err(report_error)?;
+            let child = self.db.get_person_from_handle(child_handle)?;
             match child.get_birth_ref().and_then(|r| r.r#ref.as_deref()) {
                 Some(birth) => ages.push(self.estimate_age(person, Some(birth), None)?),
                 None => errors.push(t_("Birth missing", "")),
@@ -688,7 +675,7 @@ impl Extract<'_> {
     fn place_of(&self, event: &saga_model::event::Event) -> Result<String, ReportError> {
         saga_calc::display_place::displayer()
             .display_event(self.db, Some(event), -1)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// The data method of a chart: the values of the object.
@@ -776,10 +763,7 @@ impl Extract<'_> {
             DataFunc::Places => {
                 let mut places = Vec::new();
                 for event_handle in handles() {
-                    let event = self
-                        .db
-                        .get_event_from_handle(event_handle)
-                        .map_err(report_error)?;
+                    let event = self.db.get_event_from_handle(event_handle)?;
                     if event.place.is_empty() {
                         places.push(t_("Place missing", ""));
                     } else {
@@ -816,10 +800,7 @@ impl Extract<'_> {
             DataFunc::EventType => {
                 let mut types = Vec::new();
                 for event_handle in handles() {
-                    let event = self
-                        .db
-                        .get_event_from_handle(event_handle)
-                        .map_err(report_error)?;
+                    let event = self.db.get_event_from_handle(event_handle)?;
                     types.push(self.locale.tr(&event.get_type().xml_str()));
                 }
                 if types.is_empty() {
@@ -850,9 +831,7 @@ impl Extract<'_> {
     /// `get_birth`.
     fn get_birth(&self, person: &Person) -> Result<Option<saga_model::event::Event>, ReportError> {
         match person.get_birth_ref().and_then(|r| r.r#ref.as_ref()) {
-            Some(h) => Ok(Some(
-                self.db.get_event_from_handle(h).map_err(report_error)?,
-            )),
+            Some(h) => Ok(Some(self.db.get_event_from_handle(h)?)),
             None => Ok(None),
         }
     }
@@ -860,9 +839,7 @@ impl Extract<'_> {
     /// `get_death`.
     fn get_death(&self, person: &Person) -> Result<Option<saga_model::event::Event>, ReportError> {
         match person.get_death_ref().and_then(|r| r.r#ref.as_ref()) {
-            Some(h) => Ok(Some(
-                self.db.get_event_from_handle(h).map_err(report_error)?,
-            )),
+            Some(h) => Ok(Some(self.db.get_event_from_handle(h)?)),
             None => Ok(None),
         }
     }
@@ -941,7 +918,7 @@ pub fn make_statistics(
     let show_empty_information = get_bool("show_empty_information");
     let year_from = get_int("year_from");
     let year_to = get_int("year_to");
-    let gender = get_int("gender");
+    let gender = Gender::of_stored(get_int("gender"));
 
     let living_value = value_of(menu, "living_people");
     let living_desc = menu
@@ -976,9 +953,7 @@ pub fn make_statistics(
     ));
 
     let all = database.get_person_handles();
-    let people = filter
-        .apply(database, Some(&all), false)
-        .map_err(report_error)?;
+    let people = filter.apply(database, Some(&all), false)?;
 
     // `Extract.collect_data`.
     let extract = Extract {
@@ -1001,9 +976,7 @@ pub fn make_statistics(
         .collect();
     let no_years = get_bool("no_years");
     for person_handle in &people {
-        let person = database
-            .get_person_from_handle(person_handle)
-            .map_err(report_error)?;
+        let person = database.get_person_from_handle(person_handle)?;
         // Whether the person has a suitable gender.
         if person.gender != gender && gender != Person::UNKNOWN {
             continue;

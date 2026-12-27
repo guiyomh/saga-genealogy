@@ -4,6 +4,7 @@ mod common;
 
 use common::{TempDir, example_db};
 use saga_app::reports::{self, Active, ReportForm};
+use saga_reports::docgen::DocFormat;
 
 #[test]
 fn a_default_report_speaks_the_interface_language() {
@@ -27,7 +28,7 @@ fn a_default_report_speaks_the_interface_language() {
     );
     let file = dir.file("birthday.txt");
     let mut choice = reports::ExportChoice::of(&form);
-    choice.format = "txt".to_owned();
+    choice.format = DocFormat::Txt;
     form.export(&db, &choice, &file.to_string_lossy()).unwrap();
     let text = std::fs::read_to_string(&file).unwrap();
     assert!(!text.contains("Birthday and Anniversary Report"), "{text}");

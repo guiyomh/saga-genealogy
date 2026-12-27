@@ -9,6 +9,7 @@
 
 use super::rel_de::{Dialect, Forms, make_roman};
 use crate::relationship::{Language, Raise};
+use saga_model::person::Gender;
 
 const ORDINAL: [&str; 13] = [
     "nullte", "erste", "zweite", "dritte", "vierte", "fünfte", "sechste", "siebente", "achte",
@@ -65,8 +66,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -88,8 +89,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {

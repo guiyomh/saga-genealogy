@@ -9,6 +9,7 @@ use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
 use saga_model::childreftype::ChildRefType;
 use saga_model::eventtype::EventType;
+use saga_model::person::Gender;
 use saga_model::sagatype::SagaType;
 use saga_usecases::family_form::UnionKind;
 
@@ -47,7 +48,7 @@ fn event_label(kind: &EventType) -> String {
 }
 
 /// Someone of the family: the edge of their colour, their name, and a line under it.
-fn person_box(name: String, under: String, gender: i64) -> gpui::Div {
+fn person_box(name: String, under: String, gender: Gender) -> gpui::Div {
     div()
         .flex()
         .items_center()
@@ -88,7 +89,7 @@ impl FamilyEditor {
                 let card = &member.card;
                 person_box(card.name.clone(), under.join(" · "), card.gender)
             }
-            None => person_box(label.to_owned(), String::new(), -1),
+            None => person_box(label.to_owned(), String::new(), Gender::Unknown),
         }
     }
 

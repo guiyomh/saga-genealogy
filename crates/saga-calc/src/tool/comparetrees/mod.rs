@@ -6,6 +6,7 @@ mod people;
 mod places;
 mod rows;
 
+use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::path::PathBuf;
 
@@ -112,7 +113,7 @@ pub enum Field {
     /// A photo or a file, of the person or of the event named.
     Media(Option<String>),
     /// A relative, with their gender.
-    Relative(Link, i64),
+    Relative(Link, Gender),
 }
 
 /// Which part of an object of theirs a line is. With the object's handle it tells the line from every other.
@@ -211,7 +212,7 @@ pub struct Side {
     pub mine: Option<Handle>,
     pub name: String,
     pub years: (i64, i64),
-    pub gender: i64,
+    pub gender: Gender,
     /// For a person the user does not have: what they are for whom.
     pub relation: Option<(Link, String)>,
     /// For a person of both trees: what they have in common.

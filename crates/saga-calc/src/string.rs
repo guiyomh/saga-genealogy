@@ -4,6 +4,7 @@
 
 use saga_i18n::glocale;
 use saga_model::citation::Citation;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 
 /// `_T_`: a msgid kept untranslated, with its context in front, as `sgettext` reads it.
@@ -16,7 +17,7 @@ fn t_(value: &str, context: &str) -> String {
 }
 
 /// `gender`: the translated name of each gender.
-pub fn gender() -> Vec<(i64, String)> {
+pub fn gender() -> Vec<(Gender, String)> {
     let tr = glocale();
     vec![
         (Person::MALE, tr.sgettext("male", "")),
@@ -27,7 +28,7 @@ pub fn gender() -> Vec<(i64, String)> {
 }
 
 /// `format_gender`: the name of the gender `type[0]`.
-pub fn format_gender(gender_value: i64) -> String {
+pub fn format_gender(gender_value: Gender) -> String {
     gender()
         .into_iter()
         .find(|(g, _)| *g == gender_value)

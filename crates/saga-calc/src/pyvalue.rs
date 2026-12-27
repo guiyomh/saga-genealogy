@@ -4,6 +4,7 @@
 //!
 //! Deviations (`port/notes.md`, M6): `eval` reads Python literals only (numbers, strings, `True`, `False`, `None`, lists, tuples, dictionaries, unary signs), where Gramps evaluates any expression; anything else is an error, which Gramps' loader turns into `None` as it does for a failing expression. `repr` of a string escapes the characters Python does not print as they are for the control characters, the separators and the format characters, but not for unassigned code points, which need Unicode tables.
 
+use crate::pyconv::PyException;
 use std::fmt::Write as _;
 
 /// A Python value held by a preference.
@@ -246,7 +247,7 @@ impl PyValue {
     }
 
     /// `eval(text, {})` of a Python literal, as `ConfigManager` reads a value from the `.ini` file.
-    pub fn eval(text: &str) -> Result<PyValue, String> {
+    pub fn eval(text: &str) -> Result<PyValue, PyException> {
         let mut parser = Parser {
             chars: text.chars().collect(),
             pos: 0,
@@ -255,7 +256,7 @@ impl PyValue {
         let value = parser.expression()?;
         parser.skip_space();
         if parser.pos < parser.chars.len() {
-            return Err(format!("invalid syntax at {}", parser.pos));
+            return Err(format!("invalid syntax at {}", parser.pos).into());
         }
         Ok(value)
     }
@@ -400,7 +401,7 @@ impl Parser {
     }
 
     /// An expression: a literal with unary signs, or several separated by commas (a tuple).
-    fn expression(&mut self) -> Result<PyValue, String> {
+    fn expression(&mut self) -> Result<PyValue, PyException> {
         let first = self.unary()?;
         self.skip_space();
         if self.peek() != Some(',') {
@@ -417,7 +418,7 @@ impl Parser {
         Ok(PyValue::Tuple(items))
     }
 
-    fn unary(&mut self) -> Result<PyValue, String> {
+    fn unary(&mut self) -> Result<PyValue, PyException> {
         self.skip_space();
         match self.peek() {
             Some('-') => {
@@ -429,7 +430,8 @@ impl Parser {
                     other => Err(format!(
                         "bad operand type for unary -: {}",
                         other.py_type().name()
-                    )),
+                    )
+                    .into()),
                 }
             }
             Some('+') => {
@@ -440,14 +442,15 @@ impl Parser {
                     other => Err(format!(
                         "bad operand type for unary +: {}",
                         other.py_type().name()
-                    )),
+                    )
+                    .into()),
                 }
             }
             _ => self.atom(),
         }
     }
 
-    fn atom(&mut self) -> Result<PyValue, String> {
+    fn atom(&mut self) -> Result<PyValue, PyException> {
         self.skip_space();
         let Some(c) = self.peek() else {
             return Err("unexpected end of input".into());
@@ -541,15 +544,15 @@ impl Parser {
                     "True" => Ok(PyValue::Bool(true)),
                     "False" => Ok(PyValue::Bool(false)),
                     "None" => Ok(PyValue::None),
-                    _ => Err(format!("name '{word}' is not defined")),
+                    _ => Err(format!("name '{word}' is not defined").into()),
                 }
             }
-            _ => Err(format!("invalid syntax: {c:?}")),
+            _ => Err(format!("invalid syntax: {c:?}").into()),
         }
     }
 
     /// Adjacent string literals, which Python joins: `'a' 'b'` is `'ab'`.
-    fn concatenate(&mut self, first: PyValue) -> Result<PyValue, String> {
+    fn concatenate(&mut self, first: PyValue) -> Result<PyValue, PyException> {
         let PyValue::Str(mut text) = first else {
             return Ok(first);
         };
@@ -576,7 +579,7 @@ impl Parser {
     }
 
     /// The items of a list, up to `close`.
-    fn items(&mut self, close: char) -> Result<Vec<PyValue>, String> {
+    fn items(&mut self, close: char) -> Result<Vec<PyValue>, PyException> {
         let mut items = Vec::new();
         loop {
             self.skip_space();
@@ -590,12 +593,12 @@ impl Parser {
                 continue;
             }
             if !self.eat(',') {
-                return Err(format!("expected ',' or '{close}'"));
+                return Err(format!("expected ',' or '{close}'").into());
             }
         }
     }
 
-    fn number(&mut self) -> Result<PyValue, String> {
+    fn number(&mut self) -> Result<PyValue, PyException> {
         let start = self.pos;
         let text_from = |p: &Parser| -> String { p.chars[start..p.pos].iter().collect() };
         if self.peek() == Some('0')
@@ -620,7 +623,7 @@ impl Parser {
                 .collect();
             return i64::from_str_radix(&digits, radix)
                 .map(PyValue::Int)
-                .map_err(|e| e.to_string());
+                .map_err(|e| PyException(e.to_string()));
         }
         let mut is_float = false;
         while matches!(self.peek(), Some(c) if c.is_ascii_digit() || c == '_') {
@@ -658,19 +661,19 @@ impl Parser {
         if is_float {
             text.parse::<f64>()
                 .map(PyValue::Float)
-                .map_err(|e| e.to_string())
+                .map_err(|e| PyException(e.to_string()))
         } else {
             if text.len() > 1 && text.starts_with('0') && text.chars().any(|c| c != '0') {
                 return Err("leading zeros in decimal integer literals are not permitted".into());
             }
             text.parse::<i64>()
                 .map(PyValue::Int)
-                .map_err(|e| e.to_string())
+                .map_err(|e| PyException(e.to_string()))
         }
     }
 
     /// A string literal, single or triple quoted, raw or not.
-    fn string(&mut self, raw: bool) -> Result<PyValue, String> {
+    fn string(&mut self, raw: bool) -> Result<PyValue, PyException> {
         let quote = self.peek().ok_or("unexpected end of input")?;
         let triple = self.chars.get(self.pos + 1) == Some(&quote)
             && self.chars.get(self.pos + 2) == Some(&quote);
@@ -730,10 +733,11 @@ impl Parser {
                     };
                     let hex: String = self.chars.iter().skip(self.pos).take(len).collect();
                     if hex.len() != len || !hex.chars().all(|c| c.is_ascii_hexdigit()) {
-                        return Err(format!("truncated \\{e} escape"));
+                        return Err(format!("truncated \\{e} escape").into());
                     }
                     self.pos += len;
-                    let cp = u32::from_str_radix(&hex, 16).map_err(|e| e.to_string())?;
+                    let cp =
+                        u32::from_str_radix(&hex, 16).map_err(|e| PyException(e.to_string()))?;
                     out.push(char::from_u32(cp).ok_or("illegal Unicode character")?);
                 }
                 '0'..='7' => {

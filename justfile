@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Run every check that CI runs
-check: fmt-check lint test licenses ledger-check po-check layers-check
+check: fmt-check lint test licenses ledger-check po-check layers-check errors-check
 
 # Format the Rust code
 fmt:
@@ -23,9 +23,9 @@ lint:
 test:
     cargo test --workspace
 
-# Check dependency licenses against the AGPL v3 policy
+# Check the dependencies: licenses against the AGPL v3 policy, known vulnerabilities, sources
 licenses:
-    cargo deny check licenses
+    cargo deny check
 
 # Fetch the pinned Gramps release into upstream/ (pass --force to replace it)
 fetch-upstream *args:
@@ -51,9 +51,17 @@ po-check:
 layers-check:
     python3 port/tools/layers-check.py
 
-# Test the Firefox extension that records the images of one's Geneanet tree
+# Check that no function returns its error as a String: an error has a type
+errors-check:
+    python3 port/tools/errors-check.py
+
+# Test the extension, for Firefox and Chrome, that records the images of one's Geneanet tree
 extension-test:
     node --test extension/geneanet/test/lib.test.js
+
+# Make the folder and the zip of the extension for Firefox and for Chrome, in target/extension/
+extension-package:
+    python3 extension/package.py
 
 # Write again the recording of an invented family that Saga's tests read, with the extension's own code
 extension-fixture:

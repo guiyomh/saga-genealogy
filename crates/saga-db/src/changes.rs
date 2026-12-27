@@ -17,7 +17,7 @@ use saga_model::tag::Tag;
 use serde_json::{Value, json};
 
 use crate::dbconst::{ObjKey, TXNADD, TXNUPD};
-use crate::generic::{DbError, DbGeneric, DbObject, NAME_KEY, from_state};
+use crate::generic::{DbError, DbGeneric, DbObject, NAME_KEY, from_state, note};
 use crate::txn::DbTxn;
 
 /// The state of an object before and after a change, `None` where it does not exist.
@@ -120,10 +120,22 @@ impl Change {
     }
 }
 
+/// A change that a [`Watch`] does not allow; the field is the reason, in the user's language, shown as it is.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Refused(pub String);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Refused {}
+
 /// Hears of the changes made here.
 pub trait Watch: std::fmt::Debug {
     /// Before a change is written; the text of a refusal is shown to the user.
-    fn ask(&mut self, change: &Change) -> Result<(), String>;
+    fn ask(&mut self, change: &Change) -> Result<(), Refused>;
 
     /// The change allowed was written, or could not be.
     fn done(&mut self, change: &Change, written: bool);
@@ -173,7 +185,9 @@ impl DbGeneric {
 
     pub(crate) fn ask_watch(&mut self, change: Option<&Change>) -> Result<(), DbError> {
         match (&mut self.watch, change) {
-            (Some(watch), Some(change)) => watch.ask(change).map_err(DbError::Refused),
+            (Some(watch), Some(change)) => watch
+                .ask(change)
+                .map_err(|Refused(reason)| DbError::Refused(reason)),
             _ => Ok(()),
         }
     }
@@ -303,7 +317,7 @@ impl DbGeneric {
         trans: &mut DbTxn,
     ) -> Result<(), DbError> {
         let object: T = from_state(new)?;
-        self.storage.put(T::KEY, handle, new);
+        note(&self.fault, self.storage.put(T::KEY, handle, new));
         self.update_backlinks(&object, handle, trans);
         let kind = if old.is_some() { TXNUPD } else { TXNADD };
         trans.add(

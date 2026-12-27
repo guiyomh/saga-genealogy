@@ -3,25 +3,23 @@
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex, OnceLock};
 
-use saga_i18n::{Catalogue, Translation};
+use saga_i18n::{Catalogue, PoError, Translation};
 
 static SAGA_FR: &str = include_str!("../po/fr.po");
 
 static SAGA: OnceLock<Option<Catalogue>> = OnceLock::new();
 
 /// Saga's catalogue for the language of a locale code, `None` when there is none.
-fn saga_catalogue(code: &str) -> Result<Option<Catalogue>, String> {
+fn saga_catalogue(code: &str) -> Result<Option<Catalogue>, PoError> {
     let language = code.split(['_', '.', '@']).next().unwrap_or_default();
     match language {
-        "fr" => Catalogue::parse("fr", SAGA_FR)
-            .map(Some)
-            .map_err(|error| format!("{error:?}")),
+        "fr" => Catalogue::parse("fr", SAGA_FR).map(Some),
         _ => Ok(None),
     }
 }
 
 /// Translate Saga's own strings into the language of `code` from now on. The first call of the process wins, as the language is chosen once, at start. The error is a catalogue that does not parse; the strings then stay in English.
-pub fn set_saga_catalogue(code: &str) -> Result<(), String> {
+pub fn set_saga_catalogue(code: &str) -> Result<(), PoError> {
     let (catalogue, result) = match saga_catalogue(code) {
         Ok(catalogue) => (catalogue, Ok(())),
         Err(error) => (None, Err(error)),

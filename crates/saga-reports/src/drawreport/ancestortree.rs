@@ -719,10 +719,6 @@ impl AscendHandler for MakeAncestorTree<'_> {
     }
 }
 
-pub(crate) fn report_error(err: impl std::fmt::Display) -> ReportError {
-    ReportError::new(&err.to_string(), "")
-}
-
 /// `AncestorTree.begin_report`, up to the canvas: the walk, the levels, the title and the note. `database` is the report's database (behind the privacy and living proxies of the options), `locale` the report's locale.
 pub fn make_canvas(
     database: &dyn ReadDb,
@@ -738,7 +734,7 @@ pub fn make_canvas(
     } else {
         -1
     };
-    let calc_items = CalcItems::new(database, menu, locale).map_err(report_error)?;
+    let calc_items = CalcItems::new(database, menu, locale)?;
     let mut tree = MakeAncestorTree {
         database,
         boxes: Vec::new(),
@@ -756,23 +752,20 @@ pub fn make_canvas(
         again: false,
     };
     // `MakeAncestorTree.start(person_id)`.
-    let center = database
-        .get_person_from_saga_id(&pid)
-        .map_err(report_error)?
-        .ok_or_else(|| {
-            ReportError::new(
-                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                "",
-            )
-        })?;
+    let center = database.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+        ReportError::new(
+            &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+            "",
+        )
+    })?;
     let center_h = center.handle.clone().unwrap_or_default();
     let mut walk = AscendPerson::new(database, maxgen, fill_out);
-    walk.recurse(&mut tree, &center_h).map_err(report_error)?;
+    walk.recurse(&mut tree, &center_h)?;
     tree.do_y_indx();
-    tree.do_sibs().map_err(report_error)?;
+    tree.do_sibs()?;
 
     let title = if get_int("report_title") != 0 {
-        let name = locale.name_display.display(&center).map_err(report_error)?;
+        let name = locale.name_display.display(&center)?;
         Title {
             class: "TitleA",
             text: locale.tr("Ancestor Graph for %s").replacen("%s", &name, 1),
@@ -786,11 +779,8 @@ pub fn make_canvas(
         }
     };
     let note = if value_of(menu, "inc_note").truth() {
-        let subst = SubstKeywords::new(database, locale, &locale.name_display, None, None)
-            .map_err(report_error)?;
-        let text = subst
-            .replace_and_clean(&lines_value(menu, "note_disp"))
-            .map_err(report_error)?;
+        let subst = SubstKeywords::new(database, locale, &locale.name_display, None, None)?;
+        let text = subst.replace_and_clean(&lines_value(menu, "note_disp"))?;
         Some((text, get_int("note_place")))
     } else {
         None

@@ -4,6 +4,7 @@
 
 use indexmap::IndexMap;
 use saga_calc::minixml::{self, Event};
+use saga_calc::pyconv::PyException;
 
 use super::Rgb;
 use super::fontstyle::FontStyle;
@@ -13,7 +14,7 @@ use super::tablestyle::{TableCellStyle, TableStyle};
 use crate::escxml;
 
 /// `cnv2color`: `#rrggbb` to a colour.
-pub fn cnv2color(text: &str) -> Result<Rgb, String> {
+pub fn cnv2color(text: &str) -> Result<Rgb, PyException> {
     let hex = |range: std::ops::Range<usize>| {
         text.get(range)
             .and_then(|s| u8::from_str_radix(s, 16).ok())
@@ -123,7 +124,7 @@ pub struct StyleSheetList {
 
 impl StyleSheetList {
     /// `StyleSheetList(filename, defstyle)`: the default style, then the sheets of the file if it exists and is well formed.
-    pub fn new(filename: &str, defstyle: &StyleSheet) -> Result<Self, String> {
+    pub fn new(filename: &str, defstyle: &StyleSheet) -> Result<Self, PyException> {
         let mut defstyle = defstyle.clone();
         defstyle.set_name("default");
         let mut list = StyleSheetList {
@@ -196,7 +197,7 @@ impl StyleSheetList {
     }
 
     /// `parse` with `SheetParser`, on the text of a file. A file that is not well formed adds the sheets read before the error, as Gramps' handler does, and is otherwise ignored.
-    pub fn parse_text(&mut self, text: &str) -> Result<(), String> {
+    pub fn parse_text(&mut self, text: &str) -> Result<(), PyException> {
         let (events, _error) = minixml::events(text);
         let mut parser = SheetParser::default();
         for event in events {
@@ -310,26 +311,26 @@ struct SheetParser {
     style_name: String,
 }
 
-fn attr<'a>(attrs: &'a [(String, String)], name: &str) -> Result<&'a str, String> {
+fn attr<'a>(attrs: &'a [(String, String)], name: &str) -> Result<&'a str, PyException> {
     attrs
         .iter()
         .find(|(k, _)| k == name)
         .map(|(_, v)| v.as_str())
-        .ok_or_else(|| format!("KeyError: '{name}'"))
+        .ok_or_else(|| format!("KeyError: '{name}'").into())
 }
 
-fn int(attrs: &[(String, String)], name: &str) -> Result<i64, String> {
+fn int(attrs: &[(String, String)], name: &str) -> Result<i64, PyException> {
     let text = attr(attrs, name)?;
     text.trim()
         .parse()
-        .map_err(|_| format!("invalid literal for int() with base 10: '{text}'"))
+        .map_err(|_| format!("invalid literal for int() with base 10: '{text}'").into())
 }
 
-fn float(attrs: &[(String, String)], name: &str) -> Result<f64, String> {
+fn float(attrs: &[(String, String)], name: &str) -> Result<f64, PyException> {
     let text = attr(attrs, name)?;
     match saga_calc::cast::convert(&saga_calc::pyvalue::PyValue::Float(0.0), text) {
         Ok(saga_calc::pyvalue::PyValue::Float(value)) => Ok(value),
-        _ => Err(format!("could not convert string to float: '{text}'")),
+        _ => Err(format!("could not convert string to float: '{text}'").into()),
     }
 }
 
@@ -339,7 +340,7 @@ impl SheetParser {
         list: &StyleSheetList,
         tag: &str,
         attrs: &[(String, String)],
-    ) -> Result<(), String> {
+    ) -> Result<(), PyException> {
         match tag {
             "sheet" => {
                 self.s = Some(StyleSheet::copy_of(&list.map["default"]));

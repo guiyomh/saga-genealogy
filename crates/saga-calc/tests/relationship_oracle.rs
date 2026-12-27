@@ -5,6 +5,7 @@ mod common;
 use saga_calc::relationship::{
     Collapsed, English, Fam, Language, Relation, RelationshipCalculator,
 };
+use saga_model::person::Gender;
 use std::path::Path;
 
 use saga_db::generic::DbGeneric;
@@ -12,7 +13,7 @@ use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
 const MAX: i64 = 30;
-const GENDERS: [i64; 3] = [1, 0, 2];
+const GENDERS: [Gender; 3] = [Gender::Male, Gender::Female, Gender::Unknown];
 const CASES: [(bool, bool, bool); 4] = [
     (true, false, false),
     (false, false, false),
@@ -55,7 +56,15 @@ fn strings(language: &dyn Language) -> Value {
                     single.push(
                         language
                             .get_single_relationship_string(
-                                ga, gb, 1, gender_b, &rel_a, &rel_b, only_birth, in_law_a, in_law_b,
+                                ga,
+                                gb,
+                                Gender::Male,
+                                gender_b,
+                                &rel_a,
+                                &rel_b,
+                                only_birth,
+                                in_law_a,
+                                in_law_b,
                             )
                             .unwrap(),
                     );
@@ -89,7 +98,13 @@ fn strings(language: &dyn Language) -> Value {
             for sib_type in 0..5 {
                 sibling.push(
                     language
-                        .get_sibling_relationship_string(sib_type, 1, gender_b, in_law, false)
+                        .get_sibling_relationship_string(
+                            sib_type,
+                            Gender::Male,
+                            gender_b,
+                            in_law,
+                            false,
+                        )
                         .unwrap(),
                 );
             }
@@ -100,7 +115,7 @@ fn strings(language: &dyn Language) -> Value {
         for spouse_type in 1..9 {
             partner.push(
                 language
-                    .get_partner_relationship_string(spouse_type, 1, gender_b, &*trans)
+                    .get_partner_relationship_string(spouse_type, Gender::Male, gender_b, &*trans)
                     .unwrap(),
             );
         }

@@ -12,6 +12,7 @@ use crate::relationship::{
     FEMALE, INLAW, Language, MALE, NORM_SIB, REL_FATHER, REL_MOTHER, Raise, STEP, UNKNOWN,
     UNKNOWN_SIB,
 };
+use saga_model::person::Gender;
 
 const LEVEL_NAME: [&str; 42] = [
     "",
@@ -153,7 +154,7 @@ fn t_inlaw(inlaw: &str) -> &'static str {
 }
 
 /// `get_sword_distaff`: "by male line" or "by female line", specific for Turkish.
-fn get_sword_distaff(level: i64, reltocommon: &str, gender: i64) -> Result<&'static str, Raise> {
+fn get_sword_distaff(level: i64, reltocommon: &str, gender: Gender) -> Result<&'static str, Raise> {
     if level <= 1 {
         return Ok("");
     }
@@ -215,7 +216,7 @@ fn ancestor(
     level: i64,
     reltocommon: &str,
     inlaw: &str,
-    gender: i64,
+    gender: Gender,
     deep: &str,
 ) -> Result<String, Raise> {
     let t_inlaw = t_inlaw(inlaw);
@@ -443,7 +444,7 @@ fn get_nephew_niece_unknown(level: i64, reltocommon: &str, inlaw: &str) -> Resul
 }
 
 /// The level table of a gender.
-fn level_table(gender: i64) -> &'static [&'static str; 42] {
+fn level_table(gender: Gender) -> &'static [&'static str; 42] {
     if gender == MALE {
         &LEVEL_NAME_MALE
     } else if gender == FEMALE {
@@ -454,7 +455,7 @@ fn level_table(gender: i64) -> &'static [&'static str; 42] {
 }
 
 /// `get_level`: the level name of a gender.
-fn get_level(level: i64, gender: i64) -> Result<String, Raise> {
+fn get_level(level: i64, gender: Gender) -> Result<String, Raise> {
     let table = level_table(gender);
     if level < table.len() as i64 {
         at(table, level).map(str::to_owned)
@@ -464,7 +465,7 @@ fn get_level(level: i64, gender: i64) -> Result<String, Raise> {
 }
 
 /// `get_cousin_level`: the level name of a cousin of a gender.
-fn get_cousin_level(level: i64, gender: i64) -> Result<String, Raise> {
+fn get_cousin_level(level: i64, gender: Gender) -> Result<String, Raise> {
     let table = level_table(gender);
     if level < table.len() as i64 {
         at(table, level - 1).map(str::to_owned)
@@ -478,7 +479,7 @@ fn get_cousin_level(level: i64, gender: i64) -> Result<String, Raise> {
 fn single(
     ga: i64,
     gb: i64,
-    gender_b: i64,
+    gender_b: Gender,
     reltocommon_a: &str,
     reltocommon_b: &str,
     only_birth: bool,
@@ -627,8 +628,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -697,8 +698,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         _in_law_a: bool,
         _in_law_b: bool,
     ) -> Result<String, Raise> {

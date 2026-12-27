@@ -2,6 +2,8 @@
 //!
 //! Ports `gramps/gen/lib/date.py`, `gramps/gen/lib/gcalendar.py` and `gramps/gen/datehandler` (milestone M2).
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod config;

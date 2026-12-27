@@ -122,8 +122,12 @@ fn a_backup_is_a_tree() {
     assert_eq!(copy.bookmarks.get(), db.bookmarks.get());
     for key in saga_db::dbconst::ALL_KEYS {
         assert_eq!(
-            copy.iter_raw_data(key).collect::<Vec<_>>(),
-            db.iter_raw_data(key).collect::<Vec<_>>()
+            copy.iter_raw_data(key)
+                .map(Result::unwrap)
+                .collect::<Vec<_>>(),
+            db.iter_raw_data(key)
+                .map(Result::unwrap)
+                .collect::<Vec<_>>()
         );
     }
     db.close().unwrap();

@@ -10,6 +10,9 @@
 //! - A book has a look of Saga's own ([`Book::look`]), written in a `<theme>` element Gramps' parser passes over; a book without one is written as Gramps writes it.
 //! - [`write_book`] writes the items one after the other; Gramps builds every report before it writes any, prints the error of one it cannot build and then fails on the missing report. Saga's reports are built as they are written, so either error stops the book with the item's name and the report's messages.
 
+use crate::docgen::DocFormat;
+use crate::registry::ReportClass;
+use saga_calc::pyconv::PyException;
 use std::collections::BTreeMap;
 
 use indexmap::IndexMap;
@@ -41,7 +44,7 @@ pub struct BookItem {
     translated_name: String,
     category: String,
     /// `write_item`: the report's class, which the caller turns into the report.
-    pub reportclass: &'static str,
+    pub reportclass: ReportClass,
     /// The report's category (`CATEGORY_TEXT`, `CATEGORY_DRAW`).
     pub report_category: i64,
     /// The options class, which builds the menu and the default styles.
@@ -333,7 +336,7 @@ pub struct BookList {
 
 impl BookList {
     /// `BookList(filename, dbase)`: the books of `filename` in the user data directory. A file that is missing or that cannot be read gives the books read before the error, as Gramps' `parse` does; the errors Gramps lets escape are returned.
-    pub fn new(filename: &str, make_item: &ItemMaker) -> Result<Self, String> {
+    pub fn new(filename: &str, make_item: &ItemMaker) -> Result<Self, PyException> {
         let user_data = &saga_calc::config::user_dirs().user_data;
         let file = std::path::Path::new(user_data)
             .join(filename)
@@ -508,7 +511,7 @@ impl BookList {
     }
 
     /// `parse`, on the text of the file: the books are set as their end tags are read; at the first error Gramps' `parse` catches (`IOError`, `ValueError`, `SAXParseException`, `KeyError`, `AttributeError`) the books read so far stay and `Ok` is returned; an error Gramps lets escape is returned as its exception's name.
-    pub fn parse_text(&mut self, text: &str, make_item: &ItemMaker) -> Result<(), String> {
+    pub fn parse_text(&mut self, text: &str, make_item: &ItemMaker) -> Result<(), PyException> {
         let (events, error) = minixml::events(text);
         self.whole = false;
         let mut parser = BookParser::default();
@@ -520,7 +523,7 @@ impl BookList {
             match result {
                 Ok(()) => {}
                 Err(ParseError::Caught) => return Ok(()),
-                Err(ParseError::Escapes(name)) => return Err(name),
+                Err(ParseError::Escapes(name)) => return Err(name.into()),
             }
         }
         self.whole = error.is_none();
@@ -740,7 +743,7 @@ pub fn append_styles(
     selected_style: &mut StyleSheet,
     item: &mut BookItem,
     user_data: &str,
-) -> Result<(), String> {
+) -> Result<(), PyException> {
     let style_name = item.get_style_name().map(str::to_owned);
     if let Some(handler) = item.option_class.handler.as_mut() {
         handler.style_name = style_name.clone().unwrap_or_else(|| "None".to_owned());
@@ -782,7 +785,8 @@ pub fn append_styles(
 }
 
 /// The document formats of books, `__bookdoc_plugins` of `CommandLineReport`: the generators that write text and drawings. Gramps has OpenDocument, PDF and PostScript, OpenDocument first; Saga writes books in PDF.
-pub const BOOK_FORMATS: [(&str, &str); 1] = [("pdf", "Generates documents in PDF format (.pdf).")];
+pub const BOOK_FORMATS: [(DocFormat, &str); 1] =
+    [(DocFormat::Pdf, "Generates documents in PDF format (.pdf).")];
 
 /// A text report's `write_report`, as the reports of `crate::textreport` take it.
 pub type WriteItem =
@@ -796,7 +800,7 @@ pub struct BookError {
 }
 
 /// The first part of `cl_book`: each item's options given to its menu, and the style sheet of the book, made of the style sheets of its items in order.
-pub fn prepare_book(book: &mut Book, user_data: &str) -> Result<StyleSheet, String> {
+pub fn prepare_book(book: &mut Book, user_data: &str) -> Result<StyleSheet, PyException> {
     let mut selected_style = StyleSheet::new();
     for item in book.get_item_list_mut() {
         item.apply_options();

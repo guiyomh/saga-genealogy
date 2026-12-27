@@ -2,6 +2,8 @@
 //!
 //! Ports `gramps/plugins/lib/libgrampsxml.py`, `gramps/plugins/importer/importxml.py` and `gramps/plugins/export/exportxml.py` (milestone M3), with the parts of later modules the importer uses (`gramps/gen/display/name.py`, `gramps/gen/utils/db.py`, `gramps/gen/mime`).
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod exportxml;

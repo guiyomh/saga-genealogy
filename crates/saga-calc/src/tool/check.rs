@@ -4,6 +4,7 @@
 //!
 //! Gramps walks several Python sets (`invalid_*_references`, the deduplicated parent family list), in an order that changes from run to run; Saga walks them in sorted order (`port/notes.md`, M6). Kept from Gramps: the quirks listed in `port/notes.md`, M6 (a stale family handle in one broken-link entry, items skipped while a list shrinks under its loop, every note committed by `check_note_links`, the duplicate spouse report that lists the broken parent links, the tag line written twice).
 
+use saga_model::person::Gender;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::path::PathBuf;
 
@@ -300,7 +301,7 @@ pub fn check(db: &mut DbGeneric, env: FileEnv) -> Result<Option<String>, ToolErr
     Ok(run(db, env, true)?.map(|checked| checked.text))
 }
 
-/// [`check`] from the window, once the user has seen what [`verify`] found: the same passes, but for what Gramps does and that corrects nothing (`CheckIntegrity::as_gramps`; `port/notes.md`, M9). On an error, the transaction is left open: the caller aborts it.
+/// [`check`] from the window, once the user has seen what [`verify`] found: the same passes, but for what Gramps does and that corrects nothing (`CheckIntegrity::as_gramps`; `port/notes.md`, M9). An error rolls the transaction back.
 pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
     run(db, env, false)
 }
@@ -312,7 +313,11 @@ fn run(db: &mut DbGeneric, env: FileEnv, as_gramps: bool) -> Result<Option<Check
     let trans = db.transaction_begin(&tr("Check Integrity"), true);
     let mut checker = CheckIntegrity::new(db, trans, env);
     checker.as_gramps = as_gramps;
-    checker.passes()?;
+    if let Err(err) = checker.passes() {
+        // `DbTxn.__exit__` aborts the transaction on an exception.
+        checker.db.transaction_abort(&mut checker.trans);
+        return Err(err);
+    }
     let mut trans = std::mem::replace(&mut checker.trans, DbTxn::new("", true));
     checker.db.transaction_commit(&mut trans)?;
     if checker.bad_backlinks > 0 {
@@ -324,7 +329,8 @@ fn run(db: &mut DbGeneric, env: FileEnv, as_gramps: bool) -> Result<Option<Check
 
 /// What [`repair`] would correct, without a change to the tree: the passes correct as they look, one after the other, so they run on a copy of the tree, which is then thrown away. A Saga addition; a read-only tree can be verified too.
 pub fn verify(db: &mut DbGeneric, env: FileEnv) -> Result<Checked, ToolError> {
-    let dir = PrivateDir::new().map_err(|error| DbError::Storage(error.to_string()))?;
+    let dir = PrivateDir::new()
+        .map_err(|error| DbError::Storage(saga_db::StorageError::Io(error.to_string())))?;
     let path = dir.0.join("copy.saga");
     db.save_copy(&path, "", None)?;
     let mut copy = DbGeneric::load(&path, false)?;
@@ -900,8 +906,7 @@ impl<'a> CheckIntegrity<'a> {
         let save_path = self.save_path.clone();
         for objectid in self.handles(ObjKey::Media) {
             let obj: Media = self.load(&objectid)?;
-            let photo_name = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)
-                .map_err(ToolError::File)?;
+            let photo_name = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)?;
             if !photo_name.is_empty()
                 && !photo_name.starts_with("http://")
                 && !photo_name.starts_with("https://")
@@ -932,7 +937,8 @@ impl<'a> CheckIntegrity<'a> {
         let empty = T::default().get_object_state();
         let empty = empty.as_object().cloned().unwrap_or_default();
         let mut found = Vec::new();
-        for (handle, data) in self.db.iter_raw_data(T::KEY) {
+        for row in self.db.iter_raw_data(T::KEY) {
+            let (handle, data) = row?;
             let is_empty = empty
                 .iter()
                 .filter(|(key, _)| !["change", "saga_id", "handle"].contains(&key.as_str()))
@@ -1001,7 +1007,7 @@ impl<'a> CheckIntegrity<'a> {
     pub fn check_parent_relationships(&mut self) -> Result<(), ToolError> {
         for family_handle in self.handles(ObjKey::Family) {
             let mut family: Family = self.load(&family_handle)?;
-            let gender = |handle: &Option<Handle>| -> Result<Option<i64>, ToolError> {
+            let gender = |handle: &Option<Handle>| -> Result<Option<Gender>, ToolError> {
                 match handle.as_deref() {
                     Some(h) if !h.is_empty() => Ok(Some(self.load::<Person>(h)?.gender)),
                     _ => Ok(None),
@@ -1476,8 +1482,7 @@ impl<'a> CheckIntegrity<'a> {
         let save_path = self.save_path.clone();
         for objectid in self.handles(ObjKey::Media) {
             let mut obj: Media = self.load(&objectid)?;
-            let full_path = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)
-                .map_err(ToolError::File)?;
+            let full_path = media_path_full(self.db, &obj.path, save_path.as_deref(), &self.env)?;
             let new_checksum = create_checksum(&full_path);
             if new_checksum != obj.checksum {
                 obj.checksum = new_checksum;

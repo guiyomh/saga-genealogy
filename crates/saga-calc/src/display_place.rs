@@ -18,6 +18,7 @@ use saga_model::sagatype::SagaType;
 use crate::config::{config, user_dirs};
 use crate::dbread::ReadDb;
 use crate::location::get_location_list;
+use crate::pyconv::py_int;
 
 /// `PlaceFormat`.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -337,34 +338,6 @@ fn py_bound(len: usize, offset: Option<i64>, default: usize) -> usize {
         Some(o) if o < 0 => (o + len_i).max(0) as usize,
         Some(o) => o.min(len_i) as usize,
     }
-}
-
-/// `int(text)` with base 10: surrounding white space, a sign, and digits of any script, with single underscores between them.
-pub(crate) fn py_int(text: &str) -> Option<i64> {
-    let text = crate::configmanager::py_strip(text);
-    let (negative, rest) = match text.chars().next() {
-        Some('-') => (true, &text[1..]),
-        Some('+') => (false, &text[1..]),
-        _ => (false, text),
-    };
-    if rest.is_empty() || rest.starts_with('_') || rest.ends_with('_') || rest.contains("__") {
-        return None;
-    }
-    let mut value: i64 = 0;
-    for c in rest.chars().filter(|c| *c != '_') {
-        let digit = decimal_value(c)?;
-        value = value.saturating_mul(10).saturating_add(i64::from(digit));
-    }
-    Some(if negative { -value } else { value })
-}
-
-/// The value of a decimal digit (Unicode category Nd), which Python's `int` reads in any script.
-fn decimal_value(c: char) -> Option<u32> {
-    if c.is_ascii() {
-        return c.to_digit(10);
-    }
-    let mut buf = [0u8; 4];
-    saga_db::pyformat::int_of_digits(c.encode_utf8(&mut buf)).and_then(|v| u32::try_from(v).ok())
 }
 
 /// `_get_offset`.

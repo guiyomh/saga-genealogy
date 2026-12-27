@@ -64,10 +64,11 @@ Run what continuous integration runs, with `just check` or by hand:
 cargo fmt --all --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
-cargo deny check licenses
+cargo deny check
 python3 port/tools/ledger-check.py
 python3 port/tools/po-check.py
 python3 port/tools/layers-check.py
+python3 port/tools/errors-check.py
 ```
 
 ## Continuous integration
@@ -100,6 +101,10 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 - **Debian and Ubuntu**: `packaging/linux/deb.sh` makes a `.deb` package in `target/package/`.
 - **Windows**, in Git Bash with [NSIS](https://nsis.sourceforge.io) installed: `packaging/windows/installer.sh` makes an installer in `target/package/`.
 
+## The Geneanet extension
+
+`extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org).
+
 ## Make a release
 
 1. In `CHANGELOG.md` and `CHANGELOG.fr.md`, replace the heading "Next version" ("Prochaine version") with the number and the date, and give `Cargo.toml` the same number. The middle number goes up for new features, the last one for corrections alone.
@@ -111,6 +116,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 | Path | Content |
 |---|---|
 | `crates/` | The Rust crates of Saga |
+| `extension/` | The browser extension that takes one's images from Geneanet |
 | `CHANGELOG.md`, `CHANGELOG.fr.md` | What each version changes for users |
 | `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `docs/guide/` | The guide for users, in English and in French |

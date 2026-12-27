@@ -2,7 +2,10 @@
 
 use std::io::{self, BufRead, Read, Write};
 
+use serde::Serialize;
 use serde_json::Value;
+
+use super::wire::Event;
 
 use super::invalid;
 
@@ -104,8 +107,12 @@ pub(super) fn respond_file(
     Ok(())
 }
 
-pub(super) fn respond_json(stream: &mut impl Write, status: u16, body: &Value) -> io::Result<()> {
-    let body = body.to_string();
+pub(super) fn respond_json(
+    stream: &mut impl Write,
+    status: u16,
+    body: &impl Serialize,
+) -> io::Result<()> {
+    let body = serde_json::to_string(body)?;
     let head = format!(
         "HTTP/1.1 {status} -\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
@@ -119,7 +126,8 @@ pub(super) fn start_events(stream: &mut impl Write) -> io::Result<()> {
     )
 }
 
-pub(super) fn send_event(stream: &mut impl Write, event: &Value) -> io::Result<()> {
+pub(super) fn send_event(stream: &mut impl Write, event: &Event) -> io::Result<()> {
+    let event = serde_json::to_string(event)?;
     stream.write_all(format!("data: {event}\n\n").as_bytes())
 }
 
@@ -127,8 +135,9 @@ pub(super) fn ask(
     stream: &mut impl Write,
     method: &str,
     path: &str,
-    body: &Value,
+    body: &impl Serialize,
 ) -> io::Result<()> {
+    let body = serde_json::to_value(body)?;
     let body = if body.is_null() {
         String::new()
     } else {
@@ -172,14 +181,15 @@ pub(super) fn read_json(reader: &mut impl Read, length: u64) -> io::Result<Value
 }
 
 /// The next event of a stream.
-pub(super) fn next_event(reader: &mut impl BufRead) -> io::Result<Value> {
+pub(super) fn next_event(reader: &mut impl BufRead) -> io::Result<Event> {
     loop {
         let mut line = String::new();
         if reader.by_ref().take(MAX_REQUEST).read_line(&mut line)? == 0 {
             return Err(io::ErrorKind::UnexpectedEof.into());
         }
         if let Some(data) = line.strip_prefix("data: ") {
-            return serde_json::from_str(data).map_err(|_| invalid("not JSON"));
+            let value = serde_json::from_str(data).map_err(|_| invalid("not JSON"))?;
+            return Ok(Event::of(value));
         }
     }
 }

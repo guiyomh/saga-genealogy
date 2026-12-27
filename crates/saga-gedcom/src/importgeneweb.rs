@@ -4,6 +4,7 @@
 //!
 //! Where Gramps raises a Python exception it does not catch (a line that is not UTF-8, a missing field), the import stops and its batch transaction is rolled back: Saga returns [`GwError::Exception`] and rolls the transaction back.
 
+use saga_model::person::Gender;
 use std::sync::LazyLock;
 
 use indexmap::IndexMap;
@@ -32,7 +33,7 @@ use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
-use saga_model::sagatype::{SagaType, is_python_space};
+use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surnamebase::SurnameBase;
 
@@ -102,10 +103,7 @@ fn cal_map(key: Option<&str>) -> Calendar {
     }
 }
 
-/// Python's `str.strip()`.
-fn py_strip(text: &str) -> &str {
-    text.trim_matches(is_python_space)
-}
+use saga_model::sagatype::py_strip;
 
 /// Python's `int(text)` for the digits of a date.
 fn py_int(text: &str) -> GwResult<i64> {
@@ -230,8 +228,8 @@ pub fn parse_date(field: &str) -> GwResult<Option<Date>> {
 }
 
 /// `GeneWebParser`.
-pub struct GeneWebParser {
-    pub db: DbGeneric,
+pub struct GeneWebParser<'db> {
+    pub db: &'db mut DbGeneric,
     trans: DbTxn,
     lines: Vec<Vec<u8>>,
     pos: usize,
@@ -266,8 +264,8 @@ fn split_lines(data: &[u8]) -> Vec<Vec<u8>> {
     out
 }
 
-impl GeneWebParser {
-    pub fn new(db: DbGeneric, data: &[u8]) -> Self {
+impl<'db> GeneWebParser<'db> {
+    pub fn new(db: &'db mut DbGeneric, data: &[u8]) -> Self {
         GeneWebParser {
             db,
             trans: DbTxn::new(&tr("GeneWeb import"), true),
@@ -720,7 +718,7 @@ impl GeneWebParser {
         &mut self,
         fields: &[String],
         mut idx: usize,
-        gender: Option<i64>,
+        gender: Option<Gender>,
         father_surname: Option<&str>,
     ) -> GwResult<(usize, Person)> {
         let father_surname = father_surname.filter(|s| !s.is_empty());
@@ -752,7 +750,7 @@ impl GeneWebParser {
         if person.gender == Person::UNKNOWN
             && let Some(gender) = gender
         {
-            let _ = person.set_gender(gender);
+            person.set_gender(gender);
         }
         self.db.commit_person(&mut person, &mut self.trans, None);
 
@@ -1127,9 +1125,9 @@ pub fn import_data(database: &mut DbGeneric, filename: &str) -> GwOutcome {
         }
     };
     let mut txn = database.transaction_begin(&tr("GeneWeb import"), true);
-    let mut parser = GeneWebParser::new(std::mem::take(database), &data);
+    let mut parser = GeneWebParser::new(database, &data);
     let result = parser.parse_geneweb_file();
-    *database = parser.db;
+    drop(parser);
     let result = match result {
         Ok(()) => database.transaction_commit(&mut txn).map_err(GwError::Db),
         Err(err) => {

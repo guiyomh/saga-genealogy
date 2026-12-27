@@ -12,7 +12,6 @@ use saga_model::surnamebase::SurnameBase;
 use super::value_of;
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::Menu;
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -132,7 +131,7 @@ fn summarize_people(
     let mut num_people = 0;
     // By handle, where Gramps uses `iter_people`, whose people keep their private parts (`port/notes.md`, M9).
     for handle in db.iter_person_handles() {
-        let person = db.get_person_from_handle(&handle).map_err(report_error)?;
+        let person = db.get_person_from_handle(&handle)?;
         num_people += 1;
         let names: Vec<_> = std::iter::once(person.get_primary_name())
             .chain(person.get_alternate_names())
@@ -170,9 +169,7 @@ fn summarize_people(
         // Count missing birthdays.
         match person.get_birth_ref() {
             Some(birth_ref) => {
-                let birth = db
-                    .get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or(""))
-                    .map_err(report_error)?;
+                let birth = db.get_event_from_handle(birth_ref.r#ref.as_deref().unwrap_or(""))?;
                 if get_date(&birth).is_empty() {
                     missing_bday += 1;
                 }
@@ -231,7 +228,7 @@ fn summarize_media(
     let total_media = handles.len();
     let mut mbytes = "0".to_owned();
     for media_id in &handles {
-        let object = db.get_media_from_handle(media_id).map_err(report_error)?;
+        let object = db.get_media_from_handle(media_id)?;
         let path = object.get_path();
         match std::fs::metadata((media.path_full)(db, path)) {
             Ok(metadata) => {

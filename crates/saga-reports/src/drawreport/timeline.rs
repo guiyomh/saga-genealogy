@@ -18,7 +18,7 @@ use crate::docgen::{
     DASHED, FONT_SANS_SERIF, FontStyle, GraphicsStyle, PARA_ALIGN_CENTER, ParagraphStyle,
     StyleSheet,
 };
-use crate::drawreport::ancestortree::{report_error, value_of};
+use crate::drawreport::ancestortree::value_of;
 use crate::drawreport::chartstyle::CivilLights;
 pub use crate::graph::relgraph::PersonOfId;
 use crate::menu::{Menu, MenuOption, Signal};
@@ -337,9 +337,7 @@ pub fn make_timeline(
 
     // Apply the filter, then sort the people as requested.
     let all = database.get_person_handles();
-    let mut plist = filter
-        .apply(database, Some(&all), false)
-        .map_err(report_error)?;
+    let mut plist = filter.apply(database, Some(&all), false)?;
     let sort = Sort::new(database);
     let mut keyed = Vec::with_capacity(plist.len());
     for handle in plist.drain(..) {
@@ -347,8 +345,7 @@ pub fn make_timeline(
             sort.by_birthdate_key(&handle)
         } else {
             sort.by_last_name_key(&handle)
-        }
-        .map_err(report_error)?;
+        }?;
         keyed.push((key, handle));
     }
     // Stable, as Python's `list.sort`.
@@ -356,17 +353,13 @@ pub fn make_timeline(
 
     let mut rows = Vec::with_capacity(keyed.len());
     for (_, handle) in keyed {
-        let person = database
-            .get_person_from_handle(&handle)
-            .map_err(report_error)?;
-        let birth = get_birth_or_fallback(database, &person, None)
-            .map_err(report_error)?
+        let person = database.get_person_from_handle(&handle)?;
+        let birth = get_birth_or_fallback(database, &person, None)?
             .and_then(|b| year_of(&b.event.date, calendar));
-        let death = get_death_or_fallback(database, &person, None)
-            .map_err(report_error)?
+        let death = get_death_or_fallback(database, &person, None)?
             .and_then(|d| year_of(&d.event.date, calendar));
-        let name = locale.name_display.display(&person).map_err(report_error)?;
-        let mark = get_person_mark(database, Some(&person)).map_err(report_error)?;
+        let name = locale.name_display.display(&person)?;
+        let mark = get_person_mark(database, Some(&person))?;
         rows.push(TimeRow {
             saga_id: person.saga_id.clone().unwrap_or_default(),
             handle,

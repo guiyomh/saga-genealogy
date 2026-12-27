@@ -9,6 +9,7 @@ use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_calc::pyvalue::PyValue;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::docgen::DocFormat;
 use saga_reports::menu::OptionKind;
 use saga_reports::registry::get_reg_reports;
 
@@ -546,7 +547,7 @@ fn a_report_is_exported_as_pdf() {
         .unwrap();
         let file = dir.file(&format!("{id}.pdf"));
         let choice = reports::ExportChoice::of(&form);
-        assert_eq!(choice.format, "pdf");
+        assert_eq!(choice.format, DocFormat::Pdf);
         form.export(&db, &choice, &file.to_string_lossy())
             .unwrap_or_else(|e| panic!("{id}: {e}"));
         let bytes = std::fs::read(&file).unwrap();
@@ -990,9 +991,7 @@ async fn print_writes_a_pdf_to_open(cx: &mut TestAppContext) {
     );
     assert!(std::fs::read(&file).unwrap().starts_with(b"%PDF"));
     // Its text is a PDF even when the export's format is another.
-    view.update(&mut cx, |v, cx| {
-        v.choose(|c| c.format = "txt".to_owned(), cx)
-    });
+    view.update(&mut cx, |v, cx| v.choose(|c| c.format = DocFormat::Txt, cx));
     let _ = std::fs::remove_file(&file);
     cx.simulate_click(print.center(), Modifiers::none());
     cx.run_until_parked();

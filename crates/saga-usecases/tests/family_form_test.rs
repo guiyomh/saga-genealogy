@@ -14,6 +14,7 @@ use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
+use saga_model::person::Gender;
 use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{SaveError, empty_person, save_person};
 use saga_usecases::event_form::{EventForm, NewCitation, NewParticipant, NoteForm, Who};
@@ -97,7 +98,7 @@ fn new_parents_are_one_transaction() {
         who: Who::New {
             given: "Luc".to_owned(),
             surname: "Synthetic".to_owned(),
-            gender: 1,
+            gender: Gender::Male,
         },
         role: EventRoleType::WITNESS,
     }];

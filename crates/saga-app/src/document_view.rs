@@ -19,6 +19,7 @@ use saga_model::mediaref::Rect;
 use saga_usecases::transcription::Known;
 
 use crate::document::Document;
+use crate::failure::Failure;
 use crate::i18n::{gramps, tr};
 use crate::list_view::record_card;
 use crate::reading::{Reading, ReadingEvent};
@@ -141,7 +142,7 @@ impl Focusable for DocumentView {
 }
 
 /// Decode an image for the screen, in BGRA as GPUI draws it, in grey when asked.
-pub fn render_image(path: &str, black_and_white: bool) -> Result<Arc<RenderImage>, String> {
+pub fn render_image(path: &str, black_and_white: bool) -> Result<Arc<RenderImage>, Failure> {
     render_turned(path, black_and_white, 0)
 }
 
@@ -155,8 +156,8 @@ pub fn render_turned(
     path: &str,
     black_and_white: bool,
     turns: u8,
-) -> Result<Arc<RenderImage>, String> {
-    let mut picture = imageutil::open(std::path::Path::new(path)).map_err(|e| e.to_string())?;
+) -> Result<Arc<RenderImage>, Failure> {
+    let mut picture = imageutil::open(std::path::Path::new(path))?;
     picture = match turns % 4 {
         1 => picture.rotate90(),
         2 => picture.rotate180(),
@@ -283,7 +284,7 @@ impl DocumentView {
                 this.loading = false;
                 match result {
                     Ok(image) => this.image = Some(image),
-                    Err(error) => this.load_error = Some(error),
+                    Err(Failure(error)) => this.load_error = Some(error),
                 }
                 cx.notify();
             });
