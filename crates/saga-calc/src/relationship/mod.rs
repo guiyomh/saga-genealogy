@@ -8,6 +8,7 @@ pub mod rel;
 pub mod relplugins;
 pub mod tables;
 
+use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet};
 use std::sync::{Arc, Mutex};
 
@@ -25,9 +26,9 @@ use crate::sagalocale::{SagaLocale, saga_locale};
 pub use relplugins::{RelPlugin, relcalc_plugins};
 use tables::*;
 
-pub const MALE: i64 = Person::MALE;
-pub const FEMALE: i64 = Person::FEMALE;
-pub const UNKNOWN: i64 = Person::UNKNOWN;
+pub const MALE: Gender = Person::MALE;
+pub const FEMALE: Gender = Person::FEMALE;
+pub const UNKNOWN: Gender = Person::UNKNOWN;
 
 /// Going up to mother.
 pub const REL_MOTHER: char = 'm';
@@ -192,8 +193,8 @@ pub trait Language: Send + Sync {
         &self,
         ga: i64,
         gb: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -210,8 +211,8 @@ pub trait Language: Send + Sync {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {
@@ -223,8 +224,8 @@ pub trait Language: Send + Sync {
     fn get_partner_relationship_string(
         &self,
         spouse_type: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         trans: &dyn Translation,
     ) -> Result<String, Raise> {
         let _ = gender_a;
@@ -417,7 +418,7 @@ pub fn english_plural(ga: i64, gb: i64, in_law_b: bool) -> String {
 pub fn english_single(
     ga: i64,
     gb: i64,
-    gender_b: i64,
+    gender_b: Gender,
     only_birth: bool,
     in_law_a: bool,
     in_law_b: bool,
@@ -476,7 +477,7 @@ pub fn english_single(
 }
 
 /// The English `get_sibling_relationship_string`.
-pub fn english_sibling(sib_type: i64, gender_b: i64, in_law_a: bool, in_law_b: bool) -> String {
+pub fn english_sibling(sib_type: i64, gender_b: Gender, in_law_a: bool, in_law_b: bool) -> String {
     let typestr = match sib_type {
         HALF_SIB_MOTHER | HALF_SIB_FATHER => HALF,
         STEP_SIB => STEP,
@@ -493,7 +494,7 @@ pub fn english_sibling(sib_type: i64, gender_b: i64, in_law_a: bool, in_law_b: b
 }
 
 /// The base `get_partner_relationship_string`, translated.
-pub fn partner_string(spouse_type: i64, gender: i64, trans: &dyn Translation) -> String {
+pub fn partner_string(spouse_type: i64, gender: Gender, trans: &dyn Translation) -> String {
     if spouse_type == 0 {
         return String::new();
     }

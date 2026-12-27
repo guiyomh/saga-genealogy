@@ -79,8 +79,8 @@ pub enum Tbl {
 }
 
 /// `table.get(token)`.
-pub fn lookup(tbl: Tbl, token: i32) -> Option<Handler> {
-    let handler: Handler = match tbl {
+pub fn lookup<'db>(tbl: Tbl, token: i32) -> Option<Handler<'db>> {
+    let handler: Handler<'db> = match tbl {
         Tbl::SubmParseTbl => match token {
             TOKEN_NAME => GedcomParser::subm_name,
             TOKEN_ADDR => GedcomParser::subm_addr,

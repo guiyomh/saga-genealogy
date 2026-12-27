@@ -140,10 +140,7 @@ fn same_type<T: SagaType>(a: &T, b: &T) -> bool {
     a.value() == b.value() && (!a.is_custom() || a.string() == b.string())
 }
 
-/// Python's `str.strip()`.
-fn py_strip(text: &str) -> &str {
-    text.trim_matches(is_python_space)
-}
+use saga_model::sagatype::py_strip;
 
 /// `time.localtime(secs)[0:6]`, in UTC as the oracle runs.
 pub fn localtime(secs: i64) -> (i64, i64, i64, i64, i64, i64) {

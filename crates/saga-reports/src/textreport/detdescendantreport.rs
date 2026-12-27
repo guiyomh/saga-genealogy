@@ -29,7 +29,6 @@ use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{
     FONT_SANS_SERIF, FONT_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
 };
-use crate::drawreport::ancestortree::report_error;
 use crate::libs::libnarrate::{Narrator, NarratorOptions, percent_format};
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
@@ -118,20 +117,20 @@ impl DetDescendantReport<'_> {
     }
 
     fn person(&self, handle: &str) -> Result<Person, ReportError> {
-        self.db.get_person_from_handle(handle).map_err(report_error)
+        self.db
+            .get_person_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn family(&self, handle: &str) -> Result<Family, ReportError> {
-        self.db.get_family_from_handle(handle).map_err(report_error)
+        self.db
+            .get_family_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     /// `self._name_display.display(person)`, "Unknown" when empty.
     fn display_or_unknown(&self, person: &Person) -> Result<String, ReportError> {
-        let name = self
-            .locale
-            .name_display
-            .display(person)
-            .map_err(report_error)?;
+        let name = self.locale.name_display.display(person)?;
         Ok(if name.is_empty() {
             self.tr("Unknown")
         } else {
@@ -144,7 +143,7 @@ impl DetDescendantReport<'_> {
         self.locale
             .name_display
             .display_name(Some(person.get_primary_name()))
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     fn endnotes(&self, obj: &dyn CitationBase) -> Result<String, ReportError> {
@@ -443,7 +442,7 @@ impl DetDescendantReport<'_> {
         doc.start_paragraph("DDR-First-Entry", Some(&format!("{val}.")));
 
         let name = self.display_or_unknown(&person)?;
-        let mark = get_person_mark(self.db, Some(&person)).map_err(report_error)?;
+        let mark = get_person_mark(self.db, Some(&person))?;
 
         doc.start_bold();
         if self.showgender {
@@ -506,14 +505,11 @@ impl DetDescendantReport<'_> {
         let mut text = String::new();
         let event: Event = self
             .db
-            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-            .map_err(report_error)?;
+            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
 
         let date = date_text(self.locale, self.fulldate, event.get_date_object());
 
-        let place = place_displayer()
-            .display_event(self.db, Some(&event), self.place_format)
-            .map_err(report_error)?;
+        let place = place_displayer().display_event(self.db, Some(&event), self.place_format)?;
 
         doc.start_paragraph("DDR-MoreDetails", None);
         let event_name = event.get_type().xml_str();
@@ -575,10 +571,7 @@ impl DetDescendantReport<'_> {
         if self.inc_notes {
             // if the event or event reference has a note attached to it, get the text and format it correctly
             for notehandle in event.note_list.iter().chain(&event_ref.note_list) {
-                let note = self
-                    .db
-                    .get_note_from_handle(notehandle)
-                    .map_err(report_error)?;
+                let note = self.db.get_note_from_handle(notehandle)?;
                 doc.write_styled_note(
                     note.get_styledtext(),
                     note.format,
@@ -606,7 +599,7 @@ impl DetDescendantReport<'_> {
                 let mother = self.person(handle)?;
                 (
                     self.display_name(&mother)?,
-                    get_person_mark(self.db, Some(&mother)).map_err(report_error)?,
+                    get_person_mark(self.db, Some(&mother))?,
                 )
             }
             None => (String::new(), None),
@@ -616,7 +609,7 @@ impl DetDescendantReport<'_> {
                 let father = self.person(handle)?;
                 (
                     self.display_name(&father)?,
-                    get_person_mark(self.db, Some(&father)).map_err(report_error)?,
+                    get_person_mark(self.db, Some(&father))?,
                 )
             }
             None => (String::new(), None),
@@ -646,7 +639,7 @@ impl DetDescendantReport<'_> {
             let spouse_mark = match find_spouse(person, Some(&family)) {
                 Some(spouse_handle) => {
                     let spouse = self.person(&spouse_handle)?;
-                    get_person_mark(self.db, Some(&spouse)).map_err(report_error)?
+                    get_person_mark(self.db, Some(&spouse))?
                 }
                 None => None,
             };
@@ -694,7 +687,7 @@ impl DetDescendantReport<'_> {
         if self.showgender {
             name = format!("{} {name}", get_gender_symbol(&mate));
         }
-        let mark = get_person_mark(self.db, Some(&mate)).map_err(report_error)?;
+        let mark = get_person_mark(self.db, Some(&mate))?;
         let label = if family.get_relationship().value() == FamilyRelType::MARRIED {
             self.tr("Spouse: %s")
         } else {
@@ -777,7 +770,7 @@ impl DetDescendantReport<'_> {
             if self.showgender {
                 child_name = format!("{} {child_name}", get_gender_symbol(&child));
             }
-            let child_mark = get_person_mark(self.db, Some(&child)).map_err(report_error)?;
+            let child_mark = get_person_mark(self.db, Some(&child))?;
 
             if self.childref
                 && let Some(value) = self.prev_gen_handles.get(&child_handle)
@@ -855,9 +848,7 @@ impl DetDescendantReport<'_> {
 
     /// `probably_alive(person, self.database)`.
     fn probably_alive(&self, person: &Person) -> Result<bool, ReportError> {
-        Ok(probably_alive(person, self.db, None, 0, None, None, None)
-            .map_err(report_error)?
-            .alive)
+        Ok(probably_alive(person, self.db, None, 0, None, None, None)?.alive)
     }
 
     /// `__write_family_notes`: write the notes for the given family.
@@ -882,10 +873,7 @@ impl DetDescendantReport<'_> {
         );
         doc.end_paragraph();
         for notehandle in &family.note_list {
-            let note = self
-                .db
-                .get_note_from_handle(notehandle)
-                .map_err(report_error)?;
+            let note = self.db.get_note_from_handle(notehandle)?;
             doc.write_styled_note(
                 note.get_styledtext(),
                 note.format,
@@ -970,10 +958,7 @@ impl DetDescendantReport<'_> {
             if self.inc_notes {
                 // if the attr or attr reference has a note attached to it, get the text and format it correctly
                 for notehandle in &attr.note_list {
-                    let note = self
-                        .db
-                        .get_note_from_handle(notehandle)
-                        .map_err(report_error)?;
+                    let note = self.db.get_note_from_handle(notehandle)?;
                     doc.write_styled_note(
                         note.get_styledtext(),
                         note.format,
@@ -1021,12 +1006,10 @@ impl DetDescendantReport<'_> {
         {
             let media = self
                 .db
-                .get_media_from_handle(photo.r#ref.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_media_from_handle(photo.r#ref.as_deref().unwrap_or(""))?;
             let filename = (self.media.path_full)(self.db, media.get_path());
             if let Some((title, warning)) =
-                insert_image(self.db, doc, photo, &filename, 4.0, 4.0, "", None, "right")
-                    .map_err(report_error)?
+                insert_image(self.db, doc, photo, &filename, 4.0, 4.0, "", None, "right")?
             {
                 (self.media.warn)(&title, &warning);
             }
@@ -1082,10 +1065,7 @@ impl DetDescendantReport<'_> {
             );
             doc.end_paragraph();
             for notehandle in &person.note_list {
-                let note = self
-                    .db
-                    .get_note_from_handle(notehandle)
-                    .map_err(report_error)?;
+                let note = self.db.get_note_from_handle(notehandle)?;
                 doc.write_styled_note(
                     note.get_styledtext(),
                     note.format,
@@ -1216,15 +1196,12 @@ pub fn write_report_with_media(
         let inc_srcnotes = get_value("incsrcnotes").truth();
 
         let pid = get_value("pid").py_str();
-        let center_person = db
-            .get_person_from_saga_id(&pid)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(
-                    &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                    "",
-                )
-            })?;
+        let center_person = db.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+            ReportError::new(
+                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+                "",
+            )
+        })?;
 
         let empty_date = if blankdate { EMPTY_ENTRY } else { "" };
         let empty_place = if blankplace { EMPTY_ENTRY } else { "" };

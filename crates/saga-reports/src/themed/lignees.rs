@@ -1,5 +1,6 @@
 //! Lignées: the family as a diagram, in flat blocks, with a colour for each generation and lines between the relatives.
 
+use super::model::Branch;
 use std::rc::Rc;
 
 use saga_chart::boxes::{Node, Place, Sheet, Sides, TextAlign, column, draw, free, row, space};
@@ -12,6 +13,7 @@ use super::kit::{
     Cx, Frame, Icon, MapLook, Mention, Prose, Shape, Type, cover as covering, flow, indexed, map,
     photo, rows, whole,
 };
+use super::layout::{End, Layout, Numbered, Rank, Relative};
 use super::model::{
     Anniversary, Child, Entry, Family, Grid, Groups, Kind, Life, Moment, Page, Partner, PlaceCard,
     Row, Sources, beside, dates, wedding,
@@ -260,115 +262,183 @@ fn relative(cx: &Cx, person: Option<&Rc<Person>>, hue: Hue, size: (f32, f32)) ->
     }
 }
 
-pub fn sheets(page: &Page, cx: &Cx) -> Vec<Sheet> {
-    match page {
-        Page::Cover {
-            title,
-            subtitle,
-            footer,
-            photo,
-        } => vec![cover(cx, title, subtitle, footer, photo.as_ref())],
-        Page::Contents => vec![contents(cx, page)],
-        Page::Index => index(cx, page),
-        Page::Text {
-            title,
-            top,
-            middle,
-            bottom,
-        } => vec![text(cx, title, top, middle, bottom)],
-        Page::Life(life) => sheet_of(cx, life),
-        Page::Family(f) => vec![family(cx, f)],
-        Page::Numbered { groups, .. } => vec![listed(cx, page, TEAL, pyramid(cx, groups))],
-        Page::Detailed {
-            up,
-            groups,
-            sources,
-            ..
-        } => vec![listed(cx, page, TEAL, detailed(cx, *up, groups, sources))],
-        Page::Tree { rows, .. } => {
-            let deepest = rows.iter().map(|r| r.level).max().unwrap_or(0).max(1);
-            let step = (300.0 / deepest as f32).min(72.0);
-            let body = rows.iter().map(|branch| {
-                let hue = if branch.level == 0 {
-                    NAVY
-                } else {
-                    of_level(branch.level)
-                };
-                let person = branch.person.as_ref();
-                let name = person.map_or(branch.name.as_str(), |p| p.name.as_str());
-                let mut first = BOLD.size(16.0).color(hue.ink).span(name);
-                first.link = person.and_then(|p| cx.link_to(p));
-                let mut spans = vec![first];
-                if !branch.partners.is_empty() {
-                    let with = branch.partners.join(", ");
-                    let text = format!(" {} {with}", cx.words.t("and"));
-                    spans.push(BODY.size(16.0).color(hue.ink).span(&text));
-                }
-                let mut cells = Vec::new();
-                if let Some(p) = person {
-                    cells.push(hue.face(p, 56.0, 58.0).itself(Place::End));
-                }
-                cells.push(BOLD.size(16.0).spans(spans).flex(1.0));
-                let detail = person.map(|p| known(cx, p)).unwrap_or_default();
-                cells.push(SMALL.size(14.0).color(hue.ink).t(&detail));
-                let node = row(cells)
-                    .gap(12.0)
-                    .place(Place::Center)
-                    .pads(0.0, 16.0, 0.0, if person.is_some() { 0.0 } else { 16.0 })
-                    .background(hue.ground)
-                    .min_height(62.0)
-                    .left(step * branch.level as f32)
-                    .bottom(8.0)
-                    .whole();
-                mark(node, person)
-            });
-            vec![listed(cx, page, TEAL, body.collect())]
-        }
-        Page::Kinship { groups, .. } => {
-            let mut body = Vec::new();
-            for (i, (title, people)) in groups.iter().enumerate() {
-                body.push(h2(title, if i == 0 { 0.0 } else { 26.0 }));
-                let hue = [BLUE, GREEN, SAND][i % 3];
-                let count = if people.len() <= 4 { 4 } else { 5 };
-                let wide = (inner(cx) - 8.0 * (count - 1) as f32) / count as f32;
-                let cells = people.iter().map(|(person, name)| {
-                    let name = person.as_ref().map_or(name.as_str(), |p| p.name.as_str());
-                    let style = BOLD.size(16.0).fitted(name, wide - 24.0, 3);
-                    let link = person.as_ref().and_then(|p| cx.link_to(p));
-                    let mut lines = vec![style.linked(name, link)];
-                    if let Some(p) = person {
-                        lines.push(SMALL.size(12.0).t(&known(cx, p)).top(3.0));
-                        lines.push(space(1.0, 6.0).flex(1.0));
-                        lines.push(hue.face(p, 80.0, 82.0).itself(Place::End));
-                    }
-                    let node = column(lines)
-                        .pads(10.0, 12.0, 0.0, 12.0)
-                        .background(hue.ground)
-                        .min_height(156.0);
-                    mark(node, person.as_ref())
-                });
-                body.extend(rows(count, 8.0, 8.0, cells.collect()));
+/// Lignées, as a layout.
+pub struct Lignees;
+
+impl Layout for Lignees {
+    fn cover(
+        &self,
+        cx: &Cx,
+        _: &Page,
+        title: &str,
+        subtitle: &str,
+        footer: &str,
+        photo: Option<&Photo>,
+    ) -> Vec<Sheet> {
+        vec![cover(cx, title, subtitle, footer, photo)]
+    }
+
+    fn contents(&self, cx: &Cx, page: &Page) -> Vec<Sheet> {
+        vec![contents(cx, page)]
+    }
+
+    fn index(&self, cx: &Cx, page: &Page) -> Vec<Sheet> {
+        index(cx, page)
+    }
+
+    fn text(
+        &self,
+        cx: &Cx,
+        _: &Page,
+        title: &str,
+        top: &[Para],
+        middle: &[Para],
+        bottom: &[Para],
+    ) -> Vec<Sheet> {
+        vec![text(cx, title, top, middle, bottom)]
+    }
+
+    fn life(&self, cx: &Cx, _: &Page, life: &Life) -> Vec<Sheet> {
+        sheet_of(cx, life)
+    }
+
+    fn family(&self, cx: &Cx, _: &Page, f: &Family) -> Vec<Sheet> {
+        vec![family(cx, f)]
+    }
+
+    fn numbered(&self, cx: &Cx, page: &Page, groups: &Groups<Numbered>) -> Vec<Sheet> {
+        vec![listed(cx, page, TEAL, pyramid(cx, groups))]
+    }
+
+    fn detailed(
+        &self,
+        cx: &Cx,
+        page: &Page,
+        up: bool,
+        groups: &Groups<Entry>,
+        sources: &Sources,
+    ) -> Vec<Sheet> {
+        vec![listed(cx, page, TEAL, detailed(cx, up, groups, sources))]
+    }
+
+    fn tree(&self, cx: &Cx, page: &Page, rows: &[Branch]) -> Vec<Sheet> {
+        let deepest = rows.iter().map(|r| r.level).max().unwrap_or(0).max(1);
+        let step = (300.0 / deepest as f32).min(72.0);
+        let body = rows.iter().map(|branch| {
+            let hue = if branch.level == 0 {
+                NAVY
+            } else {
+                of_level(branch.level)
+            };
+            let person = branch.person.as_ref();
+            let name = person.map_or(branch.name.as_str(), |p| p.name.as_str());
+            let mut first = BOLD.size(16.0).color(hue.ink).span(name);
+            first.link = person.and_then(|p| cx.link_to(p));
+            let mut spans = vec![first];
+            if !branch.partners.is_empty() {
+                let with = branch.partners.join(", ");
+                let text = format!(" {} {with}", cx.words.t("and"));
+                spans.push(BODY.size(16.0).color(hue.ink).span(&text));
             }
-            vec![listed(cx, page, TEAL, body)]
+            let mut cells = Vec::new();
+            if let Some(p) = person {
+                cells.push(hue.face(p, 56.0, 58.0).itself(Place::End));
+            }
+            cells.push(BOLD.size(16.0).spans(spans).flex(1.0));
+            let detail = person.map(|p| known(cx, p)).unwrap_or_default();
+            cells.push(SMALL.size(14.0).color(hue.ink).t(&detail));
+            let node = row(cells)
+                .gap(12.0)
+                .place(Place::Center)
+                .pads(0.0, 16.0, 0.0, if person.is_some() { 0.0 } else { 16.0 })
+                .background(hue.ground)
+                .min_height(62.0)
+                .left(step * branch.level as f32)
+                .bottom(8.0)
+                .whole();
+            mark(node, person)
+        });
+        vec![listed(cx, page, TEAL, body.collect())]
+    }
+
+    fn kinship(&self, cx: &Cx, page: &Page, groups: &Groups<Relative>) -> Vec<Sheet> {
+        let mut body = Vec::new();
+        for (i, (title, people)) in groups.iter().enumerate() {
+            body.push(h2(title, if i == 0 { 0.0 } else { 26.0 }));
+            let hue = [BLUE, GREEN, SAND][i % 3];
+            let count = if people.len() <= 4 { 4 } else { 5 };
+            let wide = (inner(cx) - 8.0 * (count - 1) as f32) / count as f32;
+            let cells = people.iter().map(|(person, name)| {
+                let name = person.as_ref().map_or(name.as_str(), |p| p.name.as_str());
+                let style = BOLD.size(16.0).fitted(name, wide - 24.0, 3);
+                let link = person.as_ref().and_then(|p| cx.link_to(p));
+                let mut lines = vec![style.linked(name, link)];
+                if let Some(p) = person {
+                    lines.push(SMALL.size(12.0).t(&known(cx, p)).top(3.0));
+                    lines.push(space(1.0, 6.0).flex(1.0));
+                    lines.push(hue.face(p, 80.0, 82.0).itself(Place::End));
+                }
+                let node = column(lines)
+                    .pads(10.0, 12.0, 0.0, 12.0)
+                    .background(hue.ground)
+                    .min_height(156.0);
+                mark(node, person.as_ref())
+            });
+            body.extend(rows(count, 8.0, 8.0, cells.collect()));
         }
-        Page::Calendar { months, lines, .. } => calendar(cx, page, months, lines),
-        Page::Counts { of, rows, tree } => vec![counts(cx, page, of, rows, tree)],
-        Page::Ends { groups, .. } => {
-            let paths = groups.iter().flat_map(|g| &g.1);
-            let body = paths.map(|(person, name, path)| trail(cx, person.as_ref(), name, path));
-            vec![listed(cx, page, ORANGE, body.collect())]
-        }
-        Page::Places(places) => places.iter().map(|p| place(cx, p)).collect(),
-        Page::Records { groups, footer, .. } => {
-            vec![listed(cx, page, ORANGE, records(cx, groups, footer))]
-        }
-        Page::Notes(grid) => vec![listed(cx, page, ORANGE, notes(grid))],
-        Page::Tag { grids, .. } => vec![listed(cx, page, ORANGE, tag(cx, grids))],
-        Page::Summary { groups } => vec![listed(cx, page, ORANGE, summary(cx, groups))],
-        Page::Plain { title, paras } => {
-            let body = paras.iter().map(|p| prose(BODY).p(p).bottom(8.0));
-            vec![banded(cx, band(cx, title, "", N), body.collect())]
-        }
+        vec![listed(cx, page, TEAL, body)]
+    }
+
+    fn calendar(
+        &self,
+        cx: &Cx,
+        page: &Page,
+        months: &Groups<Anniversary>,
+        lines: &[String],
+    ) -> Vec<Sheet> {
+        calendar(cx, page, months, lines)
+    }
+
+    fn counts(
+        &self,
+        cx: &Cx,
+        page: &Page,
+        of: &Rc<Person>,
+        rows: &[(String, usize, usize)],
+        tree: &[Vec<bool>],
+    ) -> Vec<Sheet> {
+        vec![counts(cx, page, of, rows, tree)]
+    }
+
+    fn ends(&self, cx: &Cx, page: &Page, groups: &Groups<End>) -> Vec<Sheet> {
+        let paths = groups.iter().flat_map(|g| &g.1);
+        let body = paths.map(|(person, name, path)| trail(cx, person.as_ref(), name, path));
+        vec![listed(cx, page, ORANGE, body.collect())]
+    }
+
+    fn places(&self, cx: &Cx, _: &Page, places: &[PlaceCard]) -> Vec<Sheet> {
+        places.iter().map(|p| place(cx, p)).collect()
+    }
+
+    fn records(&self, cx: &Cx, page: &Page, groups: &Groups<Rank>, footer: &str) -> Vec<Sheet> {
+        vec![listed(cx, page, ORANGE, records(cx, groups, footer))]
+    }
+
+    fn notes(&self, cx: &Cx, page: &Page, grid: &Grid) -> Vec<Sheet> {
+        vec![listed(cx, page, ORANGE, notes(grid))]
+    }
+
+    fn tag(&self, cx: &Cx, page: &Page, _: &str, grids: &[Grid]) -> Vec<Sheet> {
+        vec![listed(cx, page, ORANGE, tag(cx, grids))]
+    }
+
+    fn summary(&self, cx: &Cx, page: &Page, groups: &Groups<(String, String)>) -> Vec<Sheet> {
+        vec![listed(cx, page, ORANGE, summary(cx, groups))]
+    }
+
+    fn plain(&self, cx: &Cx, _: &Page, title: &str, paras: &[Para]) -> Vec<Sheet> {
+        let body = paras.iter().map(|p| prose(BODY).p(p).bottom(8.0));
+        vec![banded(cx, band(cx, title, "", N), body.collect())]
     }
 }
 
@@ -1384,8 +1454,6 @@ fn kid(cx: &Cx, child: &Child, wide: f32) -> Node {
     indexed(node, person)
 }
 
-type Numbered = (String, Option<Rc<Person>>, String);
-
 /// The first generations stand on each other, the person at the base; the older ones follow in lists.
 fn pyramid(cx: &Cx, groups: &Groups<Numbered>) -> Vec<Node> {
     let all = inner(cx);
@@ -1822,8 +1890,6 @@ fn place(cx: &Cx, place: &PlaceCard) -> Sheet {
     let band = band(cx, &place.name, &detail.join(" · "), ORANGE);
     banded(cx, band, body)
 }
-
-type Rank = (String, String, Vec<Rc<Person>>);
 
 /// Each record as a podium, the first in the middle.
 fn records(cx: &Cx, groups: &Groups<Rank>, footer: &str) -> Vec<Node> {

@@ -19,7 +19,6 @@ use saga_model::tag::Tag;
 use crate::docgen::tablestyle::{TableCellStyle, TableStyle};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::Menu;
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -92,7 +91,7 @@ pub fn describe(db: &dyn ReadDb, obj: &LinkedObject) -> Result<String, ReportErr
         match person {
             Some(person) => saga_calc::display_name::displayer()
                 .display(person)
-                .map_err(report_error),
+                .map_err(ReportError::from),
             None => Ok(String::new()),
         }
     };
@@ -102,7 +101,7 @@ pub fn describe(db: &dyn ReadDb, obj: &LinkedObject) -> Result<String, ReportErr
             Some(handle) => db
                 .get_person_from_handle(handle)
                 .map(Some)
-                .map_err(report_error),
+                .map_err(ReportError::from),
             None => Ok(None),
         }
     };
@@ -125,9 +124,8 @@ pub fn describe(db: &dyn ReadDb, obj: &LinkedObject) -> Result<String, ReportErr
         }
         LinkedObject::Citation(citation) => format!("[{}]", gid(&citation.saga_id)),
         LinkedObject::Place(place) => {
-            let place_title = saga_calc::display_place::displayer()
-                .display(db, Some(place), None, -1)
-                .map_err(report_error)?;
+            let place_title =
+                saga_calc::display_place::displayer().display(db, Some(place), None, -1)?;
             format!("{place_title} [{}]", gid(&place.saga_id))
         }
         LinkedObject::Repository(repository) => {
@@ -182,12 +180,12 @@ pub fn write_report(
     );
 
     for note in database.iter_notes() {
-        let note = note.map_err(report_error)?;
+        let note = note?;
         for (ldomain, ltype, lprop, lvalue) in note.get_links() {
             let (tagtype, tagvalue, tagcheck) = if ldomain == "gramps" {
                 let tagtype = tr(&ltype);
                 // Gramps lets the database's `HandleError` of a missing handle propagate.
-                match get_link(database, &ltype, &lprop, &lvalue).map_err(report_error)? {
+                match get_link(database, &ltype, &lprop, &lvalue)? {
                     Some(ref_obj) => (tagtype, describe(database, &ref_obj)?, tr("Ok")),
                     None => (
                         tagtype,

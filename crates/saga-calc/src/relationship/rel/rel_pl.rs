@@ -10,6 +10,7 @@ use crate::relationship::{
     FEMALE, HALF_SIB_FATHER, HALF_SIB_MOTHER, INLAW, Language, MALE, NORM_SIB, REL_FATHER,
     REL_MOTHER, Raise, STEP_SIB, UNKNOWN_SIB,
 };
+use saga_model::person::Gender;
 
 const LEVEL_NAME: [&str; 20] = [
     "pierwszego",
@@ -353,8 +354,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -580,8 +581,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {

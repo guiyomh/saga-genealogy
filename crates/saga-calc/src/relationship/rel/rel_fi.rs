@@ -9,6 +9,7 @@
 //! Not ported: `get_parents` and its table `_parents_level`, which nothing in Gramps 6 calls (old API), and the `__main__` test code.
 
 use crate::relationship::{FEMALE, Language, MALE, Raise};
+use saga_model::person::Gender;
 
 /// `RelationshipCalculator`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -72,7 +73,7 @@ fn descendant(rel: char) -> String {
 }
 
 /// The person at the end of a descent: "poika", "tytär" or "lapsi".
-fn child(person: i64) -> String {
+fn child(person: Gender) -> String {
     if person == MALE {
         "poika"
     } else if person == FEMALE {
@@ -84,14 +85,14 @@ fn child(person: i64) -> String {
 }
 
 /// `get_direct_ancestor`.
-fn get_direct_ancestor(person: i64, rel_string: &[char]) -> String {
+fn get_direct_ancestor(person: Gender, rel_string: &[char]) -> String {
     let mut result = ancestors(rel_string, rel_string.len().saturating_sub(1));
     result.push(if person == MALE { "isä" } else { "äiti" }.to_owned());
     result.join(" ")
 }
 
 /// `get_direct_descendant`.
-fn get_direct_descendant(person: i64, rel_string: &[char]) -> String {
+fn get_direct_descendant(person: Gender, rel_string: &[char]) -> String {
     let mut result: Vec<String> = rel_string
         .iter()
         .rev()
@@ -126,7 +127,7 @@ fn get_ancestors_cousin(
 
 /// `get_cousins_descendant`.
 fn get_cousins_descendant(
-    person: i64,
+    person: Gender,
     rel_string_long: &[char],
     rel_string_short: &[char],
 ) -> Result<String, Raise> {
@@ -165,7 +166,7 @@ fn get_ancestors_sister(rel_string: &[char]) -> String {
 fn get_relationship(
     second_rel: &[char],
     first_rel: &[char],
-    other_person: i64,
+    other_person: Gender,
 ) -> Result<String, Raise> {
     if first_rel.is_empty() {
         if second_rel.is_empty() {
@@ -193,8 +194,8 @@ impl Language for RelationshipCalculator {
         &self,
         _ga: i64,
         _gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         _only_birth: bool,
@@ -207,8 +208,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         _sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         _in_law_a: bool,
         _in_law_b: bool,
     ) -> Result<String, Raise> {

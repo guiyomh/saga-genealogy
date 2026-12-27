@@ -12,6 +12,7 @@ use saga_calc::websearch::store::Store;
 use saga_calc::websearch::{BadAddress, Field, Query, Site, check, fill};
 
 use crate::editor::{button, chip, label, link, text_input, value};
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::preferences::{heading, hint};
 use crate::theme;
@@ -33,16 +34,16 @@ struct SiteForm {
     name: Entity<InputState>,
     url: Entity<InputState>,
     /// Why it is not saved.
-    error: Option<String>,
+    error: Option<Failure>,
 }
 
 /// The panel.
 pub struct SearchSites {
     /// The list, or why it cannot be read.
-    store: Result<Store, String>,
+    store: Result<Store, Failure>,
     form: Option<SiteForm>,
     /// What the last import did, or why something was not kept.
-    report: Option<Result<String, String>>,
+    report: Option<Result<String, Failure>>,
 }
 
 /// The invented person of the example.
@@ -98,7 +99,7 @@ fn refusal(bad: &BadAddress) -> String {
 impl SearchSites {
     pub fn new(dir: &Path) -> Self {
         SearchSites {
-            store: Store::open(dir).map_err(|error| error.to_string()),
+            store: Store::open(dir).map_err(Failure::from),
             form: None,
             report: None,
         }
@@ -130,7 +131,7 @@ impl SearchSites {
             }
             Err(error) => {
                 let text = tr("The list of sites could not be kept: %s");
-                self.report = Some(Err(text.replace("%s", &error.to_string())));
+                self.report = Some(Err(text.replace("%s", &error.to_string()).into()));
                 None
             }
         }
@@ -164,9 +165,9 @@ impl SearchSites {
         let name = value(&form.name, cx).trim().to_owned();
         let url = value(&form.url, cx).trim().to_owned();
         form.error = if name.is_empty() {
-            Some(tr("Give the site a name."))
+            Some(tr("Give the site a name.").into())
         } else {
-            check(&url).err().map(|bad| refusal(&bad))
+            check(&url).err().map(|bad| refusal(&bad).into())
         };
         if form.error.is_some() {
             cx.notify();
@@ -384,7 +385,7 @@ impl SearchSites {
             .children(
                 form.error
                     .clone()
-                    .map(|error| failure("search-site-error", error)),
+                    .map(|error| failure("search-site-error", error.0)),
             )
             .child(
                 div()
@@ -432,7 +433,7 @@ impl Render for SearchSites {
             Err(error) => {
                 return panel.child(failure(
                     "search-sites-error",
-                    tr("The list of sites cannot be read: %s").replace("%s", error),
+                    tr("The list of sites cannot be read: %s").replace("%s", &error.to_string()),
                 ));
             }
         };
@@ -454,7 +455,7 @@ impl Render for SearchSites {
             )
             .children(self.report.clone().map(|report| match report {
                 Ok(text) => hint(text).into_any_element(),
-                Err(text) => failure("search-sites-error", text).into_any_element(),
+                Err(error) => failure("search-sites-error", error.0).into_any_element(),
             }));
         // The form stands above the table: a long list would leave it out of sight.
         panel

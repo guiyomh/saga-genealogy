@@ -16,6 +16,7 @@ use saga_usecases::tree::{OpenError, apply_preferences, saga_path};
 
 use crate::argparser::{ArgParser, abs_user_path};
 use crate::clidbman::{CliDbManager, find_locker_name};
+use crate::tool::Outcome;
 use crate::tr;
 use crate::user::User;
 
@@ -379,6 +380,7 @@ impl ArgHandler {
         }
         self.open_action(err)?;
         self.import_action(err)?;
+        let mut failed = false;
         for (action, op_string) in self.actions.clone() {
             let _ = writeln!(
                 err,
@@ -392,7 +394,7 @@ impl ArgHandler {
                     tr("Using options string: %s").replacen("%s", &op_string, 1)
                 );
             }
-            self.cl_action(&action, &op_string, out, err)?;
+            failed |= !self.cl_action(&action, &op_string, out, err)?;
         }
         for (filename, format) in self.exports.clone() {
             let _ = writeln!(
@@ -402,9 +404,11 @@ impl ArgHandler {
                     .replace("%(filename)s", &filename)
                     .replace("%(format)s", &format)
             );
-            self.cl_export(&filename, &format);
+            failed |= !self.cl_export(&filename, &format);
         }
-        self.cleanup(err)
+        self.cleanup(err)?;
+        // What failed was said as Gramps says it, and the rest was done as Gramps does it; the code tells a script that not all of it succeeded (`port/notes.md`, M9).
+        if failed { Err(1) } else { Ok(()) }
     }
 
     /// `cleanup`: close the database; a storage error met since the last commit is reported (`port/notes.md`, M5).
@@ -490,15 +494,15 @@ impl ArgHandler {
         Ok(())
     }
 
-    /// `cl_export`: the writer of the format (`exchange::write_file`), on the whole tree, and its error as the command line's user shows it.
-    pub fn cl_export(&mut self, filename: &str, format: &str) {
+    /// `cl_export`: the writer of the format (`exchange::write_file`), on the whole tree, and its error as the command line's user shows it. Whether the file was written.
+    pub fn cl_export(&mut self, filename: &str, format: &str) -> bool {
         let Some(format) = ExportFormat::from_extension(format) else {
-            return;
+            return true;
         };
         let result =
             exchange::write_file(&self.db, filename, format, true, self.gedcom, &mut NoUser);
         match result {
-            Ok(()) => {}
+            Ok(()) => return true,
             // `exportxml.py` gives the two messages as one, `exportgedcom.py` as a title and a text.
             Err(WriteError::File(title, text)) if format == ExportFormat::GrampsXml => {
                 self.user.notify_error(&format!("{title}\n{text}"), "");
@@ -506,17 +510,21 @@ impl ArgHandler {
             Err(WriteError::File(title, text)) => self.user.notify_error(&title, &text),
             Err(WriteError::Database(message)) => self.user.notify_db_error(&message),
         }
+        // Gramps shows the error and ends with 0: a script could not tell that nothing was written (`port/notes.md`, M9).
+        false
     }
 
-    /// `cl_action`. The reports are those Saga makes (`saga_reports::registry`, `crate::plug`); the books are those of `books.xml` in the user data directory (`saga_reports::report::book`). The tools are those of `crate::tool`.
+    /// `cl_action`: whether the action succeeded; `Err` is Gramps' own `sys.exit`. The reports are those Saga makes (`saga_reports::registry`, `crate::plug`); the books are those of `books.xml` in the user data directory (`saga_reports::report::book`). The tools are those of `crate::tool`.
     pub fn cl_action(
         &mut self,
         action: &str,
         options_str: &str,
         out: &mut dyn Write,
         err: &mut dyn Write,
-    ) -> Result<(), Exit> {
+    ) -> Result<bool, Exit> {
         let mut names = String::new();
+        // A name that is not one of Saga's ends the command with a code that is not 0, as a failure does; no name at all is the way to ask for the list (`port/notes.md`, M9).
+        let mut unknown = false;
         let msg = match action {
             "report" => {
                 let mut dict = split_options(options_str);
@@ -528,9 +536,9 @@ impl ArgHandler {
                 let msg = match name.filter(|n| !n.is_empty()) {
                     Some(name) => {
                         if let Some(pdata) = cl_list.iter().find(|p| p.id == name) {
-                            crate::plug::cl_report(&self.db, pdata, dict, out, err);
-                            return Ok(());
+                            return Ok(crate::plug::cl_report(&self.db, pdata, dict, out, err));
                         }
+                        unknown = true;
                         tr("Unknown report name.")
                     }
                     None => {
@@ -574,9 +582,9 @@ impl ArgHandler {
                 let msg = match name.filter(|n| !n.is_empty()) {
                     Some(name) => {
                         if let Some(book) = book_list.take_book(&name) {
-                            crate::plug::cl_book(&self.db, &name, book, dict, out, err);
-                            return Ok(());
+                            return Ok(crate::plug::cl_book(&self.db, &name, book, dict, out, err));
                         }
+                        unknown = true;
                         tr("Unknown book name.")
                     }
                     None => {
@@ -606,7 +614,7 @@ impl ArgHandler {
                 names = crate::tool::tool_names();
                 match name.filter(|n| !n.is_empty()) {
                     Some(name) => {
-                        if crate::tool::cli_tool(
+                        match crate::tool::cli_tool(
                             &mut self.db,
                             &mut self.user,
                             &name,
@@ -614,8 +622,11 @@ impl ArgHandler {
                             out,
                             err,
                         ) {
-                            return Ok(());
+                            Outcome::Done => return Ok(true),
+                            Outcome::Failed => return Ok(false),
+                            Outcome::Unknown => {}
                         }
+                        unknown = true;
                         tr("Unknown tool name.")
                     }
                     None => {
@@ -639,7 +650,7 @@ impl ArgHandler {
             tr("%s\n Available names are:").replacen("%s", &msg, 1)
         );
         let _ = write!(err, "{names}");
-        Ok(())
+        Ok(!unknown)
     }
 }
 

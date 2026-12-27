@@ -12,6 +12,7 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
@@ -28,7 +29,12 @@ fn color_graph_box_matches_gramps() {
     for (key, expected) in boxes {
         let mut parts = key.split(' ');
         let scheme: i64 = parts.next().unwrap().parse().unwrap();
-        let gender = parts.next().unwrap().parse::<i64>().ok();
+        let gender = parts
+            .next()
+            .unwrap()
+            .parse::<i64>()
+            .ok()
+            .map(|code| Gender::try_from(code).unwrap());
         let alive = parts.next().unwrap() == "True";
         config()
             .set("colors.scheme", saga_calc::pyvalue::PyValue::Int(scheme))

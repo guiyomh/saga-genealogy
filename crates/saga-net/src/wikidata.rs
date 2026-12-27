@@ -45,13 +45,17 @@ const BATCH: usize = 50;
 const LONGEST_WAIT: u64 = 120;
 
 /// The seconds to wait before attempt `attempt + 1`, after a `429`, `502`, `503` or `504` that asks for `asked` seconds (`Retry-After`); or why the request is given up: after five attempts, and at once when the wait asked is longer than [`LONGEST_WAIT`], which is never cut short.
-pub(crate) fn wait_after(status: u16, asked: Option<u64>, attempt: u64) -> Result<u64, String> {
+pub(crate) fn wait_after(
+    status: u16,
+    asked: Option<u64>,
+    attempt: u64,
+) -> Result<u64, LookupError> {
     match asked {
-        Some(seconds) if seconds > LONGEST_WAIT => Err(format!(
+        Some(seconds) if seconds > LONGEST_WAIT => Err(LookupError(format!(
             "Wikidata: HTTP {status}, retry after {} min",
             seconds.div_ceil(60)
-        )),
-        _ if attempt > 5 => Err(format!("Wikidata: HTTP {status}")),
+        ))),
+        _ if attempt > 5 => Err(LookupError(format!("Wikidata: HTTP {status}"))),
         Some(seconds) => Ok(seconds),
         None => Ok(5 * attempt),
     }
@@ -210,7 +214,7 @@ impl WikidataLookup {
                     .get("retry-after")
                     .and_then(|v| v.to_str().ok())
                     .and_then(|v| v.trim().parse::<u64>().ok());
-                let wait = wait_after(status, asked, attempt).map_err(LookupError)?;
+                let wait = wait_after(status, asked, attempt)?;
                 let reason = if status == 429 {
                     PauseReason::SlowDown
                 } else {
@@ -433,7 +437,8 @@ impl PlaceLookup for WikidataLookup {
     fn entities(&mut self, ids: &[String]) -> Result<Vec<Entity>, LookupError> {
         let mut found = Vec::new();
         let mut missing = Vec::new();
-        for id in ids {
+        // An identifier names a file of the cache: only what Wikidata calls one goes there.
+        for id in ids.iter().filter(|id| is_entity_id(id)) {
             match self.read(&format!("{id}.json")) {
                 Some(value) => found.extend(Entity::from_json(&value)),
                 None => missing.push(id.clone()),
@@ -453,7 +458,7 @@ impl PlaceLookup for WikidataLookup {
             if let Some(entities) = value.get("entities").and_then(Value::as_object) {
                 for (id, entity) in entities {
                     let trimmed = trim(entity);
-                    if entity.get("missing").is_none() {
+                    if entity.get("missing").is_none() && is_entity_id(id) {
                         self.write(&format!("{id}.json"), &trimmed);
                     }
                     found.extend(Entity::from_json(&trimmed));
@@ -462,6 +467,14 @@ impl PlaceLookup for WikidataLookup {
         }
         Ok(found)
     }
+}
+
+/// A Wikidata identifier: `Q`, `P` or `L`, then digits, as `Q90`. Anything else, from an answer or from a tree, is not used as the name of a file.
+fn is_entity_id(id: &str) -> bool {
+    let mut chars = id.chars();
+    matches!(chars.next(), Some('Q' | 'P' | 'L'))
+        && (1..=20).contains(&(id.len() - 1))
+        && chars.all(|c| c.is_ascii_digit())
 }
 
 #[cfg(test)]
@@ -476,12 +489,14 @@ mod tests {
         // A long one ends the request at once: asking again sooner would make the refusal last.
         assert_eq!(
             wait_after(429, Some(1000), 1),
-            Err("Wikidata: HTTP 429, retry after 17 min".to_owned())
+            Err(LookupError(
+                "Wikidata: HTTP 429, retry after 17 min".to_owned()
+            ))
         );
         // Five attempts at most.
         assert_eq!(
             wait_after(429, Some(30), 6),
-            Err("Wikidata: HTTP 429".to_owned())
+            Err(LookupError("Wikidata: HTTP 429".to_owned()))
         );
     }
 
@@ -517,5 +532,17 @@ mod tests {
         let offline = WikidataLookup::new(Some(dir.clone()), true);
         assert!(offline.read("Q1.json").is_some());
         offline.clear_cache().unwrap();
+    }
+
+    /// What is not an identifier of Wikidata is never the name of a file of the cache.
+    #[test]
+    fn only_identifiers_name_cache_files() {
+        assert!(is_entity_id("Q90"));
+        assert!(is_entity_id("P131"));
+        for bad in [
+            "", "Q", "q90", "Q9a", "../Q90", "Q90/..", "Q90.json", "Q 90",
+        ] {
+            assert!(!is_entity_id(bad), "{bad}");
+        }
     }
 }

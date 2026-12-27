@@ -213,6 +213,11 @@ fn one_code_serves_everyone_until_someone_is_put_out() {
     let id = member.id.clone();
     shared.host.revoke(&id).unwrap();
     assert_eq!(first.end(), ShareError::Revoked);
+    // What she then tries to save is refused for what it is, not as a lost connection.
+    assert_eq!(
+        first.visit.change(&serde_json::json!({"late": true})),
+        Err(Refusal::Revoked)
+    );
     assert_eq!(join(Entry::Member(member), "x").end(), ShareError::Revoked);
     // She knows the code: it is another one.
     assert_eq!(with_code(&shared, &code).end(), ShareError::Code);
@@ -508,4 +513,53 @@ impl Relay {
             let _ = stream.shutdown(std::net::Shutdown::Both);
         }
     }
+}
+
+/// A guest kept without the right to write, as a file of another version might hold, may only read.
+#[test]
+fn a_guest_without_a_written_right_only_reads() {
+    let key = "0".repeat(64);
+    let kept = serde_json::json!({"id": "a", "name": "Marie", "key": key});
+    assert_eq!(Guest::from_json(&kept).unwrap().to_json()["write"], false);
+    let kept = serde_json::json!({"id": "a", "name": "Marie", "key": key, "write": true});
+    assert_eq!(Guest::from_json(&kept).unwrap().to_json()["write"], true);
+}
+
+/// What comes from the network and is not a request or an answer is refused, never read without end nor a reason to stop: a request cut anywhere, bytes changed, a length that lies. The changes are drawn from a fixed seed.
+#[test]
+fn what_is_not_a_request_is_refused() {
+    use super::http::{read_answer, read_request};
+
+    let valid =
+        b"POST /changes HTTP/1.1\r\nContent-Length: 13\r\nX-Change: 4\r\n\r\n{\"number\": 4}";
+    let mut seed = 0x5A6A_2026_1227_0003u64;
+    let mut draw = |below: usize| {
+        seed ^= seed << 13;
+        seed ^= seed >> 7;
+        seed ^= seed << 17;
+        (seed % below.max(1) as u64) as usize
+    };
+    for _ in 0..2000 {
+        let mut bytes = valid.to_vec();
+        match draw(3) {
+            0 => bytes.truncate(draw(bytes.len())),
+            1 => {
+                for _ in 0..=draw(4) {
+                    let at = draw(bytes.len());
+                    bytes[at] = draw(256) as u8;
+                }
+            }
+            _ => {
+                let length = format!("Content-Length: {}", u64::MAX - draw(3) as u64);
+                bytes = String::from_utf8_lossy(&bytes)
+                    .replace("Content-Length: 13", &length)
+                    .into_bytes();
+            }
+        }
+        let _ = read_request(&mut io::BufReader::new(&bytes[..]));
+        let _ = read_answer(&mut io::BufReader::new(&bytes[..]));
+    }
+    // A length beyond what a request may hold is refused before anything is kept for it.
+    let huge = b"POST /changes HTTP/1.1\r\nContent-Length: 99999999999\r\n\r\n";
+    assert!(read_request(&mut io::BufReader::new(&huge[..])).is_err());
 }

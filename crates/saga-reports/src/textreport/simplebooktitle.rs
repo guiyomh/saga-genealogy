@@ -9,7 +9,6 @@ use saga_calc::pyvalue::PyValue;
 use super::value_of;
 use crate::docgen::textdoc::TextDoc;
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -52,8 +51,7 @@ pub fn write_report_with_media(
 
     if !media_id.is_empty() {
         let the_object = database
-            .get_media_from_saga_id(&media_id)
-            .map_err(report_error)?
+            .get_media_from_saga_id(&media_id)?
             .ok_or_else(|| ReportError::new("'NoneType' object has no attribute 'get_path'", ""))?;
         let filename = (media.path_full)(database, the_object.get_path());
         if std::path::Path::new(&filename).exists() {

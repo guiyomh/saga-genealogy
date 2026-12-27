@@ -2,6 +2,7 @@
 //!
 //! The people of both trees are ticked at first, and what is known of them with their lines; the people absent from the user's tree are not. A relative ticked beside a person of both trees is the same tick as theirs among the absent.
 
+use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -351,7 +352,7 @@ pub fn category_label(category: Category) -> String {
     })
 }
 
-fn pick(gender: i64, male: &'static str, female: &'static str, other: &'static str) -> String {
+fn pick(gender: Gender, male: &'static str, female: &'static str, other: &'static str) -> String {
     tr(match gender {
         Person::MALE => male,
         Person::FEMALE => female,
@@ -360,7 +361,7 @@ fn pick(gender: i64, male: &'static str, female: &'static str, other: &'static s
 }
 
 /// What a relative is: "Father", "Sister".
-fn link_label(link: Link, gender: i64) -> String {
+fn link_label(link: Link, gender: Gender) -> String {
     match link {
         Link::Father => tr("Father"),
         Link::Mother => tr("Mother"),

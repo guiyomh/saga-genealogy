@@ -46,7 +46,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: EmbarkStudios/cargo-deny-action@v2
         with:
-          command: check licenses
+          command: check
 
   # These checks only read text: one system is enough.
   ledger:
@@ -61,6 +61,7 @@ jobs:
       - run: python3 port/tools/ledger-check.py
       - run: python3 port/tools/po-check.py
       - run: python3 port/tools/layers-check.py
+      - run: python3 port/tools/errors-check.py
 
   # The one check that main asks of a pull request. The tests can't be it: skipped for a change of texts, they never report under their own name, and the pull request would wait for ever.
   passed:

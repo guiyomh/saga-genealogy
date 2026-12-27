@@ -2,6 +2,8 @@
 //!
 //! Ports the read-only part of milestone M6 (`port/plans/etape-6-calc.md`). Everything here reads the tree through [`dbread::ReadDb`], the read side of `gramps/gen/db/base.py`, which both the database and the proxies implement.
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod alive;

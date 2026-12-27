@@ -11,6 +11,7 @@ use gpui::{
 use gpui_component::input::{Input, InputEvent, InputState};
 
 use crate::about::{self, AboutInfo};
+use crate::failure::Failure;
 use crate::i18n::{gramps, tr};
 use crate::lock_dialog::{self, Action, LockQuestion};
 use crate::session::{self, RecentTree, TreeState};
@@ -169,24 +170,23 @@ impl Workspace {
             w.error = None;
         });
         cx.notify();
-        let (tx, rx) = std::sync::mpsc::channel();
         // The thread's recent list is the process's, unless a test moved it: pass the file on.
         let recent = saga_db::recentfiles::recent_filename();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             saga_db::recentfiles::set_path_override(Some(recent));
-            let _ = tx.send(session::prepare_demo(&source));
+            session::prepare_demo(&source)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(std::sync::mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(std::time::Duration::from_millis(50))
-                            .await;
-                    }
-                    Err(std::sync::mpsc::TryRecvError::Disconnected) => return,
-                }
+            let result = match crate::background::answer(
+                &rx,
+                std::time::Duration::from_millis(50),
+                cx,
+                |_| {},
+            )
+            .await
+            {
+                Some(answer) => answer,
+                None => return,
             };
             let _ = this.update_in(cx, |this, window, cx| this.demo_ready(result, window, cx));
         })
@@ -196,27 +196,27 @@ impl Workspace {
     /// Make and open the demonstration tree now, on this thread; for the tests.
     pub fn open_demo_now(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let result = session::demo_source()
-            .ok_or_else(|| tr("The demonstration tree is not available."))
+            .ok_or_else(|| Failure(tr("The demonstration tree is not available.")))
             .and_then(|source| session::prepare_demo(&source));
         match result.map(|path| session::open_tree(&path, false)) {
             Ok(Ok(tree)) => self.set_tree(tree, window, cx),
             Ok(Err(error)) => self
                 .welcome
                 .update(cx, |w, _| w.error = Some(error.message())),
-            Err(error) => self.welcome.update(cx, |w, _| w.error = Some(error)),
+            Err(Failure(error)) => self.welcome.update(cx, |w, _| w.error = Some(error)),
         }
     }
 
     fn demo_ready(
         &mut self,
-        result: Result<PathBuf, String>,
+        result: Result<PathBuf, Failure>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         self.welcome.update(cx, |w, _| w.demo_busy = false);
         match result {
             Ok(path) => self.open_path(path, false, window, cx),
-            Err(error) => self.welcome.update(cx, |w, _| w.error = Some(error)),
+            Err(Failure(error)) => self.welcome.update(cx, |w, _| w.error = Some(error)),
         }
         cx.notify();
     }
@@ -261,7 +261,8 @@ impl Workspace {
     /// Delete the tree at `path` now, after the question.
     pub fn remove_tree_now(&mut self, path: &std::path::Path, cx: &mut Context<Self>) {
         let result = session::remove_tree(path);
-        self.welcome.update(cx, |w, _| w.error = result.err());
+        self.welcome
+            .update(cx, |w, _| w.error = result.err().map(|Failure(text)| text));
         cx.defer(crate::app::set_menus);
         cx.notify();
     }

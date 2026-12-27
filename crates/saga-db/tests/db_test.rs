@@ -304,7 +304,8 @@ fn test_has_saga_id() {
 fn test_get_cursor() {
     random_case(|db, _| {
         for key in CLASSES {
-            for (handle, data1) in db.iter_raw_data(key) {
+            for row in db.iter_raw_data(key) {
+                let (handle, data1) = row.unwrap();
                 let data2 = db.get_raw_data(key, &handle).unwrap();
                 assert_eq!(data1, data2);
             }

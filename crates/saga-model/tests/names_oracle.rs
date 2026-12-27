@@ -4,11 +4,12 @@
 
 use saga_model::baseobj::{BaseObject, Equivalence, FromState};
 use saga_model::childref::ChildRef;
-use saga_model::genderstats::GenderStats;
+use saga_model::genderstats::{GenderStats, get_key_from_name};
 use saga_model::json_utils;
 use saga_model::ldsord::LdsOrd;
 use saga_model::ldsordbase::LdsOrdBase;
 use saga_model::name::Name;
+use saga_model::person::Gender;
 use saga_model::personref::PersonRef;
 use saga_model::secondaryobj::SecondaryObject;
 use saga_model::surname::Surname;
@@ -266,8 +267,21 @@ fn genderstats_match_gramps() {
         let mut gs = GenderStats::new(None);
         for op in seq["ops"].as_array().unwrap() {
             let name = op[1].as_str().unwrap();
-            let gender = op[2].as_i64().unwrap();
-            if op[0] == "count_name" {
+            let counting = op[0] == "count_name";
+            let Ok(gender) = Gender::try_from(op[2].as_i64().unwrap()) else {
+                // Gramps also counts under the code 7, which is no gender: the name becomes known and no count moves. A `Gender` cannot hold 7, so the test does the same with a count and its undo.
+                let key = if counting {
+                    get_key_from_name(name)
+                } else {
+                    name.to_owned()
+                };
+                if !(counting && key.is_empty()) {
+                    gs.set_stats(&key, Gender::Male, false);
+                    gs.set_stats(&key, Gender::Male, true);
+                }
+                continue;
+            };
+            if counting {
                 gs.count_name(name, gender);
             } else {
                 gs.set_stats(name, gender, true);
@@ -282,7 +296,11 @@ fn genderstats_match_gramps() {
         for g in seq["guesses"].as_array().unwrap() {
             let name = g[0].as_str().unwrap();
             let (m, f, u) = gs.name_stats(name);
-            assert_eq!(json!([name, gs.guess_gender(name), [m, f, u]]), *g, "{seq}");
+            assert_eq!(
+                json!([name, gs.guess_gender(name).code(), [m, f, u]]),
+                *g,
+                "{seq}"
+            );
         }
     }
 }

@@ -32,7 +32,7 @@ use crate::libmixin::DbMixin;
 use crate::pyconv::py_strip;
 use crate::tr;
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// The event of the state.
     fn event(state: &CurrentState) -> Shared<saga_model::event::Event> {
         state
@@ -228,7 +228,7 @@ impl GedcomParser {
                     place
                 }
             };
-            let place_title = self.pd.display(&self.dbase, Some(&place), None, None)?;
+            let place_title = self.pd.display(&*self.dbase, Some(&place), None, None)?;
             let pf = state
                 .pf
                 .clone()

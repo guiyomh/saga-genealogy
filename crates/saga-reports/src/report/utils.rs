@@ -4,6 +4,7 @@
 
 use std::path::Path;
 
+use crate::report::ReportError;
 use saga_calc::dbread::ReadDb;
 use saga_calc::filters::{GenericFilter, Namespace, custom_filters, rules};
 use saga_calc::remotemedia;
@@ -102,16 +103,12 @@ pub fn roman(num: i64) -> String {
 }
 
 /// `place_name(dbase, place_handle)`: the place shown by the place displayer, empty without a handle.
-pub fn place_name(dbase: &dyn ReadDb, place_handle: &str) -> Result<String, String> {
+pub fn place_name(dbase: &dyn ReadDb, place_handle: &str) -> Result<String, ReportError> {
     if place_handle.is_empty() {
         return Ok(String::new());
     }
-    let place = dbase
-        .get_place_from_handle(place_handle)
-        .map_err(|e| e.to_string())?;
-    saga_calc::display_place::displayer()
-        .display(dbase, Some(&place), None, -1)
-        .map_err(|e| e.to_string())
+    let place = dbase.get_place_from_handle(place_handle)?;
+    Ok(saga_calc::display_place::displayer().display(dbase, Some(&place), None, -1)?)
 }
 
 /// `insert_image(database, doc, photo, user, w_cm, h_cm, alt, style_name, align)`: a picture of an image media at `filename`, its full path; the warning when the file does not exist.

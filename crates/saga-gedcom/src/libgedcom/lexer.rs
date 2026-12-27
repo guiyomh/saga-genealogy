@@ -1,5 +1,6 @@
 //! Port of `GedcomDateParser`, `Lexer` and `GedLine` of gramps/plugins/lib/libgedcom.py.
 
+use saga_model::person::Gender;
 use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
@@ -231,7 +232,7 @@ pub fn extract_date(text: &str) -> Result<Date, LineError> {
 pub enum GedData {
     Str(String),
     /// `calc_sex`: a `Person` gender.
-    Sex(i64),
+    Sex(Gender),
     Date(Date),
     Event(Box<Event>),
     Attr(Attribute),
@@ -242,7 +243,7 @@ impl GedData {
     pub fn to_str(&self) -> String {
         match self {
             GedData::Str(s) => s.clone(),
-            GedData::Sex(n) => n.to_string(),
+            GedData::Sex(gender) => gender.code().to_string(),
             GedData::Date(d) => d.to_string(),
             GedData::Event(_) => "<gramps.gen.lib.event.Event object>".to_owned(),
             GedData::Attr(attr) => attr.to_string(),
@@ -315,7 +316,9 @@ impl GedLine {
     fn calc_sex(&mut self) {
         let text = crate::pyconv::py_strip(self.data.text()).to_owned();
         self.data = GedData::Sex(match text.chars().next() {
-            Some(c) => get(SEX_MAP, c.to_string().as_str()).unwrap_or(Person::UNKNOWN),
+            Some(c) => {
+                get(SEX_MAP, c.to_string().as_str()).map_or(Person::UNKNOWN, Gender::of_stored)
+            }
             None => Person::UNKNOWN,
         });
     }

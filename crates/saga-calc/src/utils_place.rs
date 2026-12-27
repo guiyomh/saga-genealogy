@@ -227,8 +227,24 @@ fn char_from_end(text: &str, back: usize) -> Option<char> {
     text.chars().rev().nth(back - 1)
 }
 
+/// A format name that [`conv_lat_lon`] does not know; the field is the name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnknownFormat(pub String);
+
+impl std::fmt::Display for UnknownFormat {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "conv_lat_lon: unknown format: {}", self.0)
+    }
+}
+
+impl std::error::Error for UnknownFormat {}
+
 /// `conv_lat_lon`. An unknown format is the `ValueError` Gramps raises: `Err`.
-pub fn conv_lat_lon(latitude: &str, longitude: &str, format: &str) -> Result<LatLon, String> {
+pub fn conv_lat_lon(
+    latitude: &str,
+    longitude: &str,
+    format: &str,
+) -> Result<LatLon, UnknownFormat> {
     let loc = translate_en_loc();
     let [loc_n, loc_s, loc_e, loc_w] = &loc;
     let mut latitude = latitude.to_owned();
@@ -444,7 +460,7 @@ pub fn conv_lat_lon(latitude: &str, longitude: &str, format: &str) -> Result<Lat
         return Ok(LatLon::Iso(Some(str_lat + &str_lon)));
     }
 
-    Err(format!("conv_lat_lon: unknown format: {format}"))
+    Err(UnknownFormat(format.to_owned()))
 }
 
 /// `s[:-5] + s[-5:].rstrip("0")` on an ASCII text.

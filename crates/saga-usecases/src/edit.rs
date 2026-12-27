@@ -20,6 +20,8 @@ use saga_model::family::Family;
 use saga_model::media::Media;
 use saga_model::name::Name;
 use saga_model::note::Note;
+use saga_model::notebase::NoteBase;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
@@ -144,13 +146,31 @@ fn add_or_commit<T: DbObject + BasicPrimaryObject>(
     add_msg: &str,
     edit_msg: &str,
 ) -> Saved {
+    add_or_commit_with_note(db, obj, changed, add_msg, edit_msg, None)
+}
+
+/// [`add_or_commit`], with a new note the object already refers to, added in the same transaction: the note is kept only if the object is.
+fn add_or_commit_with_note<T: DbObject + BasicPrimaryObject>(
+    db: &mut DbGeneric,
+    obj: &mut T,
+    changed: bool,
+    add_msg: &str,
+    edit_msg: &str,
+    mut note: Option<Note>,
+) -> Saved {
     if obj.get_handle().is_none_or(String::is_empty) {
         db.with_txn(add_msg, |db, trans| {
+            if let Some(note) = &mut note {
+                db.add(note, trans, true)?;
+            }
             db.add(obj, trans, true)?;
             Ok(Some(add_msg.to_owned()))
         })
     } else if changed {
         db.with_txn(edit_msg, |db, trans| {
+            if let Some(note) = &mut note {
+                db.add(note, trans, true)?;
+            }
             if gid(obj).is_empty() {
                 let gid = db.find_next_saga_id(T::KEY)?;
                 obj.db_set_saga_id(gid);
@@ -185,7 +205,7 @@ pub fn should_guess_gender(person: &Person) -> bool {
 }
 
 /// `_given_focus_out_event`: the gender the database's statistics guess from a given name.
-pub fn guess_gender(db: &DbGeneric, given: &str) -> i64 {
+pub fn guess_gender(db: &DbGeneric, given: &str) -> Gender {
     db.gender_stats.guess_gender(given)
 }
 
@@ -240,7 +260,7 @@ pub fn needs_gender_dialog(person: &Person) -> bool {
 }
 
 /// The `GenderDialog`: title, text and the buttons with the gender each gives.
-pub fn gender_dialog() -> (String, String, Vec<(String, i64)>) {
+pub fn gender_dialog() -> (String, String, Vec<(String, Gender)>) {
     (
         tr("Unknown gender specified"),
         tr(
@@ -779,8 +799,27 @@ pub fn save_event_for(
 
 // ---- EditSource, EditCitation, EditPlace, EditRepository, EditNote ----
 
+/// A note of `text` for an object that is being saved, which refers to it from now on; `None` for an empty text. The note is written with the object ([`add_or_commit_with_note`]).
+fn new_note_for<T: NoteBase>(obj: &mut T, text: &str) -> Option<Note> {
+    let text = text.trim();
+    if text.is_empty() {
+        return None;
+    }
+    let mut note = Note::new(text);
+    let handle = saga_db::id::create_id();
+    note.set_handle(Some(handle.clone()));
+    obj.add_note(handle);
+    Some(note)
+}
+
 /// `EditSource.save`.
 pub fn save_source(db: &mut DbGeneric, source: &mut Source) -> Saved {
+    save_source_with_note(db, source, "")
+}
+
+/// [`save_source`], with a new note of `note_text` on the source, as `EditNote` inside `EditSource` adds one. Gramps saves that note at once, in a transaction of its own; here it is written with the source, so that a refused save leaves no note behind (`port/notes.md`, M9).
+pub fn save_source_with_note(db: &mut DbGeneric, source: &mut Source, note_text: &str) -> Saved {
+    let note = new_note_for(source, note_text);
     let empty = Source::new();
     if object_is_empty(source, &empty) {
         return Err(dialog(
@@ -797,17 +836,28 @@ pub fn save_source(db: &mut DbGeneric, source: &mut Source) -> Saved {
     let original = original_of(db, source);
     let changed = data_has_changed(db, source, original.as_ref(), &empty);
     let title = source.get_title().clone();
-    add_or_commit(
+    add_or_commit_with_note(
         db,
         source,
         changed,
         &tr("Add Source (%s)").replace("%s", &title),
         &tr("Edit Source (%s)").replace("%s", &title),
+        note,
     )
 }
 
 /// `EditCitation.save`.
 pub fn save_citation(db: &mut DbGeneric, citation: &mut Citation) -> Saved {
+    save_citation_with_note(db, citation, "")
+}
+
+/// [`save_citation`], with a new note of `note_text` on the citation, written with it ([`save_source_with_note`]).
+pub fn save_citation_with_note(
+    db: &mut DbGeneric,
+    citation: &mut Citation,
+    note_text: &str,
+) -> Saved {
+    let note = new_note_for(citation, note_text);
     if citation.get_reference_handle().is_none_or(String::is_empty) {
         return Err(dialog(
             tr("No source selected"),
@@ -825,12 +875,13 @@ pub fn save_citation(db: &mut DbGeneric, citation: &mut Citation) -> Saved {
     let original = original_of(db, citation);
     let changed = data_has_changed(db, citation, original.as_ref(), &Citation::new());
     let page = citation.get_page().clone();
-    add_or_commit(
+    add_or_commit_with_note(
         db,
         citation,
         changed,
         &tr("Add Citation (%s)").replace("%s", &page),
         &tr("Edit Citation (%s)").replace("%s", &page),
+        note,
     )
 }
 

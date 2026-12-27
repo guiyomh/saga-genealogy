@@ -2,6 +2,7 @@
 
 mod common;
 
+use saga_model::person::Gender;
 use std::path::Path;
 use std::sync::OnceLock;
 
@@ -13,7 +14,7 @@ use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
 const MAX: i64 = 16;
-const GENDERS: [i64; 3] = [1, 0, 2];
+const GENDERS: [Gender; 3] = [Gender::Male, Gender::Female, Gender::Unknown];
 const OTHER_CASES: [(bool, bool, bool); 3] = [
     (false, false, false),
     (true, true, false),

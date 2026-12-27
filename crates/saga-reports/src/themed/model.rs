@@ -1,5 +1,6 @@
 //! What each page of a themed book shows, whatever its theme: read from what a report wrote ([`super::record`]) and from the people it names ([`super::people`]).
 
+use crate::registry::ReportClass;
 use std::rc::Rc;
 
 use saga_calc::pyvalue::PyValue;
@@ -377,29 +378,31 @@ fn numbers(text: &str) -> Vec<usize> {
 
 impl Reader<'_> {
     /// The pages a report's text makes. `class` is the report's class in Gramps.
-    pub fn pages(&self, class: &str, blocks: &[Block], menu: &Menu) -> Vec<Page> {
+    pub fn pages(&self, class: ReportClass, blocks: &[Block], menu: &Menu) -> Vec<Page> {
         let page = match class {
-            "SimpleBookTitle" => self.cover(blocks),
-            "TableOfContents" => Page::Contents,
-            "AlphabeticalIndex" => Page::Index,
-            "CustomText" => text(blocks),
-            "FamilyGroup" => return self.split(blocks, "family", |b| self.family(b)),
-            "IndivCompleteReport" => return self.split(blocks, "person", |b| self.life(b)),
-            "PlaceReport" => Page::Places(self.places(blocks)),
-            "RecordsReport" => self.records(blocks),
-            "NoteLinkReport" => {
+            ReportClass::SimpleBookTitle => self.cover(blocks),
+            ReportClass::TableOfContents => Page::Contents,
+            ReportClass::AlphabeticalIndex => Page::Index,
+            ReportClass::CustomText => text(blocks),
+            ReportClass::FamilyGroup => return self.split(blocks, "family", |b| self.family(b)),
+            ReportClass::IndivCompleteReport => {
+                return self.split(blocks, "person", |b| self.life(b));
+            }
+            ReportClass::PlaceReport => Page::Places(self.places(blocks)),
+            ReportClass::RecordsReport => self.records(blocks),
+            ReportClass::NoteLinkReport => {
                 let (_, grids) = self.grids(blocks);
                 Page::Notes(grids.into_iter().next().unwrap_or_default())
             }
-            "TagReport" => Page::Tag {
+            ReportClass::TagReport => Page::Tag {
                 name: menu
                     .get_option_by_name("tag")
                     .map(|o| o.get_value().py_str())
                     .unwrap_or_default(),
                 grids: self.grids(blocks).1,
             },
-            "SummaryReport" => summary(blocks),
-            "BirthdayReport" => self.calendar(blocks),
+            ReportClass::SummaryReport => summary(blocks),
+            ReportClass::BirthdayReport => self.calendar(blocks),
             _ => match self.centre(menu).map(|of| self.centred(class, blocks, of)) {
                 Some(Some(page)) => page,
                 _ => plain(blocks),
@@ -419,23 +422,23 @@ impl Reader<'_> {
         self.people.get(person.handle.as_deref()?)
     }
 
-    fn centred(&self, class: &str, blocks: &[Block], of: Rc<Person>) -> Option<Page> {
+    fn centred(&self, class: ReportClass, blocks: &[Block], of: Rc<Person>) -> Option<Page> {
         Some(match class {
-            "AncestorReport" => Page::Numbered {
+            ReportClass::AncestorReport => Page::Numbered {
                 groups: self.numbered(blocks),
                 of,
             },
-            "DetAncestorReport" => self.detailed(blocks, of, true),
-            "DetDescendantReport" => self.detailed(blocks, of, false),
-            "DescendantReport" => Page::Tree {
+            ReportClass::DetAncestorReport => self.detailed(blocks, of, true),
+            ReportClass::DetDescendantReport => self.detailed(blocks, of, false),
+            ReportClass::DescendantReport => Page::Tree {
                 rows: self.tree(blocks),
                 of,
             },
-            "KinshipReport" => Page::Kinship {
+            ReportClass::KinshipReport => Page::Kinship {
                 groups: self.kinship(blocks),
                 of,
             },
-            "NumberOfAncestorsReport" => {
+            ReportClass::NumberOfAncestorsReport => {
                 let rows = self.counts(blocks);
                 Page::Counts {
                     tree: self.known_above(&of.handle, rows.len().saturating_sub(1)),
@@ -443,7 +446,7 @@ impl Reader<'_> {
                     of,
                 }
             }
-            "EndOfLineReport" => Page::Ends {
+            ReportClass::EndOfLineReport => Page::Ends {
                 groups: self.ends(blocks),
                 of,
             },

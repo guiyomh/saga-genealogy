@@ -4,6 +4,7 @@
 
 mod album;
 mod kit;
+mod layout;
 mod lignees;
 pub mod model;
 pub mod people;
@@ -64,6 +65,15 @@ impl Theme {
             Theme::Album => "album",
             Theme::Recit => "recit",
             Theme::Lignees => "lignees",
+        }
+    }
+
+    /// How the theme lays out each kind of page.
+    fn layout(self) -> &'static dyn layout::Layout {
+        match self {
+            Theme::Album => &album::Album,
+            Theme::Recit => &recit::Recit,
+            Theme::Lignees => &lignees::Lignees,
         }
     }
 
@@ -161,13 +171,12 @@ pub fn write(
     });
     let title = title.unwrap_or_else(|| book.get_name().to_owned());
     let pages = lay_out(&parts, &title, look, paper, around);
-    let bytes = pdf::write_linked(&pages, &[]);
-    bytes
-        .and_then(|bytes| std::fs::write(filename, bytes).map_err(|e| e.to_string()))
-        .map_err(|error| BookError {
-            item: String::new(),
-            error: ReportError::new(&error, ""),
-        })
+    let failed = |error: &dyn std::fmt::Display| BookError {
+        item: String::new(),
+        error: ReportError::new(&error.to_string(), ""),
+    };
+    let bytes = pdf::write_linked(&pages, &[]).map_err(|error| failed(&error))?;
+    std::fs::write(filename, bytes).map_err(|error| failed(&error))
 }
 
 /// The option values a themed page needs, in the place of the ones nobody chose: "first name, surname", and the dates in words. A format the user set is kept.
@@ -573,11 +582,7 @@ fn lay_out(
             };
             let mut first = true;
             for page in &part.pages {
-                let mut made = match look.theme {
-                    Theme::Album => album::sheets(page, &cx),
-                    Theme::Recit => recit::sheets(page, &cx),
-                    Theme::Lignees => lignees::sheets(page, &cx),
-                };
+                let mut made = layout::sheets(look.theme.layout(), page, &cx);
                 if first && let Some(node) = made.first_mut().and_then(|s| s.body.first_mut()) {
                     *node = node.clone().mark(format!("t:{i}"));
                     first = false;

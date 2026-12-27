@@ -25,8 +25,9 @@ impl PersonEditor {
             (Person::UNKNOWN, tr("Unknown")),
         ]
         .map(|(gender, text)| {
-            chip(format!("gender-{gender}"), text, self.gender == gender)
-                .debug_selector(move || format!("gender-{gender}"))
+            let code = gender.code();
+            chip(format!("gender-{code}"), text, self.gender == gender)
+                .debug_selector(move || format!("gender-{code}"))
                 .on_click(cx.listener(move |this, _, _, cx| this.set_gender(gender, cx)))
         });
         let occupations = column()

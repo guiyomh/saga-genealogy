@@ -5,6 +5,7 @@
 //! Deviation (`port/notes.md`, M8): `EnumeratedListOption.set_value` logs two warnings for a value it does not know; [`MenuOption::set_value`] returns them in [`SetValue::Unknown`], for the caller to show.
 
 use saga_calc::filters::GenericFilter;
+use saga_calc::pyconv::PyException;
 use saga_calc::pyvalue::PyValue;
 
 use crate::docgen::stylesheet::{StyleSheet, StyleSheetList};
@@ -281,7 +282,7 @@ impl MenuOption {
         label: &str,
         default_style: &StyleSheet,
         module_name: &str,
-    ) -> Result<Self, String> {
+    ) -> Result<Self, PyException> {
         let value = PyValue::Str("default".to_owned());
         let mut default_style = default_style.clone();
         default_style.set_name("default");
@@ -524,7 +525,7 @@ impl MenuOption {
     }
 
     /// `StyleOption.get_style`: the style sheet the value names, read again from the file.
-    pub fn get_style(&self) -> Result<Option<StyleSheet>, String> {
+    pub fn get_style(&self) -> Result<Option<StyleSheet>, PyException> {
         match &self.kind {
             OptionKind::Style {
                 default_style,

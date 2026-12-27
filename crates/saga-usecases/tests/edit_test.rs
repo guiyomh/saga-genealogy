@@ -118,7 +118,7 @@ fn gender_guess_matches_gramps() {
     let oracle = fixture("edit_oracle.json");
     let db = example_db();
     for (given, expected) in oracle["genders"].as_object().expect("genders") {
-        assert_eq!(json!(guess_gender(&db, given)), *expected, "{given}");
+        assert_eq!(json!(guess_gender(&db, given).code()), *expected, "{given}");
     }
 }
 

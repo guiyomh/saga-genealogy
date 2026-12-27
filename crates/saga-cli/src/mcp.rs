@@ -18,7 +18,10 @@ use saga_usecases::exchange::{Content, ExportChoice, with_proxies};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::tree;
 use saga_usecases::visible::VisibleDb;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
+
+use self::tools::Refusal;
 
 /// The version whose requests carry their own version.
 const MODERN: &str = "2026-07-28";
@@ -101,7 +104,7 @@ pub fn serve(
         });
         match read {
             Ok(done) => done?,
-            Err(message) => failed = Some(message),
+            Err(Refusal(message)) => failed = Some(message),
         }
         if let Some(message) = failed {
             write_result(out, &first, tools::failure(&message))?;
@@ -116,8 +119,8 @@ fn with_tree(
     path: &Path,
     shown: Shown,
     f: &mut dyn FnMut(&tools::Tree<'_>) -> std::io::Result<()>,
-) -> Result<std::io::Result<()>, String> {
-    let mut db = tree::snapshot(path).map_err(|error| error.message())?;
+) -> Result<std::io::Result<()>, Refusal> {
+    let mut db = tree::snapshot(path).map_err(|error| Refusal(error.message()))?;
     tree::apply_preferences(&mut db);
     let mut done = Ok(());
     view(&db, path, shown, &mut |tree| done = f(tree))?;
@@ -130,7 +133,7 @@ fn view(
     path: &Path,
     shown: Shown,
     f: &mut dyn FnMut(&tools::Tree<'_>),
-) -> Result<(), String> {
+) -> Result<(), Refusal> {
     let paths = MediaPaths::of(db);
     let title = tree::tree_title(path);
     let mut give = |visible: &dyn ReadDb| {
@@ -154,10 +157,11 @@ fn view(
     }
     with_proxies(db, &choice, &mut |proxy| {
         let cache = CacheProxyDb::new(proxy);
-        let view = VisibleDb::new(&cache).map_err(|error| error.to_string())?;
+        let view = VisibleDb::new(&cache).map_err(|error| Refusal(error.to_string()))?;
         give(&view);
         Ok(())
-    })?
+    })
+    .map_err(|error| Refusal(error.to_string()))?
 }
 
 fn answer(call: &Call, tree: &tools::Tree<'_>, out: &mut dyn Write) -> std::io::Result<()> {
@@ -168,8 +172,58 @@ fn write_result(out: &mut dyn Write, call: &Call, result: Value) -> std::io::Res
     respond(out, &call.id, call.modern, result)
 }
 
-fn write_line(out: &mut dyn Write, message: &Value) -> std::io::Result<()> {
-    writeln!(out, "{message}")?;
+/// A JSON-RPC message as it comes in: a request (`method` and `id`), a notification (`method` alone) or an answer (`result` or `error`).
+#[derive(Debug, Deserialize)]
+struct Message {
+    /// `Some(Value::Null)` for an id that is there and null, `None` for no id.
+    #[serde(default, deserialize_with = "present")]
+    id: Option<Value>,
+    method: Option<String>,
+    #[serde(default)]
+    params: Value,
+    #[serde(default, deserialize_with = "present")]
+    result: Option<Value>,
+    #[serde(default, deserialize_with = "present")]
+    error: Option<Value>,
+}
+
+/// A field that is there, whatever it holds: serde alone reads a null as an absent field.
+fn present<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<Option<Value>, D::Error> {
+    Value::deserialize(deserializer).map(Some)
+}
+
+/// A JSON-RPC answer as it goes out.
+#[derive(Debug, Serialize)]
+struct Answer<'a> {
+    jsonrpc: &'static str,
+    id: &'a Value,
+    #[serde(flatten)]
+    outcome: Outcome<'a>,
+}
+
+#[derive(Debug, Serialize)]
+#[serde(rename_all = "lowercase")]
+enum Outcome<'a> {
+    Result(Value),
+    Error(RpcError<'a>),
+}
+
+#[derive(Debug, Serialize)]
+struct RpcError<'a> {
+    code: i64,
+    message: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    data: Option<Value>,
+}
+
+fn write_line(out: &mut dyn Write, id: &Value, outcome: Outcome) -> std::io::Result<()> {
+    let answer = Answer {
+        jsonrpc: "2.0",
+        id,
+        outcome,
+    };
+    serde_json::to_writer(&mut *out, &answer)?;
+    out.write_all(b"\n")?;
     out.flush()
 }
 
@@ -183,7 +237,7 @@ fn respond(
         result["resultType"] = json!("complete");
         result["_meta"] = json!({"io.modelcontextprotocol/serverInfo": server_info()});
     }
-    write_line(out, &json!({"jsonrpc": "2.0", "id": id, "result": result}))
+    write_line(out, id, Outcome::Result(result))
 }
 
 fn refuse(
@@ -193,15 +247,49 @@ fn refuse(
     message: &str,
     data: Option<Value>,
 ) -> std::io::Result<()> {
-    let mut error = json!({"code": code, "message": message});
-    if let Some(data) = data {
-        error["data"] = data;
-    }
-    write_line(out, &json!({"jsonrpc": "2.0", "id": id, "error": error}))
+    let error = RpcError {
+        code,
+        message,
+        data,
+    };
+    write_line(out, id, Outcome::Error(error))
 }
 
 fn server_info() -> Value {
     json!({"name": "saga", "title": "Saga Genealogy", "version": env!("CARGO_PKG_VERSION")})
+}
+
+/// The longest message read: far more than a call of a tool, a transcription included, and not what a program gone wrong can send without an end of line.
+const MAX_LINE: usize = 16 * 1024 * 1024;
+
+/// The next line of `input` in `line`: `None` at the end of the input, `Some(false)` for a line longer than `limit`, which is read to its end and dropped.
+fn read_line(
+    input: &mut dyn BufRead,
+    line: &mut Vec<u8>,
+    limit: usize,
+) -> std::io::Result<Option<bool>> {
+    let (mut any, mut fits) = (false, true);
+    loop {
+        let buffer = input.fill_buf()?;
+        if buffer.is_empty() {
+            return Ok(any.then_some(fits));
+        }
+        any = true;
+        let (taken, ended) = match buffer.iter().position(|&byte| byte == b'\n') {
+            Some(at) => (at + 1, true),
+            None => (buffer.len(), false),
+        };
+        if fits && line.len() + taken > limit {
+            fits = false;
+            line.clear();
+        } else if fits {
+            line.extend_from_slice(&buffer[..taken]);
+        }
+        input.consume(taken);
+        if ended {
+            return Ok(Some(fits));
+        }
+    }
 }
 
 /// Read `input` up to the next call of a tool, answering what needs no tree on the way; `None` at its end.
@@ -213,8 +301,13 @@ fn next_call(
     let mut line = Vec::new();
     loop {
         line.clear();
-        if input.read_until(b'\n', &mut line)? == 0 {
-            return Ok(None);
+        match read_line(input, &mut line, MAX_LINE)? {
+            None => return Ok(None),
+            Some(true) => {}
+            Some(false) => {
+                refuse(out, &Value::Null, PARSE_ERROR, "Request too long", None)?;
+                continue;
+            }
         }
         if line.trim_ascii().is_empty() {
             continue;
@@ -224,17 +317,22 @@ fn next_call(
             continue;
         };
         let id = message.get("id").cloned();
-        let Some(method) = message.get("method").and_then(Value::as_str) else {
+        let Ok(message) = serde_json::from_value::<Message>(message) else {
+            let id = id.unwrap_or(Value::Null);
+            refuse(out, &id, INVALID_REQUEST, "Invalid request", None)?;
+            continue;
+        };
+        let Some(method) = message.method.as_deref() else {
             // An answer to a request: the server sends none.
-            if message.get("result").is_none() && message.get("error").is_none() {
-                let id = id.unwrap_or(Value::Null);
+            if message.result.is_none() && message.error.is_none() {
+                let id = message.id.unwrap_or(Value::Null);
                 refuse(out, &id, INVALID_REQUEST, "Invalid request", None)?;
             }
             continue;
         };
         // A notification asks for no answer.
-        let Some(id) = id else { continue };
-        let params = message.get("params").cloned().unwrap_or_default();
+        let Some(id) = message.id else { continue };
+        let params = message.params;
         let version = params["_meta"][VERSION_KEY].as_str();
         if let Some(asked) = version.filter(|version| *version != MODERN) {
             let data = json!({"supported": [MODERN], "requested": asked});
@@ -294,5 +392,26 @@ fn next_call(
             }
             _ => refuse(out, &id, METHOD_NOT_FOUND, "Method not found", None)?,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A line longer than the limit is dropped whole, and the lines after it are read.
+    #[test]
+    fn a_line_too_long_is_dropped() {
+        let mut input = std::io::BufReader::with_capacity(4, &b"short\nfar too long\nnext"[..]);
+        let mut line = Vec::new();
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), Some(true));
+        assert_eq!(line, b"short\n");
+        line.clear();
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), Some(false));
+        assert!(line.is_empty());
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), Some(true));
+        assert_eq!(line, b"next");
+        line.clear();
+        assert_eq!(read_line(&mut input, &mut line, 8).unwrap(), None);
     }
 }

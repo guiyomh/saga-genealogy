@@ -8,7 +8,9 @@ mod checkout;
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
     println!("cargo::rerun-if-changed=src/checkout.rs");
-    let manifest_dir = PathBuf::from(std::env::var_os("CARGO_MANIFEST_DIR").unwrap());
+    let manifest_dir = PathBuf::from(
+        std::env::var_os("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"),
+    );
     checkout_names(&manifest_dir);
     #[cfg(windows)]
     windows_resources(&manifest_dir);
@@ -16,7 +18,10 @@ fn main() {
 
 /// `SAGA_BRANCH` and `SAGA_WORKTREE`, for `saga_app::build_label`. A release is built from a tag or an archive, which have no branch.
 fn checkout_names(manifest_dir: &Path) {
-    let root = manifest_dir.join("../..").canonicalize().unwrap();
+    let root = manifest_dir
+        .join("../..")
+        .canonicalize()
+        .expect("the crate is two folders under the workspace");
     // Git writes HEAD when the branch changes, and only then: a commit does not compile Saga again.
     if let Some((head, _)) = checkout::head_file(&root) {
         println!("cargo::rerun-if-changed={}", head.display());
@@ -40,7 +45,9 @@ fn windows_resources(manifest_dir: &Path) {
         "cargo::rerun-if-changed={}",
         folder.join("Saga.ico").display()
     );
-    let version = |part: &str| std::env::var(format!("CARGO_PKG_VERSION{part}")).unwrap();
+    let version = |part: &str| {
+        std::env::var(format!("CARGO_PKG_VERSION{part}")).expect("cargo sets the version")
+    };
     let macros = [
         format!("SAGA_MAJOR={}", version("_MAJOR")),
         format!("SAGA_MINOR={}", version("_MINOR")),
@@ -52,5 +59,5 @@ fn windows_resources(manifest_dir: &Path) {
         embed_resource::ParamsMacrosAndIncludeDirs(macros, [&folder]),
     )
     .manifest_required()
-    .unwrap();
+    .expect("the resources of the Windows program compile");
 }

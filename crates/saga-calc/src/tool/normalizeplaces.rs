@@ -1716,7 +1716,7 @@ fn place_name(value: &str, lang: &str) -> PlaceName {
 fn db_error(err: MergeError) -> DbError {
     match err {
         MergeError::Db(err) => err,
-        other => DbError::Storage(other.to_string()),
+        other => DbError::Storage(saga_db::StorageError::Other(other.to_string())),
     }
 }
 

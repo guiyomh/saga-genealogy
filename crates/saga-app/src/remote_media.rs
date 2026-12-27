@@ -2,6 +2,7 @@
 //!
 //! A Saga addition (`port/notes.md`, M7): Gramps draws the `gramps-url.png` icon for such a media (`get_thumbnail_path` of gramps/gen/utils/thumbnails.py) and never fetches it. Saga downloads the image once (`saga_net::remote_media`), on the thumbnail thread, into `remote/` under its thumbnail cache, named after the MD5 of the URL with the extension of the format found in the bytes; the thumbnails and previews are then made from that copy. A URL whose download fails is not tried again until Saga restarts.
 
+use crate::failure::Failure;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -30,15 +31,15 @@ fn mark_failed(url: &str) {
 }
 
 /// The downloaded copy of a URL, fetched now if there is none. Blocking: run it on a background thread.
-pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
+pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, Failure> {
     if let Some(path) = cached(thumb_dir, url) {
         return Ok(path);
     }
     if failed(url) {
-        return Err(format!("{url}: failed earlier"));
+        return Err(format!("{url}: failed earlier").into());
     }
     saga_net::remote_media::download(url)
-        .map_err(|error| crate::record_image::error_text(&error))
+        .map_err(|error| Failure(crate::record_image::error_text(&error)))
         .and_then(|bytes| store(thumb_dir, url, &bytes))
         .inspect_err(|err| {
             log::warn!("Could not download {url}: {err}");
@@ -47,18 +48,18 @@ pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, String> {
 }
 
 /// Keep the image downloaded from a URL as its copy.
-pub fn store(thumb_dir: &Path, url: &str, bytes: &[u8]) -> Result<PathBuf, String> {
+pub fn store(thumb_dir: &Path, url: &str, bytes: &[u8]) -> Result<PathBuf, Failure> {
     let format = image::guess_format(bytes).map_err(|_| "not an image".to_owned())?;
     let ext = format
         .extensions_str()
         .first()
         .ok_or_else(|| "not an image".to_owned())?;
     let dir = remote_dir(thumb_dir);
-    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(&dir)?;
     let stem = md5_hex(url.as_bytes());
     let path = dir.join(format!("{stem}.{ext}"));
     let part = dir.join(format!("{stem}.part"));
-    std::fs::write(&part, bytes).map_err(|e| e.to_string())?;
-    std::fs::rename(&part, &path).map_err(|e| e.to_string())?;
+    std::fs::write(&part, bytes)?;
+    std::fs::rename(&part, &path)?;
     Ok(path)
 }

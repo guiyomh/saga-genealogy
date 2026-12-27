@@ -2,6 +2,7 @@
 //!
 //! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::life`), the Sosa number, the link with the home person (`crate::home_link`) and the civil status completeness are Saga's additions (`port/notes.md`, M7 and M9).
 
+use saga_model::person::Gender;
 use std::collections::{HashSet, VecDeque};
 
 use saga_calc::ReadDb;
@@ -27,7 +28,7 @@ pub struct PersonCard {
     pub years: String,
     /// The year of birth alone, "?" when only the death is known; empty when neither is.
     pub birth_year: String,
-    pub gender: i64,
+    pub gender: Gender,
 }
 
 /// A citation of an event: the source title and page, and Gramps' confidence level (0, very low, to 4, very high).

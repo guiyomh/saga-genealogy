@@ -72,7 +72,8 @@ pub fn collect_unused(db: &DbGeneric, options: [bool; 7]) -> Result<Vec<UnusedRo
         if !wanted {
             continue;
         }
-        for (handle, data) in db.iter_raw_data(*key) {
+        for row in db.iter_raw_data(*key) {
+            let (handle, data) = row?;
             if db.find_backlink_handles(&handle, None).is_empty()
                 && !todo_list.contains(&handle)
                 && !link_list.contains(&handle)

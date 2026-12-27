@@ -83,7 +83,7 @@ pub fn strptime_mktime(day: i64, month: i64, year: i64, tstr: Option<&str>) -> O
     Some(days * 86400 + h * 3600 + m * 60 + s)
 }
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// `__parse_name_personal`.
     pub fn parse_name_personal(text: &str) -> Name {
         let mut name = Name::new();

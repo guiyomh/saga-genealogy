@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Run every check that CI runs
-check: fmt-check lint test licenses ledger-check po-check layers-check
+check: fmt-check lint test licenses ledger-check po-check layers-check errors-check
 
 # Format the Rust code
 fmt:
@@ -23,9 +23,9 @@ lint:
 test:
     cargo test --workspace
 
-# Check dependency licenses against the AGPL v3 policy
+# Check the dependencies: licenses against the AGPL v3 policy, known vulnerabilities, sources
 licenses:
-    cargo deny check licenses
+    cargo deny check
 
 # Fetch the pinned Gramps release into upstream/ (pass --force to replace it)
 fetch-upstream *args:
@@ -50,6 +50,10 @@ po-check:
 # Check that the interfaces open no transaction: changing a tree is a use case
 layers-check:
     python3 port/tools/layers-check.py
+
+# Check that no function returns its error as a String: an error has a type
+errors-check:
+    python3 port/tools/errors-check.py
 
 # Test the extension, for Firefox and Chrome, that records the images of one's Geneanet tree
 extension-test:

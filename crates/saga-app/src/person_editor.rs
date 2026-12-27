@@ -21,6 +21,7 @@ use saga_model::genderstats::GenderStats;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::notebase::NoteBase;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
@@ -105,7 +106,7 @@ pub struct PersonEditor {
     /// The less common names show: at first, when the person has one.
     pub(crate) more_names: bool,
     pub(crate) occupations: Vec<OccupationRow>,
-    pub gender: i64,
+    pub gender: Gender,
     pub private: bool,
     should_guess_gender: bool,
     /// The person is new (`added`): not in the tree yet.
@@ -369,7 +370,7 @@ impl PersonEditor {
     }
 
     /// Set the gender.
-    pub fn set_gender(&mut self, gender: i64, cx: &mut Context<Self>) {
+    pub fn set_gender(&mut self, gender: Gender, cx: &mut Context<Self>) {
         self.gender = gender;
         self.should_guess_gender = false;
         cx.notify();

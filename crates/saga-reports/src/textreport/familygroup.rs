@@ -2,6 +2,7 @@
 //!
 //! Deviations (`port/notes.md`, M8): the options read the database through a lookup of a family by Gramps ID ([`FamilyOfId`]), as `FamilyGroupOptions` keeps the database; a filter's matches come in handle order, where Gramps gives them in the order of a Python `set` (`GenericFilter.apply`). `CacheProxyDb` only caches reads and is not ported. Photographs of the parents and children are an option of Saga ([`PHOTOS`]).
 
+use saga_model::person::Gender;
 use std::rc::Rc;
 
 use saga_calc::dbread::ReadDb;
@@ -28,7 +29,6 @@ use crate::docgen::{
     FONT_SANS_SERIF, FONT_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
     TableCellStyle, TableStyle,
 };
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption, Signal};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -89,28 +89,32 @@ impl FamilyGroup<'_> {
     }
 
     fn person(&self, handle: &str) -> Result<Person, ReportError> {
-        self.db.get_person_from_handle(handle).map_err(report_error)
+        self.db
+            .get_person_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn family(&self, handle: &str) -> Result<Family, ReportError> {
-        self.db.get_family_from_handle(handle).map_err(report_error)
+        self.db
+            .get_family_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn event(&self, event_ref: &EventRef) -> Result<Event, ReportError> {
         self.db
             .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     fn display(&self, person: &Person) -> Result<String, ReportError> {
         self.locale
             .name_display
             .display(person)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     fn mark(&self, person: &Person) -> Result<Option<IndexMark>, ReportError> {
-        get_person_mark(self.db, Some(person)).map_err(report_error)
+        get_person_mark(self.db, Some(person)).map_err(ReportError::from)
     }
 
     /// The first image of a person's gallery whose file is there, when the report shows photographs. A missing file is reported, as `insert_image` does.
@@ -120,10 +124,7 @@ impl FamilyGroup<'_> {
         }
         for media_ref in &person.media_list {
             let handle = media_ref.r#ref.as_deref().unwrap_or("");
-            let media = self
-                .db
-                .get_media_from_handle(handle)
-                .map_err(report_error)?;
+            let media = self.db.get_media_from_handle(handle)?;
             if !media.get_mime_type().starts_with("image") {
                 continue;
             }
@@ -158,7 +159,7 @@ impl FamilyGroup<'_> {
     fn display_event(&self, event: &Event) -> Result<String, ReportError> {
         saga_calc::display_place::displayer()
             .display_event(self.db, Some(event), self.s.place_format)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// A cell of one paragraph `FGR-Normal`.
@@ -342,10 +343,7 @@ impl FamilyGroup<'_> {
         name: &str,
         notehandle: &str,
     ) -> Result<(), ReportError> {
-        let note = self
-            .db
-            .get_note_from_handle(notehandle)
-            .map_err(report_error)?;
+        let note = self.db.get_note_from_handle(notehandle)?;
         doc.start_row();
         Self::normal_cell(doc, "FGR-TextContents", 1, name);
         doc.start_cell("FGR-TextContentsEnd", 2);
@@ -447,11 +445,7 @@ impl FamilyGroup<'_> {
         if self.s.inc_par_names {
             for alt_name in person.get_alternate_names() {
                 let name_type = alt_name.get_type().xml_str();
-                let name = self
-                    .locale
-                    .name_display
-                    .display_name(Some(alt_name))
-                    .map_err(report_error)?;
+                let name = self.locale.name_display.display_name(Some(alt_name))?;
                 self.dump_parent_line(doc, &self.tr(&name_type), &name);
             }
         }
@@ -693,8 +687,7 @@ impl FamilyGroup<'_> {
         generation: i64,
     ) -> Result<(), ReportError> {
         let family = self.family(family_handle)?;
-        let family_toc_name =
-            saga_calc::utils_db::family_name(&family, self.db, None).map_err(report_error)?;
+        let family_toc_name = saga_calc::utils_db::family_name(&family, self.db, None)?;
 
         let title = if self.s.recursive && self.s.generations {
             self.tr("Family Group Report - Generation %d").replacen(
@@ -778,7 +771,7 @@ impl FamilyGroup<'_> {
 }
 
 /// Gramps' word for a spouse of this gender, married or not.
-fn spouse_msgid(gender: i64, married: bool) -> &'static str {
+fn spouse_msgid(gender: Gender, married: bool) -> &'static str {
     match gender {
         Person::MALE if married => "Husband",
         Person::FEMALE if married => "Wife",
@@ -951,11 +944,7 @@ impl FamilyGroup<'_> {
         }
         if self.s.inc_par_names {
             for alt_name in person.get_alternate_names() {
-                let name = self
-                    .locale
-                    .name_display
-                    .display_name(Some(alt_name))
-                    .map_err(report_error)?;
+                let name = self.locale.name_display.display_name(Some(alt_name))?;
                 plain(self.tr(&alt_name.get_type().xml_str()), name);
             }
         }
@@ -1024,7 +1013,7 @@ impl FamilyGroup<'_> {
             if index == 0 {
                 Self::line(doc, "Saga-Child", title, None);
             }
-            let note = self.db.get_note_from_handle(handle).map_err(report_error)?;
+            let note = self.db.get_note_from_handle(handle)?;
             let html = note.r#type.value() == NoteType::HTML_CODE;
             doc.write_styled_note(note.get_styledtext(), note.format, "FGR-Note", html, false);
         }
@@ -1302,9 +1291,7 @@ pub fn write_report_with_media(
         let flist = db.get_handles_sorted(ObjKey::Family, &locale.locale);
         let fam_list = match &filter {
             None => flist,
-            Some(filter) => filter
-                .apply(db, Some(&flist), false)
-                .map_err(report_error)?,
+            Some(filter) => filter.apply(db, Some(&flist), false)?,
         };
         if fam_list.is_empty() {
             return Err(ReportError::new(

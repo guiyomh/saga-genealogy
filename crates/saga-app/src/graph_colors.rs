@@ -6,6 +6,7 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
@@ -31,7 +32,7 @@ fn scheme_color(key: &str) -> String {
 }
 
 /// `color_graph_box`: the fill and border colours of a person's box, by gender and alive status; `None` for an empty box.
-pub fn color_graph_box(alive: bool, gender: Option<i64>) -> (String, String) {
+pub fn color_graph_box(alive: bool, gender: Option<Gender>) -> (String, String) {
     let kind = match gender {
         Some(Person::MALE) => "male",
         Some(Person::FEMALE) => "female",
@@ -47,7 +48,7 @@ pub fn color_graph_box(alive: bool, gender: Option<i64>) -> (String, String) {
 }
 
 /// The fill and border of a person's box in Saga's tree: Saga's palette (`theme::tree_box`), where a colour the user changed in the preferences from Gramps' default takes the place of Saga's.
-pub fn tree_box(alive: bool, gender: i64) -> (u32, u32) {
+pub fn tree_box(alive: bool, gender: Gender) -> (u32, u32) {
     let (fill, border) = crate::theme::tree_box(alive, gender);
     let kind = match gender {
         Person::MALE => "male",

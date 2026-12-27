@@ -180,14 +180,10 @@ fn normalizesources_previews_then_applies() {
                 .map(|(k, v)| (k.to_string(), v.to_string()))
                 .collect();
             let (mut out, mut err) = (Vec::new(), Vec::new());
-            assert!(saga_cli::tool::cli_tool(
-                db,
-                user,
-                "normalizesources",
-                options,
-                &mut out,
-                &mut err
-            ));
+            assert_eq!(
+                saga_cli::tool::cli_tool(db, user, "normalizesources", options, &mut out, &mut err),
+                saga_cli::tool::Outcome::Done
+            );
             String::from_utf8(out).unwrap()
         };
     let out = run(&mut db, &mut user, &[]);
@@ -221,15 +217,57 @@ fn normalizeplaces_offline_writes_nothing() {
         .map(|(k, v)| (k.to_string(), v.to_string()))
         .collect();
     let (mut out, mut err) = (Vec::new(), Vec::new());
-    assert!(saga_cli::tool::cli_tool(
-        &mut db,
-        &mut user,
-        "normalizeplaces",
-        options,
-        &mut out,
-        &mut err
-    ));
+    assert_eq!(
+        saga_cli::tool::cli_tool(
+            &mut db,
+            &mut user,
+            "normalizeplaces",
+            options,
+            &mut out,
+            &mut err
+        ),
+        saga_cli::tool::Outcome::Done
+    );
     let out = String::from_utf8(out).unwrap();
     assert!(out.contains("Nulle Part"), "{out}");
     assert_eq!(db.get_number_of_places(), 1);
+}
+
+/// What fails ends the command with a code that is not 0, where Gramps ends with 0 (`port/notes.md`, M9): an export that cannot be written, a name that is not a report's; the rest of the command is done all the same.
+#[test]
+fn a_failure_is_the_code_of_the_command() {
+    let example = format!(
+        "{}/../../upstream/example/gramps/example.gramps",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let run = |args: &[&str]| {
+        let mut args: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+        args.insert(0, "saga".to_owned());
+        let (mut out, mut err) = (Vec::new(), Vec::new());
+        let code = saga_cli::run_program(args, &mut out, &mut err);
+        (code, String::from_utf8_lossy(&err).into_owned())
+    };
+    let dir = std::env::temp_dir().join(format!("saga-cli-code-{}", std::process::id()));
+    // A folder where the file should go: the export cannot be written.
+    let blocked = dir.join("blocked.ged");
+    std::fs::create_dir_all(&blocked).unwrap();
+    let written = dir.join("written.ged");
+    let (code, err) = run(&[
+        "-y",
+        "-i",
+        &example,
+        "-e",
+        &blocked.to_string_lossy(),
+        "-e",
+        &written.to_string_lossy(),
+    ]);
+    assert_eq!(code, 1, "{err}");
+    // The export after the one that failed is made.
+    assert!(written.is_file(), "{err}");
+    std::fs::remove_dir_all(&dir).unwrap();
+    let (code, err) = run(&["-i", &example, "-a", "report", "-p", "name=no_such_report"]);
+    assert_eq!(code, 1, "{err}");
+    // No name is the way to ask for the list: not a failure.
+    let (code, err) = run(&["-i", &example, "-a", "report"]);
+    assert_eq!(code, 0, "{err}");
 }

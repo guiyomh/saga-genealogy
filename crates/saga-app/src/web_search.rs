@@ -18,6 +18,7 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::editor::{button, chip, label, link, text_input, value};
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::preferences::hint;
 use crate::shell::Workspace;
@@ -48,9 +49,9 @@ pub struct WebSearch {
     from: Entity<InputState>,
     to: Entity<InputState>,
     /// The list of sites, or why it cannot be read.
-    store: Result<Store, String>,
+    store: Result<Store, Failure>,
     /// Why the day of the last opening could not be kept.
-    error: Option<String>,
+    error: Option<Failure>,
     all_sites: bool,
     copied: bool,
 }
@@ -160,7 +161,7 @@ impl WebSearch {
             who,
             subjects,
             chosen,
-            store: Store::open(&dir).map_err(|error| error.to_string()),
+            store: Store::open(&dir).map_err(Failure::from),
             error: None,
             all_sites: false,
             copied: false,
@@ -224,7 +225,7 @@ impl WebSearch {
             self.error = store
                 .set_opened(&self.person, site, &today())
                 .err()
-                .map(|error| error.to_string());
+                .map(Failure::from);
         }
         cx.notify();
     }
@@ -572,14 +573,15 @@ impl Render for WebSearch {
             Err(error) => {
                 body = body.child(failure(
                     "web-search-error",
-                    tr("The list of sites cannot be read: %s").replace("%s", error),
+                    tr("The list of sites cannot be read: %s").replace("%s", &error.to_string()),
                 ));
             }
         }
         body = body.children(self.error.as_ref().map(|error| {
             failure(
                 "web-search-error",
-                tr("The day of this search could not be kept: %s").replace("%s", error),
+                tr("The day of this search could not be kept: %s")
+                    .replace("%s", &error.to_string()),
             )
         }));
         div()

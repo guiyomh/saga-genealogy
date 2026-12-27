@@ -22,11 +22,26 @@ fn words(text: &str) -> Vec<(&str, String)> {
         .collect()
 }
 
-/// The differences between two texts, in the order of the text: what is left once their longest common sequence of words is taken away.
+/// The most cells of the table [`differences`] fills: two texts of 4,000 words each, far more than a page of a register, in 64 MB.
+const MAX_CELLS: usize = 16_000_000;
+
+/// The differences between two texts, in the order of the text: what is left once their longest common sequence of words is taken away. Two texts too long for that ([`MAX_CELLS`]) are one difference, the whole of each, unless their words are the same.
 pub fn differences(first: &str, second: &str) -> Vec<Difference> {
     let (a, b) = (words(first), words(second));
     // `common[i][j]`: the length of the longest common sequence of `a[i..]` and `b[j..]`.
     let width = b.len() + 1;
+    if (a.len() + 1).saturating_mul(width) > MAX_CELLS {
+        if a.iter()
+            .map(|(_, key)| key)
+            .eq(b.iter().map(|(_, key)| key))
+        {
+            return Vec::new();
+        }
+        return vec![Difference {
+            first: first.trim().to_owned(),
+            second: second.trim().to_owned(),
+        }];
+    }
     let mut common = vec![0u32; (a.len() + 1) * width];
     for i in (0..a.len()).rev() {
         for j in (0..b.len()).rev() {
@@ -106,5 +121,14 @@ mod tests {
         assert_eq!(found("x a b", "a b"), [pair("x", "")]);
         assert_eq!(found("", "a"), [pair("", "a")]);
         assert_eq!(found("", ""), []);
+    }
+
+    /// Two texts too long to be compared word by word are one difference, or none when they say the same.
+    #[test]
+    fn very_long_texts_are_one_difference() {
+        let long = "mot ".repeat(5_000);
+        let other = format!("{long}autre");
+        assert_eq!(found(&long, &other), [pair(long.trim(), &other)]);
+        assert_eq!(found(&long, &long), []);
     }
 }

@@ -104,9 +104,9 @@ fn change(db: &mut DbGeneric) {
     );
     for (i, mut person) in people.into_iter().enumerate() {
         if i % 5 == 1 {
-            person.set_gender(Person::UNKNOWN).unwrap();
+            person.set_gender(Person::UNKNOWN);
         } else if i % 11 == 2 {
-            person.set_gender(Person::OTHER).unwrap();
+            person.set_gender(Person::OTHER);
         } else {
             continue;
         }

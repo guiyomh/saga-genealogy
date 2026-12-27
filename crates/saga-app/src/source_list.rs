@@ -362,6 +362,7 @@ impl SourceList {
         let tags = tag_map(db);
         let cited: HashSet<Handle> = db
             .iter_raw_data(ObjKey::Citation)
+            .filter_map(Result::ok)
             .filter_map(|(_, v)| v.get("source_handle")?.as_str().map(str::to_owned))
             .collect();
         db.iter_sources()

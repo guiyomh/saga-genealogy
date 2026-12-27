@@ -2,17 +2,35 @@
 //!
 //! Not a Gramps file: the conversions the Python language does for Gramps.
 
-use saga_db::pyformat::int_of_digits;
+/// The exception Python would raise where Saga follows its behaviour: the field is its text, as Gramps would print it (`TypeError: ...`, `invalid syntax`).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PyException(pub String);
+
+impl std::fmt::Display for PyException {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for PyException {}
+
+impl From<String> for PyException {
+    fn from(text: String) -> Self {
+        PyException(text)
+    }
+}
+
+impl From<&str> for PyException {
+    fn from(text: &str) -> Self {
+        PyException(text.to_owned())
+    }
+}
 
 /// Python's `str.isspace()` for one character.
-pub fn is_py_space(c: char) -> bool {
-    c.is_whitespace() || ('\x1c'..='\x1f').contains(&c)
-}
+pub use saga_i18n::pystr::is_python_space as is_py_space;
 
 /// Python's `str.strip()`.
-pub fn py_strip(text: &str) -> &str {
-    text.trim_matches(is_py_space)
-}
+pub use saga_model::sagatype::py_strip;
 
 /// Python's `str.lstrip()`.
 pub fn py_lstrip(text: &str) -> &str {
@@ -24,17 +42,7 @@ pub fn py_rstrip(text: &str) -> &str {
     text.trim_end_matches(is_py_space)
 }
 
-/// The value of a Unicode decimal digit.
-fn digit(c: char) -> Option<u32> {
-    if c.is_ascii_digit() {
-        return c.to_digit(10);
-    }
-    if c.is_ascii() {
-        return None;
-    }
-    let mut buf = [0u8; 4];
-    int_of_digits(c.encode_utf8(&mut buf)).and_then(|v| u32::try_from(v).ok())
-}
+use saga_i18n::pystr::decimal_value as digit;
 
 /// Replace the Unicode decimal digits by ASCII ones and drop the underscores Python allows between two digits; `None` for a misplaced underscore.
 fn normalize_digits(text: &str) -> Option<String> {
@@ -58,25 +66,7 @@ fn normalize_digits(text: &str) -> Option<String> {
 }
 
 /// Python's `int(text)`: `None` is the `ValueError`. Values beyond `i64` saturate.
-pub fn py_int(text: &str) -> Option<i64> {
-    let text = py_strip(text);
-    let (negative, rest) = match text.chars().next() {
-        Some('-') => (true, &text[1..]),
-        Some('+') => (false, &text[1..]),
-        _ => (false, text),
-    };
-    if rest.is_empty() || rest.starts_with('_') {
-        return None;
-    }
-    let digits = normalize_digits(rest)?;
-    if !digits.bytes().all(|b| b.is_ascii_digit()) {
-        return None;
-    }
-    let value = digits.bytes().fold(0i64, |acc, b| {
-        acc.saturating_mul(10).saturating_add(i64::from(b - b'0'))
-    });
-    Some(if negative { -value } else { value })
-}
+pub use saga_i18n::pystr::py_int;
 
 /// Python's `float(text)`: `None` is the `ValueError`.
 pub fn py_float(text: &str) -> Option<f64> {

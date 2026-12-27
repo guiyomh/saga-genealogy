@@ -42,7 +42,7 @@ pub fn src_attr(attr_type: &str, value: String) -> SrcAttribute {
     sattr
 }
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// The citation of the state.
     fn citation(state: &CurrentState) -> Shared<saga_model::citation::Citation> {
         state

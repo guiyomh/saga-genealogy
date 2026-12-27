@@ -12,7 +12,6 @@ use saga_calc::pyvalue::PyValue;
 use super::{preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 pub use crate::graph::relgraph::PersonOfId;
 use crate::libs::librecords::{
     CALLNAME_DONTUSE, CALLNAME_REPLACE, CALLNAME_UNDERLINE_ADD, HandleType, RECORDS, RecordValue,
@@ -143,21 +142,16 @@ pub fn write_report(
                 let mut parent_marks = None;
                 match entry.handle_type {
                     HandleType::Person => {
-                        let person = db
-                            .get_person_from_handle(&entry.handle)
-                            .map_err(report_error)?;
-                        mark = get_person_mark(db, Some(&person)).map_err(report_error)?;
+                        let person = db.get_person_from_handle(&entry.handle)?;
+                        mark = get_person_mark(db, Some(&person))?;
                     }
                     HandleType::Family => {
-                        let family = db
-                            .get_family_from_handle(&entry.handle)
-                            .map_err(report_error)?;
+                        let family = db.get_family_from_handle(&entry.handle)?;
                         // librecords.py checks that the family has both a father and a mother and also that each one is in the filter if any filter was used, so we don't have to do any similar checking here, it's been done
                         let parent_mark = |handle: Option<&String>| -> Result<_, ReportError> {
-                            let parent = db
-                                .get_person_from_handle(handle.map_or("", |h| h.as_str()))
-                                .map_err(report_error)?;
-                            get_person_mark(db, Some(&parent)).map_err(report_error)
+                            let parent =
+                                db.get_person_from_handle(handle.map_or("", |h| h.as_str()))?;
+                            get_person_mark(db, Some(&parent)).map_err(ReportError::from)
                         };
                         let f_mark = parent_mark(family.get_father_handle())?;
                         let m_mark = parent_mark(family.get_mother_handle())?;

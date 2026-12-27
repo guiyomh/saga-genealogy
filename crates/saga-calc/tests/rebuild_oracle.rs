@@ -27,7 +27,7 @@ fn references(db: &DbGeneric) -> Vec<Value> {
     let mut rows = Vec::new();
     for key in KEYS {
         for handle in db.get_handles(key) {
-            for (ref_class, ref_handle) in db.storage().get_references(&handle) {
+            for (ref_class, ref_handle) in db.storage().get_references(&handle).unwrap() {
                 rows.push(json!([handle, key.class_name(), ref_handle, ref_class]));
             }
         }

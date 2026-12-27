@@ -461,7 +461,7 @@ pub fn import_bytes_with_user(
     match result {
         Ok(info) => Ok(info),
         Err(err) => {
-            database.transaction_abort(&mut saga_db::DbTxn::new("", true));
+            database.abort_open_transaction();
             Err(match err {
                 ImportError::Read(_, msg) => ImportError::Read(
                     tr("Error reading %s").replace("%s", filename),
@@ -1068,9 +1068,9 @@ impl<'a> GrampsParser<'a> {
                 let env = &self.options.env;
                 let save = self.options.save_path.as_deref();
                 let current = media_path(self.db, save, env)
-                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {k}")))?;
+                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {}", k.0)))?;
                 let new = expand_media_path(Some(&self.mediapath), save, env)
-                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {k}")))?;
+                    .map_err(|k| ImportError::Uncaught(format!("KeyError: {}", k.0)))?;
                 if current != new {
                     self.info.messages.push((
                         tr("Could not change media path"),
@@ -1802,7 +1802,7 @@ impl<'a> GrampsParser<'a> {
             "X" => Person::OTHER,
             _ => Person::UNKNOWN,
         };
-        let _ = cur!(self.person, "person").set_gender(gender);
+        cur!(self.person, "person").set_gender(gender);
         Ok(())
     }
 
