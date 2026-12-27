@@ -169,24 +169,23 @@ impl Workspace {
             w.error = None;
         });
         cx.notify();
-        let (tx, rx) = std::sync::mpsc::channel();
         // The thread's recent list is the process's, unless a test moved it: pass the file on.
         let recent = saga_db::recentfiles::recent_filename();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             saga_db::recentfiles::set_path_override(Some(recent));
-            let _ = tx.send(session::prepare_demo(&source));
+            session::prepare_demo(&source)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(std::sync::mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(std::time::Duration::from_millis(50))
-                            .await;
-                    }
-                    Err(std::sync::mpsc::TryRecvError::Disconnected) => return,
-                }
+            let result = match crate::background::answer(
+                &rx,
+                std::time::Duration::from_millis(50),
+                cx,
+                |_| {},
+            )
+            .await
+            {
+                Some(answer) => answer,
+                None => return,
             };
             let _ = this.update_in(cx, |this, window, cx| this.demo_ready(result, window, cx));
         })

@@ -11,6 +11,7 @@ pub mod alike_view;
 pub mod app;
 pub mod assets;
 pub mod association_form;
+mod background;
 pub mod books;
 pub mod build_label;
 pub mod callman;

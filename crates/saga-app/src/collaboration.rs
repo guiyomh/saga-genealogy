@@ -964,31 +964,21 @@ impl Workspace {
         let shown = matches!(&self.collaboration.role, Role::Guest(visit) if visit.shown);
         let ours = self.tree.as_ref().filter(|_| shown);
         let ours = ours.map(|tree| tree.path.clone());
-        let (tx, rx) = mpsc::channel();
         let file = path.clone();
-        std::thread::spawn(move || {
-            let read = match ours {
-                Some(ours) => SqliteStorage::differences(&ours, &file)
-                    .map(Copy::Differences)
-                    .map_err(|error| error.to_string()),
-                None => session::read_shared_tree(&file)
-                    .map(|tree| Copy::Tree(Box::new(tree)))
-                    .map_err(|error| error.message()),
-            };
-            let _ = tx.send(read);
+        let rx = crate::background::thread(move || match ours {
+            Some(ours) => SqliteStorage::differences(&ours, &file)
+                .map(Copy::Differences)
+                .map_err(|error| error.to_string()),
+            None => session::read_shared_tree(&file)
+                .map(|tree| Copy::Tree(Box::new(tree)))
+                .map_err(|error| error.message()),
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(Duration::from_millis(10))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => return,
-                }
-            };
+            let result =
+                match crate::background::answer(&rx, Duration::from_millis(10), cx, |_| {}).await {
+                    Some(answer) => answer,
+                    None => return,
+                };
             let _ = this.update_in(cx, |this, window, cx| {
                 match &mut this.collaboration.role {
                     Role::Guest(visit) if visit.reading.as_ref() == Some(&path) => {}

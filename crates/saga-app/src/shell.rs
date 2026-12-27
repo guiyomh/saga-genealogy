@@ -7,7 +7,7 @@
 use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
-use std::sync::{Arc, mpsc};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui::{
@@ -937,36 +937,29 @@ impl Workspace {
             cancellable,
             cx,
         );
-        let (tx, rx) = mpsc::channel();
         let thread_target = target.clone();
         let thread_file = file.clone();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             let user = Box::new(ProgressUser::new(progress));
-            let result = match thread_target {
+
+            match thread_target {
                 Target::New(path) => exchange::import_new_db(&thread_file, &path, user)
                     .map(|(path, _, report)| (report, Some(path))),
                 Target::Open(path) => {
                     exchange::import_into_tree(&path, &thread_file, user).map(|r| (r, None))
                 }
-            };
-            let _ = tx.send(result);
+            }
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        let _ = this.update(cx, |this, cx| {
-                            this.exchange.update(cx, |panel, cx| panel.tick(cx));
-                        });
-                        cx.background_executor()
-                            .timer(Duration::from_millis(50))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => {
-                        break Err(exchange::ImportFailure::Failed(Vec::new()));
-                    }
-                }
+            let result = match crate::background::answer(&rx, Duration::from_millis(50), cx, |cx| {
+                let _ = this.update(cx, |this, cx| {
+                    this.exchange.update(cx, |panel, cx| panel.tick(cx));
+                });
+            })
+            .await
+            {
+                Some(answer) => answer,
+                None => Err(exchange::ImportFailure::Failed(Vec::new())),
             };
             let _ = this.update_in(cx, |this, window, cx| {
                 this.import_done(target, result, window, cx)
@@ -1109,29 +1102,24 @@ impl Workspace {
             false,
             cx,
         );
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             let mut user = ProgressUser::new(progress);
-            let result = match saga_db::DbGeneric::load(&tree_path, true) {
+
+            match saga_db::DbGeneric::load(&tree_path, true) {
                 Ok(db) => exchange::export_tree(&db, &out, &choice, &mut user),
                 Err(error) => Err(vec![error.to_string()]),
-            };
-            let _ = tx.send(result);
+            }
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        let _ = this.update(cx, |this, cx| {
-                            this.exchange.update(cx, |panel, cx| panel.tick(cx));
-                        });
-                        cx.background_executor()
-                            .timer(Duration::from_millis(50))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => break Err(Vec::new()),
-                }
+            let result = match crate::background::answer(&rx, Duration::from_millis(50), cx, |cx| {
+                let _ = this.update(cx, |this, cx| {
+                    this.exchange.update(cx, |panel, cx| panel.tick(cx));
+                });
+            })
+            .await
+            {
+                Some(answer) => answer,
+                None => Err(Vec::new()),
             };
             let _ = this.update(cx, |this, cx| this.export_done(result, cx));
         })
@@ -1230,25 +1218,17 @@ impl Workspace {
         let path = tree.path.clone();
         self.search
             .update(cx, |panel, cx| panel.set_indexing(true, cx));
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
-            let index = saga_db::DbGeneric::load(&path, true)
+        let rx = crate::background::thread(move || {
+            saga_db::DbGeneric::load(&path, true)
                 .ok()
-                .map(|db| SearchIndex::build(&db));
-            let _ = tx.send(index);
+                .map(|db| SearchIndex::build(&db))
         });
         cx.spawn(async move |this, cx| {
-            let index = loop {
-                match rx.try_recv() {
-                    Ok(index) => break index,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(Duration::from_millis(20))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => return,
-                }
-            };
+            let index =
+                match crate::background::answer(&rx, Duration::from_millis(20), cx, |_| {}).await {
+                    Some(answer) => answer,
+                    None => return,
+                };
             let _ = this.update(cx, |this, cx| {
                 if this.index_generation == generation && this.tree.is_some() {
                     this.set_index(index, cx);
@@ -1306,27 +1286,20 @@ impl Workspace {
             return;
         };
         let path = tree.path.clone();
-        let (tx, rx) = mpsc::channel();
         let thread_rules = rules.clone();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             let started = Instant::now();
             let matches = saga_db::DbGeneric::load(&path, true)
                 .ok()
                 .and_then(|db| search::apply_rules(&db, &thread_rules).ok());
-            let _ = tx.send((matches, started.elapsed()));
+            (matches, started.elapsed())
         });
         cx.spawn(async move |this, cx| {
-            let (matches, took) = loop {
-                match rx.try_recv() {
-                    Ok(message) => break message,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(Duration::from_millis(20))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => return,
-                }
-            };
+            let (matches, took) =
+                match crate::background::answer(&rx, Duration::from_millis(20), cx, |_| {}).await {
+                    Some(answer) => answer,
+                    None => return,
+                };
             log::info!("search rules applied in {} ms", took.as_millis());
             let _ = this.update(cx, |this, cx| {
                 this.search.update(cx, |panel, cx| {
@@ -5484,22 +5457,17 @@ impl Workspace {
         self.history_error = None;
         let path = self.history_path.clone();
         let maker = self.history_source.clone();
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
-            let _ = tx.send(crate::history::search(&path, &maker, &areas, again, &job));
+        let rx = crate::background::thread(move || {
+            crate::history::search(&path, &maker, &areas, again, &job)
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        let _ = this.update(cx, |_, cx| cx.notify());
-                        cx.background_executor()
-                            .timer(Duration::from_millis(50))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => break Err(String::new()),
-                }
+            let result = match crate::background::answer(&rx, Duration::from_millis(50), cx, |cx| {
+                let _ = this.update(cx, |_, cx| cx.notify());
+            })
+            .await
+            {
+                Some(answer) => answer,
+                None => Err(String::new()),
             };
             let _ = this.update(cx, |this, cx| {
                 this.history_job = None;
@@ -6293,25 +6261,18 @@ impl Workspace {
         self.status =
             SharedString::from(tr("Opening %s…").replace("%s", &path.display().to_string()));
         cx.notify();
-        let (tx, rx) = mpsc::channel();
         let thread_path = path.clone();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             let started = Instant::now();
             let result = session::read_tree(&thread_path, force_unlock);
-            let _ = tx.send((result, started.elapsed()));
+            (result, started.elapsed())
         });
         cx.spawn_in(window, async move |this, cx| {
-            let (result, took) = loop {
-                match rx.try_recv() {
-                    Ok(message) => break message,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(Duration::from_millis(10))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => return,
-                }
-            };
+            let (result, took) =
+                match crate::background::answer(&rx, Duration::from_millis(10), cx, |_| {}).await {
+                    Some(answer) => answer,
+                    None => return,
+                };
             log::info!("opened {} in {} ms", path.display(), took.as_millis());
             let _ = this.update_in(cx, |this, window, cx| {
                 let result = result.and_then(session::open_prepared);

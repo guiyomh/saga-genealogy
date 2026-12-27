@@ -16,7 +16,7 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::path::PathBuf;
-use std::sync::{Arc, mpsc};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use gpui::{
@@ -449,35 +449,30 @@ impl ToolsView {
         let job = crate::history::Job::default();
         self.history_job = Some(job.clone());
         self.history_outcome = None;
-        let (tx, rx) = std::sync::mpsc::channel();
-        std::thread::spawn(move || {
-            let _ = tx.send(crate::history::search(&path, &maker, &areas, false, &job));
+        let rx = crate::background::thread(move || {
+            crate::history::search(&path, &maker, &areas, false, &job)
         });
         cx.spawn(async move |this, cx| {
             let mut seen = 0;
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(std::sync::mpsc::TryRecvError::Empty) => {
-                        // The table follows the search: an area done shows its events.
-                        let _ = this.update(cx, |this, cx| {
-                            let at = this
-                                .history_job
-                                .as_ref()
-                                .map(|job| job.status.lock().done)
-                                .unwrap_or_default();
-                            if at != seen {
-                                seen = at;
-                                this.refresh_history(cx);
-                            }
-                            cx.notify();
-                        });
-                        cx.background_executor()
-                            .timer(Duration::from_millis(50))
-                            .await;
+            let result = match crate::background::answer(&rx, Duration::from_millis(50), cx, |cx| {
+                // The table follows the search: an area done shows its events.
+                let _ = this.update(cx, |this, cx| {
+                    let at = this
+                        .history_job
+                        .as_ref()
+                        .map(|job| job.status.lock().done)
+                        .unwrap_or_default();
+                    if at != seen {
+                        seen = at;
+                        this.refresh_history(cx);
                     }
-                    Err(std::sync::mpsc::TryRecvError::Disconnected) => break Err(String::new()),
-                }
+                    cx.notify();
+                });
+            })
+            .await
+            {
+                Some(answer) => answer,
+                None => Err(String::new()),
             };
             let _ = this.update(cx, |this, cx| {
                 this.history_job = None;
@@ -824,29 +819,21 @@ impl ToolsView {
         let maker = self.places_maker.clone();
         let offline = self.places_offline;
         let candidates = collected.candidates.clone();
-        let (tx, rx) = mpsc::channel();
-        std::thread::spawn(move || {
+        let rx = crate::background::thread(move || {
             let mut lookup = maker(offline);
-            let result = places::resolve(&candidates, lookup.as_mut(), &status);
-            let _ = tx.send(result);
+
+            places::resolve(&candidates, lookup.as_mut(), &status)
         });
         cx.spawn(async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        if this.update(cx, |_, cx| cx.notify()).is_err() {
-                            return;
-                        }
-                        cx.background_executor()
-                            .timer(Duration::from_millis(200))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => {
-                        break Err(LookupError(tr("The lookup stopped.")));
-                    }
-                }
-            };
+            let result =
+                match crate::background::answer(&rx, Duration::from_millis(200), cx, |cx| {
+                    let _ = this.update(cx, |_, cx| cx.notify());
+                })
+                .await
+                {
+                    Some(answer) => answer,
+                    None => Err(LookupError(tr("The lookup stopped."))),
+                };
             let _ = this.update(cx, |v, cx| v.finish_places_lookup(&collected, result, cx));
         })
         .detach();
