@@ -377,6 +377,35 @@ pub struct BookFailure {
     pub messages: (String, String),
 }
 
+/// The pages of a book that has a look of Saga's, in its theme: what [`write_book_file`] writes in the PDF. `None` for a book without a look.
+pub fn book_pages(
+    database: &DbGeneric,
+    book: &mut Book,
+    paper: &PaperChoice,
+    around: &Surroundings,
+) -> Option<Result<Vec<saga_chart::page::Page>, BookFailure>> {
+    let look = book.look?;
+    let user_data = saga_calc::config::user_dirs().user_data.clone();
+    if let Err(message) = book::prepare_book(book, &user_data) {
+        return Some(Err(BookFailure {
+            item: None,
+            messages: (message.0, String::new()),
+        }));
+    }
+    let pages = themed::compose(
+        database,
+        book,
+        look,
+        &paper_style(paper),
+        &item_writer,
+        around,
+    );
+    Some(pages.map_err(|e| BookFailure {
+        item: Some(e.item).filter(|i| !i.is_empty()),
+        messages: messages(e.error),
+    }))
+}
+
 /// The making of a book of `cl_book`: each item's options given to its menu, the style sheets of the items making the book's, and the reports written one after the other in one document of `format` on `paper`, with a page break between two. A drawn report stops the book (`port/notes.md`, M8). In PDF, the pages of a book that has a look of Saga's are those of its theme (`crate::themed`), which takes the words and the maps from `around`.
 pub fn write_book_file(
     database: &DbGeneric,
