@@ -28,6 +28,7 @@ pub mod document;
 pub mod document_view;
 pub mod dupes_view;
 pub mod editor;
+mod editor_key;
 pub mod empty_state;
 pub mod event_block;
 pub mod event_list;

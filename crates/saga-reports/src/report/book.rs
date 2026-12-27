@@ -10,6 +10,8 @@
 //! - A book has a look of Saga's own ([`Book::look`]), written in a `<theme>` element Gramps' parser passes over; a book without one is written as Gramps writes it.
 //! - [`write_book`] writes the items one after the other; Gramps builds every report before it writes any, prints the error of one it cannot build and then fails on the missing report. Saga's reports are built as they are written, so either error stops the book with the item's name and the report's messages.
 
+use crate::docgen::DocFormat;
+use crate::registry::ReportClass;
 use saga_calc::pyconv::PyException;
 use std::collections::BTreeMap;
 
@@ -42,7 +44,7 @@ pub struct BookItem {
     translated_name: String,
     category: String,
     /// `write_item`: the report's class, which the caller turns into the report.
-    pub reportclass: &'static str,
+    pub reportclass: ReportClass,
     /// The report's category (`CATEGORY_TEXT`, `CATEGORY_DRAW`).
     pub report_category: i64,
     /// The options class, which builds the menu and the default styles.
@@ -783,7 +785,8 @@ pub fn append_styles(
 }
 
 /// The document formats of books, `__bookdoc_plugins` of `CommandLineReport`: the generators that write text and drawings. Gramps has OpenDocument, PDF and PostScript, OpenDocument first; Saga writes books in PDF.
-pub const BOOK_FORMATS: [(&str, &str); 1] = [("pdf", "Generates documents in PDF format (.pdf).")];
+pub const BOOK_FORMATS: [(DocFormat, &str); 1] =
+    [(DocFormat::Pdf, "Generates documents in PDF format (.pdf).")];
 
 /// A text report's `write_report`, as the reports of `crate::textreport` take it.
 pub type WriteItem =

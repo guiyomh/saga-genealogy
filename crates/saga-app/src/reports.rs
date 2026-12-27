@@ -15,6 +15,7 @@ use saga_chart::tile;
 use saga_db::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::primaryobj::BasicPrimaryObject;
+use saga_reports::docgen::DocFormat;
 use saga_reports::docgen::PAPER_PORTRAIT;
 use saga_reports::docgen::graphdoc::GVOptions;
 use saga_reports::docgen::stylesheet::{StyleSheet, StyleSheetList};
@@ -22,6 +23,7 @@ use saga_reports::drawreport::chartstyle::ChartTexts;
 use saga_reports::drawreport::output::MosaicChoice;
 use saga_reports::drawreport::output::PaperChoice;
 use saga_reports::menu::{MenuOption, OptionKind};
+use saga_reports::registry::ReportClass;
 use saga_reports::registry::{self, PluginData};
 use saga_reports::report::book::BookItem;
 use saga_reports::report::constants::{CATEGORY_GRAPHVIZ, standalone_categories};
@@ -337,17 +339,17 @@ pub const MAX_SHEETS: usize = 12;
 pub fn takes_mosaic(pdata: &PluginData) -> bool {
     matches!(
         pdata.reportclass,
-        "AncestorTree"
-            | "DescendTree"
-            | "FanChart"
-            | "FamilyLinesReport"
-            | "RelGraphReport"
-            | "HourGlassReport"
+        ReportClass::AncestorTree
+            | ReportClass::DescendTree
+            | ReportClass::FanChart
+            | ReportClass::FamilyLinesReport
+            | ReportClass::RelGraphReport
+            | ReportClass::HourGlassReport
     )
 }
 
 /// The formats a report can be written in, `(extension, description)`: those of the drawn reports, or of the text reports.
-pub fn formats(pdata: &PluginData) -> &'static [(&'static str, &'static str)] {
+pub fn formats(pdata: &PluginData) -> &'static [(DocFormat, &'static str)] {
     if pdata.category == saga_reports::report::constants::CATEGORY_TEXT {
         &saga_reports::textreport::TEXT_FORMATS
     } else {
@@ -358,10 +360,10 @@ pub fn formats(pdata: &PluginData) -> &'static [(&'static str, &'static str)] {
 /// The paper sizes the export offers.
 pub const PAPERS: [&str; 4] = ["A4", "A3", "A5", "Letter"];
 
-/// What an export writes besides the report's options: its format (an extension of [`formats`]), its paper (a name of [`PAPERS`]) and orientation, and for a chart the mosaic of sheets it fills.
+/// What an export writes besides the report's options: its format (one of [`formats`]), its paper (a name of [`PAPERS`]) and orientation, and for a chart the mosaic of sheets it fills.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ExportChoice {
-    pub format: String,
+    pub format: DocFormat,
     pub paper: String,
     pub orientation: i64,
     pub mosaic: Option<MosaicChoice>,
@@ -378,7 +380,7 @@ impl ExportChoice {
             .filter(|p| p != "Letter" || crate::preferences::paper_chosen())
             .unwrap_or_else(|| PAPERS[0].to_owned());
         ExportChoice {
-            format: "pdf".to_owned(),
+            format: DocFormat::Pdf,
             paper,
             orientation: handler.map_or(PAPER_PORTRAIT, |h| h.orientation),
             mosaic: None,
@@ -690,7 +692,7 @@ impl ReportForm {
             self.pdata.id,
             &self.options.menu,
             &Output {
-                format: &choice.format,
+                format: choice.format,
                 paper: &paper,
                 style: &style,
                 doc_options: None,

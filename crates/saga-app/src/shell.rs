@@ -33,6 +33,7 @@ use crate::document::{self, Document};
 use crate::document_view::{DocumentEvent, DocumentView};
 use crate::dupes_view::{DupesEvent, DupesView};
 use crate::editor::{EditorEvent, EventEditor, EventOwner, EventRequest, SectionRequest, Sections};
+use crate::editor_key::EditorKey;
 use crate::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::exchange_view::{ExchangeEvent, ExchangePanel, Job};
 use crate::family::{self, FamilySheet, family_of};
@@ -435,11 +436,11 @@ pub struct Workspace {
     generations: usize,
     status: SharedString,
     /// The editors open, one over the other, with the key of their draft and where what they save goes back; the last is shown.
-    pub(crate) editors: Vec<(String, OpenEditor, Return)>,
+    pub(crate) editors: Vec<(EditorKey, OpenEditor, Return)>,
     /// The editors closed without Cancel or Save, by key: kept in memory for the session.
-    pub(crate) drafts: HashMap<String, OpenEditor>,
+    pub(crate) drafts: HashMap<EditorKey, OpenEditor>,
     /// The new person's page open over the page of a union kept as a draft, by the key of that draft.
-    pub(crate) drafts_over: HashMap<String, (String, OpenEditor, Return)>,
+    pub(crate) drafts_over: HashMap<EditorKey, (EditorKey, OpenEditor, Return)>,
     /// What each editor open or kept as a draft showed when it opened, for `EditPrimary.data_has_changed`.
     opened: HashMap<gpui::EntityId, String>,
     /// The time of the last automatic backup, and the number of transactions of the open tree then (`autobackup_time`, `prev_has_changed`).
@@ -1493,7 +1494,7 @@ impl Workspace {
     }
 
     /// Show an editor alone: the one open, if any, is kept as a draft, its nested editors forgotten.
-    fn show_editor(&mut self, key: String, editor: OpenEditor, cx: &mut Context<Self>) {
+    fn show_editor(&mut self, key: EditorKey, editor: OpenEditor, cx: &mut Context<Self>) {
         if !self.editors.is_empty() {
             let (old_key, old, _) = self.editors.swap_remove(0);
             self.drafts.insert(old_key, old);
@@ -1513,7 +1514,7 @@ impl Workspace {
     /// Open an editor over the one shown; what it saves goes back to it.
     fn push_editor(
         &mut self,
-        key: String,
+        key: EditorKey,
         editor: OpenEditor,
         back: Return,
         cx: &mut Context<Self>,
@@ -1625,9 +1626,11 @@ impl Workspace {
         let (key, back) = self
             .editors
             .pop()
-            .map_or((String::new(), Return::None), |(key, _, back)| (key, back));
+            .map_or((None, Return::None), |(key, _, back)| (Some(key), back));
         self.forget_opened();
-        self.started_from_saved(&key);
+        if let Some(key) = &key {
+            self.started_from_saved(key);
+        }
         // What was saved to the tree itself, then reloaded in the editor under, is not a change of that editor.
         let unchanged = self
             .editor()
@@ -1707,7 +1710,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let key = format!("reorder:{person}");
+        let key = EditorKey::Reorder(person.to_owned());
         if !self.hold_for(&key, window, cx) {
             return;
         }
@@ -1814,10 +1817,8 @@ impl Workspace {
                     };
                     let result = edit::delete_event(&mut tree.db, &handle);
                     if result.is_ok() {
-                        this.editors
-                            .retain(|(key, _, _)| !key.starts_with(&format!("event:{handle}:")));
-                        this.drafts
-                            .retain(|key, _| !key.starts_with(&format!("event:{handle}:")));
+                        this.editors.retain(|(key, _, _)| !key.is_event(&handle));
+                        this.drafts.retain(|key, _| !key.is_event(&handle));
                         let db = &tree.db;
                         for (_, editor, _) in &this.editors {
                             match editor {
@@ -1867,14 +1868,18 @@ impl Workspace {
             Record::Note(o) => o.handle.is_none(),
         };
         let kind = match &record {
-            Record::Source(_) => ("Source", tr("New Source"), tr("Edit Source")),
-            Record::Citation(_) => ("Citation", tr("New Citation"), tr("Edit Citation")),
-            Record::Place(_) => ("Place", tr("New Place"), tr("Edit Place")),
-            Record::Repository(_) => ("Repository", tr("New Repository"), tr("Edit Repository")),
-            Record::Note(_) => ("Note", tr("New Note"), tr("Edit Note")),
+            Record::Source(_) => (ObjKey::Source, tr("New Source"), tr("Edit Source")),
+            Record::Citation(_) => (ObjKey::Citation, tr("New Citation"), tr("Edit Citation")),
+            Record::Place(_) => (ObjKey::Place, tr("New Place"), tr("Edit Place")),
+            Record::Repository(_) => (
+                ObjKey::Repository,
+                tr("New Repository"),
+                tr("Edit Repository"),
+            ),
+            Record::Note(_) => (ObjKey::Note, tr("New Note"), tr("Edit Note")),
         };
         let title = if new { kind.1 } else { kind.2 };
-        let key = format!("record:{}:{}", kind.0, handle.as_deref().unwrap_or("new"));
+        let key = EditorKey::Record(kind.0, handle.clone());
         if !self.hold_for(&key, window, cx) {
             return;
         }
@@ -1980,7 +1985,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let key = format!("note:{}", note.handle.as_deref().unwrap_or("new"));
+        let key = EditorKey::Note(note.handle.clone());
         if !self.hold_for(&key, window, cx) {
             return;
         }
@@ -2063,7 +2068,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let key = format!("media:{}", media.handle.as_deref().unwrap_or("new"));
+        let key = EditorKey::Media(media.handle.clone());
         if !self.hold_for(&key, window, cx) {
             return;
         }
@@ -2363,7 +2368,10 @@ impl Workspace {
         let owner = match &target {
             EventTarget::Person(h) | EventTarget::Family(h) => h.clone(),
         };
-        let key = format!("event:{}:{owner}", event.as_deref().unwrap_or("new"));
+        let key = EditorKey::Event {
+            event: event.clone(),
+            owner: owner.clone(),
+        };
         if !self.hold_for(&key, window, cx) {
             return;
         }
@@ -2489,7 +2497,7 @@ impl Workspace {
                 .and_then(|t| t.db.get_person_from_handle(handle).ok()),
             None => {
                 // A new person put aside comes back, as the draft of a person of the tree does.
-                let key = "person:new".to_owned();
+                let key = EditorKey::Person(None);
                 if let Some(draft) = self.drafts.get(&key).cloned() {
                     return self.show_editor(key, draft, cx);
                 }
@@ -2587,7 +2595,7 @@ impl Workspace {
         if tree.readonly {
             return;
         }
-        let key = format!("person:{}", person.handle.as_deref().unwrap_or("new"));
+        let key = EditorKey::Person(person.handle.clone());
         if !self.hold_for(&key, window, cx) {
             return;
         }
@@ -3616,8 +3624,8 @@ impl Workspace {
             .collect();
         let new = family.handle.is_none();
         let key = match &family.handle {
-            Some(handle) => format!("family:{handle}"),
-            None => format!("family:new:{}", seeds.join(":")),
+            Some(handle) => EditorKey::Family(handle.clone()),
+            None => EditorKey::NewFamily(seeds.iter().map(|&seed| seed.to_owned()).collect()),
         };
         if !self.hold_for(&key, window, cx) {
             return None;
@@ -7058,9 +7066,13 @@ impl Workspace {
 
     fn render_person(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let locked = match (self.section, &self.family, &self.sheet) {
-            (Section::Family, Some(family), _) => self.edited_by(ObjKey::Family, &family.handle),
+            (Section::Family, Some(family), _) => {
+                self.edited_by(&EditorKey::Family(family.handle.clone()))
+            }
             (Section::Family | Section::Tree, ..) => None,
-            (_, _, Some(sheet)) => self.edited_by(ObjKey::Person, &sheet.card.handle),
+            (_, _, Some(sheet)) => {
+                self.edited_by(&EditorKey::Person(Some(sheet.card.handle.clone())))
+            }
             _ => None,
         };
         if let Some(sheet) = &self.sheet {

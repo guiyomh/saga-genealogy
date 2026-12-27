@@ -6,6 +6,7 @@ use saga_calc::pyvalue::PyValue;
 use saga_reports::docgen::asciidoc::AsciiDoc;
 use saga_reports::docgen::recording::RecordingTextDoc;
 use saga_reports::docgen::{Doc, PAPER_PORTRAIT, PaperStyle, StyleSheet};
+use saga_reports::registry::ReportClass;
 use saga_reports::registry::get_reg_bookitems;
 use saga_reports::report::book::{
     Book, BookItem, BookList, WriteItem, append_styles, book_item, prepare_book, write_book,
@@ -36,11 +37,11 @@ fn make_item(name: &str) -> Option<BookItem> {
 
 fn write_of(item: &BookItem) -> Option<&'static WriteItem> {
     Some(match item.reportclass {
-        "SummaryReport" => &summary::write_report,
-        "DescendantReport" => &descendreport::write_report,
-        "KinshipReport" => &kinshipreport::write_report,
-        "NumberOfAncestorsReport" => &numberofancestorsreport::write_report,
-        "EndOfLineReport" => &endoflinereport::write_report,
+        ReportClass::SummaryReport => &summary::write_report,
+        ReportClass::DescendantReport => &descendreport::write_report,
+        ReportClass::KinshipReport => &kinshipreport::write_report,
+        ReportClass::NumberOfAncestorsReport => &numberofancestorsreport::write_report,
+        ReportClass::EndOfLineReport => &endoflinereport::write_report,
         _ => return None,
     })
 }

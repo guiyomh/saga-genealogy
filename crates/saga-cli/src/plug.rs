@@ -2,6 +2,7 @@
 //!
 //! Deviations (`port/notes.md`, M8): Saga makes the reports it has ported (`saga_reports::registry`): the drawn reports in PDF or SVG (`saga_reports::drawreport::output`), the text reports in plain text, HTML or PDF (`saga_reports::textreport::write_document`); of Gramps' document generators' options (`do_doc_options`) only plain text has one, its characters per line. Books (`cl_book`) are written in PDF only (Gramps: OpenDocument, PDF, PostScript, OpenDocument by default), with text reports only; an item that cannot be made, or a drawn report, stops the book (`saga_reports::report::book`). `run_report` comes with the report interface. The people of `show=pid` are sorted by surname with the collation key of the locale, Gramps' database orders by its SQL collation. A report Saga cannot make yet is an unknown report.
 
+use saga_reports::docgen::DocFormat;
 use std::io::Write;
 
 use indexmap::IndexMap;
@@ -168,8 +169,7 @@ pub struct CommandLineReport {
     pub options_help: IndexMap<String, (String, String, HelpValues)>,
     pub show: Option<String>,
     pub paper: PaperChoice,
-    /// The extension of the document format.
-    pub format: String,
+    pub format: DocFormat,
     pub selected_style: Option<StyleSheet>,
     /// `css_filename`: the `css` option of a text report.
     pub css_filename: Option<String>,
@@ -239,7 +239,7 @@ impl CommandLineReport {
                 orientation: PAPER_PORTRAIT,
                 margins: [2.54; 4],
             },
-            format: String::new(),
+            format: DocFormat::default(),
             selected_style: None,
             css_filename: None,
             doc_options: None,
@@ -542,20 +542,20 @@ impl CommandLineReport {
         if self.category == CATEGORY_TEXT {
             self.css_filename = Some(self.options_dict["css"].py_str());
             let off = self.options_dict["off"].py_str();
-            match TEXT_FORMATS.iter().find(|(ext, _)| *ext == off) {
-                Some((ext, _)) => self.format = (*ext).to_owned(),
+            match DocFormat::of_extension(&off, &TEXT_FORMATS) {
+                Some(format) => self.format = format,
                 None => {
-                    self.format = TEXT_FORMATS[0].0.to_owned();
-                    chosen_format = Some(TEXT_FORMATS[0].0);
+                    self.format = TEXT_FORMATS[0].0;
+                    chosen_format = Some(TEXT_FORMATS[0].0.extension());
                 }
             }
         } else if self.category == CATEGORY_BOOK {
             let off = self.options_dict["off"].py_str();
-            match BOOK_FORMATS.iter().find(|(ext, _)| *ext == off) {
-                Some((ext, _)) => self.format = (*ext).to_owned(),
+            match DocFormat::of_extension(&off, &BOOK_FORMATS) {
+                Some(format) => self.format = format,
                 None => {
-                    self.format = BOOK_FORMATS[0].0.to_owned();
-                    chosen_format = Some(BOOK_FORMATS[0].0);
+                    self.format = BOOK_FORMATS[0].0;
+                    chosen_format = Some(BOOK_FORMATS[0].0.extension());
                 }
             }
         } else if self.category == CATEGORY_DRAW || self.category == CATEGORY_GRAPHVIZ {
@@ -564,11 +564,11 @@ impl CommandLineReport {
             if self.category == CATEGORY_GRAPHVIZ && matches!(off.as_str(), "gvpdf" | "gspdf") {
                 off = "pdf".to_owned();
             }
-            match DRAW_FORMATS.iter().find(|(ext, _)| *ext == off) {
-                Some((ext, _)) => self.format = (*ext).to_owned(),
+            match DocFormat::of_extension(&off, &DRAW_FORMATS) {
+                Some(format) => self.format = format,
                 None => {
-                    self.format = DRAW_FORMATS[0].0.to_owned();
-                    chosen_format = Some(DRAW_FORMATS[0].0);
+                    self.format = DRAW_FORMATS[0].0;
+                    chosen_format = Some(DRAW_FORMATS[0].0.extension());
                 }
             }
         }
@@ -647,7 +647,7 @@ impl CommandLineReport {
     /// `do_doc_options`: the options of the document generator, which only plain text has (its characters per line), added to the report's menu and to the options of the command line.
     fn do_doc_options(&mut self, out: &mut dyn Write) {
         self.doc_options = None;
-        if !(self.category == CATEGORY_TEXT && self.format == "txt") {
+        if !(self.category == CATEGORY_TEXT && self.format == DocFormat::Txt) {
             return;
         }
         let mut doc_options = AsciiDocOptions::doc_options(&self.raw_name);
@@ -777,7 +777,7 @@ pub fn cl_report(
         pdata.id,
         &clr.option_class.menu,
         &saga_reports::report::run::Output {
-            format: &clr.format,
+            format: clr.format,
             paper: &clr.paper,
             style: &style,
             doc_options: clr.doc_options.as_ref(),
@@ -830,7 +830,7 @@ pub fn cl_book(
     let result = saga_reports::report::run::write_book_file(
         database,
         &mut book,
-        &clr.format,
+        clr.format,
         &clr.paper,
         // The command line keeps no map: a book whose sheets show one has its places on a plain ground.
         &saga_reports::themed::Surroundings {

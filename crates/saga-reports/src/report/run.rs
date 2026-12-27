@@ -1,5 +1,7 @@
 //! Saga's own, from `gramps/cli/plug/__init__.py` (`cl_report`) and `gramps/gui/plug/report/_reportdialog.py` (`report`): a report made from its menu and written to a file, the part the command line and the interface share. Gramps calls the report class's `write_report` on the document its dialog or command line built; Saga's reports are functions, chosen here by their report class.
 
+use crate::docgen::DocFormat;
+use crate::registry::ReportClass;
 use std::collections::HashMap;
 
 use saga_db::DbGeneric;
@@ -36,8 +38,7 @@ use crate::themed::{self, Surroundings};
 
 /// Where and how a report is written.
 pub struct Output<'a> {
-    /// The extension of the document format.
-    pub format: &'a str,
+    pub format: DocFormat,
     pub paper: &'a PaperChoice,
     /// The style sheet of a text report.
     pub style: &'a StyleSheet,
@@ -55,7 +56,7 @@ pub struct Output<'a> {
 /// Make the report of `reportclass` (`id` tells the two descendant trees apart) from `menu`, and write it as `out` says. The error is Gramps' two messages.
 pub fn write_report(
     database: &DbGeneric,
-    reportclass: &str,
+    reportclass: ReportClass,
     id: &str,
     menu: &Menu,
     out: &Output,
@@ -103,7 +104,7 @@ fn messages(e: crate::report::ReportError) -> (String, String) {
 /// The drawing of a drawn report (a chart, a graph, a calendar…) from `menu`, on `paper` for the reports cut into pages, with Saga's own words `texts`; `None` for a text report.
 pub fn drawing(
     database: &DbGeneric,
-    reportclass: &str,
+    reportclass: ReportClass,
     id: &str,
     menu: &Menu,
     paper: &PaperChoice,
@@ -121,13 +122,13 @@ pub fn drawing(
         }
     };
     Some(match reportclass {
-        "AncestorTree" | "DescendTree" => {
+        ReportClass::AncestorTree | ReportClass::DescendTree => {
             let image_of = |path: &str| {
                 let full = saga_db::file::media_path_full(database, path, None, &env)
                     .unwrap_or_else(|_| path.to_owned());
                 crate::graph::image_file(&local_copy(full))
             };
-            let chart = if reportclass == "AncestorTree" {
+            let chart = if reportclass == ReportClass::AncestorTree {
                 ancestortree::run(database, menu, &name_formats, &image_of).map(
                     |(canvas, chart)| {
                         let handles = canvas.boxes.into_iter().map(|b| b.handle).collect();
@@ -155,28 +156,28 @@ pub fn drawing(
                 Drawing::Tree { scene, theme }
             })
         }
-        "Calendar" => calendarreport::run(database, menu, &name_formats)
+        ReportClass::Calendar => calendarreport::run(database, menu, &name_formats)
             .map_err(messages)
             .map(|calendar| {
                 let theme = theme();
                 let scenes = calendarreport::pages(&calendar, &theme, paper.usable_cm());
                 Drawing::Pages { scenes, theme }
             }),
-        "StatisticsChart" => statisticschart::run(database, menu, &name_formats)
+        ReportClass::StatisticsChart => statisticschart::run(database, menu, &name_formats)
             .map_err(messages)
             .map(|stats| {
                 let theme = theme();
                 let scenes = statisticschart::pages(&stats, &theme, paper.usable_cm().1);
                 Drawing::Pages { scenes, theme }
             }),
-        "TimeLine" => timeline::run(database, menu, &name_formats)
+        ReportClass::TimeLine => timeline::run(database, menu, &name_formats)
             .map_err(messages)
             .map(|tl| {
                 let theme = theme();
                 let scenes = timeline::pages(&tl, database, &theme, paper.usable_cm(), lights);
                 Drawing::Pages { scenes, theme }
             }),
-        "FanChart" => {
+        ReportClass::FanChart => {
             let theme = chartstyle::fan_theme_of(menu);
             fanchart::run(database, menu, &name_formats, paper.usable_cm(), &|title| {
                 paper.title_too_wide(title, &theme)
@@ -187,7 +188,7 @@ pub fn drawing(
                 theme,
             })
         }
-        "FamilyLinesReport" | "RelGraphReport" => {
+        ReportClass::FamilyLinesReport | ReportClass::RelGraphReport => {
             let mut graph = crate::graph::GraphCollector::default();
             // Saga's thumbnail of a media file is the file itself, read when the graph is drawn.
             let full = |path: &str| {
@@ -196,7 +197,7 @@ pub fn drawing(
                         .unwrap_or_else(|_| path.to_owned()),
                 )
             };
-            let run = if reportclass == "FamilyLinesReport" {
+            let run = if reportclass == ReportClass::FamilyLinesReport {
                 familylines::run(
                     database,
                     menu,
@@ -239,7 +240,7 @@ pub fn drawing(
                 Drawing::Graph { scene, theme }
             })
         }
-        "HourGlassReport" => hourglass::chart(database, menu, &name_formats)
+        ReportClass::HourGlassReport => hourglass::chart(database, menu, &name_formats)
             .map_err(messages)
             .map(|chart| {
                 let (mut scene, theme) = output::graph_scene(&chart, menu);
@@ -316,27 +317,27 @@ pub fn mosaic_preview(
 pub type WriteTextReport = crate::report::book::WriteItem;
 
 /// The `write_report` of a text report Saga makes, by its report class.
-pub fn text_writer(reportclass: &str) -> Option<&'static WriteTextReport> {
+pub fn text_writer(reportclass: ReportClass) -> Option<&'static WriteTextReport> {
     Some(match reportclass {
-        "AncestorReport" => &ancestorreport::write_report,
-        "DescendantReport" => &descendreport::write_report,
-        "DetAncestorReport" => &detancestralreport::write_report,
-        "DetDescendantReport" => &detdescendantreport::write_report,
-        "EndOfLineReport" => &endoflinereport::write_report,
-        "PlaceReport" => &placereport::write_report,
-        "RecordsReport" => &recordsreport::write_report,
-        "NoteLinkReport" => &notelinkreport::write_report,
-        "TagReport" => &tagreport::write_report,
-        "BirthdayReport" => &birthdayreport::write_report,
-        "SummaryReport" => &summary::write_report,
-        "FamilyGroup" => &familygroup::write_report,
-        "IndivCompleteReport" => &indivcomplete::write_report,
-        "KinshipReport" => &kinshipreport::write_report,
-        "NumberOfAncestorsReport" => &numberofancestorsreport::write_report,
-        "SimpleBookTitle" => &simplebooktitle::write_report,
-        "CustomText" => &custombooktext::write_report,
-        "TableOfContents" => &tableofcontents::write_report,
-        "AlphabeticalIndex" => &alphabeticalindex::write_report,
+        ReportClass::AncestorReport => &ancestorreport::write_report,
+        ReportClass::DescendantReport => &descendreport::write_report,
+        ReportClass::DetAncestorReport => &detancestralreport::write_report,
+        ReportClass::DetDescendantReport => &detdescendantreport::write_report,
+        ReportClass::EndOfLineReport => &endoflinereport::write_report,
+        ReportClass::PlaceReport => &placereport::write_report,
+        ReportClass::RecordsReport => &recordsreport::write_report,
+        ReportClass::NoteLinkReport => &notelinkreport::write_report,
+        ReportClass::TagReport => &tagreport::write_report,
+        ReportClass::BirthdayReport => &birthdayreport::write_report,
+        ReportClass::SummaryReport => &summary::write_report,
+        ReportClass::FamilyGroup => &familygroup::write_report,
+        ReportClass::IndivCompleteReport => &indivcomplete::write_report,
+        ReportClass::KinshipReport => &kinshipreport::write_report,
+        ReportClass::NumberOfAncestorsReport => &numberofancestorsreport::write_report,
+        ReportClass::SimpleBookTitle => &simplebooktitle::write_report,
+        ReportClass::CustomText => &custombooktext::write_report,
+        ReportClass::TableOfContents => &tableofcontents::write_report,
+        ReportClass::AlphabeticalIndex => &alphabeticalindex::write_report,
         _ => return None,
     })
 }
@@ -380,7 +381,7 @@ pub struct BookFailure {
 pub fn write_book_file(
     database: &DbGeneric,
     book: &mut Book,
-    format: &str,
+    format: DocFormat,
     paper: &PaperChoice,
     around: &Surroundings,
     filename: &str,
@@ -390,7 +391,7 @@ pub fn write_book_file(
         item: None,
         messages: (message.0, String::new()),
     })?;
-    if let Some(look) = book.look.filter(|_| format == "pdf") {
+    if let Some(look) = book.look.filter(|_| format == DocFormat::Pdf) {
         return themed::write(
             database,
             book,

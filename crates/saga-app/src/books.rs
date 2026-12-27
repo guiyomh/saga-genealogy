@@ -2,6 +2,7 @@
 //!
 //! Deviations (`port/notes.md`, M8, book editor): the books are saved at each change; the people of a saved book are never replaced; only the reports Saga can put in a book are offered; a `books.xml` that cannot be read whole is copied before it is written again.
 
+use saga_reports::docgen::DocFormat;
 use std::path::{Path, PathBuf};
 
 use saga_calc::pyvalue::PyValue;
@@ -385,7 +386,7 @@ impl Job {
         run::write_book_file(
             &db,
             &mut book,
-            &self.choice.format,
+            self.choice.format,
             &paper,
             &around,
             filename,
@@ -412,7 +413,7 @@ pub fn export_choice(book: &Book) -> ExportChoice {
             .any(|p| p.get_name() == *name && p.get_width() > 0.0)
     };
     ExportChoice {
-        format: "pdf".to_owned(),
+        format: DocFormat::Pdf,
         paper: book
             .get_paper_name()
             .filter(known)

@@ -17,6 +17,7 @@
 mod books;
 mod pages;
 
+use saga_reports::docgen::DocFormat;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 
@@ -355,7 +356,7 @@ impl ReportsView {
         };
         let name = reports::wording(&form.pdata.name());
         let mut choice = choice.clone();
-        choice.format = "pdf".to_owned();
+        choice.format = DocFormat::Pdf;
         if let Some(path) = self.print_file(&name, cx) {
             self.write(path, Some(choice), true, cx);
         }
@@ -1189,23 +1190,21 @@ impl ReportsView {
         };
         let mut card =
             card("reports-export-card").child(crate::editor::label(tr("Print and export")));
-        let formats =
-            reports::formats(form.pdata)
-                .iter()
-                .map(|(ext, _)| {
-                    let ext = *ext;
-                    chip(
-                        format!("export-format-{ext}"),
-                        ext.to_uppercase(),
-                        choice.format == ext,
-                    )
-                    .debug_selector(move || format!("export-format-{ext}"))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.choose(|c| c.format = ext.to_owned(), cx)
-                    }))
-                    .into_any_element()
-                })
-                .collect();
+        let formats = reports::formats(form.pdata)
+            .iter()
+            .map(|(format, _)| {
+                let format = *format;
+                let ext = format.extension();
+                chip(
+                    format!("export-format-{ext}"),
+                    ext.to_uppercase(),
+                    choice.format == format,
+                )
+                .debug_selector(move || format!("export-format-{ext}"))
+                .on_click(cx.listener(move |this, _, _, cx| this.choose(|c| c.format = format, cx)))
+                .into_any_element()
+            })
+            .collect();
         card = card.child(choice_line(tr("Format"), formats));
         card = card.child(self.paper_line(&reports::PAPERS, choice, cx));
         if !reports::takes_mosaic(form.pdata) {

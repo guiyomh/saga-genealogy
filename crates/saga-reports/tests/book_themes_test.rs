@@ -64,7 +64,14 @@ fn write_every_page(theme: Theme) {
         std::process::id()
     ));
     let name = file.to_string_lossy().into_owned();
-    let made = write_book_file(db, &mut book, "pdf", &paper, &around, &name);
+    let made = write_book_file(
+        db,
+        &mut book,
+        saga_reports::docgen::DocFormat::Pdf,
+        &paper,
+        &around,
+        &name,
+    );
     assert!(
         made.is_ok(),
         "{:?}",
