@@ -277,7 +277,7 @@ async fn a_book_of_another_tree_keeps_its_people(cx: &mut TestAppContext) {
         .read_with(cx, |v, _| v.exported.clone())
         .unwrap()
         .unwrap_err();
-    assert!(error.contains("Descendant Report"), "{error}");
+    assert!(error.0.contains("Descendant Report"), "{error}");
     assert!(!file.exists());
 }
 

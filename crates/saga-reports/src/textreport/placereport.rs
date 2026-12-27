@@ -22,7 +22,6 @@ use crate::docgen::{
     FONT_SANS_SERIF, FONT_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet,
     TableCellStyle, TableStyle,
 };
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -35,7 +34,7 @@ fn optional<T>(result: Result<T, DbError>) -> Result<Option<T>, ReportError> {
     match result {
         Ok(value) => Ok(Some(value)),
         Err(DbError::Handle(_)) => Ok(None),
-        Err(err) => Err(report_error(err)),
+        Err(err) => Err(err.into()),
     }
 }
 
@@ -93,10 +92,7 @@ impl PlaceReport<'_> {
         place_nbr: usize,
     ) -> Result<(), ReportError> {
         let t = |msgid: &str| self.locale.tr(msgid);
-        let place = self
-            .db
-            .get_place_from_handle(handle)
-            .map_err(report_error)?;
+        let place = self.db.get_place_from_handle(handle)?;
 
         let mut place_details = vec![
             saga_i18n::saga_words("Gramps ID: %s ", &t("Gramps ID: %s ")).replacen(
@@ -105,8 +101,7 @@ impl PlaceReport<'_> {
                 1,
             ),
         ];
-        for (name, place_type) in saga_calc::location::get_location_list(self.db, &place, None, "")
-            .map_err(report_error)?
+        for (name, place_type) in saga_calc::location::get_location_list(self.db, &place, None, "")?
         {
             // Translators: needed for French, ignore otherwise
             place_details.push(
@@ -134,9 +129,12 @@ impl PlaceReport<'_> {
         );
         doc.about("place", handle);
         doc.start_paragraph("PLC-PlaceTitle", None);
-        let place_title = saga_calc::display_place::displayer()
-            .display(self.db, Some(&place), None, self.place_format)
-            .map_err(report_error)?;
+        let place_title = saga_calc::display_place::displayer().display(
+            self.db,
+            Some(&place),
+            None,
+            self.place_format,
+        )?;
         doc.write_text(&format!("{place_nbr}. {place_title}"), None, false);
         doc.end_paragraph();
 
@@ -166,7 +164,7 @@ impl PlaceReport<'_> {
     fn sort_by_date(&self, handles: &mut Vec<Handle>) -> Result<(), ReportError> {
         let mut keyed = handles
             .iter()
-            .map(|h| Ok((self.sort.by_date_key(h).map_err(report_error)?, h.clone())))
+            .map(|h| Ok((self.sort.by_date_key(h)?, h.clone())))
             .collect::<Result<Vec<_>, ReportError>>()?;
         keyed.sort_by_key(|(key, _)| *key);
         *handles = keyed.into_iter().map(|(_, h)| h).collect();
@@ -246,10 +244,7 @@ impl PlaceReport<'_> {
                 if ref_type == "Person" {
                     person_list.push(ref_handle.clone());
                 } else {
-                    let family = self
-                        .db
-                        .get_family_from_handle(ref_handle)
-                        .map_err(report_error)?;
+                    let family = self.db.get_family_from_handle(ref_handle)?;
                     if let Some(father) = family.get_father_handle().filter(|h| !h.is_empty()) {
                         person_list.push(father.clone());
                     }
@@ -269,11 +264,7 @@ impl PlaceReport<'_> {
             }
             for p_handle in &unique {
                 if let Some(person) = optional(self.db.get_person_from_handle(p_handle))? {
-                    let person_name = self
-                        .locale
-                        .name_display
-                        .display(&person)
-                        .map_err(report_error)?;
+                    let person_name = self.locale.name_display.display(&person)?;
                     let id = person.saga_id.as_deref().unwrap_or("");
                     if people.is_empty() {
                         people = format!("{person_name} ({id})");
@@ -300,15 +291,8 @@ impl PlaceReport<'_> {
 
     /// The name and Gramps ID of a person, as the report writes them.
     fn name_entry(&self, handle: &str) -> Result<(String, String), ReportError> {
-        let person = self
-            .db
-            .get_person_from_handle(handle)
-            .map_err(report_error)?;
-        let name = self
-            .locale
-            .name_display
-            .display(&person)
-            .map_err(report_error)?;
+        let person = self.db.get_person_from_handle(handle)?;
+        let name = self.locale.name_display.display(&person)?;
         Ok((name, person.saga_id.clone().unwrap_or_default()))
     }
 
@@ -337,10 +321,7 @@ impl PlaceReport<'_> {
                     let (name, id) = self.name_entry(ref_handle)?;
                     format!("{name} ({id})")
                 } else {
-                    let family = self
-                        .db
-                        .get_family_from_handle(ref_handle)
-                        .map_err(report_error)?;
+                    let family = self.db.get_family_from_handle(ref_handle)?;
                     let f_handle = family.get_father_handle().filter(|h| !h.is_empty());
                     let m_handle = family.get_mother_handle().filter(|h| !h.is_empty());
                     match (f_handle, m_handle) {
@@ -398,7 +379,7 @@ fn get_place_handles(db: &dyn ReadDb, places: &str) -> Result<Vec<Handle>, Repor
     let mut place_handles = Vec::new();
     for place_gid in places.split_whitespace() {
         // place can be None if option is gid of other fam tree
-        if let Some(place) = db.get_place_from_saga_id(place_gid).map_err(report_error)? {
+        if let Some(place) = db.get_place_from_saga_id(place_gid)? {
             place_handles.push(place.handle.clone().unwrap_or_default());
         }
     }
@@ -449,9 +430,7 @@ pub fn write_report(
         if !filter.get_name().is_empty() {
             // Use the selected filter to provide a list of place handles
             let plist: Vec<Handle> = db.iter_place_handles().collect();
-            place_handles = filter
-                .apply(db, Some(&plist), false)
-                .map_err(report_error)?;
+            place_handles = filter.apply(db, Some(&plist), false)?;
         }
 
         if !places.is_empty() {
@@ -468,7 +447,7 @@ pub fn write_report(
 
         let mut keyed = place_handles
             .into_iter()
-            .map(|h| Ok((sort.by_place_title_key(&h).map_err(report_error)?, h)))
+            .map(|h| Ok((sort.by_place_title_key(&h)?, h)))
             .collect::<Result<Vec<_>, ReportError>>()?;
         keyed.sort_by(|a, b| a.0.cmp(&b.0));
         let place_handles = keyed.into_iter().map(|(_, h)| h).collect();

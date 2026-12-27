@@ -17,9 +17,11 @@ use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::Duration;
 
-use serde_json::{Value, json};
+use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use super::secure::{self, Key, Kind, Secret, SecureStream};
+use super::wire::{self, Admitted, Event, Held, MediaAsked, Named, Nothing, Numbered};
 use super::{Lock, PING, Refusal, SILENCE, WRITE, http, is_local, lock};
 
 /// The wrong tries a code bears: with 32 768 second halves, guessing one is hopeless.
@@ -28,33 +30,25 @@ const MAX_FAILURES: u32 = 10;
 const MAX_CONNECTIONS: usize = 64;
 
 /// Someone who came to a tree, as the preferences of its owner keep it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Guest {
     id: String,
     /// The name the guest gave.
     name: String,
+    #[serde(with = "wire::hex_key")]
     key: Key,
-    /// May change the tree.
+    /// May change the tree. A guest whose right is not written may read: the least is given, not the most.
+    #[serde(default)]
     write: bool,
 }
 
 impl Guest {
     pub fn to_json(&self) -> Value {
-        json!({
-            "id": self.id,
-            "name": self.name,
-            "key": secure::to_hex(&self.key),
-            "write": self.write,
-        })
+        serde_json::to_value(self).expect("texts and a key in hexadecimal are always JSON")
     }
 
     pub fn from_json(value: &Value) -> Option<Self> {
-        Some(Guest {
-            id: value["id"].as_str()?.to_owned(),
-            name: value["name"].as_str()?.to_owned(),
-            key: secure::key_from_hex(value["key"].as_str()?)?,
-            write: value["write"].as_bool().unwrap_or(true),
-        })
+        serde_json::from_value(value.clone()).ok()
     }
 }
 
@@ -128,7 +122,7 @@ pub type Notify = Box<dyn Fn(HostEvent) + Send + Sync>;
 struct Subscriber {
     guest: String,
     number: usize,
-    events: Sender<Value>,
+    events: Sender<Event>,
 }
 
 struct State {
@@ -186,12 +180,10 @@ impl State {
         .collect()
     }
 
-    fn locks_event(&self) -> Value {
-        let locks = self.locks().into_iter();
-        let locks: Vec<Value> = locks
-            .map(|l| json!({"id": l.id, "name": l.name, "handles": l.handles}))
-            .collect();
-        json!({"type": "locks", "locks": locks})
+    fn locks_event(&self) -> Event {
+        Event::Locks {
+            locks: self.locks(),
+        }
     }
 
     /// Hold `handles`, and nothing else, for `by`; `false` when that is what was held.
@@ -211,14 +203,16 @@ impl State {
         !same
     }
 
-    fn tell(&self, event: &Value) {
+    fn tell(&self, event: &Event) {
         for subscriber in &self.subscribers {
             let _ = subscriber.events.send(event.clone());
         }
     }
 
     fn tell_people(&self) {
-        self.tell(&json!({"type": "people", "people": self.people()}));
+        self.tell(&Event::People {
+            people: self.people(),
+        });
     }
 }
 
@@ -329,7 +323,7 @@ impl Host {
         let mut state = lock(&self.state);
         state.guests.retain(|g| g.id != guest);
         for subscriber in state.subscribers.iter().filter(|s| s.guest == guest) {
-            let _ = subscriber.events.send(json!({"type": "revoked"}));
+            let _ = subscriber.events.send(Event::Revoked);
         }
         state.subscribers.retain(|s| s.guest != guest);
         state.tell_people();
@@ -401,13 +395,12 @@ impl Host {
         state.writing = None;
         if let Some(change) = change {
             state.change += 1;
-            state.tell(&json!({
-                "type": "change",
-                "number": state.change,
-                "by": by,
-                "name": state.name(by),
-                "change": change,
-            }));
+            state.tell(&Event::Change {
+                number: state.change,
+                by: by.to_owned(),
+                name: state.name(by),
+                change: change.clone(),
+            });
         }
         state.change
     }
@@ -421,7 +414,7 @@ impl Host {
 
     /// The tree has changed in a way that no change tells: the guests read it again.
     pub fn changed(&self) {
-        lock(&self.state).tell(&json!({"type": "changed"}));
+        lock(&self.state).tell(&Event::Changed);
     }
 
     /// Stop sharing: the guests are told, and nobody is answered any more.
@@ -430,7 +423,7 @@ impl Host {
             return;
         }
         let mut state = lock(&self.state);
-        state.tell(&json!({"type": "stopped"}));
+        state.tell(&Event::Stopped);
         state.subscribers.clear();
         drop(state);
         // Wake the thread that waits for a connection, so that the port is free again.
@@ -503,7 +496,7 @@ impl Host {
         let stream = reader.get_mut();
         match (kind, request.method.as_str(), request.path.as_str()) {
             (Kind::Code, "POST", "/guests") => {
-                let answer = self.admit(request.body["name"].as_str())?;
+                let answer = self.admit(named(request.body).as_deref())?;
                 http::respond_json(stream, 200, &answer)?;
                 (self.notify)(HostEvent::Guests);
                 Ok(())
@@ -515,46 +508,51 @@ impl Host {
                     Ok(tree) => http::respond_tree(stream, change, &tree),
                     Err(error) => {
                         log::error!("shared tree: {error}");
-                        http::respond_json(stream, 500, &json!({}))
+                        http::respond_json(stream, 500, &Nothing {})
                     }
                 }
             }
             (Kind::Guest, "POST", "/media") => {
-                let path = request.body["path"].as_str().unwrap_or_default();
-                let file = (self.find_media)(path).and_then(|path| File::open(path).ok());
+                let asked: MediaAsked = serde_json::from_value(request.body).unwrap_or_default();
+                let file = (self.find_media)(&asked.path).and_then(|path| File::open(path).ok());
                 let length = file.as_ref().and_then(|file| file.metadata().ok());
                 match (file, length.filter(|data| data.is_file())) {
                     (Some(file), Some(data)) => http::respond_file(stream, file, data.len()),
-                    _ => http::respond_json(stream, 404, &json!({})),
+                    _ => http::respond_json(stream, 404, &Nothing {}),
                 }
             }
             (Kind::Guest, "POST", path @ ("/changes" | "/locks")) => {
                 let answer = self.may_write(&id).and_then(|name| match path {
                     "/changes" => self.propose(&id, name, request.body),
                     _ => {
-                        let handles = request.body["handles"].as_array().into_iter().flatten();
-                        let handles = handles.filter_map(|h| h.as_str().map(str::to_owned));
-                        let held = self.hold_for(&id, handles.collect());
+                        // A request that does not say what it holds changes nothing.
+                        let Ok(held) = serde_json::from_value::<Held>(request.body) else {
+                            return Err(Refusal::Busy);
+                        };
+                        let held = self.hold_for(&id, held.handles);
                         (self.notify)(HostEvent::Locks);
                         held
                     }
                 });
                 match answer {
-                    Ok(number) => http::respond_json(stream, 200, &json!({"number": number})),
-                    Err(refusal) => http::respond_json(stream, 409, &refusal.to_json()),
+                    Ok(number) => http::respond_json(stream, 200, &Numbered { number }),
+                    Err(refusal) => http::respond_json(stream, 409, &refusal),
                 }
             }
             (Kind::Guest, "POST", "/events") => {
-                self.follow(&id, request.body["name"].as_str(), stream, raw)
+                self.follow(&id, named(request.body).as_deref(), stream, raw)
             }
-            _ => http::respond_json(stream, 404, &json!({})),
+            _ => http::respond_json(stream, 404, &Nothing {}),
         }
     }
 
     /// The code was right: someone new, who gets a key.
-    fn admit(&self, name: Option<&str>) -> io::Result<Value> {
+    fn admit(&self, name: Option<&str>) -> io::Result<Admitted> {
         let (id, key) = (secure::new_id()?, secure::new_key()?);
-        let answer = json!({"id": id, "key": secure::to_hex(&key)});
+        let answer = Admitted {
+            id: id.clone(),
+            key,
+        };
         let mut guest = Guest {
             id,
             name: String::new(),
@@ -612,7 +610,7 @@ impl Host {
         raw: TcpStream,
     ) -> io::Result<()> {
         let Some((number, events)) = self.subscribe(id, name) else {
-            return http::respond_json(stream, 403, &json!({}));
+            return http::respond_json(stream, 403, &Nothing {});
         };
         let result = thread::scope(|scope| {
             // The guest says nothing more: an end means that they left.
@@ -632,21 +630,21 @@ impl Host {
     fn send_events(
         &self,
         stream: &mut SecureStream<TcpStream>,
-        events: &Receiver<Value>,
+        events: &Receiver<Event>,
     ) -> io::Result<()> {
         http::start_events(stream)?;
         loop {
             match events.recv_timeout(PING) {
                 Ok(event) => http::send_event(stream, &event)?,
                 Err(RecvTimeoutError::Timeout) => {
-                    http::send_event(stream, &json!({"type": "ping"}))?;
+                    http::send_event(stream, &Event::Ping)?;
                 }
                 Err(RecvTimeoutError::Disconnected) => return Ok(()),
             }
         }
     }
 
-    fn subscribe(&self, id: &str, name: Option<&str>) -> Option<(usize, Receiver<Value>)> {
+    fn subscribe(&self, id: &str, name: Option<&str>) -> Option<(usize, Receiver<Event>)> {
         let mut state = lock(&self.state);
         if !self.open.load(Ordering::SeqCst) {
             return None;
@@ -658,7 +656,9 @@ impl Host {
         let (events, receiver) = channel();
         let number = state.next;
         state.next += 1;
-        let _ = events.send(json!({"type": "tree", "title": self.title}));
+        let _ = events.send(Event::Tree {
+            title: self.title.clone(),
+        });
         let _ = events.send(rights(write));
         let _ = events.send(state.locks_event());
         state.subscribers.push(Subscriber {
@@ -697,8 +697,13 @@ impl Host {
     }
 }
 
-fn rights(write: bool) -> Value {
-    json!({"type": "rights", "write": write})
+fn rights(write: bool) -> Event {
+    Event::Rights { write }
+}
+
+/// The name a request gives, if it gives one.
+fn named(body: Value) -> Option<String> {
+    serde_json::from_value::<Named>(body).ok()?.name
 }
 
 /// Wait until the other side closes the connection.

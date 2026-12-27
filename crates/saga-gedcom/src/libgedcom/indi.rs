@@ -53,7 +53,7 @@ enum NameSlot {
     Alternate(usize),
 }
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// The person of the state.
     fn person(state: &CurrentState) -> Shared<saga_model::person::Person> {
         state
@@ -242,7 +242,7 @@ impl GedcomParser {
     /// `__person_sex`.
     pub fn person_sex(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         if let GedData::Sex(sex) = line.data {
-            let _ = Self::person(state).borrow_mut().set_gender(sex);
+            Self::person(state).borrow_mut().set_gender(sex);
         }
         Ok(())
     }
@@ -751,7 +751,7 @@ impl GedcomParser {
         person.borrow_mut().lds_ord_list_mut()[index] = lds_ord.borrow().clone();
         if let (Some(place), Some(fields)) = (&sub_state.place, &sub_state.place_fields) {
             let mut p = place.borrow().clone();
-            let place_title = self.pd.display(&self.dbase, Some(&p), None, None)?;
+            let place_title = self.pd.display(&*self.dbase, Some(&p), None, None)?;
             fields
                 .borrow()
                 .load_place(&mut self.place_import, &mut p, &place_title);

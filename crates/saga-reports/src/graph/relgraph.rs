@@ -66,10 +66,6 @@ fn html_escape(s: &str) -> String {
         .replace('\'', "&#x27;")
 }
 
-fn report_error(err: impl std::fmt::Display) -> ReportError {
-    ReportError::new(&err.to_string(), "")
-}
-
 fn saga_id(id: Option<&String>) -> String {
     id.cloned().unwrap_or_default()
 }
@@ -450,9 +446,7 @@ impl RelGraphReport<'_> {
         filter: &saga_calc::filters::GenericFilter,
     ) -> Result<(), ReportError> {
         let all = self.db.get_person_handles();
-        let person_handles = filter
-            .apply(self.db, Some(&all), false)
-            .map_err(report_error)?;
+        let person_handles = filter.apply(self.db, Some(&all), false)?;
         // Hash people in a set for faster inclusion checking.
         self.persons = person_handles.iter().cloned().collect();
 
@@ -470,12 +464,9 @@ impl RelGraphReport<'_> {
         // First make a list of all persons who don't have any parents.
         let mut root_nodes = Vec::new();
         for person_handle in person_handle_list {
-            let person = self
-                .db
-                .get_person_from_handle(person_handle)
-                .map_err(report_error)?;
+            let person = self.db.get_person_from_handle(person_handle)?;
             let mut has_parent = false;
-            for parent_handle in find_parents(self.db, &person).map_err(report_error)? {
+            for parent_handle in find_parents(self.db, &person)? {
                 if !self.persons.contains(&parent_handle) {
                     continue;
                 }
@@ -500,11 +491,11 @@ impl RelGraphReport<'_> {
                     p_done.insert(cur);
                     continue;
                 }
-                let person = self.db.get_person_from_handle(&cur).map_err(report_error)?;
+                let person = self.db.get_person_from_handle(&cur)?;
 
                 // First check whether both parents are added.
                 let mut missing_parents = false;
-                for parent_handle in find_parents(self.db, &person).map_err(report_error)? {
+                for parent_handle in find_parents(self.db, &person)? {
                     if parent_handle.is_empty() || p_done.contains(&parent_handle) {
                         continue;
                     }
@@ -562,16 +553,10 @@ impl RelGraphReport<'_> {
         let mut frel: Option<ChildRefType> = None;
         let mut mrel: Option<ChildRefType> = None;
         for person_handle in person_handles {
-            let person = self
-                .db
-                .get_person_from_handle(person_handle)
-                .map_err(report_error)?;
+            let person = self.db.get_person_from_handle(person_handle)?;
             let p_id = saga_id(person.saga_id.as_ref());
             for fam_handle in person.get_parent_family_handle_list() {
-                let family = self
-                    .db
-                    .get_family_from_handle(fam_handle)
-                    .map_err(report_error)?;
+                let family = self.db.get_family_from_handle(fam_handle)?;
                 let father_handle = family.father_handle.clone().filter(|h| !h.is_empty());
                 let mother_handle = family.mother_handle.clone().filter(|h| !h.is_empty());
                 let mut sibling = false;
@@ -660,10 +645,7 @@ impl RelGraphReport<'_> {
         if rel.value() != ChildRefType::BIRTH && self.adoptionsdashed {
             style = "dotted";
         }
-        let parent = self
-            .db
-            .get_person_from_handle(parent_handle)
-            .map_err(report_error)?;
+        let parent = self.db.get_person_from_handle(parent_handle)?;
         self.doc.add_link(
             &saga_id(parent.saga_id.as_ref()),
             p_id,
@@ -687,10 +669,7 @@ impl RelGraphReport<'_> {
             if self.includeimg {
                 self.use_html_output = true;
             }
-            let person = self
-                .db
-                .get_person_from_handle(person_handle)
-                .map_err(report_error)?;
+            let person = self.db.get_person_from_handle(person_handle)?;
             let p_id = saga_id(person.saga_id.as_ref());
             // The person's node.
             let label = self.get_person_label(&person)?;
@@ -875,14 +854,8 @@ impl RelGraphReport<'_> {
                 && self.persons.contains(&f_handle)
                 && self.persons.contains(&m_handle)
             {
-                let father = self
-                    .db
-                    .get_person_from_handle(&f_handle)
-                    .map_err(report_error)?;
-                let mother = self
-                    .db
-                    .get_person_from_handle(&m_handle)
-                    .map_err(report_error)?;
+                let father = self.db.get_person_from_handle(&f_handle)?;
+                let mother = self.db.get_person_from_handle(&m_handle)?;
                 let count = |p: &Person| {
                     p.get_parent_family_handle_list()
                         .iter()
@@ -905,10 +878,7 @@ impl RelGraphReport<'_> {
                 );
             }
             if self.persons.contains(&f_handle) {
-                let father = self
-                    .db
-                    .get_person_from_handle(&f_handle)
-                    .map_err(report_error)?;
+                let father = self.db.get_person_from_handle(&f_handle)?;
                 self.doc.add_link(
                     &saga_id(father.saga_id.as_ref()),
                     &fam_id,
@@ -919,10 +889,7 @@ impl RelGraphReport<'_> {
                 );
             }
             if self.persons.contains(&m_handle) {
-                let mother = self
-                    .db
-                    .get_person_from_handle(&m_handle)
-                    .map_err(report_error)?;
+                let mother = self.db.get_person_from_handle(&m_handle)?;
                 self.doc.add_link(
                     &saga_id(mother.saga_id.as_ref()),
                     &fam_id,
@@ -978,8 +945,7 @@ impl RelGraphReport<'_> {
             if let Some(media_ref) = person.media_list.first() {
                 let media = self
                     .db
-                    .get_media_from_handle(media_ref.r#ref.as_deref().unwrap_or_default())
-                    .map_err(report_error)?;
+                    .get_media_from_handle(media_ref.r#ref.as_deref().unwrap_or_default())?;
                 if media.get_mime_type().starts_with("image") {
                     // `find_file` tests whether the thumbnail exists (imported data may lack its media files).
                     image_path = (self.thumbnail)(media.get_path(), media_ref.get_rectangle());
@@ -1008,11 +974,7 @@ impl RelGraphReport<'_> {
         }
 
         // At the very least, the label has the person's name.
-        let p_name = self
-            .locale
-            .name_display
-            .display(person)
-            .map_err(report_error)?;
+        let p_name = self.locale.name_display.display(person)?;
         label += &html_escape(&p_name);
         let p_id = saga_id(person.saga_id.as_ref());
         if self.includeid == 1 {
@@ -1067,9 +1029,12 @@ impl RelGraphReport<'_> {
             // The relationship to the centre person.
             let locale = &self.locale.locale;
             let rel_calc = self.rel_calc.as_mut().expect("made with increlname");
-            let (relationship, ga, gb) = rel_calc
-                .get_one_relationship(self.db, Some(&self.center_person), person, Some(locale))
-                .map_err(report_error)?;
+            let (relationship, ga, gb) = rel_calc.get_one_relationship(
+                self.db,
+                Some(&self.center_person),
+                person,
+                Some(locale),
+            )?;
             if !relationship.is_empty() {
                 if self.advrelinfo {
                     label += &format!("{line_delimiter}({relationship} Ga={ga} Gb={gb})");
@@ -1085,8 +1050,7 @@ impl RelGraphReport<'_> {
             for event_ref in person.get_primary_event_ref_list(&primary) {
                 let event = self
                     .db
-                    .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())
-                    .map_err(report_error)?;
+                    .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())?;
                 if event.get_type().value() == EventType::OCCUPATION {
                     events.push(event);
                 }
@@ -1146,12 +1110,12 @@ impl RelGraphReport<'_> {
             b_type: None,
             d_type: None,
         };
-        if let Some(birth) = get_birth_or_fallback(self.db, person, None).map_err(report_error)? {
+        if let Some(birth) = get_birth_or_fallback(self.db, person, None)? {
             s.b_type = Some(birth.event.r#type.clone());
             s.b_date = self.get_date_string(&birth.event);
             s.b_place = self.get_place_string(&birth.event)?;
         }
-        if let Some(death) = get_death_or_fallback(self.db, person, None).map_err(report_error)? {
+        if let Some(death) = get_death_or_fallback(self.db, person, None)? {
             s.d_type = Some(death.event.r#type.clone());
             s.d_date = self.get_date_string(&death.event);
             s.d_place = self.get_place_string(&death.event)?;
@@ -1176,9 +1140,8 @@ impl RelGraphReport<'_> {
     /// `get_place_string`: the place's name, or nothing, as the option chooses.
     fn get_place_string(&self, event: &Event) -> Result<String, ReportError> {
         if [2, 3, 5, 6, 7].contains(&self.event_choice) {
-            let place = saga_calc::display_place::displayer()
-                .display_event(self.db, Some(event), -1)
-                .map_err(report_error)?;
+            let place =
+                saga_calc::display_place::displayer().display_event(self.db, Some(event), -1)?;
             return Ok(html_escape(&place));
         }
         Ok(String::new())
@@ -1210,15 +1173,12 @@ pub fn write_report(
         .ok_or_else(|| ReportError::new("IndexError: list index out of range", ""))?;
 
     let pid = get_str("pid");
-    let center_person = database
-        .get_person_from_saga_id(&pid)
-        .map_err(report_error)?
-        .ok_or_else(|| {
-            ReportError::new(
-                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                "",
-            )
-        })?;
+    let center_person = database.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+        ReportError::new(
+            &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+            "",
+        )
+    })?;
 
     let increlname = get_bool("increlname");
     let rel_calc = increlname.then(|| get_relationship_calculator(true, Some(&locale.locale)));

@@ -135,7 +135,11 @@ fn replay_class<T: DbObject>(db: &mut DbGeneric, trans: &mut DbTxn, op: &Value) 
             json!(db.has_saga_id(T::KEY, op["saga_id"].as_str().expect("saga_id")))
         }
         "handles" => json!(db.get_handles(T::KEY)),
-        "iter_handles" => json!(db.iter_raw_data(T::KEY).map(|(h, _)| h).collect::<Vec<_>>()),
+        "iter_handles" => json!(
+            db.iter_raw_data(T::KEY)
+                .map(|row| row.unwrap().0)
+                .collect::<Vec<_>>()
+        ),
         "count" => json!(db.get_number_of(T::KEY)),
         "saga_ids" => json!(db.get_saga_ids(T::KEY)),
         _ => return None,

@@ -13,6 +13,7 @@ use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::mediaref::MediaRef;
 use saga_model::note::Note;
+use saga_model::person::Gender;
 use saga_model::place::Place;
 use saga_model::placebase::PlaceBase;
 use saga_model::placename::PlaceName;
@@ -49,7 +50,7 @@ pub enum Who {
     New {
         given: String,
         surname: String,
-        gender: i64,
+        gender: Gender,
     },
 }
 

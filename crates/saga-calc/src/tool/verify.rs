@@ -4,6 +4,7 @@
 //!
 //! Gramps keeps `VerifyPerson` and `VerifyFamily` objects in LRU caches; they only memoize what the database holds, so Saga reads every person and family once, before the rules run. Kept from Gramps (`port/notes.md`, M6): `TooManyChildren` never fires (it compares the method `get_gender`, not its value, with a gender), and the checks `if not family` and `mother and father` are always true (the `Verify*` objects are always truthy).
 
+use saga_model::person::Gender;
 use std::collections::HashMap;
 
 use saga_db::DbError;
@@ -297,7 +298,7 @@ pub struct VerifyPerson {
     surname: String,
     name_type: i32,
     saga_id: String,
-    gender: i64,
+    gender: Gender,
     family_handle_list: Vec<Handle>,
     parent_family_handle_list: Vec<Handle>,
     events_in_wrong_order: bool,

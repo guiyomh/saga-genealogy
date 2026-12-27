@@ -7,6 +7,7 @@
 use indexmap::IndexMap;
 use saga_calc::cast;
 use saga_calc::minixml::{self, Event};
+use saga_calc::pyconv::PyException;
 use saga_calc::pyvalue::PyValue;
 
 use crate::docgen::PAPER_PORTRAIT;
@@ -137,7 +138,7 @@ impl LastCommon {
     }
 
     /// `set_last_margin(pos, value)`.
-    fn set_last_margin(&mut self, pos: i64, value: f64) -> Result<(), String> {
+    fn set_last_margin(&mut self, pos: i64, value: f64) -> Result<(), PyException> {
         let slot = usize::try_from(pos)
             .ok()
             .and_then(|i| self.last_margins.get_mut(i))
@@ -170,7 +171,11 @@ pub struct OptionListCollection {
 
 impl OptionListCollection {
     /// `OptionListCollection(filename)`: read the file if it exists. A file that is not well formed keeps what was read before the error, as Gramps' SAX handler does.
-    pub fn new(filename: &str, flavour: Flavour, docgen_names: &[&str]) -> Result<Self, String> {
+    pub fn new(
+        filename: &str,
+        flavour: Flavour,
+        docgen_names: &[&str],
+    ) -> Result<Self, PyException> {
         let mut collection = OptionListCollection {
             filename: saga_model::path::expanduser(
                 filename,
@@ -348,7 +353,7 @@ impl OptionListCollection {
     }
 
     /// `parse`, on the text of the file.
-    pub fn parse_text(&mut self, text: &str) -> Result<(), String> {
+    pub fn parse_text(&mut self, text: &str) -> Result<(), PyException> {
         let (events, _error) = minixml::events(text);
         let mut parser = OptionParser::default();
         for event in events {
@@ -372,37 +377,33 @@ struct OptionParser {
     common: bool,
 }
 
-fn attr<'a>(attrs: &'a [(String, String)], name: &str) -> Result<&'a str, String> {
+fn attr<'a>(attrs: &'a [(String, String)], name: &str) -> Result<&'a str, PyException> {
     attrs
         .iter()
         .find(|(k, _)| k == name)
         .map(|(_, v)| v.as_str())
-        .ok_or_else(|| format!("KeyError: '{name}'"))
+        .ok_or_else(|| format!("KeyError: '{name}'").into())
 }
 
-fn int(text: &str) -> Result<i64, String> {
+fn int(text: &str) -> Result<i64, PyException> {
     match cast::convert(&PyValue::Int(0), text) {
         Ok(PyValue::Int(value)) => Ok(value),
-        _ => Err(format!(
-            "ValueError: invalid literal for int() with base 10: '{text}'"
-        )),
+        _ => Err(format!("ValueError: invalid literal for int() with base 10: '{text}'").into()),
     }
 }
 
-fn float(text: &str) -> Result<f64, String> {
+fn float(text: &str) -> Result<f64, PyException> {
     match cast::convert(&PyValue::Float(0.0), text) {
         Ok(PyValue::Float(value)) => Ok(value),
-        _ => Err(format!(
-            "ValueError: could not convert string to float: '{text}'"
-        )),
+        _ => Err(format!("ValueError: could not convert string to float: '{text}'").into()),
     }
 }
 
 impl OptionParser {
-    fn list(&mut self) -> Result<&mut OptionList, String> {
+    fn list(&mut self) -> Result<&mut OptionList, PyException> {
         self.option_list
             .as_mut()
-            .ok_or_else(|| "AttributeError: 'NoneType' object".to_owned())
+            .ok_or_else(|| "AttributeError: 'NoneType' object".into())
     }
 
     fn start_element(
@@ -410,7 +411,7 @@ impl OptionParser {
         collection: &mut OptionListCollection,
         tag: &str,
         attrs: &[(String, String)],
-    ) -> Result<(), String> {
+    ) -> Result<(), PyException> {
         let report = matches!(collection.flavour, Flavour::Report(_));
         let doc = matches!(collection.flavour, Flavour::Doc);
         if report {
@@ -478,7 +479,8 @@ impl OptionParser {
                         return Err(format!(
                             "ValueError: expected 2 values to unpack, got {}",
                             parts.len()
-                        ));
+                        )
+                        .into());
                     }
                     let size = vec![float(parts[0])?, float(parts[1])?];
                     if self.common {
@@ -548,7 +550,7 @@ impl OptionParser {
         Ok(())
     }
 
-    fn docgen_option(&mut self, attrs: &[(String, String)]) -> Result<(), String> {
+    fn docgen_option(&mut self, attrs: &[(String, String)]) -> Result<(), PyException> {
         self.oname = Some(attr(attrs, "name")?.to_owned());
         self.an_o = Some(PyValue::List(vec![
             PyValue::Str(attr(attrs, "docgen")?.to_owned()),

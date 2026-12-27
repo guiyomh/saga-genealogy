@@ -9,14 +9,38 @@ use serde_json::Value;
 
 use super::textdoc::{IndexMark, TextDoc};
 
+/// A recorded call that cannot be played: an argument missing or of another kind, a method that is not known.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ReplayError(pub String);
+
+impl std::fmt::Display for ReplayError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for ReplayError {}
+
+impl From<String> for ReplayError {
+    fn from(text: String) -> Self {
+        ReplayError(text)
+    }
+}
+
+impl From<&str> for ReplayError {
+    fn from(text: &str) -> Self {
+        ReplayError(text.to_owned())
+    }
+}
+
 fn arg(call: &[Value], i: usize) -> &Value {
     call.get(i).unwrap_or(&Value::Null)
 }
 
-fn text(call: &[Value], i: usize) -> Result<&str, String> {
+fn text(call: &[Value], i: usize) -> Result<&str, ReplayError> {
     arg(call, i)
         .as_str()
-        .ok_or_else(|| format!("argument {i} of {call:?}: a string expected"))
+        .ok_or_else(|| format!("argument {i} of {call:?}: a string expected").into())
 }
 
 fn opt_text(call: &[Value], i: usize) -> Option<&str> {
@@ -36,7 +60,7 @@ fn mark(call: &[Value], i: usize) -> Option<IndexMark> {
     ))
 }
 
-fn styled(value: &Value) -> Result<StyledText, String> {
+fn styled(value: &Value) -> Result<StyledText, ReplayError> {
     match value {
         Value::String(s) => Ok(StyledText::new(s.clone(), Vec::new())),
         state => {
@@ -48,7 +72,7 @@ fn styled(value: &Value) -> Result<StyledText, String> {
 }
 
 /// Play `calls` into `doc`, in order.
-pub fn replay(doc: &mut dyn TextDoc, calls: &[Value]) -> Result<(), String> {
+pub fn replay(doc: &mut dyn TextDoc, calls: &[Value]) -> Result<(), ReplayError> {
     for call in calls {
         let call = call
             .as_array()
@@ -117,7 +141,7 @@ pub fn replay(doc: &mut dyn TextDoc, calls: &[Value]) -> Result<(), String> {
             "insert_index" => doc.insert_index(),
             "toc_title" => doc.set_toc_title(text(call, 1)?),
             "index_title" => doc.set_index_title(text(call, 1)?),
-            other => return Err(format!("unknown call {other}")),
+            other => return Err(format!("unknown call {other}").into()),
         }
     }
     Ok(())

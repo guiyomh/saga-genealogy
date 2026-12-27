@@ -721,14 +721,52 @@ pub fn person_filters() -> Vec<String> {
         .unwrap_or_default()
 }
 
+/// Why what a choice asks to show of a tree cannot be shown.
+#[derive(Debug)]
+pub enum ContentError {
+    /// The tree does not give an object that the choice names.
+    Db(saga_db::DbError),
+    /// A filter does not apply.
+    Filter(saga_calc::filters::Error),
+    /// No custom filter of people has this name.
+    NoSuchFilter(String),
+}
+
+impl std::fmt::Display for ContentError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Db(error) => error.fmt(f),
+            Self::Filter(error) => error.fmt(f),
+            Self::NoSuchFilter(name) => {
+                f.write_str(&tr("No filter named “%s”.").replace("%s", name))
+            }
+        }
+    }
+}
+
+impl std::error::Error for ContentError {}
+
+impl From<saga_db::DbError> for ContentError {
+    fn from(error: saga_db::DbError) -> Self {
+        Self::Db(error)
+    }
+}
+
+impl From<saga_calc::filters::Error> for ContentError {
+    fn from(error: saga_calc::filters::Error) -> Self {
+        Self::Filter(error)
+    }
+}
+
 /// The person filter of the content, `None` for the whole tree: `__define_person_filters` for the ancestors, the custom filter by name otherwise.
-pub fn person_filter(db: &dyn ReadDb, content: &Content) -> Result<Option<GenericFilter>, String> {
+pub fn person_filter(
+    db: &dyn ReadDb,
+    content: &Content,
+) -> Result<Option<GenericFilter>, ContentError> {
     match content {
         Content::Whole => Ok(None),
         Content::Ancestors(handle) => {
-            let person = db
-                .get_person_from_handle(handle)
-                .map_err(|e| e.to_string())?;
+            let person = db.get_person_from_handle(handle)?;
             let saga_id = person.saga_id.clone().unwrap_or_default();
             let name = saga_calc::display_name::displayer()
                 .display(&person)
@@ -755,7 +793,7 @@ pub fn person_filter(db: &dyn ReadDb, content: &Content) -> Result<Option<Generi
                         .find(|f| f.get_name() == *name)
                 })
                 .map(|f| Some(GenericFilter::from_source(&f)))
-                .ok_or_else(|| tr("No filter named “%s”.").replace("%s", name))
+                .ok_or_else(|| ContentError::NoSuchFilter(name.clone()))
         }
     }
 }
@@ -765,7 +803,7 @@ pub fn with_proxies<R>(
     db: &dyn ReadDb,
     choice: &ExportChoice,
     f: &mut dyn FnMut(&dyn ReadDb) -> R,
-) -> Result<R, String> {
+) -> Result<R, ContentError> {
     let filter = person_filter(db, &choice.content)?;
     let names: Vec<String> = proxy_order().into_iter().map(|(n, _)| n).collect();
     apply(db, &names, choice, filter.as_ref(), f)
@@ -778,7 +816,7 @@ fn apply<R>(
     choice: &ExportChoice,
     filter: Option<&GenericFilter>,
     f: &mut dyn FnMut(&dyn ReadDb) -> R,
-) -> Result<R, String> {
+) -> Result<R, ContentError> {
     let Some((name, rest)) = names.split_first() else {
         return Ok(f(db));
     };
@@ -792,8 +830,7 @@ fn apply<R>(
             apply(&proxy, rest, choice, filter, f)
         }
         "person" if filter.is_some_and(|f| !f.is_empty()) => {
-            let proxy =
-                FilterProxyDb::new(db, filter, None, None).map_err(|error| error.to_string())?;
+            let proxy = FilterProxyDb::new(db, filter, None, None)?;
             apply(&proxy, rest, choice, filter, f)
         }
         _ => apply(db, rest, choice, filter, f),
@@ -895,7 +932,7 @@ pub fn export_tree(
             let view = VisibleDb::new(&cache).map_err(|error| vec![error.to_string()])?;
             write(&view)
         })
-        .map_err(|error| vec![error])??
+        .map_err(|error| vec![error.to_string()])??
     } else {
         write(db)?
     };

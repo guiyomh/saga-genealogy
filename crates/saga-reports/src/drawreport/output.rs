@@ -10,15 +10,15 @@ use saga_chart::style::Theme;
 use saga_chart::svg::{self, SvgOptions};
 use saga_chart::tile::{self, TileSettings};
 
-use crate::docgen::{PAPER_LANDSCAPE, PaperSize};
+use crate::docgen::{DocFormat, PAPER_LANDSCAPE, PaperSize};
 use crate::menu::Menu;
 use crate::report::constants::{CATEGORY_DRAW, CATEGORY_GRAPHVIZ};
 
 /// The file formats of the drawn reports, as gramps/plugins/docgen/docgen.gpr.py registers them: `(extension, description)`, untranslated; the first is the default.
-pub const DRAW_FORMATS: [(&str, &str); 2] = [
-    ("pdf", "Generates documents in PDF format (.pdf)."),
+pub const DRAW_FORMATS: [(DocFormat, &str); 2] = [
+    (DocFormat::Pdf, "Generates documents in PDF format (.pdf)."),
     (
-        "svg",
+        DocFormat::Svg,
         "Generates documents in Scalable Vector Graphics format (.svg).",
     ),
 ];
@@ -203,9 +203,9 @@ fn pages_in(
 }
 
 /// The files `open(filename)` of Gramps' documents writes: a PDF goes to `filename`, with `.pdf` added when it has no extension (`CairoDoc.open`); SVG pages go to `root.svg`, `root-2.svg`… where `root` is `filename` without its `.svg` (`SvgDrawDoc.open` and `start_page`).
-pub fn file_names(format: &str, filename: &str, pages: usize) -> Vec<String> {
+pub fn file_names(format: DocFormat, filename: &str, pages: usize) -> Vec<String> {
     match format {
-        "svg" => {
+        DocFormat::Svg => {
             let root = filename.strip_suffix(".svg").unwrap_or(filename);
             (1..=pages.max(1))
                 .map(|page| {
@@ -217,7 +217,8 @@ pub fn file_names(format: &str, filename: &str, pages: usize) -> Vec<String> {
                 })
                 .collect()
         }
-        _ => {
+        // A drawn report has neither plain text nor HTML: asked for one, it is written as PDF.
+        DocFormat::Pdf | DocFormat::Txt | DocFormat::Html => {
             if filename.split('.').count() == 1 {
                 vec![format!("{filename}.pdf")]
             } else {
@@ -227,20 +228,22 @@ pub fn file_names(format: &str, filename: &str, pages: usize) -> Vec<String> {
     }
 }
 
-/// Write the pages as `format` (`pdf` or `svg`) to the files of [`file_names`]. The error is Gramps' "Could not create %s" with the system's message.
-pub fn write(pages: &[Page], format: &str, filename: &str) -> Result<(), (String, String)> {
+/// Write the pages as `format` (PDF, or SVG) to the files of [`file_names`]. The error is Gramps' "Could not create %s" with the system's message.
+pub fn write(pages: &[Page], format: DocFormat, filename: &str) -> Result<(), (String, String)> {
     let names = file_names(format, filename, pages.len());
     let could_not = |name: &str| crate::tr("Could not create %s").replacen("%s", name, 1);
     match format {
-        "svg" => {
+        DocFormat::Svg => {
             for (page, name) in pages.iter().zip(&names) {
                 std::fs::write(name, svg::write(page, SvgOptions::default()))
                     .map_err(|e| (could_not(name), e.to_string()))?;
             }
             Ok(())
         }
-        _ => {
-            let bytes = saga_chart::pdf::write(pages).map_err(|e| (could_not(&names[0]), e))?;
+        // A drawn report has neither plain text nor HTML: asked for one, it is written as PDF.
+        DocFormat::Pdf | DocFormat::Txt | DocFormat::Html => {
+            let bytes =
+                saga_chart::pdf::write(pages).map_err(|e| (could_not(&names[0]), e.to_string()))?;
             std::fs::write(&names[0], bytes).map_err(|e| (could_not(&names[0]), e.to_string()))
         }
     }
@@ -408,12 +411,12 @@ mod tests {
 
     #[test]
     fn file_names_follow_gramps() {
-        assert_eq!(file_names("pdf", "tree", 1), ["tree.pdf"]);
-        assert_eq!(file_names("pdf", "tree.svg", 1), ["tree.svg"]);
+        assert_eq!(file_names(DocFormat::Pdf, "tree", 1), ["tree.pdf"]);
+        assert_eq!(file_names(DocFormat::Pdf, "tree.svg", 1), ["tree.svg"]);
         assert_eq!(
-            file_names("svg", "tree.svg", 3),
+            file_names(DocFormat::Svg, "tree.svg", 3),
             ["tree.svg", "tree-2.svg", "tree-3.svg"]
         );
-        assert_eq!(file_names("svg", "tree", 1), ["tree.svg"]);
+        assert_eq!(file_names(DocFormat::Svg, "tree", 1), ["tree.svg"]);
     }
 }

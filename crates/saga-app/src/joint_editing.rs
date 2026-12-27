@@ -11,9 +11,9 @@ use std::time::{Duration, Instant};
 
 use gpui::{Context, EntityId, Window};
 use saga_db::DbError;
-use saga_db::changes::{Change, ObjectChange, Watch};
+use saga_db::changes::{Change, ObjectChange, Refused, Watch};
 use saga_db::combine::{Conflict, Since};
-use saga_db::dbconst::{ALL_KEYS, ObjKey};
+use saga_db::dbconst::ALL_KEYS;
 use saga_model::baseobj::Handle;
 use saga_model::eventref::EventRef;
 use saga_net::share::client::Visit;
@@ -22,6 +22,7 @@ use saga_net::share::{Lock, Refusal};
 use serde_json::Value;
 
 use crate::collaboration::{CollaborationDialog, Role};
+use crate::editor_key::EditorKey;
 use crate::i18n::tr;
 use crate::merge_view::MergeModel;
 use crate::shared_media::HostMedia;
@@ -108,6 +109,7 @@ pub(crate) fn refusal_text(refusal: &Refusal) -> String {
         Refusal::Cut => tr(
             "The connection is lost. What you typed stays here: save it when the connection is back.",
         ),
+        Refusal::Revoked => tr("You are not invited to this tree any more. Ask for a new code."),
     }
 }
 
@@ -129,9 +131,9 @@ fn told(change: &Change) -> Value {
 struct HostWatch(Arc<Host>, Arc<HostMedia>);
 
 impl Watch for HostWatch {
-    fn ask(&mut self, change: &Change) -> Result<(), String> {
+    fn ask(&mut self, change: &Change) -> Result<(), Refused> {
         let answer = self.0.start_change(None, handles(change));
-        answer.map_err(|refusal| refusal_text(&refusal))
+        answer.map_err(|refusal| Refused(refusal_text(&refusal)))
     }
 
     fn done(&mut self, change: &Change, written: bool) {
@@ -169,11 +171,11 @@ struct GuestWatch {
 }
 
 impl Watch for GuestWatch {
-    fn ask(&mut self, change: &Change) -> Result<(), String> {
+    fn ask(&mut self, change: &Change) -> Result<(), Refused> {
         if change.batch {
-            return Err(tr(
+            return Err(Refused(tr(
                 "This changes the whole tree: it can only be done on the computer that shares it.",
-            ));
+            )));
         }
         let cut = self.link.borrow().cut;
         let answer = if cut {
@@ -185,7 +187,7 @@ impl Watch for GuestWatch {
         if answer == Err(Refusal::Cut) && !link.cut {
             link.unanswered = Some(change.clone());
         }
-        self.number = answer.map_err(|refusal| refusal_text(&refusal))?;
+        self.number = answer.map_err(|refusal| Refused(refusal_text(&refusal)))?;
         link.own.insert(self.number);
         Ok(())
     }
@@ -214,7 +216,7 @@ impl Workspace {
             })),
         };
         if let Some(tree) = &mut self.tree {
-            tree.db.set_watch(watch);
+            saga_usecases::shared::watch(&mut tree.db, watch);
         }
     }
 
@@ -252,8 +254,8 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
-        match tree.db.apply(&change, true) {
-            Ok(_) => {
+        match saga_usecases::shared::write_proposal(&mut tree.db, &change) {
+            Ok(()) => {
                 let number = host.end_change(by, Some(&told(&change)));
                 proposal.answer(Ok(number));
                 self.changed_by(&proposal.name, &[change], cx);
@@ -293,7 +295,7 @@ impl Workspace {
             let Some(tree) = &mut self.tree else {
                 return;
             };
-            match tree.db.apply(&change, false) {
+            match saga_usecases::shared::write_theirs(&mut tree.db, &change) {
                 Ok(true) => {
                     if let Role::Guest(visit) = &self.collaboration.role {
                         visit.media.offer_changed(&change);
@@ -329,15 +331,10 @@ impl Workspace {
         };
         self.write_changes("", vec![change], cx);
         if let Some(tree) = &mut self.tree
-            && let Ok(mut other) = saga_db::DbGeneric::load(path, true)
+            && saga_usecases::shared::take_settings(&mut tree.db, path)
         {
-            if tree.db.shared_settings() != other.shared_settings() {
-                tree.db.take_settings(&other);
-                tree.title = tree.db.get_dbname().unwrap_or_default();
-                saga_usecases::tree::apply_preferences(&mut tree.db);
-                self.changed(None, cx);
-            }
-            let _ = other.close();
+            tree.title = tree.db.get_dbname().unwrap_or_default();
+            self.changed(None, cx);
         }
         let _ = std::fs::remove_file(path);
         self.settle_unanswered(cx);
@@ -382,44 +379,44 @@ impl Workspace {
     // ---- what is held -------------------------------------------------
 
     /// What an editor changes, by the key it is kept under: the record, and the events shown on the page of a person or a union.
-    fn records_of(&self, key: &str) -> Vec<Handle> {
+    fn records_of(&self, key: &EditorKey) -> Vec<Handle> {
         let Some(tree) = &self.tree else {
             return Vec::new();
         };
-        let Some((kind, rest)) = key.split_once(':') else {
-            return Vec::new();
-        };
-        let with_events = |record: &str, events: &[EventRef]| {
+        let with_events = |record: &Handle, events: &[EventRef]| {
             let events = events.iter().filter_map(|e| e.r#ref.clone());
-            std::iter::once(record.to_owned()).chain(events).collect()
+            std::iter::once(record.clone()).chain(events).collect()
         };
-        let person = |handle: &str| tree.db.get_person_from_handle(handle).ok();
-        let records: Vec<Handle> = match kind {
-            "person" => {
-                person(rest).map_or_else(Vec::new, |p| with_events(rest, &p.event_ref_list))
+        let person = |handle: &Handle| tree.db.get_person_from_handle(handle).ok();
+        let records: Vec<Handle> = match key {
+            EditorKey::Person(Some(handle)) => {
+                person(handle).map_or_else(Vec::new, |p| with_events(handle, &p.event_ref_list))
             }
-            "reorder" => person(rest).map_or_else(Vec::new, |p| {
+            EditorKey::Reorder(handle) => person(handle).map_or_else(Vec::new, |p| {
                 let families = p.family_list.iter().chain(&p.parent_family_list);
-                std::iter::once(rest.to_owned())
+                std::iter::once(handle.clone())
                     .chain(families.cloned())
                     .collect()
             }),
-            "family" => match rest.strip_prefix("new:") {
-                Some(people) => people.split(':').map(str::to_owned).collect(),
-                None => tree
-                    .db
-                    .get_family_from_handle(rest)
-                    .map_or_else(|_| Vec::new(), |f| with_events(rest, &f.event_ref_list)),
-            },
+            EditorKey::NewFamily(people) => people.clone(),
+            EditorKey::Family(handle) => tree
+                .db
+                .get_family_from_handle(handle)
+                .map_or_else(|_| Vec::new(), |f| with_events(handle, &f.event_ref_list)),
             // A new event changes the one it is added to.
-            "event" => match rest.split_once(':') {
-                Some(("new", owner)) => vec![owner.to_owned()],
-                Some((event, _)) => vec![event.to_owned()],
-                None => Vec::new(),
-            },
-            _ => vec![rest.rsplit(':').next().unwrap_or_default().to_owned()],
+            EditorKey::Event { event: None, owner } => vec![owner.clone()],
+            EditorKey::Event {
+                event: Some(event), ..
+            } => vec![event.clone()],
+            EditorKey::Record(_, Some(handle))
+            | EditorKey::Note(Some(handle))
+            | EditorKey::Media(Some(handle)) => vec![handle.clone()],
+            EditorKey::Person(None)
+            | EditorKey::Record(_, None)
+            | EditorKey::Note(None)
+            | EditorKey::Media(None) => Vec::new(),
         };
-        let known = records.into_iter().filter(|h| !h.is_empty() && h != "new");
+        let known = records.into_iter().filter(|h| !h.is_empty());
         known.collect()
     }
 
@@ -445,7 +442,7 @@ impl Workspace {
     /// Hold the records of an editor about to open, under `key`; `false`, with a word to the user, when someone else is editing one of them.
     pub(crate) fn hold_for(
         &mut self,
-        key: &str,
+        key: &EditorKey,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> bool {
@@ -649,13 +646,14 @@ impl Workspace {
         let holding = &mut self.collaboration.holding;
         let stale = holding.stale.get(&editor.id());
         if let Some(tree) = &mut self.tree {
-            tree.db.save_since(stale.map(|stale| stale.since.clone()));
+            let since = stale.map(|stale| stale.since.clone());
+            saga_usecases::shared::save_from(&mut tree.db, since);
         }
         holding.saving = Some((editor.clone(), editor.state(cx)));
     }
 
     /// The editor under `key` was saved: the ones it was opened from start from there.
-    pub(crate) fn started_from_saved(&mut self, key: &str) {
+    pub(crate) fn started_from_saved(&mut self, key: &EditorKey) {
         let Some(tree) = &self.tree else {
             return;
         };
@@ -745,13 +743,12 @@ impl Workspace {
     }
 
     /// What the one who is editing a person or a union holds, when it is not this computer.
-    pub fn edited_by(&self, key: ObjKey, handle: &str) -> Option<Lock> {
+    pub(crate) fn edited_by(&self, key: &EditorKey) -> Option<Lock> {
         let locks = self.others_locks();
         if locks.is_empty() {
             return None;
         }
-        let kind = key.table_name();
-        let records = self.records_of(&format!("{kind}:{handle}"));
+        let records = self.records_of(key);
         locks
             .into_iter()
             .find(|lock| lock.handles.iter().any(|h| records.contains(h)))

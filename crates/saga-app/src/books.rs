@@ -2,6 +2,7 @@
 //!
 //! Deviations (`port/notes.md`, M8, book editor): the books are saved at each change; the people of a saved book are never replaced; only the reports Saga can put in a book are offered; a `books.xml` that cannot be read whole is copied before it is written again.
 
+use saga_reports::docgen::DocFormat;
 use std::path::{Path, PathBuf};
 
 use saga_calc::pyvalue::PyValue;
@@ -24,6 +25,7 @@ use saga_reports::report::run;
 use saga_reports::report::subject::subject;
 use saga_reports::themed::{BookLook, Surroundings};
 
+use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::osm_map::{self, TileId};
 use crate::reports::{self, Active, ExportChoice, ReportForm};
@@ -317,16 +319,16 @@ impl Books {
     }
 
     /// Give a book another name: the name it has now, or why it cannot take this one (`on_save_clicked` asks whether to replace the other book; Saga never replaces it).
-    pub fn rename(&mut self, name: &str, new: &str) -> Result<String, String> {
+    pub fn rename(&mut self, name: &str, new: &str) -> Result<String, Failure> {
         let new: String = new.trim().chars().filter(|c| !c.is_control()).collect();
         if new.is_empty() {
-            return Err(tr("A book needs a name."));
+            return Err(tr("A book needs a name.").into());
         }
         if new == name {
             return Ok(new);
         }
         if self.list.get_book(&new).is_some() {
-            return Err(tr("Another book has this name."));
+            return Err(tr("Another book has this name.").into());
         }
         if let Some(mut book) = self.list.take_book(name) {
             book.set_name(&new);
@@ -365,8 +367,8 @@ pub struct Job {
 
 impl Job {
     /// `BookDialog.make_document` and `make_book`: the book written to `filename` in PDF. The error names the report that failed, then gives its messages.
-    pub fn write(&self, tree_path: &Path, filename: &str) -> Result<(), String> {
-        let db = DbGeneric::load(tree_path, true).map_err(|e| e.to_string())?;
+    pub fn write(&self, tree_path: &Path, filename: &str) -> Result<(), Failure> {
+        let db = DbGeneric::load(tree_path, true)?;
         let mut list = BookList::empty("");
         list.parse_text(&self.text, &|id| make_item(&db, id, &self.options_file))?;
         let mut book = list
@@ -384,7 +386,7 @@ impl Job {
         run::write_book_file(
             &db,
             &mut book,
-            &self.choice.format,
+            self.choice.format,
             &paper,
             &around,
             filename,
@@ -398,6 +400,7 @@ impl Job {
                 ),
                 None => messages,
             }
+            .into()
         })
     }
 }
@@ -410,7 +413,7 @@ pub fn export_choice(book: &Book) -> ExportChoice {
             .any(|p| p.get_name() == *name && p.get_width() > 0.0)
     };
     ExportChoice {
-        format: "pdf".to_owned(),
+        format: DocFormat::Pdf,
         paper: book
             .get_paper_name()
             .filter(known)

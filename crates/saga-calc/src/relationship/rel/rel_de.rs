@@ -14,6 +14,7 @@ use crate::relationship::{
     REL_FAM_BIRTH_FATH_ONLY, REL_FAM_BIRTH_MOTH_ONLY, REL_FAM_NONBIRTH, REL_FATHER, REL_MOTHER,
     Raise, STEP_SIB, UNKNOWN_SIB,
 };
+use saga_model::person::Gender;
 
 /// A table keyed by "many", "unknown", "male" and "female", in that order.
 pub(crate) type Forms = [&'static str; 4];
@@ -310,7 +311,7 @@ impl Dialect {
         &self,
         ga: i64,
         gb: i64,
-        gender_b: i64,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -333,7 +334,7 @@ impl Dialect {
     pub(crate) fn sibling(
         &self,
         sib_type: i64,
-        gender_b: i64,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {
@@ -359,7 +360,7 @@ impl Dialect {
 }
 
 /// `_gender_convert`, as an index of a `Forms` table.
-fn gender_convert(gender: i64) -> usize {
+fn gender_convert(gender: Gender) -> usize {
     if gender == MALE {
         2
     } else if gender == FEMALE {
@@ -399,8 +400,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         only_birth: bool,
@@ -422,8 +423,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         in_law_b: bool,
     ) -> Result<String, Raise> {

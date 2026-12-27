@@ -2,6 +2,8 @@
 //!
 //! Ports milestone M8 (`port/plans/etape-8.md`): the report options (`gramps/gen/plug/menu/`, `gramps/gen/plug/_options.py`), the report base and its shared options (`gramps/gen/plug/report/`), the style model and the document interfaces (`gramps/gen/plug/docgen/`). The text reports, the charts' content and the document writers come in the later batches of the plan; the charts are laid out and drawn by `saga-chart`, Saga's own engine (`port/notes.md`, M8).
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod cite;

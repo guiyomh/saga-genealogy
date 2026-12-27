@@ -76,16 +76,12 @@ fn html_escape(s: &str) -> String {
         .replace('\'', "&#x27;")
 }
 
-fn report_error(err: impl std::fmt::Display) -> ReportError {
-    ReportError::new(&err.to_string(), "")
-}
-
 /// A read that Gramps tests for `None`: an object a proxy hides (a handle error) is `None`.
 fn optional<T>(result: Result<T, DbError>) -> Result<Option<T>, ReportError> {
     match result {
         Ok(value) => Ok(Some(value)),
         Err(DbError::Handle(_)) => Ok(None),
-        Err(err) => Err(report_error(err)),
+        Err(err) => Err(err.into()),
     }
 }
 
@@ -463,11 +459,15 @@ struct FamilyLinesReport<'a> {
 
 impl FamilyLinesReport<'_> {
     fn person(&self, handle: &str) -> Result<Person, ReportError> {
-        self.db.get_person_from_handle(handle).map_err(report_error)
+        self.db
+            .get_person_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     fn family(&self, handle: &str) -> Result<saga_model::family::Family, ReportError> {
-        self.db.get_family_from_handle(handle).map_err(report_error)
+        self.db
+            .get_family_from_handle(handle)
+            .map_err(ReportError::from)
     }
 
     /// `begin_report`: the people and families of the report.
@@ -826,11 +826,7 @@ impl FamilyLinesReport<'_> {
         handles.sort();
         for handle in handles {
             let person = self.person(&handle)?;
-            let name = self
-                .locale
-                .name_display
-                .display(&person)
-                .map_err(report_error)?;
+            let name = self.locale.name_display.display(&person)?;
             let p_id = saga_id(person.saga_id.as_ref());
 
             // Figure out what colour to use.
@@ -850,8 +846,8 @@ impl FamilyLinesReport<'_> {
             // A birth/death or fallback event.
             let (bth_event, dth_event) = if self.incdates || self.incplaces {
                 (
-                    get_birth_or_fallback(self.db, &person, None).map_err(report_error)?,
-                    get_death_or_fallback(self.db, &person, None).map_err(report_error)?,
+                    get_birth_or_fallback(self.db, &person, None)?,
+                    get_death_or_fallback(self.db, &person, None)?,
                 )
             } else {
                 (None, None)
@@ -882,8 +878,7 @@ impl FamilyLinesReport<'_> {
             {
                 let media = self
                     .db
-                    .get_media_from_handle(media_ref.r#ref.as_deref().unwrap_or(""))
-                    .map_err(report_error)?;
+                    .get_media_from_handle(media_ref.r#ref.as_deref().unwrap_or(""))?;
                 if media.get_mime_type().starts_with("image") {
                     image_path = (self.thumbnail)(
                         media.get_path(),
@@ -996,8 +991,7 @@ impl FamilyLinesReport<'_> {
                 for event_ref in &family.event_ref_list {
                     let event = self
                         .db
-                        .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                        .map_err(report_error)?;
+                        .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
                     let role = event_ref.get_role();
                     if event.get_type().is_marriage() && (role.is_family() || role.is_primary()) {
                         if self.incdates {
@@ -1146,7 +1140,7 @@ impl FamilyLinesReport<'_> {
         if optional(self.db.get_place_from_handle(&event.place))?.is_none() {
             return Ok(String::new());
         }
-        let place_text = place_name(self.db, &event.place).map_err(report_error)?;
+        let place_text = place_name(self.db, &event.place)?;
         Ok(html_escape(&place_text))
     }
 
@@ -1180,10 +1174,7 @@ pub fn write_report(
     let mut interest_set = OrderedSet::new();
     for gid in gidlist.split_whitespace() {
         // The option can be from another family tree, so the person can be missing.
-        if let Some(person) = database
-            .get_person_from_saga_id(gid)
-            .map_err(report_error)?
-        {
+        if let Some(person) = database.get_person_from_saga_id(gid)? {
             interest_set.add(person.handle.as_deref().unwrap_or(""));
         }
     }

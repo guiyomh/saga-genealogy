@@ -14,8 +14,7 @@ use saga_chart::tree::{BoxKind, ChartBox, Corner, Layout, Link, TreeChart};
 use saga_model::person::Person;
 
 use super::ancestortree::{
-    BORN, DIED, MARR, Title, accent, check_blank, follow, lines_value, note_locals, report_error,
-    value_of,
+    BORN, DIED, MARR, Title, accent, check_blank, follow, lines_value, note_locals, value_of,
 };
 use crate::docgen::textdoc::IndexMark;
 use crate::docgen::{
@@ -662,8 +661,7 @@ impl RecurseDown<'_> {
     fn start_person(&mut self, person_id: &str) -> Result<(), ReportError> {
         let center1 = self
             .database
-            .get_person_from_saga_id(person_id)
-            .map_err(report_error)?
+            .get_person_from_saga_id(person_id)?
             .ok_or_else(|| {
                 ReportError::new(
                     &tr("Person %s is not in the Database").replacen("%s", person_id, 1),
@@ -676,11 +674,7 @@ impl RecurseDown<'_> {
         if self.do_parents {
             family2_h = center1.get_main_parents_family_handle().cloned();
             if let Some(h) = &family2_h {
-                family2 = Some(
-                    self.database
-                        .get_family_from_handle(h)
-                        .map_err(report_error)?,
-                );
+                family2 = Some(self.database.get_family_from_handle(h)?);
             }
         }
         let (father2_h, mother2_h) = match &family2 {
@@ -691,18 +685,17 @@ impl RecurseDown<'_> {
             self.families_seen.insert(h);
         }
         if let Some(h) = &father2_h {
-            self.recurse_if(h, 0).map_err(report_error)?;
+            self.recurse_if(h, 0)?;
         }
         if let Some(family2) = &family2 {
-            self.add_family(0, family2, None).map_err(report_error)?;
+            self.add_family(0, family2, None)?;
         } else {
             self.bold_now = 2;
-            self.recurse(Some(&center1_h), 0, 0, None)
-                .map_err(report_error)?;
+            self.recurse(Some(&center1_h), 0, 0, None)?;
         }
         self.bold_now = 0;
         if let Some(h) = &mother2_h {
-            self.recurse_if(h, 0).map_err(report_error)?;
+            self.recurse_if(h, 0)?;
         }
         Ok(())
     }
@@ -721,10 +714,7 @@ impl RecurseDown<'_> {
         let Some(h) = person.get_main_parents_family_handle().cloned() else {
             return Ok((None, None));
         };
-        let family = self
-            .database
-            .get_family_from_handle(&h)
-            .map_err(report_error)?;
+        let family = self.database.get_family_from_handle(&h)?;
         Ok((Some(h), Some(family)))
     }
 
@@ -732,8 +722,7 @@ impl RecurseDown<'_> {
     fn start_family(&mut self, family_id: &str) -> Result<(), ReportError> {
         let family1 = self
             .database
-            .get_family_from_saga_id(family_id)
-            .map_err(report_error)?
+            .get_family_from_saga_id(family_id)?
             .ok_or_else(|| {
                 ReportError::new(
                     &tr("Family %s is not in the Database").replacen("%s", family_id, 1),
@@ -743,11 +732,7 @@ impl RecurseDown<'_> {
         let family1_h = family1.handle.clone().unwrap_or_default();
         let father1_h = family1.father_handle.clone();
         let father1 = match &father1_h {
-            Some(h) => Some(
-                self.database
-                    .get_person_from_handle(h)
-                    .map_err(report_error)?,
-            ),
+            Some(h) => Some(self.database.get_person_from_handle(h)?),
             None => None,
         };
         let (family2_h, family2) = self.parents_family(father1.as_ref())?;
@@ -759,17 +744,13 @@ impl RecurseDown<'_> {
             self.families_seen.insert(h);
         }
         if let Some(h) = &mother2_h {
-            self.recurse_if(h, 0).map_err(report_error)?;
+            self.recurse_if(h, 0)?;
         }
         if let Some(h) = &father2_h {
-            self.recurse_if(h, 0).map_err(report_error)?;
+            self.recurse_if(h, 0)?;
         }
         self.families_seen.insert(family1_h.clone());
-        if self.max_spouses == 0
-            && !self
-                .has_children(father1_h.as_deref())
-                .map_err(report_error)?
-        {
+        if self.max_spouses == 0 && !self.has_children(father1_h.as_deref())? {
             // `families_seen.add(None)` when there is no father: no handle matches it.
             if let Some(h) = &father1_h {
                 self.families_seen.insert(h.clone());
@@ -782,33 +763,25 @@ impl RecurseDown<'_> {
             if father1.family_list.len() > 1 {
                 show = true;
                 if !self.inlc_marr && self.max_spouses == 0 {
-                    show = self
-                        .has_children(father1_h.as_deref())
-                        .map_err(report_error)?;
+                    show = self.has_children(father1_h.as_deref())?;
                 }
             }
             if !show && let Some(h) = &father1_h {
                 self.families_seen.insert(h.clone());
             }
-            family2_l = Some(self.add_family(0, family2, None).map_err(report_error)?);
+            family2_l = Some(self.add_family(0, family2, None)?);
         } else if let Some(h) = &father1_h {
-            self.recurse_if(h, 1).map_err(report_error)?;
+            self.recurse_if(h, 1)?;
         }
         let pick = |l: &Vec<usize>, inlc_marr: bool| if inlc_marr { l[1] } else { l[0] };
         let family2_line = family2_l.as_ref().map(|l| pick(l, self.inlc_marr));
-        let family1_l = self
-            .add_family(1, &family1, family2_line)
-            .map_err(report_error)?;
+        let family1_l = self.add_family(1, &family1, family2_line)?;
         let mother1_b = *family1_l.last().expect("add_family returns the mother");
         // A family without children: Gramps hangs a placeholder box from it, which `MakeReport` takes off the line again; Saga makes none.
 
         let mother1_h = family1.mother_handle.clone();
         let mother1 = match &mother1_h {
-            Some(h) => Some(
-                self.database
-                    .get_person_from_handle(h)
-                    .map_err(report_error)?,
-            ),
+            Some(h) => Some(self.database.get_person_from_handle(h)?),
             None => None,
         };
         let (_, family2) = self.parents_family(mother1.as_ref())?;
@@ -818,9 +791,7 @@ impl RecurseDown<'_> {
         };
         self.families_seen = HashSet::from([family1_h]);
         if self.max_spouses == 0
-            && !self
-                .has_children(mother1_h.as_deref())
-                .map_err(report_error)?
+            && !self.has_children(mother1_h.as_deref())?
             && let Some(h) = &mother1_h
         {
             self.families_seen.insert(h.clone());
@@ -834,10 +805,10 @@ impl RecurseDown<'_> {
             && mother1.is_some()
             && let Some(h) = &mother1_h
         {
-            self.recurse_if(h, 1).map_err(report_error)?;
+            self.recurse_if(h, 1)?;
         }
         if let Some(family2) = &family2 {
-            let family2_l = self.add_family(0, family2, None).map_err(report_error)?;
+            let family2_l = self.add_family(0, family2, None)?;
             let family2_box = pick(&family2_l, self.inlc_marr);
             let line = self.boxes[family2_box]
                 .line_to
@@ -845,10 +816,10 @@ impl RecurseDown<'_> {
             self.lines[line].end.insert(0, mother1_b);
         }
         if let Some(h) = &mother2_h {
-            self.recurse_if(h, 0).map_err(report_error)?;
+            self.recurse_if(h, 0)?;
         }
         if let Some(h) = &father2_h {
-            self.recurse_if(h, 0).map_err(report_error)?;
+            self.recurse_if(h, 0)?;
         }
         Ok(())
     }
@@ -858,7 +829,7 @@ impl RecurseDown<'_> {
 fn names(locale: &ReportLocale, persons: &[Person]) -> Result<Vec<String>, ReportError> {
     persons
         .iter()
-        .map(|p| locale.name_display.display(p).map_err(report_error))
+        .map(|p| locale.name_display.display(p).map_err(ReportError::from))
         .collect()
 }
 
@@ -940,15 +911,18 @@ fn persons_of(
     handles
         .iter()
         .flatten()
-        .map(|h| database.get_person_from_handle(h).map_err(report_error))
+        .map(|h| {
+            database
+                .get_person_from_handle(h)
+                .map_err(ReportError::from)
+        })
         .collect()
 }
 
 /// `DescendantTitleBase.get_parents`.
 fn get_parents(database: &dyn ReadDb, family_id: &str) -> Result<Vec<Person>, ReportError> {
     let family = database
-        .get_family_from_saga_id(family_id)
-        .map_err(report_error)?
+        .get_family_from_saga_id(family_id)?
         .ok_or_else(|| {
             ReportError::new(&format!("Family {family_id} is not in the Database"), "")
         })?;
@@ -963,7 +937,7 @@ fn main_parents(database: &dyn ReadDb, person: &Person) -> Result<Vec<Person>, R
     let Some(h) = person.get_main_parents_family_handle() else {
         return Ok(Vec::new());
     };
-    let family = database.get_family_from_handle(h).map_err(report_error)?;
+    let family = database.get_family_from_handle(h)?;
     persons_of(
         database,
         &[family.father_handle.clone(), family.mother_handle.clone()],
@@ -985,12 +959,9 @@ fn calc_title(
         mark_text: None,
     };
     let center = || -> Result<Person, ReportError> {
-        database
-            .get_person_from_saga_id(center_id)
-            .map_err(report_error)?
-            .ok_or_else(|| {
-                ReportError::new(&format!("Person {center_id} is not in the Database"), "")
-            })
+        database.get_person_from_saga_id(center_id)?.ok_or_else(|| {
+            ReportError::new(&format!("Person {center_id} is not in the Database"), "")
+        })
     };
     Ok(match title_type {
         0 => Title {
@@ -1052,8 +1023,7 @@ fn calc_title(
         }
         _ => {
             let family = database
-                .get_family_from_saga_id(center_id)
-                .map_err(report_error)?
+                .get_family_from_saga_id(center_id)?
                 .ok_or_else(|| {
                     ReportError::new(&format!("Family {center_id} is not in the Database"), "")
                 })?;
@@ -1121,11 +1091,8 @@ pub fn make_canvas(
         &center_id,
     )?;
     let note = if value_of(menu, "inc_note").truth() {
-        let subst = SubstKeywords::new(database, locale, &locale.name_display, None, None)
-            .map_err(report_error)?;
-        let text = subst
-            .replace_and_clean(&lines_value(menu, "note_disp"))
-            .map_err(report_error)?;
+        let subst = SubstKeywords::new(database, locale, &locale.name_display, None, None)?;
+        let text = subst.replace_and_clean(&lines_value(menu, "note_disp"))?;
         Some((text, get_int("note_place")))
     } else {
         None

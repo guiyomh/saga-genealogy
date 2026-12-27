@@ -8,6 +8,7 @@ use std::path::{Path, PathBuf};
 
 use saga_calc::ReadDb;
 use saga_calc::tool::duplicaterecords::subjects;
+use saga_db::file::UnknownVariable;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::citationbase::CitationBase;
@@ -154,7 +155,7 @@ impl Document {
         let media = db.get_media_from_handle(handle).ok()?;
         let path = media.get_path().clone();
         let file = match paths.full_path(&path) {
-            Err(variable) => FileState::Unresolved { variable },
+            Err(UnknownVariable(variable)) => FileState::Unresolved { variable },
             Ok(full_path) if Path::new(&full_path).is_file() => FileState::Found {
                 size: imageutil::image_size(Path::new(&full_path)),
                 full_path,

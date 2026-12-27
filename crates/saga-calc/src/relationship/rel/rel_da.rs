@@ -7,6 +7,7 @@
 //! Not ported: `get_parents`, which nothing in Gramps 6 calls (old API), the `__main__` test code, and the module tables `_level_name`, `_parents_level`, `_father_level`, `_mother_level`, `_son_level`, `_daughter_level`, `_sister_level`, `_brother_level`, `_nephew_level` and `_niece_level`, which only `get_parents` reads or nothing reads at all.
 
 use crate::relationship::{Language, MALE, Raise};
+use saga_model::person::Gender;
 
 /// `RelationshipCalculator`.
 #[derive(Debug, Default, Clone, Copy)]
@@ -77,7 +78,7 @@ fn get_direct_ancestor(rel_string: &[char]) -> String {
 }
 
 /// `get_direct_descendant`.
-fn get_direct_descendant(person: i64, rel_string: &[char]) -> String {
+fn get_direct_descendant(person: Gender, rel_string: &[char]) -> String {
     let mut result: Vec<&str> = Vec::new();
     for &rel in rel_string.iter().rev().skip(1) {
         result.push(if rel == 'f' { "sønne" } else { "datter" });
@@ -88,7 +89,7 @@ fn get_direct_descendant(person: i64, rel_string: &[char]) -> String {
 
 /// `get_two_way_rel`.
 fn get_two_way_rel(
-    person: i64,
+    person: Gender,
     first_rel_string: &[char],
     second_rel_string: &[char],
 ) -> Result<String, Raise> {
@@ -122,7 +123,7 @@ fn get_two_way_rel(
 fn get_relationship(
     second_rel: &[char],
     first_rel: &[char],
-    other_person: i64,
+    other_person: Gender,
 ) -> Result<String, Raise> {
     if first_rel.is_empty() {
         if second_rel.is_empty() {
@@ -142,8 +143,8 @@ impl Language for RelationshipCalculator {
         &self,
         _ga: i64,
         _gb: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         reltocommon_a: &str,
         reltocommon_b: &str,
         _only_birth: bool,
@@ -156,8 +157,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         _sib_type: i64,
-        _gender_a: i64,
-        gender_b: i64,
+        _gender_a: Gender,
+        gender_b: Gender,
         _in_law_a: bool,
         _in_law_b: bool,
     ) -> Result<String, Raise> {

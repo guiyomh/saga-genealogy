@@ -2,6 +2,7 @@
 //!
 //! A Saga addition (`port/notes.md`, M7): Gramps shows a place on a map only in the Geography view (gramps/plugins/view/geoplaces.py, over osm-gps-map). Saga draws a small map with a marker in the place's detail panel when the place has coordinates. The tiles come from OpenStreetMap's standard tile server (`saga_net::osm_tiles`) and follow its tile usage policy (<https://operations.osmfoundation.org/policies/tiles/>): a User-Agent that names Saga, one download at a time, a disk cache kept 30 days (the policy asks for 7 at least) and shared by every tree, a stale tile used when the server cannot be reached, a tile that failed not asked again in the same run, and the attribution "© OpenStreetMap contributors" on the map.
 
+use crate::failure::Failure;
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 use std::sync::Mutex;
@@ -102,14 +103,14 @@ pub fn fetch_with(cache: &Path, id: TileId, download: bool) -> Option<PathBuf> {
     path.is_file().then_some(path)
 }
 
-fn get(path: &Path, id: TileId) -> Result<(), String> {
+fn get(path: &Path, id: TileId) -> Result<(), Failure> {
     let bytes = saga_net::osm_tiles::download(id.z, id.x, id.y)?;
     if image::guess_format(&bytes).ok() != Some(image::ImageFormat::Png) {
-        return Err("not a PNG".to_owned());
+        return Err("not a PNG".to_owned().into());
     }
     let dir = path.parent().ok_or("no folder")?;
-    std::fs::create_dir_all(dir).map_err(|e| e.to_string())?;
+    std::fs::create_dir_all(dir)?;
     let part = path.with_extension("part");
-    std::fs::write(&part, &bytes).map_err(|e| e.to_string())?;
-    std::fs::rename(&part, path).map_err(|e| e.to_string())
+    std::fs::write(&part, &bytes)?;
+    Ok(std::fs::rename(&part, path)?)
 }

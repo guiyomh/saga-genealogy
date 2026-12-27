@@ -11,6 +11,7 @@ use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
+use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::placebase::PlaceBase;
@@ -42,7 +43,7 @@ pub struct PersonEdit {
     pub given: Option<String>,
     /// The primary surname of the primary name.
     pub surname: Option<String>,
-    pub gender: Option<i64>,
+    pub gender: Option<Gender>,
     pub birth: VitalEdit,
     pub death: VitalEdit,
 }
@@ -251,7 +252,10 @@ pub fn save(db: &mut DbGeneric, prepared: Prepared) -> Result<Person, SaveError>
 }
 
 /// The people whose names hold every word of `text`, ignoring case, sorted by name: Gramps' rule `SearchName` on each word.
-pub fn search_people(db: &dyn ReadDb, text: &str) -> Result<Vec<Person>, String> {
+pub fn search_people(
+    db: &dyn ReadDb,
+    text: &str,
+) -> Result<Vec<Person>, saga_calc::filters::Error> {
     use saga_calc::filters::{GenericFilter, Namespace, rules::person::searchname};
     let words: Vec<&str> = text.split_whitespace().collect();
     if words.is_empty() {
@@ -262,10 +266,8 @@ pub fn search_people(db: &dyn ReadDb, text: &str) -> Result<Vec<Person>, String>
         filter.add_rule(searchname::CLASS.new_rule(vec![word.to_owned()], false, false));
     }
     let mut found = Vec::new();
-    for handle in filter.apply(db, None, false).map_err(|e| e.to_string())? {
-        let person = db
-            .get_person_from_handle(&handle)
-            .map_err(|e| e.to_string())?;
+    for handle in filter.apply(db, None, false)? {
+        let person = db.get_person_from_handle(&handle)?;
         let key = saga_calc::display_name::displayer()
             .display(&person)
             .unwrap_or_default();

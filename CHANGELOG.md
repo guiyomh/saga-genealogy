@@ -8,6 +8,24 @@ What changes for you from one version to the next, the latest first. The files t
 
 - The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
 
+### Corrections
+
+- A source or citation whose save was refused, then saved again, no longer has its note twice.
+- A tree that an import could not read stays open as it was, where it could be left empty and locked.
+- **Check and Repair** that stops on an error changes nothing; before, half of its corrections could be written by the next change.
+- **Undo** that fails leaves the change to undo, and says so.
+- A tree closed by an error is no longer left locked.
+- A record that cannot be read is reported as an error of the file, not as a missing record.
+- Someone taken out of a shared tree is told so when they save, instead of "the connection is lost".
+- The settings of sharing (`sharing.json`) that cannot be read are kept aside instead of being replaced by empty ones.
+- On the command line, a report asked with 0 generations is made with one; an export, a report or a tool that fails ends the command with code 1, so that a script can tell.
+
+### Safety
+
+- The images handed to the handwriting reader are copied in a file that only you can read.
+- The libraries Saga uses to encrypt a shared tree and to read XML files are updated for the flaws known in them.
+- Saga only asks for web addresses (`http`, `https`), and bounds what it accepts from another computer, from an assistant and from the handwriting reader.
+
 ## 0.2.0 (December 2026)
 
 Your trees, settings and filters of version 0.1.0 are kept as they are.

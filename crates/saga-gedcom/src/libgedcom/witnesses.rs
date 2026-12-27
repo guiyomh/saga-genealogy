@@ -48,7 +48,7 @@ pub fn role_from_rela(rela: Option<&str>) -> EventRoleType {
     }
 }
 
-impl GedcomParser {
+impl GedcomParser<'_> {
     /// Saga: `ASSO` under an event. Gramps calls `__ignore`.
     pub fn event_asso(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         let data = line.data.to_str();

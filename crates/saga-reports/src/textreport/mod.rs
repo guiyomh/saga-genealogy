@@ -22,6 +22,7 @@ pub mod summary;
 pub mod tableofcontents;
 pub mod tagreport;
 
+use crate::docgen::DocFormat;
 use crate::menu::Menu;
 use saga_calc::pyvalue::PyValue;
 
@@ -63,16 +64,19 @@ pub(crate) fn preferences_name_format() -> i64 {
 }
 
 /// The text formats Saga writes, by extension, with the description of their registration (gramps/plugins/docgen/docgen.gpr.py), in Gramps' order. ODF, RTF and LaTeX stay `later` (`port/plans/etape-8.md`).
-pub const TEXT_FORMATS: [(&str, &str); 3] = [
-    ("txt", "Generates documents in plain text format (.txt)."),
-    ("html", "Generates documents in HTML format."),
-    ("pdf", "Generates documents in PDF format (.pdf)."),
+pub const TEXT_FORMATS: [(DocFormat, &str); 3] = [
+    (
+        DocFormat::Txt,
+        "Generates documents in plain text format (.txt).",
+    ),
+    (DocFormat::Html, "Generates documents in HTML format."),
+    (DocFormat::Pdf, "Generates documents in PDF format (.pdf)."),
 ];
 
-/// Write a text report into a new document of `format` (an extension of [`TEXT_FORMATS`]) at `filename`, as `cl_report` does: the document made with the style sheet and the paper (and, for plain text, its document options), the `css` file of HTML, the researcher `creator` as its creator, opened, written by `write`, closed. A report error comes back as its two messages; an error of the file as the first.
+/// Write a text report into a new document of `format` (one of [`TEXT_FORMATS`]) at `filename`, as `cl_report` does: the document made with the style sheet and the paper (and, for plain text, its document options), the `css` file of HTML, the researcher `creator` as its creator, opened, written by `write`, closed. A report error comes back as its two messages; an error of the file as the first.
 #[allow(clippy::too_many_arguments)]
 pub fn write_document(
-    format: &str,
+    format: DocFormat,
     style_sheet: &crate::docgen::StyleSheet,
     paper: &crate::docgen::PaperStyle,
     doc_options: Option<&crate::report::options::DocOptions>,
@@ -84,16 +88,17 @@ pub fn write_document(
     ) -> Result<(), crate::report::ReportError>,
 ) -> Result<(), (String, String)> {
     let mut doc: Box<dyn crate::docgen::TextDoc> = match format {
-        "html" => {
+        DocFormat::Html => {
             let mut doc = crate::docgen::htmldoc::HtmlDoc::new(style_sheet, Some(paper.clone()));
             doc.set_css_filename(css);
             Box::new(doc)
         }
-        "pdf" => Box::new(crate::docgen::pdfdoc::PdfDoc::new(
+        DocFormat::Pdf => Box::new(crate::docgen::pdfdoc::PdfDoc::new(
             style_sheet,
             Some(paper.clone()),
         )),
-        _ => Box::new(crate::docgen::asciidoc::AsciiDoc::new(
+        // A text report has no SVG: asked for one, it is written as plain text, as any format it does not have.
+        DocFormat::Txt | DocFormat::Svg => Box::new(crate::docgen::asciidoc::AsciiDoc::new(
             style_sheet,
             Some(paper.clone()),
             doc_options,

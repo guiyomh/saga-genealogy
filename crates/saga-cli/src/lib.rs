@@ -2,6 +2,8 @@
 //!
 //! `saga -i FILE -e FILE` imports and exports as `gramps -i FILE -e FILE` does; `saga -i FILE -C family.saga` imports into a new family tree, and `saga -O family.saga -e FILE` exports it. The entry point Gramps has in gramps/grampsapp.py (`run`), which chooses between the graphical and the command line session, is [`run`] here, reduced to the command line. Saga adds commands of its own (`saga export`, `saga person`…), in [`commands`].
 
+// Outside tests, what cannot fail says why with `expect`, and what can fail returns its error.
+#![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
 pub mod arghandler;

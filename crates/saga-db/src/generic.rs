@@ -4,6 +4,7 @@
 //!
 //! Ported so far (`port/notes.md`, M3 and M5): add, commit, get, has, remove, iterate, ID templates, metadata and what `load` and `close` read and write there, bookmarks, researcher, name groups, tags by name, transactions with rollback, the reference map and its records in transactions, undo and redo (`crate::undoredo`), the object signals, the surname list, gender statistics, the sets of custom types. `rebuild_secondary`, `reindex_reference_map` and `request_rebuild` (M6, for the rebuild tools). Sorted handle lists (`get_handles_sorted`) and the place tree iteration (`iter_raw_place_tree_data`), M5's end.
 
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::fmt;
 use std::path::{Path, PathBuf};
@@ -36,9 +37,48 @@ use crate::dbconst::{ALL_KEYS, ObjKey, REFERENCE_KEY, TXNADD, TXNDEL, TXNUPD};
 use crate::exceptions::DbException;
 use crate::id::{create_id, random_float_string};
 use crate::pyformat::{PyFormatError, int_of_digits, isdigit, percent_int};
-use crate::storage::{MemoryStorage, Storage};
+use crate::storage::{MemoryStorage, Storage, StorageError};
 use crate::txn::{DbTxn, reference_row};
 use crate::undoredo::{DbUndo, Sigs, undo_sigs};
+
+/// The value of a storage operation whose caller has no error to return: on a failure, the default value, and the error is kept in `fault`. A write that fails this way fails its transaction at the commit; `DbGeneric::transaction_begin` forgets a failure met before it, which is none of the new transaction's business. Reads by handle and iterations do not come here: they return their error (`port/notes.md`, M9).
+pub(crate) fn note<T: Default>(
+    fault: &RefCell<Option<StorageError>>,
+    result: Result<T, StorageError>,
+) -> T {
+    result.unwrap_or_else(|err| {
+        fault.borrow_mut().get_or_insert(err);
+        T::default()
+    })
+}
+
+/// An open transaction and its database ([`DbGeneric::transaction`]). Dropped without [`Transaction::commit`], it is rolled back, so that no path out of a function leaves a transaction open.
+pub struct Transaction<'db> {
+    db: &'db mut DbGeneric,
+    trans: DbTxn,
+    open: bool,
+}
+
+impl Transaction<'_> {
+    /// The database and the transaction, for the calls that take both.
+    pub fn parts(&mut self) -> (&mut DbGeneric, &mut DbTxn) {
+        (self.db, &mut self.trans)
+    }
+
+    /// `transaction_commit`. On an error the transaction is rolled back.
+    pub fn commit(mut self) -> Result<(), DbError> {
+        self.open = false;
+        self.db.transaction_commit(&mut self.trans)
+    }
+}
+
+impl Drop for Transaction<'_> {
+    fn drop(&mut self) {
+        if self.open {
+            self.db.transaction_abort(&mut self.trans);
+        }
+    }
+}
 
 /// The errors Gramps raises from the database.
 #[derive(Debug, Clone, PartialEq)]
@@ -50,7 +90,7 @@ pub enum DbError {
     /// The `TypeError` or `ValueError` of an ID template that `_validated_id_prefix` let through.
     Format(PyFormatError),
     /// An error of the storage: the `sqlite3.Error` of Gramps' backend.
-    Storage(String),
+    Storage(StorageError),
     /// An exception of gramps/gen/db/exceptions.py.
     Exception(DbException),
     /// A file that is not a Saga tree (no Saga metadata, or not SQLite).
@@ -86,6 +126,12 @@ impl fmt::Display for DbError {
 }
 
 impl std::error::Error for DbError {}
+
+impl From<StorageError> for DbError {
+    fn from(err: StorageError) -> Self {
+        DbError::Storage(err)
+    }
+}
 
 impl From<StateError> for DbError {
     fn from(err: StateError) -> Self {
@@ -212,6 +258,8 @@ pub struct DbGeneric {
     media_copies: Option<String>,
     /// `self.transaction is not None`: a transaction is open.
     in_transaction: bool,
+    /// The first storage error met by an operation that cannot return one (see [`note`]).
+    pub(crate) fault: RefCell<Option<StorageError>>,
     templates: Vec<IdTemplate>,
     /// `undodb`.
     pub undodb: DbUndo,
@@ -229,6 +277,8 @@ pub struct DbGeneric {
     bm_changes: u64,
     /// `_directory`: the `.saga` file, for a tree on disk.
     save_path: Option<PathBuf>,
+    /// This tree wrote the lock beside its file, and removes it when it closes. A copy read in memory, or a tree opened read-only, did not, and leaves alone the lock of whoever holds the file.
+    holds_lock: bool,
     pub readonly: bool,
     pub name_formats: Vec<Value>,
     pub owner: Researcher,
@@ -241,6 +291,16 @@ pub struct DbGeneric {
     pub repo_bookmarks: DbBookmarks,
     pub media_bookmarks: DbBookmarks,
     pub note_bookmarks: DbBookmarks,
+}
+
+/// A tree that holds the lock of its file and is dropped without [`DbGeneric::close`] is closed all the same: its bookmarks and counters are written and its lock is removed, so that an error path that lets the tree go does not leave it locked. An error of that close has nobody to go to; call `close` to see it.
+impl Drop for DbGeneric {
+    fn drop(&mut self) {
+        if self.holds_lock {
+            self.abort_open_transaction();
+            let _ = self.close();
+        }
+    }
 }
 
 impl Default for DbGeneric {
@@ -347,6 +407,7 @@ impl DbGeneric {
             combined: false,
             media_copies: None,
             in_transaction: false,
+            fault: RefCell::new(None),
             templates: vec![
                 IdTemplate {
                     prefix: String::new(),
@@ -363,6 +424,7 @@ impl DbGeneric {
             features: IndexMap::new(),
             bm_changes: 0,
             save_path: None,
+            holds_lock: false,
             readonly: false,
             name_formats: Vec::new(),
             owner: Researcher::default(),
@@ -390,11 +452,12 @@ impl DbGeneric {
         let storage = crate::sqlite::SqliteStorage::open(path, readonly)?;
         if !readonly {
             crate::utils::write_lock_file(path)
-                .map_err(|err| DbError::Storage(format!("{}: {err}", path.display())))?;
+                .map_err(|err| StorageError::Io(format!("{}: {err}", path.display())))?;
         }
         let mut db = Self::with_storage(Box::new(storage));
         db.readonly = readonly;
         db.save_path = Some(path.to_owned());
+        db.holds_lock = !readonly;
         Ok(db)
     }
 
@@ -416,8 +479,9 @@ impl DbGeneric {
             return Err(err);
         }
         crate::utils::write_lock_file(path)
-            .map_err(|err| DbError::Storage(format!("{}: {err}", path.display())))?;
+            .map_err(|err| StorageError::Io(format!("{}: {err}", path.display())))?;
         db.save_path = Some(path.to_owned());
+        db.holds_lock = true;
         Ok(db)
     }
 
@@ -428,8 +492,7 @@ impl DbGeneric {
 
     /// `get_dbname`: the title of the tree, from its metadata (Gramps reads `name.txt`).
     pub fn get_dbname(&self) -> Option<String> {
-        self.storage
-            .get_metadata(NAME_KEY)
+        note(&self.fault, self.storage.get_metadata(NAME_KEY))
             .and_then(|v| v.as_str().map(str::to_owned))
     }
 
@@ -504,7 +567,7 @@ impl DbGeneric {
             Value::Array(formats) => formats,
             _ => Vec::new(),
         };
-        if let Some(owner) = self.storage.get_metadata("researcher") {
+        if let Some(owner) = note(&self.fault, self.storage.get_metadata("researcher")) {
             let mut researcher = Researcher::default();
             if researcher.set_object_state(&owner).is_ok() {
                 self.owner = researcher;
@@ -521,7 +584,7 @@ impl DbGeneric {
             self.bookmarks_mut(name).load(handles);
         }
         for key in CUSTOM_KEYS {
-            let values: IndexSet<String> = match self.storage.get_metadata(key) {
+            let values: IndexSet<String> = match note(&self.fault, self.storage.get_metadata(key)) {
                 Some(Value::Array(items)) => items
                     .iter()
                     .filter_map(|v| v.as_str().map(str::to_owned))
@@ -530,7 +593,8 @@ impl DbGeneric {
             };
             self.custom_types.insert(key, values);
         }
-        self.gender_stats = GenderStats::new(Some(self.storage.get_gender_stats()));
+        self.gender_stats =
+            GenderStats::new(Some(note(&self.fault, self.storage.get_gender_stats())));
         for (key, _) in DEFAULT_TEMPLATES {
             let index = self
                 .get_metadata(map_index_key(key), Value::from(0))
@@ -553,7 +617,10 @@ impl DbGeneric {
             self.set_metadata(key, values);
         }
         if self.has_changed > 0 {
-            self.storage.save_gender_stats(&self.gender_stats.stats);
+            note(
+                &self.fault,
+                self.storage.save_gender_stats(&self.gender_stats.stats),
+            );
         }
         for (key, _) in DEFAULT_TEMPLATES {
             let index = self.templates[key.index()].map_index;
@@ -594,9 +661,9 @@ impl DbGeneric {
         self.storage.as_ref()
     }
 
-    /// The first storage error since the last call (`port/notes.md`, M5).
+    /// The first storage error met since the last call by an operation that cannot return one ([`note`]).
     pub fn take_storage_error(&mut self) -> Option<DbError> {
-        self.storage.take_error().map(DbError::Storage)
+        self.fault.get_mut().take().map(DbError::Storage)
     }
 
     /// Write the whole tree in a new file at `path`, a tree of its own named `title`, while this one stays open; `autobackup_of` marks it as an automatic backup of that tree. A Saga addition.
@@ -615,35 +682,30 @@ impl DbGeneric {
         }
         self.storage.save_copy(path)?;
         let mut copy = crate::sqlite::SqliteStorage::open(path, false)?;
-        copy.set_metadata(NAME_KEY, &Value::from(title));
+        copy.set_metadata(NAME_KEY, &Value::from(title))?;
         let mark = autobackup_of.map_or(
             Value::Null,
             |of| serde_json::json!({"of": of.to_string_lossy(), "at": crate::clock::time()}),
         );
-        copy.set_metadata(AUTOBACKUP_KEY, &mark);
-        let error = copy.take_error();
-        copy.close();
-        match error.or_else(|| copy.take_error()) {
-            Some(err) => Err(DbError::Storage(err)),
-            None => Ok(()),
-        }
+        copy.set_metadata(AUTOBACKUP_KEY, &mark)?;
+        Ok(copy.close()?)
     }
 
-    /// `close`: write the attributes into the metadata, close the storage, then remove the lock of a tree opened for writing (Gramps removes it whatever the mode). Returns the first storage error, if any.
+    /// `close`: write the attributes into the metadata, close the storage, then remove the lock this tree wrote (Gramps removes it whatever the mode). Returns the first storage error, if any.
     pub fn close(&mut self) -> Result<(), DbError> {
         if !self.readonly {
             self.set_all_metadata();
         }
         let error = self.take_storage_error();
-        self.storage.close();
+        let closed = self.storage.close();
         if let Some(path) = self.save_path.take()
-            && !self.readonly
+            && std::mem::take(&mut self.holds_lock)
         {
             crate::utils::clear_lock_file(&path);
         }
-        match error.or_else(|| self.take_storage_error()) {
+        match error {
             Some(err) => Err(err),
-            None => Ok(()),
+            None => Ok(closed?),
         }
     }
 
@@ -727,17 +789,17 @@ impl DbGeneric {
 
     /// `_has_handle`.
     pub fn has_handle(&self, key: ObjKey, handle: &str) -> bool {
-        self.storage.has_handle(key, handle)
+        note(&self.fault, self.storage.has_handle(key, handle))
     }
 
     /// `_has_saga_id`.
     pub fn has_saga_id(&self, key: ObjKey, saga_id: &str) -> bool {
-        key != ObjKey::Tag && self.storage.has_secondary(key, saga_id)
+        key != ObjKey::Tag && note(&self.fault, self.storage.has_secondary(key, saga_id))
     }
 
     /// `_get_raw_data`: the stored state.
     pub fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value> {
-        self.storage.get_raw_data(key, handle)
+        note(&self.fault, self.storage.get_raw_data(key, handle))
     }
 
     /// `_get_raw_from_id_data`.
@@ -745,7 +807,10 @@ impl DbGeneric {
         if key == ObjKey::Tag {
             return None;
         }
-        self.storage.get_raw_from_secondary(key, saga_id)
+        note(
+            &self.fault,
+            self.storage.get_raw_from_secondary(key, saga_id),
+        )
     }
 
     /// `_get_from_handle`: a `HandleError` for an empty or unknown handle.
@@ -753,7 +818,7 @@ impl DbGeneric {
         if handle.is_empty() {
             return Err(DbError::Handle("Handle is empty".to_owned()));
         }
-        match self.get_raw_data(T::KEY, handle) {
+        match self.storage.get_raw_data(T::KEY, handle)? {
             Some(data) => from_state(&data),
             None => Err(DbError::Handle(format!("Handle {handle} not found"))),
         }
@@ -761,7 +826,10 @@ impl DbGeneric {
 
     /// `get_<class>_from_saga_id`: `None` when no object has that ID.
     pub fn get_from_saga_id<T: DbObject>(&self, saga_id: &str) -> Result<Option<T>, DbError> {
-        match self.get_raw_from_id_data(T::KEY, saga_id) {
+        if T::KEY == ObjKey::Tag {
+            return Ok(None);
+        }
+        match self.storage.get_raw_from_secondary(T::KEY, saga_id)? {
             Some(data) => from_state(&data).map(Some),
             None => Ok(None),
         }
@@ -769,7 +837,7 @@ impl DbGeneric {
 
     /// `get_<class>_handles` with `sort_handles=False`: in handle order, as SQLite reads the primary key index.
     pub fn get_handles(&self, key: ObjKey) -> Vec<Handle> {
-        self.storage.get_handles(key)
+        note(&self.fault, self.storage.get_handles(key))
     }
 
     /// `get_<class>_handles(sort_handles=True, locale)` of gramps/plugins/db/dbapi/dbapi.py: the handles sorted as Gramps' SQL sorts them, with `sort_key` giving the locale's collation key of a string (Gramps' `locale.strcoll` compares those keys). People by surname, citations by page, sources and places by title, media by description, tags by name, all with the collation; families by the father's surname, else the mother's, compared byte by byte (Gramps' `COLLATE` applies to the last term only), then by the father's given name with the collation. A missing value sorts first, as SQLite's `NULL`; ties keep table order. Events, repositories and notes have no sorted list: their handles come unsorted.
@@ -788,7 +856,8 @@ impl DbGeneric {
             _ => return self.get_handles(key),
         };
         let mut rows: Vec<(Option<String>, Handle)> = self
-            .iter_raw_data(key)
+            .raw_rows(key)
+            .into_iter()
             .map(|(handle, data)| {
                 let value = match column {
                     None => Some(crate::storage::person_names(&data).1),
@@ -804,7 +873,8 @@ impl DbGeneric {
     /// The family list of [`DbGeneric::get_handles_sorted`].
     fn get_family_handles_sorted(&self, sort_key: &dyn Fn(&str) -> String) -> Vec<Handle> {
         let names: HashMap<Handle, (String, String)> = self
-            .iter_raw_data(ObjKey::Person)
+            .raw_rows(ObjKey::Person)
+            .into_iter()
             .map(|(handle, data)| (handle, crate::storage::person_names(&data)))
             .collect();
         let parent = |data: &Value, role: &str| {
@@ -815,7 +885,8 @@ impl DbGeneric {
         // ((surname, given name key), handle)
         type Row = ((Option<String>, Option<String>), Handle);
         let mut rows: Vec<Row> = self
-            .iter_raw_data(ObjKey::Family)
+            .raw_rows(ObjKey::Family)
+            .into_iter()
             .map(|(handle, data)| {
                 let father = parent(&data, "father_handle");
                 let mother = parent(&data, "mother_handle");
@@ -833,30 +904,40 @@ impl DbGeneric {
 
     /// `_get_saga_ids`: in ID order, as SQLite reads the `saga_id` index.
     pub fn get_saga_ids(&self, key: ObjKey) -> Vec<String> {
-        self.storage.get_saga_ids(key)
+        note(&self.fault, self.storage.get_saga_ids(key))
     }
 
     /// `_get_number_of`.
     pub fn get_number_of(&self, key: ObjKey) -> usize {
-        self.storage.get_number_of(key)
+        note(&self.fault, self.storage.get_number_of(key))
     }
 
     /// `_iter_objects`: every object of a class, in insertion order.
     pub fn iter_objects<T: DbObject>(&self) -> impl Iterator<Item = Result<T, DbError>> + '_ {
         self.storage
             .iter_raw_data(T::KEY)
-            .map(|(_, data)| from_state(&data))
+            .map(|row| from_state(&row?.1))
     }
 
     /// `_iter_raw_data`: `(handle, state)` in insertion order.
-    pub fn iter_raw_data(&self, key: ObjKey) -> impl Iterator<Item = (Handle, Value)> + '_ {
-        self.storage.iter_raw_data(key)
+    pub fn iter_raw_data(
+        &self,
+        key: ObjKey,
+    ) -> impl Iterator<Item = Result<(Handle, Value), DbError>> + '_ {
+        self.storage
+            .iter_raw_data(key)
+            .map(|row| row.map_err(DbError::from))
+    }
+
+    /// Every row of a table, for the lists whose callers have no error to return ([`note`]).
+    fn raw_rows(&self, key: ObjKey) -> Vec<(Handle, Value)> {
+        note(&self.fault, self.storage.iter_raw_data(key).collect())
     }
 
     /// `_iter_raw_place_tree_data` of gramps/plugins/db/dbapi/dbapi.py (`get_place_tree_cursor`): the places enclosed by no place, then depth first the places each one encloses, the places of one parent in table order, as `SELECT ... WHERE enclosed_by = ?` reads them. A place is enclosed by the place of its first place reference, as the `enclosed_by` column holds.
     pub fn iter_raw_place_tree_data(&self) -> impl Iterator<Item = (Handle, Value)> + use<> {
         let mut enclosed: HashMap<String, Vec<(Handle, Value)>> = HashMap::new();
-        for (handle, data) in self.iter_raw_data(ObjKey::Place) {
+        for (handle, data) in self.raw_rows(ObjKey::Place) {
             let by = data["placeref_list"]
                 .get(0)
                 .and_then(|r| r["ref"].as_str())
@@ -877,7 +958,7 @@ impl DbGeneric {
 
     /// `_iter_handles`: the handles of a table, as `SELECT handle` reads them (sorted).
     pub fn iter_handles(&self, key: ObjKey) -> impl Iterator<Item = Handle> + use<> {
-        self.storage.get_handles(key).into_iter()
+        note(&self.fault, self.storage.get_handles(key)).into_iter()
     }
 
     /// `marriage_from_eventref_list` of gramps/gen/db/base.py: the first event of the list that is a marriage; an unknown event is skipped, where Gramps raises `HandleError`.
@@ -904,7 +985,7 @@ impl DbGeneric {
         {
             return Ok(Some(person));
         }
-        match self.storage.get_handles(ObjKey::Person).first() {
+        match self.storage.get_handles(ObjKey::Person)?.first() {
             Some(handle) => self.get_from_handle::<Person>(handle).map(Some),
             None => Ok(None),
         }
@@ -912,7 +993,7 @@ impl DbGeneric {
 
     /// `get_tag_from_name`.
     pub fn get_tag_from_name(&self, name: &str) -> Result<Option<Tag>, DbError> {
-        match self.storage.get_raw_from_secondary(ObjKey::Tag, name) {
+        match self.storage.get_raw_from_secondary(ObjKey::Tag, name)? {
             Some(data) => from_state(&data).map(Some),
             None => Ok(None),
         }
@@ -922,7 +1003,9 @@ impl DbGeneric {
 
     /// `transaction_begin`, with the new `DbTxn`: `BEGIN`.
     pub fn transaction_begin(&mut self, msg: &str, batch: bool) -> DbTxn {
-        self.storage.begin();
+        // A failure met before this transaction is not its own.
+        self.fault.get_mut().take();
+        note(&self.fault, self.storage.begin());
         self.in_transaction = true;
         DbTxn::new(msg, batch)
     }
@@ -930,21 +1013,21 @@ impl DbGeneric {
     /// `transaction_commit`: `COMMIT`, then the signals of the objects the transaction changed (unless batch), then the transaction goes to the undo database. A storage error met since `transaction_begin` rolls the transaction back and is returned (`port/notes.md`, M5). What the others changed meanwhile goes with it when `save_since` was called (`crate::combine`), and the watch of the tree, if any, may refuse it (`crate::changes`).
     pub fn transaction_commit(&mut self, transaction: &mut DbTxn) -> Result<(), DbError> {
         self.in_transaction = false;
-        if let Some(err) = self.storage.take_error() {
-            self.storage.rollback();
+        if let Some(err) = self.fault.get_mut().take() {
+            self.roll_back();
             transaction.forget();
             return Err(DbError::Storage(err));
         }
         if let Some(since) = self.since.take()
             && let Err(err) = self.combine(transaction, &since)
         {
-            self.storage.rollback();
+            self.roll_back();
             transaction.forget();
             return Err(err);
         }
         let change = self.watched(transaction, false);
         if let Err(err) = self.ask_watch(change.as_ref()) {
-            self.storage.rollback();
+            self.roll_back();
             transaction.forget();
             return Err(err);
         }
@@ -960,15 +1043,15 @@ impl DbGeneric {
     /// The part of `transaction_commit` that writes: `COMMIT`, then the signals.
     pub(crate) fn write_transaction(&mut self, transaction: &mut DbTxn) -> Result<(), DbError> {
         self.in_transaction = false;
-        if let Some(err) = self.storage.take_error() {
-            self.storage.rollback();
+        if let Some(err) = self.fault.get_mut().take() {
+            self.roll_back();
             transaction.forget();
             return Err(DbError::Storage(err));
         }
-        self.storage.commit();
-        if let Some(err) = self.storage.take_error() {
+        if let Err(err) = self.storage.commit() {
+            self.roll_back();
             transaction.forget();
-            return Err(DbError::Storage(err));
+            return Err(err.into());
         }
         if !transaction.batch {
             for (signal, handles) in commit_signals(transaction) {
@@ -981,10 +1064,15 @@ impl DbGeneric {
 
     /// `transaction_abort`: `ROLLBACK`; the transaction forgets its records, and the storage its error, which the next transaction would else fail on.
     pub fn transaction_abort(&mut self, transaction: &mut DbTxn) {
-        self.storage.take_error();
-        self.storage.rollback();
+        self.roll_back();
         self.in_transaction = false;
         transaction.forget();
+    }
+
+    /// `ROLLBACK`, with the failure that led to it forgotten. A rollback that fails itself has nothing more to undo: the error the caller reports is the one that made it roll back.
+    fn roll_back(&mut self) {
+        self.fault.get_mut().take();
+        let _ = self.storage.rollback();
     }
 
     /// `with DbTxn(msg, db) as trans:` around `body`: committed when `body` succeeds, aborted when it fails (`DbTxn.__exit__`). Prefer it to `transaction_begin`, whose caller must abort by itself.
@@ -993,16 +1081,46 @@ impl DbGeneric {
         msg: &str,
         body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
     ) -> Result<R, E> {
-        let mut trans = self.transaction_begin(msg, false);
-        match body(self, &mut trans) {
-            Ok(result) => {
-                self.transaction_commit(&mut trans)?;
-                Ok(result)
-            }
-            Err(err) => {
-                self.transaction_abort(&mut trans);
-                Err(err)
-            }
+        self.scoped(msg, false, body)
+    }
+
+    /// [`DbGeneric::with_txn`] for a batch transaction, which emits no signal per object and whose caller asks for a rebuild (`DbTxn(msg, db, batch=True)`).
+    pub fn with_batch_txn<R, E: From<DbError>>(
+        &mut self,
+        msg: &str,
+        body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
+    ) -> Result<R, E> {
+        self.scoped(msg, true, body)
+    }
+
+    fn scoped<R, E: From<DbError>>(
+        &mut self,
+        msg: &str,
+        batch: bool,
+        body: impl FnOnce(&mut Self, &mut DbTxn) -> Result<R, E>,
+    ) -> Result<R, E> {
+        let mut transaction = self.transaction(msg, batch);
+        let (db, trans) = transaction.parts();
+        let result = body(db, trans)?;
+        transaction.commit()?;
+        Ok(result)
+    }
+
+    /// A transaction that aborts itself: rolled back when it is dropped without [`Transaction::commit`], on an early return as on a panic.
+    pub fn transaction(&mut self, msg: &str, batch: bool) -> Transaction<'_> {
+        let trans = self.transaction_begin(msg, batch);
+        Transaction {
+            db: self,
+            trans,
+            open: true,
+        }
+    }
+
+    /// `ROLLBACK` of the transaction that is open, if any, for a caller that no longer holds its `DbTxn`. The undo history is untouched: an open transaction is not in it yet.
+    pub fn abort_open_transaction(&mut self) {
+        if self.in_transaction {
+            self.roll_back();
+            self.in_transaction = false;
         }
     }
 
@@ -1042,25 +1160,27 @@ impl DbGeneric {
     /// `_txn_begin`: `BEGIN`, unless a transaction is open.
     fn txn_begin(&mut self) {
         if !self.in_transaction {
-            self.storage.begin();
+            // A failure met before this replay is not its own.
+            self.fault.get_mut().take();
+            note(&self.fault, self.storage.begin());
         }
     }
 
     /// `_txn_commit`: `COMMIT`, unless a transaction is open; a storage error rolls back and is returned, as Gramps' `_txn_abort` after an exception.
     fn txn_commit(&mut self) -> Result<(), DbError> {
-        if let Some(err) = self.storage.take_error() {
+        if let Some(err) = self.fault.get_mut().take() {
             if !self.in_transaction {
-                self.storage.rollback();
+                self.roll_back();
             }
             return Err(DbError::Storage(err));
         }
-        if !self.in_transaction {
-            self.storage.commit();
+        if !self.in_transaction
+            && let Err(err) = self.storage.commit()
+        {
+            self.roll_back();
+            return Err(err.into());
         }
-        match self.storage.take_error() {
-            Some(err) => Err(DbError::Storage(err)),
-            None => Ok(()),
-        }
+        Ok(())
     }
 
     /// `get_undodb`.
@@ -1085,7 +1205,11 @@ impl DbGeneric {
         }
         let result = self.replay(&txn, true);
         self.tell_watch(change.as_ref(), result.is_ok());
-        self.undodb.redoq.push_back(txn);
+        match result {
+            Ok(()) => self.undodb.redoq.push_back(txn),
+            // Nothing was undone: the transaction is still the next one to undo.
+            Err(_) => self.undodb.undoq.push_back(txn),
+        }
         result.map(|()| true)
     }
 
@@ -1106,7 +1230,11 @@ impl DbGeneric {
         }
         let result = self.replay(&txn, false);
         self.tell_watch(change.as_ref(), result.is_ok());
-        self.undodb.undoq.push_back(txn);
+        match result {
+            Ok(()) => self.undodb.undoq.push_back(txn),
+            // Nothing was redone: the transaction is still the next one to redo.
+            Err(_) => self.undodb.redoq.push_back(txn),
+        }
         result.map(|()| true)
     }
 
@@ -1141,26 +1269,31 @@ impl DbGeneric {
                     .push(record.handle.clone());
             }
         }
+        // The screens are told once the replay is written, not before: a replay that fails changed nothing.
+        self.txn_commit()?;
         for (signal, handles) in undo_sigs(&sigs, undo) {
             self.emit_handles(&signal, &handles);
         }
-        self.txn_commit()
+        Ok(())
     }
 
     /// `undo_reference`: put back or take away a row of the reference table.
     pub fn undo_reference(&mut self, data: Option<&Value>, obj_handle: &str, ref_handle: &str) {
         match data.and_then(reference_row) {
-            Some(row) => self.storage.insert_reference(&row),
-            None => self.storage.delete_reference(obj_handle, ref_handle),
+            Some(row) => note(&self.fault, self.storage.insert_reference(&row)),
+            None => note(
+                &self.fault,
+                self.storage.delete_reference(obj_handle, ref_handle),
+            ),
         }
     }
 
     /// `undo_data`: put back or take away an object's state.
     pub fn undo_data(&mut self, data: Option<&Value>, handle: &str, key: ObjKey) {
         match data {
-            Some(data) => self.storage.put(key, handle, data),
+            Some(data) => note(&self.fault, self.storage.put(key, handle, data)),
             None => {
-                self.storage.remove(key, handle);
+                note(&self.fault, self.storage.remove(key, handle));
             }
         }
     }
@@ -1179,8 +1312,8 @@ impl DbGeneric {
         obj.set_change_time(time as i64);
         let handle = obj.handle().cloned().unwrap_or_default();
         let new_data = obj.get_object_state();
-        let old_data = self.storage.get_raw_data(T::KEY, &handle);
-        self.storage.put(T::KEY, &handle, &new_data);
+        let old_data = note(&self.fault, self.storage.get_raw_data(T::KEY, &handle));
+        note(&self.fault, self.storage.put(T::KEY, &handle, &new_data));
         self.update_backlinks(obj, &handle, trans);
         if !trans.batch {
             let kind = if old_data.is_some() { TXNUPD } else { TXNADD };
@@ -1259,9 +1392,9 @@ impl DbGeneric {
         let existing = if trans.batch {
             Vec::new()
         } else {
-            self.storage.get_references(handle)
+            note(&self.fault, self.storage.get_references(handle))
         };
-        self.storage.delete_references(handle);
+        note(&self.fault, self.storage.delete_references(handle));
         let mut current: Vec<(String, Handle)> = Vec::new();
         for reference in obj.get_referenced_handles_recursively() {
             if !current.contains(&reference) {
@@ -1278,7 +1411,7 @@ impl DbGeneric {
             )
         };
         for reference in &current {
-            self.storage.insert_reference(&row(reference));
+            note(&self.fault, self.storage.insert_reference(&row(reference)));
         }
         if !trans.batch {
             for reference in current.iter().filter(|r| !existing.contains(r)) {
@@ -1308,8 +1441,7 @@ impl DbGeneric {
         handle: &str,
         include_classes: Option<&[&str]>,
     ) -> Vec<(String, Handle)> {
-        self.storage
-            .find_backlinks(handle)
+        note(&self.fault, self.storage.find_backlinks(handle))
             .into_iter()
             .filter(|(obj_class, _)| {
                 include_classes.is_none_or(|classes| classes.contains(&obj_class.as_str()))
@@ -1319,11 +1451,14 @@ impl DbGeneric {
 
     /// `_do_remove` and `_remove_backlinks` of `DBAPI`: the object's rows of the reference table go first, recorded unless batch, then the object.
     pub fn remove(&mut self, key: ObjKey, handle: &str, trans: &mut DbTxn) {
-        if self.readonly || handle.is_empty() || !self.storage.has_handle(key, handle) {
+        if self.readonly
+            || handle.is_empty()
+            || !note(&self.fault, self.storage.has_handle(key, handle))
+        {
             return;
         }
-        let references = self.storage.get_references(handle);
-        self.storage.delete_references(handle);
+        let references = note(&self.fault, self.storage.get_references(handle));
+        note(&self.fault, self.storage.delete_references(handle));
         if !trans.batch {
             let class = key.class_name();
             for (ref_class, ref_handle) in references {
@@ -1336,7 +1471,7 @@ impl DbGeneric {
                 trans.add_reference(TXNDEL, handle.to_owned(), ref_handle, Some(&row), None);
             }
         }
-        if let Some(data) = self.storage.remove(key, handle)
+        if let Some(data) = note(&self.fault, self.storage.remove(key, handle))
             && !trans.batch
         {
             trans.add(key.number(), TXNDEL, handle.to_owned(), Some(data), None);
@@ -1359,18 +1494,21 @@ impl DbGeneric {
                     }
                 }
                 for (ref_class, ref_handle) in references {
-                    db.storage.insert_reference(&(
-                        handle.clone(),
-                        class.to_owned(),
-                        ref_handle,
-                        ref_class,
-                    ));
+                    note(
+                        &db.fault,
+                        db.storage.insert_reference(&(
+                            handle.clone(),
+                            class.to_owned(),
+                            ref_handle,
+                            ref_class,
+                        )),
+                    );
                 }
             }
             Ok(())
         }
         self.txn_begin();
-        self.storage.clear_references();
+        note(&self.fault, self.storage.clear_references());
         let result = (|| {
             table::<Person>(self)?;
             table::<Family>(self)?;
@@ -1385,7 +1523,7 @@ impl DbGeneric {
         })();
         if let Err(err) = result {
             if !self.in_transaction {
-                self.storage.rollback();
+                self.roll_back();
             }
             return Err(err);
         }
@@ -1410,14 +1548,15 @@ impl DbGeneric {
             ObjKey::Note,
             ObjKey::Tag,
         ] {
-            for handle in self.storage.get_handles(key) {
-                if let Some(data) = self.storage.get_raw_data(key, &handle) {
-                    self.storage.put(key, &handle, &data);
+            for handle in note(&self.fault, self.storage.get_handles(key)) {
+                if let Some(data) = note(&self.fault, self.storage.get_raw_data(key, &handle)) {
+                    note(&self.fault, self.storage.put(key, &handle, &data));
                 }
             }
         }
         self.txn_commit()?;
-        self.gender_stats = GenderStats::new(Some(self.storage.get_gender_stats()));
+        self.gender_stats =
+            GenderStats::new(Some(note(&self.fault, self.storage.get_gender_stats())));
         Ok(())
     }
 
@@ -1443,22 +1582,22 @@ impl DbGeneric {
 
     /// `get_surname_list` of `DBAPI`: the distinct surnames of the person table, sorted.
     pub fn get_surname_list(&self) -> Vec<String> {
-        self.storage.get_surname_list()
+        note(&self.fault, self.storage.get_surname_list())
     }
 
     /// The rows of the interface's person list (handle, Gramps ID, surname, given name, gender) in table order, read from the `person` table's columns without the people's JSON. Saga's addition (`port/notes.md`, M7).
     pub fn get_person_list_rows(&self) -> Vec<crate::storage::PersonListRow> {
-        self.storage.get_person_list_rows()
+        note(&self.fault, self.storage.get_person_list_rows())
     }
 
     /// `get_gender_stats` of `DBAPI`: the statistics stored at the last `close`.
     pub fn get_gender_stats(&self) -> IndexMap<String, saga_model::genderstats::NameCounts> {
-        self.storage.get_gender_stats()
+        note(&self.fault, self.storage.get_gender_stats())
     }
 
     /// `save_gender_stats` of `DBAPI`: replace the stored statistics.
     pub fn save_gender_stats(&mut self, stats: &GenderStats) {
-        self.storage.save_gender_stats(&stats.stats);
+        note(&self.fault, self.storage.save_gender_stats(&stats.stats));
     }
 
     /// The set of custom types stored under a metadata key (`event_names`, `fattr_names`…), in insertion order.
@@ -1560,24 +1699,26 @@ impl DbGeneric {
 
     /// `_get_metadata`: `default` when absent (Gramps' `"_"` default, an empty list, is `Value::Array`).
     pub fn get_metadata(&self, key: &str, default: Value) -> Value {
-        self.storage.get_metadata(key).unwrap_or(default)
+        note(&self.fault, self.storage.get_metadata(key)).unwrap_or(default)
     }
 
     /// `_set_metadata`.
     pub fn set_metadata(&mut self, key: &str, value: Value) {
-        self.storage.set_metadata(key, &value);
+        note(&self.fault, self.storage.set_metadata(key, &value));
     }
 
     /// `_get_metadata_keys`.
     pub fn get_metadata_keys(&self) -> Vec<String> {
-        self.storage.get_metadata_keys()
+        note(&self.fault, self.storage.get_metadata_keys())
     }
 
     /// `get_default_handle`.
     pub fn get_default_handle(&self) -> Option<Handle> {
-        self.storage
-            .get_metadata("default-person-handle")
-            .and_then(|v| v.as_str().map(str::to_owned))
+        note(
+            &self.fault,
+            self.storage.get_metadata("default-person-handle"),
+        )
+        .and_then(|v| v.as_str().map(str::to_owned))
     }
 
     /// `set_default_person_handle`.
@@ -1610,8 +1751,7 @@ impl DbGeneric {
 
     /// The media path the tree keeps.
     pub fn own_mediapath(&self) -> Option<String> {
-        self.storage
-            .get_metadata("media-path")
+        note(&self.fault, self.storage.get_metadata("media-path"))
             .and_then(|v| v.as_str().map(str::to_owned))
     }
 
@@ -1634,24 +1774,23 @@ impl DbGeneric {
 
     /// `get_name_group_keys`: sorted by name.
     pub fn get_name_group_keys(&self) -> Vec<String> {
-        self.storage.get_name_group_keys()
+        note(&self.fault, self.storage.get_name_group_keys())
     }
 
     /// `get_name_group_mapping`: the group of a surname, or the surname itself.
     pub fn get_name_group_mapping(&self, surname: &str) -> String {
-        self.storage
-            .get_name_group(surname)
+        note(&self.fault, self.storage.get_name_group(surname))
             .unwrap_or_else(|| surname.to_owned())
     }
 
     /// `has_name_group_key`.
     pub fn has_name_group_key(&self, key: &str) -> bool {
-        self.storage.get_name_group(key).is_some()
+        note(&self.fault, self.storage.get_name_group(key)).is_some()
     }
 
     /// `set_name_group_mapping`: `None` removes the mapping.
     pub fn set_name_group_mapping(&mut self, name: &str, group: Option<&str>) {
-        self.storage.set_name_group(name, group);
+        note(&self.fault, self.storage.set_name_group(name, group));
         self.emit(
             "person-groupname-rebuild",
             &[

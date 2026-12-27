@@ -609,7 +609,7 @@ pub fn layout(chart: &GraphChart, theme: &Theme, spacing: Spacing) -> GraphLayou
                 }
                 if k > 0 {
                     let prev = &us[k - 1];
-                    let (p, a) = (*prev.last().unwrap(), unit[0]);
+                    let (p, a) = (prev[prev.len() - 1], unit[0]);
                     let span = v[p] - v[prev[0]];
                     seps.push(span + across[p] / 2.0 + gap(p, a) + across[a] / 2.0);
                 }

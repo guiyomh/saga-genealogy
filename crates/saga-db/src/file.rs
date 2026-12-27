@@ -314,8 +314,20 @@ pub fn relative_path(original: &str, base: &str) -> String {
     join(&rel_list)
 }
 
-/// Python `str.format(**environment)` for the simple `{NAME}` fields `expand_path` documents. A doubled brace is a literal brace; an unknown name is a `KeyError` in Gramps, returned here as `Err(name)`.
-fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, String> {
+/// A media path names a `{VARIABLE}` that the environment does not set: the `KeyError` of Gramps' `expand_path`. The field is the name of the variable.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct UnknownVariable(pub String);
+
+impl std::fmt::Display for UnknownVariable {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        write!(f, "unknown variable in a path: {}", self.0)
+    }
+}
+
+impl std::error::Error for UnknownVariable {}
+
+/// Python `str.format(**environment)` for the simple `{NAME}` fields `expand_path` documents. A doubled brace is a literal brace; an unknown name is a `KeyError` in Gramps, returned here as [`UnknownVariable`].
+fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, UnknownVariable> {
     let mut out = String::new();
     let mut chars = path.chars().peekable();
     while let Some(c) = chars.next() {
@@ -344,7 +356,7 @@ fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, St
                 };
                 match vars.get(&name) {
                     Some(value) => out.push_str(value),
-                    None => return Err(name),
+                    None => return Err(UnknownVariable(name)),
                 }
             }
             _ => out.push(c),
@@ -354,7 +366,7 @@ fn format_vars(path: &str, vars: &BTreeMap<String, String>) -> Result<String, St
 }
 
 /// `expand_path`: expand `{NAME}` variables from the environment and Gramps' `ENV`, then, if asked, make the path absolute and normal.
-pub fn expand_path(path: &str, normalize: bool, env: &FileEnv) -> Result<String, String> {
+pub fn expand_path(path: &str, normalize: bool, env: &FileEnv) -> Result<String, UnknownVariable> {
     let mut vars = env.vars.clone();
     vars.entry("SAGAHOME".to_owned())
         .or_insert_with(|| env.user_home.clone());
@@ -384,7 +396,7 @@ pub fn media_path(
     db: &DbGeneric,
     save_path: Option<&str>,
     env: &FileEnv,
-) -> Result<String, String> {
+) -> Result<String, UnknownVariable> {
     expand_media_path(db.get_mediapath().as_deref(), save_path, env)
 }
 
@@ -393,7 +405,7 @@ pub fn expand_media_path(
     mpath: Option<&str>,
     save_path: Option<&str>,
     env: &FileEnv,
-) -> Result<String, String> {
+) -> Result<String, UnknownVariable> {
     if let Some(dir) = mpath.and_then(|m| m.strip_prefix(SHARED_MEDIA)) {
         return Ok(dir.to_owned());
     }
@@ -418,7 +430,7 @@ pub fn media_path_full(
     filename: &str,
     save_path: Option<&str>,
     env: &FileEnv,
-) -> Result<String, String> {
+) -> Result<String, UnknownVariable> {
     expand_media_path_full(db.get_mediapath().as_deref(), filename, save_path, env)
 }
 
@@ -430,7 +442,7 @@ pub fn expand_media_path_full(
     filename: &str,
     save_path: Option<&str>,
     env: &FileEnv,
-) -> Result<String, String> {
+) -> Result<String, UnknownVariable> {
     let url = filename.starts_with("http://") || filename.starts_with("https://");
     if let Some(dir) = mpath
         .and_then(|m| m.strip_prefix(SHARED_MEDIA))
@@ -642,7 +654,10 @@ mod tests {
             expand_path("{GRAMPSHOME}/x", true, &env),
             Ok("/home/u/x".to_owned())
         );
-        assert_eq!(expand_path("{NOPE}", false, &env), Err("NOPE".to_owned()));
+        assert_eq!(
+            expand_path("{NOPE}", false, &env),
+            Err(UnknownVariable("NOPE".to_owned()))
+        );
         assert_eq!(
             expand_media_path(Some("media"), Some("/db/tree"), &env),
             Ok("/db/tree/media".to_owned())

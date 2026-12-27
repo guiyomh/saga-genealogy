@@ -6,6 +6,7 @@ use std::io::Write;
 
 use saga_calc::cast::get_type_converter;
 use saga_calc::config::{UserDirs, config, user_dirs};
+use saga_calc::pyconv::PyException;
 use saga_calc::pyvalue::PyValue;
 
 use crate::getopt::{GetoptError, getopt};
@@ -362,7 +363,7 @@ impl ArgParser {
 }
 
 /// `-c config.setting[:value]`: show a setting and, with a value, change it (`DEFAULT` for its default). `Ok(true)` when Gramps must quit after the parse; `Err` for the exceptions Gramps does not catch.
-fn config_option(value: &str, err: &mut dyn Write) -> Result<bool, String> {
+fn config_option(value: &str, err: &mut dyn Write) -> Result<bool, PyException> {
     if value.is_empty() {
         return Ok(false);
     }

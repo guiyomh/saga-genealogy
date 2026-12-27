@@ -76,8 +76,8 @@ impl std::error::Error for ParseError {}
 /// The result of a handler.
 pub type PResult<T = ()> = Result<T, ParseError>;
 
-/// A handler of a parse table: `func(line, state)`.
-pub type Handler = fn(&mut GedcomParser, &mut GedLine, &mut CurrentState) -> PResult;
+/// A handler of a parse table: `func(line, state)`, for a parser of the tree borrowed for `'db`.
+pub type Handler<'db> = fn(&mut GedcomParser<'db>, &mut GedLine, &mut CurrentState) -> PResult;
 
 /// What `user.info` receives at the end of the import: the summary and the messages.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -116,8 +116,8 @@ pub fn find_from_handle(saga_id: &str, table: &mut IndexMap<String, String>) -> 
 }
 
 /// `GedcomParser`.
-pub struct GedcomParser {
-    pub dbase: DbGeneric,
+pub struct GedcomParser<'db> {
+    pub dbase: &'db mut DbGeneric,
     pub trans: DbTxn,
     pub msgs: Msgs,
     pub import_researcher: bool,
@@ -190,10 +190,10 @@ pub fn dirname(path: &str) -> String {
     saga_model::path::dirname(path).to_owned()
 }
 
-impl GedcomParser {
+impl<'db> GedcomParser<'db> {
     /// `GedcomParser(dbase, ifile, filename, user, stage_one, default_source, default_tag_format)`. The tag format is already expanded by `time.strftime`.
     pub fn new(
-        dbase: DbGeneric,
+        dbase: &'db mut DbGeneric,
         data: &[u8],
         filename: &str,
         stage_one: &GedcomStageOne,
@@ -239,7 +239,8 @@ impl GedcomParser {
             None => None,
         };
         let mut place_names: IndexMap<String, Vec<String>> = IndexMap::new();
-        for (handle, val) in dbase.iter_raw_data(ObjKey::Place) {
+        for row in dbase.iter_raw_data(ObjKey::Place) {
+            let (handle, val) = row?;
             let title = val
                 .get("title")
                 .and_then(serde_json::Value::as_str)
@@ -325,27 +326,27 @@ impl GedcomParser {
 
     /// `self.pid_map[gid]`.
     pub fn pid(&mut self, gid: &str) -> PResult<String> {
-        Ok(self.pid_map.get(&mut self.dbase, gid)?)
+        Ok(self.pid_map.get(self.dbase, gid)?)
     }
     /// `self.fid_map[gid]`.
     pub fn fid(&mut self, gid: &str) -> PResult<String> {
-        Ok(self.fid_map.get(&mut self.dbase, gid)?)
+        Ok(self.fid_map.get(self.dbase, gid)?)
     }
     /// `self.sid_map[gid]`.
     pub fn sid(&mut self, gid: &str) -> PResult<String> {
-        Ok(self.sid_map.get(&mut self.dbase, gid)?)
+        Ok(self.sid_map.get(self.dbase, gid)?)
     }
     /// `self.oid_map[gid]`.
     pub fn oid(&mut self, gid: &str) -> PResult<String> {
-        Ok(self.oid_map.get(&mut self.dbase, gid)?)
+        Ok(self.oid_map.get(self.dbase, gid)?)
     }
     /// `self.rid_map[gid]`.
     pub fn rid(&mut self, gid: &str) -> PResult<String> {
-        Ok(self.rid_map.get(&mut self.dbase, gid)?)
+        Ok(self.rid_map.get(self.dbase, gid)?)
     }
     /// `self.nid_map[gid]`.
     pub fn nid(&mut self, gid: &str) -> PResult<String> {
-        Ok(self.nid_map.get(&mut self.dbase, gid)?)
+        Ok(self.nid_map.get(self.dbase, gid)?)
     }
 
     /// `parse_gedcom_file`.
@@ -388,7 +389,7 @@ impl GedcomParser {
             self.dbase.add_source(&mut src, &mut self.trans, true)?;
         }
         self.place_import
-            .generate_hierarchy(&mut self.dbase, &mut self.trans)?;
+            .generate_hierarchy(self.dbase, &mut self.trans)?;
         self.check_xref()?;
         let message = if self.msgs.number_of_errors == 0 {
             tr("GEDCOM import report: No errors detected")
@@ -585,7 +586,7 @@ impl GedcomParser {
         match self.find_place(&title, first.as_ref(), Some(&placerefs))? {
             None => {
                 let mut place = sub_place.borrow().clone();
-                let place_title = self.pd.display(&self.dbase, Some(&place), None, None)?;
+                let place_title = self.pd.display(&*self.dbase, Some(&place), None, None)?;
                 let location =
                     pf.borrow()
                         .load_place(&mut self.place_import, &mut place, &place_title);
@@ -604,7 +605,7 @@ impl GedcomParser {
             Some(mut place) => {
                 let acquisition = sub_place.borrow().clone();
                 place.merge(&acquisition);
-                let place_title = self.pd.display(&self.dbase, Some(&place), None, None)?;
+                let place_title = self.pd.display(&*self.dbase, Some(&place), None, None)?;
                 let location =
                     pf.borrow()
                         .load_place(&mut self.place_import, &mut place, &place_title);
@@ -641,7 +642,7 @@ impl GedcomParser {
         }
         // An invalid variable in the media path raises in Gramps; Saga looks no further.
         let Ok(mpath) =
-            saga_db::file::media_path(&self.dbase, None, &saga_db::file::FileEnv::from_process())
+            saga_db::file::media_path(self.dbase, None, &saga_db::file::FileEnv::from_process())
         else {
             return (false, fullname);
         };
@@ -840,7 +841,12 @@ impl GedcomParser {
     }
 
     /// `__parse_level`: call the handler of each line of the level, `default` for the tokens the table lacks.
-    pub fn parse_level(&mut self, state: &mut CurrentState, map: Tbl, default: Handler) -> PResult {
+    pub fn parse_level(
+        &mut self,
+        state: &mut CurrentState,
+        map: Tbl,
+        default: Handler<'db>,
+    ) -> PResult {
         loop {
             let mut line = self.get_next_line()?;
             if line.level < state.level {
@@ -916,7 +922,7 @@ impl GedcomParser {
 
     /// `__check_xref`: create the objects referenced but missing, and fix the family links that do not point back.
     pub fn check_xref(&mut self) -> PResult {
-        let explanation = create_explanation_note(&mut self.dbase)?;
+        let explanation = create_explanation_note(self.dbase)?;
         let expl_handle = explanation.handle.clone().unwrap_or_default();
         self.explanation = Some(explanation);
         self.missing_references = 0;
@@ -975,7 +981,7 @@ impl GedcomParser {
                         commit_unknown(db, trans, obj, time);
                     };
                 make_unknown(
-                    &mut self.dbase,
+                    self.dbase,
                     &mut self.trans,
                     obj,
                     &expl_handle,

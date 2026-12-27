@@ -235,18 +235,43 @@ fn ascii_uri(url: &str) -> String {
         .collect()
 }
 
+/// Why the pages could not be written as a PDF document.
+#[derive(Debug, Clone, PartialEq)]
+pub enum PdfError {
+    /// A page whose width or height, in millimetres, is not a size of paper (zero, negative, not a number).
+    PageSize { width: f32, height: f32 },
+    /// The PDF library refused the document; the field is what it says.
+    Document(String),
+}
+
+impl std::fmt::Display for PdfError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::PageSize { width, height } => {
+                write!(f, "invalid page size {width} × {height} mm")
+            }
+            Self::Document(error) => f.write_str(error),
+        }
+    }
+}
+
+impl std::error::Error for PdfError {}
+
 /// The pages as one PDF document.
-pub fn write(pages: &[Page]) -> Result<Vec<u8>, String> {
+pub fn write(pages: &[Page]) -> Result<Vec<u8>, PdfError> {
     write_linked(pages, &[])
 }
 
 /// [`write`], with the addresses `urls` that the links of the texts name (`Link::Url`). A link to an address or a page that is not there is left out.
-pub fn write_linked(pages: &[Page], urls: &[String]) -> Result<Vec<u8>, String> {
+pub fn write_linked(pages: &[Page], urls: &[String]) -> Result<Vec<u8>, PdfError> {
     let fonts = Fonts::new();
     let mut document = Document::new();
     for page in pages {
         let settings = PageSettings::from_wh(page.width * PT_PER_MM, page.height * PT_PER_MM)
-            .ok_or_else(|| format!("invalid page size {} × {} mm", page.width, page.height))?;
+            .ok_or(PdfError::PageSize {
+                width: page.width,
+                height: page.height,
+            })?;
         let mut kpage = document.start_page_with(settings);
         let mut surface = kpage.surface();
         surface.push_transform(&KTransform::from_scale(PT_PER_MM, PT_PER_MM));
@@ -297,5 +322,7 @@ pub fn write_linked(pages: &[Page], urls: &[String]) -> Result<Vec<u8>, String> 
         }
         kpage.finish();
     }
-    document.finish().map_err(|e| format!("{e:?}"))
+    document
+        .finish()
+        .map_err(|e| PdfError::Document(format!("{e:?}")))
 }

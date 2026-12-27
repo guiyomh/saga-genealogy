@@ -7,6 +7,7 @@ pub mod basedoc;
 pub mod docbackend;
 pub mod drawdoc;
 pub mod fontstyle;
+pub mod format;
 pub mod graphdoc;
 pub mod graphicstyle;
 pub mod htmldoc;
@@ -22,6 +23,7 @@ pub mod textdoc;
 pub use basedoc::{BaseDoc, Doc};
 pub use drawdoc::DrawDoc;
 pub use fontstyle::{FONT_MONOSPACE, FONT_SANS_SERIF, FONT_SERIF, FontStyle};
+pub use format::DocFormat;
 pub use graphicstyle::{DASHED, DOTTED, GraphicsStyle, SOLID};
 pub use paperstyle::{PAPER_LANDSCAPE, PAPER_PORTRAIT, PaperSize, PaperStyle};
 pub use paragraphstyle::{

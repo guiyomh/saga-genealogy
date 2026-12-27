@@ -31,6 +31,8 @@ saga-net = { path = "../saga-net" }
 saga-reports = { path = "../saga-reports" }
 saga-transcribe = { path = "../saga-transcribe" }
 saga-usecases = { path = "../saga-usecases" }
+# The JSON-RPC messages of the server for AI assistants (`mcp`).
+serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
 
 [dev-dependencies]

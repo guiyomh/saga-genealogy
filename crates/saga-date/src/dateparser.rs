@@ -261,40 +261,12 @@ pub fn generate_variants(months: &[Vec<Lexeme>]) -> Vec<Vec<String>> {
 
 /// Python `int(text)` on a regular expression group: surrounding whitespace is allowed, and any Unicode decimal digit counts, as `\d` matches them.
 fn py_int(text: &str) -> Result<i64, ParseError> {
-    let text = text.trim();
-    let mut value: i64 = 0;
-    let mut any = false;
-    for c in text.chars() {
-        let digit = decimal_value(c).ok_or_else(|| {
-            ParseError::Python(format!("ValueError: invalid literal for int(): '{text}'"))
-        })?;
-        value = value
-            .checked_mul(10)
-            .and_then(|v| v.checked_add(digit))
-            .ok_or_else(|| ParseError::Python("OverflowError".to_owned()))?;
-        any = true;
-    }
-    if !any {
-        return Err(ParseError::Python(format!(
-            "ValueError: invalid literal for int(): '{text}'"
-        )));
-    }
-    Ok(value)
-}
-
-/// The value of a Unicode decimal digit (general category Nd), for the scripts whose digits form a block starting at zero.
-fn decimal_value(c: char) -> Option<i64> {
-    const ZEROS: [u32; 37] = [
-        0x30, 0x660, 0x6F0, 0x7C0, 0x966, 0x9E6, 0xA66, 0xAE6, 0xB66, 0xBE6, 0xC66, 0xCE6, 0xD66,
-        0xDE6, 0xE50, 0xED0, 0xF20, 0x1040, 0x1090, 0x17E0, 0x1810, 0x1946, 0x19D0, 0x1A80, 0x1A90,
-        0x1B50, 0x1BB0, 0x1C40, 0x1C50, 0xA620, 0xA8D0, 0xA900, 0xA9D0, 0xAA50, 0xABF0, 0xFF10,
-        0x104A0,
-    ];
-    let code = c as u32;
-    ZEROS
-        .iter()
-        .find(|z| (**z..**z + 10).contains(&code))
-        .map(|z| i64::from(code - z))
+    saga_i18n::pystr::py_int(text).ok_or_else(|| {
+        ParseError::Python(format!(
+            "ValueError: invalid literal for int(): '{}'",
+            text.trim()
+        ))
+    })
 }
 
 /// `_get_int`: 0 for a group that did not take part.

@@ -48,6 +48,8 @@ struct Store {
     guests: Map<String, Value>,
     /// The trees joined, the last first.
     joined: Vec<Membership>,
+    /// The file is there and could not be read: it is not written over with what this session knows, which is less.
+    unreadable: bool,
 }
 
 impl Store {
@@ -56,9 +58,37 @@ impl Store {
     }
 
     fn load() -> Self {
-        let text = std::fs::read_to_string(Self::path()).unwrap_or_default();
-        let data: Value = serde_json::from_str(&text).unwrap_or_default();
+        Self::load_from(&Self::path())
+    }
+
+    /// The store of the file at `path`; an empty one when there is no file yet. A file that cannot be read is left alone, and one that is not what Saga wrote is kept aside, beside it, before a new one takes its place: both held the keys of the trees joined, which an empty store written over them would lose.
+    fn load_from(path: &Path) -> Self {
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => text,
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
+                return Store::default();
+            }
+            Err(error) => {
+                log::error!("{}: {error}", path.display());
+                return Store {
+                    unreadable: true,
+                    ..Store::default()
+                };
+            }
+        };
+        let data: Value = match serde_json::from_str(&text) {
+            Ok(data) => data,
+            Err(error) => {
+                let aside = path.with_extension("json.damaged");
+                log::error!("{}: {error}; kept as {}", path.display(), aside.display());
+                return Store {
+                    unreadable: std::fs::rename(path, &aside).is_err(),
+                    ..Store::default()
+                };
+            }
+        };
         Store {
+            unreadable: false,
             name: data["name"].as_str().map(str::to_owned),
             guests: data["guests"].as_object().cloned().unwrap_or_default(),
             joined: data["joined"]
@@ -71,10 +101,17 @@ impl Store {
     }
 
     fn save(&self) {
+        self.save_to(&Self::path());
+    }
+
+    fn save_to(&self, path: &Path) {
+        if self.unreadable {
+            return;
+        }
         let joined: Vec<Value> = self.joined.iter().map(Membership::to_json).collect();
         let data = json!({"name": self.name, "guests": self.guests, "joined": joined});
-        if let Err(error) = write_private(&Self::path(), &data.to_string()) {
-            log::error!("{}: {error}", Self::path().display());
+        if let Err(error) = write_private(path, &data.to_string()) {
+            log::error!("{}: {error}", path.display());
         }
     }
 
@@ -927,31 +964,21 @@ impl Workspace {
         let shown = matches!(&self.collaboration.role, Role::Guest(visit) if visit.shown);
         let ours = self.tree.as_ref().filter(|_| shown);
         let ours = ours.map(|tree| tree.path.clone());
-        let (tx, rx) = mpsc::channel();
         let file = path.clone();
-        std::thread::spawn(move || {
-            let read = match ours {
-                Some(ours) => SqliteStorage::differences(&ours, &file)
-                    .map(Copy::Differences)
-                    .map_err(|error| error.to_string()),
-                None => session::read_shared_tree(&file)
-                    .map(|tree| Copy::Tree(Box::new(tree)))
-                    .map_err(|error| error.message()),
-            };
-            let _ = tx.send(read);
+        let rx = crate::background::thread(move || match ours {
+            Some(ours) => SqliteStorage::differences(&ours, &file)
+                .map(Copy::Differences)
+                .map_err(|error| error.to_string()),
+            None => session::read_shared_tree(&file)
+                .map(|tree| Copy::Tree(Box::new(tree)))
+                .map_err(|error| error.message()),
         });
         cx.spawn_in(window, async move |this, cx| {
-            let result = loop {
-                match rx.try_recv() {
-                    Ok(result) => break result,
-                    Err(mpsc::TryRecvError::Empty) => {
-                        cx.background_executor()
-                            .timer(Duration::from_millis(10))
-                            .await;
-                    }
-                    Err(mpsc::TryRecvError::Disconnected) => return,
-                }
-            };
+            let result =
+                match crate::background::answer(&rx, Duration::from_millis(10), cx, |_| {}).await {
+                    Some(answer) => answer,
+                    None => return,
+                };
             let _ = this.update_in(cx, |this, window, cx| {
                 match &mut this.collaboration.role {
                     Role::Guest(visit) if visit.reading.as_ref() == Some(&path) => {}
@@ -1124,7 +1151,7 @@ impl Workspace {
         self.collaboration.toast = None;
         self.collaboration.holding = Holding::default();
         if let Some(tree) = &mut self.tree {
-            tree.db.set_watch(None);
+            saga_usecases::shared::watch(&mut tree.db, None);
         }
         match std::mem::replace(&mut self.collaboration.role, Role::Alone) {
             Role::Alone => {}
@@ -1160,5 +1187,37 @@ impl Workspace {
         {
             self.end_collaboration();
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A `sharing.json` that is not what Saga wrote is not written over: it is kept aside, and the store starts again beside it.
+    #[test]
+    fn a_damaged_store_is_kept_aside() {
+        let dir = std::env::temp_dir().join(format!("saga-sharing-store-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("sharing.json");
+        assert!(Store::load_from(&path).name.is_none());
+
+        std::fs::write(&path, "{\"name\": \"Anne\", \"joined\": [").unwrap();
+        let mut store = Store::load_from(&path);
+        assert!(!store.unreadable);
+        store.name = Some("Paul".to_owned());
+        store.save_to(&path);
+        let aside = std::fs::read_to_string(path.with_extension("json.damaged")).unwrap();
+        assert!(aside.contains("Anne"));
+        assert_eq!(Store::load_from(&path).name.as_deref(), Some("Paul"));
+
+        // A file that cannot be read at all, here a directory in its place, is left as it is.
+        let blocked = dir.join("blocked.json");
+        std::fs::create_dir(&blocked).unwrap();
+        let store = Store::load_from(&blocked);
+        assert!(store.unreadable);
+        store.save_to(&blocked);
+        assert!(blocked.is_dir());
+        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

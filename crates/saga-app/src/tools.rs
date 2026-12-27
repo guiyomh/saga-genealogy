@@ -19,7 +19,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use saga_calc::tool::ToolError;
-use saga_calc::tool::check::{self, Checked};
+use saga_calc::tool::check::Checked;
 use saga_calc::tool::duplicaterecords::{GroupKind, RecordGroup};
 use saga_calc::tool::geneanet::{Candidate, PlannedImage, PlannedPerson, Recording};
 use saga_calc::tool::normalizenames::{self, NameChange, Part};
@@ -243,7 +243,7 @@ pub fn error_text(error: &ToolError) -> String {
     match error {
         ToolError::File(variable) => {
             tr("The media path of the tree names %s, which is not set: the media files cannot be found.")
-                .replace("%s", variable)
+                .replace("%s", &variable.0)
         }
         _ => error.to_string(),
     }
@@ -251,10 +251,7 @@ pub fn error_text(error: &ToolError) -> String {
 
 /// `Check.__init__` in the window, once the user agreed to the corrections: the passes in one batch transaction; an error rolls it back. `None` when the tree is read-only. The dialog Gramps shows for each missing media file is not asked: the references are kept and listed, as from the command line.
 pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
-    check::repair(db, env).inspect_err(|_| {
-        // `DbTxn.__exit__` aborts the transaction on an exception: `check::repair` returns its error with the transaction open.
-        db.transaction_abort(&mut saga_db::txn::DbTxn::new("", true));
-    })
+    saga_usecases::tools::repair(db, env)
 }
 
 /// The name of a backup without its extension, as `ViewManager.__backup` writes it: `<tree name>-<%Y-%m-%d-%H-%M-%S>`, in the user's time zone; a path separator in the name becomes a hyphen.

@@ -13,6 +13,7 @@ use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::media::Media;
 use saga_model::note::Note;
+use saga_model::person::Gender;
 use saga_model::place::Place;
 use saga_model::repo::Repository;
 use saga_model::sagatype::SagaType;
@@ -111,7 +112,7 @@ pub fn text(db: &DbGeneric, conflict: &Conflict, value: &Value) -> Option<String
         ("event_ref_list" | "child_ref_list", value) => {
             return value.is_null().then(|| tr("Removed"));
         }
-        ("gender", value) => gender_name(value.as_i64()?),
+        ("gender", value) => gender_name(Gender::of_stored(value.as_i64()?)),
         ("private", Value::Bool(private)) => tr(if *private { "Private" } else { "Public" }),
         ("birth_ref_index" | "death_ref_index", Value::String(event)) => event_name(db, event),
         ("place", Value::String(handle)) if !handle.is_empty() => display_place::displayer()

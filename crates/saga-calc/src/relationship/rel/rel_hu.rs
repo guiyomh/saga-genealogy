@@ -7,6 +7,7 @@
 //! Not ported: `get_parents`, `is_fathermother_in_law` and `is_brothersister_in_law`, which nothing calls (old API), and the `__main__` test code, replaced by the oracle fixture.
 
 use crate::relationship::{FEMALE, Language, MALE, Raise};
+use saga_model::person::Gender;
 
 /// `get_father`.
 fn get_father(level: i64) -> String {
@@ -134,8 +135,8 @@ fn get_age_sister(level: i64) -> String {
 fn get_relationship(
     second_rel: i64,
     first_rel: i64,
-    orig_person: i64,
-    other_person: i64,
+    orig_person: Gender,
+    other_person: Gender,
     in_law_a: bool,
 ) -> Option<String> {
     // Gramps tests `in_law_a or in_law_a`.
@@ -224,8 +225,8 @@ impl Language for RelationshipCalculator {
         &self,
         ga: i64,
         gb: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         _reltocommon_a: &str,
         _reltocommon_b: &str,
         _only_birth: bool,
@@ -239,8 +240,8 @@ impl Language for RelationshipCalculator {
     fn get_sibling_relationship_string(
         &self,
         _sib_type: i64,
-        gender_a: i64,
-        gender_b: i64,
+        gender_a: Gender,
+        gender_b: Gender,
         in_law_a: bool,
         _in_law_b: bool,
     ) -> Result<String, Raise> {

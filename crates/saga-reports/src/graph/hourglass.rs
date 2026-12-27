@@ -54,10 +54,6 @@ fn html_escape(s: &str) -> String {
         .replace('\'', "&#x27;")
 }
 
-fn report_error(err: impl std::fmt::Display) -> ReportError {
-    ReportError::new(&err.to_string(), "")
-}
-
 fn saga_id(id: Option<&String>) -> String {
     id.cloned().unwrap_or_default()
 }
@@ -229,10 +225,7 @@ impl HourGlassReport<'_> {
         }
         let (head, tail) = (self.arrowheadstyle, self.arrowtailstyle);
         for family_handle in person.get_family_handle_list() {
-            let family = self
-                .db
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.db.get_family_from_handle(family_handle)?;
             self.add_family(&family)?;
             let family_id = saga_id(family.saga_id.as_ref());
             self.doc.add_link(
@@ -247,10 +240,7 @@ impl HourGlassReport<'_> {
                 let child_handle = child_ref.r#ref.clone().unwrap_or_default();
                 // Avoid going down paths twice when descendant cousins marry.
                 if self.used_people.insert(child_handle.clone()) {
-                    let child = self
-                        .db
-                        .get_person_from_handle(&child_handle)
-                        .map_err(report_error)?;
+                    let child = self.db.get_person_from_handle(&child_handle)?;
                     self.add_person(&child, 0)?;
                     self.doc.add_link(
                         &family_id,
@@ -287,10 +277,7 @@ impl HourGlassReport<'_> {
         };
         let (head, tail) = (self.arrowheadstyle, self.arrowtailstyle);
         let person_id = saga_id(person.saga_id.as_ref());
-        let family = self
-            .db
-            .get_family_from_handle(family_handle)
-            .map_err(report_error)?;
+        let family = self.db.get_family_from_handle(family_handle)?;
         let family_id = saga_id(family.saga_id.as_ref());
         self.add_family(&family)?;
         self.doc
@@ -309,10 +296,7 @@ impl HourGlassReport<'_> {
         {
             // Only one father per family.
             self.family_father.insert(family_handle.clone());
-            let father = self
-                .db
-                .get_person_from_handle(handle)
-                .map_err(report_error)?;
+            let father = self.db.get_person_from_handle(handle)?;
             self.add_person(&father, fathersosanumber)?;
             father_id = saga_id(father.saga_id.as_ref());
             self.doc
@@ -327,8 +311,7 @@ impl HourGlassReport<'_> {
         } else if self.family_father.contains(family_handle) && self.ahnentafelnum {
             let father = self
                 .db
-                .get_person_from_handle(father_handle.as_deref().unwrap_or_default())
-                .map_err(report_error)?;
+                .get_person_from_handle(father_handle.as_deref().unwrap_or_default())?;
             self.rewrite_sosa_number(&saga_id(father.saga_id.as_ref()), fathersosanumber);
         }
 
@@ -343,10 +326,7 @@ impl HourGlassReport<'_> {
         {
             // Only one mother per family.
             self.family_mother.insert(family_handle.clone());
-            let mother = self
-                .db
-                .get_person_from_handle(handle)
-                .map_err(report_error)?;
+            let mother = self.db.get_person_from_handle(handle)?;
             self.add_person(&mother, mothersosanumber)?;
             mother_id = saga_id(mother.saga_id.as_ref());
             self.doc
@@ -361,8 +341,7 @@ impl HourGlassReport<'_> {
         } else if self.family_mother.contains(family_handle) && self.ahnentafelnum {
             let mother = self
                 .db
-                .get_person_from_handle(mother_handle.as_deref().unwrap_or_default())
-                .map_err(report_error)?;
+                .get_person_from_handle(mother_handle.as_deref().unwrap_or_default())?;
             self.rewrite_sosa_number(&saga_id(mother.saga_id.as_ref()), mothersosanumber);
         }
 
@@ -399,16 +378,10 @@ impl HourGlassReport<'_> {
     /// `add_person`: the node of a person, whose id is the person's Gramps id.
     fn add_person(&mut self, person: &Person, sosanumber: u128) -> Result<(), ReportError> {
         let p_id = saga_id(person.saga_id.as_ref());
-        let name = html_escape(
-            &self
-                .locale
-                .name_display
-                .display(person)
-                .map_err(report_error)?,
-        );
+        let name = html_escape(&self.locale.name_display.display(person)?);
         let symbols = self.datesymbol.then(Symbols::new);
 
-        let birth_evt = get_birth_or_fallback(self.db, person, None).map_err(report_error)?;
+        let birth_evt = get_birth_or_fallback(self.db, person, None)?;
         let mut birth = match &birth_evt {
             Some(evt) => self.get_date(&evt.event.date),
             None => String::new(),
@@ -420,7 +393,7 @@ impl HourGlassReport<'_> {
             );
         }
 
-        let death_evt = get_death_or_fallback(self.db, person, None).map_err(report_error)?;
+        let death_evt = get_death_or_fallback(self.db, person, None)?;
         let mut death = match &death_evt {
             Some(evt) => self.get_date(&evt.event.date),
             None => String::new(),
@@ -465,7 +438,7 @@ impl HourGlassReport<'_> {
     fn add_family(&mut self, family: &Family) -> Result<(), ReportError> {
         let family_id = saga_id(family.saga_id.as_ref());
         let mut label = String::new();
-        if let Some(marriage) = find_marriage(self.db, family).map_err(report_error)? {
+        if let Some(marriage) = find_marriage(self.db, family)? {
             label = self.get_date(&marriage.date);
         }
         match (self.includeid, label.is_empty()) {
@@ -543,15 +516,12 @@ pub fn write_report(
     let get_bool = |name: &str| value_of(menu, name).truth();
     let get_str = |name: &str| value_of(menu, name).py_str();
     let pid = get_str("pid");
-    let center_person = database
-        .get_person_from_saga_id(&pid)
-        .map_err(report_error)?
-        .ok_or_else(|| {
-            ReportError::new(
-                &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
-                "",
-            )
-        })?;
+    let center_person = database.get_person_from_saga_id(&pid)?.ok_or_else(|| {
+        ReportError::new(
+            &tr("Person %s is not in the Database").replacen("%s", &pid, 1),
+            "",
+        )
+    })?;
     let arrow_str = get_str("arrow");
     let mut report = HourGlassReport {
         db: database,

@@ -4,7 +4,7 @@
 //!
 //! The file carries Saga's format version in its metadata (`saga_format_version`), checked at opening as `DbGeneric.load` checks Gramps' schema version.
 
-use std::cell::RefCell;
+use saga_model::person::Gender;
 use std::collections::VecDeque;
 use std::path::Path;
 
@@ -29,7 +29,9 @@ use serde_json::Value;
 use crate::dbconst::{ALL_KEYS, ObjKey};
 use crate::exceptions::DbException;
 use crate::generic::DbError;
-use crate::storage::{PersonListRow, ReferenceRow, Storage, person_names, secondary_column};
+use crate::storage::{
+    PersonListRow, ReferenceRow, Storage, StorageError, person_names, secondary_column,
+};
 
 /// `_()`: the Gramps translation of a message.
 fn tr(msgid: &str) -> String {
@@ -122,14 +124,16 @@ pub struct SqliteStorage {
     conn: Option<Connection>,
     /// The secondary columns of each table, in key order.
     columns: Vec<Vec<Column>>,
-    error: RefCell<Option<String>>,
 }
 
 impl SqliteStorage {
     /// A new tree at `path`, which must not exist: the schema, then the format version (`_create_schema`, and `load` for a new database).
     pub fn create(path: &Path) -> Result<Self, DbError> {
         if path.exists() {
-            return Err(DbError::Storage(format!("{}: file exists", path.display())));
+            return Err(DbError::Storage(StorageError::Io(format!(
+                "{}: file exists",
+                path.display()
+            ))));
         }
         let conn = Connection::open_with_flags(
             path,
@@ -137,7 +141,7 @@ impl SqliteStorage {
         )
         .map_err(storage_error)?;
         let storage = Self::from_connection(conn);
-        storage.create_schema().map_err(storage_error)?;
+        storage.create_schema()?;
         Ok(storage)
     }
 
@@ -145,17 +149,14 @@ impl SqliteStorage {
     pub fn in_memory() -> Result<Self, DbError> {
         let conn = Connection::open_in_memory().map_err(storage_error)?;
         let storage = Self::from_connection(conn);
-        storage.create_schema().map_err(storage_error)?;
+        storage.create_schema()?;
         Ok(storage)
     }
 
     /// An existing tree at `path`, read-only if asked: refused when it is not a Saga tree, or of a format this version does not read (`DbVersionError`); an older format would be upgraded here.
     pub fn open(path: &Path, readonly: bool) -> Result<Self, DbError> {
         if !path.is_file() {
-            return Err(DbError::Storage(format!(
-                "{}: no such file",
-                path.display()
-            )));
+            return Err(StorageError::Io(format!("{}: no such file", path.display())).into());
         }
         let flags = if readonly {
             OpenFlags::SQLITE_OPEN_READ_ONLY
@@ -174,8 +175,8 @@ impl SqliteStorage {
         }
         if !readonly {
             storage
-                .conn()
-                .and_then(|conn| conn.execute_batch(PERSON_LIST_INDEX))
+                .conn()?
+                .execute_batch(PERSON_LIST_INDEX)
                 .map_err(storage_error)?;
         }
         Ok(storage)
@@ -186,15 +187,15 @@ impl SqliteStorage {
         let source = Self::open(path, true)?;
         let mut copy = Connection::open_in_memory().map_err(storage_error)?;
         // One step copies everything, after waiting for a save under way as any reading does.
-        let step = source
-            .conn()
-            .and_then(|conn| rusqlite::backup::Backup::new(conn, &mut copy)?.step(-1))
+        let step = rusqlite::backup::Backup::new(source.conn()?, &mut copy)
+            .and_then(|backup| backup.step(-1))
             .map_err(storage_error)?;
         if step != rusqlite::backup::StepResult::Done {
-            return Err(DbError::Storage(format!(
+            return Err(StorageError::Busy(format!(
                 "{}: the file is being written, try again",
                 path.display()
-            )));
+            ))
+            .into());
         }
         Ok(Self::from_connection(copy))
     }
@@ -203,7 +204,7 @@ impl SqliteStorage {
     pub fn bytes(path: &Path) -> Result<Vec<u8>, DbError> {
         let mut copy = Self::snapshot(path)?;
         let conn = copy.conn.as_mut();
-        let conn = conn.ok_or_else(|| DbError::Storage(path.display().to_string()))?;
+        let conn = conn.ok_or(StorageError::Closed)?;
         let data = conn.serialize(rusqlite::MAIN_DB).map_err(storage_error)?;
         Ok(data.to_vec())
     }
@@ -235,7 +236,8 @@ impl SqliteStorage {
             Ok(found)
         };
         let found = read(ours).map_err(storage_error)?;
-        let bad = |error: serde_json::Error| DbError::Storage(error.to_string());
+        let bad =
+            |error: serde_json::Error| DbError::Storage(StorageError::Corrupt(error.to_string()));
         let changes = found.into_iter().map(|(key, handle, old, new)| {
             Ok(crate::changes::ObjectChange {
                 key,
@@ -251,7 +253,6 @@ impl SqliteStorage {
         Self {
             conn: Some(conn),
             columns: ALL_KEYS.iter().map(|k| columns(*k)).collect(),
-            error: RefCell::new(None),
         }
     }
 
@@ -266,7 +267,7 @@ impl SqliteStorage {
                 |row| row.get(0),
             )
             .optional()
-            .map_err(|_| not_saga())?;
+            .map_err(|err| not_a_tree_or(err, &not_saga))?;
         if exists.is_none() {
             return Err(not_saga());
         }
@@ -277,14 +278,14 @@ impl SqliteStorage {
                 |row| row.get(0),
             )
             .optional()
-            .map_err(|_| not_saga())?;
+            .map_err(|err| not_a_tree_or(err, &not_saga))?;
         value
             .and_then(|text| serde_json::from_str::<Value>(&text).ok())
             .and_then(|v| v.as_i64())
             .ok_or_else(not_saga)
     }
 
-    fn create_schema(&self) -> rusqlite::Result<()> {
+    fn create_schema(&self) -> Result<(), StorageError> {
         let conn = self.conn()?;
         let mut sql = String::from("BEGIN;\n");
         for (i, key) in ALL_KEYS.iter().enumerate() {
@@ -338,37 +339,20 @@ CREATE INDEX reference_obj_handle ON reference(obj_handle);
         sql.push_str(&format!(
             "INSERT INTO metadata (setting, json_data) VALUES ('{FORMAT_KEY}', '{FORMAT_VERSION}');\nCOMMIT;"
         ));
-        conn.execute_batch(&sql)
+        Ok(conn.execute_batch(&sql)?)
     }
 
-    fn conn(&self) -> rusqlite::Result<&Connection> {
-        self.conn
-            .as_ref()
-            .ok_or_else(|| rusqlite::Error::InvalidParameterName("closed".to_owned()))
-    }
-
-    /// Record the first error.
-    fn record(&self, err: rusqlite::Error) {
-        let mut error = self.error.borrow_mut();
-        if error.is_none() {
-            *error = Some(err.to_string());
-        }
-    }
-
-    /// The result of an operation, its error recorded.
-    fn check<T: Default>(&self, result: rusqlite::Result<T>) -> T {
-        match result {
-            Ok(value) => value,
-            Err(err) => {
-                self.record(err);
-                T::default()
-            }
-        }
+    fn conn(&self) -> Result<&Connection, StorageError> {
+        self.conn.as_ref().ok_or(StorageError::Closed)
     }
 
     /// Run several statements as one: in their own transaction when none is open (`_txn_begin`, `_txn_commit`).
-    fn atomically(&self, f: impl FnOnce(&Connection) -> rusqlite::Result<()>) {
-        let result = self.conn().and_then(|conn| {
+    fn atomically(
+        &self,
+        f: impl FnOnce(&Connection) -> rusqlite::Result<()>,
+    ) -> Result<(), StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             let own = conn.is_autocommit();
             if own {
                 conn.execute_batch("BEGIN")?;
@@ -383,8 +367,8 @@ CREATE INDEX reference_obj_handle ON reference(obj_handle);
                     Err(err)
                 }
             }
-        });
-        self.check(result);
+        })();
+        Ok(result?)
     }
 
     fn parse(text: &str) -> rusqlite::Result<Value> {
@@ -393,19 +377,21 @@ CREATE INDEX reference_obj_handle ON reference(obj_handle);
         })
     }
 
-    fn query_value(&self, sql: &str, param: &str) -> Option<Value> {
-        let result = self.conn().and_then(|conn| {
+    fn query_value(&self, sql: &str, param: &str) -> Result<Option<Value>, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             let text: Option<String> = conn
                 .prepare_cached(sql)?
                 .query_row([param], |row| row.get(0))
                 .optional()?;
             text.map(|t| Self::parse(&t)).transpose()
-        });
-        self.check(result)
+        })();
+        Ok(result?)
     }
 
-    fn query_strings(&self, sql: &str, param: Option<&str>) -> Vec<String> {
-        let result = self.conn().and_then(|conn| {
+    fn query_strings(&self, sql: &str, param: Option<&str>) -> Result<Vec<String>, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             let mut stmt = conn.prepare_cached(sql)?;
             let rows = stmt.query_map(rusqlite::params_from_iter(param), |row| {
                 row.get::<_, Option<String>>(0)
@@ -417,39 +403,70 @@ CREATE INDEX reference_obj_handle ON reference(obj_handle);
                 }
             }
             Ok(list)
-        });
-        self.check(result)
+        })();
+        Ok(result?)
     }
 
-    fn query_pairs(&self, sql: &str, param: &str) -> Vec<(String, String)> {
-        let result = self.conn().and_then(|conn| {
+    fn query_pairs(&self, sql: &str, param: &str) -> Result<Vec<(String, String)>, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             let mut stmt = conn.prepare_cached(sql)?;
             let rows = stmt.query_map([param], |row| Ok((row.get(0)?, row.get(1)?)))?;
             rows.collect()
-        });
-        self.check(result)
+        })();
+        Ok(result?)
     }
 
-    fn exists(&self, sql: &str, param: &str) -> bool {
-        let result = self.conn().and_then(|conn| {
+    fn exists(&self, sql: &str, param: &str) -> Result<bool, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             conn.prepare_cached(sql)?
                 .query_row([param], |_| Ok(()))
                 .optional()
                 .map(|r| r.is_some())
-        });
-        self.check(result)
+        })();
+        Ok(result?)
     }
 
-    fn execute(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) {
-        let result = self
-            .conn()
-            .and_then(|conn| conn.prepare_cached(sql)?.execute(params).map(|_| ()));
-        self.check(result);
+    fn execute(&self, sql: &str, params: &[&dyn rusqlite::ToSql]) -> Result<(), StorageError> {
+        self.conn()?.prepare_cached(sql)?.execute(params)?;
+        Ok(())
+    }
+}
+
+impl From<rusqlite::Error> for StorageError {
+    fn from(err: rusqlite::Error) -> Self {
+        use rusqlite::ErrorCode;
+        let msg = err.to_string();
+        match &err {
+            rusqlite::Error::SqliteFailure(failure, _) => match failure.code {
+                ErrorCode::DatabaseBusy | ErrorCode::DatabaseLocked => StorageError::Busy(msg),
+                ErrorCode::ReadOnly | ErrorCode::PermissionDenied => StorageError::ReadOnly(msg),
+                ErrorCode::DatabaseCorrupt | ErrorCode::NotADatabase => StorageError::Corrupt(msg),
+                ErrorCode::SystemIoFailure
+                | ErrorCode::DiskFull
+                | ErrorCode::CannotOpen
+                | ErrorCode::TooBig => StorageError::Io(msg),
+                _ => StorageError::Other(msg),
+            },
+            rusqlite::Error::FromSqlConversionFailure(..)
+            | rusqlite::Error::InvalidColumnType(..)
+            | rusqlite::Error::Utf8Error(..) => StorageError::Corrupt(msg),
+            _ => StorageError::Other(msg),
+        }
+    }
+}
+
+/// The error of a first read of a file: one that is not an SQLite database is not a Saga tree; any other failure (a busy or unreadable file) keeps its cause.
+fn not_a_tree_or(err: rusqlite::Error, not_saga: &dyn Fn() -> DbError) -> DbError {
+    match StorageError::from(err) {
+        StorageError::Corrupt(_) => not_saga(),
+        other => other.into(),
     }
 }
 
 fn storage_error(err: rusqlite::Error) -> DbError {
-    DbError::Storage(err.to_string())
+    DbError::Storage(err.into())
 }
 
 /// `_iter_raw_data`: pages of rows in rowid order.
@@ -462,7 +479,7 @@ struct RawIter<'a> {
 }
 
 impl RawIter<'_> {
-    fn fetch(&mut self) -> rusqlite::Result<()> {
+    fn fetch(&mut self) -> Result<(), StorageError> {
         let conn = self.storage.conn()?;
         let mut stmt = conn.prepare_cached(&self.sql)?;
         let mut rows = stmt.query(params![self.last, PAGE])?;
@@ -483,16 +500,16 @@ impl RawIter<'_> {
 }
 
 impl Iterator for RawIter<'_> {
-    type Item = (Handle, Value);
+    type Item = Result<(Handle, Value), StorageError>;
 
     fn next(&mut self) -> Option<Self::Item> {
         if self.buffer.is_empty() && !self.done {
             if let Err(err) = self.fetch() {
-                self.storage.record(err);
                 self.done = true;
+                return Some(Err(err));
             }
         }
-        self.buffer.pop_front()
+        self.buffer.pop_front().map(Ok)
     }
 }
 
@@ -502,7 +519,7 @@ impl Storage for SqliteStorage {
         vec![(tr("Database version"), rusqlite::version().to_owned())]
     }
 
-    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Option<Value> {
+    fn get_raw_data(&self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError> {
         self.query_value(
             &format!(
                 "SELECT json_data FROM {} WHERE handle = ?1",
@@ -512,7 +529,11 @@ impl Storage for SqliteStorage {
         )
     }
 
-    fn get_raw_from_secondary(&self, key: ObjKey, value: &str) -> Option<Value> {
+    fn get_raw_from_secondary(
+        &self,
+        key: ObjKey,
+        value: &str,
+    ) -> Result<Option<Value>, StorageError> {
         self.query_value(
             &format!(
                 "SELECT json_data FROM {} WHERE {} = ?1 ORDER BY rowid LIMIT 1",
@@ -523,14 +544,14 @@ impl Storage for SqliteStorage {
         )
     }
 
-    fn has_handle(&self, key: ObjKey, handle: &str) -> bool {
+    fn has_handle(&self, key: ObjKey, handle: &str) -> Result<bool, StorageError> {
         self.exists(
             &format!("SELECT 1 FROM {} WHERE handle = ?1", table_name(key)),
             handle,
         )
     }
 
-    fn has_secondary(&self, key: ObjKey, value: &str) -> bool {
+    fn has_secondary(&self, key: ObjKey, value: &str) -> Result<bool, StorageError> {
         self.exists(
             &format!(
                 "SELECT 1 FROM {} WHERE {} = ?1",
@@ -541,16 +562,16 @@ impl Storage for SqliteStorage {
         )
     }
 
-    fn get_handles(&self, key: ObjKey) -> Vec<Handle> {
+    fn get_handles(&self, key: ObjKey) -> Result<Vec<Handle>, StorageError> {
         self.query_strings(
             &format!("SELECT handle FROM {} ORDER BY handle", table_name(key)),
             None,
         )
     }
 
-    fn get_saga_ids(&self, key: ObjKey) -> Vec<String> {
+    fn get_saga_ids(&self, key: ObjKey) -> Result<Vec<String>, StorageError> {
         if key == ObjKey::Tag {
-            return Vec::new();
+            return Ok(Vec::new());
         }
         self.query_strings(
             &format!(
@@ -561,15 +582,19 @@ impl Storage for SqliteStorage {
         )
     }
 
-    fn get_number_of(&self, key: ObjKey) -> usize {
-        let result = self.conn().and_then(|conn| {
+    fn get_number_of(&self, key: ObjKey) -> Result<usize, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             conn.prepare_cached(&format!("SELECT count(1) FROM {}", table_name(key)))?
                 .query_row([], |row| row.get::<_, i64>(0))
-        });
-        usize::try_from(self.check(result)).unwrap_or(0)
+        })();
+        Ok(usize::try_from(result?).unwrap_or(0))
     }
 
-    fn iter_raw_data(&self, key: ObjKey) -> Box<dyn Iterator<Item = (Handle, Value)> + '_> {
+    fn iter_raw_data(
+        &self,
+        key: ObjKey,
+    ) -> Box<dyn Iterator<Item = Result<(Handle, Value), StorageError>> + '_> {
         Box::new(RawIter {
             storage: self,
             sql: format!(
@@ -582,7 +607,7 @@ impl Storage for SqliteStorage {
         })
     }
 
-    fn put(&mut self, key: ObjKey, handle: &str, data: &Value) {
+    fn put(&mut self, key: ObjKey, handle: &str, data: &Value) -> Result<(), StorageError> {
         let columns = &self.columns[key.index()];
         let mut names = vec!["handle".to_owned(), "json_data".to_owned()];
         let mut values = vec![
@@ -624,15 +649,16 @@ impl Storage for SqliteStorage {
             placeholders.join(", "),
             updates.join(", ")
         );
-        let result = self.conn().and_then(|conn| {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             conn.prepare_cached(&sql)?
                 .execute(rusqlite::params_from_iter(values))
                 .map(|_| ())
-        });
-        self.check(result);
+        })();
+        Ok(result?)
     }
 
-    fn remove(&mut self, key: ObjKey, handle: &str) -> Option<Value> {
+    fn remove(&mut self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError> {
         self.query_value(
             &format!(
                 "DELETE FROM {} WHERE handle = ?1 RETURNING json_data",
@@ -642,78 +668,77 @@ impl Storage for SqliteStorage {
         )
     }
 
-    fn get_references(&self, obj_handle: &str) -> Vec<(String, Handle)> {
+    fn get_references(&self, obj_handle: &str) -> Result<Vec<(String, Handle)>, StorageError> {
         self.query_pairs(
             "SELECT ref_class, ref_handle FROM reference WHERE obj_handle = ?1 ORDER BY rowid",
             obj_handle,
         )
     }
 
-    fn delete_references(&mut self, obj_handle: &str) {
+    fn delete_references(&mut self, obj_handle: &str) -> Result<(), StorageError> {
         self.execute(
             "DELETE FROM reference WHERE obj_handle = ?1",
             &[&obj_handle],
-        );
+        )
     }
 
-    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str) {
+    fn delete_reference(&mut self, obj_handle: &str, ref_handle: &str) -> Result<(), StorageError> {
         self.execute(
             "DELETE FROM reference WHERE obj_handle = ?1 AND ref_handle = ?2",
             &[&obj_handle, &ref_handle],
-        );
+        )
     }
 
-    fn insert_reference(&mut self, row: &ReferenceRow) {
+    fn insert_reference(&mut self, row: &ReferenceRow) -> Result<(), StorageError> {
         self.execute(
             "INSERT INTO reference (obj_handle, obj_class, ref_handle, ref_class) VALUES (?1, ?2, ?3, ?4)",
             &[&row.0, &row.1, &row.2, &row.3],
-        );
+        )
     }
 
-    fn clear_references(&mut self) {
-        self.execute("DELETE FROM reference", &[]);
+    fn clear_references(&mut self) -> Result<(), StorageError> {
+        self.execute("DELETE FROM reference", &[])
     }
 
-    fn find_backlinks(&self, ref_handle: &str) -> Vec<(String, Handle)> {
+    fn find_backlinks(&self, ref_handle: &str) -> Result<Vec<(String, Handle)>, StorageError> {
         self.query_pairs(
             "SELECT obj_class, obj_handle FROM reference WHERE ref_handle = ?1 ORDER BY rowid",
             ref_handle,
         )
     }
 
-    fn get_metadata(&self, key: &str) -> Option<Value> {
+    fn get_metadata(&self, key: &str) -> Result<Option<Value>, StorageError> {
         self.query_value("SELECT json_data FROM metadata WHERE setting = ?1", key)
     }
 
-    fn set_metadata(&mut self, key: &str, value: &Value) {
+    fn set_metadata(&mut self, key: &str, value: &Value) -> Result<(), StorageError> {
         let text = value.to_string();
         self.execute(
             "INSERT INTO metadata (setting, json_data) VALUES (?1, ?2) ON CONFLICT(setting) DO UPDATE SET json_data = excluded.json_data",
             &[&key, &text],
-        );
+        )
     }
 
-    fn get_metadata_keys(&self) -> Vec<String> {
+    fn get_metadata_keys(&self) -> Result<Vec<String>, StorageError> {
         self.query_strings("SELECT setting FROM metadata ORDER BY setting", None)
     }
 
-    fn get_name_group_keys(&self) -> Vec<String> {
+    fn get_name_group_keys(&self) -> Result<Vec<String>, StorageError> {
         self.query_strings(
             "SELECT name FROM name_group WHERE grouping IS NOT NULL ORDER BY name",
             None,
         )
     }
 
-    fn get_name_group(&self, name: &str) -> Option<String> {
-        self.query_strings(
+    fn get_name_group(&self, name: &str) -> Result<Option<String>, StorageError> {
+        let groups = self.query_strings(
             "SELECT grouping FROM name_group WHERE name = ?1",
             Some(name),
-        )
-        .into_iter()
-        .next()
+        )?;
+        Ok(groups.into_iter().next())
     }
 
-    fn set_name_group(&mut self, name: &str, group: Option<&str>) {
+    fn set_name_group(&mut self, name: &str, group: Option<&str>) -> Result<(), StorageError> {
         match group {
             Some(group) => self.execute(
                 "INSERT INTO name_group (name, grouping) VALUES (?1, ?2) ON CONFLICT(name) DO UPDATE SET grouping = excluded.grouping",
@@ -723,8 +748,9 @@ impl Storage for SqliteStorage {
         }
     }
 
-    fn get_person_list_rows(&self) -> Vec<PersonListRow> {
-        let result = self.conn().and_then(|conn| {
+    fn get_person_list_rows(&self) -> Result<Vec<PersonListRow>, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             let mut stmt = conn.prepare_cached(
                 "SELECT handle, saga_id, surname, given_name, gender FROM person",
             )?;
@@ -734,20 +760,21 @@ impl Storage for SqliteStorage {
                     saga_id: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
                     surname: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
                     given_name: row.get::<_, Option<String>>(3)?.unwrap_or_default(),
-                    gender: row.get::<_, Option<i64>>(4)?.unwrap_or(2),
+                    gender: Gender::of_stored(row.get::<_, Option<i64>>(4)?.unwrap_or(2)),
                 })
             })?;
             rows.collect::<rusqlite::Result<Vec<_>>>()
-        });
-        self.check(result)
+        })();
+        Ok(result?)
     }
 
-    fn get_surname_list(&self) -> Vec<String> {
+    fn get_surname_list(&self) -> Result<Vec<String>, StorageError> {
         self.query_strings("SELECT DISTINCT surname FROM person ORDER BY surname", None)
     }
 
-    fn get_gender_stats(&self) -> IndexMap<String, NameCounts> {
-        let result = self.conn().and_then(|conn| {
+    fn get_gender_stats(&self) -> Result<IndexMap<String, NameCounts>, StorageError> {
+        let conn = self.conn()?;
+        let result: rusqlite::Result<_> = (|| {
             let mut stmt = conn.prepare_cached(
                 "SELECT given_name, female, male, unknown FROM gender_stats ORDER BY rowid",
             )?;
@@ -758,11 +785,14 @@ impl Storage for SqliteStorage {
                 ))
             })?;
             rows.collect::<rusqlite::Result<IndexMap<String, NameCounts>>>()
-        });
-        self.check(result)
+        })();
+        Ok(result?)
     }
 
-    fn save_gender_stats(&mut self, stats: &IndexMap<String, NameCounts>) {
+    fn save_gender_stats(
+        &mut self,
+        stats: &IndexMap<String, NameCounts>,
+    ) -> Result<(), StorageError> {
         // As Gramps, the first count of a name goes to the `female` column and the second to `male`, and `get_gender_stats` reads them back in that order.
         self.atomically(|conn| {
             conn.execute("DELETE FROM gender_stats", [])?;
@@ -773,57 +803,52 @@ impl Storage for SqliteStorage {
                 stmt.execute(params![name, first, second, unknown])?;
             }
             Ok(())
-        });
+        })
     }
 
-    fn begin(&mut self) {
-        let result = self.conn().and_then(|conn| {
-            if conn.is_autocommit() {
-                conn.execute_batch("BEGIN")
-            } else {
-                Ok(())
-            }
-        });
-        self.check(result);
+    fn begin(&mut self) -> Result<(), StorageError> {
+        let conn = self.conn()?;
+        if conn.is_autocommit() {
+            conn.execute_batch("BEGIN")?;
+        }
+        Ok(())
     }
 
-    fn commit(&mut self) {
-        let result = self.conn().and_then(|conn| {
-            if conn.is_autocommit() {
-                Ok(())
-            } else {
-                conn.execute_batch("COMMIT")
-            }
-        });
-        self.check(result);
+    fn commit(&mut self) -> Result<(), StorageError> {
+        let conn = self.conn()?;
+        if !conn.is_autocommit() {
+            conn.execute_batch("COMMIT")?;
+        }
+        Ok(())
     }
 
-    fn rollback(&mut self) {
-        let result = self.conn().and_then(|conn| {
-            if conn.is_autocommit() {
-                Ok(())
-            } else {
-                conn.execute_batch("ROLLBACK")
-            }
-        });
-        self.check(result);
-    }
-
-    fn take_error(&mut self) -> Option<String> {
-        self.error.borrow_mut().take()
+    fn rollback(&mut self) -> Result<(), StorageError> {
+        let conn = self.conn()?;
+        if !conn.is_autocommit() {
+            conn.execute_batch("ROLLBACK")?;
+        }
+        Ok(())
     }
 
     /// `VACUUM INTO`, which reads one state of the open tree, where a copy of its file could take half a change.
     fn save_copy(&self, path: &Path) -> Result<(), DbError> {
         if path.exists() {
-            return Err(DbError::Storage(format!("{}: file exists", path.display())));
+            return Err(DbError::Storage(StorageError::Io(format!(
+                "{}: file exists",
+                path.display()
+            ))));
         }
         let result = path
             .to_str()
-            .ok_or_else(|| DbError::Storage(format!("{}: unreadable name", path.display())))
+            .ok_or_else(|| {
+                DbError::Storage(StorageError::Io(format!(
+                    "{}: unreadable name",
+                    path.display()
+                )))
+            })
             .and_then(|name| {
-                self.conn()
-                    .and_then(|conn| conn.execute("VACUUM INTO ?1", [name]))
+                self.conn()?
+                    .execute("VACUUM INTO ?1", [name])
                     .map_err(storage_error)
             });
         if result.is_err() {
@@ -833,14 +858,13 @@ impl Storage for SqliteStorage {
         result.map(|_| ())
     }
 
-    fn close(&mut self) {
+    fn close(&mut self) -> Result<(), StorageError> {
         if let Some(conn) = self.conn.take() {
             if !conn.is_autocommit() {
                 let _ = conn.execute_batch("ROLLBACK");
             }
-            if let Err((_, err)) = conn.close() {
-                self.record(err);
-            }
+            conn.close().map_err(|(_, err)| err)?;
         }
+        Ok(())
     }
 }

@@ -185,7 +185,7 @@ impl ReportsView {
                     self.save_books(cx);
                 }
             }
-            Err(message) => self.books.name_error = Some(message),
+            Err(crate::failure::Failure(message)) => self.books.name_error = Some(message),
         }
         cx.notify();
     }

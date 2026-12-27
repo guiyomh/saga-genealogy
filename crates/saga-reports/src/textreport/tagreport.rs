@@ -18,7 +18,6 @@ use super::{non_empty, preferences_name_format, value_of};
 use crate::docgen::tablestyle::{TableCellStyle, TableStyle};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
 use crate::docgen::{FONT_SANS_SERIF, FontStyle, PARA_ALIGN_CENTER, ParagraphStyle, StyleSheet};
-use crate::drawreport::ancestortree::report_error;
 use crate::menu::{Menu, MenuOption};
 use crate::report::ReportError;
 use crate::report::options::OptionsClass;
@@ -94,7 +93,7 @@ impl TagReport<'_> {
         a_filter.add_rule(rule.new_rule(vec![self.tag.clone()], false, false));
         a_filter
             .apply(self.database, Some(handles), false)
-            .map_err(report_error)
+            .map_err(ReportError::from)
     }
 
     /// `get_<class>_handles(sort_handles=True, locale=self._locale)`.
@@ -118,26 +117,18 @@ impl TagReport<'_> {
             &[("Id", 1), ("Name", 1), ("Birth", 1), ("Death", 1)],
         );
         for person_handle in &ind_list {
-            let person = self
-                .database
-                .get_person_from_handle(person_handle)
-                .map_err(report_error)?;
+            let person = self.database.get_person_from_handle(person_handle)?;
             doc.start_row();
             text_cell(doc, person.saga_id.as_deref().unwrap_or(""));
-            let name = self
-                .locale
-                .name_display
-                .display(&person)
-                .map_err(report_error)?;
-            let mark = get_person_mark(self.database, Some(&person)).map_err(report_error)?;
+            let name = self.locale.name_display.display(&person)?;
+            let mark = get_person_mark(self.database, Some(&person))?;
             cell(doc, "TR-Normal", Some(&name), mark.as_ref());
             for event_ref in [person.get_birth_ref(), person.get_death_ref()] {
                 let text = match event_ref {
                     Some(event_ref) => {
                         let event = self
                             .database
-                            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))
-                            .map_err(report_error)?;
+                            .get_event_from_handle(event_ref.r#ref.as_deref().unwrap_or(""))?;
                         Some(self.locale.get_date(&event.date))
                     }
                     None => None,
@@ -158,16 +149,9 @@ impl TagReport<'_> {
     ) -> Result<(), ReportError> {
         match non_empty(handle) {
             Some(handle) => {
-                let parent = self
-                    .database
-                    .get_person_from_handle(handle)
-                    .map_err(report_error)?;
-                let mark = get_person_mark(self.database, Some(&parent)).map_err(report_error)?;
-                let name = self
-                    .locale
-                    .name_display
-                    .display(&parent)
-                    .map_err(report_error)?;
+                let parent = self.database.get_person_from_handle(handle)?;
+                let mark = get_person_mark(self.database, Some(&parent))?;
+                let name = self.locale.name_display.display(&parent)?;
                 cell(doc, "TR-Normal", Some(&name), mark.as_ref());
             }
             None => cell(doc, "TR-Normal", None, None),
@@ -191,10 +175,7 @@ impl TagReport<'_> {
             &[("Id", 1), ("Father", 1), ("Mother", 1), ("Relationship", 1)],
         );
         for family_handle in &fam_list {
-            let family = self
-                .database
-                .get_family_from_handle(family_handle)
-                .map_err(report_error)?;
+            let family = self.database.get_family_from_handle(family_handle)?;
             doc.start_row();
             text_cell(doc, family.saga_id.as_deref().unwrap_or(""));
             self.parent_cell(doc, &family.father_handle)?;
@@ -223,17 +204,16 @@ impl TagReport<'_> {
             &[("Id", 1), ("Type", 1), ("Participants", 1), ("Date", 1)],
         );
         for event_handle in &event_list {
-            let event = self
-                .database
-                .get_event_from_handle(event_handle)
-                .map_err(report_error)?;
+            let event = self.database.get_event_from_handle(event_handle)?;
             doc.start_row();
             text_cell(doc, event.saga_id.as_deref().unwrap_or(""));
             // `self._(self._get_type(event.get_type()))`: `_get_type` is `xml_str`.
             text_cell(doc, &self.locale.tr(&event.get_type().xml_str()));
-            let participants =
-                saga_calc::utils_db::get_participant_from_event(self.database, event_handle, false)
-                    .map_err(report_error)?;
+            let participants = saga_calc::utils_db::get_participant_from_event(
+                self.database,
+                event_handle,
+                false,
+            )?;
             text_cell(doc, &participants);
             date_cell(doc, &self.locale.get_date(&event.date));
             doc.end_row();
@@ -258,13 +238,13 @@ impl TagReport<'_> {
             &[("Id", 1), ("Title", 1), ("Name", 1), ("Type", 1)],
         );
         for place_handle in &place_list {
-            let place = self
-                .database
-                .get_place_from_handle(place_handle)
-                .map_err(report_error)?;
-            let place_title = saga_calc::display_place::displayer()
-                .display(self.database, Some(&place), None, self.place_format)
-                .map_err(report_error)?;
+            let place = self.database.get_place_from_handle(place_handle)?;
+            let place_title = saga_calc::display_place::displayer().display(
+                self.database,
+                Some(&place),
+                None,
+                self.place_format,
+            )?;
             doc.start_row();
             text_cell(doc, place.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &place_title);
@@ -292,10 +272,7 @@ impl TagReport<'_> {
             &[("Id", 1), ("Type", 1), ("Text", 2)],
         );
         for note_handle in &note_list {
-            let note = self
-                .database
-                .get_note_from_handle(note_handle)
-                .map_err(report_error)?;
+            let note = self.database.get_note_from_handle(note_handle)?;
             doc.start_row();
             text_cell(doc, note.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &note.r#type.string());
@@ -330,10 +307,7 @@ impl TagReport<'_> {
             &[("Id", 1), ("Title", 1), ("Type", 1), ("Date", 1)],
         );
         for media_handle in &media_list {
-            let media = self
-                .database
-                .get_media_from_handle(media_handle)
-                .map_err(report_error)?;
+            let media = self.database.get_media_from_handle(media_handle)?;
             doc.start_row();
             text_cell(doc, media.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &media.desc);
@@ -361,10 +335,7 @@ impl TagReport<'_> {
             &[("Id", 1), ("Name", 1), ("Type", 1), ("Email Address", 1)],
         );
         for repo_handle in &repo_list {
-            let repo = self
-                .database
-                .get_repository_from_handle(repo_handle)
-                .map_err(report_error)?;
+            let repo = self.database.get_repository_from_handle(repo_handle)?;
             doc.start_row();
             text_cell(doc, repo.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &repo.name);
@@ -402,10 +373,7 @@ impl TagReport<'_> {
             ],
         );
         for source_handle in &source_list {
-            let source = self
-                .database
-                .get_source_from_handle(source_handle)
-                .map_err(report_error)?;
+            let source = self.database.get_source_from_handle(source_handle)?;
             doc.start_row();
             text_cell(doc, source.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &source.title);
@@ -433,18 +401,14 @@ impl TagReport<'_> {
             &[("Id", 1), ("Volume/Page", 1), ("Date", 1), ("Source", 1)],
         );
         for citation_handle in &citation_list {
-            let citation = self
-                .database
-                .get_citation_from_handle(citation_handle)
-                .map_err(report_error)?;
+            let citation = self.database.get_citation_from_handle(citation_handle)?;
             doc.start_row();
             text_cell(doc, citation.saga_id.as_deref().unwrap_or(""));
             text_cell(doc, &citation.page);
             date_cell(doc, &self.locale.get_date(&citation.date));
             let source = self
                 .database
-                .get_source_from_handle(citation.source_handle.as_deref().unwrap_or(""))
-                .map_err(report_error)?;
+                .get_source_from_handle(citation.source_handle.as_deref().unwrap_or(""))?;
             text_cell(doc, &source.title);
             doc.end_row();
         }

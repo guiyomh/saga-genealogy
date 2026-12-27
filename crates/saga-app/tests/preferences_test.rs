@@ -11,6 +11,7 @@ use saga_app::preferences::{self, Page, Panel};
 use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_db::dbconst::ObjKey;
+use saga_model::person::Gender;
 
 /// The main window on example.gramps, with the application's actions.
 async fn main_window(cx: &mut TestAppContext, dir: &TempDir) -> VisualTestContext {
@@ -696,13 +697,19 @@ async fn the_symbols_of_the_cards(cx: &mut TestAppContext) {
 fn the_colours_of_the_tree() {
     use saga_app::{graph_colors, theme};
     let _global = one_at_a_time();
-    let own = theme::tree_box(true, 1);
-    assert_eq!(graph_colors::tree_box(true, 1), own);
+    let own = theme::tree_box(true, Gender::Male);
+    assert_eq!(graph_colors::tree_box(true, Gender::Male), own);
     let _kept = Setting::new("colors.male-alive", get("colors.male-alive"));
     let _scheme = Setting::new("colors.scheme", 0i64);
     preferences::set_scheme_color("colors.male-alive", "#123456");
-    assert_eq!(graph_colors::tree_box(true, 1), (0x123456, own.1));
-    assert_eq!(graph_colors::tree_box(false, 1), theme::tree_box(false, 1));
+    assert_eq!(
+        graph_colors::tree_box(true, Gender::Male),
+        (0x123456, own.1)
+    );
+    assert_eq!(
+        graph_colors::tree_box(false, Gender::Male),
+        theme::tree_box(false, Gender::Male)
+    );
 }
 
 /// "Any changes are saved immediately", unless the preferences hide it.
