@@ -125,7 +125,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 
 ## Rules
 
-Read [CLAUDE.md](CLAUDE.md) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike. Where they speak of "the user", read the maintainer: ask in the issue or in the pull request.
+Read [AGENTS.md](AGENTS.md) (imported by [CLAUDE.md](CLAUDE.md)) and the rules in [.claude/rules/](.claude/rules/) first: they apply to humans and agents alike. Reusable workflows live in [.claude/skills/](.claude/skills/) and are shared with Antigravity via `.agents/skills.json`. Where they speak of "the user", read the maintainer: ask in the issue or in the pull request.
 
 What users read (`README.md`, `CHANGELOG.md`, `docs/guide/`) exists in English and in French. Change both; if you only write one of the two languages, say so in your pull request. The screenshots show an invented family: never use a real tree for them.
 
