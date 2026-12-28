@@ -9,9 +9,11 @@ use std::path::{Path, PathBuf};
 use saga_calc::remotemedia::is_remote;
 use saga_db::file::{FileEnv, UnknownVariable, expand_media_path_full};
 use saga_db::generic::DbGeneric;
+use saga_db::txn::DbTxn;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
+use saga_model::citation::Citation;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
@@ -165,65 +167,100 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
     })
 }
 
-/// Add files to a citation's gallery, after its images: the other pages of a record (a Saga addition). A file the tree has already is not added twice: the citation refers to its media object. One transaction; `None` when the citation has them all.
+/// The files chosen as the images of a record, each a media object of the tree or a new one: a file the tree has already is not added twice, and a PDF gives its scans ([`record_image::pdf_media`]).
+pub(crate) struct RecordFiles {
+    known: Vec<String>,
+    new: Vec<Media>,
+    /// The paths of the scans taken from a PDF. They are images of records: they get the tag "Record".
+    scans: Vec<String>,
+}
+
+impl RecordFiles {
+    /// The files as images of the record of `citation`, without those it refers to already.
+    pub(crate) fn of(
+        db: &DbGeneric,
+        citation: &Citation,
+        files: &[PathBuf],
+    ) -> Result<Self, SaveError> {
+        let paths = MediaPaths::of(db);
+        let mut found = Self {
+            known: Vec::new(),
+            new: Vec::new(),
+            scans: Vec::new(),
+        };
+        let mut chosen: Vec<Media> = Vec::new();
+        for file in files {
+            let is_pdf = file
+                .extension()
+                .is_some_and(|e| e.eq_ignore_ascii_case("pdf"));
+            if is_pdf {
+                let media = record_image::pdf_media(db, citation, file)?;
+                found
+                    .scans
+                    .extend(media.iter().map(|m| m.get_path().clone()));
+                chosen.extend(media);
+            } else {
+                chosen.extend(media_for_file(&paths, file));
+            }
+        }
+        for media in chosen {
+            let there = db
+                .iter_media()
+                .filter_map(Result::ok)
+                .find(|m| m.get_path() == media.get_path())
+                .and_then(|m| m.handle);
+            match there {
+                Some(handle) => {
+                    let has = |r: &MediaRef| r.r#ref.as_ref() == Some(&handle);
+                    if !citation.get_media_list().iter().any(has) && !found.known.contains(&handle)
+                    {
+                        found.known.push(handle);
+                    }
+                }
+                None if found.new.iter().any(|m| m.get_path() == media.get_path()) => {}
+                None => found.new.push(media),
+            }
+        }
+        Ok(found)
+    }
+
+    /// Add the new media objects to the tree: the references to all of them.
+    pub(crate) fn write(
+        mut self,
+        db: &mut DbGeneric,
+        trans: &mut DbTxn,
+    ) -> Result<Vec<MediaRef>, SaveError> {
+        for media in &mut self.new {
+            if self.scans.contains(media.get_path())
+                && let Some(tag) = record_image::ensure_record_tag(db, trans)?
+            {
+                media.add_tag(tag);
+            }
+            self.known.push(db.add_media(media, trans, true)?);
+        }
+        let refer = |handle| {
+            let mut media_ref = MediaRef::new();
+            media_ref.r#ref = Some(handle);
+            media_ref
+        };
+        Ok(self.known.into_iter().map(refer).collect())
+    }
+}
+
+/// Add files to a citation's gallery, after its images: the other pages of a record (a Saga addition), as [`RecordFiles`] takes them. One transaction; `None` when the citation has them all.
 pub fn add_citation_files(db: &mut DbGeneric, citation: &str, files: &[PathBuf]) -> Saved {
-    let paths = MediaPaths::of(db);
     let Ok(mut owner) = db.get_citation_from_handle(citation) else {
         return Ok(None);
     };
-    let mut known = Vec::new();
-    let mut new: Vec<Media> = Vec::new();
-    let mut chosen: Vec<Media> = Vec::new();
-    // The scans taken from a PDF are images of records: they get the tag "Record".
-    let mut scans: Vec<String> = Vec::new();
-    for file in files {
-        let is_pdf = file
-            .extension()
-            .is_some_and(|e| e.eq_ignore_ascii_case("pdf"));
-        if is_pdf {
-            let media = record_image::pdf_media(db, &owner, file)?;
-            scans.extend(media.iter().map(|m| m.get_path().clone()));
-            chosen.extend(media);
-        } else {
-            chosen.extend(media_for_file(&paths, file));
-        }
-    }
-    for media in chosen {
-        let there = db
-            .iter_media()
-            .filter_map(Result::ok)
-            .find(|m| m.get_path() == media.get_path())
-            .and_then(|m| m.handle);
-        match there {
-            Some(handle) => {
-                let has = |r: &MediaRef| r.r#ref.as_ref() == Some(&handle);
-                if !owner.get_media_list().iter().any(has) && !known.contains(&handle) {
-                    known.push(handle);
-                }
-            }
-            None if new.iter().any(|m| m.get_path() == media.get_path()) => {}
-            None => new.push(media),
-        }
-    }
-    let msg = match new.as_slice() {
-        [] if known.is_empty() => return Ok(None),
+    let files = RecordFiles::of(db, &owner, files)?;
+    let msg = match files.new.as_slice() {
+        [] if files.known.is_empty() => return Ok(None),
         [] => tr("Edit Citation (%s)").replace("%s", owner.get_page()),
         [one] => tr("Add Media Object (%s)").replace("%s", &one.desc),
-        _ => tr("Add %d media objects").replace("%d", &new.len().to_string()),
+        new => tr("Add %d media objects").replace("%d", &new.len().to_string()),
     };
     db.with_txn(&msg, |db, trans| {
-        for m in &mut new {
-            if scans.contains(m.get_path())
-                && let Some(tag) = record_image::ensure_record_tag(db, trans)?
-            {
-                m.add_tag(tag);
-            }
-            db.add_media(m, trans, true)?;
-            known.extend(m.handle.clone());
-        }
-        for handle in &known {
-            let mut media_ref = MediaRef::new();
-            media_ref.r#ref = Some(handle.clone());
+        for media_ref in files.write(db, trans)? {
             owner.add_media_reference(media_ref);
         }
         db.commit_citation(&mut owner, trans, None);

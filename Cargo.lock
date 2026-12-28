@@ -6232,7 +6232,9 @@ dependencies = [
 name = "saga-usecases"
 version = "0.3.0"
 dependencies = [
+ "flate2",
  "log",
+ "png",
  "saga-calc",
  "saga-date",
  "saga-db",
