@@ -4,7 +4,7 @@
 
 ## Chercher un acte sur d'autres sites
 
-Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet, FamilySearch, FranceArchives, Gallica, Retronews ou Find a Grave, et la page des registres du département.
+Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet, Gallica ou Retronews, et la page des registres du département.
 
 1. Sur la fiche d'une personne, ouvrez le menu **•••**, puis **Chercher sur d'autres sites…**. Ou bien, à côté de « Aucune source : à rechercher », cliquez sur **Chercher cet acte ›**.
 2. Choisissez ce que vous cherchez : toute sa vie, ou l'acte d'un événement.

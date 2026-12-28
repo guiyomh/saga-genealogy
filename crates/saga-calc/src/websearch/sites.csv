@@ -2,8 +2,5 @@ Navigation type,Title,Is enabled,URL,Comment
 People,FamilySearch person page,1,https://www.familysearch.org/en/tree/person/details/%(FamilySearch.personID)s,A free account is needed.
 People,Filae,1,https://www.filae.com/search?ln=%(surname)s&fn=%(given)s&sy=%(year_from)s&ey=%(year_to)s,
 People,Geneanet,1,https://www.geneanet.org/fonds/individus/?go=1&nom=%(surname)s&prenom=%(given)s&place__0__=%(place)s,
-People,FamilySearch,1,https://www.familysearch.org/en/search/record/results?q.surname=%(surname)s&q.givenName=%(given)s&q.birthLikePlace=%(birth_place)s&q.birthLikeDate.from=%(birth_year_from)s&q.birthLikeDate.to=%(birth_year_to)s&q.marriageLikePlace=%(marriage_place)s&q.marriageLikeDate.from=%(marriage_year_from)s&q.marriageLikeDate.to=%(marriage_year_to)s&q.deathLikePlace=%(death_place)s&q.deathLikeDate.from=%(death_year_from)s&q.deathLikeDate.to=%(death_year_to)s,A free account is needed.
-People,FranceArchives,1,https://francearchives.gouv.fr/fr/basedenoms?es_names=%(surname)s&es_forenames=%(given)s,
-People,Gallica,1,"https://gallica.bnf.fr/Search?ArianeWireIndex=index&p=1&lang=FR&q=""%(surname)s,+%(given)s""",
-People,Retronews,1,https://www.retronews.fr/search#allTerms=%(surname)s&sort=score&page=1&searchIn=all,
-People,Find a Grave,1,https://www.findagrave.com/memorial/search?firstname=%(given)s&lastname=%(surname)s&birthyear=%(birth_year)s&deathyear=%(death_year)s,
+People,Gallica,1,https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=%28gallica%20all%20%22%(full_name)s%22%29&lang=fr&suggest=0,
+People,Retronews,1,https://www.retronews.fr/search?page=1&q=%(Retronews.query)s,

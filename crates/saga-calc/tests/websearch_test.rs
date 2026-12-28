@@ -82,6 +82,39 @@ fn test_an_empty_field_is_not_sent() {
     );
 }
 
+/// The address Gallica itself gives for "Jean Moreau", copied from a browser: the older one of WebSearch, `Search?…&q=`, finds nothing any more.
+#[test]
+fn test_gallica_is_searched_as_on_its_own_page() {
+    let sites = saga_sites();
+    let gallica = sites.iter().find(|site| site.name == "Gallica").unwrap();
+    let mut q = query(Scope::Life);
+    q.given = "Jean".into();
+    assert_eq!(
+        gallica.link(&q).unwrap().url,
+        "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=%28gallica%20all%20%22Jean%20Moreau%22%29&lang=fr&suggest=0"
+    );
+    // One name alone leaves no space where the other would be.
+    q.given.clear();
+    let link = gallica.link(&q).unwrap();
+    assert!(link.url.contains("%20%22Moreau%22%29"), "{}", link.url);
+    assert_eq!(link.sent, [Field::Surname]);
+}
+
+/// Retronews hides its search in a code: percent-encoded JSON, in Base64. The code below, for "Élise Anne Moreau", was opened on the site, which filled its field in and searched.
+#[test]
+fn test_retronews_is_searched_by_its_code() {
+    let sites = saga_sites();
+    let site = sites.iter().find(|site| site.name == "Retronews").unwrap();
+    assert_eq!(site.takes(), [Field::Surname, Field::Given]);
+    let link = site.link(&query(Scope::Life)).unwrap();
+    assert_eq!(link.sent, [Field::Surname, Field::Given]);
+    assert_eq!(
+        link.url,
+        "https://www.retronews.fr/search?page=1&q=JTdCJTIyc2VhcmNoJTIyJTNBJTdCJTIydHlwZSUyMiUzQSUyMnNpbXBsZSUyMiUyQyUyMmNyaXRlcmlhJTIyJTNBJTdCJTIyc2VhcmNoVGV4dCUyMiUzQSUyMiVDMyU4OWxpc2UlMjBBbm5lJTIwTW9yZWF1JTIyJTdEJTJDJTIycGFnZSUyMiUzQTAlMkMlMjJzb3J0JTIyJTNBJTIycmVsZXZhbmNlJTIyJTdEJTJDJTIyc29ydCUyMiUzQSUyMnJlbGV2YW5jZSUyMiU3RA%3D%3D"
+    );
+    assert_eq!(site.link(&Query::default()), None);
+}
+
 #[test]
 fn test_the_years_follow_the_scope() {
     let template =

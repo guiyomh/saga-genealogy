@@ -6,7 +6,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
-- **Chercher sur d'autres sites…**, dans le menu ••• d'une personne, ouvre dans votre navigateur une recherche déjà remplie sur Filae, Geneanet, FamilySearch, FranceArchives et d'autres, et la page des registres du département. À côté d'un événement sans source, **Chercher cet acte** fait de même pour cet acte. Vous voyez ce qui est envoyé avant que rien ne parte, et vous choisissez ou ajoutez des sites dans les Préférences.
+- **Chercher sur d'autres sites…**, dans le menu ••• d'une personne, ouvre dans votre navigateur une recherche déjà remplie sur Filae, Geneanet, Gallica et Retronews, et la page des registres du département. À côté d'un événement sans source, **Chercher cet acte** fait de même pour cet acte. Vous voyez ce qui est envoyé avant que rien ne parte, et vous choisissez ou ajoutez des sites dans les Préférences.
 - L'extension qui reprend vos photos et vos actes de Geneanet existe aussi pour **Chrome**. Elle s'appelle maintenant « Saga : mes images Geneanet (non officiel) ». Si Geneanet refuse une image, elle s'en souvient après un redémarrage et attend que vous cliquiez sur **Réessayer**.
 
 ### Corrections

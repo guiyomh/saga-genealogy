@@ -24,9 +24,6 @@ use crate::preferences::hint;
 use crate::shell::Workspace;
 use crate::{fonts, theme};
 
-/// How many of Saga's sites are shown before "More sites"; the user's own always are.
-const SHOWN: usize = 4;
-
 /// What the panel asks of the workspace.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum WebSearchEvent {
@@ -52,7 +49,6 @@ pub struct WebSearch {
     store: Result<Store, Failure>,
     /// Why the day of the last opening could not be kept.
     error: Option<Failure>,
-    all_sites: bool,
     copied: bool,
 }
 
@@ -163,7 +159,6 @@ impl WebSearch {
             chosen,
             store: Store::open(&dir).map_err(Failure::from),
             error: None,
-            all_sites: false,
             copied: false,
         }
     }
@@ -441,17 +436,8 @@ impl WebSearch {
             .filter(|(_, site)| site.enabled)
             .filter_map(|(i, site)| Some((i, site, site.link(query)?)))
             .collect();
-        let saga = usable.iter().filter(|(_, site, _)| !site.mine).count();
-        let more = saga.saturating_sub(SHOWN);
-        let mut before = 0;
         let mut lines = Vec::new();
         for (i, site, link) in &usable {
-            if !site.mine {
-                before += 1;
-                if before > SHOWN && !self.all_sites {
-                    continue;
-                }
-            }
             let mut texts = vec![receives(link, query)];
             if !site.comment.is_empty() {
                 texts.push(if site.mine {
@@ -491,34 +477,11 @@ impl WebSearch {
             })
             .children(lines)
             .child(
-                div()
-                    .mt_2()
-                    .flex()
-                    .flex_wrap()
-                    .justify_between()
-                    .gap_4()
-                    .child(div().when(more > 0, |d| {
-                        let text = match (self.all_sites, more) {
-                            (true, _) => tr("Fewer sites"),
-                            (false, 1) => tr("1 more site"),
-                            (false, more) => tr("%d more sites").replace("%d", &more.to_string()),
-                        };
-                        d.child(
-                            link("web-search-more", text)
-                                .debug_selector(|| "web-search-more".to_owned())
-                                .on_click(cx.listener(|this, _, _, cx| {
-                                    this.all_sites = !this.all_sites;
-                                    cx.notify();
-                                })),
-                        )
-                    }))
-                    .child(
-                        link("web-search-choose", tr("Choose the sites…"))
-                            .debug_selector(|| "web-search-choose".to_owned())
-                            .on_click(
-                                cx.listener(|_, _, _, cx| cx.emit(WebSearchEvent::ChooseSites)),
-                            ),
-                    ),
+                div().mt_2().flex().justify_end().child(
+                    link("web-search-choose", tr("Choose the sites…"))
+                        .debug_selector(|| "web-search-choose".to_owned())
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(WebSearchEvent::ChooseSites))),
+                ),
             )
             .into_any_element()
     }

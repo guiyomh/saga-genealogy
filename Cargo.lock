@@ -6088,6 +6088,7 @@ dependencies = [
 name = "saga-calc"
 version = "0.2.0"
 dependencies = [
+ "base64 0.22.1",
  "icu_collator",
  "icu_locale_core",
  "icu_normalizer",

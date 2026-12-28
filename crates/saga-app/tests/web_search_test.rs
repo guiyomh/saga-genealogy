@@ -98,10 +98,10 @@ async fn a_person_is_searched_from_the_menu(cx: &mut TestAppContext) {
     let store = Store::open(&dir.file("web-search")).unwrap();
     assert!(store.opened(&person, "Filae").is_some());
 
-    // The other sites are one click away.
-    assert!(bounds(&mut cx, "web-search-site6").is_none());
-    click(&mut cx, "web-search-more");
-    assert!(bounds(&mut cx, "web-search-site6").is_some());
+    // Each of Saga's sites that can be searched by name is there: Filae, Geneanet, Gallica and Retronews.
+    for i in 1..=4 {
+        assert!(bounds(&mut cx, &format!("web-search-site{i}")).is_some());
+    }
 
     click(&mut cx, "web-search-close");
     assert!(ws.read_with(&cx, |ws, _| ws.web_search().is_none()));

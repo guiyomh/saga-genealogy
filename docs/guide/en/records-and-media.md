@@ -4,7 +4,7 @@
 
 ## Search for a record on other sites
 
-Saga opens in your browser a search already filled in on Filae, Geneanet, FamilySearch, FranceArchives, Gallica, Retronews or Find a Grave, and the page of the registers of the French department.
+Saga opens in your browser a search already filled in on Filae, Geneanet, Gallica or Retronews, and the page of the registers of the French department.
 
 1. On the sheet of a person, open the menu **•••**, then **Search on other sites…**. Or, beside "No source: to be researched", click **Search for this record ›**.
 2. Choose what you are looking for: the whole life, or the record of an event.

@@ -7,6 +7,8 @@
 pub mod registers;
 pub mod store;
 
+use base64::Engine;
+use base64::engine::general_purpose::STANDARD;
 use saga_date::Date;
 use saga_date::date::Modifier;
 use saga_db::DbError;
@@ -16,6 +18,7 @@ use saga_model::eventtype::EventType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
+use serde_json::json;
 
 use crate::ReadDb;
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
@@ -77,11 +80,30 @@ impl Query {
         }
         .trim()
     }
+
+    /// The parts of the name that have a value, in the order they are said.
+    fn name_fields(&self) -> impl Iterator<Item = Field> + '_ {
+        [Field::Given, Field::Surname]
+            .into_iter()
+            .filter(|field| !self.field(*field).is_empty())
+    }
+
+    /// "Jean Moreau", or the only part of the name there is.
+    fn full_name(&self) -> String {
+        self.name_fields()
+            .map(|field| self.field(field))
+            .collect::<Vec<_>>()
+            .join(" ")
+    }
 }
 
 /// What a key of an address stands for.
 enum Key {
     Field(Field),
+    /// The given names, then the surname.
+    FullName,
+    /// The full name in the parameter `q` of Retronews.
+    Retronews,
     /// Known, but without a value in this search.
     Empty,
     Language,
@@ -89,7 +111,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and three of Saga: `year_from`, `year_to`, the years of the search whatever it is about, and `place`, which WebSearch has for places only. The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `full_name`, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -103,6 +125,8 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "surname" => Some(Key::Field(Field::Surname)),
         "given" => Some(Key::Field(Field::Given)),
         "place" => Some(Key::Field(Field::Place)),
+        "full_name" => Some(Key::FullName),
+        "Retronews.query" => Some(Key::Retronews),
         "year_from" => Some(Key::Field(Field::From)),
         "year_to" => Some(Key::Field(Field::To)),
         "birth_year" | "birth_year_from" => when(&[Life, Birth], Field::From),
@@ -158,6 +182,20 @@ fn encoded(value: &str) -> String {
         }
     }
     out
+}
+
+/// What Retronews reads in the parameter `q` of its search: a description in JSON, percent-encoded, then in Base64.
+fn retronews(text: &str) -> String {
+    let description = json!({
+        "search": {
+            "type": "simple",
+            "criteria": {"searchText": text},
+            "page": 0,
+            "sort": "relevance",
+        },
+        "sort": "relevance",
+    });
+    STANDARD.encode(encoded(&description.to_string()))
 }
 
 /// The text of an address, where a list may leave spaces, quotes or accents that a browser would not take.
@@ -249,6 +287,17 @@ pub fn fill(template: &str, query: &Query) -> Option<Link> {
                             sent.push(field);
                             out.push_str(&encoded(query.field(field)));
                         }
+                        name @ (Key::FullName | Key::Retronews)
+                            if query.name_fields().next().is_some() =>
+                        {
+                            values += 1;
+                            sent.extend(query.name_fields());
+                            let text = query.full_name();
+                            out.push_str(&encoded(&match name {
+                                Key::Retronews => retronews(&text),
+                                _ => text,
+                            }));
+                        }
                         Key::Language if !query.language.is_empty() => {
                             values += 1;
                             out.push_str(&encoded(&query.language));
@@ -303,9 +352,12 @@ impl Site {
             .flat_map(|name| {
                 [Scope::Life, Scope::Marriage, Scope::Death]
                     .into_iter()
-                    .filter_map(|scope| match key(name, scope) {
-                        Some(Key::Field(field)) => Some(field),
-                        _ => None,
+                    .flat_map(|scope| match key(name, scope) {
+                        Some(Key::Field(field)) => vec![field],
+                        Some(Key::FullName | Key::Retronews) => {
+                            vec![Field::Surname, Field::Given]
+                        }
+                        _ => Vec::new(),
                     })
             })
             .collect();
