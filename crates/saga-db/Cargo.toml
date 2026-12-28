@@ -19,8 +19,12 @@ regex = "1"
 rusqlite = { version = "0.44", features = ["backup", "bundled", "serialize"] }
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 
+[features]
+# Copies of a tree in memory, which the tests start from (`DbGeneric::into_memory_storage`).
+test-copy = []
+
 [dev-dependencies]
-saga-xml = { path = "../saga-xml" }
+saga-xml = { path = "../saga-xml", features = ["test-example"] }
 
 # The user's pictures folder, which OneDrive may have moved; Saga had this version already, through GPUI.
 [target.'cfg(windows)'.dependencies]

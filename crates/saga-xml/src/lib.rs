@@ -6,6 +6,8 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
+#[cfg(feature = "test-example")]
+pub mod example;
 pub mod exportxml;
 pub mod importxml;
 pub mod libgrampsxml;

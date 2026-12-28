@@ -86,7 +86,7 @@ python3 port/tools/app-check.py
 | Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
 | Retry without a machine | `retry.yml` | After "Packages", "Release" or "Three systems", when GitHub had no machine for a job, often a Mac: it runs the stopped jobs again, three times at most. A run with a test that failed is left alone |
 
-A pull request is tested on Linux only. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
+A pull request is tested on Linux only, on an ARM machine, the fastest GitHub gives for free; "Three systems" and "Release" test Linux on x64. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
 
 The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`). The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
 
@@ -94,7 +94,7 @@ The tests are skipped when only Markdown files and `docs/` change (`.github/code
 
 ![The steps of the tests](docs/images/ci-tests.png)
 
-These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
+These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. The tests are those of `cargo test`, but `.github/run-tests.py` runs four test programs at a time.
 
 ![How the installers are made and tried on each system](docs/images/ci-installers.png)
 

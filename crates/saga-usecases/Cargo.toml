@@ -30,5 +30,7 @@ windows-registry = "0.6"
 [dev-dependencies]
 # Tests read their own empty preferences, never the user's (`config::user_dirs`).
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
+# Gramps' example trees, imported once for all the tests of a program.
+saga-xml = { path = "../saga-xml", features = ["test-example"] }
 # The dates the tests write in the objects they save.
 saga-date = { path = "../saga-date" }

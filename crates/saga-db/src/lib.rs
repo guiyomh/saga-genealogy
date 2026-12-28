@@ -12,6 +12,8 @@ pub mod changes;
 pub mod clock;
 pub mod combine;
 pub mod commit;
+#[cfg(feature = "test-copy")]
+mod copy;
 pub mod dbconst;
 pub mod dump;
 pub mod exceptions;

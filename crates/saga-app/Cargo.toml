@@ -58,6 +58,8 @@ embed-resource = "3.0"
 gpui = { version = "=0.3.0", features = ["test-support"] }
 # Tests read their own empty preferences, never the user's (`config::user_dirs`).
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
+# Gramps' example trees, imported once for all the tests of a program.
+saga-xml = { path = "../saga-xml", features = ["test-example"] }
 
 # The macOS platform must be created on the main thread, which libtest's threads are not: this test has its own `main`.
 [[test]]

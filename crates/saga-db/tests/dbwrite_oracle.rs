@@ -1,7 +1,5 @@
 //! The `DbWriteBase` methods of gramps/gen/db/base.py (`saga_db::write`) against Gramps, on the steps `port/tools/oracle/dbwrite_fixture.py` recorded on example.gramps: each step's transaction description or exception, then the people and families the steps changed, those they removed, the home person and `set_birth_death_index` of everyone.
 
-use std::path::Path;
-
 use saga_db::clock;
 use saga_db::exceptions::DbException;
 use saga_db::generic::{DbError, DbGeneric};
@@ -11,7 +9,6 @@ use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
-use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
 /// `saga_cli.FIXED_TIME`.
@@ -27,16 +24,7 @@ fn oracle() -> Value {
 }
 
 fn example_db() -> DbGeneric {
-    let example =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
-    let mut db = DbGeneric::new();
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .expect("import example.gramps");
-    db
+    saga_xml::example::example_db()
 }
 
 fn person(db: &DbGeneric, gid: &str) -> Person {

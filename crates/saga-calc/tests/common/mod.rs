@@ -5,21 +5,11 @@
 use std::path::Path;
 
 use saga_db::generic::DbGeneric;
-use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::Value;
 
 /// `import_as_dict(EXAMPLE, User())`.
 pub(crate) fn example_db() -> DbGeneric {
-    let example =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
-    let mut db = DbGeneric::new();
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .expect("import example.gramps");
-    db
+    saga_xml::example::example_db()
 }
 
 /// A fixture of `crates/saga-calc/tests/data/`.
@@ -32,7 +22,7 @@ pub(crate) fn fixture(name: &str) -> Value {
     serde_json::from_str(&text).expect("fixture is JSON")
 }
 
-/// The example database, imported once per test thread: a `DbGeneric` is not `Sync` once its storage is a `Box<dyn Storage>` (stage 5), so it cannot be a shared static.
+/// The example database, a copy for each test thread: a `DbGeneric` is not `Sync` once its storage is a `Box<dyn Storage>` (stage 5), so it cannot be a shared static.
 pub(crate) fn shared_example_db() -> &'static DbGeneric {
     thread_local! {
         static DB: &'static DbGeneric = Box::leak(Box::new(example_db()));

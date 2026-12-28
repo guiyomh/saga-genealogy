@@ -29,5 +29,5 @@ test-home = []
 
 [dev-dependencies]
 saga-calc = { path = ".", features = ["test-home"] }
-saga-xml = { path = "../saga-xml" }
+saga-xml = { path = "../saga-xml", features = ["test-example"] }
 serde_json = { version = "1", features = ["preserve_order"] }
