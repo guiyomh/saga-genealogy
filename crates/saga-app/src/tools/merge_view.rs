@@ -1,6 +1,6 @@
 //! The merge screens of two people (D11) and two families (D11 bis): the dialogs of gramps/gui/merge/mergeperson.py (`MergePerson`) and gramps/gui/merge/mergefamily.py (`MergeFamily`) over `saga_usecases::merge`, and the "Merge with…" search that picks the other person or family, as Gramps' person and family views merge two selected rows.
 //!
-//! Saga additions (`port/notes.md`, M7, batch 12): the lines that differ coloured, the "Add?" rows where each item of the object that goes is added or ignored, the warning when two different fathers or mothers are merged, and the "After the merge" line.
+//! Saga additions (`port/notes.md`, M7, batch 12): the lines that differ coloured, the choice of the birth, the death and the marriage, the boxes where each item of the object that goes is taken or left, the warning when two different fathers or mothers are merged, and the "After the merge" line.
 
 use std::path::PathBuf;
 
@@ -11,17 +11,21 @@ use gpui::{
 use gpui_component::input::{Input, InputState};
 use saga_model::baseobj::Handle;
 use saga_usecases::merge::{
-    AddItem, FamilyField, FamilyMerge, Group, Line, PersonField, PersonMerge, Side,
+    AddItem, FamilyField, FamilyMerge, Group, Keep, Line, PersonField, PersonMerge, Side,
 };
 
 use crate::i18n::tr;
 use crate::records::editor::choices::matches;
 use crate::tools::dupes_view::DupesView;
+use crate::ui::checkbox::tick;
 use crate::ui::form::{button, error_banner, link, text_input, value};
 use crate::ui::{colors, fonts, theme};
 
 /// The background of a line whose two values differ.
 const DIFFER: u32 = 0xfdf3e3;
+
+/// The width of the column of the labels.
+const LABELS: f32 = 130.;
 
 /// The merge screens the workspace holds: D10 (built for a tree, and shown or not), the merge dialog, and the "Merge with…" search.
 #[derive(Default)]
@@ -101,30 +105,33 @@ impl MergeView {
         cx.notify();
     }
 
-    fn choose(&mut self, line: usize, side: Side, cx: &mut Context<Self>) {
+    fn choose(&mut self, line: usize, keep: Keep, cx: &mut Context<Self>) {
         match &mut self.model {
             MergeModel::Person(m) => {
                 let field = match line {
                     0 => PersonField::Name,
                     1 => PersonField::Gender,
-                    _ => PersonField::SagaId,
+                    2 => PersonField::SagaId,
+                    3 => PersonField::Birth,
+                    _ => PersonField::Death,
                 };
-                m.choose(field, side);
+                m.choose(field, keep);
             }
             MergeModel::Family(m) => {
                 let field = match line {
                     0 => FamilyField::Father,
                     1 => FamilyField::Mother,
                     2 => FamilyField::Relationship,
-                    _ => FamilyField::SagaId,
+                    3 => FamilyField::SagaId,
+                    _ => FamilyField::Marriage,
                 };
-                m.choose(field, side);
+                m.choose(field, keep);
             }
         }
         cx.notify();
     }
 
-    /// "+ Add" or "Ignore" for the item at `i` of the "Add?" items.
+    /// Take or leave the item at `i` of the items to take or leave.
     pub fn set_add(&mut self, i: usize, add: bool, cx: &mut Context<Self>) {
         match &mut self.model {
             MergeModel::Person(m) => m.set_add(i, add),
@@ -161,8 +168,8 @@ impl MergeView {
         }
     }
 
-    /// The "After the merge" line.
-    fn after(&self) -> String {
+    /// "After the merge": the name and ID, the birth and death or the marriage, and what is counted.
+    fn after(&self) -> [String; 3] {
         let count = |n: usize, one: &str, many: &str| {
             if n == 1 {
                 tr(one)
@@ -170,57 +177,61 @@ impl MergeView {
                 tr(many).replace("{n}", &n.to_string())
             }
         };
-        match &self.model {
+        let (title, events, counts) = match &self.model {
             MergeModel::Person(m) => {
                 let p = m.preview();
-                let mut parts = vec![
-                    format!(
-                        "{} [{}]",
-                        saga_calc::display_name::displayer()
-                            .display(&p)
-                            .unwrap_or_default(),
-                        p.saga_id.clone().unwrap_or_default()
-                    ),
+                let names = saga_calc::display_name::displayer();
+                let title = format!(
+                    "{} [{}]",
+                    names.display(&p).unwrap_or_default(),
+                    p.saga_id.clone().unwrap_or_default()
+                );
+                let mut counts = vec![
                     count(p.event_ref_list.len(), "1 event", "{n} events"),
                     count(p.citation_list.len(), "1 source", "{n} sources"),
                     count(p.media_list.len(), "1 media", "{n} media"),
                 ];
-                if !p.alternate_names.is_empty() {
-                    parts.push(count(
-                        p.alternate_names.len(),
+                match p.alternate_names.as_slice() {
+                    [] => {}
+                    [name] => counts.push(tr("alternate name: {name}").replace(
+                        "{name}",
+                        &names.display_name(Some(name)).unwrap_or_default(),
+                    )),
+                    several => counts.push(count(
+                        several.len(),
                         "1 alternate name",
                         "{n} alternate names",
-                    ));
+                    )),
                 }
-                parts.join(" · ")
+                (title, m.events_after(), counts)
             }
             MergeModel::Family(m) => {
                 let f = m.preview();
-                [
-                    format!(
-                        "{} [{}]",
-                        m.title(m.base)
-                            .split(" [")
-                            .next()
-                            .unwrap_or_default()
-                            .to_owned(),
-                        f.saga_id.clone().unwrap_or_default()
-                    ),
+                let counts = vec![
                     f.r#type.to_string(),
                     count(f.event_ref_list.len(), "1 event", "{n} events"),
                     count(f.citation_list.len(), "1 source", "{n} sources"),
                     count(f.media_list.len(), "1 media", "{n} media"),
                     count(f.child_ref_list.len(), "1 child", "{n} children"),
-                ]
-                .join(" · ")
+                ];
+                (m.title_after(), m.events_after(), counts)
             }
-        }
+        };
+        let events: Vec<String> = events
+            .into_iter()
+            .map(|(what, text)| {
+                tr("{what}: {text}")
+                    .replace("{what}", &what)
+                    .replace("{text}", &text)
+            })
+            .collect();
+        [title, events.join(" · "), counts.join(" · ")]
     }
 
     fn render_bases(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let titles = self.titles();
         let base = self.base();
-        let mut row = div().flex().gap_3();
+        let mut row = columns(tr("Record kept"));
         for side in [Side::First, Side::Second] {
             let on = base == side;
             row = row.child(
@@ -233,11 +244,11 @@ impl MergeView {
                     .role(Role::RadioButton)
                     .aria_label(titles[side.index()].clone())
                     .flex_1()
+                    .min_w_0()
                     .flex()
-                    .items_center()
                     .gap_2()
-                    .px_4()
-                    .py_3()
+                    .px_2()
+                    .py_2()
                     .rounded(px(10.))
                     .border_1()
                     .cursor_pointer()
@@ -250,32 +261,28 @@ impl MergeView {
                             .hover(|d| d.bg(rgb(theme::HOVER)))
                     })
                     .on_click(cx.listener(move |this, _, _, cx| this.set_base(side, cx)))
-                    .child(if on { "●" } else { "○" })
+                    .child(radio(on))
                     .child(
-                        div()
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(titles[side.index()].clone()),
+                        wrapped(titles[side.index()].clone())
+                            .text_size(px(14.))
+                            .font_weight(FontWeight::SEMIBOLD),
                     ),
             );
         }
-        div()
-            .flex()
-            .flex_col()
-            .gap_2()
-            .child(crate::ui::form::label(tr("Keep as base")))
-            .child(row)
+        row
     }
 
     fn render_lines(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let mut table = div().flex().flex_col();
         for (i, line) in self.lines().into_iter().enumerate() {
+            let choice = line.choice;
             let cell = |side: Side, text: &str| {
-                let chosen = line.choice == Some(side);
+                let chosen = choice == Some(Keep::One(side));
+                let id = format!("merge-line-{i}-{}", side.index() + 1);
+                let text = if text.is_empty() { "—" } else { text }.to_owned();
                 div()
-                    .id(SharedString::from(format!(
-                        "merge-line-{i}-{}",
-                        side.index() + 1
-                    )))
+                    .id(SharedString::from(id.clone()))
+                    .debug_selector(move || id.clone())
                     .flex_1()
                     .min_w_0()
                     .flex()
@@ -284,43 +291,64 @@ impl MergeView {
                     .py_1()
                     .rounded_md()
                     .text_size(px(13.))
-                    .when(line.choice.is_some(), |d| {
+                    .when(choice.is_some(), |d| {
                         d.role(Role::RadioButton)
-                            .aria_label(text.to_owned())
+                            .aria_label(text.clone())
                             .cursor_pointer()
                             .hover(|d| d.bg(rgb(theme::HOVER)))
-                            .child(if chosen { "●" } else { "○" })
-                            .on_click(cx.listener(move |this, _, _, cx| this.choose(i, side, cx)))
+                            .child(radio(chosen))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.choose(i, Keep::One(side), cx);
+                            }))
+                            .when(!chosen && choice != Some(Keep::Both), |d| {
+                                d.text_color(rgb(theme::MUTED))
+                            })
                     })
                     .when(chosen, |d| d.font_weight(FontWeight::SEMIBOLD))
-                    .child(if text.is_empty() {
-                        "—".to_owned()
-                    } else {
-                        text.to_owned()
-                    })
+                    .child(wrapped(text))
             };
+            let both = line.hint.clone().map(|hint| {
+                let on = choice == Some(Keep::Both);
+                let label = tr("Keep both");
+                columns(String::new())
+                    .text_size(px(12.))
+                    .child(wrapped(hint).px_2().text_color(rgb(theme::MUTED)))
+                    .child(
+                        div()
+                            .id(SharedString::from(format!("merge-both-{i}")))
+                            .debug_selector(move || format!("merge-both-{i}"))
+                            .role(Role::RadioButton)
+                            .aria_label(label.clone())
+                            .flex_none()
+                            .flex()
+                            .gap_2()
+                            .px_2()
+                            .rounded_md()
+                            .cursor_pointer()
+                            .hover(|d| d.bg(rgb(theme::HOVER)))
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.choose(i, Keep::Both, cx);
+                            }))
+                            .when(on, |d| d.font_weight(FontWeight::SEMIBOLD))
+                            .child(radio(on))
+                            .child(label),
+                    )
+            });
             table = table.child(
                 div()
                     .flex()
-                    .items_start()
-                    .gap_3()
-                    .px_2()
+                    .flex_col()
+                    .gap_1()
                     .py_1p5()
                     .border_b_1()
                     .border_color(rgb(colors::RULE))
                     .when(line.differ, |d| d.bg(rgb(DIFFER)))
                     .child(
-                        div()
-                            .w(px(150.))
-                            .flex_none()
-                            .pt_1()
-                            .text_size(px(12.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(theme::MUTED))
-                            .child(line.what.clone()),
+                        columns(line.what.clone())
+                            .child(cell(Side::First, &line.first))
+                            .child(cell(Side::Second, &line.second)),
                     )
-                    .child(cell(Side::First, &line.first))
-                    .child(cell(Side::Second, &line.second)),
+                    .children(both),
             );
         }
         let note = match &self.model {
@@ -329,159 +357,166 @@ impl MergeView {
             ),
             MergeModel::Family(_) => tr("Children are always combined."),
         };
-        div().flex().flex_col().gap_1().child(table).child(
-            div()
-                .text_size(px(12.))
-                .text_color(rgb(theme::MUTED))
-                .child(note),
-        )
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(table)
+            .child(small(note))
     }
 
+    /// The other items, each in the column of its record: those of the base, kept, and those of the other, to take or leave.
     fn render_add(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let kept = self.kept().to_vec();
-        let items: Vec<(usize, AddItem)> = self.items().iter().cloned().enumerate().collect();
-        let mut rows = div().flex().flex_col().gap_3();
-        for group in Group::ALL {
-            let left = kept
+        let items: Vec<(usize, &AddItem)> = self
+            .items()
+            .iter()
+            .enumerate()
+            .filter(|(_, item)| !item.on_its_line)
+            .collect();
+        let mut rows = div().flex().flex_col();
+        for (group, kept) in self.kept() {
+            let others: Vec<&(usize, &AddItem)> = items
                 .iter()
-                .find(|(g, _)| *g == group)
-                .map(|(_, v)| v.clone())
-                .unwrap_or_default();
-            let right: Vec<&(usize, AddItem)> = items
-                .iter()
-                .filter(|(_, it)| it.kind.group() == group)
+                .filter(|(_, item)| item.kind.group() == *group)
                 .collect();
-            let mut right_col = div().flex_1().min_w_0().flex().flex_col().gap_1();
-            if right.is_empty() {
-                right_col = right_col.child(
-                    div()
-                        .text_size(px(13.))
-                        .text_color(rgb(theme::MUTED))
-                        .child(tr("Nothing")),
+            if kept.is_empty() && others.is_empty() {
+                continue;
+            }
+            let mut mine = column();
+            for text in kept {
+                mine = mine.child(
+                    item_line()
+                        .child(tick(true).mt(px(2.)).opacity(0.4))
+                        .child(wrapped(text.clone())),
                 );
             }
-            for (i, item) in right {
-                let i = *i;
-                let mut line = div()
-                    .flex()
-                    .items_center()
-                    .gap_2()
-                    .text_size(px(13.))
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .when(!item.add && !item.counted_once, |d| {
-                                d.line_through().text_color(rgb(theme::MUTED))
-                            })
-                            .child(item.label.clone()),
-                    );
-                if item.maybe_duplicate {
-                    line = line.child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(rgb(colors::NONE_TEXT))
-                            .child(tr("duplicate?")),
-                    );
-                }
-                if item.counted_once {
-                    line = line.child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(rgb(theme::MUTED))
-                            .child(tr("already on the left, counted once")),
-                    );
-                } else {
-                    let toggle = |id: String, text: String, on: bool, add: bool| {
-                        div()
-                            .id(SharedString::from(id.clone()))
-                            .debug_selector(move || id.clone())
-                            .role(Role::RadioButton)
-                            .aria_label(text.clone())
-                            .px_2()
-                            .rounded_md()
-                            .text_size(px(12.))
-                            .cursor_pointer()
-                            .when(on, |d| {
-                                d.bg(rgb(theme::ACCENT_TINT))
-                                    .text_color(rgb(theme::ACCENT))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                            })
-                            .when(!on, |d| {
-                                d.text_color(rgb(theme::MUTED))
-                                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                            })
-                            .on_click(cx.listener(move |this, _, _, cx| this.set_add(i, add, cx)))
-                            .child(text)
-                    };
-                    line = line
-                        .child(toggle(
-                            format!("merge-add-{i}"),
-                            format!("+ {}", tr("Add")),
-                            item.add,
-                            true,
-                        ))
-                        .child(toggle(
-                            format!("merge-ignore-{i}"),
-                            tr("Ignore"),
-                            !item.add,
-                            false,
-                        ));
-                }
-                right_col = right_col.child(line);
+            let mut theirs = column();
+            for (i, item) in others.iter().copied() {
+                theirs = theirs.child(self.render_item(*i, item, cx));
             }
+            let nothing = || small(tr("Nothing")).px_2();
+            if kept.is_empty() {
+                mine = mine.child(nothing());
+            }
+            if others.is_empty() {
+                theirs = theirs.child(nothing());
+            }
+            let (first, second) = match self.base() {
+                Side::First => (mine, theirs),
+                Side::Second => (theirs, mine),
+            };
             rows = rows.child(
-                div()
-                    .flex()
-                    .items_start()
-                    .gap_3()
-                    .px_2()
-                    .py_2()
+                columns(group.label())
+                    .py_1p5()
                     .border_b_1()
                     .border_color(rgb(colors::RULE))
-                    .child(
-                        div()
-                            .w(px(150.))
-                            .flex_none()
-                            .flex()
-                            .flex_col()
-                            .child(
-                                div()
-                                    .text_size(px(12.))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .text_color(rgb(theme::MUTED))
-                                    .child(group.label()),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(11.))
-                                    .text_color(rgb(theme::ACCENT))
-                                    .child(tr("Add?")),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(px(13.))
-                            .child(
-                                div()
-                                    .text_size(px(11.))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .text_color(rgb(theme::MUTED))
-                                    .child(tr("Kept")),
-                            )
-                            .child(if left.is_empty() {
-                                tr("Nothing")
-                            } else {
-                                format!("{} · {}", left.len(), left.join(", "))
-                            }),
-                    )
-                    .child(right_col),
+                    .child(first)
+                    .child(second),
             );
         }
-        rows
+        div()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .child(
+                div()
+                    .text_size(px(14.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .child(tr("The other information")),
+            )
+            .child(small(tr(
+                "All that is ticked will be on the record kept. Untick what you do not want to take from the other one.",
+            )))
+            .child(rows)
+            .child(small(tr(
+                "An event, a source, a media or a note left out is not deleted: the tool \"Remove unused items\" will find it.",
+            )))
     }
+
+    fn render_item(&self, i: usize, item: &AddItem, cx: &mut Context<Self>) -> impl IntoElement {
+        let add = item.add;
+        let mut line = item_line().id(SharedString::from(format!("merge-item-{i}")));
+        if item.counted_once {
+            return line
+                .text_color(rgb(theme::MUTED))
+                .child(wrapped(item.label.clone()))
+                .child(small(tr("on both records, counted once")).flex_none());
+        }
+        line = line
+            .debug_selector(move || format!("merge-add-{i}"))
+            .role(Role::CheckBox)
+            .aria_label(item.label.clone())
+            .rounded_md()
+            .cursor_pointer()
+            .hover(|d| d.bg(rgb(theme::HOVER)))
+            .on_click(cx.listener(move |this, _, _, cx| this.set_add(i, !add, cx)))
+            .child(tick(add).mt(px(2.)))
+            .child(wrapped(item.label.clone()).when(!add, |d| d.text_color(rgb(theme::MUTED))));
+        if item.maybe_duplicate {
+            line = line.child(
+                div()
+                    .flex_none()
+                    .text_size(px(12.))
+                    .text_color(rgb(colors::NONE_TEXT))
+                    .child(tr("duplicate?")),
+            );
+        }
+        line
+    }
+}
+
+/// A row of the window: the label, then what is added to it, a column for each record.
+fn columns(label: String) -> gpui::Div {
+    div().flex().items_start().gap_3().child(
+        div()
+            .w(px(LABELS))
+            .flex_none()
+            .px_2()
+            .pt_1()
+            .text_size(px(12.))
+            .font_weight(FontWeight::SEMIBOLD)
+            .text_color(rgb(theme::MUTED))
+            .child(label),
+    )
+}
+
+/// The column of a record.
+fn column() -> gpui::Div {
+    div().flex_1().min_w_0().flex().flex_col()
+}
+
+fn item_line() -> gpui::Div {
+    div().flex().gap_2().px_2().py_1().text_size(px(13.))
+}
+
+/// A text that goes to the next line rather than out of its column.
+fn wrapped(text: String) -> gpui::Div {
+    div().flex_1().min_w_0().child(text)
+}
+
+fn small(text: String) -> gpui::Div {
+    div()
+        .text_size(px(12.))
+        .text_color(rgb(theme::MUTED))
+        .child(text)
+}
+
+/// The round button of a choice.
+fn radio(on: bool) -> gpui::Div {
+    div()
+        .size(px(16.))
+        .mt(px(2.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded_full()
+        .border_1()
+        .bg(rgb(theme::PANEL))
+        .border_color(rgb(if on { theme::ACCENT } else { theme::MUTED }))
+        .when(on, |d| {
+            d.child(div().size(px(8.)).rounded_full().bg(rgb(theme::ACCENT)))
+        })
 }
 
 impl Render for MergeView {
@@ -490,7 +525,7 @@ impl Render for MergeView {
             MergeModel::Person(_) => tr("Merge People"),
             MergeModel::Family(_) => tr("Merge Families"),
         };
-        let mut subtitle = tr("the coloured lines differ");
+        let mut subtitle = tr("The two records differ on the coloured lines: tick what you keep.");
         if let Some(pair) = &self.pair {
             subtitle = format!(
                 "{} · {} {} · {subtitle}",
@@ -555,22 +590,8 @@ impl Render for MergeView {
                     .text_color(rgb(colors::NONE_TEXT))
                     .text_sm()
                     .child(text)
-            }))
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("Nothing is replaced. On the \"Add?\" lines, everything on the left is kept; \"+ Add\" adds the item on the right, \"Ignore\" leaves it out without deleting it: the tool \"Remove Unused Objects\" will find it.")),
-            )
-            .child(
-                div()
-                    .id("merge-after")
-                    .p_3()
-                    .rounded_md()
-                    .bg(rgb(colors::SUBTLE))
-                    .child(crate::ui::form::label(tr("After the merge")))
-                    .child(div().text_size(px(13.)).child(self.after())),
-            );
+            }));
+        let [title_after, events_after, counts_after] = self.after();
         let footer = div()
             .flex()
             .items_center()
@@ -579,13 +600,28 @@ impl Render for MergeView {
             .py_3()
             .border_t_1()
             .border_color(rgb(theme::LINE))
+            .bg(rgb(colors::SUBTLE))
+            .rounded_b(px(14.))
             .child(
                 div()
+                    .id("merge-after")
                     .flex_1()
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("Undoable with ⌘Z")),
+                    .min_w_0()
+                    .text_size(px(13.))
+                    .child(
+                        div()
+                            .text_size(px(12.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .text_color(rgb(theme::ACCENT))
+                            .child(tr("After the merge")),
+                    )
+                    .child(div().font_weight(FontWeight::SEMIBOLD).child(title_after))
+                    .when(!events_after.is_empty(), |d| {
+                        d.child(div().child(events_after))
+                    })
+                    .child(small(counts_after)),
             )
+            .child(small(tr("Undoable with ⌘Z")).flex_none())
             .child(
                 button("merge-cancel", tr("Cancel"), false)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(MergeEvent::Cancel))),

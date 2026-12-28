@@ -22,22 +22,25 @@ pub(crate) fn checkbox(
         .gap_2()
         .text_size(px(14.))
         .cursor_pointer()
-        .child(
-            div()
-                .size(px(16.))
-                .flex_none()
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(4.))
-                .border_1()
-                .border_color(rgb(if on { theme::ACCENT } else { 0xb9c2bd }))
-                .when(on, |d| {
-                    d.bg(rgb(theme::ACCENT))
-                        .text_color(rgb(theme::PANEL))
-                        .text_size(px(11.))
-                        .child("✓")
-                }),
-        )
+        .child(tick(on))
         .when(!text.is_empty(), |d| d.child(text))
+}
+
+/// The box alone, for a line that takes the click and draws its own text.
+pub(crate) fn tick(on: bool) -> gpui::Div {
+    div()
+        .size(px(16.))
+        .flex_none()
+        .flex()
+        .items_center()
+        .justify_center()
+        .rounded(px(4.))
+        .border_1()
+        .border_color(rgb(if on { theme::ACCENT } else { 0xb9c2bd }))
+        .when(on, |d| {
+            d.bg(rgb(theme::ACCENT))
+                .text_color(rgb(theme::PANEL))
+                .text_size(px(11.))
+                .child("✓")
+        })
 }

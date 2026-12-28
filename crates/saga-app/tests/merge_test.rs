@@ -9,7 +9,7 @@ use saga_app::shell::Workspace;
 use saga_app::shell::section::Section;
 use saga_db::dbconst::ObjKey;
 use saga_model::person::Person;
-use saga_usecases::merge::Side;
+use saga_usecases::merge::{Keep, Side};
 
 // ---- The screens, headless ---------------------------------------------
 
@@ -105,7 +105,7 @@ async fn find_compare_and_merge(cx: &mut TestAppContext) {
     });
 }
 
-/// "Merge with…" on the person sheet: the search, a person chosen, the merge dialog with "Ignore", then Cancel; and from the family view, the search for a family.
+/// "Merge with…" on the person sheet: the search, a person chosen, the merge dialog with a birth chosen and an item left, then Cancel; and from the family view, the search for a family.
 #[gpui::test]
 async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir) = open(cx, "merge-with").await;
@@ -146,11 +146,35 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
         saga_app::tools::merge_view::MergeModel::Person(m) => assert_eq!(m.base, Side::Second),
         _ => unreachable!(),
     });
-    click(&mut cx, "merge-ignore-0");
-    dialog.read_with(&cx, |d, _| match &d.model {
-        saga_app::tools::merge_view::MergeModel::Person(m) => assert!(!m.items()[0].add),
-        _ => unreachable!(),
+    // The births are chosen on their line, and the box of an item takes it or leaves it.
+    let state = |cx: &VisualTestContext| {
+        dialog.read_with(cx, |d, _| match &d.model {
+            saga_app::tools::merge_view::MergeModel::Person(m) => {
+                let item = m
+                    .items()
+                    .iter()
+                    .position(|i| !i.on_its_line && !i.counted_once);
+                let item = item.expect("something to take");
+                (m.lines()[3].choice, item, m.items()[item].add)
+            }
+            _ => unreachable!(),
+        })
+    };
+    click(&mut cx, "merge-line-3-1");
+    assert_eq!(state(&cx).0, Some(Keep::One(Side::First)));
+    click(&mut cx, "merge-both-3");
+    assert_eq!(state(&cx).0, Some(Keep::Both));
+    let (_, item, add) = state(&cx);
+    let selector: &'static str = format!("merge-add-{item}").leak();
+    // The box is under the fold: a click there would fall on the foot of the window.
+    let position = cx.debug_bounds("merge-line-3-1").unwrap().center();
+    cx.simulate_event(gpui::ScrollEvent {
+        position,
+        delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-200.))),
+        ..Default::default()
     });
+    click(&mut cx, selector);
+    assert_eq!(state(&cx).2, !add);
     click(&mut cx, "merge-cancel");
     workspace.read_with(&cx, |ws, _| {
         assert!(ws.merge_dialog().is_none());

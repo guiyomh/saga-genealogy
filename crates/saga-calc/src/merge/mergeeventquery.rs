@@ -2,6 +2,7 @@
 //!
 //! `MergeEventQuery`: merge two events, then point every reference to the one that goes at the one that stays. A person whose birth or death reference was the event that goes gets, as birth or death, the first primary birth or death of their event list. Gramps takes the `dbstate`; Saga takes its database.
 
+use saga_db::DbTxn;
 use saga_db::generic::DbGeneric;
 use saga_model::event::Event;
 use saga_model::family::Family;
@@ -9,7 +10,7 @@ use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
 
 use super::{
-    MergeError, check, execute_simple, handle_of, replace_reference, tr, unexpected, update,
+    MergeError, check, execute_simple_in, handle_of, replace_reference, tr, unexpected, update,
 };
 
 /// `MergeEventQuery`: the database, the event that stays (`phoenix`) and the one that goes (`titanic`).
@@ -31,12 +32,29 @@ impl<'a> MergeEventQuery<'a> {
 
     /// `execute`: the merge, in a transaction "Merge Event Objects".
     pub fn execute(&mut self) -> Result<(), MergeError> {
+        let mut trans = self
+            .database
+            .transaction_begin(&tr("Merge Event Objects"), false);
+        match self.execute_in(&mut trans) {
+            Ok(()) => {
+                self.database.transaction_commit(&mut trans)?;
+                Ok(())
+            }
+            Err(err) => {
+                self.database.transaction_abort(&mut trans);
+                Err(err)
+            }
+        }
+    }
+
+    /// The body of `execute`, in the caller's transaction, which the caller commits, or aborts on an error. Gramps has no such method: the interface unites two events in the undo step of the merge of two people or two families.
+    pub fn execute_in(&mut self, trans: &mut DbTxn) -> Result<(), MergeError> {
         let new_handle = handle_of(&self.phoenix);
         let old_handle = handle_of(&self.titanic);
         self.phoenix.merge(&self.titanic);
-        execute_simple(
+        execute_simple_in(
             self.database,
-            &tr("Merge Event Objects"),
+            trans,
             &mut self.phoenix,
             &old_handle,
             |database, class_name, handle, trans| match class_name {

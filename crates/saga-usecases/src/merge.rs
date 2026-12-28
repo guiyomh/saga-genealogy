@@ -2,9 +2,10 @@
 //!
 //! D10 follows gramps/plugins/tool/finddupes.py (`DuplicatePeopleTool.on_merge_ok_clicked`, `DuplicatePeopleToolMatches.redraw`) over `saga_calc::tool::finddupes::DuplicatePeople`. D11 follows gramps/gui/merge/mergeperson.py (`MergePerson.__init__`, `on_handle1_toggled`, `display`, `cb_merge`) over `saga_calc::merge::MergePersonQuery`, and D11 bis gramps/gui/merge/mergefamily.py (`MergeFamily.__init__`, `on_handle1_toggled`, `cb_merge`) over `saga_calc::merge::MergeFamilyQuery`.
 //!
-//! Saga additions (`port/notes.md`, M7, batch 12): the "why this pair" comparison of D10, the pairs sorted by score, and the "Add?" rows of D11 and D11 bis, where an item of the object that goes can be left out of the merge (an event is at first, when the object that stays has one that already says all it does): it is removed from a copy of that object before the query runs, so it is not combined and stays in the tree, unlinked.
+//! Saga additions (`port/notes.md`, M7, batch 12): the "why this pair" comparison of D10, the pairs sorted by score, and the rows to take or leave of D11 and D11 bis, where an item of the object that goes can be left out of the merge (an event is at first, when the object that stays has one that already says all it does): it is removed from a copy of that object before the query runs, so it is not combined and stays in the tree, unlinked. The birth, the death and the marriage that both have are chosen on their own lines (`event_pair`).
 
 mod choices;
+mod event_pair;
 
 use std::collections::HashSet;
 
@@ -28,6 +29,8 @@ use crate::i18n::{gramps, tr};
 use crate::labels::{gender_name, place_of, years};
 
 pub use choices::{family_choices, people_choices};
+pub use event_pair::Keep;
+use event_pair::{EventPair, Union, unions};
 
 /// One of the two objects of a merge: the first or the second, as Gramps' `handle_btn1` and `handle_btn2`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -264,9 +267,9 @@ pub fn find_duplicates(
     Ok(pairs)
 }
 
-// ---- The "Add?" rows -------------------------------------------------
+// ---- The items to take or leave -------------------------------------------------
 
-/// The kind of an item of the "Add?" rows.
+/// The kind of an item of the rows to take or leave.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum ItemKind {
     Event,
@@ -278,7 +281,7 @@ pub enum ItemKind {
     Url,
 }
 
-/// The rows of "Add?": events, sources (citations), media, and the rest (notes, addresses, attributes, links).
+/// The rows of the items to take or leave: events, sources (citations), media, and the rest (notes, addresses, attributes, links).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Group {
     Events,
@@ -322,11 +325,13 @@ pub struct AddItem {
     pub counted_once: bool,
     /// An event of the same type is on the other side: perhaps the same event.
     pub maybe_duplicate: bool,
-    /// "+ Add" (Gramps' merge) or "Ignore". "+ Add" at first, but for an event the merge would only repeat (`repeats`).
+    /// Taken, as in Gramps' merge, or left. Taken at first, but for an event the merge would only repeat (`repeats`).
     pub add: bool,
+    /// An event chosen on its own line (birth, death, marriage): it is not among the rows to take or leave.
+    pub on_its_line: bool,
 }
 
-/// The lists the "Add?" rows read, common to people and families.
+/// The lists the rows to take or leave read, common to people and families.
 struct Lists<'a> {
     /// `birth_ref_index` and `death_ref_index`, -1 for a family.
     vital: [i64; 2],
@@ -425,16 +430,18 @@ fn note_label(db: &dyn ReadDb, handle: &str) -> String {
     format!("{} “{short}”", gramps("Note"))
 }
 
-/// The labels of the items of an object, by group: the "Kept" column.
-fn kept_labels(db: &dyn ReadDb, lists: &Lists) -> Vec<(Group, Vec<String>)> {
+/// The labels of the items of an object, by group, without the events at `on_lines`, which have their own line.
+fn kept_labels(db: &dyn ReadDb, lists: &Lists, on_lines: &[usize]) -> Vec<(Group, Vec<String>)> {
     let mut out: Vec<(Group, Vec<String>)> = Group::ALL.iter().map(|g| (*g, Vec::new())).collect();
     let mut push = |kind: ItemKind, label: String| {
         if let Some((_, v)) = out.iter_mut().find(|(g, _)| *g == kind.group()) {
             v.push(label);
         }
     };
-    for r in lists.events {
-        push(ItemKind::Event, event_label(db, r.r#ref.as_ref()).0);
+    for (i, r) in lists.events.iter().enumerate() {
+        if !on_lines.contains(&i) {
+            push(ItemKind::Event, event_label(db, r.r#ref.as_ref()).0);
+        }
     }
     for h in lists.citations {
         push(ItemKind::Citation, citation_label(db, h));
@@ -530,8 +537,8 @@ fn repeats(db: &dyn ReadDb, gone: &EventRef, kept: &EventRef) -> bool {
         && all_in(&g.tag_list, &k.tag_list)
 }
 
-/// The items of `goes` against `stays`.
-fn add_items(db: &dyn ReadDb, goes: &Lists, stays: &Lists) -> Vec<AddItem> {
+/// The items of `goes` against `stays`; the events at `on_lines` have their own line.
+fn add_items(db: &dyn ReadDb, goes: &Lists, stays: &Lists, on_lines: &[usize]) -> Vec<AddItem> {
     let item = |kind, index, label, counted_once| AddItem {
         kind,
         index,
@@ -539,6 +546,7 @@ fn add_items(db: &dyn ReadDb, goes: &Lists, stays: &Lists) -> Vec<AddItem> {
         counted_once,
         maybe_duplicate: false,
         add: true,
+        on_its_line: false,
     };
     let kept_types: Vec<String> = stays
         .events
@@ -550,6 +558,11 @@ fn add_items(db: &dyn ReadDb, goes: &Lists, stays: &Lists) -> Vec<AddItem> {
         let (label, kind) = event_label(db, r.r#ref.as_ref());
         let once = found_in(stays.events, r);
         let mut it = item(ItemKind::Event, i, label, once);
+        if on_lines.contains(&i) {
+            it.on_its_line = true;
+            items.push(it);
+            continue;
+        }
         it.maybe_duplicate = !once && kind.is_some_and(|k| kept_types.contains(&k));
         // The birth and the death of the one that goes are left out only for the birth and the death of the one that stays.
         let vital_kept = |j: usize| {
@@ -665,14 +678,74 @@ pub fn strip_family(family: &mut Family, items: &[AddItem]) {
 
 // ---- D11: merge two people -----------------------------------------
 
-/// A line of the comparison of D11 and D11 bis: its label, the two values, whether they differ (coloured), and the side chosen when the user chooses (Gramps' radio buttons, sensitive only when the values differ).
+/// A line of the comparison of D11 and D11 bis: its label, the two values, whether they differ (coloured), and what is kept when the user chooses (Gramps' radio buttons, sensitive only when the values differ).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Line {
     pub what: String,
     pub first: String,
     pub second: String,
     pub differ: bool,
-    pub choice: Option<Side>,
+    pub choice: Option<Keep>,
+    /// What the choice does, on the line of an event that both have: the user may then keep both.
+    pub hint: Option<String>,
+}
+
+impl Line {
+    fn new(what: String, first: &str, second: &str, choice: Option<Side>) -> Self {
+        Line {
+            differ: first != second,
+            what,
+            first: first.to_owned(),
+            second: second.to_owned(),
+            choice: choice.map(Keep::One),
+            hint: None,
+        }
+    }
+
+    /// The line of an event: a choice when both have it and the two differ.
+    fn event(
+        what: String,
+        first: &str,
+        second: &str,
+        pair: Option<&EventPair>,
+        base: Side,
+    ) -> Self {
+        let Some(pair) = pair else {
+            return Line::new(what, first, second, None);
+        };
+        let [first, second] = pair.texts();
+        let mut line = Line::new(what, first, second, None);
+        if pair.choosable() {
+            line.choice = Some(pair.keep(base));
+            line.hint = Some(pair.hint(base));
+        }
+        line
+    }
+}
+
+/// The index of an event in its list, from Gramps' -1 for none.
+fn index_of(index: i64) -> Option<usize> {
+    usize::try_from(index).ok()
+}
+
+/// The events of `side` that have their own line.
+fn on_lines(pairs: &[Option<EventPair>], side: Side) -> Vec<usize> {
+    pairs.iter().flatten().map(|p| p.index(side)).collect()
+}
+
+/// Whether the event at `index` is left out of the merge.
+fn is_ignored(items: &[AddItem], index: Option<usize>) -> bool {
+    items
+        .iter()
+        .any(|i| i.kind == ItemKind::Event && Some(i.index) == index && !i.add)
+}
+
+fn set_item(items: &mut [AddItem], i: usize, add: bool) {
+    if let Some(item) = items.get_mut(i) {
+        if !item.counted_once && !item.on_its_line {
+            item.add = add;
+        }
+    }
 }
 
 /// What the user chooses in D11.
@@ -681,6 +754,8 @@ pub enum PersonField {
     Name,
     Gender,
     SagaId,
+    Birth,
+    Death,
 }
 
 /// The facts of a person that D11 shows, as `MergePerson.display` lists them.
@@ -705,7 +780,9 @@ pub struct PersonMerge {
     pub name: Side,
     pub gender: Side,
     pub saga_id: Side,
-    /// The "Add?" items of each person, as the one that goes.
+    /// The births, then the deaths, when both have one.
+    pairs: [Option<EventPair>; 2],
+    /// The items to take or leave of each person, as the one that goes.
     items: [Vec<AddItem>; 2],
 }
 
@@ -756,19 +833,34 @@ impl PersonMerge {
     pub fn new(db: &dyn ReadDb, handle1: &str, handle2: &str) -> Result<Self, DbError> {
         let p1 = db.get_person_from_handle(handle1)?;
         let p2 = db.get_person_from_handle(handle2)?;
-        let facts = |p: &Person| PersonFacts {
+        let lists = [&p1, &p2].map(|p| p.event_ref_list.as_slice());
+        let pair =
+            |at: fn(&Person) -> i64| EventPair::new(db, lists, [&p1, &p2].map(|p| index_of(at(p))));
+        let pairs = [pair(|p| p.birth_ref_index), pair(|p| p.death_ref_index)];
+        let shown = [Side::First, Side::Second].map(|side| on_lines(&pairs, side));
+        let facts = |p: &Person, shown: &[usize]| PersonFacts {
             name: person_name(p),
             gender: gender_name(p.get_gender()),
             birth: event_info(db, p.get_birth_ref().and_then(|r| r.r#ref.as_ref())),
             death: event_info(db, p.get_death_ref().and_then(|r| r.r#ref.as_ref())),
             parents: parents_text(db, p),
             families: families_text(db, p),
-            kept: kept_labels(db, &Lists::of_person(p)),
+            kept: kept_labels(db, &Lists::of_person(p), shown),
         };
-        let facts = [facts(&p1), facts(&p2)];
+        let facts = [facts(&p1, &shown[0]), facts(&p2, &shown[1])];
         let items = [
-            add_items(db, &Lists::of_person(&p1), &Lists::of_person(&p2)),
-            add_items(db, &Lists::of_person(&p2), &Lists::of_person(&p1)),
+            add_items(
+                db,
+                &Lists::of_person(&p1),
+                &Lists::of_person(&p2),
+                &shown[0],
+            ),
+            add_items(
+                db,
+                &Lists::of_person(&p2),
+                &Lists::of_person(&p1),
+                &shown[1],
+            ),
         ];
         Ok(PersonMerge {
             people: [p1, p2],
@@ -777,8 +869,16 @@ impl PersonMerge {
             name: Side::First,
             gender: Side::First,
             saga_id: Side::First,
+            pairs,
             items,
         })
+    }
+
+    /// The people and the events that the merge unites: what nobody else should be editing.
+    pub fn records(&self) -> Vec<Handle> {
+        let mut records: Vec<Handle> = self.people.iter().map(handle).collect();
+        records.extend(event_pair::records(&self.pairs));
+        records
     }
 
     pub fn person(&self, side: Side) -> &Person {
@@ -809,30 +909,38 @@ impl PersonMerge {
             PersonField::Name => self.facts[0].name != self.facts[1].name,
             PersonField::Gender => self.facts[0].gender != self.facts[1].gender,
             PersonField::SagaId => gid(a) != gid(b),
+            PersonField::Birth => self.pairs[0].as_ref().is_some_and(EventPair::choosable),
+            PersonField::Death => self.pairs[1].as_ref().is_some_and(EventPair::choosable),
         }
     }
 
-    pub fn choose(&mut self, field: PersonField, side: Side) {
+    /// Choose what a line keeps; both only for an event.
+    pub fn choose(&mut self, field: PersonField, keep: Keep) {
         if !self.choosable(field) {
             return;
         }
-        match field {
-            PersonField::Name => self.name = side,
-            PersonField::Gender => self.gender = side,
-            PersonField::SagaId => self.saga_id = side,
+        match (field, keep) {
+            (PersonField::Name, Keep::One(side)) => self.name = side,
+            (PersonField::Gender, Keep::One(side)) => self.gender = side,
+            (PersonField::SagaId, Keep::One(side)) => self.saga_id = side,
+            (PersonField::Birth, keep) => {
+                if let Some(pair) = &mut self.pairs[0] {
+                    pair.choose(keep);
+                }
+            }
+            (PersonField::Death, keep) => {
+                if let Some(pair) = &mut self.pairs[1] {
+                    pair.choose(keep);
+                }
+            }
+            (_, Keep::Both) => {}
         }
     }
 
-    /// The lines of D11: name, gender and ID to choose, then what `MergePerson.display` shows (birth, death, parents, spouses and children).
+    /// The lines of D11: name, gender and ID to choose, birth and death, to choose too when both have one, then what else `MergePerson.display` shows (parents, spouses and children).
     pub fn lines(&self) -> Vec<Line> {
         let [f1, f2] = &self.facts;
-        let line = |what: String, first: &str, second: &str, choice: Option<Side>| Line {
-            differ: first != second,
-            what,
-            first: first.to_owned(),
-            second: second.to_owned(),
-            choice,
-        };
+        let line = Line::new;
         let [a, b] = &self.people;
         let choice = |field, side| self.choosable(field).then_some(side);
         vec![
@@ -854,33 +962,70 @@ impl PersonMerge {
                 &gid(b),
                 choice(PersonField::SagaId, self.saga_id),
             ),
-            line(tr("Birth"), &f1.birth, &f2.birth, None),
-            line(tr("Death"), &f1.death, &f2.death, None),
+            Line::event(
+                tr("Birth"),
+                &f1.birth,
+                &f2.birth,
+                self.pairs[0].as_ref(),
+                self.base,
+            ),
+            Line::event(
+                tr("Death"),
+                &f1.death,
+                &f2.death,
+                self.pairs[1].as_ref(),
+                self.base,
+            ),
             line(tr("Parents"), &f1.parents, &f2.parents, None),
             line(tr("Spouses and children"), &f1.families, &f2.families, None),
         ]
     }
 
-    /// The items of the base, by group: the "Kept" column.
+    /// The birth and the death after the merge, each with its label, without those nobody has.
+    pub fn events_after(&self) -> Vec<(String, String)> {
+        let [a, b] = &self.facts;
+        let gone = self.person(self.base.other());
+        let line = |what: String, pair: &Option<EventPair>, texts: [&str; 2], at| {
+            let taken = !is_ignored(self.items(), index_of(at));
+            (
+                what,
+                event_pair::after(pair.as_ref(), self.base, texts, taken),
+            )
+        };
+        let mut lines = vec![
+            line(
+                tr("Birth"),
+                &self.pairs[0],
+                [&a.birth, &b.birth],
+                gone.birth_ref_index,
+            ),
+            line(
+                tr("Death"),
+                &self.pairs[1],
+                [&a.death, &b.death],
+                gone.death_ref_index,
+            ),
+        ];
+        lines.retain(|(_, text)| !text.is_empty());
+        lines
+    }
+
+    /// The items of the base, by group: what is kept.
     pub fn kept(&self) -> &[(Group, Vec<String>)] {
         &self.facts[self.base.index()].kept
     }
 
-    /// The "Add?" items of the person that goes.
+    /// The items to take or leave of the person that goes.
     pub fn items(&self) -> &[AddItem] {
         &self.items[self.base.other().index()]
     }
 
-    /// "+ Add" or "Ignore" for the item at `i` of `items()`.
+    /// Take or leave the item at `i` of `items()`.
     pub fn set_add(&mut self, i: usize, add: bool) {
-        if let Some(item) = self.items[self.base.other().index()].get_mut(i) {
-            if !item.counted_once {
-                item.add = add;
-            }
-        }
+        set_item(&mut self.items[self.base.other().index()], i, add);
     }
 
-    /// `cb_merge` up to the query: the phoenix and the titanic with the name, gender and ID chosen swapped in, and the ignored items removed from the titanic (Saga).
+    /// `cb_merge` up to the query: the phoenix and the titanic with the name, gender and ID chosen swapped in, the ignored items removed from the titanic, and one birth and one death for the two when they are united (Saga).
     pub fn prepared(&self) -> (Person, Person) {
         let use_handle1 = self.base == Side::First;
         let mut phoenix = self.person(self.base).clone();
@@ -895,7 +1040,15 @@ impl PersonMerge {
             std::mem::swap(&mut phoenix.saga_id, &mut titanic.saga_id);
         }
         strip_person(&mut titanic, self.items());
+        for union in self.unions() {
+            union.apply(&mut phoenix);
+            union.apply(&mut titanic);
+        }
         (phoenix, titanic)
+    }
+
+    fn unions(&self) -> Vec<Union> {
+        unions(&self.pairs, self.base)
     }
 
     /// The person after the merge, as `Person.merge` makes it, for the "After the merge" line.
@@ -905,12 +1058,19 @@ impl PersonMerge {
         phoenix
     }
 
-    /// `cb_merge`: `MergePersonQuery(database, phoenix, titanic).execute()`, one transaction "Merge Person"; Gramps' warning when the families were too complex to merge.
+    /// `cb_merge`: `MergePersonQuery(database, phoenix, titanic).execute()`, after the events united (Saga), in one transaction "Merge Person"; Gramps' warning when the families were too complex to merge.
     pub fn execute(&self, db: &mut DbGeneric) -> Result<Merged, SaveError> {
         let (phoenix, titanic) = self.prepared();
         let kept = handle(&phoenix);
-        let mut query = MergePersonQuery::new(db, phoenix, titanic).map_err(merge_error)?;
-        let family_merge_ok = query.execute(true, None).map_err(merge_error)?;
+        let msg = saga_i18n::glocale().sgettext("Merge Person", "");
+        let family_merge_ok = db
+            .with_txn(&msg, |db, trans| {
+                for union in self.unions() {
+                    union.execute(db, trans)?;
+                }
+                MergePersonQuery::new(db, phoenix, titanic)?.execute(true, Some(trans))
+            })
+            .map_err(merge_error)?;
         let message = db
             .get_undodb()
             .last_undo()
@@ -937,6 +1097,7 @@ pub enum FamilyField {
     Mother,
     Relationship,
     SagaId,
+    Marriage,
 }
 
 #[derive(Debug, Clone, PartialEq)]
@@ -961,6 +1122,10 @@ pub struct FamilyMerge {
     pub saga_id: Side,
     father_choosable: bool,
     mother_choosable: bool,
+    /// Where the event of the marriage line is in the list of each family.
+    marriage_at: [Option<usize>; 2],
+    /// The marriages, when both have one.
+    pair: [Option<EventPair>; 1],
     items: [Vec<AddItem>; 2],
 }
 
@@ -981,13 +1146,34 @@ impl FamilyMerge {
     pub fn new(db: &dyn ReadDb, handle1: &str, handle2: &str) -> Result<Self, DbError> {
         let f1 = db.get_family_from_handle(handle1)?;
         let f2 = db.get_family_from_handle(handle2)?;
-        let facts = |f: &Family| {
-            let father = get_person(db, f.get_father_handle());
-            let mother = get_person(db, f.get_mother_handle());
-            let marriage = saga_calc::utils_db::get_marriage_or_fallback(db, f, None)
+        let married = [&f1, &f2].map(|f| {
+            saga_calc::utils_db::get_marriage_or_fallback(db, f, None)
                 .ok()
                 .flatten()
-                .map(|found| event_text(db, &found.event))
+                .map(|found| found.event)
+        });
+        let at = |f: &Family, event: &Option<Event>| {
+            let handle = &event.as_ref()?.handle;
+            f.event_ref_list.iter().position(|r| r.r#ref == *handle)
+        };
+        let marriage_at = [at(&f1, &married[0]), at(&f2, &married[1])];
+        // Only two marriages are the same event: another event that stands for one, banns for example, is not.
+        let both_married = married
+            .iter()
+            .flatten()
+            .all(|event| event.r#type.is_marriage());
+        let pair = [EventPair::new(
+            db,
+            [&f1.event_ref_list, &f2.event_ref_list],
+            marriage_at.map(|at| at.filter(|_| both_married)),
+        )];
+        let shown = [Side::First, Side::Second].map(|side| on_lines(&pair, side));
+        let facts = |f: &Family, marriage: &Option<Event>, shown: &[usize]| {
+            let father = get_person(db, f.get_father_handle());
+            let mother = get_person(db, f.get_mother_handle());
+            let marriage = marriage
+                .as_ref()
+                .map(|event| event_text(db, event))
                 .unwrap_or_default();
             let children = f
                 .get_child_ref_list()
@@ -1002,10 +1188,13 @@ impl FamilyMerge {
                 relationship: f.r#type.to_string(),
                 marriage,
                 children,
-                kept: kept_labels(db, &Lists::of_family(f)),
+                kept: kept_labels(db, &Lists::of_family(f), shown),
             }
         };
-        let facts = [facts(&f1), facts(&f2)];
+        let facts = [
+            facts(&f1, &married[0], &shown[0]),
+            facts(&f2, &married[1], &shown[1]),
+        ];
         let pid = |h: Option<&Handle>| get_person(db, h).map(|p| gid(&p)).unwrap_or_default();
         let (father, father_choosable) = parent_choice(
             &facts[0].father,
@@ -1020,8 +1209,18 @@ impl FamilyMerge {
             &pid(f2.get_mother_handle()),
         );
         let items = [
-            add_items(db, &Lists::of_family(&f1), &Lists::of_family(&f2)),
-            add_items(db, &Lists::of_family(&f2), &Lists::of_family(&f1)),
+            add_items(
+                db,
+                &Lists::of_family(&f1),
+                &Lists::of_family(&f2),
+                &shown[0],
+            ),
+            add_items(
+                db,
+                &Lists::of_family(&f2),
+                &Lists::of_family(&f1),
+                &shown[1],
+            ),
         ];
         Ok(FamilyMerge {
             families: [f1, f2],
@@ -1033,8 +1232,17 @@ impl FamilyMerge {
             saga_id: Side::First,
             father_choosable,
             mother_choosable,
+            marriage_at,
+            pair,
             items,
         })
+    }
+
+    /// The families and the marriages that the merge unites: what nobody else should be editing.
+    pub fn records(&self) -> Vec<Handle> {
+        let mut records: Vec<Handle> = self.families.iter().map(handle).collect();
+        records.extend(event_pair::records(&self.pair));
+        records
     }
 
     pub fn family(&self, side: Side) -> &Family {
@@ -1052,6 +1260,36 @@ impl FamilyMerge {
             strip(&f.mother),
             gid(self.family(side))
         )
+    }
+
+    /// The couple after the merge, with the ID: the father and the mother chosen.
+    pub fn title_after(&self) -> String {
+        let name = |text: &str| {
+            text.split(" [")
+                .next()
+                .unwrap_or_default()
+                .trim()
+                .to_owned()
+        };
+        format!(
+            "{} {} {} [{}]",
+            name(&self.facts[self.father.index()].father),
+            tr("and"),
+            name(&self.facts[self.mother.index()].mother),
+            gid(self.family(self.saga_id))
+        )
+    }
+
+    /// The marriage after the merge, with its label, when there is one.
+    pub fn events_after(&self) -> Vec<(String, String)> {
+        let texts = [&self.facts[0].marriage, &self.facts[1].marriage].map(String::as_str);
+        let gone = self.marriage_at[self.base.other().index()];
+        let taken = !is_ignored(self.items(), gone);
+        let text = event_pair::after(self.pair[0].as_ref(), self.base, texts, taken);
+        if text.is_empty() {
+            return Vec::new();
+        }
+        vec![(tr("Marriage"), text)]
     }
 
     /// `on_handle1_toggled`: a parent follows the base unless the base has none and the other has one.
@@ -1079,30 +1317,32 @@ impl FamilyMerge {
             FamilyField::Mother => self.mother_choosable,
             FamilyField::Relationship => a.relationship != b.relationship,
             FamilyField::SagaId => gid(&self.families[0]) != gid(&self.families[1]),
+            FamilyField::Marriage => self.pair[0].as_ref().is_some_and(EventPair::choosable),
         }
     }
 
-    pub fn choose(&mut self, field: FamilyField, side: Side) {
+    /// Choose what a line keeps; both only for the marriage.
+    pub fn choose(&mut self, field: FamilyField, keep: Keep) {
         if !self.choosable(field) {
             return;
         }
-        match field {
-            FamilyField::Father => self.father = side,
-            FamilyField::Mother => self.mother = side,
-            FamilyField::Relationship => self.relationship = side,
-            FamilyField::SagaId => self.saga_id = side,
+        match (field, keep) {
+            (FamilyField::Father, Keep::One(side)) => self.father = side,
+            (FamilyField::Mother, Keep::One(side)) => self.mother = side,
+            (FamilyField::Relationship, Keep::One(side)) => self.relationship = side,
+            (FamilyField::SagaId, Keep::One(side)) => self.saga_id = side,
+            (FamilyField::Marriage, keep) => {
+                if let Some(pair) = &mut self.pair[0] {
+                    pair.choose(keep);
+                }
+            }
+            (_, Keep::Both) => {}
         }
     }
 
     pub fn lines(&self) -> Vec<Line> {
         let [f1, f2] = &self.facts;
-        let line = |what: String, first: &str, second: &str, choice: Option<Side>| Line {
-            differ: first != second,
-            what,
-            first: first.to_owned(),
-            second: second.to_owned(),
-            choice,
-        };
+        let line = Line::new;
         let choice = |field, side| self.choosable(field).then_some(side);
         vec![
             line(
@@ -1129,7 +1369,13 @@ impl FamilyMerge {
                 &gid(&self.families[1]),
                 choice(FamilyField::SagaId, self.saga_id),
             ),
-            line(tr("Marriage"), &f1.marriage, &f2.marriage, None),
+            Line::event(
+                tr("Marriage"),
+                &f1.marriage,
+                &f2.marriage,
+                self.pair[0].as_ref(),
+                self.base,
+            ),
             line(tr("Children"), &f1.children, &f2.children, None),
         ]
     }
@@ -1143,18 +1389,22 @@ impl FamilyMerge {
     }
 
     pub fn set_add(&mut self, i: usize, add: bool) {
-        if let Some(item) = self.items[self.base.other().index()].get_mut(i) {
-            if !item.counted_once {
-                item.add = add;
-            }
-        }
+        set_item(&mut self.items[self.base.other().index()], i, add);
     }
 
-    /// `cb_merge` up to the query: the phoenix with the relationship and ID chosen, the titanic, and the father and mother that stay.
+    fn unions(&self) -> Vec<Union> {
+        unions(&self.pair, self.base)
+    }
+
+    /// `cb_merge` up to the query: the phoenix with the relationship and ID chosen, the titanic (both with one marriage when the two are united), and the father and mother that stay.
     pub fn prepared(&self) -> (Family, Family, Option<Handle>, Option<Handle>) {
         let use_handle1 = self.base == Side::First;
         let mut phoenix = self.family(self.base).clone();
-        let titanic = self.family(self.base.other()).clone();
+        let mut titanic = self.family(self.base.other()).clone();
+        for union in self.unions() {
+            union.apply(&mut phoenix);
+            union.apply(&mut titanic);
+        }
         let mut phoenix_fh = phoenix.father_handle.clone();
         let mut phoenix_mh = phoenix.mother_handle.clone();
         if (self.father == Side::First) ^ use_handle1 {
@@ -1207,17 +1457,27 @@ impl FamilyMerge {
         phoenix
     }
 
-    /// `cb_merge`: `MergeFamilyQuery(database, phoenix, titanic, phoenix_fh, phoenix_mh).execute()`, one transaction "Merge Family". With items ignored, `merge_with_ignored` first removes them from the titanic, in the same transaction.
+    /// `cb_merge`: `MergeFamilyQuery(database, phoenix, titanic, phoenix_fh, phoenix_mh).execute()`, one transaction "Merge Family", in which the marriages are first united, and the ignored items removed from the titanic, so one undo takes everything back (`port/notes.md`, M7, batch 12).
     pub fn execute(&self, db: &mut DbGeneric) -> Result<Merged, SaveError> {
         let (phoenix, titanic, fh, mh) = self.prepared();
         let kept = handle(&phoenix);
         let items = self.items();
-        let mut query = MergeFamilyQuery::new(db, phoenix, titanic, fh, mh).map_err(merge_error)?;
-        if items.iter().any(|i| !i.add && !i.counted_once) {
-            merge_with_ignored(&mut query, items).map_err(merge_error)?;
-        } else {
-            query.execute().map_err(merge_error)?;
-        }
+        let msg = saga_i18n::glocale().sgettext("Merge Family", "");
+        db.with_txn(&msg, |db, trans| {
+            for union in self.unions() {
+                union.execute(db, trans)?;
+            }
+            let mut query = MergeFamilyQuery::new(db, phoenix, titanic, fh, mh)?;
+            // The query reads the family that goes again from the tree: what is ignored leaves it there first.
+            if items.iter().any(|i| !i.add && !i.counted_once) {
+                strip_family(&mut query.titanic, items);
+                query
+                    .database
+                    .commit_family(&mut query.titanic, trans, None);
+            }
+            query.execute_in(trans)
+        })
+        .map_err(merge_error)?;
         let message = db
             .get_undodb()
             .last_undo()
@@ -1228,25 +1488,5 @@ impl FamilyMerge {
             message,
             warning: None,
         })
-    }
-}
-
-/// `MergeFamilyQuery.execute` with the ignored items left out: they are first removed, in the tree, from the family that goes, in the same transaction, so one undo takes everything back (`port/notes.md`, M7, batch 12).
-fn merge_with_ignored(query: &mut MergeFamilyQuery, items: &[AddItem]) -> Result<(), MergeError> {
-    let msg = saga_i18n::glocale().sgettext("Merge Family", "");
-    let mut trans = query.database.transaction_begin(&msg, false);
-    strip_family(&mut query.titanic, items);
-    query
-        .database
-        .commit_family(&mut query.titanic, &mut trans, None);
-    match query.execute_in(&mut trans) {
-        Ok(()) => {
-            query.database.transaction_commit(&mut trans)?;
-            Ok(())
-        }
-        Err(err) => {
-            query.database.transaction_abort(&mut trans);
-            Err(err)
-        }
     }
 }
