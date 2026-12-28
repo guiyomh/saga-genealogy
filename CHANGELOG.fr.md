@@ -8,9 +8,12 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 - **Chercher sur d'autres sites…**, dans le menu ••• d'une personne, ouvre dans votre navigateur une recherche déjà remplie sur Filae, Geneanet et Retronews, l'accueil de Gallica avec le nom à coller, et la page des registres du département. À côté d'un événement sans source, **Chercher cet acte** fait de même pour cet acte. Vous voyez ce qui est envoyé avant que rien ne parte, et vous choisissez ou ajoutez des sites dans les Préférences.
 - L'extension qui reprend vos photos et vos actes de Geneanet existe aussi pour **Chrome**. Elle s'appelle maintenant « Saga : mes images Geneanet (non officiel) ». Si Geneanet refuse une image, elle s'en souvient après un redémarrage et attend que vous cliquiez sur **Réessayer**.
+- **L'acte d'un mariage, d'un PACS ou de toute autre union vaut pour les deux conjoints.** Le cadre que vous tracez pour l'un sert à l'autre : l'image porte les deux noms, et chaque fiche montre l'acte recadré. Les cadres déjà tracés comptent aussi.
+- Ce qui est attaché à l'union elle-même, comme une photo du couple, apparaît sur la fiche des deux conjoints, et non plus seulement sur la page de la famille.
 
 ### Corrections
 
+- Dans la visionneuse, le lien qui encadre une personne au nom long ne sort plus du panneau.
 - **L'histoire des lieux** est demandée au nouveau service de recherche de Wikidata : l'ancien, qui ferme en juin 2027, refusait presque toutes les demandes de Saga. Si Wikidata demande un jour d'attendre, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
 - Une source ou une citation dont l'enregistrement a été refusé, puis refait, n'a plus sa note en double.
 - Un arbre qu'un import n'a pas pu lire reste ouvert tel qu'il était, là où il pouvait se retrouver vide et verrouillé.

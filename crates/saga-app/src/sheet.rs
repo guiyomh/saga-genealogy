@@ -174,22 +174,67 @@ pub fn portrait(db: &dyn ReadDb, person: &Person) -> Option<MediaLine> {
         .filter(crate::document::is_image)
 }
 
-/// The person's media `own` and those of the events and of their citations, each on one side only: the media of a citation is a record, cropped to the person's region when they have one on it; one of an event only, such as a photograph, stays with the person's own when it is there.
+/// The region the spouse has on the record of the couple's union: it stands for the person too (`saga_usecases::union_record`).
+fn spouse_region(db: &dyn ReadDb, media: &str, person: &str) -> Option<saga_model::mediaref::Rect> {
+    let spouse = saga_usecases::union_record::spouse_on_record(db, media, person)?;
+    let spouse = db.get_person_from_handle(&spouse).ok()?;
+    let mut on_media = spouse
+        .media_list
+        .iter()
+        .filter(|r| r.r#ref.as_deref() == Some(media));
+    on_media.find_map(|r| saga_usecases::media::valid_rectangle(r.get_rectangle()))
+}
+
+/// The media attached to the families themselves, neither to an event nor to a citation: both spouses have them on their sheet, under the name of the other.
+fn add_union_media(
+    db: &dyn ReadDb,
+    families: &[Family],
+    person: &str,
+    records: &mut Vec<RecordMedia>,
+) {
+    for family in families {
+        let spouse = [family.get_father_handle(), family.get_mother_handle()]
+            .into_iter()
+            .flatten()
+            .find(|h| *h != person);
+        let label = match card_of(db, spouse) {
+            Some(spouse) => tr("Union with %s").replace("%s", &spouse.name),
+            None => family.get_relationship().to_string(),
+        };
+        for media_ref in &family.media_list {
+            let Some(line) = crate::document::media_line(db, media_ref) else {
+                continue;
+            };
+            if records.iter().all(|r| r.line.handle != line.handle) {
+                records.push(RecordMedia {
+                    line,
+                    events: vec![label.clone()],
+                    page: String::new(),
+                    more: Vec::new(),
+                    about: (Vec::new(), None),
+                });
+            }
+        }
+    }
+}
+
+/// The media `own` of `person` and those of the events, of their citations and of the families, each on one side only: the media of a citation is a record, cropped to the person's region when they have one on it, else to the one of their spouse on the record of their union; one of an event or a family only, such as a photograph, stays with the person's own when it is there.
 fn split_media(
     db: &dyn ReadDb,
+    person: &str,
     events: &[EventLine],
+    families: &[Family],
     mut own: Vec<MediaLine>,
 ) -> (Vec<MediaLine>, Vec<RecordMedia>) {
     let mut records = record_media(db, events);
+    add_union_media(db, families, person, &mut records);
     records.retain_mut(|record| {
         let at = |line: &&MediaLine| line.handle == record.line.handle;
-        if !own.iter().any(|line| at(&line)) {
-            return true;
-        }
-        if !is_record(db, &record.line.handle) {
+        if own.iter().any(|line| at(&line)) && !is_record(db, &record.line.handle) {
             return false;
         }
-        if let Some(rect) = own.iter().filter(at).find_map(|line| line.rect) {
+        let region = own.iter().filter(at).find_map(|line| line.rect);
+        if let Some(rect) = region.or_else(|| spouse_region(db, &record.line.handle, person)) {
             record.line.rect = Some(rect);
         }
         true
@@ -865,7 +910,7 @@ impl PersonSheet {
             .iter()
             .filter_map(|media_ref| crate::document::media_line(db, media_ref))
             .collect();
-        let (media, records) = split_media(db, &events, media);
+        let (media, records) = split_media(db, handle, &events, &families, media);
         let portrait = portrait(db, &person);
         let notes = person
             .note_list

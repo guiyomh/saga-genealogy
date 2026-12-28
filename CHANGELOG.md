@@ -8,9 +8,12 @@ What changes for you from one version to the next, the latest first. The files t
 
 - **Search on other sites…**, in the menu ••• of a person, opens in your browser a search already filled in on Filae, Geneanet and Retronews, the front page of Gallica with the name to paste, and the page of the registers of the department. Beside an event without a source, **Search for this record** does the same for that record. You see what is sent before anything leaves, and you choose or add sites in the Preferences.
 - The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
+- **The record of a marriage, a civil union or any other union is about both spouses.** The frame you draw for one stands for the other: the image names both, and each sheet shows the record cropped to the frame. Frames already drawn count too.
+- What is attached to a union itself, such as a photograph of the couple, appears on the sheet of both spouses, and no longer on the family's page only.
 
 ### Corrections
 
+- In the image viewer, the link that frames a person with a long name no longer runs out of the panel.
 - **The history of places** is asked of Wikidata's new search service: the old one, which closes in June 2027, refused nearly everything Saga asked. If Wikidata one day asks to wait, the message gives the hour and the day to run the search again, instead of a wait without a date.
 - A source or citation whose save was refused, then saved again, no longer has its note twice.
 - A tree that an import could not read stays open as it was, where it could be left empty and locked.
