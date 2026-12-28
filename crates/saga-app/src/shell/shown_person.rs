@@ -1,6 +1,6 @@
 //! The person shown in the window: the selection, the sheet, the history of places and the navigation back and forward.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 
@@ -204,7 +204,7 @@ impl Workspace {
     /// The box "With history" of the sheet: show or hide the history, and remember it.
     pub fn set_sheet_with_history(&mut self, shown: bool, cx: &mut Context<Self>) {
         self.sheet_with_history = shown;
-        crate::preferences::settings::set_sheet_with_history(shown);
+        crate::settings::set_sheet_with_history(shown);
         self.refresh_history();
         cx.notify();
     }
@@ -268,7 +268,7 @@ impl Workspace {
                     Ok(outcome) => outcome
                         .stopped
                         .as_ref()
-                        .map(crate::tools::model::lookup_error_text)
+                        .map(crate::tools::model::places::lookup_error_text)
                         .or_else(|| {
                             outcome
                                 .failed

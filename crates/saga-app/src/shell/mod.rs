@@ -4,10 +4,10 @@
 //!
 //! Navigation keeps a history of the people shown, with a cursor, as Gramps' navigation views do (gramps/gui/views/navigationview.py, `History` of gramps/gui/navigator… is `n/a`): Go > Back, Forward and Home. The active person is remembered in the tree's metadata (`saga-active-person`) and shown again when the tree is opened; without one, the home person, else the first of the list.
 
-use saga_model::person::Gender;
 use std::collections::HashMap;
 use std::ops::Range;
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
@@ -18,12 +18,17 @@ use gpui::{
 };
 use gpui_component::input::{Input, InputEvent, InputState};
 use gpui_component::tooltip::Tooltip;
+use saga_calc::tool::recordimage::{ImageError, ImageRequest, image_request, read_manifest};
+use saga_calc::tool::recordimagebatch::{Batch, Outcome, Pace, Step, batch_site};
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
+use saga_model::person::Gender;
 use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{self, EventTarget};
+use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
+use saga_usecases::record_image::Kept;
 use saga_usecases::tags::TagOwner;
 use saga_usecases::tree::OpenError;
 use saga_usecases::{settings, transcription};
@@ -39,6 +44,7 @@ use crate::media::image_batch::{self, ImageBatch, Problem, Report, Wanted};
 use crate::media::media_editor::{MediaEditor, MediaRequest};
 use crate::media::reading::ReadingEvent;
 use crate::media::thumbnails::Thumbnails;
+use crate::open_tree::{OpenTree, Opened};
 use crate::person::person_editor::PersonEditor;
 use crate::person::relationship_view::{RelationshipEvent, RelationshipView};
 use crate::person::sheet::components::actions::{FamilyEdit, HistoryFrame, SheetEdit, SheetFrame};
@@ -48,10 +54,9 @@ use crate::person::sheet::model::{self as sheet, PersonSheet, Sourcing};
 use crate::person::sheet::view as sheet_view;
 use crate::records::editor::event_editor::{EventEditor, EventOwner, EventRequest};
 use crate::records::editor::frame::EditorEvent;
-use crate::records::editor::sections::{SectionRequest, Sections};
+use crate::records::editor::sections::SectionRequest;
 use crate::records::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::records::form_page::FormPage;
-use crate::records::list::model::ListModel;
 use crate::records::list::view::{ListEvent, ListView};
 use crate::records::note_editor::NoteEditor;
 use crate::records::record_editor::{
@@ -61,44 +66,56 @@ use crate::reports::view::ReportsView;
 use crate::search::model::{self as search, Kind, SearchIndex, SearchRule};
 use crate::search::view::{Preview, SearchEvent, SearchPanel};
 use crate::session::{self, Tree};
+use crate::shell::alert::error_dialog;
 use crate::shell::editor_key::EditorKey;
-use crate::start::app::{self, error_dialog};
+use crate::shell::open_editor::{OpenEditor, Return};
+use crate::shell::section::Section;
+use crate::shell::welcome::dialogs::render_dialog;
+use crate::start::build_label;
 use crate::start::exchange_view::{ExchangeEvent, ExchangePanel, Job};
-use crate::start::{build_label, welcome};
 use crate::tools::dupes_view::{DupesEvent, DupesView};
 use crate::tools::merge_view::{
     MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
 };
-use crate::tools::view::{ToolRequest, ToolsEvent, ToolsView};
+use crate::tools::steps::ToolRequest;
+use crate::tools::view::{HistoryTables, ToolsEvent, ToolsView};
 use crate::tree::pedigree::Pedigree;
 use crate::tree::tree_settings::WheelColors;
 use crate::tree::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::ui::click::{MouseDownOut, Navigate};
 use crate::ui::tags::TagMarks;
 use crate::ui::{fonts, theme};
-use saga_calc::tool::recordimage::{ImageError, ImageRequest, image_request, read_manifest};
-use saga_calc::tool::recordimagebatch::{Batch, Outcome, Pace, Step, batch_site};
-use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
-use saga_usecases::record_image::Kept;
 
+mod alert;
 pub(crate) mod editor_key;
 mod editors;
+pub mod empty_tree;
 mod events;
 mod import_export;
 mod lists;
 mod media;
+pub mod menus;
 mod merging;
+pub mod open_editor;
+mod people_list;
 mod person;
+mod places;
 mod preferences;
+mod rail;
 mod read_fault;
 mod record_images;
 mod records;
 mod render;
 mod searching;
+pub mod section;
 mod sections;
+pub(crate) mod sharing;
 mod shown_person;
 mod tree_file;
 mod unions;
+mod web_images;
+mod web_search;
+pub mod welcome;
 
 /// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -138,259 +155,6 @@ fn fold_button(id: &'static str, label: String, icon: &str) -> Stateful<Div> {
                 .size(px(14.))
                 .text_color(rgb(theme::MUTED)),
         )
-}
-
-/// The sections of the left rail, as the mockups' rail: the views of the tree, then Search, Import and export, and Tools.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub enum Section {
-    Person,
-    Family,
-    Tree,
-    Events,
-    Places,
-    Sources,
-    Media,
-    Notes,
-    Search,
-    Exchange,
-    Reports,
-    Tools,
-}
-
-impl Section {
-    pub const ALL: [Section; 12] = [
-        Section::Person,
-        Section::Family,
-        Section::Tree,
-        Section::Events,
-        Section::Places,
-        Section::Sources,
-        Section::Media,
-        Section::Notes,
-        Section::Search,
-        Section::Exchange,
-        Section::Reports,
-        Section::Tools,
-    ];
-
-    pub fn label(self) -> String {
-        match self {
-            Section::Person => gramps("People"),
-            Section::Family => gramps("Families"),
-            Section::Tree => tr("Tree"),
-            Section::Events => gramps("Events"),
-            Section::Places => gramps("Places"),
-            Section::Sources => gramps("Sources"),
-            Section::Media => gramps("Media"),
-            Section::Notes => gramps("Notes"),
-            Section::Search => tr("Search"),
-            Section::Exchange => tr("Import and export"),
-            Section::Reports => tr("Reports"),
-            Section::Tools => tr("Tools"),
-        }
-    }
-
-    /// The icon of the section in the folded rail (`crate::ui::assets`).
-    pub fn icon(self) -> SharedString {
-        crate::ui::assets::icon(match self {
-            Section::Person => "person",
-            Section::Family => "family",
-            Section::Tree => "tree",
-            Section::Events => "events",
-            Section::Places => "places",
-            Section::Sources => "sources",
-            Section::Media => "media",
-            Section::Notes => "notes",
-            Section::Search => "search",
-            Section::Exchange => "exchange",
-            Section::Reports => "reports",
-            Section::Tools => "tools",
-        })
-    }
-
-    /// The list sections (D12 to D16), drawn by `crate::records::list`.
-    pub fn is_list(self) -> bool {
-        matches!(
-            self,
-            Section::Events | Section::Places | Section::Sources | Section::Media | Section::Notes
-        )
-    }
-
-    /// The model of a list section, `None` while its batch has not built it.
-    fn list_model(self) -> Option<Box<dyn ListModel>> {
-        match self {
-            Section::Events => crate::records::event_list::model(),
-            Section::Places => crate::places::place_list::model(),
-            Section::Sources => crate::records::source_list::model(),
-            Section::Media => crate::media::media_list::model(),
-            Section::Notes => crate::records::note_list::model(),
-            _ => None,
-        }
-    }
-
-    /// Shown without an open tree: the import, which can create one.
-    fn without_tree(self) -> bool {
-        self == Section::Exchange
-    }
-
-    /// The first entry after the gap of the rail.
-    fn after_gap(self) -> bool {
-        self == Section::Search
-    }
-}
-
-/// An editor open over the window, or kept as a draft.
-#[derive(Clone)]
-pub enum OpenEditor {
-    Event(Entity<EventEditor>),
-    Person(Entity<PersonEditor>),
-    Family(Entity<FamilyEditor>),
-    Record(Entity<RecordEditor>),
-    Reorder(Entity<ReorderEditor>),
-    Media(Entity<MediaEditor>),
-    Note(Entity<NoteEditor>),
-}
-
-/// An editor with sections, to which a nested editor gives back what it saved.
-#[derive(Clone)]
-pub enum SectionOwner {
-    Record(Entity<RecordEditor>),
-    Media(Entity<MediaEditor>),
-    Note(Entity<NoteEditor>),
-}
-
-impl SectionOwner {
-    /// Run `f` on the owner's sections.
-    fn update(&self, cx: &mut gpui::App, f: impl FnOnce(&mut dyn SectionsDyn)) {
-        match self {
-            SectionOwner::Record(e) => e.update(cx, |e, cx| {
-                f(e);
-                cx.notify();
-            }),
-            SectionOwner::Media(e) => e.update(cx, |e, cx| {
-                f(e);
-                cx.notify();
-            }),
-            SectionOwner::Note(e) => e.update(cx, |e, cx| {
-                f(e);
-                cx.notify();
-            }),
-        }
-    }
-}
-
-/// [`Sections`] without its events, as a trait object.
-trait SectionsDyn {
-    fn lists(&mut self) -> &mut Vec<crate::records::editor::sections::RefList>;
-    fn tags(&mut self) -> &mut crate::records::editor::sections::TagField;
-}
-
-impl<T: Sections> SectionsDyn for T {
-    fn lists(&mut self) -> &mut Vec<crate::records::editor::sections::RefList> {
-        self.ref_lists()
-    }
-    fn tags(&mut self) -> &mut crate::records::editor::sections::TagField {
-        self.tag_field()
-    }
-}
-
-/// Where what a nested editor saves goes back.
-#[derive(Clone)]
-pub enum Return {
-    /// Nowhere: the editor is not nested.
-    None,
-    /// A new person, on a page of their own, into a slot of the page of the union.
-    Slot(Entity<FamilyEditor>, Slot),
-    /// A saved event: the person editor's events are reloaded.
-    PersonEvents(Entity<PersonEditor>),
-    /// A saved event: the family editor's events are reloaded.
-    FamilyEvents(Entity<FamilyEditor>),
-    /// A new place, chosen in the event editor.
-    Place(Entity<EventEditor>),
-    /// A saved note or citation of an event: the event editor's lists are reloaded.
-    EventNotes(Entity<EventEditor>),
-    /// A new repository, chosen in the source editor.
-    Repository(Entity<RecordEditor>),
-    /// A saved note: the person editor's notes are reloaded.
-    Notes(Entity<PersonEditor>),
-    /// A saved note: the notes of the union's page are reloaded.
-    FamilyNotes(Entity<FamilyEditor>),
-    /// A saved citation, note or media: added to the section of its kind, or relabelled there.
-    Refs(SectionOwner, ObjKey),
-}
-
-/// What an editor saved.
-enum Saved {
-    Person(Handle),
-    Event,
-    Family,
-    /// A record, with its label for the editor under it.
-    Record(Handle, String),
-}
-
-impl std::fmt::Debug for OpenEditor {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "OpenEditor({:?})", self.id())
-    }
-}
-
-impl OpenEditor {
-    pub(crate) fn id(&self) -> gpui::EntityId {
-        match self {
-            OpenEditor::Event(e) => e.entity_id(),
-            OpenEditor::Person(e) => e.entity_id(),
-            OpenEditor::Family(e) => e.entity_id(),
-            OpenEditor::Record(e) => e.entity_id(),
-            OpenEditor::Reorder(e) => e.entity_id(),
-            OpenEditor::Media(e) => e.entity_id(),
-            OpenEditor::Note(e) => e.entity_id(),
-        }
-    }
-
-    /// What the editor would save, as text to compare (`self.obj.serialize()`).
-    pub(crate) fn state(&self, cx: &gpui::App) -> String {
-        match self {
-            OpenEditor::Event(e) => e.read(cx).state(cx),
-            OpenEditor::Person(e) => e.read(cx).state(cx),
-            OpenEditor::Family(e) => e.read(cx).state(cx),
-            OpenEditor::Record(e) => {
-                let e = e.read(cx);
-                format!("{:?} {:?}", e.result(cx), e.note_text(cx))
-            }
-            OpenEditor::Reorder(e) => format!("{:?}", e.read(cx).reorder.result()),
-            OpenEditor::Media(e) => {
-                let e = e.read(cx);
-                format!("{:?} {:?}", e.media(cx), e.path_text(cx))
-            }
-            OpenEditor::Note(e) => format!("{:?}", e.read(cx).note(cx)),
-        }
-    }
-
-    /// Save, as the editor's own button does.
-    pub(crate) fn save(&self, cx: &mut gpui::App) {
-        let event = EditorEvent::Save { another: false };
-        match self {
-            OpenEditor::Event(e) => e.update(cx, |_, cx| cx.emit(event)),
-            OpenEditor::Person(e) => e.update(cx, |_, cx| cx.emit(event)),
-            OpenEditor::Family(e) => e.update(cx, |_, cx| cx.emit(event)),
-            OpenEditor::Record(e) => e.update(cx, |_, cx| cx.emit(event)),
-            OpenEditor::Reorder(e) => e.update(cx, |_, cx| cx.emit(event)),
-            OpenEditor::Media(e) => e.update(cx, |_, cx| cx.emit(event)),
-            OpenEditor::Note(e) => e.update(cx, |_, cx| cx.emit(event)),
-        }
-    }
-
-    fn view(&self) -> gpui::AnyView {
-        match self {
-            OpenEditor::Event(e) => e.clone().into(),
-            OpenEditor::Person(e) => e.clone().into(),
-            OpenEditor::Family(e) => e.clone().into(),
-            OpenEditor::Record(e) => e.clone().into(),
-            OpenEditor::Reorder(e) => e.clone().into(),
-            OpenEditor::Media(e) => e.clone().into(),
-            OpenEditor::Note(e) => e.clone().into(),
-        }
-    }
 }
 
 /// The main window's view.
@@ -508,10 +272,10 @@ pub struct Workspace {
     lists: HashMap<Section, Entity<ListView>>,
     /// The civil status filter of the person list (D1): only the people whose vital events are sourced so.
     sourcing_filter: Option<Sourcing>,
-    /// The welcome screen's state and the dialog over the window (D8, D28, D29, D31; `crate::start::welcome`).
+    /// The welcome screen's state and the dialog over the window (D8, D28, D29, D31; `crate::shell::welcome`).
     pub(crate) welcome: Entity<welcome::Welcome>,
     /// The tree shared with other computers, or the one joined on another (`crate::sharing::collaboration`).
-    pub(crate) collaboration: crate::sharing::collaboration::Collaboration,
+    pub(crate) collaboration: crate::shell::sharing::Collaboration,
     /// The Tools section (D23 to D27).
     tools: Entity<ToolsView>,
     /// "Relationship with…" of the person sheet, when open.
@@ -536,6 +300,19 @@ enum Target {
 }
 
 impl Workspace {
+    /// What the screens read of the open tree.
+    fn open_tree(cx: &Context<Self>) -> OpenTree {
+        let workspace = cx.weak_entity();
+        OpenTree::new(move |cx| {
+            let workspace = workspace.upgrade()?.read(cx);
+            Some(Opened {
+                tree: workspace.tree()?,
+                person: workspace.selected(),
+                family: workspace.family().map(|family| family.handle.as_str()),
+            })
+        })
+    }
+
     pub fn new(window: &mut Window, cx: &mut Context<Self>) -> Self {
         let filter =
             cx.new(|cx| InputState::new(window, cx).placeholder(tr("Filter by name or ID")));
@@ -623,10 +400,19 @@ impl Workspace {
             }
         }
         let welcome = welcome::Welcome::new(window, cx);
-        let collaboration = crate::sharing::collaboration::Collaboration::new(window, cx);
+        let collaboration = crate::shell::sharing::Collaboration::new(window, cx);
+        let tree = Self::open_tree(cx);
+        let reports = cx.new(|_| ReportsView::new(tree.clone()));
         let workspace = cx.weak_entity();
-        let reports = cx.new(|_| ReportsView::new(workspace.clone()));
-        let tools = cx.new(|cx| ToolsView::new(workspace, window, cx));
+        let history: HistoryTables = Rc::new(move |cx| {
+            let workspace = workspace.upgrade()?;
+            let workspace = workspace.read(cx);
+            Some((
+                workspace.history_path.clone(),
+                workspace.history_source.clone(),
+            ))
+        });
+        let tools = cx.new(|cx| ToolsView::new(tree, history, window, cx));
         cx.subscribe_in(&tools, window, |this, _, event: &ToolsEvent, window, cx| {
             this.tools_event(event, window, cx);
         })
@@ -660,7 +446,7 @@ impl Workspace {
             sheet_more_open: false,
             rail_menu_open: false,
             sheet_with_family: true,
-            sheet_with_history: crate::preferences::settings::sheet_with_history(),
+            sheet_with_history: crate::settings::sheet_with_history(),
             sheet_history: None,
             history_open: None,
             history_job: None,
@@ -802,7 +588,7 @@ impl Render for Workspace {
                 )
                 .into_any_element()
         } else {
-            welcome::render(self, cx).into_any_element()
+            welcome::screen::render(self, cx).into_any_element()
         };
         // A page is the body itself; what it opens is drawn over it.
         let editor = self
@@ -864,7 +650,7 @@ impl Render for Workspace {
             .children(document)
             .children(editor)
             .children(self.render_map_overlay(cx))
-            .children(welcome::render_dialog(self, cx))
+            .children(render_dialog(self, cx))
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
             .children(self.places_dialog.clone())

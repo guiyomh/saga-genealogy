@@ -1,14 +1,13 @@
 //! The Tools section: the list of the tools, the overview of the tree, the heading and the progress of a tool.
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card};
 
 impl ToolsView {
     pub(super) fn tree_info(&self, cx: &App) -> Option<TreeInfo> {
-        let workspace = self.workspace.upgrade()?;
-        let workspace = workspace.read(cx);
-        let tree = workspace.tree()?;
+        let tree = self.tree.tree(cx)?;
         Some(TreeInfo {
             readonly: tree.readonly,
             path: tree.path.clone(),

@@ -10,9 +10,9 @@ use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
-use crate::person::sheet::model::{
-    CitationLine, EventLine, MediaLine, PersonCard, card, card_of, event_line, marriage_text,
-};
+use crate::person::card::{PersonCard, card, card_of};
+use crate::person::sheet::model::marriage_text;
+use crate::records::lines::{CitationLine, EventLine, MediaLine, event_line};
 use crate::tree::graph_colors::{color_graph_family, hex};
 
 /// Another union of a spouse.
@@ -61,7 +61,7 @@ pub struct FamilySheet {
     pub relationship: String,
     /// Whether the family is marked private.
     pub private: bool,
-    /// The family's tags: name and colour (`crate::tree::pedigree::parse_color`).
+    /// The family's tags: name and colour (`crate::ui::colors::parse_color`).
     pub tags: Vec<(String, Option<u32>)>,
     /// The family node colours of `color_graph_family`.
     pub fill: u32,
@@ -206,7 +206,7 @@ impl FamilySheet {
         let media = family
             .media_list
             .iter()
-            .filter_map(|media_ref| crate::media::document::media_line(db, media_ref))
+            .filter_map(|media_ref| crate::records::lines::media_line(db, media_ref))
             .collect();
         Some(FamilySheet {
             handle: handle.to_owned(),
@@ -222,7 +222,7 @@ impl FamilySheet {
                 .map(|tag| {
                     (
                         tag.get_name().to_owned(),
-                        crate::tree::pedigree::parse_color(tag.get_color()),
+                        crate::ui::colors::parse_color(tag.get_color()),
                     )
                 })
                 .collect(),

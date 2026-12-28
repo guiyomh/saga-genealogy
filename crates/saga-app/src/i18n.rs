@@ -16,10 +16,10 @@ pub fn init() {
     set_language(&code, &locale.numeric);
 }
 
-/// Write dates in the format of the preferences (`crate::preferences::settings::date_format`), as gramps/gen/datehandler/__init__.py does when it starts.
+/// Write dates in the format of the preferences (`crate::settings::date_format`), as gramps/gen/datehandler/__init__.py does when it starts.
 pub fn use_date_format() {
     let known = saga_date::datehandler::get_date_formats(glocale().as_ref()).len();
-    if let Some(format) = crate::preferences::settings::date_format().filter(|f| *f < known) {
+    if let Some(format) = crate::settings::date_format().filter(|f| *f < known) {
         saga_date::datehandler::set_format(format);
     }
 }
@@ -73,6 +73,45 @@ pub fn glocale() -> Arc<dyn Translation> {
 /// A menu label from a Gramps msgid with a mnemonic: the translation without its underscore.
 pub fn menu_label(msgid: &str) -> String {
     tr(msgid).replace('_', "")
+}
+
+/// Lower case, accents removed: the form the index and the queries compare.
+pub fn fold(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    for c in text.chars() {
+        for c in c.to_lowercase() {
+            let base = match c {
+                'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => "a",
+                'æ' => "ae",
+                'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => "c",
+                'ď' | 'đ' => "d",
+                'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' => "e",
+                'ĝ' | 'ğ' | 'ġ' | 'ģ' => "g",
+                'ĥ' | 'ħ' => "h",
+                'ì' | 'í' | 'î' | 'ï' | 'ĩ' | 'ī' | 'ĭ' | 'į' | 'ı' => "i",
+                'ĵ' => "j",
+                'ķ' => "k",
+                'ĺ' | 'ļ' | 'ľ' | 'ŀ' | 'ł' => "l",
+                'ñ' | 'ń' | 'ņ' | 'ň' => "n",
+                'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ŏ' | 'ő' => "o",
+                'œ' => "oe",
+                'ŕ' | 'ŗ' | 'ř' => "r",
+                'ś' | 'ŝ' | 'ş' | 'š' => "s",
+                'ß' => "ss",
+                'ţ' | 'ť' | 'ŧ' => "t",
+                'ù' | 'ú' | 'û' | 'ü' | 'ũ' | 'ū' | 'ŭ' | 'ů' | 'ű' | 'ų' => "u",
+                'ŵ' => "w",
+                'ý' | 'ÿ' | 'ŷ' => "y",
+                'ź' | 'ż' | 'ž' => "z",
+                _ => {
+                    out.push(c);
+                    continue;
+                }
+            };
+            out.push_str(base);
+        }
+    }
+    out
 }
 
 #[cfg(test)]

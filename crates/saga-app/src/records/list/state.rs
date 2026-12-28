@@ -14,7 +14,7 @@ pub struct ListState {
     pub sort: Option<(usize, bool)>,
     /// The quick filter chosen (0: all).
     pub filter: usize,
-    /// The text filter, folded as the search folds its queries (`crate::search::model::fold`): lower case, without accents.
+    /// The text filter, folded as the search folds its queries (`crate::i18n::fold`): lower case, without accents.
     pub text: String,
     /// The rows the rules keep (Gramps' sidebar filter); `None` without rules.
     pub keep: Option<HashSet<Handle>>,
@@ -56,7 +56,7 @@ impl ListState {
     }
 
     pub fn set_text(&mut self, text: &str) {
-        self.text = crate::search::model::fold(text.trim());
+        self.text = crate::i18n::fold(text.trim());
         self.update();
     }
 
@@ -87,7 +87,7 @@ impl ListState {
                     .cells
                     .iter()
                     .chain([&row.note])
-                    .map(|cell| crate::search::model::fold(cell))
+                    .map(|cell| crate::i18n::fold(cell))
                     .collect();
                 self.text
                     .split_whitespace()

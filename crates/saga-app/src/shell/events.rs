@@ -1,8 +1,9 @@
 //! The window's editor of an event of a person or a union.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::shell::open_editor::Saved;
 
 impl Workspace {
     /// Open the event editor (D7) on an event of `target`, or on a new one.
@@ -70,7 +71,7 @@ impl Workspace {
                 .db
                 .get_person_from_handle(h)
                 .ok()
-                .map(|p| sheet::card(&tree.db, &p).name)
+                .map(|p| crate::person::card::card(&tree.db, &p).name)
                 .unwrap_or_default(),
             EventTarget::Family(h) => tree
                 .db
@@ -172,7 +173,7 @@ impl Workspace {
         let form = editor.read(cx).form(cx);
         let target = editor.read(cx).target.clone();
         let role = editor.read(cx).role.clone();
-        let wording = crate::tools::model::normalize_wording();
+        let wording = crate::tools::model::sources::normalize_wording();
         let result =
             saga_usecases::event_form::save_for(&mut tree.db, &target, role, form, &wording);
         if let Err(error) = result {

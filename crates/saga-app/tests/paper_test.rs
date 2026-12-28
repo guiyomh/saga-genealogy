@@ -21,11 +21,11 @@ fn a_report_starts_on_a4_until_a_paper_is_chosen() {
         "Letter",
         "Gramps' first paper"
     );
-    assert!(!saga_app::preferences::settings::paper_chosen());
+    assert!(!saga_app::settings::paper_chosen());
     assert_eq!(ExportChoice::of(&form).paper, "A4");
     // Once a paper is chosen, the last paper of the report is kept, Letter too.
-    saga_app::preferences::settings::set_paper_chosen(true);
+    saga_app::settings::set_paper_chosen(true);
     assert_eq!(ExportChoice::of(&form).paper, "Letter");
-    saga_app::preferences::settings::set_paper_chosen(false);
+    saga_app::settings::set_paper_chosen(false);
     assert_eq!(ExportChoice::of(&form).paper, "A4");
 }

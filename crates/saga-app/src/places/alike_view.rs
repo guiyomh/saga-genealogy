@@ -5,9 +5,9 @@
 use std::collections::HashSet;
 
 use gpui::{
-    AppContext, Context, Entity, EventEmitter, FontWeight, InteractiveElement, IntoElement,
-    ParentElement, Render, Role, SharedString, StatefulInteractiveElement, Styled, Window, div,
-    prelude::FluentBuilder, px, rgb,
+    Context, EventEmitter, FontWeight, InteractiveElement, IntoElement, ParentElement, Render,
+    Role, SharedString, StatefulInteractiveElement, Styled, Window, div, prelude::FluentBuilder,
+    px, rgb,
 };
 use saga_calc::tool::alikeplaces::own_name;
 use saga_db::generic::DbGeneric;
@@ -16,9 +16,7 @@ use saga_model::placetype::PlaceType;
 use saga_usecases::places;
 
 use crate::i18n::{gramps, tr};
-use crate::places::places_view::{Action, Item, item};
-use crate::records::list::view::{ListEvent, ListView};
-use crate::shell::{Section, Workspace};
+use crate::places::places_view::{Item, item};
 use crate::ui::form::{button, link};
 use crate::ui::{fonts, theme};
 
@@ -282,97 +280,5 @@ impl Render for AlikeView {
                         )
                     }),
             )
-    }
-}
-
-impl ListView {
-    /// The line that says how many groups of places look alike, and opens their page. It stays while places are ticked, so that the rows do not move.
-    pub(crate) fn render_alike_line(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
-        let (count, set_aside) = self.model().places_alike();
-        if count + set_aside == 0 || !self.has_checks() {
-            return None;
-        }
-        let text = match count {
-            // The page is still the way back to those set aside.
-            0 => {
-                tr("Groups set aside as different places: %d").replace("%d", &set_aside.to_string())
-            }
-            1 => tr("1 group of places seems to be the same place written otherwise."),
-            n => tr("%d groups of places seem to be the same place written otherwise.")
-                .replace("%d", &n.to_string()),
-        };
-        Some(
-            div()
-                .id("list-alike")
-                .mx_6()
-                .mb_3()
-                .px_4()
-                .py_2()
-                .flex()
-                .gap_3()
-                .rounded(px(12.))
-                .border_1()
-                .border_color(rgb(theme::LINE))
-                .bg(rgb(theme::PANEL))
-                .text_size(px(13.))
-                .child(div().flex_1().min_w_0().child(text))
-                .child(
-                    link("list-alike-open", tr("See them"))
-                        .debug_selector(|| "list-alike-open".to_owned())
-                        .flex_none()
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::AlikePlaces))),
-                ),
-        )
-    }
-}
-
-impl Workspace {
-    /// The page of the places that look alike, when it is open.
-    pub fn alike_places(&self) -> Option<&Entity<AlikeView>> {
-        self.alike_places
-            .as_ref()
-            .filter(|_| self.section() == Section::Places)
-    }
-
-    pub(crate) fn open_alike_places(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let view = cx.new(|_| AlikeView::default());
-        cx.subscribe_in(&view, window, |this, _, event: &AlikeEvent, window, cx| {
-            match event {
-                AlikeEvent::Back => {
-                    this.alike_places = None;
-                    this.refresh_section(cx);
-                }
-                AlikeEvent::Merge(handles) => {
-                    this.ask_about_places(Action::Merge, handles.clone(), window, cx)
-                }
-                AlikeEvent::Different(handles) => {
-                    this.note_places(|db| places::set_distinct(db, handles), cx)
-                }
-                AlikeEvent::Forget => this.note_places(places::forget_distinct, cx),
-            }
-            cx.notify();
-        })
-        .detach();
-        self.alike_places = Some(view);
-        self.refresh_alike_places(cx);
-        cx.notify();
-    }
-
-    /// Write which places are different, then propose again. It is no change of the tree: the list of places is told by hand to count again.
-    fn note_places(&mut self, write: impl FnOnce(&mut DbGeneric), cx: &mut Context<Self>) {
-        if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
-            write(&mut tree.db);
-        }
-        if let Some(list) = self.list(Section::Places) {
-            list.update(cx, |list, _| list.invalidate());
-        }
-        self.refresh_section(cx);
-    }
-
-    /// Search again, after a change of the tree.
-    pub(crate) fn refresh_alike_places(&self, cx: &mut Context<Self>) {
-        if let (Some(tree), Some(view)) = (&self.tree, self.alike_places()) {
-            view.update(cx, |view, cx| view.load(&tree.db, cx));
-        }
     }
 }

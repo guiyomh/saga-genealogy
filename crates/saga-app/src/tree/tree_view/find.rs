@@ -13,8 +13,8 @@ use saga_model::baseobj::Handle;
 use saga_model::person::Gender;
 
 use super::{Pending, TreeEvent, TreeView};
-use crate::i18n::tr;
-use crate::search::model::{Kind, SearchIndex, fold};
+use crate::i18n::{fold, tr};
+use crate::search::model::{Kind, SearchIndex};
 use crate::ui::{colors, theme};
 
 /// The most people listed; the rest is counted.

@@ -5,7 +5,8 @@ use saga_model::baseobj::Handle;
 use saga_model::person::Person;
 
 use crate::i18n::tr;
-use crate::person::sheet::model::{EventLine, PersonCard};
+use crate::person::card::PersonCard;
+use crate::records::lines::EventLine;
 use crate::ui::click::Navigate;
 use crate::ui::{colors, theme};
 

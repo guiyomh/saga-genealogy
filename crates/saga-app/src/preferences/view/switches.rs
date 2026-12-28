@@ -7,8 +7,8 @@ use gpui_component::input::Input;
 use crate::i18n::tr;
 use crate::preferences::components::form::{check, heading, hint, row};
 use crate::preferences::panels::WARNINGS;
-use crate::preferences::settings::{get_bool, set};
 use crate::preferences::view::{Preferences, PreferencesEvent};
+use crate::settings::{get_bool, set};
 
 impl Preferences {
     /// A checkbox of the preferences: `add_checkbox`, the key turned over at each click.

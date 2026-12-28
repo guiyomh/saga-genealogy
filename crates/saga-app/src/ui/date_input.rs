@@ -394,7 +394,7 @@ impl DateInput {
         let mut fields = Fields::of(date);
         // `EditDate`: the calendar of the preferences, for new dates only.
         if date.is_empty() {
-            let wanted = crate::preferences::settings::get_int("preferences.calendar-format-input");
+            let wanted = crate::settings::get_int("preferences.calendar-format-input");
             if let Some(calendar) = usize::try_from(wanted)
                 .ok()
                 .and_then(|i| Calendar::ALL.get(i))

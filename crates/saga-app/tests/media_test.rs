@@ -745,7 +745,7 @@ async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
     use saga_app::records::list::view::ListEvent;
-    use saga_app::shell::Section;
+    use saga_app::shell::section::Section;
 
     init(cx);
     let dir = TempDir::new("media-records");
@@ -859,7 +859,7 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
 async fn the_viewer_from_the_list_turns_and_edits(cx: &mut TestAppContext) {
     use saga_app::media::document_view::{DrawTarget, turned};
     use saga_app::records::list::view::ListEvent;
-    use saga_app::shell::Section;
+    use saga_app::shell::section::Section;
     // A quarter turn clockwise: the left of the picture is its top, and four turns bring a region back.
     assert_eq!(turned([10, 20, 30, 40], 1), [60, 10, 80, 30]);
     assert_eq!(turned([10, 20, 30, 40], 4), [10, 20, 30, 40]);
@@ -911,7 +911,7 @@ async fn the_viewer_from_the_list_turns_and_edits(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Media(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Media(_))
         ));
         assert!(ws.document().is_some());
     });

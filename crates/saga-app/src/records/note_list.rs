@@ -12,24 +12,13 @@ use saga_model::sagatype::SagaType;
 use crate::i18n::{gramps, tr};
 use crate::records::list::model::{Column, Detail, DetailSection, ListModel, Row};
 use crate::records::list::texts::{
-    TypeTexts, backlink_section, change_key, change_text, field_text, flags, private_text, tag_map,
-    tag_names,
+    TypeTexts, backlink_section, change_key, change_text, field_text, flags, preview, private_text,
+    tag_map, tag_names,
 };
 use crate::ui::empty_state::EmptyState;
 
 /// The quick filters' note types, after "All types".
 const TYPES: [i32; 3] = [NoteType::RESEARCH, NoteType::TRANSCRIPT, NoteType::PERSON];
-
-/// `NoteModel.column_preview`: the text on one line, its blanks collapsed, cut at 80 characters with "...".
-pub fn preview(text: &str) -> String {
-    let note = text.split_whitespace().collect::<Vec<_>>().join(" ");
-    if note.chars().count() > 80 {
-        let cut: String = note.chars().take(80).collect();
-        format!("{cut}...")
-    } else {
-        note
-    }
-}
 
 /// The model of the notes list.
 #[derive(Default)]

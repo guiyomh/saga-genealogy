@@ -7,14 +7,14 @@ mod common;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::preferences::formats::{languages, levels_valid};
-use saga_app::preferences::page::Page;
-use saga_app::preferences::panels::{NEW_NAME_FORMAT, Panel, SYMBOLS, WARNINGS};
-use saga_app::preferences::settings::{
+use saga_app::preferences::panels::{NEW_NAME_FORMAT, Page, Panel, SYMBOLS, WARNINGS};
+use saga_app::session;
+use saga_app::settings::{
     autobackup_interval, backup_path, clear_name_formats, scheme_color, set, set_scheme_color,
 };
-use saga_app::session;
 use saga_app::shell::Workspace;
-use saga_app::start::app::{self, OpenPreferences, SagaApp};
+use saga_app::shell::menus::{OpenPreferences, SagaApp};
+use saga_app::start::app::{self};
 use saga_db::dbconst::ObjKey;
 use saga_model::person::Gender;
 
@@ -607,7 +607,7 @@ fn add_a_burial(cx: &mut VisualTestContext, ws: &gpui::Entity<Workspace>) {
         )
     });
     ws.update(cx, |ws, cx| {
-        if let Some(saga_app::shell::OpenEditor::Event(e)) = ws.editor().cloned() {
+        if let Some(saga_app::shell::open_editor::OpenEditor::Event(e)) = ws.editor().cloned() {
             e.update(cx, |e, cx| {
                 e.set_type(saga_model::eventtype::EventType::BURIAL, cx);
                 cx.emit(saga_app::records::editor::frame::EditorEvent::Save { another: false })
@@ -685,7 +685,7 @@ async fn the_symbols_of_the_cards(cx: &mut TestAppContext) {
         ws.read_with(cx, |ws, _| {
             let db = &ws.tree().unwrap().db;
             let person = db.get_person_from_handle(ws.selected().unwrap()).unwrap();
-            saga_app::person::sheet::model::card(db, &person)
+            saga_app::person::card::card(db, &person)
         })
     };
     assert_eq!(years(&cx).years, "1855–1911");
@@ -764,7 +764,7 @@ async fn the_event_columns_keep_a_width(cx: &mut TestAppContext) {
     let ws = workspace(&mut cx);
     cx.simulate_resize(gpui::size(gpui::px(1280.), gpui::px(800.)));
     ws.update(&mut cx, |ws, cx| {
-        ws.set_section(saga_app::shell::Section::Events, cx)
+        ws.set_section(saga_app::shell::section::Section::Events, cx)
     });
     cx.run_until_parked();
     let participants = cx.debug_bounds("list-head-1").expect("the header");

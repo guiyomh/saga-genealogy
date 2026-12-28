@@ -660,7 +660,7 @@ impl PersonEditor {
             person: self.person(cx),
             events,
             notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
-            wording: crate::tools::model::normalize_wording(),
+            wording: crate::tools::model::sources::normalize_wording(),
         }
     }
 }

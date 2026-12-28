@@ -5,8 +5,7 @@ use gpui::{Context, Entity, EventEmitter, FontWeight, KeyDownEvent, Role, div, p
 use gpui_component::input::{Input, InputState};
 
 use crate::i18n::tr;
-use crate::records::editor::sections::private_chip;
-use crate::ui::form::button;
+use crate::ui::form::{button, private_chip};
 use crate::ui::theme;
 
 /// What an editor asks of the workspace.

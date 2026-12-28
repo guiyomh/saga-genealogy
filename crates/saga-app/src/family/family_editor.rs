@@ -27,7 +27,7 @@ use saga_usecases::family_form::{self, FamilyForm, UnionKind};
 
 use crate::family::reorder::move_child;
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::model::PersonCard;
+use crate::person::card::PersonCard;
 use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
     Choices, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event, not_chosen,
@@ -72,7 +72,7 @@ fn member(db: &DbGeneric, handle: &str) -> Option<Member> {
         .unwrap_or_default()
         .to_owned();
     Some(Member {
-        card: crate::person::sheet::model::card(db, &person),
+        card: crate::person::card::card(db, &person),
         given,
         occupation: crate::person::sheet::model::occupations(db, &person)
             .into_iter()
@@ -797,7 +797,7 @@ impl FamilyEditor {
             family: self.family(cx),
             events: self.union_form(cx).into_iter().chain(others).collect(),
             notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
-            wording: crate::tools::model::normalize_wording(),
+            wording: crate::tools::model::sources::normalize_wording(),
         }
     }
 

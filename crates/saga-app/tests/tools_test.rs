@@ -7,11 +7,15 @@ use std::path::Path;
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
-use saga_app::shell::{Section, Workspace};
-use saga_app::tools::model::{
-    self as tools, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
-};
-use saga_app::tools::view::{Screen, ToolRequest};
+use saga_app::shell::Workspace;
+use saga_app::shell::section::Section;
+use saga_app::tools::model::backup::backup_name;
+use saga_app::tools::model::sources::{NormalizeRow, NormalizeTab};
+use saga_app::tools::model::unused::UnusedModel;
+use saga_app::tools::model::verify::VerifyModel;
+use saga_app::tools::model::{self as tools, ToolId, backup, places, unused, verify};
+use saga_app::tools::steps::ToolRequest;
+use saga_app::tools::view::Screen;
 use saga_calc::tool::findloop::FindLoop;
 use saga_calc::tool::removeunused::collect_unused;
 use saga_calc::tool::verify::{Verify, VerifyOptions};
@@ -111,7 +115,7 @@ fn a_backup_is_a_tree() {
     let mut db = DbGeneric::load(&path, false).unwrap();
     let person = db.get_person_handles().remove(0);
     db.bookmarks.insert(0, person);
-    let backup = tools::backup(&mut db, &path, "Example").unwrap();
+    let backup = backup::backup(&mut db, &path, "Example").unwrap();
     assert_eq!(backup.parent(), path.parent());
     assert_eq!(backup.extension().unwrap(), "saga");
     // The time of the name is to the second: a second backup never replaces the first.
@@ -147,9 +151,9 @@ fn the_oldest_automatic_backups_go() {
     let mut db = DbGeneric::load(&path, false).unwrap();
 
     at(0);
-    let repair = tools::backup(&mut db, &path, "Example").unwrap();
+    let repair = backup::backup(&mut db, &path, "Example").unwrap();
     at(1);
-    let used = tools::autobackup(&mut db, &path, "Example").unwrap();
+    let used = backup::autobackup(&mut db, &path, "Example").unwrap();
     std::fs::File::options()
         .write(true)
         .open(&used)
@@ -157,12 +161,12 @@ fn the_oldest_automatic_backups_go() {
         .set_modified(now + std::time::Duration::from_secs(3600))
         .unwrap();
     at(2);
-    let open = tools::autobackup(&mut db, &path, "Example").unwrap();
+    let open = backup::autobackup(&mut db, &path, "Example").unwrap();
     saga_db::utils::write_lock_file(&open).unwrap();
     // The other tree has the same name and the same folder.
     let mut twin = DbGeneric::load(&other, false).unwrap();
     at(3);
-    let twins = tools::autobackup(&mut twin, &other, "Example").unwrap();
+    let twins = backup::autobackup(&mut twin, &other, "Example").unwrap();
     twin.close().unwrap();
     let mine = dir.file("Example-2020-01-01-00-00-00.saga");
     std::fs::copy(&other, &mine).unwrap();
@@ -170,7 +174,7 @@ fn the_oldest_automatic_backups_go() {
     let backups: Vec<_> = (10..22)
         .map(|i| {
             at(i);
-            tools::autobackup(&mut db, &path, "Example").unwrap()
+            backup::autobackup(&mut db, &path, "Example").unwrap()
         })
         .collect();
     saga_db::clock::set_fixed(None);
@@ -188,7 +192,7 @@ fn verify_model_marks_and_keeps_them() {
     let db = example_db();
     let results = Verify::run_the_tool(&db, VerifyOptions::default()).unwrap();
     assert!(!results.is_empty());
-    let mut model = VerifyModel::new(results.clone(), &tools::Ignores::new());
+    let mut model = VerifyModel::new(results.clone(), &verify::Ignores::new());
     assert_eq!(
         model
             .rows
@@ -225,16 +229,16 @@ fn verify_model_marks_and_keeps_them() {
     );
 
     let dir = TempDir::new("tools-verify-marks");
-    tools::set_marks_dir(Some(dir.0.clone()));
-    let file = tools::ignores_path(Path::new("/trees/example.saga"));
+    verify::set_marks_dir(Some(dir.0.clone()));
+    let file = verify::ignores_path(Path::new("/trees/example.saga"));
     assert_eq!(file.parent(), Some(dir.0.as_path()));
     assert!(file.to_string_lossy().ends_with(".vfm"));
-    assert!(tools::save_ignored(&file, &model.ignores()));
-    let again = VerifyModel::new(results.clone(), &tools::load_ignored(&file));
+    assert!(verify::save_ignored(&file, &model.ignores()));
+    let again = VerifyModel::new(results.clone(), &verify::load_ignored(&file));
     assert_eq!(again.marked(), 1);
     assert!(again.rows[0].1);
-    assert!(tools::load_ignored(&dir.file("missing.vfm")).is_empty());
-    tools::set_marks_dir(None);
+    assert!(verify::load_ignored(&dir.file("missing.vfm")).is_empty());
+    verify::set_marks_dir(None);
 }
 
 /// `RemoveUnused`: the rows of `collect_unused`, none marked, then the marks.
@@ -260,7 +264,7 @@ fn unused_model_starts_unmarked() {
     model.toggle(1);
     model.drop_marked();
     assert_eq!(model.rows.len(), rows.len() - 1);
-    assert_eq!(tools::unused_key(&rows[0]), ObjKey::Event);
+    assert_eq!(unused::unused_key(&rows[0]), ObjKey::Event);
 }
 
 /// The example `.saga` with an unused note and event added.
@@ -344,7 +348,7 @@ async fn tools_entry_opens_each_screen(cx: &mut TestAppContext) {
 async fn inconsistencies_show_the_loops(cx: &mut TestAppContext) {
     use saga_model::childref::ChildRef;
     let dir = TempDir::new("tools-loops");
-    tools::set_marks_dir(Some(dir.file("marks")));
+    verify::set_marks_dir(Some(dir.file("marks")));
     let path = example_saga(&dir.file("example.saga"));
     let (workspace, mut cx) = open(cx, &dir, &path).await;
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
@@ -396,7 +400,7 @@ async fn inconsistencies_show_the_loops(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("loop-row-0").is_some());
     assert!(cx.debug_bounds("loop-none").is_none());
     assert!(cx.debug_bounds("verify-mark-all").is_some());
-    tools::set_marks_dir(None);
+    verify::set_marks_dir(None);
 }
 
 /// "Relationship with…" on the person sheet: the relationships of the person chosen, then back to the sheet.
@@ -664,7 +668,7 @@ async fn remove_unused_then_undo(cx: &mut TestAppContext) {
             !ws.tree()
                 .unwrap()
                 .db
-                .has_handle(tools::unused_key(row), &row.handle)
+                .has_handle(unused::unused_key(row), &row.handle)
         })
     };
     assert!(workspace.read_with(&cx, |ws, _| gone(ws)));
@@ -679,7 +683,7 @@ async fn remove_unused_then_undo(cx: &mut TestAppContext) {
                 ws.tree()
                     .unwrap()
                     .db
-                    .has_handle(tools::unused_key(row), &row.handle)
+                    .has_handle(unused::unused_key(row), &row.handle)
             );
         }
     });
@@ -689,7 +693,7 @@ async fn remove_unused_then_undo(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn verify_marks_are_kept_between_runs(cx: &mut TestAppContext) {
     let dir = TempDir::new("tools-verify");
-    tools::set_marks_dir(Some(dir.file("marks")));
+    verify::set_marks_dir(Some(dir.file("marks")));
     let path = example_saga(&dir.file("example.saga"));
     let (workspace, mut cx) = open(cx, &dir, &path).await;
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
@@ -730,7 +734,7 @@ async fn verify_marks_are_kept_between_runs(cx: &mut TestAppContext) {
     tools.update(&mut cx, |v, cx| v.open(ToolId::Verify, cx));
     cx.run_until_parked();
     assert!(cx.debug_bounds("verify-mark-all").is_some());
-    tools::set_marks_dir(None);
+    verify::set_marks_dir(None);
 }
 
 const ARK_A: &str = "https://archives.aisne.fr/ark:/63271/vta0000000001/daogrp/0/4";
@@ -833,10 +837,10 @@ fn the_sheet_reads_the_link_notes() {
     use saga_calc::tool::normalizesources::link_note;
     let note = link_note(&format!("A record\n{ARK_A}"), ARK_A);
     assert_eq!(
-        saga_app::person::sheet::model::note_links(&note),
+        saga_app::records::lines::note_links(&note),
         vec![ARK_A.to_owned()]
     );
-    assert!(saga_app::person::sheet::model::note_links(&Note::new(ARK_A)).is_empty());
+    assert!(saga_app::records::lines::note_links(&Note::new(ARK_A)).is_empty());
 }
 
 /// "Verify the Data": the long labels wrap and every stepper stays inside the options card.
@@ -941,7 +945,7 @@ impl saga_calc::tool::wikidata::PlaceLookup for FakePlaces {
 /// "Normalise places" from the window: the lookup runs on its own thread and writes nothing, the preview shows the hierarchy with the flat places under the commune they become, Apply writes it in one change that Undo takes back.
 #[gpui::test]
 async fn normalize_places_previews_then_applies(cx: &mut TestAppContext) {
-    use saga_app::tools::model::PlacesRow;
+    use saga_app::tools::model::places::PlacesRow;
     use saga_model::place::Place;
     let dir = TempDir::new("tools-places");
     let path = example_saga(&dir.file("example.saga"));
@@ -1028,7 +1032,7 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
         cached: 300,
         ..LookupState::default()
     };
-    let line = tools::lookup_progress(&state, now);
+    let line = places::lookup_progress(&state, now);
     assert_eq!(
         line.title,
         "Looking up the communes on Wikidata: 190 of 238 · Benay"
@@ -1038,12 +1042,12 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
     state.pause = Some((now + Duration::from_millis(11_400), PauseReason::SlowDown));
     state.attempt = 2;
     assert_eq!(
-        tools::lookup_progress(&state, now).pause.as_deref(),
+        places::lookup_progress(&state, now).pause.as_deref(),
         Some("Wikidata asks to slow down: pause, attempt 2 of 6 in 12 s")
     );
     state.pause = Some((now + Duration::from_secs(5), PauseReason::Unavailable(503)));
     assert!(
-        tools::lookup_progress(&state, now)
+        places::lookup_progress(&state, now)
             .pause
             .unwrap()
             .starts_with("Wikidata is unavailable for a moment (HTTP 503)")
@@ -1060,15 +1064,15 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
             end: end.map(ymd),
         }
     };
-    assert_eq!(tools::link_span(&link(Some(1790), None)), "since 1790");
-    assert_eq!(tools::link_span(&link(None, Some(2015))), "until 2015");
+    assert_eq!(places::link_span(&link(Some(1790), None)), "since 1790");
+    assert_eq!(places::link_span(&link(None, Some(2015))), "until 2015");
     assert_eq!(
-        tools::link_span(&link(Some(1960), Some(2015))),
+        places::link_span(&link(Some(1960), Some(2015))),
         "1960 to 2015"
     );
     state.stage = Stage::Codes;
     assert_eq!(
-        tools::lookup_progress(&state, now).title,
+        places::lookup_progress(&state, now).title,
         "Looking up the INSEE, NIS and postal codes on Wikidata"
     );
 }
@@ -1076,7 +1080,7 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
 /// "Find duplicate records" from the window: the search writes nothing and ticks only the citations that are surely one record; a number given in the hierarchy's panel makes the search again; Merge merges the ticked ones in one change that Undo takes back.
 #[gpui::test]
 async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
-    use saga_app::tools::model::RecordsRow;
+    use saga_app::tools::model::records::RecordsRow;
     use saga_calc::tool::duplicaterecords::GroupKind;
     use saga_model::citation::Citation;
     let dir = TempDir::new("tools-records");
@@ -1212,7 +1216,7 @@ async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
             cx.notify();
             let model = v.records.as_ref().unwrap();
             model.rows(kind).iter().position(|row| match row {
-                saga_app::tools::model::RecordsRow::Citation(g, c) => {
+                saga_app::tools::model::records::RecordsRow::Citation(g, c) => {
                     model.groups[*g].citations[*c].page.place == page
                 }
                 _ => false,
@@ -1237,7 +1241,7 @@ async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
 /// "Add the images from Geneanet" from the window: reading the file writes nothing and ticks what is sure; the user says who the others are; Add writes the images ticked in one change that Undo takes back. The file and the tree are of an invented family.
 #[gpui::test]
 async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) {
-    use saga_app::tools::model::GeneanetRow;
+    use saga_app::tools::model::geneanet::GeneanetRow;
     let dir = TempDir::new("tools-geneanet");
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-calc/tests/data");
     let path = dir.file("tree.saga");

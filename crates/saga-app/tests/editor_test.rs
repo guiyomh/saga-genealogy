@@ -13,7 +13,9 @@ use saga_app::records::event_block::{EventPage, OpenNote};
 use saga_app::records::form_page::FormPage;
 use saga_app::records::record_editor::{NewRepository, RecordEditor};
 use saga_app::session;
-use saga_app::shell::{OpenEditor, Section, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::open_editor::OpenEditor;
+use saga_app::shell::section::Section;
 use saga_app::ui::datefield::{self, Qualifier};
 use saga_date::date::{Modifier, Quality};
 use saga_db::dbconst::ObjKey;
@@ -489,7 +491,7 @@ async fn take_off_on_the_page(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn the_page_and_the_sheet(cx: &mut TestAppContext) {
     use saga_app::person::person_editor::{BAPTISM, BIRTH, block_of};
-    use saga_app::shell::Section;
+    use saga_app::shell::section::Section;
     let (workspace, mut cx, _dir, home) = open(cx, "editor-page-sheet").await;
     let (birth, other) = workspace.read_with(&cx, |ws, _| {
         let db = &ws.tree().unwrap().db;
@@ -1540,9 +1542,9 @@ async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
     // The preference silences the question..
     let editor = start(&mut cx);
     change(&editor, &mut cx);
-    saga_app::preferences::settings::set("interface.dont-ask", true);
+    saga_app::settings::set("interface.dont-ask", true);
     cancel(&editor, &mut cx);
-    saga_app::preferences::settings::set("interface.dont-ask", false);
+    saga_app::settings::set("interface.dont-ask", false);
     assert!(!cx.has_pending_prompt());
     assert!(closed(&cx));
 }

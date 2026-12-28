@@ -6,7 +6,7 @@ use gpui::{
 };
 
 use crate::i18n::{menu_label, tr};
-use crate::person::sheet::model::PersonCard;
+use crate::person::card::PersonCard;
 use crate::tree::tree_view::{TreeEdit, TreeEvent, TreeView};
 use crate::ui::{colors, theme};
 

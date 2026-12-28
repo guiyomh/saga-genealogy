@@ -1,9 +1,10 @@
 //! The window's imports and exports, and the renaming of the open tree.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 use crate::session::dirs_home;
+use crate::shell::menus;
 
 impl Workspace {
     /// The import and export screen.
@@ -150,12 +151,12 @@ impl Workspace {
         }
     }
 
-    /// Copy the open tree before an import into it, as before a repair (`crate::tools::model::backup`: a dated `.saga` file that Saga never removes), and tell the import screen where the copy is. `false`, with a message, when the copy could not be made.
+    /// Copy the open tree before an import into it, as before a repair (`crate::tools::model::backup::backup`: a dated `.saga` file that Saga never removes), and tell the import screen where the copy is. `false`, with a message, when the copy could not be made.
     pub fn backup_before_import(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(tree) = self.tree.as_mut() else {
             return false;
         };
-        match crate::tools::model::backup(&mut tree.db, &tree.path, &tree.title) {
+        match crate::tools::model::backup::backup(&mut tree.db, &tree.path, &tree.title) {
             Ok(copy) => {
                 self.exchange
                     .update(cx, |panel, _| panel.backup = Some(copy));
@@ -194,7 +195,7 @@ impl Workspace {
         self.exchange.update(cx, |panel, cx| panel.start(job, cx));
         self.put_page_aside(cx);
         self.section = Section::Exchange;
-        cx.defer(app::set_menus);
+        cx.defer(menus::set_menus);
         cx.notify();
         progress
     }
@@ -324,7 +325,7 @@ impl Workspace {
             self.open_path(path, false, window, cx);
         }
         self.status = SharedString::from(status);
-        cx.defer(app::set_menus);
+        cx.defer(menus::set_menus);
         cx.notify();
     }
 
@@ -455,7 +456,7 @@ impl Workspace {
         }
         self.exchange
             .update(cx, |panel, cx| panel.exported(result, cx));
-        cx.defer(app::set_menus);
+        cx.defer(menus::set_menus);
         cx.notify();
     }
 
@@ -496,7 +497,7 @@ impl Workspace {
             self.status = SharedString::from(tr("Family tree renamed to “%s”").replace("%s", &new));
             self.exchange
                 .update(cx, |panel, cx| panel.set_title(&new, window, cx));
-            cx.defer(app::set_menus);
+            cx.defer(menus::set_menus);
             cx.notify();
         }
     }

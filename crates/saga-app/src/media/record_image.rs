@@ -10,6 +10,7 @@ use saga_usecases::edit::SaveError;
 use saga_usecases::media::MediaPaths;
 
 use crate::i18n::tr;
+use crate::media::remote_media::error_text;
 
 /// The first link of a citation's notes whose record image can be fetched.
 pub fn download_link(links: &[String]) -> Option<String> {
@@ -22,7 +23,7 @@ pub fn links(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<S
         .note_list
         .iter()
         .filter_map(|h| db.get_note_from_handle(h).ok())
-        .flat_map(|note| crate::person::sheet::model::note_links(&note))
+        .flat_map(|note| crate::records::lines::note_links(&note))
         .collect()
 }
 
@@ -49,7 +50,7 @@ pub fn images(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<
     citation.media_list.iter().filter_map(image).collect()
 }
 
-/// The images of a citation's whole record, in the order of the views, and the place of the citation's first one: its own, and those of the citations of the same source for the same events, the other pages of the record, as the person sheet joins them (`crate::person::sheet::model::RecordMedia`). None when the citation itself has no image.
+/// The images of a citation's whole record, in the order of the views, and the place of the citation's first one: its own, and those of the citations of the same source for the same events, the other pages of the record, as the person sheet joins them (`crate::media::record_media::RecordMedia`). None when the citation itself has no image.
 pub fn pages(
     db: &DbGeneric,
     citation: &saga_model::citation::Citation,
@@ -127,24 +128,5 @@ pub fn error_dialog(error: &ImageError) -> SaveError {
     SaveError::Dialog {
         title: tr("Could not download the record's image"),
         text: error_text(error),
-    }
-}
-
-/// Why the image could not be fetched.
-pub fn error_text(error: &ImageError) -> String {
-    match error {
-        ImageError::NotIiif => tr(
-            "This archive does not publish its registers in the IIIF format. Open the record in your browser and save its image there.",
-        ),
-        ImageError::NoImage => {
-            tr("The archive's description of the register has no image for this record.")
-        }
-        ImageError::Refused(status) => {
-            tr("The archive refuses the request (HTTP %d).").replace("%d", &status.to_string())
-        }
-        ImageError::SlowDown(_) => {
-            tr("The archive asks to slow down, or is unavailable for a moment. Try again later.")
-        }
-        ImageError::Network(error) => tr("The archive did not answer: %s").replace("%s", error),
     }
 }

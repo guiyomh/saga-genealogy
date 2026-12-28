@@ -99,8 +99,8 @@ The sources of `saga-app` are arranged by subject, not by kind: what is changed 
 
 | Folder | What is in it |
 |---|---|
-| `start/` | Starting Saga: the application and its menus, the splash and welcome screens, import and export, the About window |
-| `shell/` | The main window, which shows the screens and answers their events |
+| `start/` | Starting Saga: the application, the splash screen, import and export, the About window |
+| `shell/` | The main window, which shows the screens and answers their events: its menus, its rail, the welcome screen, what it does of a shared tree |
 | `ui/` | What every screen draws with: theme, fonts, icons, menus, date field |
 | `person/` | The sheet of a person, their life, the editors of what the sheet shows |
 | `family/` | A union: its view, its editor, the order of the families |
@@ -114,18 +114,25 @@ The sources of `saga-app` are arranged by subject, not by kind: what is changed 
 | `sharing/` | A tree shared with other computers |
 | `preferences/` | The preferences and their window |
 
-At the root stay `lib.rs`, `main.rs` and what every folder uses: the translation (`i18n.rs`), the errors shown to the user (`failure.rs`), the open tree (`session.rs`), the work done in the background (`background.rs`) and the callbacks of the database (`callman.rs`).
+At the root stay `lib.rs`, `main.rs` and what every folder uses: the translation (`i18n.rs`), the errors shown to the user (`failure.rs`), the open tree (`session.rs`), what a screen reads of it (`open_tree.rs`), the preferences kept (`settings.rs`), the work done in the background (`background.rs`) and the callbacks of the database (`callman.rs`).
 
 A subject, or a screen of it when it has several, separates the logic from the drawing:
 
 | File | What it does |
 |---|---|
 | `model.rs` | Computes what the screen shows, without GPUI, and is tested without a window |
+| `model/` | The parts of a large model, one file for each |
 | `view.rs` | Keeps the state of the screen, answers the clicks and puts the components together |
 | `view/` | The parts of a large view that need its state, one file for each: `impl` blocks of the same view |
 | `components/` | Receives data and draws. For large screens only: small functions of one subject stay in one file |
 
-A component that two subjects draw goes in `ui/`, which knows no screen. If it draws the data of one of them, as a link to a person does, it stays in the `components/` of that subject, and the other takes it there; nothing is taken from the view of another screen. `person/sheet/` is the example to follow. A screen does not use the main window: it sends an event, which `shell/` answers. `just app-check` enforces this; the dependencies that were there before the rule are listed in `port/tools/app-known.txt`, which only gets shorter. Older files do not all have these names yet: `*_view.rs` is a view, and the file of the same name without `_view` its model.
+A component that two subjects draw goes in `ui/`, which knows no screen. If it draws the data of one of them, as a link to a person does, it stays in the `components/` of that subject, and the other takes it there; nothing is taken from the view of another screen. `person/sheet/` is the example to follow. A screen does not use the main window: it sends an event, which `shell/` answers, and reads the open tree through the `OpenTree` (`open_tree.rs`) the window gives it.
+
+Two modules never use each other, directly or through others: what both need goes in a module of its own, below them, as `person/card.rs` for the name and the years of a person, or `records/lines.rs` for the line of an event. A module and the parts in the folder of its name (`view.rs` and `view/`) count as one, and so does the main window. The files at the root use no folder.
+
+`just app-check` enforces all this, and `just size-check` keeps the sources of `saga-app` under 1,000 lines.
+
+Older files do not all have these names yet: `*_view.rs` is a view, and the file of the same name without `_view` its model.
 
 ## What keeps a tree consistent
 

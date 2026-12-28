@@ -7,7 +7,8 @@ use gpui::{FontWeight, ObjectFit, Role, SharedString, div, img, prelude::*, px, 
 use crate::i18n::tr;
 use crate::person::sheet::components::actions::SheetEdit;
 use crate::person::sheet::components::layout::part;
-use crate::person::sheet::model::{MediaLine, PersonSheet};
+use crate::person::sheet::model::PersonSheet;
+use crate::records::lines::MediaLine;
 use crate::ui::click::Navigate;
 use crate::ui::picture::thumbnail;
 use crate::ui::text::{caption, small_text, text_action};

@@ -1,8 +1,7 @@
-//! What "Compare with another tree" shows and what the user ticked in it, a Saga addition (`port/notes.md`, M9): [`CompareModel`] over `saga_usecases::comparetrees`. `crate::tools::compare_view` draws it.
+//! What "Compare with another tree" shows and what the user ticked in it, a Saga addition (`port/notes.md`, M9): [`CompareModel`] over `saga_usecases::comparetrees`. `crate::tools::view::compare_screen` draws it.
 //!
 //! The people of both trees are ticked at first, and what is known of them with their lines; the people absent from the user's tree are not. A relative ticked beside a person of both trees is the same tick as theirs among the absent.
 
-use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -12,8 +11,9 @@ use saga_calc::tool::comparetrees::{
 };
 use saga_model::baseobj::Handle;
 use saga_model::eventtype::EventType;
-use saga_model::person::Person;
+use saga_model::person::{Gender, Person};
 use saga_usecases::comparetrees::{Added, Choice, OtherTree, of_name};
+use saga_usecases::exchange::ImportFailure;
 
 use crate::i18n::tr;
 
@@ -598,4 +598,14 @@ pub struct CompareSource {
     pub folder: Option<PathBuf>,
     /// Whose tree it is, as the user typed it.
     pub owner: String,
+}
+
+/// Why the file could not be read.
+pub fn failure(failure: &ImportFailure) -> String {
+    let messages = failure.messages().into_iter();
+    let texts = messages.map(|m| match m.detail.as_str() {
+        "" => m.title,
+        detail => format!("{}: {detail}", m.title),
+    });
+    texts.collect::<Vec<_>>().join("\n")
 }

@@ -1,8 +1,9 @@
 //! The window's page of a person: the pages put aside, the names, associations and tags edited on the sheet.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::shell::open_editor::Saved;
 
 impl Workspace {
     /// Open the page that edits a person of the tree, or a new one (`EditPerson`).

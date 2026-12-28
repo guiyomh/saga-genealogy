@@ -367,14 +367,14 @@ pub struct ExportChoice {
 }
 
 impl ExportChoice {
-    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4; and A4 for Gramps' Letter until a paper is chosen, `crate::preferences::settings::paper_chosen`) and its last orientation, no mosaic yet.
+    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4; and A4 for Gramps' Letter until a paper is chosen, `crate::settings::paper_chosen`) and its last orientation, no mosaic yet.
     pub fn of(form: &ReportForm) -> ExportChoice {
         let handler = form.options.handler.as_ref();
         let paper = handler
             .map(|h| h.paper_name.clone())
             .filter(|p| PAPERS.contains(&p.as_str()))
             // Gramps' first paper is Letter: Saga keeps it only once a paper was chosen.
-            .filter(|p| p != "Letter" || crate::preferences::settings::paper_chosen())
+            .filter(|p| p != "Letter" || crate::settings::paper_chosen())
             .unwrap_or_else(|| PAPERS[0].to_owned());
         ExportChoice {
             format: DocFormat::Pdf,

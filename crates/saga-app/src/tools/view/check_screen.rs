@@ -1,8 +1,11 @@
 //! The Tools section: "Check and repair", its findings, the maintenance and the other tools.
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{
+    banner, card, card_title, group_title, render_verifications, sentence, small, verification_row,
+};
 
 impl ToolsView {
     /// "Repair the tree": the verifications before a run, then what they found, then what was corrected.
