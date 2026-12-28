@@ -1,6 +1,8 @@
 //! The Preferences window (D9): after gramps/gui/configure.py, `GrampsPreferences`, as a dialog over the main window.
 //!
-//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). A twelfth panel, a Saga addition, installs the model that reads records (`crate::reading_model`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
+//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Two more panels, Saga additions, install the model that reads records (`crate::reading_model`) and hold the search sites (`crate::web_search_sites`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
+
+mod page;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -17,73 +19,7 @@ use crate::editor::{chip, matches, text_input, value};
 use crate::i18n::tr;
 use crate::{fonts, theme};
 
-/// A page of the window: Saga's six, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Page {
-    General,
-    Display,
-    Entry,
-    Tree,
-    Reading,
-    Advanced,
-}
-
-impl Page {
-    pub const ALL: [Page; 6] = [
-        Page::General,
-        Page::Display,
-        Page::Entry,
-        Page::Tree,
-        Page::Reading,
-        Page::Advanced,
-    ];
-
-    pub fn title(self) -> String {
-        tr(match self {
-            Page::General => "General",
-            Page::Display => "Display",
-            Page::Entry => "Entry",
-            Page::Tree => "This tree",
-            Page::Reading => "Reading records",
-            Page::Advanced => "Advanced",
-        })
-    }
-
-    /// A short name, for the selectors.
-    pub fn key(self) -> &'static str {
-        match self {
-            Page::General => "general",
-            Page::Display => "display",
-            Page::Entry => "entry",
-            Page::Tree => "tree",
-            Page::Reading => "reading",
-            Page::Advanced => "advanced",
-        }
-    }
-
-    fn icon(self) -> &'static str {
-        match self {
-            Page::General => "pref-general",
-            Page::Display => "pref-data",
-            Page::Entry => "pref-text",
-            Page::Tree => "tree",
-            Page::Reading => "pref-reading",
-            Page::Advanced => "pref-limits",
-        }
-    }
-
-    /// The panels of the page, from top to bottom.
-    pub fn panels(self) -> &'static [Panel] {
-        match self {
-            Page::General => &[Panel::General, Panel::Backups],
-            Page::Display => &[Panel::Data, Panel::Symbols, Panel::Colors],
-            Page::Entry => &[Panel::Input],
-            Page::Tree => &[Panel::FamilyTree, Panel::Researcher, Panel::IdFormats],
-            Page::Reading => &[Panel::Reading],
-            Page::Advanced => &[Panel::Limits, Panel::Text, Panel::Warnings, Panel::Import],
-        }
-    }
-}
+pub use page::Page;
 
 /// The panels: Gramps', in its order, with its "Data" panel in two (what is shown, what is entered) and the backups apart from the tree; then Saga's. Each is a part of a [`Page`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -103,10 +39,12 @@ pub enum Panel {
     Researcher,
     /// Saga: the model that reads the handwriting of records.
     Reading,
+    /// Saga: the sites where a person is searched (`crate::web_search_sites`).
+    Sites,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 14] = [
+    pub const ALL: [Panel; 15] = [
         Panel::Data,
         Panel::Input,
         Panel::General,
@@ -121,6 +59,7 @@ impl Panel {
         Panel::Warnings,
         Panel::Researcher,
         Panel::Reading,
+        Panel::Sites,
     ];
 
     /// The panel's title, as each `add_*_panel` returns it.
@@ -140,6 +79,7 @@ impl Panel {
             Panel::Warnings => "Warnings",
             Panel::Researcher => "Researcher",
             Panel::Reading => "Reading records",
+            Panel::Sites => "Search sites",
         })
     }
 
@@ -160,6 +100,7 @@ impl Panel {
             Panel::Warnings => "warnings",
             Panel::Researcher => "researcher",
             Panel::Reading => "reading",
+            Panel::Sites => "sites",
         }
     }
 
@@ -653,12 +594,20 @@ pub struct Preferences {
     pub colors: Vec<(&'static str, Entity<InputState>)>,
     /// The model that reads records, shared by the application.
     reading: Entity<crate::reading_model::Installation>,
+    /// The sites where a person is searched.
+    pub sites: Entity<crate::web_search_sites::SearchSites>,
 }
 
 impl EventEmitter<PreferencesEvent> for Preferences {}
 
 impl Preferences {
-    pub fn new(tree: Option<TreeInfo>, window: &mut Window, cx: &mut Context<Self>) -> Self {
+    /// The window on `tree`; `sites` is where the search sites are kept.
+    pub fn new(
+        tree: Option<TreeInfo>,
+        sites: &std::path::Path,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> Self {
         let mut fields = Vec::new();
         for (_, key) in LIMITS {
             let state = text_input(window, cx, &get_int(key).to_string(), String::new());
@@ -807,6 +756,7 @@ impl Preferences {
             place_editor: None,
             colors,
             reading,
+            sites: cx.new(|_| crate::web_search_sites::SearchSites::new(sites)),
         }
     }
 
@@ -1773,6 +1723,7 @@ impl Render for Preferences {
                 Panel::Symbols => self.render_symbols(cx),
                 Panel::Warnings => self.render_warnings(cx),
                 Panel::Reading => crate::reading_model::panel(&self.reading, cx),
+                Panel::Sites => self.sites.clone().into_any_element(),
             };
             let key = panel.key();
             sections.push(

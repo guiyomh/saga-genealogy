@@ -11,7 +11,8 @@ impl Workspace {
             return;
         }
         let info = self.preferences_tree();
-        let view = cx.new(|cx| crate::preferences::Preferences::new(info, window, cx));
+        let sites = self.web_search_dir.clone();
+        let view = cx.new(|cx| crate::preferences::Preferences::new(info, &sites, window, cx));
         cx.subscribe_in(&view, window, |this, _, event, window, cx| {
             this.preferences_event(event.clone(), window, cx)
         })

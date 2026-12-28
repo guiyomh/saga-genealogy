@@ -245,8 +245,8 @@ compare-gedcom file:
     python3 -I port/tools/oracle/gedcom_fixture.py "{{file}}" --out "$dir"
     SAGA_GEDCOM_FIXTURES="$dir" cargo test --release -p saga-gedcom --test gedcom_oracle gedcom_imports_match_gramps
 
-# Time the import, opening and listing of a synthetic tree of 100,000 people, written to private/synthetic/ (stage 5 size check).
-size-check people="100000":
+# Time the import, opening and listing of a synthetic tree of 100,000 people, written to private/synthetic/ (stage 5 scale check).
+scale-check people="100000":
     #!/usr/bin/env bash
     set -euo pipefail
     dir=private/synthetic
