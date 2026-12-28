@@ -4,7 +4,9 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Next version
+## 0.3.0 (December 2026)
+
+Your trees, settings and filters of version 0.2.0 are kept as they are. If several computers share a tree, update them all: they need the same version of Saga.
 
 - The browser extension now talks **directly to Saga**. On the page of a person, in an online tree, it tells you whether they are already in your tree and what that source says more. One click sends them to Saga, which offers to enrich their record or to create it, with their parents, spouses, children, photographs and records; nothing is written before you agree. To begin, open **Tools**, then **Link the browser**. Recording several people into a file is still there, under the name of "trace".
 - It takes **any tree you can read** on a supported site, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file too and lets you choose what you take. Update the extension (0.3.0).
