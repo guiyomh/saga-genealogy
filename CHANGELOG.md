@@ -8,6 +8,8 @@ What changes for you from one version to the next, the latest first. The files t
 
 - **You can take an image off an event.** In an event, each image already saved has its line under **Source**, with **Take off**: the source and the image stay in the tree, and the other events that show it do not change.
 - **Delete…** is in the window of a media too, no longer in the **Media** list only. Saga first says what uses it, and **Undo** brings it back.
+- **Search on other sites…** recalls what the tree knows of the record: the exact date and the place, the parents, the spouse of a marriage. It is there to recognise the right record, and is not sent to the sites.
+- In the same window, a date such as "after 1920" no longer shows a wrong year of birth or death beside the name.
 
 ## 0.3.1 (December 2026)
 

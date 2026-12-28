@@ -7897,6 +7897,15 @@ msgstr "Chercher un acte : %s"
 msgid "Whole life"
 msgstr "Toute sa vie"
 
+msgid "To recognise the record (not sent)"
+msgstr "Pour reconnaître l'acte (non envoyé)"
+
+msgid "Son of %s and %s"
+msgstr "Fils de %s et de %s"
+
+msgid "Daughter of %s and %s"
+msgstr "Fille de %s et de %s"
+
 msgid "What the sites will receive"
 msgstr "Ce que les sites recevront"
 

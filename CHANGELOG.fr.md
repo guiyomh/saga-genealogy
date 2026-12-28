@@ -8,6 +8,8 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 - **Vous pouvez retirer une image d'un événement.** Dans un événement, chaque image déjà enregistrée a sa ligne sous **Source**, avec **Retirer** : la source et l'image restent dans l'arbre, et les autres événements qui la montrent ne changent pas.
 - **Supprimer…** est aussi dans la fenêtre d'un média, et plus seulement dans la liste **Media**. Saga dit d'abord ce qui l'utilise, et **Annuler** le fait revenir.
+- **Chercher sur d'autres sites…** rappelle ce que l'arbre sait de l'acte : la date exacte et le lieu, les parents, le conjoint d'un mariage. Ce rappel sert à reconnaître le bon acte, et n'est pas envoyé aux sites.
+- Dans la même fenêtre, une date comme « après 1920 » n'affiche plus une mauvaise année de naissance ou de décès à côté du nom.
 
 ## 0.3.1 (décembre 2026)
 

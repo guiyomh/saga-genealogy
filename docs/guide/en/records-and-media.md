@@ -39,7 +39,7 @@ The score, the list and the dots follow this choice. It is kept with the tree: e
 Saga opens in your browser a search already filled in on Filae, Geneanet or Retronews, and the page of the registers of the French department.
 
 1. On the sheet of a person, open the menu **•••**, then **Search on other sites…**. Or, beside "No source: to be researched", click **Search for this record ›**.
-2. Choose what you are looking for: the whole life, or the record of an event.
+2. Choose what you are looking for: the whole life, or the record of an event. **To recognise the record** recalls what the tree knows of it: the exact date and the place, the parents, the spouse. Nothing of this reminder is sent.
 3. Check **What the sites will receive**. Correct a field, or empty it so that it is not sent: a surname alone sometimes finds more than a full name.
 4. Click **Open ↗** beside a site.
 
