@@ -88,6 +88,7 @@ Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même
 
 - **À une personne** : sur sa fiche, sous **Photos et actes**, cliquez sur **+ Document**.
 - **À un acte** : ouvrez la citation avec **Édition**, puis **+ Ajouter une image**. Vous pouvez en mettre plusieurs, et choisir le PDF fourni par un service d'archives : Saga en extrait l'image.
+- **À un mariage ou à une autre union** : sur la fiche de l'un des conjoints, sur la ligne de l'union, cliquez sur **+ Acte**, ou sur le crayon si elle a déjà une source, puis sur **+ Image**. L'image apparaît sur les deux fiches.
 - **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.
 
 ![Les médias de l'arbre](../images/fr/media.webp)
@@ -99,6 +100,8 @@ Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une cita
 ![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
 
 Sur une photo de groupe, ouvrez l'image et encadrez chaque personne : Saga saura qui est où.
+
+L'acte d'une union concerne deux personnes : encadrez-le une seule fois, pour l'un ou l'autre des conjoints, et le cadre vaut pour les deux. L'image porte les deux noms, et chaque fiche montre l'acte recadré. Saga reconnaît un acte à sa source ou, sans source, à son étiquette « Acte » ; sur une photo de mariage, chacun garde son propre cadre.
 
 ## Où sont les images
 

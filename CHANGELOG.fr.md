@@ -10,9 +10,12 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - L'extension lit aussi la **fiche** d'une personne, et plus seulement la vue Arbre.
 - L'extension Geneanet accepte **tout arbre que vous pouvez consulter**, et plus seulement le vôtre. Elle garde aussi ce que la page dit des personnes : dates, lieux, métier, parents, conjoints et enfants. **Comparer avec un autre arbre** lit son fichier et vous laisse choisir ce que vous reprenez. Mettez l'extension à jour (0.3.0).
 - L'extension qui reprend vos photos et vos actes de Geneanet existe aussi pour **Chrome**. Elle s'appelle maintenant « Saga : mes images Geneanet (non officiel) ». Si Geneanet refuse une image, elle s'en souvient après un redémarrage et attend que vous cliquiez sur **Réessayer**.
+- **L'acte d'un mariage, d'un PACS ou de toute autre union vaut pour les deux conjoints.** Le cadre que vous tracez pour l'un sert à l'autre : l'image porte les deux noms, et chaque fiche montre l'acte recadré. Les cadres déjà tracés comptent aussi.
+- Ce qui est attaché à l'union elle-même, comme une photo du couple, apparaît sur la fiche des deux conjoints, et non plus seulement sur la page de la famille.
 
 ### Corrections
 
+- Dans la visionneuse, le lien qui encadre une personne au nom long ne sort plus du panneau.
 - **L'histoire des lieux** est demandée au nouveau service de recherche de Wikidata : l'ancien, qui ferme en juin 2027, refusait presque toutes les demandes de Saga. Si Wikidata demande un jour d'attendre, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
 - Une source ou une citation dont l'enregistrement a été refusé, puis refait, n'a plus sa note en double.
 - Un arbre qu'un import n'a pas pu lire reste ouvert tel qu'il était, là où il pouvait se retrouver vide et verrouillé.

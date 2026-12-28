@@ -641,6 +641,79 @@ fn a_record_framed_on_the_person_is_shown_once() {
     assert_eq!(after.viewer(0), (after.media.clone(), 0));
 }
 
+/// The record of a union is about both spouses: the frame drawn for one crops it on the sheet of the other, who may have their own; a media of the family itself is on both sheets.
+#[test]
+fn the_record_of_a_union_is_on_both_sheets() {
+    use saga_model::mediaref::MediaRef;
+
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let husband = sheet(&db, "I0044");
+    let union = &husband.unions[0];
+    let wife = union.spouse.clone().unwrap();
+    let mut family = db.get_family_from_handle(&union.handle).unwrap();
+    let mut event = family
+        .event_ref_list
+        .iter()
+        .find_map(|r| db.get_event_from_handle(r.r#ref.as_deref()?).ok())
+        .unwrap();
+    let mut citation = saga_model::citation::Citation::new();
+    citation.source_handle = db.iter_sources().find_map(|s| s.ok()?.handle);
+    let (mut record, mut photo) = (
+        saga_model::media::Media::new(),
+        saga_model::media::Media::new(),
+    );
+    record.mime = "image/jpeg".to_owned();
+    photo.mime = "image/jpeg".to_owned();
+    let mut person = db.get_person_from_handle(&husband.card.handle).unwrap();
+    let frame = [40, 30, 95, 90];
+    db.with_txn("test", |db, trans| {
+        let mut reference = MediaRef::new();
+        reference.r#ref = Some(db.add_media(&mut record, trans, true)?);
+        citation.media_list.push(reference.clone());
+        reference.rect = Some(frame);
+        person.media_list.push(reference);
+        let mut reference = MediaRef::new();
+        reference.r#ref = Some(db.add_media(&mut photo, trans, true)?);
+        family.media_list.push(reference);
+        let handle = db.add_citation(&mut citation, trans, true)?;
+        event.citation_list.push(handle);
+        db.commit_event(&mut event, trans, None);
+        db.commit_person(&mut person, trans, None);
+        db.commit_family(&mut family, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let find = |sheet: &PersonSheet, media: &saga_model::media::Media| {
+        let found =
+            |r: &&saga_app::sheet::RecordMedia| Some(&r.line.handle) == media.handle.as_ref();
+        sheet.records.iter().find(found).cloned().unwrap()
+    };
+    let wife_id = db.get_person_from_handle(&wife.handle).unwrap().saga_id;
+    let wife_id = wife_id.unwrap();
+    let (his, hers) = (sheet(&db, "I0044"), sheet(&db, &wife_id));
+    assert_eq!(find(&his, &record).line.rect, Some(frame));
+    assert_eq!(find(&hers, &record).line.rect, Some(frame));
+    assert_eq!(
+        find(&his, &photo).events,
+        [format!("Union with {}", wife.name)]
+    );
+    assert_eq!(
+        find(&hers, &photo).events,
+        [format!("Union with {}", husband.card.name)]
+    );
+
+    // Her own frame is hers.
+    let media = record.handle.clone().unwrap();
+    saga_usecases::media::save_region(&mut db, &wife.handle, &media, None, Some([1, 2, 30, 40]))
+        .unwrap();
+    assert_eq!(
+        find(&sheet(&db, &wife_id), &record).line.rect,
+        Some([1, 2, 30, 40])
+    );
+    assert_eq!(find(&sheet(&db, "I0044"), &record).line.rect, Some(frame));
+}
+
 /// Two citations of one source for the same event are the pages of one record: one card, opened with its pages in the order of the views. The same file twice is one page, and another source is another record.
 #[test]
 fn the_pages_of_a_record_are_one_card() {

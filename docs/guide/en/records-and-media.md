@@ -88,6 +88,7 @@ Open **Tools**, then **Compare with another tree**, and choose the same file. Sa
 
 - **To a person**: on their sheet, under **Photos and records**, click **+ Document**.
 - **To a record**: open the citation with **Edit**, then **+ Add an image**. You can add several, and choose the PDF an archive gives: Saga takes the image out of it.
+- **To a marriage or another union**: on the sheet of either spouse, on the line of the union, click **+ Record**, or the pencil when it has a source already, then **+ Image**. The image appears on both sheets.
 - **To the tree**: in **Media**, click **+ Add files**. You attach them afterwards.
 
 ![The media of the tree](../images/en/media.webp)
@@ -99,6 +100,8 @@ An image opens in the same viewer everywhere: from a sheet, from a citation or, 
 ![The records on a person's sheet](../images/en/person-records.webp)
 
 On a group photograph, open the image and frame each person: Saga will know who is where.
+
+The record of a union is about two people: frame it once, for either spouse, and the frame stands for both. The image names both, and each sheet shows the record cropped to the frame. Saga knows that an image is a record by its source, or by its tag "Record" when it has none; on a photograph of the wedding, each keeps their own frame.
 
 ## Where the images are
 

@@ -6255,6 +6255,10 @@ msgstr "Aucune parenté connue avec la souche,"
 msgid "Other actions"
 msgstr "Autres actions"
 
+#. Saga: the document view
+msgid "%s and %s"
+msgstr "%s et %s"
+
 #. Saga: the person sheet
 msgid "Photos and records"
 msgstr "Photos et actes"
