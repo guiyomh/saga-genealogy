@@ -1,5 +1,7 @@
 //! "Link with the home person" on the person sheet: how the person is related to the home person of the tree, and everyone from one to the other (a Saga addition, the user's design of 2026-12-25; `port/notes.md`, M9). The words are those of Gramps' relationship calculator (gramps/gen/relationship.py). For someone who is not a direct ancestor, the list goes up to the common ancestor, then down to the home person.
 
+use std::collections::{HashSet, VecDeque};
+
 use saga_calc::ReadDb;
 use saga_calc::relationship::{
     NORM_SIB, REL_FATHER, REL_FATHER_NOTBIRTH, REL_MOTHER, REL_MOTHER_NOTBIRTH,
@@ -10,8 +12,8 @@ use saga_model::childreftype::ChildRefType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
+use crate::person::card::{PersonCard, card};
 use crate::person::relcalc::ancestor_line;
-use crate::person::sheet::model::{PersonCard, card, sosa_number};
 
 /// The side of the home person's family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -255,4 +257,34 @@ pub fn link(
         side,
         steps,
     }
+}
+
+/// The Sosa number of `target` among the ancestors of `home` (1 for `home`, 2n for the father and 2n + 1 for the mother of n, through the main parents' family), the smallest when it occurs several times; `None` when `target` is not an ancestor, or beyond 120 generations.
+pub fn sosa_number(db: &dyn ReadDb, home: &Person, target: &str) -> Option<u128> {
+    let mut queue = VecDeque::from([(home.clone(), 1u128)]);
+    let mut seen = HashSet::new();
+    while let Some((person, number)) = queue.pop_front() {
+        let handle = person.handle.clone().unwrap_or_default();
+        if handle == target {
+            return Some(number);
+        }
+        if !seen.insert((handle, number)) || number >= 1u128 << 120 {
+            continue;
+        }
+        let Some(family) = person
+            .get_main_parents_family_handle()
+            .and_then(|h| db.get_family_from_handle(h).ok())
+        else {
+            continue;
+        };
+        for (parent, n) in [
+            (family.get_father_handle(), number * 2),
+            (family.get_mother_handle(), number * 2 + 1),
+        ] {
+            if let Some(parent) = parent.and_then(|h| db.get_person_from_handle(h).ok()) {
+                queue.push_back((parent, n));
+            }
+        }
+    }
+    None
 }

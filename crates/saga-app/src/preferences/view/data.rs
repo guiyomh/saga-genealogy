@@ -11,8 +11,8 @@ use crate::preferences::panels::{
     AGE_PRECISIONS, ID_FORMATS, LEAP_DAYS, LIMITS, Panel, RESEARCHER, STATUS_BARS, SURNAME_STYLES,
     TEXTS,
 };
-use crate::preferences::settings::{date_format, get_bool, get_int};
 use crate::preferences::view::Preferences;
+use crate::settings::{date_format, get_bool, get_int};
 
 impl Preferences {
     pub(super) fn render_data(&mut self, cx: &mut Context<Self>) -> AnyElement {

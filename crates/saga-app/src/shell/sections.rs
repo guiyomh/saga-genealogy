@@ -1,6 +1,6 @@
 //! The window's other sections: reports, tools, relationship, family and tree views.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 
@@ -105,6 +105,7 @@ impl Workspace {
                 window.activate_window();
             }
             ToolsEvent::ShowPerson(handle) => self.open_object(ObjKey::Person, handle, window, cx),
+            ToolsEvent::Undo => self.undo(window, cx),
             ToolsEvent::ShowPlaces => self.set_section(Section::Places, cx),
         }
     }
@@ -123,9 +124,9 @@ impl Workspace {
         else {
             return;
         };
-        let workspace = cx.entity().downgrade();
+        let tree = Self::open_tree(cx);
         let person = person.to_owned();
-        let view = cx.new(|cx| RelationshipView::new(workspace, person, name, window, cx));
+        let view = cx.new(|cx| RelationshipView::new(tree, person, name, window, cx));
         cx.subscribe(&view, |this, _, event: &RelationshipEvent, cx| {
             this.relationship = None;
             if let RelationshipEvent::Show(handle) = event {
@@ -150,7 +151,7 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return false;
         };
-        let outcome = crate::tools::view::run(&self.tools, tree, step, cx);
+        let outcome = crate::tools::view::runner::run(&self.tools, tree, step, cx);
         if let Some(message) = outcome.changed {
             self.changed(Some(message), cx);
         }

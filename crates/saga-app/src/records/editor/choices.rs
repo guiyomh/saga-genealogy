@@ -10,20 +10,20 @@ use saga_usecases::edit::EventTarget;
 
 use crate::i18n::gramps;
 
-/// The entries of `items` whose label holds every word of `query`, in any order, accents and case aside (`crate::search::model::fold`), at most `max`.
+/// The entries of `items` whose label holds every word of `query`, in any order, accents and case aside (`crate::i18n::fold`), at most `max`.
 pub fn matches<'a>(
     items: &'a [(Handle, String)],
     query: &str,
     max: usize,
 ) -> Vec<&'a (Handle, String)> {
-    let query = crate::search::model::fold(query.trim());
+    let query = crate::i18n::fold(query.trim());
     if query.is_empty() {
         return Vec::new();
     }
     items
         .iter()
         .filter(|(_, label)| {
-            let label = crate::search::model::fold(label);
+            let label = crate::i18n::fold(label);
             query.split_whitespace().all(|word| label.contains(word))
         })
         .take(max)

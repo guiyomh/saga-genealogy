@@ -24,11 +24,9 @@ use crate::records::editor::frame::{EditorEvent, frame};
 use crate::records::event_block::{
     Choices, EventBlock, EventPage, OpenEvent, OpenNote, refresh_notes,
 };
-use crate::records::form_page;
+use crate::records::form_page::{blocks, parts};
 use crate::ui::form::{chip, error_banner, label, link, text_input, value};
 use crate::ui::{date_input, theme};
-
-// ---- The frame --------------------------------------------------------
 
 // ---- The event editor -------------------------------------------------
 
@@ -395,7 +393,7 @@ impl EventEditor {
             .rounded(px(12.))
             .bg(rgb(theme::BG))
             .child(label(gramps("Source")))
-            .child(form_page::render_sources(self, 0, block, cx))
+            .child(blocks::render_sources(self, 0, block, cx))
     }
 
     /// The people present and the notes of the event, under its fields: the block of the pages.
@@ -411,24 +409,22 @@ impl EventEditor {
         if block.show_people || !block.participants.is_empty() || !block.added.is_empty() {
             more = more
                 .child(label(tr("Witnesses")))
-                .child(form_page::render_people(self, 0, block, cx));
+                .child(blocks::render_people(self, 0, block, cx));
         }
         for (i, note) in block.notes.iter().enumerate().filter(|(_, n)| !n.off) {
-            more = more
-                .child(label(gramps("Note")))
-                .child(form_page::render_note(
-                    format!("{key}-note-{i}"),
-                    note,
-                    cx,
-                    move |page: &mut Self| &mut page.blocks[0].notes[i],
-                ));
+            more = more.child(label(gramps("Note"))).child(blocks::render_note(
+                format!("{key}-note-{i}"),
+                note,
+                cx,
+                move |page: &mut Self| &mut page.blocks[0].notes[i],
+            ));
         }
         more.child(
             div()
                 .flex()
                 .gap_4()
                 .when(!block.show_people, |d| {
-                    d.child(form_page::action(
+                    d.child(parts::action(
                         format!("{key}-people"),
                         tr("+ Witness"),
                         cx,
@@ -438,7 +434,7 @@ impl EventEditor {
                         },
                     ))
                 })
-                .child(form_page::action(
+                .child(parts::action(
                     format!("{key}-note"),
                     tr("+ Note"),
                     cx,

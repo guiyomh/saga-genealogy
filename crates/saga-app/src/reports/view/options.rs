@@ -60,7 +60,7 @@ impl ReportsView {
                         .rounded(px(6.))
                         .border_1()
                         .border_color(rgb(theme::LINE))
-                        .bg(rgb(crate::preferences::settings::parse_hex(
+                        .bg(rgb(crate::settings::parse_hex(
                             &option.get_value().py_str(),
                         )
                         .unwrap_or(0xffffff))),
@@ -364,8 +364,7 @@ impl ReportsView {
                                 .rounded(px(5.))
                                 .border_1()
                                 .border_color(rgb(theme::LINE))
-                                .bg(rgb(crate::preferences::settings::parse_hex(&text)
-                                    .unwrap_or(0xffffff))),
+                                .bg(rgb(crate::settings::parse_hex(&text).unwrap_or(0xffffff))),
                         )
                         .child(
                             div().w(px(120.)).children(

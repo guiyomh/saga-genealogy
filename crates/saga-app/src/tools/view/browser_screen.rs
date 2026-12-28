@@ -12,9 +12,11 @@ use crate::i18n::tr;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
 use crate::tools::browser::{Done, ReceivedModel, does_text, is_ticked, origin_text};
 use crate::tools::compare::{added_label, alike_text, field_label, hints, years_label};
-use crate::tools::compare_view::{RULE, WARNING, cell, footer, table_header, title};
+use crate::tools::components::parts::{banner, card, small};
 use crate::tools::model::ToolId;
-use crate::tools::view::{ToolRequest, ToolsEvent, ToolsView, TreeInfo, banner, card, small};
+use crate::tools::steps::ToolRequest;
+use crate::tools::view::compare_screen::{RULE, WARNING, cell, footer, table_header, title};
+use crate::tools::view::{ToolsEvent, ToolsView, TreeInfo};
 use crate::ui::checkbox::checkbox;
 use crate::ui::form::{button, value};
 use crate::ui::picture::thumbnail;
@@ -268,14 +270,8 @@ impl ToolsView {
                     cx.listener(move |_, _, _, cx| cx.emit(ToolsEvent::ShowPerson(person.clone()))),
                 ))
                 .child(
-                    small("browser-undo", tr("Undo what was added")).on_click(cx.listener(
-                        |this, _, window, cx| {
-                            let workspace = this.workspace.clone();
-                            window.defer(cx, move |window, cx| {
-                                let _ = workspace.update(cx, |ws, cx| ws.undo(window, cx));
-                            });
-                        },
-                    )),
+                    small("browser-undo", tr("Undo what was added"))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(ToolsEvent::Undo))),
                 ),
         )
     }
@@ -488,10 +484,9 @@ impl ToolsView {
     /// The records of the tree, to say which one the person is.
     fn render_received_records(&self, cx: &mut Context<Self>) -> gpui::Div {
         let filter = value(&self.browser.filter, cx).to_lowercase();
-        let workspace = self.workspace.upgrade();
-        let people: Vec<(String, String)> = workspace
-            .as_ref()
-            .and_then(|w| w.read(cx).tree())
+        let people: Vec<(String, String)> = self
+            .tree
+            .tree(cx)
             .into_iter()
             .flat_map(|tree| &tree.people)
             .filter(|row| row.matches(&filter))

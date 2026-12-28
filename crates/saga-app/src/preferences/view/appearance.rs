@@ -7,10 +7,8 @@ use gpui_component::input::Input;
 use crate::i18n::tr;
 use crate::preferences::components::form::{choices, heading, hint, row};
 use crate::preferences::panels::{COLOR_GROUPS, COLORS, SYMBOLS};
-use crate::preferences::settings::{
-    get_bool, get_int, parse_hex, scheme_color, set, set_scheme_color,
-};
 use crate::preferences::view::{Preferences, PreferencesEvent};
+use crate::settings::{get_bool, get_int, parse_hex, scheme_color, set, set_scheme_color};
 use crate::ui::form::chip;
 use crate::ui::theme;
 

@@ -1,4 +1,4 @@
-//! The list scaffolding of the rail (`saga_app::records::list_view`): its state without GPUI (sort, quick filters, text filter, hierarchy), and the view headless, with a model of the test's own; the rail of eleven entries and the civil status filter of the person list (D1).
+//! The list scaffolding of the rail (`saga_app::records::list`): its state without GPUI (sort, quick filters, text filter, hierarchy), and the view headless, with a model of the test's own; the rail of eleven entries and the civil status filter of the person list (D1).
 
 mod common;
 
@@ -12,7 +12,8 @@ use saga_app::records::list::model::{Column, Detail, ListModel, Row};
 use saga_app::records::list::state::ListState;
 use saga_app::records::list::view::{ListEvent, ListView};
 use saga_app::session;
-use saga_app::shell::{Section, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::section::Section;
 use saga_app::ui::empty_state::EmptyState;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;

@@ -7,7 +7,8 @@ use std::path::{Path, PathBuf};
 use common::{TempDir, example_saga};
 use gpui::TestAppContext;
 use saga_app::session;
-use saga_app::start::app::{self, AskedTree, SagaApp, file_url_path};
+use saga_app::shell::menus::SagaApp;
+use saga_app::start::app::{self, AskedTree, file_url_path};
 
 #[test]
 fn a_file_url_gives_its_path() {

@@ -1,6 +1,5 @@
 //! "Their life" on the person sheet: every event of the person and of their families on one timeline, each with the age it happened at, among the events of their close family (a Saga addition, the user's design of 2026-12-25; `port/notes.md`, M9). Gramps shows the person's and the family's events in the "Events" tab of the person editor (gramps/gui/editors/displaytabs/eventembedlist.py), with the age, and those of the relatives in its timeline reports only.
 
-use saga_model::person::Gender;
 use std::collections::HashMap;
 
 use saga_calc::ReadDb;
@@ -9,11 +8,13 @@ use saga_date::{Calendar, Date, Modifier, Quality};
 use saga_model::baseobj::Handle;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
-use saga_model::person::Person;
+use saga_model::person::{Gender, Person};
 
 use crate::i18n::tr;
-use crate::person::sheet::model::{EventLine, PersonCard, RecordMedia, card};
+use crate::media::record_media::RecordMedia;
+use crate::person::card::{PersonCard, card};
 use crate::places::place_map::Kind;
+use crate::records::lines::EventLine;
 
 /// What a line of the timeline is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -316,8 +317,7 @@ pub fn timeline(
             event: index,
             icon: Kind::of(event.get_type()).icon(),
             family: family.and_then(|f| f.handle.clone()),
-            spouse: family
-                .and_then(|f| crate::person::sheet::model::card_of(db, spouse_of(f, own))),
+            spouse: family.and_then(|f| crate::person::card::card_of(db, spouse_of(f, own))),
             records: (0..records.len())
                 .filter(|r| records[*r].about.0.contains(&line.handle))
                 .collect(),

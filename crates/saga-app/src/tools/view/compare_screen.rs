@@ -11,7 +11,6 @@ use gpui::{
 use gpui_component::input::{Input, InputState};
 use saga_calc::tool::comparetrees::{Category, Comparison, Offer, Part, Row, Side};
 use saga_usecases::comparetrees::{Added, OtherTree, of_name, source_title};
-use saga_usecases::exchange::ImportFailure;
 
 use crate::i18n::tr;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
@@ -19,8 +18,10 @@ use crate::tools::compare::{
     CompareModel, CompareSource, CompareTab, Reply, alike_label, category_label, field_label,
     relation_label, tab_label, years_label,
 };
+use crate::tools::components::parts::{banner, card, small};
 use crate::tools::model::ToolId;
-use crate::tools::view::{ToolRequest, ToolsView, TreeInfo, banner, card, small};
+use crate::tools::steps::ToolRequest;
+use crate::tools::view::{ToolsEvent, ToolsView, TreeInfo};
 use crate::ui::checkbox::checkbox;
 use crate::ui::form::{button, label, text_input};
 use crate::ui::picture::thumbnail;
@@ -90,16 +91,6 @@ impl CompareState {
         let model = self.model.as_mut();
         model.map(|model| model.stale = true).is_some()
     }
-}
-
-/// Why the file could not be read.
-pub fn failure(failure: &ImportFailure) -> String {
-    let messages = failure.messages().into_iter();
-    let texts = messages.map(|m| match m.detail.as_str() {
-        "" => m.title,
-        detail => format!("{}: {detail}", m.title),
-    });
-    texts.collect::<Vec<_>>().join("\n")
 }
 
 /// The columns of the table of lines, as fractions of its width.
@@ -463,16 +454,12 @@ impl ToolsView {
         let added = tr("Added to your tree: %s.").replace("%s", &model.added_label(done));
         banner(false, Some(added), tr("Undo takes it all back."))
             .flex_none()
-            .child(div().pt_1().flex().child(
-                small("compare-undo", tr("Undo what was added")).on_click(cx.listener(
-                    |this, _, window, cx| {
-                        let workspace = this.workspace.clone();
-                        window.defer(cx, move |window, cx| {
-                            let _ = workspace.update(cx, |ws, cx| ws.undo(window, cx));
-                        });
-                    },
-                )),
-            ))
+            .child(
+                div().pt_1().flex().child(
+                    small("compare-undo", tr("Undo what was added"))
+                        .on_click(cx.listener(|_, _, _, cx| cx.emit(ToolsEvent::Undo))),
+                ),
+            )
     }
 
     /// The people of a tab, with what is said of the one chosen, and Add.

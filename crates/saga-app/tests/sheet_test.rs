@@ -685,7 +685,7 @@ fn the_record_of_a_union_is_on_both_sheets() {
     })
     .unwrap();
     let find = |sheet: &PersonSheet, media: &saga_model::media::Media| {
-        let found = |r: &&saga_app::person::sheet::model::RecordMedia| {
+        let found = |r: &&saga_app::media::record_media::RecordMedia| {
             Some(&r.line.handle) == media.handle.as_ref()
         };
         sheet.records.iter().find(found).cloned().unwrap()

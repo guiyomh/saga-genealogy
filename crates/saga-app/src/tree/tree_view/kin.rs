@@ -7,7 +7,7 @@ use gpui::{
 };
 
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::model::PersonCard;
+use crate::person::card::PersonCard;
 use crate::tree::pedigree::Pedigree;
 use crate::tree::tree_view::layout::{KIN_ROW, KinPlaces, Slot, kin_places};
 use crate::tree::tree_view::{CHEVRON, TreeView, chevron};

@@ -1,7 +1,7 @@
 //! The sections that the editors share: the lists of objects referred to, the tags, what refers to the object.
 
 use gpui::prelude::*;
-use gpui::{Context, Entity, EventEmitter, FontWeight, Role, Stateful, Window, div, px, rgb};
+use gpui::{Context, Entity, EventEmitter, FontWeight, Role, Window, div, px, rgb};
 use gpui_component::input::{Input, InputState};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
@@ -102,11 +102,6 @@ impl RefList {
     pub fn summary(&self) -> String {
         summary(self.items.iter().map(|(_, l)| l.as_str()))
     }
-}
-
-/// The "Private" toggle of the header (`PrivacyButton`).
-pub fn private_chip(on: bool) -> Stateful<gpui::Div> {
-    chip("editor-private", gramps("Private"), on).role(Role::CheckBox)
 }
 
 /// A counted section of the right column: title, count, the first labels, and when open the list it holds.

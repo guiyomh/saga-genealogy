@@ -1,8 +1,9 @@
 //! The window's editors of sources, citations, places, repositories, notes and media, their sections, and the order of a person's unions.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::shell::open_editor::{Saved, SectionOwner};
 
 impl Workspace {
     /// Open the Reorder Relationships dialog for a person (`RelationshipView.reorder`).
@@ -26,7 +27,7 @@ impl Workspace {
         let title = format!(
             "{} · {}",
             tr("Reorder Relationships"),
-            sheet::card(&tree.db, &reorder.person).name
+            crate::person::card::card(&tree.db, &reorder.person).name
         );
         let entity = cx.new(|_| ReorderEditor::new(reorder, title));
         cx.subscribe_in(

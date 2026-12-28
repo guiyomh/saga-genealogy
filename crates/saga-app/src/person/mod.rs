@@ -1,6 +1,7 @@
 //! A person: their sheet, their life, the editors of what the sheet shows.
 
 pub mod association_form;
+pub mod card;
 pub mod history;
 pub mod home_link;
 pub mod libformatting;

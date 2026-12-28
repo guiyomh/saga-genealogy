@@ -10,11 +10,11 @@ D9 (Preferences) was not in this plan; the user asked for it on 2026-12-22 and i
 
 So that the batches after it run in parallel without touching the same files.
 
-- **The rail of eleven entries** (`saga_app::shell::Section`): People, Families, Tree, Events, Places, Sources, Media, Notes, then a separator and Search, Import and export, Tools, as the mockups' rail. Families stays the family view (D6). An entry whose screen is not built yet is shown disabled.
+- **The rail of eleven entries** (`saga_app::shell::section::Section`): People, Families, Tree, Events, Places, Sources, Media, Notes, then a separator and Search, Import and export, Tools, as the mockups' rail. Families stays the family view (D6). An entry whose screen is not built yet is shown disabled.
 - **The list scaffolding** (`saga_app::records::list`, new): one GPUI view for the list screens of D12 to D16. Columns with a header that sorts on click (ascending, descending), virtualised rows (`uniform_list`), optional depth and expand for a hierarchy (D13), quick filter chips, a text filter, the count in the title, a "+ New" button, selection, the detail panel on the right, a double click that opens the editor. What each list shows comes from a plain Rust model (`ListModel`: columns, rows, filters, detail) built without GPUI, so that batch 10 writes models and their tests, not views. It emits `ListEvent::{Open, New, Selected}`; the workspace routes them.
 - **Routing in the workspace**: `Workspace::open_object(kind, handle)` and `new_object(kind)` open today's editors (record, family, event), so that a list can open an object before batch 11 rebuilds the editors; one `Entity<ListView>` per list section, refreshed on `changed`.
 - **The empty state** (`saga_app::ui::empty_state`, new): one sentence, one main action, an import shortcut, as D30 asks every empty view to do.
-- **The welcome screen out of `shell.rs`** (`saga_app::start::welcome`, new), so that batch 9 does not touch `shell.rs`.
+- **The welcome screen out of `shell.rs`** (`saga_app::shell::welcome`, new), so that batch 9 does not touch `shell.rs`.
 - Every new module of batches 9 to 11 exists as a stub in `lib.rs`, so that `lib.rs` does not conflict.
 - **D1's changes of 2026-12-22** (the mockups session's note), since they touch the person list in `shell.rs`: the search field with a magnifier ("Name, year, place"), the caption "Civil status" over a one-line segmented filter (Complete, Partial, Without source, each with its light), a border under that block, and one round light in the person header's civil status badge instead of one bar per event. See question 6.
 

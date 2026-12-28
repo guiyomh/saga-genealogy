@@ -1,16 +1,16 @@
 //! The panels of the application, of the tree and of the backups.
 
-use crate::preferences::formats::{chosen_language_any, languages, listed_language, numbered};
 use gpui::prelude::*;
 use gpui::{AnyElement, Context, FontWeight, Role, div, px, rgb};
 use gpui_component::input::Input;
 
 use crate::i18n::tr;
 use crate::preferences::components::form::{check, choices, heading, hint, row};
+use crate::preferences::formats::{chosen_language_any, languages, listed_language, numbered};
 use crate::preferences::panels::AUTOBACKUPS;
-use crate::preferences::settings::{BACKUP_PATH, get_bool, get_int};
 use crate::preferences::view::{Preferences, PreferencesEvent};
 use crate::records::editor::choices::matches;
+use crate::settings::{BACKUP_PATH, get_bool, get_int};
 use crate::ui::form::value;
 use crate::ui::{fonts, theme};
 
@@ -337,7 +337,7 @@ impl Preferences {
                     ))
                     .child(hint(
                         tr("Saga keeps the last %d automatic backups of a tree and removes the older ones.")
-                            .replace("%d", &crate::tools::model::AUTOBACKUPS_KEPT.to_string()),
+                            .replace("%d", &crate::tools::model::backup::AUTOBACKUPS_KEPT.to_string()),
                     )),
             ))
             .into_any_element()

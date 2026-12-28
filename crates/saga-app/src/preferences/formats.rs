@@ -1,7 +1,7 @@
 //! The formats of names as the user types them, and the languages offered, without GPUI.
 
 use crate::i18n::tr;
-use crate::preferences::settings::{get_int, saga_manager};
+use crate::settings::{get_int, saga_manager};
 
 /// Replace, from left to right, each occurrence of one of `words` (longest first) by `map` of it: the `re.sub` of `"|".join(re.escape(k) for k in words)` that `__change_name` runs.
 pub fn replace_words(text: &str, words: &[String], map: impl Fn(&str) -> String) -> String {
@@ -54,7 +54,7 @@ pub fn levels_valid(text: &str) -> bool {
 pub fn languages(query: &str, spoken: &str) -> Vec<(String, String)> {
     let vars = [("LANG".to_owned(), spoken.to_owned())].into();
     let locale = saga_calc::sagalocale::SagaLocale::from_vars(&vars);
-    let query = crate::search::model::fold(query.trim());
+    let query = crate::i18n::fold(query.trim());
     let mut found: Vec<(String, String)> = saga_calc::sagalocale::get_available_translations()
         .into_iter()
         .map(|code| {
@@ -62,8 +62,7 @@ pub fn languages(query: &str, spoken: &str) -> Vec<(String, String)> {
             (code.clone(), name.unwrap_or(code))
         })
         .filter(|(code, name)| {
-            crate::search::model::fold(name).contains(&query)
-                || code.to_lowercase().contains(&query)
+            crate::i18n::fold(name).contains(&query) || code.to_lowercase().contains(&query)
         })
         .collect();
     found.sort_by(|a, b| locale.strcoll(&a.1, &b.1).cmp(&0));

@@ -9,9 +9,10 @@ use saga_model::person::Person;
 
 use crate::i18n::{gramps, tr};
 use crate::person::person_editor::{BIRTH, DEATH, PersonEditor};
-use crate::records::form_page::{
-    FormPage, action, column, field, folded_title, hint, render_block, render_note, row,
-    small_field, wrap,
+use crate::records::form_page::FormPage;
+use crate::records::form_page::blocks::{render_block, render_note};
+use crate::records::form_page::parts::{
+    action, column, field, folded_title, hint, row, small_field, wrap,
 };
 use crate::ui::form::{chip, value};
 use crate::ui::text::title_of_size;

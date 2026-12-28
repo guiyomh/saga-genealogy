@@ -4,6 +4,7 @@ use gpui::prelude::*;
 use gpui::{Context, Entity, FontWeight, Role, SharedString, Stateful, Window, div, px, rgb};
 use gpui_component::input::{InputEvent, InputState};
 
+use crate::i18n::gramps;
 use crate::ui::theme;
 
 /// A chip of a row of choices.
@@ -151,4 +152,9 @@ pub fn two_columns(left: gpui::AnyElement, right: gpui::AnyElement) -> gpui::Any
                 .child(right),
         )
         .into_any_element()
+}
+
+/// The "Private" toggle of the header (`PrivacyButton`).
+pub fn private_chip(on: bool) -> Stateful<gpui::Div> {
+    chip("editor-private", gramps("Private"), on).role(Role::CheckBox)
 }

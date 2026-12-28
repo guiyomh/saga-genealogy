@@ -7,12 +7,12 @@ use saga_model::baseobj::Handle;
 
 use crate::family::model::{ChildLine, FamilySheet, Spouse};
 use crate::i18n::{gramps, tr};
+use crate::person::card::PersonCard;
 use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::people::{
     family_link, participants_line, person_card, person_link,
 };
 use crate::person::sheet::components::sources::citations_line;
-use crate::person::sheet::model::PersonCard;
 use crate::ui::click::Navigate;
 use crate::ui::text::caption;
 use crate::ui::{colors, fonts, theme};

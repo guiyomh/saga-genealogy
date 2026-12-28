@@ -91,7 +91,7 @@ pub fn note_section(db: &DbGeneric, notes: &[Handle]) -> Option<DetailSection> {
         .filter_map(|h| db.get_note_from_handle(h).ok())
         .map(|note| DetailLine {
             links: Vec::new(),
-            text: crate::records::note_list::preview(&note.get()),
+            text: preview(&note.get()),
             note: note.r#type.to_string(),
             target: note.handle.clone().map(|h| (ObjKey::Note, h)),
         })
@@ -203,4 +203,15 @@ pub fn flags(tests: &[bool]) -> u64 {
         1,
         |acc, (i, &on)| if on { acc | (1 << (i + 1)) } else { acc },
     )
+}
+
+/// `NoteModel.column_preview`: the text on one line, its blanks collapsed, cut at 80 characters with "...".
+pub fn preview(text: &str) -> String {
+    let note = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if note.chars().count() > 80 {
+        let cut: String = note.chars().take(80).collect();
+        format!("{cut}...")
+    } else {
+        note
+    }
 }

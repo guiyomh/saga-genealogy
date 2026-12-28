@@ -1,12 +1,12 @@
 //! The suggestions of places asked of Wikidata.
 
-use saga_model::SagaType;
 use std::time::Duration;
 
 use gpui::prelude::*;
 use gpui::{Context, FontWeight, Role, SharedString, Window, div, px, rgb};
 use saga_calc::tool::normalizeplaces as places;
 use saga_calc::tool::normalizeplaces::Suggestion;
+use saga_model::SagaType;
 use saga_model::placename::PlaceName;
 use saga_model::placetype::PlaceType;
 use saga_model::url::Url;
@@ -27,7 +27,7 @@ impl RecordEditor {
         }
         self.suggest = Suggest::Looking;
         let maker = self.lookup_maker.clone();
-        let options = crate::tools::model::places_options();
+        let options = crate::tools::model::places::places_options();
         let rx = crate::background::thread(move || {
             let mut lookup = maker(false);
             places::suggest(&text, lookup.as_mut(), &options)
@@ -49,7 +49,9 @@ impl RecordEditor {
             let _ = this.update(cx, |this, cx| {
                 this.suggest = match result {
                     Ok(found) => Suggest::Found(found),
-                    Err(error) => Suggest::Failed(crate::tools::model::lookup_error_text(&error)),
+                    Err(error) => {
+                        Suggest::Failed(crate::tools::model::places::lookup_error_text(&error))
+                    }
                 };
                 cx.notify();
             });
@@ -65,7 +67,7 @@ impl RecordEditor {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let options = crate::tools::model::places_options();
+        let options = crate::tools::model::places::places_options();
         self.set_field("name", &suggestion.name, window, cx);
         self.set_field("lang", &suggestion.lang, window, cx);
         if !suggestion.code.is_empty() {
@@ -141,7 +143,7 @@ impl RecordEditor {
             return column;
         }
         if let Suggest::Found(found) = &self.suggest {
-            let options = crate::tools::model::places_options();
+            let options = crate::tools::model::places::places_options();
             for (index, suggestion) in found.iter().enumerate() {
                 let chosen = suggestion.clone();
                 let kind = places::suggestion_type(suggestion, &options).to_string();

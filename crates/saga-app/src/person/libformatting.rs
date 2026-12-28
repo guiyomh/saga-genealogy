@@ -16,8 +16,7 @@ use saga_model::person::Person;
 
 /// The death symbol the preferences choose (`uistate.death_symbol`).
 pub fn death_symbol(symbols: &Symbols) -> &str {
-    let index =
-        usize::try_from(crate::preferences::settings::get_int("utf8.death-symbol")).unwrap_or(0);
+    let index = usize::try_from(crate::settings::get_int("utf8.death-symbol")).unwrap_or(0);
     symbols.get_death_symbol_for_char(index.min(symbols.get_death_symbols().len() - 1))
 }
 
@@ -56,7 +55,7 @@ impl FormattingHelper {
     pub fn reload_symbols(&mut self) {
         let symbols = Symbols::new();
         self.clear_cache();
-        let in_use = crate::preferences::settings::get_bool("utf8.in-use");
+        let in_use = crate::settings::get_bool("utf8.in-use");
         let get = |symbol: usize| {
             if in_use {
                 symbols.get_symbol_for_string(symbol).to_owned()

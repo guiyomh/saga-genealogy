@@ -4,7 +4,8 @@ use gpui::{AnyElement, App, Role, SharedString, div, prelude::*, px, rgb};
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::model::{CitationLine, EventLine, Sourcing};
+use crate::person::sheet::model::Sourcing;
+use crate::records::lines::{CitationLine, EventLine};
 use crate::ui::click::Navigate;
 use crate::ui::picture::icon;
 use crate::ui::text::{linked_text, text_action};

@@ -1,0 +1,135 @@
+//! The steps of the tools, which the main window runs one at a time on the open tree: what each asks for, its text, what it did.
+
+use std::path::PathBuf;
+
+use saga_calc::tool::normalizesources::{NormalizePlan, TRANSACTION};
+use saga_calc::tool::removeunused::UnusedRow;
+use saga_calc::tool::verify::VerifyOptions;
+use saga_calc::tool::{normalizenames as names, normalizeplaces as places};
+use saga_model::baseobj::Handle;
+use saga_usecases::geneanet::Choice;
+use saga_usecases::received::Whom;
+
+use crate::i18n::{gramps, tr};
+use crate::tools::compare::CompareSource;
+use crate::tools::model::{ToolId, records};
+
+/// A step of a tool's run, done by [`run`].
+#[derive(Debug, Clone, PartialEq)]
+pub enum ToolRequest {
+    /// Copy the tree in a `.saga` file next to it.
+    Backup,
+    /// "Repair the tree": look for the problems, without a change to the tree.
+    Check,
+    /// Correct them.
+    Repair,
+    /// "Verify the Data" with these options.
+    Verify(VerifyOptions),
+    /// "Find database loop".
+    FindLoop,
+    /// `RemoveUnused.find` over the tables chosen (in the order of `TABLES`).
+    FindUnused([bool; 7]),
+    /// `RemoveUnused.do_remove` of these rows.
+    RemoveUnused(Vec<UnusedRow>),
+    /// The three rebuilds of Gramps, after the check: the secondary indexes, the reference maps, the gender statistics.
+    Rebuild,
+    /// "Find duplicate records": look for them.
+    RecordsSearch,
+    /// Merge each list of citations into its first one.
+    RecordsMerge(Vec<Vec<Handle>>),
+    /// "Correct the names": compute the preview.
+    NamesPreview(names::Options),
+    /// Write the changes, but those left out.
+    NamesApply(names::Options, names::Excluded),
+    /// "Add the images from Geneanet": read this file and find its people.
+    GeneanetRead(PathBuf),
+    /// Add these images of the file read.
+    GeneanetAdd(Vec<Choice>),
+    /// "Link the browser": read the next person sent, and compare them with the tree.
+    ReceivedRead,
+    /// Compare them again, with whom the user says they are.
+    ReceivedPlan(Whom),
+    /// Add what is ticked.
+    ReceivedAdd,
+    /// "Compare with another tree": read it and compare it with the user's.
+    CompareRead(CompareSource),
+    /// Compare again, after the user's answers or a change of the tree.
+    CompareAgain,
+    /// Add what is ticked.
+    CompareAdd,
+    /// "Normalise sources from web links": compute the preview.
+    NormalizePreview,
+    /// Write this plan.
+    NormalizeApply(NormalizePlan),
+    /// "Normalise places": read the tree, then look the communes up on a thread of their own.
+    PlacesPreview,
+    /// Write this plan.
+    PlacesApply(places::NormalizePlan),
+}
+
+impl ToolRequest {
+    /// The tool the step belongs to.
+    pub fn tool(&self) -> ToolId {
+        match self {
+            ToolRequest::Backup
+            | ToolRequest::Check
+            | ToolRequest::Repair
+            | ToolRequest::Rebuild => ToolId::Check,
+            ToolRequest::Verify(_) | ToolRequest::FindLoop => ToolId::Verify,
+            ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
+            ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
+            ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
+            ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
+            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
+                ToolId::Browser
+            }
+            ToolRequest::CompareRead(_) | ToolRequest::CompareAgain | ToolRequest::CompareAdd => {
+                ToolId::CompareTrees
+            }
+            ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
+                ToolId::NormalizeSources
+            }
+            ToolRequest::PlacesPreview | ToolRequest::PlacesApply(_) => ToolId::NormalizePlaces,
+        }
+    }
+
+    /// What the progress says during the step: the text of Gramps' progress meter or status bar.
+    pub fn progress_text(&self) -> String {
+        match self {
+            ToolRequest::Backup => tr("Making a backup of the tree…"),
+            ToolRequest::Check => tr("Verifying the tree…"),
+            ToolRequest::Repair => tr("Correcting the tree…"),
+            ToolRequest::Verify(_) => tr("Data Verify tool"),
+            ToolRequest::FindLoop => tr("Looking for possible loop for each person"),
+            ToolRequest::FindUnused(_) => tr("Looking for unused objects"),
+            ToolRequest::RemoveUnused(_) => gramps("Remove unused objects"),
+            ToolRequest::Rebuild => tr("Rebuilding the indexes of the tree"),
+            ToolRequest::RecordsSearch => tr("Looking for duplicate records"),
+            ToolRequest::RecordsMerge(_) => tr(records::RECORDS_TRANSACTION),
+            ToolRequest::NamesPreview(_) => tr("Reading the names of the tree"),
+            ToolRequest::NamesApply(..) => tr(crate::tools::model::names::NAMES_TRANSACTION),
+            ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
+            ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
+            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) => {
+                tr("Looking for this person in your tree")
+            }
+            ToolRequest::ReceivedAdd => tr("Adding to your tree"),
+            ToolRequest::CompareRead(_) => tr("Reading the other tree"),
+            ToolRequest::CompareAgain => tr("Comparing the two trees"),
+            ToolRequest::CompareAdd => tr("Adding to your tree"),
+            ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
+            ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
+            ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
+            ToolRequest::PlacesApply(_) => tr(places::TRANSACTION),
+        }
+    }
+}
+
+/// What a step did to the tree.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StepOutcome {
+    /// Whether the next step may run.
+    pub go_on: bool,
+    /// The tree changed: the message for the status bar.
+    pub changed: Option<String>,
+}

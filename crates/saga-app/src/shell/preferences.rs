@@ -1,6 +1,6 @@
 //! The window's preferences and the home person.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 
@@ -33,7 +33,7 @@ impl Workspace {
         let label = |handle: &str| {
             use saga_model::primaryobj::BasicPrimaryObject;
             let person = tree.db.get_person_from_handle(handle).ok()?;
-            let card = crate::person::sheet::model::card(&tree.db, &person);
+            let card = crate::person::card::card(&tree.db, &person);
             Some(match person.get_saga_id() {
                 Some(id) => format!("{} ({id})", card.name),
                 None => card.name,

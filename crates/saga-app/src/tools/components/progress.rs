@@ -3,7 +3,7 @@
 use gpui::{Role, SharedString, div, prelude::*, px, rgb};
 
 use crate::i18n::tr;
-use crate::tools::model::LookupProgress;
+use crate::tools::model::places::LookupProgress;
 use crate::ui::click::Navigate;
 use crate::ui::form::button;
 use crate::ui::text::muted;

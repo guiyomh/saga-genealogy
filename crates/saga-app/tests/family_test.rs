@@ -120,7 +120,7 @@ fn arrows_to_the_families_above_and_below() {
         let family = family.unwrap();
         let sheet = FamilySheet::build(&db, family.handle.as_deref().unwrap()).unwrap();
         for spouse in [&sheet.father, &sheet.mother].into_iter().flatten() {
-            let up = |card: &Option<saga_app::person::sheet::model::PersonCard>| {
+            let up = |card: &Option<saga_app::person::card::PersonCard>| {
                 parents_family(card.as_ref().map(|c| &c.handle))
             };
             assert_eq!(spouse.father_up, up(&spouse.father));

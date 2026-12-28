@@ -8,7 +8,7 @@ use saga_calc::tool::{ToolError, relcalc};
 use saga_model::baseobj::Handle;
 use saga_model::person::Person;
 
-use crate::person::sheet::model::{PersonCard, card};
+use crate::person::card::{PersonCard, card};
 
 /// One relationship between the two people.
 #[derive(Debug, Clone, PartialEq, Eq)]

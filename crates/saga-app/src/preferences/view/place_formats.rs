@@ -9,8 +9,8 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use crate::i18n::tr;
 use crate::preferences::components::form::{check, choices};
 use crate::preferences::formats::levels_valid;
-use crate::preferences::settings::{FILE, get_int};
 use crate::preferences::view::{PlaceEditor, Preferences, PreferencesEvent};
+use crate::settings::{FILE, get_int};
 use crate::ui::form::{chip, text_input, value};
 use crate::ui::theme;
 

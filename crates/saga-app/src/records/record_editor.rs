@@ -15,13 +15,6 @@ mod repository;
 mod source;
 mod suggest;
 
-use crate::records::record_editor::cells::{
-    address_get, address_set, gid_of, label_of, placename_get, placename_set, placeref_get,
-    placeref_set, reporef_get, reporef_set, srcattr_get, srcattr_set, url_get, url_set,
-};
-use saga_model::SagaType;
-use saga_model::datebase::DateBase;
-use saga_model::primaryobj::BasicPrimaryObject;
 use std::collections::{BTreeMap, HashSet};
 
 use gpui::prelude::*;
@@ -31,15 +24,18 @@ use saga_calc::tool::normalizeplaces as places;
 use saga_calc::tool::normalizeplaces::Suggestion;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
+use saga_model::SagaType;
 use saga_model::address::Address;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
+use saga_model::datebase::DateBase;
 use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
+use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::repotype::RepositoryType;
@@ -54,6 +50,10 @@ use crate::records::editor::frame::{EditorEvent, frame, header};
 use crate::records::editor::picker::Picker;
 use crate::records::editor::rows::FieldRows;
 use crate::records::editor::sections::{RefList, SectionRequest, Sections, TagField};
+use crate::records::record_editor::cells::{
+    address_get, address_set, gid_of, label_of, placename_get, placename_set, placeref_get,
+    placeref_set, reporef_get, reporef_set, srcattr_get, srcattr_set, url_get, url_set,
+};
 use crate::records::record_editor::citation::picture_of;
 use crate::records::record_editor::repository::{repository_choices, repository_holdings};
 use crate::ui::form::{error_banner, label, text_input, two_columns, value};
@@ -151,7 +151,7 @@ pub struct RecordEditor {
     pub custom_kind: String,
     /// "Suggest with Wikidata", and what makes its lookup (a test gives its own).
     pub suggest: Suggest,
-    pub lookup_maker: crate::tools::view::LookupMaker,
+    pub lookup_maker: crate::tools::lookup::LookupMaker,
     /// The places of the tree that hold a Wikidata link, by item.
     pub by_item: BTreeMap<String, Handle>,
     /// The text of a note, or a new note of a source or citation.
@@ -489,7 +489,7 @@ impl RecordEditor {
             kind,
             custom_kind,
             suggest: Suggest::Idle,
-            lookup_maker: crate::tools::view::wikidata_maker(),
+            lookup_maker: crate::tools::lookup::wikidata_maker(),
             by_item,
             text,
             link,

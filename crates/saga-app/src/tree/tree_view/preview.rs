@@ -4,7 +4,8 @@ use gpui::prelude::*;
 use gpui::{AnyElement, Context, FontWeight, Role, SharedString, div, px, rgb};
 
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::model::{PersonCard, PersonSheet};
+use crate::person::card::PersonCard;
+use crate::person::sheet::model::PersonSheet;
 use crate::tree::tree_view::{TreeEvent, TreeView};
 use crate::ui::text::caption;
 use crate::ui::{colors, fonts, theme};

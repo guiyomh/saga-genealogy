@@ -15,7 +15,12 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
-use crate::person::sheet::model::{self as sheet, PersonCard, Sourcing};
+use crate::media::record_media;
+use crate::person::card;
+use crate::person::card::PersonCard;
+use crate::person::sheet::model::{self as sheet, Sourcing};
+use crate::records::lines;
+use crate::ui::colors::parse_color;
 
 /// The fewest and most generations the tree shows.
 pub const MIN_GENERATIONS: usize = 2;
@@ -66,7 +71,7 @@ pub struct PedigreeBox {
     pub has_parents: bool,
     pub kin: Kin,
     /// The first media of the person when it is an image: the box's picture, with "Show images".
-    pub photo: Option<sheet::MediaLine>,
+    pub photo: Option<lines::MediaLine>,
     /// The colour of the person's first coloured tag, with "Show tags".
     pub tag_color: Option<u32>,
     /// The date of the marriage of the person's parents (or of the event standing for it), which the tree writes between them with "Show marriage data".
@@ -96,20 +101,6 @@ pub fn tag_color(db: &dyn ReadDb, person: &Person) -> Option<u32> {
         .iter()
         .filter_map(|h| db.get_tag_from_handle(h).ok())
         .find_map(|tag| parse_color(tag.get_color()))
-}
-
-/// A colour of `#RRGGBB` or `#RRRRGGGGBBBB`.
-pub fn parse_color(text: &str) -> Option<u32> {
-    let digits = text.trim().trim_start_matches('#');
-    let channel = |i: usize, width: usize| {
-        u32::from_str_radix(digits.get(i * width..i * width + 2)?, 16).ok()
-    };
-    let width = match digits.len() {
-        6 => 2,
-        12 => 4,
-        _ => return None,
-    };
-    Some((channel(0, width)? << 16) | (channel(1, width)? << 8) | channel(2, width)?)
 }
 
 /// The date of a family's marriage, or of the event standing for it.
@@ -160,7 +151,7 @@ impl Pedigree {
             .iter()
             .filter_map(|h| db.get_person_from_handle(h).ok())
             .collect();
-        tree.children = children.iter().map(|c| sheet::card(db, c)).collect();
+        tree.children = children.iter().map(|c| card::card(db, c)).collect();
         tree.child_has_children = children
             .iter()
             .map(|c| find_children(db, c).is_ok_and(|list| !list.is_empty()))
@@ -176,7 +167,7 @@ impl Pedigree {
                     .filter_map(|c| c.r#ref.as_deref())
                     .filter(|h| Some(*h) != person.handle.as_deref())
                     .filter_map(|h| db.get_person_from_handle(h).ok())
-                    .map(|p| sheet::card(db, &p))
+                    .map(|p| card::card(db, &p))
                     .collect()
             })
             .unwrap_or_default();
@@ -192,7 +183,7 @@ impl Pedigree {
                 }?;
                 let spouse = db.get_person_from_handle(other).ok()?;
                 Some(SpouseLine {
-                    card: sheet::card(db, &spouse),
+                    card: card::card(db, &spouse),
                     marriage: marriage_date(db, &family),
                 })
             })
@@ -226,7 +217,7 @@ impl Pedigree {
         let has_parents = parent_family
             .as_ref()
             .is_some_and(|f| f.get_father_handle().is_some() || f.get_mother_handle().is_some());
-        let card = sheet::card(db, person);
+        let card = card::card(db, person);
         let (given, surname) = name_parts(&card.name, person);
         self.boxes[index] = Some(PedigreeBox {
             card,
@@ -239,7 +230,7 @@ impl Pedigree {
             sourcing,
             has_parents,
             kin: Kin::of(db, person),
-            photo: sheet::portrait(db, person),
+            photo: record_media::portrait(db, person),
             tag_color: tag_color(db, person),
             parents_marriage: parent_family.as_ref().and_then(|f| marriage_date(db, f)),
         });

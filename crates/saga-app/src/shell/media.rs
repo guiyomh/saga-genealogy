@@ -1,8 +1,9 @@
 //! The media in the window: thumbnails, the document viewer and the reading of a record.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::records::lines::media_line;
 
 impl Workspace {
     /// The thumbnail cache in use.
@@ -20,7 +21,7 @@ impl Workspace {
         let Some(tree) = &self.tree else {
             return;
         };
-        let mut lines: Vec<sheet::MediaLine> = Vec::new();
+        let mut lines: Vec<crate::records::lines::MediaLine> = Vec::new();
         lines.extend(self.sheet.iter().flat_map(|s| s.all_media()));
         lines.extend(self.family.iter().flat_map(|f| f.media.iter().cloned()));
         // The pictures of the tree's boxes, with "Show images".
@@ -48,7 +49,7 @@ impl Workspace {
         ] {
             lines.retain(|line| {
                 document::thumb_of_size(&paths, &thumbs, line, size).is_none()
-                    && crate::media::document::is_image(line)
+                    && crate::records::lines::is_image(line)
             });
         }
         self.want_media(large.iter().chain(&lines).map(|line| line.path.as_str()));
@@ -113,7 +114,7 @@ impl Workspace {
     /// Open the document view (D5) on the media at `index` of `lines`, the media of a person (`person`) or a family.
     pub fn open_document(
         &mut self,
-        lines: Vec<sheet::MediaLine>,
+        lines: Vec<crate::records::lines::MediaLine>,
         index: usize,
         person: Option<Handle>,
         window: &mut Window,
@@ -137,7 +138,7 @@ impl Workspace {
             .collect();
         let context = person.and_then(|h| {
             let p = tree.db.get_person_from_handle(&h).ok()?;
-            Some((h, sheet::card(&tree.db, &p).name))
+            Some((h, crate::person::card::card(&tree.db, &p).name))
         });
         let writable = !tree.readonly;
         let view =
@@ -181,7 +182,7 @@ impl Workspace {
             .filter_map(|(_, media)| {
                 let mut media_ref = saga_model::mediaref::MediaRef::new();
                 media_ref.r#ref = Some(media);
-                document::media_line(&tree.db, &media_ref)
+                media_line(&tree.db, &media_ref)
             })
             .collect();
         if !lines.is_empty() {
@@ -263,7 +264,7 @@ impl Workspace {
         };
         let mut media_ref = saga_model::mediaref::MediaRef::new();
         media_ref.r#ref = Some(media.to_owned());
-        let Some(line) = document::media_line(&tree.db, &media_ref) else {
+        let Some(line) = media_line(&tree.db, &media_ref) else {
             return;
         };
         self.open_document(vec![line], 0, None, window, cx);
@@ -279,7 +280,7 @@ impl Workspace {
         };
         let mut media_ref = saga_model::mediaref::MediaRef::new();
         media_ref.r#ref = Some(media.to_owned());
-        let Some(line) = document::media_line(&tree.db, &media_ref) else {
+        let Some(line) = media_line(&tree.db, &media_ref) else {
             return;
         };
         self.open_document(vec![line], 0, None, window, cx);
@@ -345,7 +346,7 @@ impl Workspace {
 
     /// What a click on the media at an index of the sheet or the family does: open the document view on what `viewer` gives, the media it goes through and the place of the one clicked.
     pub(super) fn media_open<'a>(
-        viewer: impl Fn(usize) -> (Vec<sheet::MediaLine>, usize) + 'a,
+        viewer: impl Fn(usize) -> (Vec<crate::records::lines::MediaLine>, usize) + 'a,
         person: Option<Handle>,
         cx: &Context<Self>,
     ) -> Box<dyn Fn(usize) -> Navigate + 'a> {

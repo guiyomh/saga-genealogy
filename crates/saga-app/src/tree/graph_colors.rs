@@ -57,11 +57,11 @@ pub fn tree_box(alive: bool, gender: Gender) -> (u32, u32) {
     };
     let state = if alive { "alive" } else { "dead" };
     let chosen = |key: String, own: u32| {
-        let color = crate::preferences::settings::scheme_color(&key, false);
-        if color == crate::preferences::settings::scheme_color(&key, true) {
+        let color = crate::settings::scheme_color(&key, false);
+        if color == crate::settings::scheme_color(&key, true) {
             own
         } else {
-            crate::preferences::settings::parse_hex(&color).unwrap_or(own)
+            crate::settings::parse_hex(&color).unwrap_or(own)
         }
     };
     (

@@ -80,7 +80,7 @@ impl ReportsView {
         cx.subscribe(&state, move |this, state, event: &InputEvent, cx| {
             if let InputEvent::Change = event {
                 let text = state.read(cx).value().to_string();
-                if crate::preferences::settings::parse_hex(&text).is_some() {
+                if crate::settings::parse_hex(&text).is_some() {
                     this.set_surname_color(&event_key.0, &event_key.1, &text, cx);
                 }
             }
@@ -100,8 +100,9 @@ impl ReportsView {
         };
         let value = match &option.kind {
             OptionKind::String => Some(PyValue::Str(text)),
-            OptionKind::Color => crate::preferences::settings::parse_hex(&text)
-                .map(|v| PyValue::Str(format!("#{v:06x}"))),
+            OptionKind::Color => {
+                crate::settings::parse_hex(&text).map(|v| PyValue::Str(format!("#{v:06x}")))
+            }
             OptionKind::Number { min, max, .. } => {
                 parse_number(&text, option.get_value(), min, max)
             }

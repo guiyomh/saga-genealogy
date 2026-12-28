@@ -8,8 +8,8 @@ use crate::i18n::tr;
 use crate::preferences::components::form::hint;
 use crate::preferences::formats::{pattern_of, translate_format};
 use crate::preferences::panels::NEW_NAME_FORMAT;
-use crate::preferences::settings::custom_formats;
 use crate::preferences::view::{NameRow, Preferences, PreferencesEvent};
+use crate::settings::custom_formats;
 use crate::ui::form::{text_input, value};
 use crate::ui::theme;
 

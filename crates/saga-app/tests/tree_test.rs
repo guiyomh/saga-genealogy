@@ -12,8 +12,7 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::person::Gender;
-use saga_model::person::Person;
+use saga_model::person::{Gender, Person};
 use saga_model::sagatype::SagaType;
 
 fn setup() {
@@ -310,7 +309,7 @@ fn pedigree_kin() {
 /// Tag colours as Gramps writes them, `#RRGGBB` or `#RRRRGGGGBBBB`, for "Show tags".
 #[test]
 fn pedigree_tag_colors() {
-    use saga_app::tree::pedigree::parse_color;
+    use saga_app::ui::colors::parse_color;
     assert_eq!(parse_color("#ff8000"), Some(0xff8000));
     assert_eq!(parse_color("#FFFF80800000"), Some(0xff8000));
     assert_eq!(parse_color("#000000000000"), Some(0));

@@ -21,9 +21,10 @@ use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
 use crate::preferences::components::form::hint;
-use crate::preferences::page::Page;
-use crate::preferences::panels::{COLORS, ID_FORMATS, LIMITS, Panel, RESEARCHER, SYMBOLS, TEXTS};
-use crate::preferences::settings::{
+use crate::preferences::panels::{
+    COLORS, ID_FORMATS, LIMITS, Page, Panel, RESEARCHER, SYMBOLS, TEXTS,
+};
+use crate::settings::{
     BACKUP_PATH, FILE, backup_path, get_bool, get_int, get_text, parse_hex, saga_manager,
     scheme_color, set, set_language, set_scheme_color,
 };
@@ -586,7 +587,3 @@ impl Render for Preferences {
             )
     }
 }
-
-// ---- The format editors -------------------------------------------------
-
-// ---- Import, Colors, Symbols and Warnings --------------------------------

@@ -4,5 +4,4 @@ pub(crate) mod components;
 pub mod formats;
 pub mod page;
 pub mod panels;
-pub mod settings;
 pub mod view;

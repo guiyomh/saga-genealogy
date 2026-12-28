@@ -13,8 +13,6 @@ mod toolbar;
 pub mod wheel;
 mod wheel_view;
 
-pub use find::Found;
-
 use std::cell::Cell;
 use std::rc::Rc;
 
@@ -29,13 +27,16 @@ use saga_usecases::media::MediaPaths;
 
 use crate::i18n::tr;
 use crate::media::thumbnails::Thumbnails;
-use crate::person::sheet::model::{PersonCard, PersonSheet};
+use crate::person::card::PersonCard;
+use crate::person::sheet::model::PersonSheet;
 use crate::tree::pedigree::Pedigree;
 use crate::tree::tree_settings::TreeSettings;
 use crate::tree::tree_view::camera::Slide;
 use crate::tree::tree_view::layout::{Slot, layout_spaced, layout_vertical};
 use crate::tree::tree_view::wheel_view::WheelState;
 use crate::ui::{colors, theme};
+
+pub use find::Found;
 
 /// What the tree view asks of the workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]

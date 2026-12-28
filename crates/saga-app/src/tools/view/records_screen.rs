@@ -1,8 +1,9 @@
 //! The Tools section: "Find duplicate records".
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card, small};
 
 impl ToolsView {
     /// "Find duplicate records": Search, the groups by kind with their tick boxes, and Merge.

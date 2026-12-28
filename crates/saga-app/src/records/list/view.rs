@@ -9,6 +9,7 @@ mod detail;
 mod grid;
 mod header;
 mod map;
+mod places;
 mod rules;
 mod table;
 

@@ -2,7 +2,6 @@
 //!
 //! What a field holds is what is saved: a place or a source that the tree does not have is made, and the page says so under the field.
 
-use saga_model::person::{Gender, Person};
 use std::collections::HashMap;
 use std::path::PathBuf;
 
@@ -17,6 +16,7 @@ use saga_model::event::Event;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::note::Note;
+use saga_model::person::{Gender, Person};
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_usecases::event_form::{
@@ -403,7 +403,7 @@ fn citation_row(db: &DbGeneric, handle: &Handle) -> Option<CitationRow> {
         .note_list
         .iter()
         .filter_map(|h| db.get_note_from_handle(h).ok())
-        .flat_map(|note| crate::person::sheet::model::note_links(&note))
+        .flat_map(|note| crate::records::lines::note_links(&note))
         .next();
     Some(CitationRow {
         handle: handle.clone(),
@@ -970,7 +970,10 @@ pub fn source_named(text: &str, choices: &Choices) -> Option<NewSource> {
         return None;
     }
     if is_link(text) {
-        let shown = normalizesources::link_source(text, &crate::tools::model::normalize_wording())?;
+        let shown = normalizesources::link_source(
+            text,
+            &crate::tools::model::sources::normalize_wording(),
+        )?;
         return Some(NewSource::Link {
             url: text.to_owned(),
             shown,

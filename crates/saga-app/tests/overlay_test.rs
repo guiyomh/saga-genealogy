@@ -2,9 +2,6 @@
 
 mod common;
 
-use saga_app::tree::pedigree::Pedigree;
-use saga_app::tree::tree_view::TreeEvent;
-
 use std::cell::RefCell;
 use std::rc::Rc;
 
@@ -16,7 +13,10 @@ use gpui::{
 use saga_app::records::editor::frame::{EditorEvent, frame};
 use saga_app::search::model::Kind;
 use saga_app::session;
-use saga_app::shell::{Section, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::section::Section;
+use saga_app::tree::pedigree::Pedigree;
+use saga_app::tree::tree_view::TreeEvent;
 use saga_usecases::edit::EventTarget;
 
 fn init(cx: &mut TestAppContext) {
@@ -292,7 +292,7 @@ async fn the_tree_menu_follows_the_family(cx: &mut TestAppContext) {
         // The person editor of the new child is over the family editor of the parents.
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Person(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Person(_))
         ));
         assert!(parents.is_some());
     });
@@ -598,7 +598,7 @@ async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Family(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Family(_))
         ));
     });
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
@@ -607,7 +607,7 @@ async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Person(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Person(_))
         ));
     });
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
@@ -939,7 +939,7 @@ async fn add_child_to_a_mother(cx: &mut TestAppContext) {
             .editors()
             .iter()
             .find_map(|e| match e {
-                saga_app::shell::OpenEditor::Family(f) => Some(f.clone()),
+                saga_app::shell::open_editor::OpenEditor::Family(f) => Some(f.clone()),
                 _ => None,
             })
             .expect("the family editor");

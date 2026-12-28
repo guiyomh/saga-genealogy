@@ -28,8 +28,7 @@ use std::path::PathBuf;
 
 use gpui::prelude::*;
 use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, Role, SharedString, WeakEntity, Window, div, px,
-    rgb,
+    AnyElement, App, Context, Entity, FontWeight, Role, SharedString, Window, div, px, rgb,
 };
 use gpui_component::input::{InputState, TextareaState};
 use saga_calc::pyvalue::PyValue;
@@ -40,6 +39,7 @@ use saga_reports::report::options::report_options_file;
 
 use crate::failure::Failure;
 use crate::i18n::tr;
+use crate::open_tree::OpenTree;
 use crate::records::editor::picker::Picker;
 use crate::reports::components::form::{card, muted};
 use crate::reports::model as reports;
@@ -47,7 +47,6 @@ use crate::reports::model::{Active, ReportForm};
 use crate::reports::printing::Printer;
 use crate::reports::view::picker::Picking;
 use crate::reports::view::values::object_label_of_id;
-use crate::shell::Workspace;
 use crate::ui::form::{button, chip};
 use crate::ui::{assets, fonts, theme};
 
@@ -56,7 +55,7 @@ const PREVIEW_HEIGHT: f32 = 420.0;
 
 /// The Reports section.
 pub struct ReportsView {
-    workspace: WeakEntity<Workspace>,
+    tree: OpenTree,
     /// The report on screen, by id; `None` for the overview.
     pub screen: Option<&'static str>,
     pub form: Option<ReportForm>,
@@ -102,9 +101,9 @@ pub struct ReportsView {
 }
 
 impl ReportsView {
-    pub fn new(workspace: WeakEntity<Workspace>) -> Self {
+    pub fn new(tree: OpenTree) -> Self {
         ReportsView {
-            workspace,
+            tree,
             screen: None,
             form: None,
             fields: HashMap::new(),
@@ -130,16 +129,14 @@ impl ReportsView {
         }
     }
 
-    /// The open tree's database and what is active, read from the workspace.
+    /// The open tree's database and what is active, read from the main window.
     fn with_tree<R>(&self, cx: &App, f: impl FnOnce(&DbGeneric, &Active) -> R) -> Option<R> {
-        let workspace = self.workspace.upgrade()?;
-        let workspace = workspace.read(cx);
-        let tree = workspace.tree()?;
+        let opened = self.tree.read(cx)?;
         let active = Active {
-            person: workspace.selected().map(str::to_owned),
-            family: workspace.family().map(|f| f.handle.clone()),
+            person: opened.person.map(str::to_owned),
+            family: opened.family.map(str::to_owned),
         };
-        Some(f(&tree.db, &active))
+        Some(f(&opened.tree.db, &active))
     }
 
     fn close_form(&mut self) {
@@ -177,9 +174,7 @@ impl ReportsView {
 
     /// The path of the tree on screen.
     fn tree_path(&self, cx: &App) -> Option<PathBuf> {
-        let workspace = self.workspace.upgrade()?;
-        let workspace = workspace.read(cx);
-        Some(workspace.tree()?.path.clone())
+        self.tree.tree(cx).map(|tree| tree.path.clone())
     }
 
     /// Whether the report can be written: not while an export runs, nor, for a chart, before its mosaic is chosen (the first suggestion, once the suggestions come): without one, a chart is laid out as Gramps lays it, which for a large tree is a hundred pages.
@@ -210,7 +205,7 @@ impl ReportsView {
         change(choice);
         if *choice != before {
             if choice.paper != before.paper {
-                crate::preferences::settings::set_paper_chosen(true);
+                crate::settings::set_paper_chosen(true);
             }
             self.keep_book_paper(cx);
             self.refresh_layout(cx);
@@ -489,10 +484,7 @@ impl ReportsView {
 
 impl Render for ReportsView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let tree = self
-            .workspace
-            .upgrade()
-            .and_then(|w| w.read(cx).tree().map(|t| t.path.clone()));
+        let tree = self.tree_path(cx);
         if tree != self.for_tree {
             if self.for_tree.is_some() {
                 self.close_form();
@@ -545,5 +537,3 @@ impl Render for ReportsView {
             )
     }
 }
-
-// ---- Helpers ------------------------------------------------------------

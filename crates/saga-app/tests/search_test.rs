@@ -4,12 +4,15 @@ mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
+use saga_app::i18n::fold;
 use saga_app::search::model::{
-    Kind, RuleKind, SaveError, SearchIndex, SearchRule, apply_rules, fold, save_filter,
+    Kind, RuleKind, SaveError, SearchIndex, SearchRule, apply_rules, save_filter,
 };
 use saga_app::search::view::SearchPanel;
 use saga_app::session;
-use saga_app::shell::{OpenEditor, Section, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::open_editor::OpenEditor;
+use saga_app::shell::section::Section;
 use saga_calc::filters::FilterList;
 
 fn index() -> SearchIndex {

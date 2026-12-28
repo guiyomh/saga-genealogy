@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Check that no source of Saga grows past what a reader can hold (`.claude/rules/rust.md`).
 
-Fails if a source of a crate has more than `CEILING` lines. The sources that were longer when the check was written are listed in `port/tools/size-known.txt` with the length they had: such a file may shrink, never grow, and leaves the list once it is under the ceiling. A file that ports one Gramps file 1:1 is as long as its model; it is listed too, so that what Saga adds goes in a module of its own.
+Fails if a source of a crate has more than `CEILING` lines, or its crate's own ceiling in `CEILINGS`. The sources that were longer when the check was written are listed in `port/tools/size-known.txt` with the length they had: such a file may shrink, never grow, and leaves the list once it is under the ceiling. A file that ports one Gramps file 1:1 is as long as its model; it is listed too, so that what Saga adds goes in a module of its own.
 """
 
 from __future__ import annotations
@@ -12,6 +12,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 KNOWN = Path(__file__).with_name("size-known.txt")
 CEILING = 1500
+# saga-app ports no long file of Gramps line by line: each screen is cut by subject.
+CEILINGS = {"saga-app": 1000}
 
 
 def known() -> dict[str, int]:
@@ -34,22 +36,23 @@ def main() -> int:
     for path in sources:
         name = path.relative_to(ROOT).as_posix()
         lines = path.read_text(encoding="utf-8").count("\n")
+        ceiling = CEILINGS.get(path.relative_to(ROOT).parts[1], CEILING)
         limit = allowed.get(name)
         if limit is None:
-            if lines > CEILING:
-                errors.append(f"{name}: {lines} lines, more than {CEILING}: cut it by subject into modules")
+            if lines > ceiling:
+                errors.append(f"{name}: {lines} lines, more than {ceiling}: cut it by subject into modules")
             continue
         seen.add(name)
         if lines > limit:
             errors.append(f"{name}: {lines} lines, it had {limit}: a file of size-known.txt does not grow, put the new code in a module of its own")
-        elif lines <= CEILING:
-            errors.append(f"{name}: {lines} lines, under {CEILING} now: remove its line from port/tools/size-known.txt")
+        elif lines <= ceiling:
+            errors.append(f"{name}: {lines} lines, under {ceiling} now: remove its line from port/tools/size-known.txt")
     for name in sorted(set(allowed) - seen):
         errors.append(f"{name}: listed in port/tools/size-known.txt, not found")
 
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
-    print(f"{len(sources)} sources, {len(allowed)} known to be longer than {CEILING} lines, {len(errors)} errors")
+    print(f"{len(sources)} sources, {len(allowed)} known to be longer than their ceiling, {len(errors)} errors")
     return 1 if errors else 0
 
 
