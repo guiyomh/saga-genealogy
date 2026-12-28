@@ -24,7 +24,7 @@ En dessous :
 3. Si vous ne pensez plus le trouver, cochez **Introuvable** : l'acte passe en bas de la liste.
 4. Cliquez sur **Enregistrer**.
 
-Pour chercher autre chose, comme un contrat de mariage, ouvrez la fiche de la personne et cliquez sur **+ Recherche** dans le panneau **À faire**. Une fois la recherche finie, supprimez-la.
+Pour chercher autre chose, comme un contrat de mariage, ouvrez la fiche de la personne et cliquez sur **+ Note de recherche** dans le panneau **À faire**. Une fois la recherche finie, supprimez la note.
 
 Vos recherches sont des notes « À faire » attachées à la personne, ou au couple pour un mariage. Elles restent dans l'arbre, et Gramps les lit après un export.
 
@@ -39,7 +39,7 @@ Le score, la liste et les pastilles suivent ce choix. Il est gardé avec l'arbre
 Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet ou Retronews, et la page des registres du département.
 
 1. Sur la fiche d'une personne, ouvrez le menu **•••**, puis **Chercher sur d'autres sites…**. Ou bien, à côté de « Aucune source : à rechercher », cliquez sur **Chercher cet acte ›**.
-2. Choisissez ce que vous cherchez : toute sa vie, ou l'acte d'un événement.
+2. Choisissez ce que vous cherchez : toute sa vie, ou l'acte d'un événement. **Pour reconnaître l'acte** rappelle ce que l'arbre en sait : la date exacte et le lieu, les parents, le conjoint. Rien de ce rappel n'est envoyé.
 3. Vérifiez **Ce que les sites recevront**. Corrigez un champ, ou videz-le pour ne pas l'envoyer : un nom seul trouve parfois plus qu'un nom complet.
 4. Cliquez sur **Ouvrir ↗** à côté d'un site.
 

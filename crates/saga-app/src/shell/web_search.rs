@@ -2,10 +2,10 @@
 
 use gpui::prelude::*;
 use gpui::{Context, Entity, Window};
-use saga_calc::websearch::{Scope, subjects};
-use saga_model::surnamebase::SurnameBase;
+use saga_calc::websearch::subjects;
 
 use crate::search::web_search::{WebSearch, WebSearchEvent};
+use crate::search::web_search_reminder::{reminder, who};
 use crate::shell::Workspace;
 
 impl Workspace {
@@ -33,14 +33,14 @@ impl Workspace {
                 return;
             }
         };
-        let name = found.get_primary_name();
-        let mut who = format!("{} {}", name.get_first_name(), name.get_surname());
-        if let Some(life) = subjects.first().filter(|s| s.query.scope == Scope::Life) {
-            let years = format!("{}–{}", life.query.from, life.query.to);
-            if years != "–" {
-                who = format!("{}, {years}", who.trim());
-            }
-        }
+        let who = who(&tree.db, &found);
+        let subjects = subjects
+            .into_iter()
+            .map(|subject| {
+                let known = reminder(&tree.db, &found, &subject);
+                (subject, known)
+            })
+            .collect();
         let dir = self.web_search_dir.clone();
         let person = person.to_owned();
         let view = cx.new(|cx| WebSearch::new(person, who, subjects, event, dir, window, cx));
