@@ -7990,6 +7990,9 @@ msgstr "Il refuse les recherches préparées ailleurs : collez-y le nom."
 msgid "A free account is needed."
 msgstr "Compte gratuit demandé."
 
+msgid "%s: to open it, give the person the attribute _FSFTID, their FamilySearch identifier."
+msgstr "%s : pour l'ouvrir, ajoutez à la personne l'attribut _FSFTID, son identifiant FamilySearch."
+
 msgid "Year of birth"
 msgstr "Année de naissance"
 
@@ -8005,8 +8008,14 @@ msgstr "nom"
 msgid "given names"
 msgstr "prénoms"
 
+msgid "first given name"
+msgstr "premier prénom"
+
 msgid "place"
 msgstr "lieu"
+
+msgid "department"
+msgstr "département"
 
 msgid "years"
 msgstr "années"

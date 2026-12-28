@@ -2,5 +2,6 @@ Navigation type,Title,Is enabled,URL,Comment
 People,FamilySearch person page,1,https://www.familysearch.org/en/tree/person/details/%(FamilySearch.personID)s,A free account is needed.
 People,Filae,1,https://www.filae.com/search?ln=%(surname)s&fn=%(given)s&sy=%(year_from)s&ey=%(year_to)s,
 People,Geneanet,1,https://www.geneanet.org/fonds/individus/?go=1&nom=%(surname)s&prenom=%(given)s&place__0__=%(place)s,
+People,FamilySearch,1,https://www.familysearch.org/%(locale)s/search/record/results?q.surname=%(surname)s&q.givenName=%(given_first)s&q.birthLikePlace=%(birth_department)s&q.birthLikeDate.from=%(birth_around_from)s&q.birthLikeDate.to=%(birth_around_to)s&q.marriageLikePlace=%(marriage_department)s&q.marriageLikeDate.from=%(marriage_around_from)s&q.marriageLikeDate.to=%(marriage_around_to)s&q.deathLikePlace=%(death_department)s&q.deathLikeDate.from=%(death_around_from)s&q.deathLikeDate.to=%(death_around_to)s,A free account is needed.
 People,Retronews,1,https://www.retronews.fr/search?page=1&q=%(Retronews.query)s,
 People,Gallica,1,https://gallica.bnf.fr/,It refuses a search prepared elsewhere: paste the name there.

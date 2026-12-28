@@ -32,6 +32,11 @@ pub struct Registers {
 }
 
 impl Registers {
+    /// "Aisne, France", as a site asks for a place; nothing for a country.
+    pub fn department(&self) -> Option<String> {
+        (self.code != BELGIUM).then(|| format!("{}, France", self.name))
+    }
+
     /// Whether the words typed name it: its number, or a part of its name, today's or a former one, whatever the accents.
     pub fn matches(&self, words: &str) -> bool {
         let words = key(words);
@@ -72,11 +77,14 @@ pub fn table() -> &'static [Registers] {
     })
 }
 
+/// The code of the registers of Belgium, which are not those of a department.
+const BELGIUM: &str = "BE";
+
 /// The State Archives of Belgium: its search page asks for the commune.
 fn belgium() -> &'static Registers {
     static READ: OnceLock<Registers> = OnceLock::new();
     READ.get_or_init(|| Registers {
-        code: "BE".to_owned(),
+        code: BELGIUM.to_owned(),
         name: "Belgique".to_owned(),
         former: String::new(),
         archives: "Archives de l'État en Belgique".to_owned(),

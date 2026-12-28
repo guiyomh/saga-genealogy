@@ -12,6 +12,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **The AI assistant saves while your tree is open in Saga.** You no longer have to close it: once you have accepted, the change appears at once in Saga, and **Undo** takes it back. If you are editing the same record, the assistant asks you to save or cancel first. Saga and the assistant's command must both be of this version.
 - **Search on other sites…** recalls what the tree knows of the record: the exact date and the place, the parents, the spouse of a marriage. It is there to recognise the right record, and is not sent to the sites.
 - In the same window, a date such as "after 1920" no longer shows a wrong year of birth or death beside the name.
+- **Search on other sites…** proposes one more source to search by name, for a birth, a marriage or a death. It receives the first given name, the department and the years around the event, which find more than every given name and the commune. When the page of a person in an online tree cannot be opened, for want of an identifier, a line says so.
 - On a person's sheet, the button **+ Search** of the panel **To do** is now **+ Research note**: it writes a note, and searches nothing by itself.
 
 ## 0.3.1 (December 2026)
