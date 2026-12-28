@@ -6,12 +6,14 @@ Does a cousin or a friend work on the same families as you? Saga compares their 
 
 Ask the person for a **GEDCOM** export of their tree, without the living people. Every genealogy program and site makes one. The photographs are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait.
 
+For a few people of a tree on Geneanet, Saga's extension saves a file to choose here: see [Take people and images from Geneanet](records-and-media.md#take-people-and-images-from-geneanet).
+
 ## Compare
 
 1. Open **Tools**, then **Compare with another tree**.
 2. Say whose tree it is. This name will be the source of everything you take from it.
 3. If you were sent the photographs apart, click **Choose the folder…**.
-4. Click **Choose the GEDCOM file…**.
+4. Click **Choose the file…**.
 
 The other tree stays apart. Nothing goes into yours until you click **Add to my tree**.
 

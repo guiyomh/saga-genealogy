@@ -6,12 +6,14 @@ Un cousin ou un ami travaille sur les mêmes familles que vous ? Saga compare so
 
 Demandez à la personne un export **GEDCOM** de son arbre, sans les personnes vivantes. Tous les logiciels et sites de généalogie savent le faire. Les photos ne sont pas dans ce fichier : demandez aussi leur dossier. Un export de Geneanet ne donne qu'un lien vers le portrait.
 
+Pour quelques personnes d'un arbre de Geneanet, l'extension de Saga enregistre un fichier à choisir ici : voir [Récupérer les personnes et les images de Geneanet](actes-et-medias.md#récupérer-les-personnes-et-les-images-de-geneanet).
+
 ## Comparer
 
 1. Ouvrez **Outils**, puis **Comparer avec un autre arbre**.
 2. Dites à qui est cet arbre. Ce nom sera la source de tout ce que vous y prenez.
 3. Si vous avez reçu les photos à part, cliquez sur **Choisir le dossier…**.
-4. Cliquez sur **Choisir le fichier GEDCOM…**.
+4. Cliquez sur **Choisir le fichier…**.
 
 L'autre arbre reste à part. Rien n'entre dans le vôtre avant que vous cliquiez sur **Ajouter à mon arbre**.
 

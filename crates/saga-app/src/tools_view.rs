@@ -1,12 +1,13 @@
 //! The Tools section (D23 to D27): the windows of the tools of gramps/plugins/tool/ over `saga_calc::tool`.
 //!
-//! The rail's Tools entry shows eleven tools grouped by what one comes to do (`crate::tools::grouped`), each with its name and description: Saga's own list, by decision of the user (`port/notes.md`, M9). A tool opens its screen beside the list. The screens port the windows of the tools:
+//! The rail's Tools entry shows the tools grouped by what one comes to do (`crate::tools::grouped`), each with its name and description: Saga's own list, by decision of the user (`port/notes.md`, M9). A tool opens its screen beside the list. The screens port the windows of the tools:
 //! - D23 and D24, "Check and Repair Database" (gramps/plugins/tool/check.py, `Check` and `CheckReport`): Saga's own course (`crate::repair`): the list of the verifications, Verify, which changes nothing, the corrections proposed one by one, then, once the user agrees, a backup, the corrections, the three rebuilds (rebuild.py, rebuildrefmap.py, rebuildgenderstat.py), and the list of what was done;
 //! - D25, "Verify the Data" (gramps/plugins/tool/verify.py and verify.glade, `Verify` and `VerifyResults`): the options with Gramps' defaults, the warnings grouped by message with their marks, kept between runs (`load_ignored`, `save_ignored`); a double click opens the person or family;
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`), run and shown with "Verify the Data": the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
 //! - "Compare with another tree", a Saga addition, in `crate::compare_view`;
+//! - "Link the browser", a Saga addition, in `crate::browser` and `crate::browser_view`;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Correct the names", a Saga addition (`saga_calc::tool::normalizenames`): how to write the surnames and the given names, then each writing that changes with what it becomes, with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction.
@@ -27,7 +28,7 @@ use gpui::{
 use saga_calc::tool::check::{Checked, Finding, verify};
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
-use saga_calc::tool::geneanet::{self, Action, Place, ReadError, Recording};
+use saga_calc::tool::geneanet::{self, Action, Place, Recording};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
 use saga_calc::tool::normalizesources::{NormalizePlan, TRANSACTION, build_plan};
@@ -39,6 +40,7 @@ use saga_model::baseobj::Handle;
 use saga_model::sagatype::SagaType;
 use saga_net::wikidata::WikidataLookup;
 
+use crate::browser::BrowserState;
 use crate::compare::CompareSource;
 use crate::compare_view::CompareState;
 use crate::editor::{button, chip, label};
@@ -56,6 +58,7 @@ use crate::{fonts, repair, theme};
 use saga_usecases::edit::SaveError;
 use saga_usecases::exchange::type_name;
 use saga_usecases::geneanet::Choice;
+use saga_usecases::received::Whom;
 
 mod check_screen;
 mod geneanet_screen;
@@ -99,6 +102,12 @@ pub enum ToolRequest {
     GeneanetRead(PathBuf),
     /// Add these images of the file read.
     GeneanetAdd(Vec<Choice>),
+    /// "Link the browser": read the next person sent, and compare them with the tree.
+    ReceivedRead,
+    /// Compare them again, with whom the user says they are.
+    ReceivedPlan(Whom),
+    /// Add what is ticked.
+    ReceivedAdd,
     /// "Compare with another tree": read it and compare it with the user's.
     CompareRead(CompareSource),
     /// Compare again, after the user's answers or a change of the tree.
@@ -141,6 +150,9 @@ impl ToolRequest {
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
             ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
             ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
+            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
+                ToolId::Browser
+            }
             ToolRequest::CompareRead(_) | ToolRequest::CompareAgain | ToolRequest::CompareAdd => {
                 ToolId::CompareTrees
             }
@@ -168,6 +180,10 @@ impl ToolRequest {
             ToolRequest::NamesApply(..) => tr(tools::NAMES_TRANSACTION),
             ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
             ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
+            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) => {
+                tr("Looking for this person in your tree")
+            }
+            ToolRequest::ReceivedAdd => tr("Adding to your tree"),
             ToolRequest::CompareRead(_) => tr("Reading the other tree"),
             ToolRequest::CompareAgain => tr("Comparing the two trees"),
             ToolRequest::CompareAdd => tr("Adding to your tree"),
@@ -196,6 +212,10 @@ pub enum ToolsEvent {
     ShowInTree(String),
     /// "Find Possible Duplicate People": the duplicates screen (D10).
     FindDuplicates,
+    /// The browser sent someone: show them.
+    ShowReceived,
+    /// Show the person with this handle.
+    ShowPerson(Handle),
     /// Go back to the places, from which "Tidy the places" was opened.
     ShowPlaces,
 }
@@ -285,6 +305,8 @@ pub struct ToolsView {
     /// The file of "Add the images from Geneanet".
     pub geneanet: Option<GeneanetModel>,
     geneanet_scroll: UniformListScrollHandle,
+    /// "Link the browser".
+    pub browser: BrowserState,
     /// "Compare with another tree".
     pub compare: CompareState,
     /// What the preview's panel lists.
@@ -348,6 +370,7 @@ impl ToolsView {
             records_scroll: UniformListScrollHandle::new(),
             geneanet: None,
             geneanet_scroll: UniformListScrollHandle::new(),
+            browser: BrowserState::new(window, cx),
             compare: CompareState::new(window, cx),
             normalize: None,
             normalize_tab: NormalizeTab::Preview,
@@ -385,6 +408,7 @@ impl ToolsView {
         self.unused = None;
         self.records = None;
         self.geneanet = None;
+        self.browser.reset();
         self.compare.reset();
         self.normalize = None;
         self.names = None;
@@ -407,6 +431,7 @@ impl ToolsView {
         if tool == ToolId::History {
             self.refresh_history(cx);
         }
+        self.show_browser_code(tool == ToolId::Browser, cx);
         cx.notify();
     }
 
@@ -840,7 +865,9 @@ pub fn run(
         }
         ToolRequest::GeneanetRead(file) => {
             let read = std::fs::read(&file).map_err(|error| error.to_string());
-            match read.and_then(|bytes| Recording::read(bytes).map_err(unreadable)) {
+            match read.and_then(|bytes| {
+                Recording::read(bytes).map_err(saga_usecases::geneanet::unreadable)
+            }) {
                 Ok(recording) => {
                     let people = geneanet::plan(&tree.db, &recording);
                     view.update(cx, |v, cx| {
@@ -880,6 +907,12 @@ pub fn run(
                     fail(view, format!("{title}: {text}"), cx)
                 }
                 Err(error) => fail(view, format!("{error:?}"), cx),
+            }
+        }
+        ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
+            match view.update(cx, |v, cx| v.run_received(tree, &request, cx)) {
+                Ok(changed) => outcome.changed = changed,
+                Err(Failure(error)) => fail(view, error, cx),
             }
         }
         ToolRequest::CompareRead(source) => {
@@ -1108,17 +1141,6 @@ pub(crate) fn history_progress(
             .when(stopping, |d| d.opacity(0.5))
             .on_click(on_stop),
         )
-}
-
-/// Why a file of "Add the images from Geneanet" cannot be read, for the user.
-fn unreadable(error: ReadError) -> String {
-    tr(match error {
-        ReadError::NotARecording => "This is not a file of Saga's Firefox extension.",
-        ReadError::Damaged => {
-            "The file is damaged or incomplete: save it again from the extension."
-        }
-        ReadError::TooRecent => "A more recent extension saved this file: update Saga to read it.",
-    })
 }
 
 /// "Jean Durand (1872–1939)", with the years that are known.
@@ -1362,6 +1384,7 @@ impl Render for ToolsView {
                 ToolId::History => self.render_history(cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
+                ToolId::Browser => self.render_browser(info, window, cx),
                 ToolId::CompareTrees => self.render_compare(info, window, cx),
                 ToolId::FindDuplicates => self.render_overview(cx),
             },

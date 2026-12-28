@@ -30,6 +30,21 @@
     if (changes.recording) record(Boolean(changes.recording.newValue));
   });
 
+  // The page shown now, for the extension's window; after a click in the tree, the panel comes a moment later.
+  const readNow = async () => {
+    for (let tries = 0; tries < 10; tries++) {
+      let page = null;
+      const hear = (event) => (page = JSON.parse(event.detail));
+      document.addEventListener("saga-geneanet-answer", hear, { once: true });
+      ask();
+      document.removeEventListener("saga-geneanet-answer", hear);
+      if (page && !page.loading) return page;
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    return {};
+  };
+  browser.runtime.onMessage.addListener((message) => (message.type === "read" ? readNow() : undefined));
+
   // Chrome passes no blob in a message, only text.
   const dataUrl = (blob) => new Promise((resolve, reject) => {
     const reader = new FileReader();

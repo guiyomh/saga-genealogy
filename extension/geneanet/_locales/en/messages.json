@@ -3,16 +3,13 @@
     "message": "Saga: my Geneanet images (unofficial)"
   },
   "description": {
-    "message": "Takes the photos and records of your own Geneanet tree to Saga, with the people they belong to."
-  },
-  "intro": {
-    "message": "Start, then click the people of your tree on Geneanet: their photos and records are kept as you go."
+    "message": "Sends to Saga the person you are looking at in a Geneanet tree, with their dates, places, parents, photos and records."
   },
   "start": {
-    "message": "Start"
+    "message": "Start the trace"
   },
   "recording": {
-    "message": "Recording: $1 people seen."
+    "message": "People seen: $1."
   },
   "recorded": {
     "message": "People recorded: $1."
@@ -33,7 +30,7 @@
     "message": "Save the file"
   },
   "resume": {
-    "message": "Record more people"
+    "message": "Continue the trace"
   },
   "erase": {
     "message": "Erase everything"
@@ -50,8 +47,8 @@
   "howTo": {
     "message": "There is a pause of 1 to 5 seconds between two images. You may go on browsing."
   },
-  "otherTree": {
-    "message": "This is not your tree, or you are not signed in to Geneanet: nothing is kept."
+  "nobody": {
+    "message": "This page shows nobody that Geneanet lets you see: nothing is kept. Click a person of a tree."
   },
   "refused": {
     "message": "Geneanet refused an image ($1). Nothing more is asked. Wait before trying again."
@@ -64,5 +61,176 @@
   },
   "notSaved": {
     "message": "The file could not be saved: $1"
+  },
+  "linked": {
+    "message": "Linked to “$1”"
+  },
+  "unlinked": {
+    "message": "Not linked yet"
+  },
+  "closed": {
+    "message": "Saga is closed"
+  },
+  "linkedNoTree": {
+    "message": "Linked, no tree open"
+  },
+  "pairTitle": {
+    "message": "Link the extension to Saga"
+  },
+  "pairHow": {
+    "message": "In Saga, open Tools, then Link the browser. Type here the code it shows."
+  },
+  "pairCode": {
+    "message": "Six-digit code"
+  },
+  "pair": {
+    "message": "Link"
+  },
+  "pairNote": {
+    "message": "Once for each browser. Everything stays on this computer: nothing goes through the Internet."
+  },
+  "pairWrong": {
+    "message": "This code is not the right one, or it has served. Look at the one Saga shows."
+  },
+  "pairClosed": {
+    "message": "Saga does not answer. Open Saga, then Tools and Link the browser."
+  },
+  "version": {
+    "message": "Saga and the extension are not of the same version. Update both."
+  },
+  "closedTitle": {
+    "message": "Saga is not open"
+  },
+  "closedHow": {
+    "message": "Open Saga and your tree to send this person there. The extension will notice by itself."
+  },
+  "closedTrace": {
+    "message": "Without Saga, you can still record a trace, to go through later."
+  },
+  "noTreeTitle": {
+    "message": "No tree is open in Saga"
+  },
+  "noTreeHow": {
+    "message": "Open your tree in Saga: the extension will notice by itself."
+  },
+  "onPage": {
+    "message": "On this page, tree of $1"
+  },
+  "elsewhere": {
+    "message": "Open the page of a person on Geneanet to send them to Saga. If it is open already, reload it."
+  },
+  "noPerson": {
+    "message": "This page shows nobody that Geneanet lets you see. Open someone's page, or click on them in a tree."
+  },
+  "known_male": {
+    "message": "He is in your tree"
+  },
+  "known_female": {
+    "message": "She is in your tree"
+  },
+  "known_other": {
+    "message": "This person is in your tree"
+  },
+  "maybe_male": {
+    "message": "He is perhaps in your tree"
+  },
+  "maybe_female": {
+    "message": "She is perhaps in your tree"
+  },
+  "maybe_other": {
+    "message": "This person is perhaps in your tree"
+  },
+  "new_male": {
+    "message": "He is not in your tree"
+  },
+  "new_female": {
+    "message": "She is not in your tree"
+  },
+  "new_other": {
+    "message": "This person is not in your tree"
+  },
+  "looking": {
+    "message": "Saga is looking for this person in your tree…"
+  },
+  "unknown": {
+    "message": "Saga could not look for this person in your tree."
+  },
+  "more": {
+    "message": "Geneanet says more: $1."
+  },
+  "nothingMore": {
+    "message": "Nothing to add: your tree has all that this page says."
+  },
+  "sameFacts": {
+    "message": "This page says the same as your tree."
+  },
+  "newImages": {
+    "message": "Images you may not have: $1."
+  },
+  "maybeWho": {
+    "message": "Saga thinks of $1. You will check before adding anything."
+  },
+  "relation": {
+    "message": "$1: Saga will make the link."
+  },
+  "noRelation": {
+    "message": "Nobody of their family was recognised in your tree."
+  },
+  "withFamily": {
+    "message": "With their parents, spouses and children"
+  },
+  "withImage": {
+    "message": "With their photo or record"
+  },
+  "withImages": {
+    "message": "With their $1 photos and records"
+  },
+  "enrich": {
+    "message": "Enrich their record in Saga"
+  },
+  "compareImages": {
+    "message": "Compare the images in Saga"
+  },
+  "create": {
+    "message": "Create their record in Saga"
+  },
+  "sendIt": {
+    "message": "Send to Saga"
+  },
+  "sagaShows": {
+    "message": "Saga shows you everything before writing in your tree."
+  },
+  "sending": {
+    "message": "Sending…"
+  },
+  "sendingImages": {
+    "message": "Images: $1 of $2. You can close this window."
+  },
+  "sentTitle": {
+    "message": "Sent to Saga"
+  },
+  "sentHow": {
+    "message": "The person waits for you there. You can go on with Geneanet."
+  },
+  "sentMissing": {
+    "message": "Images not received: $1."
+  },
+  "sendAgain": {
+    "message": "Send again"
+  },
+  "notSent": {
+    "message": "It was not sent. Check that Saga and your tree are open."
+  },
+  "traceTitle": {
+    "message": "Record a trace"
+  },
+  "traceOn": {
+    "message": "Trace in progress"
+  },
+  "traceDone": {
+    "message": "Trace recorded"
+  },
+  "traceHow": {
+    "message": "Click on several people one after the other. They go into a file, which you sort later in Saga."
   }
 }

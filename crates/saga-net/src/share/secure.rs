@@ -29,7 +29,7 @@ pub(super) enum Kind {
     Guest,
 }
 
-fn random<const N: usize>() -> io::Result<[u8; N]> {
+pub(crate) fn random<const N: usize>() -> io::Result<[u8; N]> {
     let mut bytes = [0; N];
     getrandom::fill(&mut bytes).map_err(|error| io::Error::other(error.to_string()))?;
     Ok(bytes)
@@ -65,7 +65,7 @@ pub(super) fn code_halves(code: &str) -> Option<(String, String)> {
         .then(|| (letters[..HALF].to_owned(), letters[HALF..].to_owned()))
 }
 
-pub(super) fn to_hex(bytes: &[u8]) -> String {
+pub(crate) fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 

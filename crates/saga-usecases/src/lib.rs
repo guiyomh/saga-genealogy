@@ -22,6 +22,7 @@ pub mod pdf_image;
 pub mod person;
 pub mod person_form;
 pub mod places;
+pub mod received;
 pub mod record_image;
 pub mod settings;
 pub mod shared;

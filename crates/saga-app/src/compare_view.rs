@@ -28,8 +28,8 @@ use crate::{fonts, theme};
 /// The height of a person in the list.
 const PERSON: f32 = 52.;
 /// What the user should look at before ticking.
-const WARNING: u32 = 0x9a3412;
-const RULE: u32 = 0xeef0ed;
+pub(crate) const WARNING: u32 = 0x9a3412;
+pub(crate) const RULE: u32 = 0xeef0ed;
 
 /// The state of the tool.
 pub struct CompareState {
@@ -103,7 +103,7 @@ pub fn failure(failure: &ImportFailure) -> String {
 /// The columns of the table of lines, as fractions of its width.
 const COLUMNS: [f32; 4] = [0.07, 0.21, 0.30, 0.42];
 
-fn cell(column: usize) -> gpui::Div {
+pub(crate) fn cell(column: usize) -> gpui::Div {
     div()
         .w(gpui::relative(COLUMNS[column]))
         .flex_none()
@@ -111,7 +111,7 @@ fn cell(column: usize) -> gpui::Div {
         .px_2()
 }
 
-fn table_header(texts: [String; 4]) -> gpui::Div {
+pub(crate) fn table_header(texts: [String; 4]) -> gpui::Div {
     let mut row = div()
         .flex()
         .px_2()
@@ -128,7 +128,7 @@ fn table_header(texts: [String; 4]) -> gpui::Div {
     row
 }
 
-fn title(text: String, size: f32) -> gpui::Div {
+pub(crate) fn title(text: String, size: f32) -> gpui::Div {
     div()
         .font_family(fonts::TITLE)
         .text_size(px(size))
@@ -137,7 +137,7 @@ fn title(text: String, size: f32) -> gpui::Div {
 }
 
 /// A bar at the bottom of a panel.
-fn footer() -> gpui::Div {
+pub(crate) fn footer() -> gpui::Div {
     div()
         .flex()
         .items_center()
@@ -156,7 +156,7 @@ impl ToolsView {
         }
     }
 
-    /// "Choose the GEDCOM file…", or the folder of the photos.
+    /// "Choose the file…", or the folder of the photos.
     fn choose_compared(&mut self, folder: bool, cx: &mut Context<Self>) {
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: !folder,
@@ -321,7 +321,7 @@ impl ToolsView {
                     .items_center()
                     .gap_4()
                     .child(
-                        button("compare-choose", tr("Choose the GEDCOM file…"), true)
+                        button("compare-choose", tr("Choose the file…"), true)
                             .flex_none()
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.choose_compared(false, cx)
@@ -348,6 +348,9 @@ impl ToolsView {
             )))
             .child(muted(tr(
                 "The photos are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait.",
+            )))
+            .child(muted(tr(
+                "For a few people of a tree on Geneanet, Saga's browser extension saves a file to choose here: their dates, places, parents, photos and records.",
             )));
         div()
             .flex()

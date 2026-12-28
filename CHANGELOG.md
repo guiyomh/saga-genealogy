@@ -6,13 +6,17 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- The browser extension now talks **directly to Saga**. On the page of a person, in an online tree, it tells you whether they are already in your tree and what that source says more. One click sends them to Saga, which offers to enrich their record or to create it, with their parents, spouses, children, photographs and records; nothing is written before you agree. To begin, open **Tools**, then **Link the browser**. Recording several people into a file is still there, under the name of "trace".
+- It takes **any tree you can read** on a supported site, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file too and lets you choose what you take. Update the extension (0.3.0).
+- It also exists for **Chrome**, and has a new name. If a site refuses an image, it remembers it after a restart and waits for you to click **Try again**.
 - **Search on other sites…**, in the menu ••• of a person, opens in your browser a search already filled in on Filae, Geneanet and Retronews, the front page of Gallica with the name to paste, and the page of the registers of the department. Beside an event without a source, **Search for this record** does the same for that record. You see what is sent before anything leaves, and you choose or add sites in the Preferences.
-- The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
 - **The record of a marriage, a civil union or any other union is about both spouses.** The frame you draw for one stands for the other: the image names both, and each sheet shows the record cropped to the frame. Frames already drawn count too.
 - What is attached to a union itself, such as a photograph of the couple, appears on the sheet of both spouses, and no longer on the family's page only.
 
 ### Corrections
 
+- The **Edit** button of a person's page is translated.
+- **Compare with another tree** no longer ticks an image for a record that already has one in your tree: you choose.
 - In the image viewer, the link that frames a person with a long name no longer runs out of the panel.
 - **The history of places** is asked of Wikidata's new search service: the old one, which closes in June 2027, refused nearly everything Saga asked. If Wikidata one day asks to wait, the message gives the hour and the day to run the search again, instead of a wait without a date.
 - A source or citation whose save was refused, then saved again, no longer has its note twice.

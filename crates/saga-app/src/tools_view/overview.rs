@@ -233,7 +233,7 @@ impl ToolsView {
             self.records = Some(model.refreshed(duplicaterecords::find(db)));
             cx.notify();
         }
-        if self.compare.tree_changed() {
+        if self.browser.tree_changed() | self.compare.tree_changed() {
             cx.notify();
         }
     }

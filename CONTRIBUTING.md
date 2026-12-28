@@ -104,7 +104,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 
 ## The Geneanet extension
 
-`extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org).
+`extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org). It talks to Saga through `link.js`, whose other side is `crates/saga-net/src/browser.rs`: the port and the version of the protocol change together.
 
 ## Make a release
 
@@ -117,7 +117,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 | Path | Content |
 |---|---|
 | `crates/` | The Rust crates of Saga |
-| `extension/` | The browser extension that takes one's images from Geneanet |
+| `extension/` | The browser extension that takes people and images from Geneanet |
 | `CHANGELOG.md`, `CHANGELOG.fr.md` | What each version changes for users |
 | `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `docs/guide/` | The guide for users, in English and in French |

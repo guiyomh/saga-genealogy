@@ -5958,8 +5958,8 @@ msgid "Add the images from Geneanet"
 msgstr "Ajouter les images de Geneanet"
 
 #. Saga: add the images from Geneanet
-msgid "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there."
-msgstr "Ajoute aux personnes de votre arbre les photos et les actes que vous avez déposés sur Geneanet, à partir du fichier que l'extension Firefox de Saga enregistre pendant que vous y consultez votre arbre."
+msgid "Adds the photos and the records of the people you looked at on Geneanet to those of your tree, from the file that Saga's browser extension saves."
+msgstr "Ajoute à votre arbre les photos et les actes des personnes que vous avez regardées sur Geneanet, à partir du fichier que l'extension de navigateur de Saga enregistre."
 
 #. Saga: add the images from Geneanet
 msgid "Looking for the people of the file in the tree"
@@ -6042,8 +6042,16 @@ msgid "already in the tree, linked here"
 msgstr "déjà dans l'arbre, reliée ici"
 
 #. Saga: add the images from Geneanet
-msgid "This is not a file of Saga's Firefox extension."
-msgstr "Ce n'est pas un fichier de l'extension Firefox de Saga."
+msgid "This is not a file of Saga's Geneanet extension."
+msgstr "Ce n'est pas un fichier de l'extension Geneanet de Saga."
+
+#. Saga: add the images from Geneanet
+msgid "Could not read the file of the Geneanet extension"
+msgstr "Impossible de lire le fichier de l'extension Geneanet"
+
+#. Saga: add the images from Geneanet
+msgid "An older extension saved this file, with the images alone: update the extension and record the people again."
+msgstr "Une extension plus ancienne a enregistré ce fichier, avec les images seules : mettez l'extension à jour et enregistrez de nouveau les personnes."
 
 #. Saga: add the images from Geneanet
 msgid "The file is damaged or incomplete: save it again from the extension."
@@ -6891,9 +6899,6 @@ msgstr "Choisir le dossier…"
 msgid "If you were sent the photos apart, Saga finds them by the file names their tree gives."
 msgstr "Si la personne vous a envoyé ses photos à part, Saga les rattache aux noms de fichiers cités dans son arbre."
 
-msgid "Choose the GEDCOM file…"
-msgstr "Choisir le fichier GEDCOM…"
-
 msgid "Back to the comparison"
 msgstr "Revenir à la comparaison"
 
@@ -6908,6 +6913,9 @@ msgstr "Demandez à la personne un export GEDCOM de son arbre, sans les personne
 
 msgid "The photos are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait."
 msgstr "Les photos ne sont pas dans ce fichier : demandez-lui aussi leur dossier. Un export de Geneanet ne donne qu'un lien vers le portrait."
+
+msgid "For a few people of a tree on Geneanet, Saga's browser extension saves a file to choose here: their dates, places, parents, photos and records."
+msgstr "Pour quelques personnes d'un arbre de Geneanet, l'extension de navigateur de Saga enregistre un fichier à choisir ici : leurs dates, lieux, parents, photos et actes."
 
 msgid "%(file)s, %(people)d people. The file stays apart: only what you tick goes into your tree."
 msgstr "%(file)s, %(people)d personnes. Le fichier reste à part : seul ce que vous cochez entre dans votre arbre."
@@ -8096,3 +8104,195 @@ msgstr "Ce qui est affiché peut être incomplet. Fermez l'arbre et rouvrez-le ;
 
 msgid "Hide"
 msgstr "Masquer"
+
+#. Saga: link the browser
+msgid "Link the browser"
+msgstr "Relier le navigateur"
+
+#. Saga: link the browser
+msgid "Receives the person you are looking at in an online tree, sent by Saga's browser extension, and proposes to enrich their record or to create it."
+msgstr "Reçoit la personne que vous regardez dans un arbre en ligne, envoyée par l'extension de navigateur de Saga, et propose d'enrichir sa fiche ou de la créer."
+
+#. Saga: link the browser
+msgid "Looking for this person in your tree"
+msgstr "Recherche de cette personne dans votre arbre"
+
+#. Saga: link the browser
+msgid "Already linked in your tree"
+msgstr "Rien : ce lien est déjà dans votre arbre"
+
+#. Saga: link the browser
+msgid "Link them: they are in your tree already"
+msgstr "Faire le lien : cette personne est déjà dans votre arbre"
+
+#. Saga: link the browser
+msgid "Create their record and link it"
+msgstr "Créer sa fiche et faire le lien"
+
+#. Saga: link the browser
+msgid "Nothing: not ticked"
+msgstr "Rien : non coché"
+
+#. Saga: link the browser
+msgid "Nothing: someone else is there in your tree"
+msgstr "Rien : quelqu'un d'autre a cette place dans votre arbre"
+
+#. Saga: link the browser
+msgid "Nothing yet: someone like them is in your tree. Send their own page to decide."
+msgstr "Rien pour l'instant : une personne semblable est dans votre arbre. Envoyez sa propre page pour décider."
+
+#. Saga: link the browser
+msgid "Received from the browser, family tree of %s"
+msgstr "Reçu du navigateur, arbre de %s"
+
+#. Saga: link the browser
+msgid "What to do with this person?"
+msgstr "Que faire de cette personne ?"
+
+#. Saga: link the browser
+msgid "Saga is not sure: check that it is the same person"
+msgstr "Saga n'est pas sûr : vérifiez qu'il s'agit de la même personne"
+
+#. Saga: link the browser
+msgid "Saga cannot listen to the browser"
+msgstr "Saga ne peut pas écouter le navigateur"
+
+#. Saga: link the browser
+msgid "Another Saga is perhaps open: close it, then try again."
+msgstr "Un autre Saga est peut-être ouvert : fermez-le, puis réessayez."
+
+#. Saga: link the browser
+msgid "The code to type in the extension"
+msgstr "Le code à recopier dans l'extension"
+
+#. Saga: link the browser
+msgid "In the browser, click the icon of the Saga extension, and type these six digits. Once for each browser."
+msgstr "Dans le navigateur, cliquez sur l'icône de l'extension Saga, puis tapez ces six chiffres. Une seule fois par navigateur."
+
+#. Saga: link the browser
+msgid "The code serves for ten minutes. Everything stays on this computer: nothing goes through the Internet."
+msgstr "Le code sert pendant dix minutes. Tout reste sur cet ordinateur : rien ne passe par Internet."
+
+#. Saga: link the browser
+msgid "No browser is linked"
+msgstr "Aucun navigateur n'est relié"
+
+#. Saga: link the browser
+msgid "Your browser is linked"
+msgstr "Votre navigateur est relié"
+
+#. Saga: link the browser
+msgid "The code is too old, or was typed wrongly too often: ask for another one."
+msgstr "Le code est trop ancien, ou a été mal tapé trop souvent : demandez-en un autre."
+
+#. Saga: link the browser
+msgid "On the page of someone in an online tree, click the icon of the Saga extension, then send the person. They arrive here, and nothing is written in your tree before you agree."
+msgstr "Sur la page d'une personne dans un arbre en ligne, cliquez sur l'icône de l'extension Saga, puis envoyez la personne. Elle arrive ici, et rien n'est écrit dans votre arbre sans votre accord."
+
+#. Saga: link the browser
+msgid "Show a code"
+msgstr "Afficher un code"
+
+#. Saga: link the browser
+msgid "Link another browser"
+msgstr "Relier un autre navigateur"
+
+#. Saga: link the browser
+msgid "Unlink"
+msgstr "Ne plus relier"
+
+#. Saga: link the browser
+msgid "Unlink %s"
+msgstr "Ne plus relier %s"
+
+#. Saga: link the browser
+msgid "%s is in your tree."
+msgstr "%s est dans votre arbre."
+
+#. Saga: link the browser
+msgid "The record of %s is completed."
+msgstr "La fiche de %s est complétée."
+
+#. Saga: link the browser
+msgid "See the record"
+msgstr "Voir la fiche"
+
+#. Saga: link the browser
+msgid "In the online tree, written your way"
+msgstr "Dans l'arbre en ligne, écrit à votre façon"
+
+#. Saga: link the browser
+msgid "In the online tree"
+msgstr "Dans l'arbre en ligne"
+
+#. Saga: link the browser
+msgid "What Saga will do"
+msgstr "Ce que Saga fera"
+
+#. Saga: link the browser
+msgid "The online tree says nothing more than yours."
+msgstr "L'arbre en ligne n'en dit pas plus que le vôtre."
+
+#. Saga: link the browser
+msgid "the record of %s"
+msgstr "la fiche de %s"
+
+#. Saga: link the browser
+msgid "a link between two people"
+msgstr "un lien entre deux personnes"
+
+#. Saga: link the browser
+msgid "Everything added cites “%s”, with a low confidence. Undo takes it all back."
+msgstr "Tout ce qui est ajouté cite « %s », avec une confiance basse. Annuler reprend tout."
+
+#. Saga: link the browser
+msgid "What the online tree says"
+msgstr "Ce que dit l'arbre en ligne"
+
+#. Saga: link the browser
+msgid "Their family"
+msgstr "Sa famille"
+
+#. Saga: link the browser
+msgid "Keep nothing"
+msgstr "Ne rien garder"
+
+#. Saga: link the browser
+msgid "Create the person"
+msgstr "Créer la personne"
+
+#. Saga: link the browser
+msgid "Enrich the record"
+msgstr "Enrichir la fiche"
+
+#. Saga: link the browser
+msgid "Enrich the record of %s"
+msgstr "Enrichir la fiche de %s"
+
+#. Saga: link the browser
+msgid "if they are two people"
+msgstr "s'il s'agit de deux personnes"
+
+#. Saga: link the browser
+msgid "Saga found nobody like them in your tree"
+msgstr "Saga n'a trouvé personne de semblable dans votre arbre"
+
+#. Saga: link the browser
+msgid "Create a new person"
+msgstr "Créer une nouvelle personne"
+
+#. Saga: link the browser
+msgid "Choose another record…"
+msgstr "Choisir une autre fiche…"
+
+#. Saga: link the browser
+msgid "The extension sent nobody"
+msgstr "L'extension n'a envoyé personne"
+
+#. Saga: link the browser
+msgid "%d other person waits"
+msgstr "%d autre personne attend"
+
+#. Saga: link the browser
+msgid "%d other people wait"
+msgstr "%d autres personnes attendent"

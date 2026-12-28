@@ -28,11 +28,12 @@ struct Head {
     change: u64,
 }
 
-fn read_head(reader: &mut impl BufRead) -> io::Result<Head> {
+/// The first line of a request or an answer, and its headers.
+pub(crate) fn read_lines(reader: &mut impl BufRead) -> io::Result<(String, Vec<(String, String)>)> {
     let mut head = reader.take(MAX_HEAD);
     let mut first = String::new();
     head.read_line(&mut first)?;
-    let (mut length, mut change) = (0, 0);
+    let mut headers = Vec::new();
     loop {
         let mut line = String::new();
         if head.read_line(&mut line)? == 0 {
@@ -40,24 +41,31 @@ fn read_head(reader: &mut impl BufRead) -> io::Result<Head> {
         }
         let line = line.trim_end();
         if line.is_empty() {
-            return Ok(Head {
-                first: first.trim_end().to_owned(),
-                length,
-                change,
-            });
+            return Ok((first.trim_end().to_owned(), headers));
         }
         if let Some((name, value)) = line.split_once(':') {
-            let number = || value.trim().parse().map_err(|_| invalid("not a number"));
-            if name.eq_ignore_ascii_case("content-length") {
-                length = number()?;
-            } else if name.eq_ignore_ascii_case(CHANGE_HEADER) {
-                change = number()?;
-            }
+            headers.push((name.to_lowercase(), value.trim().to_owned()));
         }
     }
 }
 
-fn read_body(reader: &mut impl Read, length: u64, limit: u64) -> io::Result<Vec<u8>> {
+/// The number a header gives, 0 without it.
+pub(crate) fn number(headers: &[(String, String)], name: &str) -> io::Result<u64> {
+    let mut values = headers.iter().filter(|(n, _)| n == name);
+    let value = values.next().map(|(_, value)| value.parse());
+    value.unwrap_or(Ok(0)).map_err(|_| invalid("not a number"))
+}
+
+fn read_head(reader: &mut impl BufRead) -> io::Result<Head> {
+    let (first, headers) = read_lines(reader)?;
+    Ok(Head {
+        first,
+        length: number(&headers, "content-length")?,
+        change: number(&headers, CHANGE_HEADER)?,
+    })
+}
+
+pub(crate) fn read_body(reader: &mut impl Read, length: u64, limit: u64) -> io::Result<Vec<u8>> {
     if length > limit {
         return Err(invalid("too long"));
     }

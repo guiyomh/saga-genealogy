@@ -32,10 +32,13 @@ use saga_model::placeref::PlaceRef;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 
+pub(crate) mod geneanet_tree;
+
 use crate::edit::SaveError;
 use crate::exchange::{Format, ImportFailure, import_file};
 use crate::i18n::tr;
 use crate::media::{MediaPaths, media_for_file, write_image_in};
+use geneanet_tree::Unpacked;
 
 /// The tree someone sent, in memory.
 pub struct OtherTree {
@@ -43,6 +46,8 @@ pub struct OtherTree {
     pub file: PathBuf,
     gedcom: bool,
     files: HashMap<Handle, (PathBuf, String)>,
+    /// The images of a recording, which has them inside.
+    _images: Option<Unpacked>,
 }
 
 /// The files of a folder and of those in it, by their name in lower case.
@@ -65,12 +70,15 @@ fn files_of(folder: &Path, depth: usize, found: &mut HashMap<String, PathBuf>) {
     }
 }
 
-/// Read the tree of `file`, a GEDCOM file or another format Saga imports, or a tree of Saga. Its images are looked for by name beside it and in `folder`: never at the address the file gives, which is another computer's.
+/// Read the tree of `file`, a GEDCOM file another format Saga imports, a tree of Saga, or a recording of Saga's Geneanet extension. Its images are looked for by name beside it and in `folder`: never at the address the file gives, which is another computer's.
 pub fn read(
     file: &Path,
     folder: Option<&Path>,
     user: Box<dyn User>,
 ) -> Result<OtherTree, ImportFailure> {
+    if file.extension().is_some_and(|e| e == "tar") {
+        return geneanet_tree::read(file, user);
+    }
     let format = Format::of(file);
     let is_saga = file.extension().is_some_and(|e| e == "saga");
     let db = if is_saga {
@@ -105,6 +113,7 @@ pub fn read(
         file: file.to_owned(),
         gedcom: format == Some(Format::Gedcom),
         files,
+        _images: None,
     })
 }
 
@@ -896,6 +905,21 @@ pub fn add(
     choice: &Choice,
     owner: &str,
 ) -> Result<Option<(Added, String)>, SaveError> {
+    let done = add_and_tell(db, theirs, comparison, choice, owner)?;
+    Ok(done.map(|(added, name, _)| (added, name)))
+}
+
+/// What was added, the transaction's name, and who the people of theirs are now in the user's tree.
+pub(crate) type Told = (Added, String, HashMap<Handle, Handle>);
+
+/// [`add`], which says too who each person of theirs is in the user's tree.
+pub(crate) fn add_and_tell(
+    db: &mut DbGeneric,
+    theirs: &OtherTree,
+    comparison: &Comparison,
+    choice: &Choice,
+    owner: &str,
+) -> Result<Option<Told>, SaveError> {
     if choice.people.is_empty() && choice.rows.is_empty() {
         return Ok(None);
     }
@@ -925,5 +949,5 @@ pub fn add(
     db.with_txn(&msg, |db, trans| -> Result<(), SaveError> {
         adding.run(db, trans)
     })?;
-    Ok(Some((adding.added, msg)))
+    Ok(Some((adding.added, msg, adding.people)))
 }

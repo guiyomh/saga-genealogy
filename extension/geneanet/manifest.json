@@ -2,7 +2,7 @@
   "manifest_version": 2,
   "name": "__MSG_name__",
   "description": "__MSG_description__",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "default_locale": "en",
   "browser_specific_settings": {
     "gecko": { "id": "geneanet@saga-genealogy", "strict_min_version": "128.0" }
@@ -12,9 +12,10 @@
     "storage",
     "unlimitedStorage",
     "https://gw.geneanet.org/*",
-    "https://www.geneanet.org/*"
+    "https://www.geneanet.org/*",
+    "http://127.0.0.1/*"
   ],
-  "background": { "scripts": ["lib.js", "store.js", "archive.js", "background.js"], "persistent": true },
+  "background": { "scripts": ["sheet.js", "lib.js", "store.js", "archive.js", "link.js", "background.js"], "persistent": true },
   "browser_action": {
     "default_title": "__MSG_name__",
     "default_popup": "popup.html",

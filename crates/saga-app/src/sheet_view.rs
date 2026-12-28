@@ -2402,10 +2402,7 @@ fn render_actions(
                     .aria_label(tr("Edit Person…"))
                     .on_click((edit.person)())
                     .child(icon("edit", 14., theme::ACCENT))
-                    .child(saga_usecases::i18n::word_in(
-                        &crate::i18n::current_language(),
-                        "Edit|button",
-                    )),
+                    .child(tr("Edit")),
             )
             .child(
                 div()
@@ -2441,9 +2438,8 @@ fn render_actions(
                 .child(icon("lock", 14., theme::MUTED))
                 .child(text)
         };
-        let edit = saga_usecases::i18n::word_in(&crate::i18n::current_language(), "Edit|button");
         buttons = buttons
-            .child(closed("sheet-edit-locked", edit.to_string()))
+            .child(closed("sheet-edit-locked", tr("Edit")))
             .child(closed("sheet-add-locked", tr("Add…")));
     }
     let menu = frame.more.take();

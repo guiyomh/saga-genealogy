@@ -3,8 +3,8 @@
 //! Requests and answers are HTTP/1.1 with JSON, one request per connection, and a stream of server-sent events that says what happens on the other side (`port/notes.md`, M9). All of it goes through an encrypted connection ([`secure`]): the code of the sharing, the same for everyone and new each time, serves to agree on a key that both computers keep.
 
 pub mod client;
-mod http;
-mod secure;
+pub(crate) mod http;
+pub(crate) mod secure;
 pub mod server;
 mod wire;
 
@@ -84,11 +84,11 @@ impl From<io::Error> for ShareError {
     }
 }
 
-fn invalid(message: &str) -> io::Error {
+pub(crate) fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
+pub(crate) fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
     mutex.lock().unwrap_or_else(|error| error.into_inner())
 }
 

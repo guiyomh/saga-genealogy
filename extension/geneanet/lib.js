@@ -1,4 +1,5 @@
 // What needs neither the browser nor the site: tested by `just extension-test`.
+const SagaSheet = typeof module === "undefined" ? globalThis.SagaSheet : require("./sheet.js");
 const SagaGeneanet = (() => {
   // The version of the file, which Saga reads (crates/saga-calc/src/tool/geneanet.rs).
   const FORMAT = "saga-geneanet";
@@ -41,13 +42,18 @@ const SagaGeneanet = (() => {
 
   // A person and their media, from what page.js read.
   const personOf = (page) => {
-    const { person, media, tree } = page;
+    const { media, tree } = page;
+    const person = page.person.sheet ? { ...page.person, ...SagaSheet.read(page.person, new Date().getFullYear()) } : page.person;
     const portrait = imageUrl(person.portrait);
     const cut = cutPortrait(portrait);
     const name = [person.firstname, person.lastname].filter(Boolean).join(" ");
     return {
       key: `${tree}/${person.index}`,
       tree,
+      index: person.index,
+      // The tree of the person signed in, whom Geneanet calls its "wizard".
+      own: page.mode === "w",
+      contemporary: Boolean(person.contemporary),
       n: person.n,
       p: person.p,
       oc: person.oc,
@@ -60,6 +66,10 @@ const SagaGeneanet = (() => {
       mother: person.mother ?? null,
       spouses: person.spouses ?? [],
       portrait,
+      occupation: person.occupation ?? null,
+      // A page "Fiche" gives the dates of birth and death alone.
+      events: person.events ?? [[0, person.birth], [2, person.death]].filter(([, raw]) => raw).map(([type, raw]) => ({ type, name: "", raw: `/${isoDate(raw)?.replaceAll("-", "/")}#`, text: raw, place: null, source: null })),
+      families: person.families ?? [],
       media: [
         ...(cut ? [{ key: cut, type: "portrait", title: name, date: null, url: portrait }] : []),
         ...media.flatMap((m) => {
@@ -72,8 +82,8 @@ const SagaGeneanet = (() => {
     };
   };
 
-  // Only the tree of the person signed in, whom Geneanet calls its "wizard": the others' trees are not theirs to take.
-  const isOwnTree = (page) => page.mode === "w";
+  // Any tree the person can read, by their decision (port/notes.md, M9): someone whom Geneanet hides is not kept.
+  const isShown = (page) => Boolean(page.person) && !page.person.hidden && !(page.person.n === "x" && page.person.p === "x");
 
   const EXTENSIONS = {
     "image/jpeg": "jpg",
@@ -95,13 +105,14 @@ const SagaGeneanet = (() => {
     return extensionOf(type) ? "ok" : "refused";
   };
 
-  // The description of the recording, the first file of the archive.
-  const describe = (people, images, date) => {
+  // The description of the recording, the first file of the archive. `family` is false when the user wants the person alone.
+  const describe = (people, images, date, family = true) => {
     const byKey = new Map(images.map((image) => [image.key, image]));
     return {
       format: FORMAT,
       version: VERSION,
       recorded: date.toISOString(),
+      ...(family ? {} : { family }),
       people: people.map(({ key, media, ...person }) => ({
         ...person,
         media: media.map(({ key: image, ...about }) => {
@@ -146,13 +157,13 @@ const SagaGeneanet = (() => {
     return new Blob([...parts, new Uint8Array(1024)], { type: "application/x-tar" });
   };
 
-  const archive = (people, images, date) => {
-    const about = new Blob([JSON.stringify(describe(people, images, date), null, 1)]);
+  const archive = (people, images, date, family) => {
+    const about = new Blob([JSON.stringify(describe(people, images, date, family), null, 1)]);
     const got = images.filter((image) => image.state === "done");
     return tar([{ name: "geneanet.json", blob: about }, ...got.map((image) => ({ name: fileOf(image), blob: image.blob }))], date);
   };
 
-  return { imageUrl, isoDate, documentDate, personOf, isOwnTree, extensionOf, verdict, describe, archive };
+  return { imageUrl, isoDate, documentDate, personOf, isShown, extensionOf, verdict, describe, archive };
 })();
 
 if (typeof module !== "undefined") module.exports = SagaGeneanet;

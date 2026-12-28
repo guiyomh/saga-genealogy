@@ -13,6 +13,8 @@ pub mod assets;
 pub mod association_form;
 mod background;
 pub mod books;
+pub mod browser;
+pub(crate) mod browser_view;
 pub mod build_label;
 pub mod callman;
 pub mod checkout;

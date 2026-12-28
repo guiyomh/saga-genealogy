@@ -146,6 +146,20 @@ fn event_media(db: &dyn ReadDb, event: &Event) -> Vec<Handle> {
     found
 }
 
+/// The title of a media object, or the name of its file.
+fn title_of(media: &Media) -> String {
+    match media.desc.trim() {
+        "" => media.path.rsplit(['/', '\\']).next().unwrap_or_default(),
+        title => title,
+    }
+    .to_owned()
+}
+
+fn media_title(db: &dyn ReadDb, media: &Handle) -> String {
+    let media = db.get_media_from_handle(media);
+    media.map(|m| title_of(&m)).unwrap_or_default()
+}
+
 fn note_text(db: &dyn ReadDb, handle: &Handle) -> Option<String> {
     let note = db.get_note_from_handle(handle).ok()?;
     // What the GEDCOM importer could not read is not a note of theirs.
@@ -180,7 +194,7 @@ pub(super) struct Rows<'a> {
     their_people: &'a People,
     pairs: &'a IndexMap<Handle, Handle>,
     waiting: &'a HashSet<Handle>,
-    absent: &'a IndexMap<Handle, (Link, Handle)>,
+    absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
     known: Places,
     places: HashMap<Handle, PlaceMatch>,
     events: HashMap<Handle, EventPlan>,
@@ -196,7 +210,7 @@ impl<'a> Rows<'a> {
         their_people: &'a People,
         pairs: &'a IndexMap<Handle, Handle>,
         waiting: &'a HashSet<Handle>,
-        absent: &'a IndexMap<Handle, (Link, Handle)>,
+        absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
     ) -> Self {
         Rows {
             mine,
@@ -473,10 +487,7 @@ impl<'a> Rows<'a> {
             return None;
         }
         let name = object.path.rsplit(['/', '\\']).next().unwrap_or_default();
-        let title = match object.desc.trim() {
-            "" => name.to_owned(),
-            title => title.to_owned(),
-        };
+        let title = title_of(&object);
         let offered = is_link || file.is_some();
         Some(Row {
             category: Category::Media,
@@ -642,11 +653,18 @@ impl<'a> Rows<'a> {
         let my_events = my.as_ref().map(|p| self.my_events(p)).unwrap_or_default();
         let their_events = self.their_events(&person);
         let mut used: HashSet<Handle> = HashSet::new();
+        // The image the user has for each event of theirs.
+        let mut records: HashMap<Handle, String> = HashMap::new();
         for event in &their_events {
             let apart = self.of_that_family(&my_events, event).unwrap_or_default();
             let taken: HashSet<Handle> = used.union(&apart).cloned().collect();
             let same = same_event(&my_events, &taken, event).map(|index| &my_events[index]);
             used.extend(same.and_then(|e| e.handle.clone()));
+            if let (Some(handle), Some(same)) = (&event.handle, same)
+                && let Some(media) = event_media(self.mine, same).first()
+            {
+                records.insert(handle.clone(), media_title(self.mine, media));
+            }
             self.event_rows(&mut rows, event, same);
         }
         let my_attributes = my.as_ref().map(|p| &p.attribute_list[..]);
@@ -708,7 +726,13 @@ impl<'a> Rows<'a> {
             for media in event_media(db, event) {
                 if shown.insert(media.clone()) {
                     let of = Some(event.r#type.to_string());
-                    rows.extend(self.media_row(&images, handle, of, &media));
+                    let mut row = self.media_row(&images, handle, of, &media);
+                    // Another image of the record: likely the same page, from elsewhere. The user judges.
+                    if let (Some(row), Some(title)) = (&mut row, records.get(handle)) {
+                        row.mine = title.clone();
+                        row.default = false;
+                    }
+                    rows.extend(row);
                 }
             }
         }

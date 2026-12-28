@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's eleven tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -42,7 +42,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: eleven tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: twelve tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -68,6 +68,7 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
                     "Tidy the places",
                     "Preload the history of the places",
                     "Add the images from Geneanet",
+                    "Link the browser",
                     "Compare with another tree"
                 ]
             ),
@@ -1265,7 +1266,7 @@ async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) 
     );
     tools.read_with(&cx, |v, _| {
         assert!(v.geneanet.is_none());
-        assert!(v.errors[&ToolId::Geneanet].contains("not a file of Saga's Firefox extension"));
+        assert!(v.errors[&ToolId::Geneanet].contains("not a file of Saga's Geneanet extension"));
     });
 
     run(
@@ -1350,10 +1351,20 @@ async fn another_tree_is_compared_and_what_is_ticked_is_added(cx: &mut TestAppCo
             owner: String::new(),
         })
     };
-    run(&mut cx, source("geneanet.tar"));
+    run(&mut cx, source("../geneanet_test.rs"));
     tools.read_with(&cx, |v, _| {
         assert!(v.compare.model.is_none());
-        assert!(v.errors[&ToolId::CompareTrees].contains("geneanet.tar"));
+        assert!(v.errors[&ToolId::CompareTrees].contains("geneanet_test.rs"));
+    });
+    // A recording of the Geneanet extension is a tree, named after the one it comes from.
+    run(&mut cx, source("geneanet.tar"));
+    tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty());
+        let model = v.compare.model.as_ref().unwrap();
+        assert_eq!(
+            (model.owner.as_str(), model.theirs.people()),
+            ("exemple", 7)
+        );
     });
     run(&mut cx, source("compare-theirs.ged"));
 
