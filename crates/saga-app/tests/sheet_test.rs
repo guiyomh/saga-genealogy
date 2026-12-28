@@ -113,6 +113,108 @@ fn home_person_sheet() {
     assert_eq!(union.children[0].name, "Garner, Eugene Stanley");
 }
 
+/// The children a parent had in another union are on that parent's side, with their other parent when known; an adopted child is not one of them, and full siblings are not repeated.
+#[test]
+fn half_siblings_by_side() {
+    use saga_model::childref::ChildRef;
+    use saga_model::childreftype::ChildRefType;
+    use saga_model::family::Family;
+    use saga_model::person::Person;
+
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let [
+        mother,
+        husband,
+        first_wife,
+        eldest,
+        full,
+        younger,
+        adopted,
+        stepchild,
+    ] = db
+        .with_txn("people", |db, trans| {
+            let mut handles: [String; 8] = Default::default();
+            for handle in &mut handles {
+                *handle = db.add_person(&mut Person::new(), trans, true)?;
+            }
+            Ok::<_, saga_db::DbError>(handles)
+        })
+        .unwrap();
+    // The mother had two daughters of an unknown father, then married a widower: one child together, one she did not bear.
+    let families = [
+        (None, Some(&mother), vec![&eldest, &full]),
+        (Some(&husband), Some(&mother), vec![&younger, &adopted]),
+        (Some(&husband), Some(&first_wife), vec![&stepchild]),
+    ];
+    db.with_txn("families", |db, trans| {
+        for (father, mother, children) in families {
+            let mut family = Family::new();
+            family.father_handle = father.cloned();
+            family.mother_handle = mother.cloned();
+            for child in &children {
+                let mut reference = ChildRef::new();
+                reference.r#ref = Some((*child).clone());
+                if *child == &adopted {
+                    reference.set_mother_relation(ChildRefType::Adopted);
+                }
+                family.child_ref_list.push(reference);
+            }
+            let handle = db.add_family(&mut family, trans, true)?;
+            for parent in [father, mother].into_iter().flatten() {
+                let mut parent = db.get_person_from_handle(parent)?;
+                parent.family_list.push(handle.clone());
+                db.commit_person(&mut parent, trans, None);
+            }
+            for child in children {
+                let mut child = db.get_person_from_handle(child)?;
+                child.parent_family_list.push(handle.clone());
+                db.commit_person(&mut child, trans, None);
+            }
+        }
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+
+    // The side, the other parent and the children.
+    let half = |handle: &str| -> Vec<(Side, Option<String>, Vec<String>)> {
+        PersonSheet::build(&db, handle)
+            .unwrap()
+            .half_siblings
+            .into_iter()
+            .map(|half| {
+                let children = half.children.into_iter().map(|c| c.handle).collect();
+                (half.side, half.other_parent.map(|p| p.handle), children)
+            })
+            .collect()
+    };
+    assert_eq!(
+        half(&eldest),
+        [(Side::Mother, Some(husband.clone()), vec![younger.clone()])]
+    );
+    assert_eq!(
+        half(&younger),
+        [
+            (
+                Side::Father,
+                Some(first_wife.clone()),
+                vec![stepchild.clone()]
+            ),
+            (Side::Mother, None, vec![eldest.clone(), full.clone()]),
+        ]
+    );
+    // Adopted by the mother: only the father's other children.
+    assert_eq!(
+        half(&adopted),
+        [(Side::Father, Some(first_wife), vec![stepchild.clone()])]
+    );
+    assert_eq!(
+        half(&stepchild),
+        [(Side::Father, Some(mother), vec![younger, adopted])]
+    );
+    assert_eq!(sheet(&db, "I0044").half_siblings, []);
+}
+
 /// The parents of the home person are Sosa 2 and 3; a child is no ancestor, and is the home person's son.
 #[test]
 fn sosa_and_relationship() {

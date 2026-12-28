@@ -6211,6 +6211,18 @@ msgid "Link with the home person"
 msgstr "Lien avec la souche"
 
 #. Saga: the person sheet
+msgid "Other union of the father"
+msgstr "Autre union du père"
+
+#. Saga: the person sheet
+msgid "Other union of the mother"
+msgstr "Autre union de la mère"
+
+#. Saga: the person sheet
+msgid "Half-siblings"
+msgstr "Demi-frères et demi-sœurs"
+
+#. Saga: the person sheet
 msgid "Paternal grandparents"
 msgstr "Grands-parents paternels"
 
