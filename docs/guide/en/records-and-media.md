@@ -59,7 +59,7 @@ Everything happens on your computer, nothing goes through the Internet. **Unlink
 2. Click Saga's icon. The extension says whether the person is already in your tree, and what that source says more. When your tree says it all already, it tells you so and offers nothing.
 3. Click **Enrich their record in Saga** or **Create their record in Saga**.
 4. In Saga, check who the person is: **Choose another record…** corrects a mistake. Tick what you take, and the people to create in their family.
-5. Click **Enrich the record** or **Create the person**. Nothing is written before. **Undo what was added** takes it all back.
+5. Click **Enrich the record** or **Create the person**. Nothing is written before. **Undo what was added** takes it all back. If you refused and change your mind, click **Send again** in the extension.
 
 Saga reads the pages written in French and in English. In another language, a person's page gives only the dates of birth and death: use the **Tree** view.
 

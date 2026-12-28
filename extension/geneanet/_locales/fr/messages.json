@@ -215,6 +215,9 @@
   "sentMissing": {
     "message": "Images non reçues : $1."
   },
+  "sendAgain": {
+    "message": "Envoyer à nouveau"
+  },
   "notSent": {
     "message": "L’envoi n’a pas abouti. Vérifiez que Saga et votre arbre sont ouverts."
   },

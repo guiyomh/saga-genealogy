@@ -23,6 +23,8 @@ let tab = null;
 // What background.js says of the page and of Saga: null while it looks.
 let visited = null;
 let wrong = "";
+// The user wants to send again someone already sent.
+let resending = false;
 const wanted = { family: true, images: true };
 let drawn = null;
 
@@ -96,11 +98,20 @@ const personParts = (state) => {
     const { done, total } = state.sending;
     return [...parts, box("", text("sending"), total > 0 ? text("sendingImages", done, total) : "")];
   }
-  if (mine(state.sent) && state.sent.status === "ok") {
-    return [...parts, box("done", text("sentTitle"), [text("sentHow"), state.sent.missing > 0 ? text("sentMissing", state.sent.missing) : ""].join(" "))];
+  if (mine(state.sent) && state.sent.status === "ok" && !resending) {
+    // They may have said no in Saga, or changed their tree since: it is asked anew.
+    const again = button("sendAgain", async () => {
+      resending = true;
+      visited = null;
+      draw(await message("state"), true);
+      await visit();
+      draw(await message("state"), true);
+    });
+    return [...parts, box("done", text("sentTitle"), [text("sentHow"), state.sent.missing > 0 ? text("sentMissing", state.sent.missing) : ""].join(" ")), again];
   }
   if (hasNothingNew(visited)) return [...parts, box("done", ...answerOf(visited))];
   const send = button({ yes: saga.more.length > 0 ? "enrich" : "compareImages", no: "create" }[saga.known] ?? "sendIt", async () => {
+    resending = false;
     draw(await message("send", { tab, ...wanted }), true);
   }, true);
   send.disabled = Boolean(state.sending);
@@ -110,7 +121,7 @@ const personParts = (state) => {
     ...parts,
     box("", ...answerOf(visited)),
     ticks,
-    make("p", "warning", mine(state.sent) ? text("notSent") : ""),
+    make("p", "warning", mine(state.sent) && state.sent.status !== "ok" ? text("notSent") : ""),
     send,
     make("p", "small", text("sagaShows")),
   ];
@@ -203,7 +214,7 @@ const start = async () => {
   await refresh();
   // Saga may be opened, or its tree, while this window is shown.
   setInterval(async () => {
-    if (["closed", "noTree"].includes(visited.saga.status)) await visit();
+    if (["closed", "noTree"].includes(visited?.saga.status)) await visit();
   }, 2000);
 };
 start();
