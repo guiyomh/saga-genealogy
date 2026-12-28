@@ -6,7 +6,9 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
-- L'extension Geneanet accepte **tout arbre que vous pouvez consulter**, et plus seulement le vôtre. Elle garde aussi ce que la page dit des personnes : dates, lieux, métier, parents, conjoints et enfants. **Comparer avec un autre arbre** lit son fichier et vous laisse choisir ce que vous reprenez. Mettez l'extension à jour (0.2.0).
+- L'extension parle maintenant **directement à Saga**. Sur la page d'une personne de Geneanet, elle vous dit si cette personne est déjà dans votre arbre et ce que Geneanet en dit de plus. Un clic l'envoie à Saga, qui vous propose d'enrichir sa fiche ou de la créer, avec ses parents, conjoints, enfants, photos et actes ; rien n'est écrit sans votre accord. Pour commencer, ouvrez **Outils**, puis **Relier le navigateur**. L'enregistrement de plusieurs personnes dans un fichier existe toujours, sous le nom de « trace ».
+- L'extension lit aussi la **fiche** d'une personne, et plus seulement la vue Arbre.
+- L'extension Geneanet accepte **tout arbre que vous pouvez consulter**, et plus seulement le vôtre. Elle garde aussi ce que la page dit des personnes : dates, lieux, métier, parents, conjoints et enfants. **Comparer avec un autre arbre** lit son fichier et vous laisse choisir ce que vous reprenez. Mettez l'extension à jour (0.3.0).
 - L'extension qui reprend vos photos et vos actes de Geneanet existe aussi pour **Chrome**. Elle s'appelle maintenant « Saga : mes images Geneanet (non officiel) ». Si Geneanet refuse une image, elle s'en souvient après un redémarrage et attend que vous cliquiez sur **Réessayer**.
 
 ### Corrections

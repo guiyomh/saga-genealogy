@@ -6,6 +6,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
+pub mod browser;
 pub mod history;
 mod http;
 pub use http::HttpError;

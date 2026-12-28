@@ -52,6 +52,7 @@ impl Workspace {
                             | ToolRequest::Repair
                             | ToolRequest::Rebuild
                             | ToolRequest::GeneanetAdd(_)
+                            | ToolRequest::ReceivedAdd
                             | ToolRequest::CompareAdd
                     )
                 });
@@ -99,6 +100,11 @@ impl Workspace {
                 }
             }
             ToolsEvent::FindDuplicates => self.open_duplicates(window, cx),
+            ToolsEvent::ShowReceived => {
+                self.set_section(Section::Tools, cx);
+                window.activate_window();
+            }
+            ToolsEvent::ShowPerson(handle) => self.open_object(ObjKey::Person, handle, window, cx),
             ToolsEvent::ShowPlaces => self.set_section(Section::Places, cx),
         }
     }

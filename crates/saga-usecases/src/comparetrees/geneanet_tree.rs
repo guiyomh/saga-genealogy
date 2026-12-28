@@ -45,11 +45,24 @@ fn failed(detail: String) -> ImportFailure {
 pub(super) fn read(file: &Path, user: Box<dyn User>) -> Result<OtherTree, ImportFailure> {
     let io = |error: std::io::Error| failed(error.to_string());
     let bytes = std::fs::read(file).map_err(io)?;
-    let recording = Recording::read(bytes).map_err(|error| failed(unreadable(error)))?;
+    let mut read = of_recording(&recording(bytes)?, user)?;
+    file.clone_into(&mut read.file);
+    Ok(read)
+}
+
+pub(crate) fn recording(bytes: Vec<u8>) -> Result<Recording, ImportFailure> {
+    Recording::read(bytes).map_err(|error| failed(unreadable(error)))
+}
+
+pub(crate) fn of_recording(
+    recording: &Recording,
+    user: Box<dyn User>,
+) -> Result<OtherTree, ImportFailure> {
+    let io = |error: std::io::Error| failed(error.to_string());
     let folder = Unpacked::new().map_err(io)?;
     // The names are Saga's own: those of the archive could lead out of the folder.
     let count = RefCell::new((0, Ok(())));
-    let tree = tree_of(&recording, |image| {
+    let tree = tree_of(recording, |image| {
         let (bytes, extension) = recording.image(image)?;
         let (count, written) = &mut *count.borrow_mut();
         *count += 1;
@@ -78,7 +91,6 @@ pub(super) fn read(file: &Path, user: Box<dyn User>) -> Result<OtherTree, Import
             kept.map_err(|error| failed(error.to_string()))?;
         }
     }
-    file.clone_into(&mut read.file);
     // The dates of the file are Geneanet's, not GEDCOM's.
     read.gedcom = false;
     read._images = Some(folder);

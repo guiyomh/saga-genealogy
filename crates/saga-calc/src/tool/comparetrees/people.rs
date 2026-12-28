@@ -289,7 +289,10 @@ impl Matcher<'_> {
                 (one.children.clone(), other.children.clone()),
             ] {
                 for theirs in &ones {
-                    if found.pairs.contains_key(theirs) || answers.unknown.contains(theirs) {
+                    if found.pairs.contains_key(theirs)
+                        || answers.unknown.contains(theirs)
+                        || answers.new.contains(theirs)
+                    {
                         continue;
                     }
                     let mut near: Vec<(Names, i32, &Handle)> = others
@@ -336,6 +339,9 @@ impl Matcher<'_> {
         }
         let mut scores: Vec<(i32, &Handle, &Handle)> = Vec::new();
         for (theirs, facts) in self.theirs {
+            if answers.new.contains(theirs) {
+                continue;
+            }
             let mut near: Vec<&Handle> = facts
                 .short
                 .iter()

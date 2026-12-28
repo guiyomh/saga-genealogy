@@ -28,6 +28,9 @@ let tab = null;
 
 const light = ({ blob, ...image }) => image;
 const waiting = () => [...images.values()].filter((image) => image.state === "waiting");
+// The person being sent to Saga, and what became of the last one.
+let sending = null;
+let sent = null;
 const pause = (time) => new Promise((resolve) => setTimeout(resolve, time));
 
 const ready = (async () => {
@@ -76,7 +79,7 @@ const see = async (page, from) => {
   next();
 };
 
-const cached = async (url) => {
+const cached = async (url, tab) => {
   if (tab === null || new URL(url).hostname !== "gw.geneanet.org") return null;
   try {
     const data = await browser.tabs.sendMessage(tab, { type: "cached", url });
@@ -86,21 +89,47 @@ const cached = async (url) => {
   }
 };
 
-const download = async (url) => {
+// One request at a time to the site, whoever asks, with a pause between two.
+let turn = Promise.resolve();
+let last = 0;
+const download = (url) => {
+  const mine = turn.then(async () => {
+    await pause(Math.max(0, last + SHORTEST + Math.random() * (LONGEST - SHORTEST) - Date.now()));
+    try {
+      return await ask(url);
+    } catch (error) {
+      return { verdict: "failed", status: String(error), blob: null };
+    } finally {
+      last = Date.now();
+    }
+  });
+  turn = mine;
+  return mine;
+};
+
+const ask = async (url) => {
   const answer = await fetch(url, { credentials: "include" });
   const verdict = SagaGeneanet.verdict(answer.status, answer.headers.get("content-type"));
   return { verdict, status: answer.status, blob: verdict === "ok" ? await answer.blob() : null };
+};
+
+// Chrome lets the script live while this runs.
+const awake = async (work) => {
+  const timer = setInterval(() => browser.runtime.getPlatformInfo(), AWAKE);
+  try {
+    return await work();
+  } finally {
+    clearInterval(timer);
+  }
 };
 
 // Fetch the images that wait, one after the other; then save the file, if the person asked for it.
 const next = async () => {
   if (fetching) return;
   fetching = true;
-  const awake = setInterval(() => browser.runtime.getPlatformInfo(), AWAKE);
   try {
-    await fetchWaiting();
+    await awake(fetchWaiting);
   } finally {
-    clearInterval(awake);
     fetching = false;
   }
   if (state.finishing && waiting().length === 0) await save();
@@ -110,17 +139,12 @@ const fetchWaiting = async () => {
   let failures = 0;
   while (!state.stopped && waiting().length > 0) {
     const image = waiting()[0];
-    const there = await cached(image.url);
+    const there = await cached(image.url, tab);
     if (there && SagaGeneanet.extensionOf(there.type)) {
       await keepImage({ ...image, state: "done", type: there.type, size: there.size, blob: there });
       continue;
     }
-    let got;
-    try {
-      got = await download(image.url);
-    } catch (error) {
-      got = { verdict: "failed", status: String(error) };
-    }
+    const got = await download(image.url);
     // The person may have erased everything meanwhile.
     if (!images.has(image.key)) continue;
     if (got.verdict === "ok") {
@@ -134,8 +158,74 @@ const fetchWaiting = async () => {
       if (failures >= FAILURES) await change({ stopped: { why: "failed", status: got.status } });
     }
     badge();
-    if (!state.stopped && waiting().length > 0) await pause(SHORTEST + Math.random() * (LONGEST - SHORTEST));
   }
+};
+
+// The images of one person, from the recording, the browser's cache or the site.
+const imagesOf = async (person, from) => {
+  const kept = new Map((await Store.all("images")).map((image) => [image.key, image]));
+  const got = [];
+  for (const media of person.media) {
+    let image = kept.get(media.key);
+    if (image?.state !== "done") {
+      image = { key: media.key, state: "failed" };
+      let blob = await cached(media.url, from);
+      if (!blob && !state.stopped) {
+        const answer = await download(media.url);
+        blob = answer.blob;
+        if (answer.verdict === "refused") await change({ stopped: { why: "refused", status: answer.status } });
+      }
+      if (blob && SagaGeneanet.extensionOf(blob.type)) image = { key: media.key, state: "done", type: blob.type, blob };
+    }
+    got.push(image);
+    sending.done += 1;
+  }
+  return got;
+};
+
+// Send the person of the tab to Saga, with their relatives and their images or not.
+const send = async ({ tab: from, family, images }) => {
+  if (sending) return;
+  sent = null;
+  const page = await readTab(from);
+  if (!page || !SagaGeneanet.isShown(page)) return;
+  const person = SagaGeneanet.personOf(page);
+  if (!images) person.media = [];
+  sending = { key: person.key, done: 0, total: person.media.length };
+  try {
+    await awake(async () => {
+      const got = await imagesOf(person, from);
+      const answer = await Link.send(SagaGeneanet.archive([person], got, new Date(), family));
+      const missing = got.filter((image) => image.state !== "done").length;
+      sent = { key: person.key, status: answer.status, missing };
+    });
+  } catch (error) {
+    sent = { key: person.key, status: "failed", error: String(error) };
+  } finally {
+    sending = null;
+  }
+};
+
+const readTab = async (from) => {
+  try {
+    return await browser.tabs.sendMessage(from, { type: "read" });
+  } catch {
+    // Another site, or a page opened before the extension was there.
+    return null;
+  }
+};
+
+// Who is on the page of the tab, for the popup, and what Saga says of them.
+const visit = async ({ tab: from }) => {
+  const page = await readTab(from);
+  if (!page) return { page: "elsewhere", saga: await Link.state() };
+  if (!SagaGeneanet.isShown(page)) return { page: "none", saga: await Link.state() };
+  const person = SagaGeneanet.personOf(page);
+  // Without "(vendredi)".
+  const said = (type) => person.events.find((event) => event.type === type)?.text?.replace(/\s*\([^)]*\)/g, "");
+  const saga = await Link.look(SagaGeneanet.archive([{ ...person, media: [] }], [], new Date()));
+  const { key, tree, firstname, lastname, sex, media } = person;
+  return { page: "person", person: { key, tree, firstname, lastname, sex, images: media.length, birth: said(0), death: said(2) }, saga };
 };
 
 const save = async () => {
@@ -168,7 +258,7 @@ const retry = async () => {
 
 const summary = () => {
   const count = (wanted) => [...images.values()].filter((image) => image.state === wanted).length;
-  return { ...state, people: people.size, done: count("done"), waiting: count("waiting"), failed: count("failed") };
+  return { ...state, sending, sent, people: people.size, done: count("done"), waiting: count("waiting"), failed: count("failed") };
 };
 
 const ACTIONS = {
@@ -186,6 +276,10 @@ const ACTIONS = {
 browser.runtime.onMessage.addListener(async (message, sender) => {
   await ready;
   if (message.type === "page") return see(message.page, sender.tab?.id);
+  if (message.type === "visit") return visit(message);
+  if (message.type === "pair") return Link.pair(message.code);
+  // The popup follows it in the state: it may be closed meanwhile.
+  if (message.type === "send") send(message);
   await ACTIONS[message.type]?.();
   return summary();
 });

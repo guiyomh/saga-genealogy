@@ -2,6 +2,8 @@
 //!
 //! The extension keeps what the page says of each person clicked: their events, and their parents, spouses and children with the dates of their birth and death. [`tree_of`] writes it in GEDCOM, the form in which Saga already reads the tree of someone else, so that "Compare with another tree" treats both alike.
 
+use std::collections::HashMap;
+
 use indexmap::IndexMap;
 use serde_json::Value;
 
@@ -151,17 +153,42 @@ fn name_part(value: &Value, name: &str) -> String {
     if text == "?" { String::new() } else { text }
 }
 
+/// What tells a person from the others of their tree.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+enum Who {
+    Index(i64),
+    /// "moreau|louis|2", as Geneanet writes the address of a page: all that a page "Fiche" says of a relative.
+    Address(String),
+}
+
+fn address(value: &Value) -> Option<String> {
+    let number = value["oc"].as_i64()?;
+    let (n, p) = (string(value, "n"), string(value, "p"));
+    (!n.is_empty() || !p.is_empty()).then(|| format!("{n}|{p}|{number}"))
+}
+
 #[derive(Default)]
 struct Reading {
-    people: IndexMap<(String, i64), Someone>,
+    /// The index of the people whose address is known too.
+    indexes: HashMap<(String, String), i64>,
+    people: IndexMap<(String, Who), Someone>,
     households: IndexMap<Couple, Household>,
 }
 
 impl Reading {
     /// The rank of a person of a tree, known by their index there.
     fn someone(&mut self, tree: &str, value: &Value) -> Option<usize> {
-        let index = value["index"].as_i64()?;
-        let entry = self.people.entry((tree.to_owned(), index));
+        let who = match value["index"].as_i64() {
+            Some(index) => Who::Index(index),
+            None => {
+                let address = address(value)?;
+                match self.indexes.get(&(tree.to_owned(), address.clone())) {
+                    Some(index) => Who::Index(*index),
+                    None => Who::Address(address),
+                }
+            }
+        };
+        let entry = self.people.entry((tree.to_owned(), who));
         let rank = entry.index();
         let one = entry.or_default();
         if one.clicked {
@@ -365,6 +392,12 @@ pub fn tree_of(
         return None;
     }
     let mut reading = Reading::default();
+    for value in told {
+        if let (Some(index), Some(address)) = (value["index"].as_i64(), address(value)) {
+            let at = (string(value, "tree"), address);
+            reading.indexes.insert(at, index);
+        }
+    }
     let ranks: Vec<Option<usize>> = told.iter().map(|value| reading.read(value)).collect();
     let mut media: IndexMap<&str, (String, &str)> = IndexMap::new();
     for (seen, rank) in recording.people.iter().zip(ranks) {
@@ -471,6 +504,38 @@ mod tests {
             assert_eq!(read(raw), ("(in words)".to_owned(), 0));
         }
         assert_eq!(date_of("", ""), None);
+    }
+
+    #[test]
+    fn a_relative_without_an_index_is_the_one_of_that_address() {
+        let named = |p: &str, more: Value| {
+            let mut value = json!({ "tree": "t", "n": "moreau", "p": p, "oc": 0, "firstname": p, "lastname": "MOREAU", "events": [], "families": [] });
+            value
+                .as_object_mut()
+                .unwrap()
+                .extend(more.as_object().unwrap().clone());
+            value
+        };
+        let paul = named("paul", json!({}));
+        let louis = named("louis", json!({ "index": 1, "father": paul }));
+        let clicked = named(
+            "paul",
+            json!({ "index": 2, "families": [{ "children": [named("louis", json!({})), named("rose", json!({}))] }] }),
+        );
+        let mut reading = Reading::default();
+        reading
+            .indexes
+            .insert(("t".into(), "moreau|louis|0".into()), 1);
+        reading
+            .indexes
+            .insert(("t".into(), "moreau|paul|0".into()), 2);
+        for value in [&louis, &clicked] {
+            reading.read(value).unwrap();
+        }
+        // Louis, his father Paul and Paul's daughter Rose, in one family.
+        assert_eq!(reading.people.len(), 3);
+        assert_eq!(reading.households.len(), 1);
+        assert_eq!(reading.households[0].children, [0, 2]);
     }
 
     #[test]

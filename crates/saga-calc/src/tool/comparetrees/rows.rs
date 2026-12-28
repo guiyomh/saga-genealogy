@@ -180,7 +180,7 @@ pub(super) struct Rows<'a> {
     their_people: &'a People,
     pairs: &'a IndexMap<Handle, Handle>,
     waiting: &'a HashSet<Handle>,
-    absent: &'a IndexMap<Handle, (Link, Handle)>,
+    absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
     known: Places,
     places: HashMap<Handle, PlaceMatch>,
     events: HashMap<Handle, EventPlan>,
@@ -196,7 +196,7 @@ impl<'a> Rows<'a> {
         their_people: &'a People,
         pairs: &'a IndexMap<Handle, Handle>,
         waiting: &'a HashSet<Handle>,
-        absent: &'a IndexMap<Handle, (Link, Handle)>,
+        absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
     ) -> Self {
         Rows {
             mine,

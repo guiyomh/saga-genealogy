@@ -6,7 +6,9 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
-- The Geneanet extension takes **any tree you can read**, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file and lets you choose what you take. Update the extension (0.2.0).
+- The extension now talks **directly to Saga**. On the page of a person on Geneanet, it tells you whether they are already in your tree and what Geneanet says more. One click sends them to Saga, which offers to enrich their record or to create it, with their parents, spouses, children, photographs and records; nothing is written before you agree. To begin, open **Tools**, then **Link the browser**. Recording several people into a file is still there, under the name of "trace".
+- The extension also reads a person's own **page**, no longer the Tree view alone.
+- The Geneanet extension takes **any tree you can read**, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file and lets you choose what you take. Update the extension (0.3.0).
 - The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
 
 ### Corrections

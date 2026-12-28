@@ -37,6 +37,10 @@ pub struct Answers {
     pub different: HashSet<(Handle, Handle)>,
     /// The people of theirs of whom the user does not know: nothing is taken from them.
     pub unknown: HashSet<Handle>,
+    /// The people of theirs whom the user does not have, whoever they look like.
+    pub new: HashSet<Handle>,
+    /// The person of theirs the comparison is about: listed even when theirs says nothing more of them, or when nobody links them to the user's people.
+    pub about: Option<Handle>,
 }
 
 impl Answers {
@@ -389,9 +393,14 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
         .chain(answers.unknown.iter().cloned())
         .collect();
     // The people around those of both trees, step by step.
-    let mut order: IndexMap<Handle, (Link, Handle)> = IndexMap::new();
-    let mut queue: VecDeque<Handle> = found.pairs.keys().cloned().collect();
+    let mut order: IndexMap<Handle, Option<(Link, Handle)>> = IndexMap::new();
+    let about = answers.about.as_ref();
+    let alone = about.filter(|h| !found.pairs.contains_key(*h) && !waiting.contains(*h));
+    let mut queue: VecDeque<Handle> = found.pairs.keys().chain(alone).cloned().collect();
     while let Some(base) = queue.pop_front() {
+        if alone == Some(&base) && !order.contains_key(&base) {
+            order.insert(base.clone(), None);
+        }
         let Some(facts) = their_people.get(&base) else {
             continue;
         };
@@ -410,7 +419,7 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
             {
                 continue;
             }
-            order.insert(handle.clone(), (link, base.clone()));
+            order.insert(handle.clone(), Some((link, base.clone())));
             queue.push_back(handle.clone());
         }
     }
@@ -428,22 +437,24 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
     let mut comparison = Comparison::default();
     for (one, other) in &found.pairs {
         match rows.side(one, Some(other), None) {
-            Some(side) if side.rows.iter().any(rows::is_more) => comparison.common.push(side),
+            Some(side) if about == Some(one) || side.rows.iter().any(rows::is_more) => {
+                comparison.common.push(side)
+            }
             _ => comparison.same += 1,
         }
     }
     comparison
         .common
         .sort_by_cached_key(|side| rows.sort_key(&side.theirs));
-    for (handle, (link, base)) in &order {
-        let base = match found.pairs.get(base) {
-            Some(mine_too) => mine.get_person_from_handle(mine_too).map(|p| name_of(&p)),
-            None => theirs.db.get_person_from_handle(base).map(|p| rows.name(p)),
-        }
-        .unwrap_or_default();
-        comparison
-            .absent
-            .extend(rows.side(handle, None, Some((*link, base))));
+    for (handle, relation) in &order {
+        let relation = relation.as_ref().map(|(link, base)| {
+            let base = match found.pairs.get(base) {
+                Some(mine_too) => mine.get_person_from_handle(mine_too).map(|p| name_of(&p)),
+                None => theirs.db.get_person_from_handle(base).map(|p| rows.name(p)),
+            };
+            (*link, base.unwrap_or_default())
+        });
+        comparison.absent.extend(rows.side(handle, None, relation));
     }
     comparison.doubts = found
         .doubts

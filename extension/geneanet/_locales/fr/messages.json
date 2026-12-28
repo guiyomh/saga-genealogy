@@ -3,16 +3,13 @@
     "message": "Saga : mes images Geneanet (non officiel)"
   },
   "description": {
-    "message": "Emporte dans Saga les personnes que vous regardez dans un arbre Geneanet, avec leurs dates, lieux, parents, photos et actes."
-  },
-  "intro": {
-    "message": "Démarrez, puis cliquez sur les personnes voulues dans un arbre Geneanet : ce qu'il dit d'elles, leurs photos et leurs actes sont gardés au fur et à mesure."
+    "message": "Envoie à Saga la personne que vous regardez dans un arbre Geneanet, avec ses dates, lieux, parents, photos et actes."
   },
   "start": {
-    "message": "Démarrer"
+    "message": "Démarrer la trace"
   },
   "recording": {
-    "message": "Enregistrement en cours. Personnes vues : $1."
+    "message": "Personnes vues : $1."
   },
   "recorded": {
     "message": "Personnes enregistrées : $1."
@@ -33,7 +30,7 @@
     "message": "Enregistrer le fichier"
   },
   "resume": {
-    "message": "Continuer l'enregistrement"
+    "message": "Continuer la trace"
   },
   "erase": {
     "message": "Tout effacer"
@@ -64,5 +61,164 @@
   },
   "notSaved": {
     "message": "Le fichier n'a pas pu être enregistré : $1"
+  },
+  "linked": {
+    "message": "Relié à « $1 »"
+  },
+  "unlinked": {
+    "message": "Pas encore relié"
+  },
+  "closed": {
+    "message": "Saga est fermé"
+  },
+  "linkedNoTree": {
+    "message": "Relié, aucun arbre ouvert"
+  },
+  "pairTitle": {
+    "message": "Relier l’extension à Saga"
+  },
+  "pairHow": {
+    "message": "Dans Saga, ouvrez Outils, puis Relier le navigateur. Recopiez ici le code affiché."
+  },
+  "pairCode": {
+    "message": "Code à six chiffres"
+  },
+  "pair": {
+    "message": "Relier"
+  },
+  "pairNote": {
+    "message": "Une seule fois par navigateur. Tout reste sur cet ordinateur : rien ne passe par Internet."
+  },
+  "pairWrong": {
+    "message": "Ce code n’est pas le bon, ou il a servi. Regardez celui que Saga affiche."
+  },
+  "pairClosed": {
+    "message": "Saga ne répond pas. Ouvrez Saga, puis Outils et Relier le navigateur."
+  },
+  "version": {
+    "message": "Saga et l’extension n’ont pas la même version. Mettez les deux à jour."
+  },
+  "closedTitle": {
+    "message": "Saga n’est pas ouvert"
+  },
+  "closedHow": {
+    "message": "Ouvrez Saga et votre arbre pour y envoyer cette personne. L’extension le verra toute seule."
+  },
+  "closedTrace": {
+    "message": "Sans Saga, vous pouvez quand même enregistrer une trace, à reprendre plus tard."
+  },
+  "noTreeTitle": {
+    "message": "Aucun arbre n’est ouvert dans Saga"
+  },
+  "noTreeHow": {
+    "message": "Ouvrez votre arbre dans Saga : l’extension le verra toute seule."
+  },
+  "onPage": {
+    "message": "Sur cette page, arbre de $1"
+  },
+  "elsewhere": {
+    "message": "Ouvrez la page d’une personne sur Geneanet pour l’envoyer à Saga. Si elle est déjà ouverte, rechargez-la."
+  },
+  "noPerson": {
+    "message": "Cette page ne montre personne que Geneanet vous laisse voir. Ouvrez la fiche d’une personne, ou cliquez sur elle dans un arbre."
+  },
+  "known_male": {
+    "message": "Il est dans votre arbre"
+  },
+  "known_female": {
+    "message": "Elle est dans votre arbre"
+  },
+  "known_other": {
+    "message": "Cette personne est dans votre arbre"
+  },
+  "maybe_male": {
+    "message": "Il est peut-être dans votre arbre"
+  },
+  "maybe_female": {
+    "message": "Elle est peut-être dans votre arbre"
+  },
+  "maybe_other": {
+    "message": "Cette personne est peut-être dans votre arbre"
+  },
+  "new_male": {
+    "message": "Il n’est pas dans votre arbre"
+  },
+  "new_female": {
+    "message": "Elle n’est pas dans votre arbre"
+  },
+  "new_other": {
+    "message": "Cette personne n’est pas dans votre arbre"
+  },
+  "looking": {
+    "message": "Saga cherche cette personne dans votre arbre…"
+  },
+  "unknown": {
+    "message": "Saga n’a pas pu chercher cette personne dans votre arbre."
+  },
+  "more": {
+    "message": "Geneanet en dit plus : $1."
+  },
+  "nothingMore": {
+    "message": "Geneanet n’en dit pas plus que votre arbre."
+  },
+  "maybeWho": {
+    "message": "Saga pense à $1. Vous vérifierez avant d’ajouter."
+  },
+  "relation": {
+    "message": "$1 : Saga fera le lien."
+  },
+  "noRelation": {
+    "message": "Personne de sa famille n’a été reconnu dans votre arbre."
+  },
+  "withFamily": {
+    "message": "Avec ses parents, conjoints et enfants"
+  },
+  "withImage": {
+    "message": "Avec sa photo ou son acte"
+  },
+  "withImages": {
+    "message": "Avec ses $1 photos et actes"
+  },
+  "enrich": {
+    "message": "Enrichir sa fiche dans Saga"
+  },
+  "create": {
+    "message": "Créer sa fiche dans Saga"
+  },
+  "sendIt": {
+    "message": "Envoyer à Saga"
+  },
+  "sagaShows": {
+    "message": "Saga vous montre tout avant d’écrire dans votre arbre."
+  },
+  "sending": {
+    "message": "Envoi en cours…"
+  },
+  "sendingImages": {
+    "message": "Images : $1 sur $2. Vous pouvez fermer cette fenêtre."
+  },
+  "sentTitle": {
+    "message": "Envoyé à Saga"
+  },
+  "sentHow": {
+    "message": "La personne vous y attend. Vous pouvez continuer sur Geneanet."
+  },
+  "sentMissing": {
+    "message": "Images non reçues : $1."
+  },
+  "notSent": {
+    "message": "L’envoi n’a pas abouti. Vérifiez que Saga et votre arbre sont ouverts."
+  },
+  "traceTitle": {
+    "message": "Enregistrer une trace"
+  },
+  "traceOn": {
+    "message": "Trace en cours"
+  },
+  "traceDone": {
+    "message": "Trace enregistrée"
+  },
+  "traceHow": {
+    "message": "Cliquez sur plusieurs personnes de suite. Elles vont dans un fichier, que vous triez plus tard dans Saga."
   }
 }

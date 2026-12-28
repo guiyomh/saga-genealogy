@@ -32,7 +32,7 @@ use saga_model::placeref::PlaceRef;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 
-mod geneanet_tree;
+pub(crate) mod geneanet_tree;
 
 use crate::edit::SaveError;
 use crate::exchange::{Format, ImportFailure, import_file};
@@ -905,6 +905,21 @@ pub fn add(
     choice: &Choice,
     owner: &str,
 ) -> Result<Option<(Added, String)>, SaveError> {
+    let done = add_and_tell(db, theirs, comparison, choice, owner)?;
+    Ok(done.map(|(added, name, _)| (added, name)))
+}
+
+/// What was added, the transaction's name, and who the people of theirs are now in the user's tree.
+pub(crate) type Told = (Added, String, HashMap<Handle, Handle>);
+
+/// [`add`], which says too who each person of theirs is in the user's tree.
+pub(crate) fn add_and_tell(
+    db: &mut DbGeneric,
+    theirs: &OtherTree,
+    comparison: &Comparison,
+    choice: &Choice,
+    owner: &str,
+) -> Result<Option<Told>, SaveError> {
     if choice.people.is_empty() && choice.rows.is_empty() {
         return Ok(None);
     }
@@ -934,5 +949,5 @@ pub fn add(
     db.with_txn(&msg, |db, trans| -> Result<(), SaveError> {
         adding.run(db, trans)
     })?;
-    Ok(Some((adding.added, msg)))
+    Ok(Some((adding.added, msg, adding.people)))
 }

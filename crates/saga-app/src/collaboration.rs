@@ -141,7 +141,7 @@ impl Store {
 }
 
 /// Write a file that only the user may read, in place of the earlier one at once.
-fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
+pub(crate) fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
     use std::io::Write;
     if let Some(dir) = path.parent() {
         std::fs::create_dir_all(dir)?;

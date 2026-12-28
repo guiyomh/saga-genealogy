@@ -201,6 +201,11 @@ impl Recording {
         })
     }
 
+    /// Whether the user asked for the relatives of the person too.
+    pub fn with_family(&self) -> bool {
+        self.about["family"] != false
+    }
+
     /// The bytes of an image, and the extension of its file.
     pub fn image(&self, image: &SeenImage) -> Option<(&[u8], &'static str)> {
         let name = image.file.as_deref()?;
@@ -334,7 +339,7 @@ fn bears(db: &dyn ReadDb, person: Option<&Handle>, relative: &Relative) -> bool 
 }
 
 /// The years of birth and death, 0 when not known.
-pub(super) fn years(db: &dyn ReadDb, person: &Person) -> (i64, i64) {
+pub fn years(db: &dyn ReadDb, person: &Person) -> (i64, i64) {
     let birth = get_birth_or_fallback(db, person, None).ok().flatten();
     let death = get_death_or_fallback(db, person, None).ok().flatten();
     let year = |found: Option<crate::utils_db::FallbackEvent>| {

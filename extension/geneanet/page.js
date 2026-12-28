@@ -21,6 +21,7 @@
           index: p.index,
           n: p.n,
           p: p.p,
+          oc: p.oc ?? null,
           lastname: p.lastname,
           firstname: p.firstname,
           sex: ["male", "female"][p.sex] ?? null,
@@ -59,15 +60,68 @@
     };
   };
 
-  // The person of a page "Fiche": its description for search engines.
+  const words = (node) => node?.textContent.replace(/\s+/g, " ").trim() ?? "";
+  const matching = (nodes, selector) => [...(nodes ?? [])].filter((node) => node.matches(selector));
+
+  const sexOf = (pictures) => pictures.map((img) => /\/((fe)?male)\.png/.exec(img.src)?.[1]).find(Boolean) ?? null;
+
+  // A person named on a page "Fiche": the link to their page, their years, and the picture that says their sex.
+  const named = (item) => {
+    const link = matching(item.children, "a[href]").find((a) => new URL(a.href).searchParams.has("n"));
+    if (!link) return null;
+    const { searchParams } = new URL(link.href);
+    return {
+      name: words(link),
+      n: searchParams.get("n"),
+      p: searchParams.get("p") ?? "",
+      oc: Number(searchParams.get("oc") ?? 0),
+      years: words(matching(item.children, "bdo")[0]),
+      sex: sexOf(matching(item.children, "img")),
+    };
+  };
+
+  // The lists of a page "Fiche", as they are written; sheet.js reads them.
+  const lists = (title) => {
+    const sheet = title.closest("#perso") ?? document;
+    // Geneanet marks the parts of the page in comments, the same in every language.
+    const part = (mark) => {
+      const walker = document.createTreeWalker(sheet, NodeFilter.SHOW_COMMENT);
+      while (walker.nextNode()) {
+        if (!walker.currentNode.data.trim().startsWith(mark)) continue;
+        for (let node = walker.currentNode.nextSibling; node && node.nodeType !== Node.COMMENT_NODE; node = node.nextSibling) {
+          if (node.nodeName === "UL") return matching(node.children, "li");
+        }
+      }
+      return [];
+    };
+    const first = [...sheet.querySelectorAll("ul")].find((ul) => title.compareDocumentPosition(ul) & Node.DOCUMENT_POSITION_FOLLOWING);
+    return {
+      title: words(title),
+      sex: sexOf([...title.querySelectorAll("img")]),
+      lines: first && !first.querySelector("bdo") ? matching(first.children, "li").map(words) : [],
+      parents: part("Parents").map(named),
+      unions: part("Union").map((item) => ({
+        lead: words(item.firstChild?.nodeType === Node.TEXT_NODE ? item.firstChild : null) || words(item).slice(0, 20),
+        when: words(matching(item.children, "em")[0]),
+        divorced: /divorc/i.test([...item.childNodes].filter((n) => n.nodeName !== "UL").map(words).join(" ")),
+        spouse: named(item),
+        children: matching(item.children, "ul").flatMap((ul) => matching(ul.children, "li")).map(named),
+      })),
+      sources: [...sheet.querySelectorAll("ul.fiche-source-ind > li")].map(words),
+    };
+  };
+
+  // The person of a page "Fiche": its description for search engines, and what it writes.
   const inSheet = () => {
+    const title = document.querySelector("h1.name");
+    const sheet = title ? { sheet: lists(title) } : {};
     for (const script of document.querySelectorAll('script[type="application/ld+json"]')) {
       const data = parse(script.textContent);
       if (data?.["@type"] === "Person") {
-        return { birth: data.birthDate ?? null, death: data.deathDate ?? null, portrait: data.image ?? null };
+        return { birth: data.birthDate ?? null, death: data.deathDate ?? null, birthPlace: data.birthPlace?.address ?? null, portrait: data.image ?? null, ...sheet };
       }
     }
-    return {};
+    return sheet;
   };
 
   const read = () => {
@@ -94,7 +148,7 @@
         oc: person.oc ?? 0,
         lastname: person.lastname,
         firstname: person.firstname,
-        sex: person.sex,
+        sex: ["male", "female"][person.sex] ?? person.sex,
         ...about,
       },
       media: get("media") ?? [],

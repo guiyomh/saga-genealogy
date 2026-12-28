@@ -374,24 +374,32 @@ fn link_label(link: Link, gender: Gender) -> String {
 /// What a person the user does not have is for whom: "Mother of Jean Moreau".
 pub fn relation_label(side: &Side) -> Option<String> {
     let (link, name) = side.relation.as_ref()?;
+    Some(relation_of(*link, side.gender, name))
+}
+
+pub(crate) fn relation_of(link: Link, gender: Gender, name: &str) -> String {
     let text = match link {
         Link::Father => tr("Father of %s"),
         Link::Mother => tr("Mother of %s"),
         Link::Sibling => pick(
-            side.gender,
+            gender,
             "Brother of %s",
             "Sister of %s",
             "Brother or sister of %s",
         ),
-        Link::Spouse => pick(side.gender, "Husband of %s", "Wife of %s", "Spouse of %s"),
-        Link::Child => pick(side.gender, "Son of %s", "Daughter of %s", "Child of %s"),
+        Link::Spouse => pick(gender, "Husband of %s", "Wife of %s", "Spouse of %s"),
+        Link::Child => pick(gender, "Son of %s", "Daughter of %s", "Child of %s"),
     };
-    Some(of_name(&text, name))
+    of_name(&text, name)
 }
 
 /// Why two people are one: "Same name, same parents".
 pub fn alike_label(side: &Side) -> String {
-    let texts = side.alike.iter().map(|likeness| {
+    alike_text(&side.alike)
+}
+
+pub(crate) fn alike_text(alike: &[Likeness]) -> String {
+    let texts = alike.iter().map(|likeness| {
         tr(match likeness {
             Likeness::Name => "same name",
             Likeness::Birth => "same year of birth",
@@ -442,7 +450,7 @@ pub fn field_label(field: &Field) -> String {
     }
 }
 
-fn number(one: &str, many: &str, count: usize) -> String {
+pub(crate) fn number(one: &str, many: &str, count: usize) -> String {
     tr(if count == 1 { one } else { many }).replace("%d", &count.to_string())
 }
 
@@ -453,87 +461,100 @@ pub struct Hints {
     pub warning: String,
 }
 
+/// What was added, or is to be: "1 new person, 3 facts".
+pub(crate) fn added_label(added: &Added) -> String {
+    let mut parts = Vec::new();
+    for (count, one, many) in [
+        (added.people, "%d new person", "%d new people"),
+        (added.facts, "%d fact", "%d facts"),
+        (added.images, "%d media file", "%d media files"),
+    ] {
+        if count > 0 {
+            parts.push(number(one, many, count));
+        }
+    }
+    parts.join(", ")
+}
+
+/// What is said under a line of the tree of `owner`; `absent` when it is of a person the user does not have, and `ticked` says whether a relative is.
+pub(crate) fn hints(
+    row: &Row,
+    owner: &str,
+    absent: bool,
+    ticked: &dyn Fn(&Handle) -> bool,
+) -> Hints {
+    let mut notes: Vec<String> = Vec::new();
+    let mut warning = String::new();
+    match &row.field {
+        Field::Date(..) => notes.push(match row.source.as_str() {
+            "" => tr("No source"),
+            source => source.to_owned(),
+        }),
+        Field::Place(..) => {
+            notes.push(match &row.new_place {
+                None => tr("A place you have"),
+                Some(around) if around.is_empty() => tr("New place"),
+                Some(around) => tr("New place, put in your %s").replace("%s", around),
+            });
+            if !absent && row.written != row.theirs {
+                let text = tr("Written “%(text)s” by %(name)s");
+                notes.push(
+                    text.replace("%(text)s", &row.written)
+                        .replace("%(name)s", owner),
+                );
+            }
+        }
+        Field::Media(_) if row.is_link => notes.push(tr("A link, without the image")),
+        Field::Media(_) if row.offer == Offer::NoFile => {
+            notes.push(tr("The file was not received: nothing to add"))
+        }
+        Field::Media(_) => notes.push(tr("File received with the tree")),
+        Field::Relative(..) => notes.push(match &row.offer {
+            Offer::Person(h) if absent && ticked(h) => tr("Will be added to your tree"),
+            Offer::Person(_) if absent => tr("To tick too, for the link to be made"),
+            Offer::Person(_) => tr("Not in your tree"),
+            Offer::Take(_) => tr("In your tree, without this link"),
+            Offer::Linked if absent => tr("Already in your tree: the link will be made"),
+            Offer::Linked => tr("Already in your tree"),
+            Offer::Taken if row.mine.is_empty() => tr("Not offered"),
+            Offer::Taken => tr("Someone else in your tree: nothing is changed"),
+            Offer::ToConfirm => tr("Among the people to confirm"),
+            Offer::Same | Offer::NoFile => tr("The same"),
+        }),
+        _ if !row.source.is_empty() => notes.push(row.source.clone()),
+        _ => {}
+    }
+    if matches!(row.offer, Offer::Take(_)) && !matches!(row.field, Field::Relative(..)) {
+        let place = matches!(row.field, Field::Place(..));
+        match row.change {
+            Change::Fill => {}
+            Change::Refine if place => notes.push(tr(
+                "More exact than your place, whose place it takes if ticked",
+            )),
+            Change::Refine => notes.push(tr(
+                "More exact than your date, whose place it takes if ticked",
+            )),
+            Change::Differ => {
+                warning = tr("Not the same as yours. Ticked, it is added without replacing.");
+            }
+        }
+    }
+    Hints {
+        note: notes.join(". "),
+        warning,
+    }
+}
+
 impl CompareModel {
     /// What is said under a line.
     pub fn hints(&self, tab: CompareTab, row: &Row) -> Hints {
-        let mut notes: Vec<String> = Vec::new();
-        let mut warning = String::new();
         let absent = tab == CompareTab::Absent;
-        match &row.field {
-            Field::Date(..) => notes.push(match row.source.as_str() {
-                "" => tr("No source"),
-                source => source.to_owned(),
-            }),
-            Field::Place(..) => {
-                notes.push(match &row.new_place {
-                    None => tr("A place you have"),
-                    Some(around) if around.is_empty() => tr("New place"),
-                    Some(around) => tr("New place, put in your %s").replace("%s", around),
-                });
-                if !absent && row.written != row.theirs {
-                    let text = tr("Written “%(text)s” by %(name)s");
-                    notes.push(
-                        text.replace("%(text)s", &row.written)
-                            .replace("%(name)s", &self.owner),
-                    );
-                }
-            }
-            Field::Media(_) if row.is_link => notes.push(tr("A link, without the image")),
-            Field::Media(_) if row.offer == Offer::NoFile => {
-                notes.push(tr("The file was not received: nothing to add"))
-            }
-            Field::Media(_) => notes.push(tr("File received with the tree")),
-            Field::Relative(..) => notes.push(match &row.offer {
-                Offer::Person(h) if absent && self.person_ticked(h) => {
-                    tr("Will be added to your tree")
-                }
-                Offer::Person(_) if absent => tr("To tick too, for the link to be made"),
-                Offer::Person(_) => tr("Not in your tree"),
-                Offer::Take(_) => tr("In your tree, without this link"),
-                Offer::Linked if absent => tr("Already in your tree: the link will be made"),
-                Offer::Linked => tr("Already in your tree"),
-                Offer::Taken if row.mine.is_empty() => tr("Not offered"),
-                Offer::Taken => tr("Someone else in your tree: nothing is changed"),
-                Offer::ToConfirm => tr("Among the people to confirm"),
-                Offer::Same | Offer::NoFile => tr("The same"),
-            }),
-            _ if !row.source.is_empty() => notes.push(row.source.clone()),
-            _ => {}
-        }
-        if matches!(row.offer, Offer::Take(_)) && !matches!(row.field, Field::Relative(..)) {
-            let place = matches!(row.field, Field::Place(..));
-            match row.change {
-                Change::Fill => {}
-                Change::Refine if place => notes.push(tr(
-                    "More exact than your place, whose place it takes if ticked",
-                )),
-                Change::Refine => notes.push(tr(
-                    "More exact than your date, whose place it takes if ticked",
-                )),
-                Change::Differ => {
-                    warning = tr("Not the same as yours. Ticked, it is added without replacing.");
-                }
-            }
-        }
-        Hints {
-            note: notes.join(". "),
-            warning,
-        }
+        hints(row, &self.owner, absent, &|h| self.person_ticked(h))
     }
 
     /// What was added.
     pub fn added_label(&self, added: &Added) -> String {
-        let mut parts = Vec::new();
-        for (count, one, many) in [
-            (added.people, "%d new person", "%d new people"),
-            (added.facts, "%d fact", "%d facts"),
-            (added.images, "%d media file", "%d media files"),
-        ] {
-            if count > 0 {
-                parts.push(number(one, many, count));
-            }
-        }
-        parts.join(", ")
+        added_label(added)
     }
 
     /// What Add adds: "To add: 9 facts, 2 media files, for 4 people · 1 new person, 4 facts".

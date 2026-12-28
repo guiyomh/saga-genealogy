@@ -76,6 +76,8 @@ pub enum ToolId {
     History,
     /// "Add the images from Geneanet", a Saga addition.
     Geneanet,
+    /// "Link the browser", a Saga addition.
+    Browser,
     /// "Compare with another tree", a Saga addition.
     CompareTrees,
     /// Gramps' "Verify the Data" and "Find database loop".
@@ -96,7 +98,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 11] = [
+pub const TOOLS: [ToolInfo; 12] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -137,6 +139,12 @@ pub const TOOLS: [ToolInfo; 11] = [
         id: ToolId::Geneanet,
         name: "Add the images from Geneanet",
         description: "Adds the photos and the records of the people you looked at on Geneanet to those of your tree, from the file that Saga's browser extension saves.",
+        category: Category::Tidy,
+    },
+    ToolInfo {
+        id: ToolId::Browser,
+        name: "Link the browser",
+        description: "Receives the person you are looking at on Geneanet, sent by Saga's browser extension, and proposes to enrich their record or to create it.",
         category: Category::Tidy,
     },
     ToolInfo {
@@ -192,6 +200,7 @@ impl ToolId {
             ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
             ToolId::Geneanet => "media",
+            ToolId::Browser => "screen",
             ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",
             ToolId::History => "events",

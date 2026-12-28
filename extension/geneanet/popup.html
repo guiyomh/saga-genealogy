@@ -5,13 +5,22 @@
     <link rel="stylesheet" href="popup.css">
   </head>
   <body>
-    <h1></h1>
-    <p id="status"></p>
-    <p id="images"></p>
-    <progress id="progress" max="1" value="0"></progress>
-    <p id="warning" role="alert"></p>
-    <div id="buttons"></div>
-    <p id="note"></p>
+    <header>
+      <strong>Saga</strong>
+      <span id="link"></span>
+    </header>
+    <main id="main"></main>
+    <section id="trace">
+      <div id="trace-head">
+        <h2 id="trace-title"></h2>
+        <span id="status"></span>
+      </div>
+      <progress id="progress" max="1" value="0"></progress>
+      <p id="images"></p>
+      <p id="note"></p>
+      <p id="warning" role="alert"></p>
+      <div id="buttons"></div>
+    </section>
     <script src="popup.js"></script>
   </body>
 </html>

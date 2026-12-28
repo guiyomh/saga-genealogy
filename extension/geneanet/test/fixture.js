@@ -52,14 +52,28 @@ const people = [
   person(5, "Paul", "DURAND", {}, []),
 ].map(lib.personOf);
 
-const images = [...new Set(people.flatMap((p) => p.media.map((m) => m.key)))].map((key) => ({
-  key,
-  state: key === "14-400" ? "failed" : "done",
-  type: "image/jpeg",
-  blob: new Blob([`JPEG of ${key}`]),
-}));
+const imagesOf = (people) =>
+  [...new Set(people.flatMap((p) => p.media.map((m) => m.key)))].map((key) => ({
+    key,
+    state: key === "14-400" ? "failed" : "done",
+    type: "image/jpeg",
+    blob: new Blob([`JPEG of ${key}`]),
+  }));
 
-lib
-  .archive(people, images, new Date("2026-12-25T12:00:00Z"))
-  .arrayBuffer()
-  .then((bytes) => writeFileSync(join(__dirname, "../../../crates/saga-calc/tests/data/geneanet.tar"), new Uint8Array(bytes)));
+const write = async (name, people, family) => {
+  const bytes = await lib.archive(people, imagesOf(people), new Date("2026-12-25T12:00:00Z"), family).arrayBuffer();
+  writeFileSync(join(__dirname, "../../../crates/saga-calc/tests/data", name), new Uint8Array(bytes));
+};
+
+write("geneanet.tar", people);
+
+// One person, as the extension sends them to Saga: Jean, whom the tree of the tests has, and his mother, whom it has not.
+write("geneanet-jean.tar", [people[0]]);
+write("geneanet-anne.tar", [
+  lib.personOf(person(6, "Anne", "MOREAU", {
+    sex: "female",
+    events: [{ type: 0, name: "naissance", ...said("/1845/2/11#", "Vertou, 44120, Loire-Atlantique, Pays de la Loire, France") }, { type: 2, name: "décès", ...said(">/1880/0/0#") }],
+    families: [{ spouse: paul, married: true, marriage: said("/1870/11/8#"), divorced: false, divorce: said(null), children: [jean] }],
+    spouses: [paul],
+  }, [])),
+], false);

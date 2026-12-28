@@ -1,5 +1,5 @@
 // The background of the extension in Chrome: the same scripts as in Firefox, but for the file to save.
-importScripts("lib.js", "store.js");
+importScripts("sheet.js", "lib.js", "store.js", "link.js");
 
 // A service worker cannot give a file an address: a hidden page of the extension does it (offscreen.js).
 const Archive = {

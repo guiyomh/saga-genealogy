@@ -134,5 +134,56 @@ test("Chrome's extension is the one of Firefox", () => {
   const chrome = manifest("../chrome/manifest.json");
   for (const key of ["name", "description", "version", "default_locale", "icons", "content_scripts"]) assert.deepEqual(chrome[key], firefox[key], key);
   assert.deepEqual(chrome.action, firefox.browser_action);
-  assert.deepEqual(chrome.host_permissions, firefox.permissions.filter((p) => p.startsWith("https:")));
+  assert.deepEqual(chrome.host_permissions, firefox.permissions.filter((p) => /^https?:/.test(p)));
+});
+
+test("what a page Fiche writes", () => {
+  const sheet = require("../sheet.js");
+  assert.equal(sheet.dateOf("le 27 septembre 1797 (mercredi)").raw, "/1797/9/27#");
+  assert.equal(sheet.dateOf("le 1er août 1801").raw, "/1801/8/1#");
+  assert.equal(sheet.dateOf("après 1845").raw, ">/1845/0/0#");
+  assert.equal(sheet.dateOf("vers février 1820").raw, "~/1820/2/0#");
+  assert.equal(sheet.dateOf("before 12 May 1820").raw, "</1820/5/12#");
+  // In words, as it is.
+  assert.equal(sheet.dateOf("entre 1730 et 1735").raw, "entre 1730 et 1735");
+  assert.equal(sheet.dateOf("12 brumaire 1802").raw, "12 brumaire 1802");
+  assert.equal(sheet.dateOf("Vertou"), null);
+  assert.deepEqual(["1759", "1845/", "/1788", "1730..1735", ""].map((year) => sheet.yearOf(year).raw), ["/1759/0/0#", ">/1845/0/0#", "</1788/0/0#", "1730..1735", null]);
+  assert.deepEqual(sheet.nameOf("Marie-Anne LE GÉANT", "le geant"), { firstname: "Marie-Anne", lastname: "LE GÉANT" });
+});
+
+test("the person of a page Fiche", () => {
+  const told = (name, n, p, years, sex) => ({ name, n, p, oc: 0, years, sex });
+  const sheet = {
+    title: "Louis MOREAU (dit le Grand)",
+    sex: "male",
+    lines: ["Né le 27 septembre 1797 (mercredi) - Vertou, 44120, Loire-Atlantique", "Décédé après 1845 - Rezé, à l’âge de 48 ans environ", "Cultivateur"],
+    parents: [told("Paul MOREAU", "moreau", "paul", "1759-1845", "male"), told("Jeanne ÉMERY", "emery", "jeanne", "1763-1829..1845", "female")],
+    unions: [{ lead: "Marié", when: "le 14 janvier 1826 (samedi), Rezé, 44400, Loire-Atlantique,", divorced: false, spouse: told("Anne LAIR", "lair", "anne", "1788-", "female"), children: [told("Jean MOREAU", "moreau", "jean", "1828-1899", "male"), told("x x", "x", "x", "", null)] }],
+    sources: ["Naissance: acte 27", "Union: acte 3"],
+  };
+  const about = { index: 3, n: "moreau", p: "louis", oc: 2, birth: "1797-09-27", death: "1845", portrait: null, sheet };
+  const person = lib.personOf({ mode: "", tree: "exemple", media: [], person: about });
+  assert.deepEqual(person.events.map((e) => [e.type, e.raw, e.place, e.source]), [
+    [0, "/1797/9/27#", "Vertou, 44120, Loire-Atlantique", "acte 27"],
+    [2, ">/1845/0/0#", "Rezé", null],
+  ]);
+  assert.deepEqual([person.firstname, person.lastname, person.sex], ["Louis", "MOREAU", "male"]);
+  assert.equal(person.occupation, "Cultivateur");
+  assert.deepEqual([person.father.firstname, person.mother.lastname, person.mother.contemporary], ["Paul", "ÉMERY", false]);
+  const [family] = person.families;
+  assert.deepEqual([family.married, family.marriage.raw, family.marriage.place, family.marriage.source], [true, "/1826/1/14#", "Rezé, 44400, Loire-Atlantique", "acte 3"]);
+  // Nobody whose name Geneanet hides.
+  assert.deepEqual(family.children.map((c) => c.firstname), ["Jean"]);
+  assert.equal(person.contemporary, false);
+  assert.equal(person.sheet, undefined);
+
+  // In a language that is not read, the dates of the description are left.
+  const other = lib.personOf({ mode: "", tree: "exemple", media: [], person: { ...about, sheet: { title: "Louis MOREAU", sex: "male", lines: ["Geboren am 27. September 1797"], parents: [], unions: [], sources: [] } } });
+  assert.deepEqual(other.events.map((e) => [e.type, e.raw]), [[0, "/1797/9/27#"], [2, "/1845/0/0#"]]);
+  assert.equal(other.occupation, null);
+
+  // Someone born lately whom nobody says dead may be alive.
+  const child = lib.personOf({ mode: "", tree: "exemple", media: [], person: { ...about, birth: "1990", death: null, sheet: { title: "Louis MOREAU", sex: "male", lines: [], parents: [], unions: [], sources: [] } } });
+  assert.equal(child.contemporary, true);
 });
