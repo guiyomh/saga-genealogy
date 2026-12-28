@@ -47,7 +47,12 @@ const pairing = () => {
     event.preventDefault();
     const { status } = await message("pair", { code: input.value.replace(/\D/g, "") });
     wrong = status === "ok" ? "" : text({ code: "pairWrong", version: "version" }[status] ?? "pairClosed");
-    if (status === "ok") await visit();
+    if (status === "ok") {
+      // "Saga is looking for this person": the page may take a moment to answer.
+      visited = null;
+      draw(await message("state"), true);
+      await visit();
+    }
     draw(await message("state"), true);
   });
   return [form];
@@ -135,6 +140,7 @@ const partsOf = (state) => {
   if (saga.status === "noTree") return [make("h1", "", text("noTreeTitle")), make("p", "", text("noTreeHow"))];
   if (saga.status !== "ok") return [make("h1", "", text("closedTitle")), make("p", "", text("closedHow")), make("p", "", text("closedTrace"))];
   if (page === "elsewhere") return [make("p", "", text("elsewhere"))];
+  if (page === "unread") return [make("p", "", text("unread"))];
   if (page === "none") return [make("p", "", text("noPerson"))];
   return personParts(state);
 };

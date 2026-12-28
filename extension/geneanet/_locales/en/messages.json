@@ -3,7 +3,7 @@
     "message": "Saga: my Geneanet images (unofficial)"
   },
   "description": {
-    "message": "Sends to Saga the person you are looking at in a Geneanet tree, with their dates, places, parents, photos and records."
+    "message": "Sends to Saga the person you are looking at in an online tree (Geneanet, FamilySearch), with their dates, places, parents, photos and records."
   },
   "start": {
     "message": "Start the trace"
@@ -117,10 +117,10 @@
     "message": "On this page, tree of $1"
   },
   "elsewhere": {
-    "message": "Open the page of a person on Geneanet to send them to Saga. If it is open already, reload it."
+    "message": "Open the page of a person in an online tree, on Geneanet or FamilySearch, to send them to Saga. If it is open already, reload it."
   },
   "noPerson": {
-    "message": "This page shows nobody that Geneanet lets you see. Open someone's page, or click on them in a tree."
+    "message": "This page shows nobody that the site lets you see. Open someone's page, or click on them in a tree."
   },
   "known_male": {
     "message": "He is in your tree"
@@ -156,7 +156,7 @@
     "message": "Saga could not look for this person in your tree."
   },
   "more": {
-    "message": "Geneanet says more: $1."
+    "message": "This page says more: $1."
   },
   "nothingMore": {
     "message": "Nothing to add: your tree has all that this page says."
@@ -210,7 +210,7 @@
     "message": "Sent to Saga"
   },
   "sentHow": {
-    "message": "The person waits for you there. You can go on with Geneanet."
+    "message": "The person waits for you there. You can go on with your visit."
   },
   "sentMissing": {
     "message": "Images not received: $1."
@@ -232,5 +232,8 @@
   },
   "traceHow": {
     "message": "Click on several people one after the other. They go into a file, which you sort later in Saga."
+  },
+  "unread": {
+    "message": "Saga could not read this page. Reload it. If this goes on, the site has perhaps changed, and the extension needs an update."
   }
 }

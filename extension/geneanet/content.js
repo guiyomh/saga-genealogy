@@ -32,8 +32,8 @@
 
   // The page shown now, for the extension's window; after a click in the tree, the panel comes a moment later.
   const readNow = async () => {
+    let page = null;
     for (let tries = 0; tries < 10; tries++) {
-      let page = null;
       const hear = (event) => (page = JSON.parse(event.detail));
       document.addEventListener("saga-geneanet-answer", hear, { once: true });
       ask();
@@ -41,7 +41,8 @@
       if (page && !page.loading) return page;
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
-    return {};
+    // What Saga expects did not come: the page was open before the extension, or the site changed.
+    return { unread: Boolean(page?.loading) };
   };
   browser.runtime.onMessage.addListener((message) => (message.type === "read" ? readNow() : undefined));
 

@@ -14,6 +14,8 @@
   "host_permissions": [
     "https://gw.geneanet.org/*",
     "https://www.geneanet.org/*",
+    "https://www.familysearch.org/*",
+    "https://ps-services-us-east-1-914248642252-tps.s3.amazonaws.com/*",
     "http://127.0.0.1/*"
   ],
   "background": {
@@ -46,6 +48,25 @@
     {
       "matches": [
         "https://gw.geneanet.org/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "https://www.familysearch.org/*"
+      ],
+      "js": [
+        "familysearch-page.js"
+      ],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://www.familysearch.org/*"
       ],
       "js": [
         "content.js"

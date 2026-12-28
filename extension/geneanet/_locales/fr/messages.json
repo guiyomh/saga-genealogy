@@ -3,7 +3,7 @@
     "message": "Saga : mes images Geneanet (non officiel)"
   },
   "description": {
-    "message": "Envoie à Saga la personne que vous regardez dans un arbre Geneanet, avec ses dates, lieux, parents, photos et actes."
+    "message": "Envoie à Saga la personne que vous regardez dans un arbre en ligne (Geneanet, FamilySearch), avec ses dates, lieux, parents, photos et actes."
   },
   "start": {
     "message": "Démarrer la trace"
@@ -117,10 +117,10 @@
     "message": "Sur cette page, arbre de $1"
   },
   "elsewhere": {
-    "message": "Ouvrez la page d’une personne sur Geneanet pour l’envoyer à Saga. Si elle est déjà ouverte, rechargez-la."
+    "message": "Ouvrez la page d’une personne dans un arbre en ligne, sur Geneanet ou FamilySearch, pour l’envoyer à Saga. Si elle est déjà ouverte, rechargez-la."
   },
   "noPerson": {
-    "message": "Cette page ne montre personne que Geneanet vous laisse voir. Ouvrez la fiche d’une personne, ou cliquez sur elle dans un arbre."
+    "message": "Cette page ne montre personne que le site vous laisse voir. Ouvrez la fiche d’une personne, ou cliquez sur elle dans un arbre."
   },
   "known_male": {
     "message": "Il est dans votre arbre"
@@ -156,7 +156,7 @@
     "message": "Saga n’a pas pu chercher cette personne dans votre arbre."
   },
   "more": {
-    "message": "Geneanet en dit plus : $1."
+    "message": "Cette page en dit plus : $1."
   },
   "nothingMore": {
     "message": "Rien à ajouter : tout ce que dit cette page est dans votre arbre."
@@ -210,7 +210,7 @@
     "message": "Envoyé à Saga"
   },
   "sentHow": {
-    "message": "La personne vous y attend. Vous pouvez continuer sur Geneanet."
+    "message": "La personne vous y attend. Vous pouvez continuer votre visite."
   },
   "sentMissing": {
     "message": "Images non reçues : $1."
@@ -232,5 +232,8 @@
   },
   "traceHow": {
     "message": "Cliquez sur plusieurs personnes de suite. Elles vont dans un fichier, que vous triez plus tard dans Saga."
+  },
+  "unread": {
+    "message": "Saga n’a pas pu lire cette page. Rechargez-la. Si cela continue, le site a peut-être changé, et l’extension est à mettre à jour."
   }
 }
