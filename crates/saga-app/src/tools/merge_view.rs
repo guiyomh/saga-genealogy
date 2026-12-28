@@ -15,10 +15,9 @@ use saga_usecases::merge::{
 };
 
 use crate::i18n::tr;
-use crate::person::sheet::view::colors;
 use crate::records::editor::{button, error_banner, link, matches, text_input, value};
 use crate::tools::dupes_view::DupesView;
-use crate::ui::{fonts, theme};
+use crate::ui::{colors, fonts, theme};
 
 /// The background of a line whose two values differ.
 const DIFFER: u32 = 0xfdf3e3;

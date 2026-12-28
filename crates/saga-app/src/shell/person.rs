@@ -708,17 +708,17 @@ impl Workspace {
     }
 
     /// "+ Tag" and the tag form of `owner`, when the tree can be written: the tags it has, each taken off by its cross, the name typed, the tags of the tree that match, "Create the tag" for a new name, and "Close".
-    pub(super) fn tag_marks(&self, owner: TagOwner, cx: &Context<Self>) -> sheet_view::TagMarks {
+    pub(super) fn tag_marks(&self, owner: TagOwner, cx: &Context<Self>) -> TagMarks {
         use crate::records::editor::{chip, link, matches};
         let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
-            return sheet_view::TagMarks::default();
+            return TagMarks::default();
         };
         let Some((_, query)) = self.tag_form.as_ref().filter(|(o, _)| *o == owner) else {
             let add: Navigate = Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                 this.close_sheet_menus();
                 this.open_tag_form(owner.clone(), window, cx)
             }));
-            return sheet_view::TagMarks {
+            return TagMarks {
                 add: Some(add),
                 form: None,
             };
@@ -801,7 +801,7 @@ impl Workspace {
             )
             .child(found)
             .into_any_element();
-        sheet_view::TagMarks {
+        TagMarks {
             add: None,
             form: Some(form),
         }

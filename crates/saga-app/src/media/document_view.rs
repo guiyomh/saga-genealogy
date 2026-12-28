@@ -25,8 +25,8 @@ use crate::media::imageutil;
 use crate::media::reading::{Reading, ReadingEvent};
 use crate::media::selection::{self, RESIZE_RATIO};
 use crate::person::sheet::model::MediaLine;
-use crate::person::sheet::view::thumbnail;
 use crate::records::list_view::record_card;
+use crate::ui::picture::thumbnail;
 use crate::ui::{fonts, theme};
 
 /// The height of the header.

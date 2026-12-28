@@ -12,13 +12,13 @@ use saga_usecases::event_form::{Who, split_name};
 use saga_usecases::person_form::BAPTISM_TYPES;
 
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::view::{colors, text_action};
 use crate::records::editor::{EditorEvent, button, chip, error_banner, matches, value};
 use crate::records::event_block::{
     DeathState, EventBlock, EventPage, Light, NewSource, NoteRow, OpenEvent, OpenNote, Presence,
     is_link,
 };
-use crate::ui::{fonts, theme};
+use crate::ui::text::text_action;
+use crate::ui::{colors, fonts, theme};
 
 /// The width of the labels before the fields.
 pub(crate) const LABEL_WIDTH: f32 = 104.;

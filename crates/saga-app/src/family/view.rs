@@ -7,12 +7,15 @@ use saga_model::baseobj::Handle;
 
 use crate::family::model::{ChildLine, FamilySheet, Spouse};
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::model::PersonCard;
-use crate::person::sheet::view::{
-    MediaNav, Navigate, caption, citations_line, colors, family_link, participants_line,
-    person_card, person_link,
+use crate::person::sheet::components::media::MediaNav;
+use crate::person::sheet::components::people::{
+    family_link, participants_line, person_card, person_link,
 };
-use crate::ui::{fonts, theme};
+use crate::person::sheet::components::sources::citations_line;
+use crate::person::sheet::model::PersonCard;
+use crate::ui::click::Navigate;
+use crate::ui::text::caption;
+use crate::ui::{colors, fonts, theme};
 
 /// The initials of a displayed name ("Surname, Given" gives "GS").
 fn initials(name: &str) -> String {
@@ -483,7 +486,7 @@ fn aside(
                 .flex()
                 .items_center()
                 .gap_3()
-                .child(crate::person::sheet::view::thumbnail(thumb, 56., 42.))
+                .child(crate::ui::picture::thumbnail(thumb, 56., 42.))
                 .child(
                     div()
                         .flex()
@@ -517,7 +520,7 @@ pub fn render(
     family_nav: &dyn Fn(Handle) -> Navigate,
     edit: Option<(Navigate, Navigate, Navigate)>,
     media: Option<&MediaNav>,
-    tags: crate::person::sheet::view::TagMarks,
+    tags: crate::ui::tags::TagMarks,
     width: f32,
 ) -> AnyElement {
     let wide = width >= TWO_COLUMNS;
@@ -575,11 +578,7 @@ pub fn render(
                     .border_color(rgb(colors::PRIVATE))
                     .text_size(px(13.))
                     .text_color(rgb(colors::PRIVATE))
-                    .child(crate::person::sheet::view::icon(
-                        "lock",
-                        13.,
-                        colors::PRIVATE,
-                    ))
+                    .child(crate::ui::picture::icon("lock", 13., colors::PRIVATE))
                     .child(tr("Private")),
             )
         })

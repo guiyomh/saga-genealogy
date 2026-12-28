@@ -19,14 +19,14 @@ use gpui::{
 use saga_model::baseobj::Handle;
 use saga_usecases::media::MediaPaths;
 
-use crate::i18n::{gramps, tr};
+use crate::i18n::{gramps, menu_label, tr};
 use crate::media::thumbnails::Thumbnails;
+use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
 use crate::person::sheet::model::{PersonCard, PersonSheet};
-use crate::person::sheet::view::{caption, colors, sourcing_color, sourcing_label};
-use crate::shell::menu_label;
 use crate::tree::pedigree::{MAX_GENERATIONS, MIN_GENERATIONS, Pedigree};
 use crate::tree::tree_settings::{TreeSettings, WheelColors};
-use crate::ui::{fonts, theme};
+use crate::ui::text::caption;
+use crate::ui::{colors, fonts, theme};
 
 pub use find::Found;
 use layout::{KIN_ROW, KinPlaces, PHOTO, Slot, elbow, kin_places, layout_spaced, layout_vertical};

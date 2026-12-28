@@ -9,12 +9,12 @@ use saga_model::person::Person;
 
 use crate::i18n::{gramps, tr};
 use crate::person::person_editor::{BIRTH, DEATH, PersonEditor};
-use crate::person::sheet::view::title_of_size;
 use crate::records::editor::{chip, value};
 use crate::records::form_page::{
     FormPage, action, column, field, folded_title, hint, render_block, render_note, row,
     small_field, wrap,
 };
+use crate::ui::text::title_of_size;
 
 impl PersonEditor {
     fn render_civil_status(&self, cx: &mut Context<Self>) -> AnyElement {

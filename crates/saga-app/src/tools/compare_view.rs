@@ -15,14 +15,16 @@ use saga_usecases::exchange::ImportFailure;
 
 use crate::i18n::tr;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::person::sheet::view::thumbnail;
 use crate::records::editor::{button, label, text_input};
 use crate::tools::compare::{
     CompareModel, CompareSource, CompareTab, Reply, alike_label, category_label, field_label,
     relation_label, tab_label, years_label,
 };
 use crate::tools::model::ToolId;
-use crate::tools::view::{ToolRequest, ToolsView, TreeInfo, banner, card, checkbox, muted, small};
+use crate::tools::view::{ToolRequest, ToolsView, TreeInfo, banner, card, small};
+use crate::ui::checkbox::checkbox;
+use crate::ui::picture::thumbnail;
+use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
 
 /// The height of a person in the list.

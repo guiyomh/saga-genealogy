@@ -1,7 +1,6 @@
 # The dependencies inside saga-app that `just app-check` refuses, there when it was written: the source, then what it uses. The list only gets shorter.
 media/web_media.rs shell
 person/relationship_view.rs shell
-person/sheet/view.rs shell
 places/alike_view.rs shell
 places/places_view.rs shell
 reports/view.rs shell
@@ -13,7 +12,6 @@ sharing/collaboration_view.rs shell
 sharing/joint_editing.rs shell
 sharing/joint_editing.rs shell::editor_key
 tools/view.rs shell
-tree/tree_view.rs shell
 ui/date_input.rs preferences
 ui/date_input.rs records::editor
 ui/empty_state.rs shell

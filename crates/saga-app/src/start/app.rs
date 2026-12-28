@@ -16,9 +16,9 @@ use gpui::{
 use gpui_component::Root;
 use saga_usecases::tree::OpenError;
 
-use crate::i18n::tr;
+use crate::i18n::{menu_label, tr};
 use crate::session::{self, PreparedTree};
-use crate::shell::{Workspace, menu_label};
+use crate::shell::Workspace;
 use crate::start::splash::{self, Splash};
 use crate::ui::{fonts, theme};
 

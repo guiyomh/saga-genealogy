@@ -32,7 +32,7 @@ use crate::family::family_editor::{FamilyEditor, FamilyRequest, Slot, UNION};
 use crate::family::model::{self as family, FamilySheet, family_of};
 use crate::family::reorder_editor::ReorderEditor;
 use crate::family::view as family_view;
-use crate::i18n::{gramps, tr};
+use crate::i18n::{gramps, menu_label, tr};
 use crate::media::document::{self, Document};
 use crate::media::document_view::{DocumentEvent, DocumentView};
 use crate::media::image_batch::{self, ImageBatch, Problem, Report, Wanted};
@@ -41,8 +41,11 @@ use crate::media::reading::ReadingEvent;
 use crate::media::thumbnails::Thumbnails;
 use crate::person::person_editor::PersonEditor;
 use crate::person::relationship_view::{RelationshipEvent, RelationshipView};
+use crate::person::sheet::components::actions::{FamilyEdit, HistoryFrame, SheetEdit, SheetFrame};
+use crate::person::sheet::components::media::MediaNav;
+use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
 use crate::person::sheet::model::{self as sheet, PersonSheet, Sourcing};
-use crate::person::sheet::view::{self as sheet_view, MediaNav, Navigate};
+use crate::person::sheet::view as sheet_view;
 use crate::records::editor::{
     EditorEvent, EventEditor, EventOwner, EventRequest, SectionRequest, Sections,
 };
@@ -70,6 +73,8 @@ use crate::tools::view::{ToolRequest, ToolsEvent, ToolsView};
 use crate::tree::pedigree::Pedigree;
 use crate::tree::tree_settings::WheelColors;
 use crate::tree::tree_view::{TreeEdit, TreeEvent, TreeView};
+use crate::ui::click::{MouseDownOut, Navigate};
+use crate::ui::tags::TagMarks;
 use crate::ui::{fonts, theme};
 use saga_calc::tool::recordimage::{ImageError, ImageRequest, image_request, read_manifest};
 use saga_calc::tool::recordimagebatch::{Batch, Outcome, Pace, Step, batch_site};
@@ -728,11 +733,6 @@ impl Workspace {
             alike_places: None,
         }
     }
-}
-
-/// A menu label from a Gramps msgid with a mnemonic: the translation without its underscore.
-pub fn menu_label(msgid: &str) -> String {
-    tr(msgid).replace('_', "")
 }
 
 /// The file name of a path, for the progress title.

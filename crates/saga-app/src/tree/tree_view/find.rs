@@ -13,9 +13,8 @@ use saga_model::baseobj::Handle;
 
 use super::{Pending, TreeEvent, TreeView};
 use crate::i18n::tr;
-use crate::person::sheet::view::colors;
 use crate::search::model::{Kind, SearchIndex, fold};
-use crate::ui::theme;
+use crate::ui::{colors, theme};
 
 /// The most people listed; the rest is counted.
 const LIMIT: usize = 40;

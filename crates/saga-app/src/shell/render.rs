@@ -504,7 +504,7 @@ impl Workspace {
                         .size(px(8.))
                         .flex_none()
                         .rounded_full()
-                        .bg(rgb(sheet_view::sourcing_color(sourcing))),
+                        .bg(rgb(sourcing_color(sourcing))),
                 )
                 .child(label)
         };
@@ -595,7 +595,7 @@ impl Workspace {
                             "{}, {years}, {}, {}",
                             row.label,
                             row.row.saga_id,
-                            sheet_view::sourcing_label(sourcing)
+                            sourcing_label(sourcing)
                         ))
                         .h(px(ROW_HEIGHT))
                         .px_2p5()
@@ -620,7 +620,7 @@ impl Workspace {
                                 .size(px(8.))
                                 .flex_none()
                                 .rounded_full()
-                                .bg(rgb(sheet_view::sourcing_color(sourcing))),
+                                .bg(rgb(sourcing_color(sourcing))),
                         )
                         .child(
                             div()
@@ -901,26 +901,24 @@ impl Workspace {
                                 this.edit_person(Some(person.clone()), window, cx)
                             }))
                         };
-                        let edit_family = |what: sheet_view::FamilyEdit| -> Navigate {
+                        let edit_family = |what: FamilyEdit| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                                 this.close_sheet_menus();
                                 match &what {
-                                    sheet_view::FamilyEdit::Family(h) => {
+                                    FamilyEdit::Family(h) => {
                                         this.edit_family(Some(h.clone()), window, cx)
                                     }
-                                    sheet_view::FamilyEdit::Event(h, event) => {
+                                    FamilyEdit::Event(h, event) => {
                                         this.edit_family_event(h, event, window, cx)
                                     }
-                                    sheet_view::FamilyEdit::Parents => {
+                                    FamilyEdit::Parents => {
                                         this.add_parents(&person, window, cx);
                                     }
-                                    sheet_view::FamilyEdit::Spouse => {
+                                    FamilyEdit::Spouse => {
                                         this.add_spouse(&person, window, cx);
                                     }
-                                    sheet_view::FamilyEdit::Reorder => {
-                                        this.reorder(&person, window, cx)
-                                    }
+                                    FamilyEdit::Reorder => this.reorder(&person, window, cx),
                                 }
                             }))
                         };
@@ -978,13 +976,13 @@ impl Workspace {
                                 cx.notify();
                             }))
                         };
-                        let close_add = || -> sheet_view::MouseDownOut {
+                        let close_add = || -> MouseDownOut {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.sheet_add_open = false;
                                 cx.notify();
                             }))
                         };
-                        let edit = sheet_view::SheetEdit {
+                        let edit = SheetEdit {
                             event: &edit_event,
                             person: &edit_person,
                             family: &edit_family,
@@ -1037,7 +1035,7 @@ impl Workspace {
                                 cx.notify();
                             }))
                         };
-                        let more = self.sheet_more_open.then(|| -> sheet_view::MouseDownOut {
+                        let more = self.sheet_more_open.then(|| -> MouseDownOut {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.sheet_more_open = false;
                                 cx.notify();
@@ -1096,7 +1094,7 @@ impl Workspace {
                             &family_navigate,
                             writable.then_some(&edit),
                             Some(&media),
-                            sheet_view::SheetFrame {
+                            SheetFrame {
                                 in_tree: &in_tree,
                                 reports: &reports,
                                 relationship: &relationship,
@@ -1106,7 +1104,7 @@ impl Workspace {
                                 locked: locked.is_some(),
                                 with_family: self.sheet_with_family,
                                 toggle_family,
-                                history: sheet_view::HistoryFrame {
+                                history: HistoryFrame {
                                     shown: self.sheet_with_history,
                                     toggle: toggle_history,
                                     data: self.sheet_history.as_ref(),

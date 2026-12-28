@@ -70,6 +70,11 @@ pub fn glocale() -> Arc<dyn Translation> {
     saga_i18n::glocale()
 }
 
+/// A menu label from a Gramps msgid with a mnemonic: the translation without its underscore.
+pub fn menu_label(msgid: &str) -> String {
+    tr(msgid).replace('_', "")
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

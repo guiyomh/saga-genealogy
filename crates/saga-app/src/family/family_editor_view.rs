@@ -17,14 +17,13 @@ use crate::family::family_editor::{
     CHILD_RELATIONS, FamilyEditor, FamilyRequest, Menu, Slot, UNION, event_types,
 };
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::view::{colors, title_of_size};
 use crate::records::editor::{button, matches, value};
 use crate::records::form_page::{
     FormPage, SUGGESTIONS, action, column, field, hint, render_block, render_note, row,
     suggestions, wrap,
 };
-use crate::ui::menu;
-use crate::ui::theme;
+use crate::ui::text::title_of_size;
+use crate::ui::{colors, menu, theme};
 
 /// What the list of the types says.
 fn union_label(kind: UnionKind) -> String {

@@ -32,12 +32,12 @@ use crate::media::reading::{Reading, ReadingEvent};
 use crate::media::record_image::{RecordImages, image_name, records_of};
 use crate::media::record_picture::{PictureEvent, RecordPicture};
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::person::sheet::view::thumbnail;
 use crate::records::editor::{
     EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, back_references,
     backref_section, button, class_label, error_banner, header, label, link, object_label,
     ref_section, section_card, text_input, value, wide_frame,
 };
+use crate::ui::picture::thumbnail;
 use crate::ui::theme;
 
 /// The width of the fields, and of the reading in their place.
