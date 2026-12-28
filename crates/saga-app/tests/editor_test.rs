@@ -1,19 +1,19 @@
-//! The editors in the main window, headless (`saga_app::editor`): the D7 event editor and the date field, on example.gramps.
+//! The editors in the main window, headless (`saga_app::records::editor`): the D7 event editor and the date field, on example.gramps.
 
 mod common;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
-use saga_app::datefield::{self, Qualifier};
-use saga_app::editor::{EditorEvent, EventEditor, EventRequest};
-use saga_app::event_block::{EventPage, OpenNote};
-use saga_app::family_editor::{FamilyEditor, Slot, UNION};
-use saga_app::form_page::FormPage;
-use saga_app::person_editor::PersonEditor;
-use saga_app::record_editor::{NewRepository, RecordEditor};
-use saga_app::reorder_editor::List;
+use saga_app::family::family_editor::{FamilyEditor, Slot, UNION};
+use saga_app::family::reorder_editor::List;
+use saga_app::person::person_editor::PersonEditor;
+use saga_app::records::editor::{EditorEvent, EventEditor, EventRequest};
+use saga_app::records::event_block::{EventPage, OpenNote};
+use saga_app::records::form_page::FormPage;
+use saga_app::records::record_editor::{NewRepository, RecordEditor};
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Section, Workspace};
+use saga_app::ui::datefield::{self, Qualifier};
 use saga_date::date::{Modifier, Quality};
 use saga_db::dbconst::ObjKey;
 use saga_model::citationbase::CitationBase;
@@ -297,7 +297,9 @@ fn click(selector: &'static str, cx: &mut VisualTestContext) {
 /// A new person on the page: their birth with a place of the tree chosen in the search, the link of the record and a witness, their death at a new place, a note, an attribute, private. One Undo takes everything back.
 #[gpui::test]
 async fn new_person_on_the_page(cx: &mut TestAppContext) {
-    use saga_app::person_editor::{BIRTH, DEATH, SECTION_ATTRIBUTES, SECTION_NOTES, section_of};
+    use saga_app::person::person_editor::{
+        BIRTH, DEATH, SECTION_ATTRIBUTES, SECTION_NOTES, section_of,
+    };
     use saga_model::attrbase::AttributeRootBase;
     use saga_model::attribute::AttributeRoot;
     use saga_model::datebase::DateBase;
@@ -421,7 +423,7 @@ async fn new_person_on_the_page(cx: &mut TestAppContext) {
 /// "Take off" beside an occupation, another name and a note, "Delete" on an event: what is new goes at once, a known event waits for the save, with what its event holds.
 #[gpui::test]
 async fn take_off_on_the_page(cx: &mut TestAppContext) {
-    use saga_app::person_editor::{BIRTH, DEATH};
+    use saga_app::person::person_editor::{BIRTH, DEATH};
     let (workspace, mut cx, _dir, _home) = open(cx, "editor-take-off").await;
     cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(950.)));
     let events = |cx: &VisualTestContext| {
@@ -485,7 +487,7 @@ async fn take_off_on_the_page(cx: &mut TestAppContext) {
 /// The page takes the place of the sheet: going elsewhere keeps it as a draft, which comes back; the pencil of a birth opens it on that part, and the one of another event opens the event editor.
 #[gpui::test]
 async fn the_page_and_the_sheet(cx: &mut TestAppContext) {
-    use saga_app::person_editor::{BAPTISM, BIRTH, block_of};
+    use saga_app::person::person_editor::{BAPTISM, BIRTH, block_of};
     use saga_app::shell::Section;
     let (workspace, mut cx, _dir, home) = open(cx, "editor-page-sheet").await;
     let (birth, other) = workspace.read_with(&cx, |ws, _| {
@@ -831,7 +833,7 @@ async fn parents_on_the_page(cx: &mut TestAppContext) {
 
     // A name typed and not chosen holds the save back; the mother is chosen in the list.
     let name = workspace.read_with(&cx, |ws, _| {
-        saga_app::family_editor::person_label(&ws.tree().unwrap().db, &other)
+        saga_app::family::family_editor::person_label(&ws.tree().unwrap().db, &other)
     });
     let id = name
         .rsplit('(')
@@ -1319,7 +1321,7 @@ async fn delete_and_reorder(cx: &mut TestAppContext) {
 /// The kinds of the date field: each gives its modifier and quality, and a date gives its kind back; "Or" and "Between" are both a range.
 #[test]
 fn date_field_kinds() {
-    use saga_app::date_input::{Fields, Kind};
+    use saga_app::ui::date_input::{Fields, Kind};
     use saga_date::date::{Calendar, Date, Dmy};
     let mut fields = Fields::of(&Date::new());
     assert!(fields.is_empty());
@@ -1352,7 +1354,7 @@ fn date_field_kinds() {
         fields.start
     );
     assert_eq!(
-        saga_app::date_input::month_names(Calendar::French).len(),
+        saga_app::ui::date_input::month_names(Calendar::French).len(),
         14
     );
 }
@@ -1391,7 +1393,7 @@ async fn date_field_menus(cx: &mut TestAppContext) {
 /// The preview of the date field and the sheet's civil status: the date in words, and for another calendar its Gregorian date.
 #[test]
 fn date_field_preview() {
-    use saga_app::date_input::{Fields, preview};
+    use saga_app::ui::date_input::{Fields, preview};
     use saga_date::date::{Calendar, Date, Dmy};
     saga_app::i18n::init_language("en_US");
     let mut fields = Fields::of(&Date::new());
@@ -1406,13 +1408,13 @@ fn date_field_preview() {
     fields.calendar = Calendar::Gregorian;
     fields.start = Dmy::new(0, 0, 1850, false);
     assert_eq!(
-        saga_app::date_input::gregorian(&fields.build().unwrap()),
+        saga_app::ui::date_input::gregorian(&fields.build().unwrap()),
         None
     );
     assert_eq!(
         preview(
             &fields
-                .with_kind(saga_app::date_input::Kind::About)
+                .with_kind(saga_app::ui::date_input::Kind::About)
                 .build()
                 .unwrap()
         ),

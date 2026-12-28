@@ -1,4 +1,4 @@
-//! "Download the images" of the citations ticked in the sources screen (`saga_app::image_batch`, `Workspace::download_images`, a Saga addition). The order and the pace are tested in `crates/saga-calc/tests/recordimagebatch_test.rs`. No request is made: the answers are the test's, the clock is GPUI's test clock.
+//! "Download the images" of the citations ticked in the sources screen (`saga_app::media::image_batch`, `Workspace::download_images`, a Saga addition). The order and the pace are tested in `crates/saga-calc/tests/recordimagebatch_test.rs`. No request is made: the answers are the test's, the clock is GPUI's test clock.
 
 mod common;
 
@@ -7,11 +7,11 @@ use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
-use saga_app::image_batch::{Report, Requests, Wanted, selection};
-use saga_app::list_view::{ListEvent, ListState, ListView, Row};
+use saga_app::media::image_batch::{Report, Requests, Wanted, selection};
+use saga_app::records::list_view::{ListEvent, ListState, ListView, Row};
+use saga_app::records::source_list;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
-use saga_app::source_list;
 use saga_calc::tool::recordimage::{ImageError, RecordImage};
 use saga_calc::tool::recordimagebatch::Left;
 use saga_db::dbconst::ObjKey;

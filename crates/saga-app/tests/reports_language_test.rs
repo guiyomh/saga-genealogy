@@ -3,7 +3,7 @@
 mod common;
 
 use common::{TempDir, example_db};
-use saga_app::reports::{self, Active, ReportForm};
+use saga_app::reports::model::{self as reports, Active, ReportForm};
 use saga_reports::docgen::DocFormat;
 
 #[test]

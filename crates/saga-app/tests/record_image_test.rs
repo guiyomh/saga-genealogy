@@ -1,11 +1,11 @@
-//! "Download the record's image" (`saga_app::record_image`, a Saga addition) in the detail panel of a citation whose note links to an ARK permalink: the download is offered, then the image kept is listed and shown. Keeping it is tested in `crates/saga-usecases/tests/record_image_test.rs`. No request is made: the image is synthetic.
+//! "Download the record's image" (`saga_app::media::record_image`, a Saga addition) in the detail panel of a citation whose note links to an ARK permalink: the download is offered, then the image kept is listed and shown. Keeping it is tested in `crates/saga-usecases/tests/record_image_test.rs`. No request is made: the image is synthetic.
 
 mod common;
 
 use common::{TempDir, example_db};
-use saga_app::list_view::ListModel;
-use saga_app::record_image::download_link;
-use saga_app::source_list::{self, SourceList};
+use saga_app::media::record_image::download_link;
+use saga_app::records::list_view::ListModel;
+use saga_app::records::source_list::{self, SourceList};
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::dbconst::ObjKey;
 use saga_usecases::record_image::attach;
@@ -105,7 +105,7 @@ fn the_pages_of_a_record_across_its_citations() {
     .unwrap();
     let pages = |handle: &String| {
         let citation = db.get_citation_from_handle(handle).unwrap();
-        let (pages, at) = saga_app::record_image::pages(&db, &citation);
+        let (pages, at) = saga_app::media::record_image::pages(&db, &citation);
         let names: Vec<_> = pages
             .iter()
             .map(|(file, _)| file.file_stem().unwrap().to_string_lossy().into_owned())

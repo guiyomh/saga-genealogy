@@ -43,7 +43,7 @@ def icns(svg: str) -> bytes:
 
 
 def main() -> None:
-    # The margin macOS leaves around an application's icon, as `icon_svg` of crates/saga-app/src/dock.rs.
+    # The margin macOS leaves around an application's icon, as `icon_svg` of crates/saga-app/src/start/dock.rs.
     square, margin = 'viewBox="0 0 64 64"', 'viewBox="-7.75 -7.75 79.5 79.5"'
     logo = LOGO.read_text()
     assert square in logo

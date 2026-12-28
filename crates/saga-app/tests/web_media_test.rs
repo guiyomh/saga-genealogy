@@ -1,4 +1,4 @@
-//! "Download the web images" of the media screen (`saga_app::web_media`, a Saga addition), and the reports on images still on the web. No request leaves the computer: the images are in the cache already, and the addresses are those of a closed port.
+//! "Download the web images" of the media screen (`saga_app::media::web_media`, a Saga addition), and the reports on images still on the web. No request leaves the computer: the images are in the cache already, and the addresses are those of a closed port.
 
 mod common;
 
@@ -8,11 +8,12 @@ use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
-use saga_app::list_view::{ListEvent, ListModel};
-use saga_app::media_list::MediaList;
+use saga_app::media::media_list::MediaList;
+use saga_app::media::remote_media;
+use saga_app::media::thumbnails::Thumbnails;
+use saga_app::records::list_view::{ListEvent, ListModel};
+use saga_app::session;
 use saga_app::shell::{Section, Workspace};
-use saga_app::thumbnails::Thumbnails;
-use saga_app::{remote_media, session};
 use saga_calc::tool::recordimage::ImageError;
 use saga_calc::tool::recordimagebatch::Left;
 use saga_db::generic::DbGeneric;
@@ -159,7 +160,7 @@ async fn batch(
     cx: &mut TestAppContext,
     path: &Path,
     answer: impl Fn(&str) -> Result<Vec<u8>, ImageError> + Send + Sync + 'static,
-) -> (Vec<(u64, String)>, saga_app::web_media::WebBatch) {
+) -> (Vec<(u64, String)>, saga_app::media::web_media::WebBatch) {
     cx.update(gpui_component::init);
     let window = cx
         .update(|cx| {

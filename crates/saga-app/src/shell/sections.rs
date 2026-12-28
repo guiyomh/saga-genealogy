@@ -150,7 +150,7 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return false;
         };
-        let outcome = crate::tools_view::run(&self.tools, tree, step, cx);
+        let outcome = crate::tools::view::run(&self.tools, tree, step, cx);
         if let Some(message) = outcome.changed {
             self.changed(Some(message), cx);
         }

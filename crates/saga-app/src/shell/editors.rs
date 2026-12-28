@@ -196,7 +196,7 @@ impl Workspace {
         };
         match (&back, saved) {
             (Return::Slot(family, slot), Saved::Person(handle)) => {
-                let label = crate::family_editor::person_label(&tree.db, &handle);
+                let label = crate::family::family_editor::person_label(&tree.db, &handle);
                 family.update(cx, |e, cx| e.set_person(*slot, Some((handle, label)), cx));
             }
             (Return::PersonEvents(person), Saved::Event) => {

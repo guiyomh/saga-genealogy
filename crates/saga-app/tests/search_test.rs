@@ -1,13 +1,13 @@
-//! The ⌘K search (`saga_app::search`, `saga_app::search_view`) on example.gramps: the index and its queries, then the search screen in the main window.
+//! The ⌘K search (`saga_app::search::model`, `saga_app::search::view`) on example.gramps: the index and its queries, then the search screen in the main window.
 
 mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
-use saga_app::search::{
+use saga_app::search::model::{
     Kind, RuleKind, SaveError, SearchIndex, SearchRule, apply_rules, fold, save_filter,
 };
-use saga_app::search_view::SearchPanel;
+use saga_app::search::view::SearchPanel;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Section, Workspace};
 use saga_calc::filters::FilterList;
@@ -287,7 +287,7 @@ async fn search_screen(cx: &mut TestAppContext) {
         p.entry(group.hits[0].entry).unwrap().handle.clone()
     });
     panel_do(&mut cx, &move |_, _, cx| {
-        cx.emit(saga_app::search_view::SearchEvent::Open(
+        cx.emit(saga_app::search::view::SearchEvent::Open(
             Kind::Place,
             place.clone(),
         ))

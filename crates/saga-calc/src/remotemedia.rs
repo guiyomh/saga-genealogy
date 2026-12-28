@@ -1,6 +1,6 @@
 //! The downloaded copies of the media whose path is an http(s) URL: a Saga addition (`port/notes.md`, M7).
 //!
-//! The copies are made by `saga_app::remote_media`, under the thumbnail cache; the screens and the reports read them here.
+//! The copies are made by `saga_app::media::remote_media`, under the thumbnail cache; the screens and the reports read them here.
 
 use std::path::{Path, PathBuf};
 

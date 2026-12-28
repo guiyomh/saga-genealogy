@@ -1,4 +1,4 @@
-//! The list scaffolding of the rail (`saga_app::list_view`): its state without GPUI (sort, quick filters, text filter, hierarchy), and the view headless, with a model of the test's own; the rail of eleven entries and the civil status filter of the person list (D1).
+//! The list scaffolding of the rail (`saga_app::records::list_view`): its state without GPUI (sort, quick filters, text filter, hierarchy), and the view headless, with a model of the test's own; the rail of eleven entries and the civil status filter of the person list (D1).
 
 mod common;
 
@@ -7,11 +7,13 @@ use std::rc::Rc;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
-use saga_app::empty_state::EmptyState;
-use saga_app::list_view::{Column, Detail, ListEvent, ListModel, ListState, ListView, Row};
+use saga_app::person::sheet::model::{self as sheet, Sourcing};
+use saga_app::records::list_view::{
+    Column, Detail, ListEvent, ListModel, ListState, ListView, Row,
+};
 use saga_app::session;
-use saga_app::sheet::{self, Sourcing};
 use saga_app::shell::{Section, Workspace};
+use saga_app::ui::empty_state::EmptyState;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 
@@ -289,8 +291,8 @@ async fn person_list_civil_status_filter(cx: &mut TestAppContext) {
 /// The detail of a place with coordinates draws a map of OpenStreetMap's tiles around it, taken from the cache when they are there (no download here); the zoom buttons change the tiles; a place without coordinates has no map.
 #[gpui::test]
 async fn place_detail_draws_a_map(cx: &mut TestAppContext) {
-    use saga_app::osm_map::{self, HEIGHT, WIDTH};
-    use saga_app::place_list::PlaceList;
+    use saga_app::places::osm_map::{self, HEIGHT, WIDTH};
+    use saga_app::places::place_list::PlaceList;
     init(cx);
     let dir = TempDir::new("place-map");
     let path = example_saga(&dir.file("example.saga"));
@@ -387,8 +389,8 @@ async fn place_detail_draws_a_map(cx: &mut TestAppContext) {
 /// The "Map" tab of the place list shows a marker for every place with coordinates, with the kinds of its events; a click on a marker selects the place; the legend hides a kind; the text filter keeps its places; the zoom buttons zoom. No tile is downloaded.
 #[gpui::test]
 async fn place_list_map_tab(cx: &mut TestAppContext) {
-    use saga_app::place_list::PlaceList;
-    use saga_app::place_map::{self, Kind};
+    use saga_app::places::place_list::PlaceList;
+    use saga_app::places::place_map::{self, Kind};
     init(cx);
     let dir = TempDir::new("place-map-tab");
     let path = example_saga(&dir.file("example.saga"));
@@ -479,7 +481,7 @@ async fn place_list_map_tab(cx: &mut TestAppContext) {
 /// The sheet's map is compact: framed on the person's places, its markers open nothing when clicked.
 #[gpui::test]
 async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
-    use saga_app::place_map::{MapEvent, MapPlace, PlaceMap};
+    use saga_app::places::place_map::{MapEvent, MapPlace, PlaceMap};
     init(cx);
     let _dir = TempDir::new("compact-map");
     let window = cx
@@ -537,8 +539,8 @@ async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
 /// The "Migrations" tab shows the branches of the home person: without filters nor detail panel, at the last year; a branch is hidden by a click, "Density" counts the events, "Play" starts again from the first year and stops at the last; another person can be chosen. No tile is downloaded.
 #[gpui::test]
 async fn place_list_migrations_tab(cx: &mut TestAppContext) {
-    use saga_app::migration_view::{COLORS, MigrationEvent, Mode};
-    use saga_app::place_list::PlaceList;
+    use saga_app::places::migration_view::{COLORS, MigrationEvent, Mode};
+    use saga_app::places::place_list::PlaceList;
     init(cx);
     let dir = TempDir::new("migrations-tab");
     let path = example_saga(&dir.file("example.saga"));

@@ -1,9 +1,9 @@
-//! What is drawn over the window, headless: the editors' dialog and the tree's action menu take the clicks made on them, and the views under them get none (`saga_app::editor::frame`, `saga_app::tree_view`).
+//! What is drawn over the window, headless: the editors' dialog and the tree's action menu take the clicks made on them, and the views under them get none (`saga_app::records::editor::frame`, `saga_app::tree::tree_view`).
 
 mod common;
 
-use saga_app::pedigree::Pedigree;
-use saga_app::tree_view::TreeEvent;
+use saga_app::tree::pedigree::Pedigree;
+use saga_app::tree::tree_view::TreeEvent;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -13,8 +13,8 @@ use gpui::{
     AppContext, Context, Entity, EventEmitter, IntoElement, Modifiers, ParentElement, Render,
     Styled, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
-use saga_app::editor::{self, EditorEvent};
-use saga_app::search::Kind;
+use saga_app::records::editor::{self, EditorEvent};
+use saga_app::search::model::Kind;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_usecases::edit::EventTarget;
@@ -435,7 +435,10 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
         open_sized(cx, "overlay-sheet-columns", Some(narrow)).await;
     cx.run_until_parked();
     let width = workspace.read_with(&cx, |ws, _| ws.content_width());
-    assert!(width < saga_app::sheet_view::TWO_COLUMNS, "{width}");
+    assert!(
+        width < saga_app::person::sheet::view::TWO_COLUMNS,
+        "{width}"
+    );
     let parents = cx.debug_bounds("sheet-parents").expect("the parents");
     let unions = cx.debug_bounds("sheet-unions").expect("the unions");
     assert!(unions.top() >= parents.bottom(), "the unions go below");
@@ -464,7 +467,7 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     cx.run_until_parked();
     workspace.read_with(&cx, |ws, _| {
         assert!(ws.rail_collapsed() && ws.list_collapsed());
-        assert!(ws.content_width() >= saga_app::sheet_view::TWO_COLUMNS);
+        assert!(ws.content_width() >= saga_app::person::sheet::view::TWO_COLUMNS);
     });
     let parents = cx.debug_bounds("sheet-parents").expect("the parents");
     let unions = cx.debug_bounds("sheet-unions").expect("the unions");
@@ -580,7 +583,7 @@ async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
             .life
             .iter()
             .find_map(|line| match &line.what {
-                saga_app::life::LifeWhat::Own {
+                saga_app::person::life::LifeWhat::Own {
                     event,
                     icon: "marriage",
                     spouse,
@@ -627,7 +630,7 @@ async fn the_timeline_hides_the_family(cx: &mut TestAppContext) {
         life.iter()
             .enumerate()
             .map(|(i, line)| {
-                let own = matches!(line.what, saga_app::life::LifeWhat::Own { .. });
+                let own = matches!(line.what, saga_app::person::life::LifeWhat::Own { .. });
                 (&*Box::leak(format!("life{i}").into_boxed_str()), own)
             })
             .collect()
@@ -714,7 +717,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let call = person(&mut cx).primary_name.get_call_name().to_owned();
     let surname = workspace.update_in(&mut cx, |ws, window, cx| {
         ws.open_name_form(Some(0), window, cx);
-        saga_app::editor::value(&ws.name_form().unwrap().surname, cx)
+        saga_app::records::editor::value(&ws.name_form().unwrap().surname, cx)
     });
     cx.run_until_parked();
     assert!(cx.debug_bounds("name-form-delete").is_none());
@@ -784,7 +787,7 @@ async fn the_sheet_association_form(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("association-form").is_some());
     assert!(cx.debug_bounds("association-form-delete").is_none());
     let relation = workspace.read_with(&cx, |ws, cx| {
-        saga_app::editor::value(&ws.association_form().unwrap().relation, cx)
+        saga_app::records::editor::value(&ws.association_form().unwrap().relation, cx)
     });
     assert_eq!(relation, "Godfather");
 
@@ -805,7 +808,8 @@ async fn the_sheet_association_form(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(cx.debug_bounds("association-person-0").is_some());
     let first = workspace.read_with(&cx, |ws, _| {
-        saga_app::editor::matches(&ws.association_form().unwrap().people, "Garner", 1)[0].clone()
+        saga_app::records::editor::matches(&ws.association_form().unwrap().people, "Garner", 1)[0]
+            .clone()
     });
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.set_association_person(Some(first), window, cx)

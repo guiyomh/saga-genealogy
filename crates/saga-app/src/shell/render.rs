@@ -92,7 +92,7 @@ impl Workspace {
                             .items_center()
                             .gap_2p5()
                             .child(
-                                gpui::img(crate::splash::logo())
+                                gpui::img(crate::start::splash::logo())
                                     .size(px(30.))
                                     .flex_none()
                                     .aria_label("Saga"),
@@ -231,7 +231,7 @@ impl Workspace {
                 })
                 .child(
                     svg()
-                        .path(crate::assets::icon(icon))
+                        .path(crate::ui::assets::icon(icon))
                         .size(px(16.))
                         .text_color(rgb(if enabled { theme::INK } else { theme::LINE })),
                 )
@@ -703,7 +703,7 @@ impl Workspace {
                                 .child(
                                     div()
                                         .flex_1()
-                                        .font_family(crate::fonts::TITLE)
+                                        .font_family(crate::ui::fonts::TITLE)
                                         .text_xl()
                                         .font_weight(FontWeight::SEMIBOLD)
                                         .text_color(rgb(theme::INK))
@@ -1128,8 +1128,8 @@ impl Workspace {
                             },
                         )
                     }
-                    None if crate::empty_state::is_empty_tree(self) => {
-                        crate::empty_state::render_empty_tree(self, cx)
+                    None if crate::ui::empty_state::is_empty_tree(self) => {
+                        crate::ui::empty_state::render_empty_tree(self, cx)
                     }
                     None => div()
                         .flex_1()

@@ -1,6 +1,6 @@
-//! The map of a place in the detail panel (`saga_app::osm_map`): coordinates, tiles and their cache.
+//! The map of a place in the detail panel (`saga_app::places::osm_map`): coordinates, tiles and their cache.
 
-use saga_app::osm_map::{
+use saga_app::places::osm_map::{
     self, HEIGHT, MAX_AGE, TILE, TileId, WIDTH, decimal, fresh, osm_url, tile_path, tiles, world,
 };
 
@@ -90,7 +90,7 @@ fn a_cached_tile_is_used_while_fresh() {
 /// The kinds of the markers: a stillbirth is a birth, a christening a baptism, the banns a marriage, a cremation a burial, a census another event.
 #[test]
 fn event_types_fall_into_the_kinds_of_the_markers() {
-    use saga_app::place_map::Kind;
+    use saga_app::places::place_map::Kind;
     use saga_model::eventtype::EventType;
     use saga_model::sagatype::SagaType;
     let kind = |value| Kind::of(&EventType::from_value(value));
@@ -107,7 +107,7 @@ fn event_types_fall_into_the_kinds_of_the_markers() {
 /// Framed, every point is in the map, at the largest zoom that holds them; one point alone is shown at zoom 14.
 #[test]
 fn framing_holds_every_place() {
-    use saga_app::place_map::fit;
+    use saga_app::places::place_map::fit;
     let points = [(48.8566, 2.3522), (43.2965, 5.3698), (50.6292, 3.0573)];
     let (zoom, x, y) = fit(&points, 800., 600.);
     let inside = |zoom: u8, x: f64, y: f64| {

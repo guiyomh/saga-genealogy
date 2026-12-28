@@ -1,4 +1,4 @@
-//! Where the ancestors of a person lived, year after year: what the "Migrations" tab of the places draws (`saga_app::migration_view`).
+//! Where the ancestors of a person lived, year after year: what the "Migrations" tab of the places draws (`saga_app::places::migration_view`).
 //!
 //! A Saga addition (`port/notes.md`, M9): Gramps has no map of the moves of a family over time. A branch is a grandparent of the person with all their ancestors. Its journey follows one line, from father to father (the mother when the father is not known), since all the ancestors of a branch lived in many places at once, then comes down through the parent to the person, where the branches meet; the moves of the other lines are kept beside it. Each ancestor is followed from their birth to the birth of the next one of their line, where the next one's life takes over, so that a father who died where his son no longer lived does not bring the branch back. The events of every ancestor are kept beside it, for the density.
 

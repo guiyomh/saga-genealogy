@@ -1,4 +1,4 @@
-//! The list screens D12 to D16 (`saga_app::event_list`, `place_list`, `source_list`, `media_list`, `note_list`, batch 10) on Gramps' example: the columns and their default visibility, the texts and sort keys of known rows as Gramps' tree models give them, the quick filters, the rules (Gramps' sidebar filters), the place hierarchy, the detail panels, deleting with the references and undo, adding media files; then the lists in the workspace, headless.
+//! The list screens D12 to D16 (`saga_app::records::event_list`, `place_list`, `source_list`, `media_list`, `note_list`, batch 10) on Gramps' example: the columns and their default visibility, the texts and sort keys of known rows as Gramps' tree models give them, the quick filters, the rules (Gramps' sidebar filters), the place hierarchy, the detail panels, deleting with the references and undo, adding media files; then the lists in the workspace, headless.
 
 mod common;
 
@@ -7,16 +7,16 @@ use std::path::Path;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::alike_view::AlikeEvent;
-use saga_app::event_list::EventList;
-use saga_app::list_view::{ListEvent, ListModel, ListState, Row};
-use saga_app::media_list::MediaList;
-use saga_app::note_list::{self, NoteList};
-use saga_app::place_list::PlaceList;
+use saga_app::media::media_list::MediaList;
+use saga_app::media::thumbnails::Thumbnails;
+use saga_app::places::alike_view::AlikeEvent;
+use saga_app::places::place_list::PlaceList;
+use saga_app::records::event_list::EventList;
+use saga_app::records::list_view::{ListEvent, ListModel, ListState, Row};
+use saga_app::records::note_list::{self, NoteList};
+use saga_app::records::source_list::{self, SourceList};
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Section, Workspace};
-use saga_app::source_list::{self, SourceList};
-use saga_app::thumbnails::Thumbnails;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;

@@ -1,4 +1,4 @@
-//! The D3 screen in the main window (`saga_app::exchange_view`): import into a new tree and into the open tree, export, rename. What it runs is tested in `crates/saga-usecases/tests/exchange_test.rs`.
+//! The D3 screen in the main window (`saga_app::start::exchange_view`): import into a new tree and into the open tree, export, rename. What it runs is tested in `crates/saga-usecases/tests/exchange_test.rs`.
 
 mod common;
 

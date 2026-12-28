@@ -40,9 +40,9 @@ An image kept while the citation's editor is open, or kept as a draft, is given 
 ## Code
 
 - `saga_calc::tool::recordimagebatch`: `Batch` (what to fetch next, and when), `Pace`, `batch_site`; tests in `crates/saga-calc/tests/recordimagebatch_test.rs`.
-- `saga_app::image_batch`: `selection`, `ImageBatch` and its summary, `Requests`; `Workspace::download_images` (the loop), the boxes in `list_view` (`ListState::toggle_check`); tests in `crates/saga-app/tests/image_batch_test.rs`.
+- `saga_app::media::image_batch`: `selection`, `ImageBatch` and its summary, `Requests`; `Workspace::download_images` (the loop), the boxes in `list_view` (`ListState::toggle_check`); tests in `crates/saga-app/tests/image_batch_test.rs`.
 - `saga_calc::tool::recordimage`: `image_request` (a link's manifest and canvas, or its image's address, `DIRECT_IMAGES` and `ARKOTHEQUE`), `canvas_image` and `read_manifest` (a manifest's image); tests in `crates/saga-calc/tests/recordimage_test.rs`.
 - `saga_net::recordimage`: `fetch`, `manifest` and `image` (the requests); tests in `crates/saga-net/tests/requests_test.rs`.
 - `saga_usecases::record_image`: `attach` and `keep`; test in `crates/saga-usecases/tests/record_image_test.rs`.
-- `saga_app::record_image`: `download_link`, `preview`, the error texts; the button in `list_view`'s detail panel, `ListEvent::DownloadImage`, `Workspace::download_record_image`; test in `crates/saga-app/tests/record_image_test.rs`.
-- `saga_app::record_picture`: `RecordPicture`, the images beside the fields; `record_editor::DownloadImage`, `RecordEditor::image_kept`, `Workspace::keep_record_image` and `Workspace::refresh_citation_editors`; test `a_citation_shows_the_images_of_its_record` in `crates/saga-app/tests/editors_test.rs`.
+- `saga_app::media::record_image`: `download_link`, `preview`, the error texts; the button in `list_view`'s detail panel, `ListEvent::DownloadImage`, `Workspace::download_record_image`; test in `crates/saga-app/tests/record_image_test.rs`.
+- `saga_app::media::record_picture`: `RecordPicture`, the images beside the fields; `record_editor::DownloadImage`, `RecordEditor::image_kept`, `Workspace::keep_record_image` and `Workspace::refresh_citation_editors`; test `a_citation_shows_the_images_of_its_record` in `crates/saga-app/tests/editors_test.rs`.

@@ -4,11 +4,11 @@ mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
-use saga_app::editor::{EditorEvent, SectionRequest};
-use saga_app::family_editor::FamilyEditor;
-use saga_app::media_editor::{MediaEditor, framed, region_text};
-use saga_app::note_editor::{NoteEditor, edit_styled, note_types};
-use saga_app::record_editor::{Record, RecordEditor};
+use saga_app::family::family_editor::FamilyEditor;
+use saga_app::media::media_editor::{MediaEditor, framed, region_text};
+use saga_app::records::editor::{EditorEvent, SectionRequest};
+use saga_app::records::note_editor::{NoteEditor, edit_styled, note_types};
+use saga_app::records::record_editor::{Record, RecordEditor};
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_db::dbconst::ObjKey;
@@ -569,7 +569,7 @@ impl saga_calc::tool::wikidata::PlaceLookup for FakeWikidata {
 /// "Suggest with Wikidata" in a new place: the lookup runs on its own thread, a suggestion fills the name, language, the custom type "Commune", code, coordinates, the name in Dutch, the Wikidata link and the enclosing place the tree holds by its Wikidata link; saved, the custom type is kept, and kept again when the place is edited and saved once more.
 #[gpui::test]
 async fn place_editor_suggests_with_wikidata(cx: &mut TestAppContext) {
-    use saga_app::record_editor::Suggest;
+    use saga_app::records::record_editor::Suggest;
     let (workspace, mut cx, _dir) = open(cx, "editors-suggest").await;
     let department = first(&workspace, &cx, ObjKey::Place);
     workspace.update_in(&mut cx, |ws, window, cx| {

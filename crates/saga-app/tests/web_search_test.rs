@@ -1,4 +1,4 @@
-//! "Search on other sites…" (`saga_app::web_search`, `saga_app::web_search_sites`), headless: the menu of the sheet, the panel, what leaves for the browser, and the sites in the preferences.
+//! "Search on other sites…" (`saga_app::search::web_search`, `saga_app::search::web_search_sites`), headless: the menu of the sheet, the panel, what leaves for the browser, and the sites in the preferences.
 
 mod common;
 

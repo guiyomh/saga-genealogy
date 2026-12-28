@@ -3,7 +3,7 @@
 mod common;
 
 use common::{example_db, fixture};
-use saga_app::libformatting::FormattingHelper;
+use saga_app::person::libformatting::FormattingHelper;
 
 fn setup() {
     saga_app::i18n::init_language("en_US");

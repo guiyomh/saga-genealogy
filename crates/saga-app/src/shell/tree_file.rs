@@ -312,7 +312,7 @@ impl Workspace {
         match result {
             Ok(tree) => self.set_tree(tree, window, cx),
             Err(OpenError::Locked(locked)) => {
-                let question = crate::lock_dialog::LockQuestion::new(&locked);
+                let question = crate::start::lock_dialog::LockQuestion::new(&locked);
                 self.show_dialog(Some(welcome::Dialog::Lock(question)), cx);
             }
             Err(error) => {
@@ -413,7 +413,7 @@ impl Workspace {
             return None;
         }
         self.backed_up.1 = tree.db.has_changed;
-        match crate::tools::autobackup(&mut tree.db, &tree.path, &tree.title) {
+        match crate::tools::model::autobackup(&mut tree.db, &tree.path, &tree.title) {
             Ok(path) => {
                 self.status = SharedString::from(
                     tr("Backup saved: %s").replace("%s", &path.display().to_string()),

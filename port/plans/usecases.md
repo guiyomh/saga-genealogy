@@ -68,7 +68,7 @@ Move `saga_app::exchange`; `saga_cli::arghandler`'s `cl_import` and `cl_export` 
 
 ### Step 4: the network (done, 2026-12-23)
 
-The crate `saga-net` has `WikidataLookup`, `recordimage`'s `fetch` and the downloads of `saga_app::remote_media` and `osm_map`; it alone depends on `ureq`. The port `PlaceLookup` and the reading of the answers (`Entity`, `read_manifest`) stay in `saga-calc`; the caches of the images and tiles stay in `saga-app`. No new external dependency. What was done is in `port/notes.md`, M9.
+The crate `saga-net` has `WikidataLookup`, `recordimage`'s `fetch` and the downloads of `saga_app::media::remote_media` and `osm_map`; it alone depends on `ureq`. The port `PlaceLookup` and the reading of the answers (`Entity`, `read_manifest`) stay in `saga-calc`; the caches of the images and tiles stay in `saga-app`. No new external dependency. What was done is in `port/notes.md`, M9.
 
 ### Step 5: the LDS temples (done, 2026-12-23)
 

@@ -6,10 +6,10 @@ mod common;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::app::{self, OpenPreferences, SagaApp};
 use saga_app::preferences::{self, Page, Panel};
 use saga_app::session;
 use saga_app::shell::Workspace;
+use saga_app::start::app::{self, OpenPreferences, SagaApp};
 use saga_db::dbconst::ObjKey;
 use saga_model::person::Gender;
 
@@ -530,7 +530,7 @@ async fn the_age_precision(cx: &mut TestAppContext) {
         ws.read_with(cx, |ws, _| {
             let db = &ws.tree().unwrap().db;
             let handle = ws.selected().unwrap().to_owned();
-            saga_app::sheet::PersonSheet::build(db, &handle)
+            saga_app::person::sheet::model::PersonSheet::build(db, &handle)
                 .unwrap()
                 .vitals
                 .iter()
@@ -555,7 +555,7 @@ async fn the_calendar_on_input(cx: &mut TestAppContext) {
     let _kept = Setting::new("preferences.calendar-format-input", 3i64);
     let mut calendar = |date: Date| {
         let input = cx.update(|window, cx| {
-            cx.new(|cx| saga_app::date_input::DateInput::new(&date, "test-date", window, cx))
+            cx.new(|cx| saga_app::ui::date_input::DateInput::new(&date, "test-date", window, cx))
         });
         input.read_with(&cx, |input, cx| input.fields(cx).calendar)
     };
@@ -573,7 +573,7 @@ async fn the_status_bar(cx: &mut TestAppContext) {
     let father = ws.update(&mut cx, |ws, cx| {
         let db = &ws.tree().unwrap().db;
         let home = db.get_default_handle().unwrap();
-        let sheet = saga_app::sheet::PersonSheet::build(db, &home).unwrap();
+        let sheet = saga_app::person::sheet::model::PersonSheet::build(db, &home).unwrap();
         let father = sheet.parents[0].father.clone().unwrap().handle;
         ws.select(&father, cx);
         father
@@ -605,7 +605,7 @@ fn add_a_burial(cx: &mut VisualTestContext, ws: &gpui::Entity<Workspace>) {
         if let Some(saga_app::shell::OpenEditor::Event(e)) = ws.editor().cloned() {
             e.update(cx, |e, cx| {
                 e.set_type(saga_model::eventtype::EventType::BURIAL, cx);
-                cx.emit(saga_app::editor::EditorEvent::Save { another: false })
+                cx.emit(saga_app::records::editor::EditorEvent::Save { another: false })
             });
         }
     });
@@ -680,7 +680,7 @@ async fn the_symbols_of_the_cards(cx: &mut TestAppContext) {
         ws.read_with(cx, |ws, _| {
             let db = &ws.tree().unwrap().db;
             let person = db.get_person_from_handle(ws.selected().unwrap()).unwrap();
-            saga_app::sheet::card(db, &person)
+            saga_app::person::sheet::model::card(db, &person)
         })
     };
     assert_eq!(years(&cx).years, "1855–1911");
@@ -688,14 +688,15 @@ async fn the_symbols_of_the_cards(cx: &mut TestAppContext) {
     let _death = Setting::new("utf8.death-symbol", 12i64);
     assert_eq!(years(&cx).years, "* 1855  \u{271d} 1911");
     assert_eq!(years(&cx).birth_year, "1855");
-    let helper = saga_app::libformatting::FormattingHelper::new();
+    let helper = saga_app::person::libformatting::FormattingHelper::new();
     assert_eq!(helper.gender_symbols(), ("\u{2642}", "\u{2640}"));
 }
 
 /// The boxes of the tree: Saga's palette, except for a colour the user changed.
 #[test]
 fn the_colours_of_the_tree() {
-    use saga_app::{graph_colors, theme};
+    use saga_app::tree::graph_colors;
+    use saga_app::ui::theme;
     let _global = one_at_a_time();
     let own = theme::tree_box(true, Gender::Male);
     assert_eq!(graph_colors::tree_box(true, Gender::Male), own);

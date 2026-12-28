@@ -32,7 +32,7 @@ impl Workspace {
         }
     }
 
-    /// "Download the record's image": fetch it on a background thread, then keep it as a media object of the citation (`crate::record_image`).
+    /// "Download the record's image": fetch it on a background thread, then keep it as a media object of the citation (`crate::media::record_image`).
     pub fn download_record_image(
         &mut self,
         citation: Handle,
@@ -242,7 +242,7 @@ impl Workspace {
                 };
                 return (
                     outcome,
-                    Report::Failed(crate::record_image::error_text(&error)),
+                    Report::Failed(crate::media::record_image::error_text(&error)),
                 );
             }
         };
@@ -321,7 +321,7 @@ impl Workspace {
             Ok(image) => saga_usecases::record_image::attach(&mut tree.db, citation, link, &image),
             Err(error) => {
                 log::warn!("record image of {link}: {error:?}");
-                Err(crate::record_image::error_dialog(&error))
+                Err(crate::media::record_image::error_dialog(&error))
             }
         };
         let kept = self.saved(result, window, cx);

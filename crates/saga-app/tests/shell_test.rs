@@ -6,8 +6,8 @@ use common::{TempDir, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{ListItem, Section, Workspace};
-use saga_app::splash::Splash;
-use saga_app::tree_view::TreeEvent;
+use saga_app::start::splash::Splash;
+use saga_app::tree::tree_view::TreeEvent;
 
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
@@ -228,7 +228,7 @@ async fn family_and_tree_views(cx: &mut TestAppContext) {
         }
     });
     tree_view.read_with(&cx, |view, _| {
-        assert_eq!(view.zoom(), saga_app::tree_view::MAX_ZOOM)
+        assert_eq!(view.zoom(), saga_app::tree::tree_view::MAX_ZOOM)
     });
     // The action menu opens the sheet.
     tree_view.update(&mut cx, |view, cx| {
@@ -281,13 +281,13 @@ async fn splash_shows_the_step(cx: &mut TestAppContext) {
 /// The application's set-up (actions, shortcuts, menus) runs: the shortcuts parse on this platform.
 #[gpui::test]
 fn app_init_runs(cx: &mut TestAppContext) {
-    cx.update(saga_app::app::init);
+    cx.update(saga_app::start::app::init);
     cx.update(|cx| {
         let bindings = cx.key_bindings();
         let bindings = bindings.borrow();
         assert!(
             bindings
-                .bindings_for_action(&saga_app::app::OpenTree)
+                .bindings_for_action(&saga_app::start::app::OpenTree)
                 .next()
                 .is_some()
         );

@@ -149,12 +149,12 @@ impl Workspace {
         }
     }
 
-    /// Copy the open tree before an import into it, as before a repair (`crate::tools::backup`: a dated `.saga` file that Saga never removes), and tell the import screen where the copy is. `false`, with a message, when the copy could not be made.
+    /// Copy the open tree before an import into it, as before a repair (`crate::tools::model::backup`: a dated `.saga` file that Saga never removes), and tell the import screen where the copy is. `false`, with a message, when the copy could not be made.
     pub fn backup_before_import(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         let Some(tree) = self.tree.as_mut() else {
             return false;
         };
-        match crate::tools::backup(&mut tree.db, &tree.path, &tree.title) {
+        match crate::tools::model::backup(&mut tree.db, &tree.path, &tree.title) {
             Ok(copy) => {
                 self.exchange
                     .update(cx, |panel, _| panel.backup = Some(copy));

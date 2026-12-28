@@ -1,4 +1,4 @@
-//! A tree shared between computers (`saga_app::collaboration`), in the main window, headless: one window shares its tree with a guest of `saga_net::share`, then joins the tree another host shares.
+//! A tree shared between computers (`saga_app::sharing::collaboration`), in the main window, headless: one window shares its tree with a guest of `saga_net::share`, then joins the tree another host shares.
 
 mod common;
 
@@ -10,10 +10,10 @@ use std::time::Duration;
 
 use common::TempDir;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::choice_view;
-use saga_app::collaboration::CollaborationDialog;
-use saga_app::editor::EditorEvent;
+use saga_app::records::editor::EditorEvent;
 use saga_app::session;
+use saga_app::sharing::choice_view;
+use saga_app::sharing::collaboration::CollaborationDialog;
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_db::DbGeneric;
 use saga_db::changes::{Change, ObjectChange};

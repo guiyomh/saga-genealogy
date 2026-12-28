@@ -1,4 +1,4 @@
-//! The Tools section (`saga_app::tools`, `saga_app::tools_view`): Saga's tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
+//! The Tools section (`saga_app::tools::model`, `saga_app::tools::view`): Saga's tools in their groups, what "Repair the tree" proposes, then corrects, and the backup made first, the marks of "Verify the Data" kept between runs, "Remove Unused Objects" and its undo, the loops found with the inconsistencies, the relationship asked from the person sheet, each checked against what `saga-calc` returns on Gramps' example; then the screens in the main window.
 
 mod common;
 
@@ -8,10 +8,10 @@ use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
-use saga_app::tools::{
-    self, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
+use saga_app::tools::model::{
+    self as tools, NormalizeRow, NormalizeTab, ToolId, UnusedModel, VerifyModel, backup_name,
 };
-use saga_app::tools_view::{Screen, ToolRequest};
+use saga_app::tools::view::{Screen, ToolRequest};
 use saga_calc::tool::findloop::FindLoop;
 use saga_calc::tool::removeunused::collect_unused;
 use saga_calc::tool::verify::{Verify, VerifyOptions};
@@ -544,7 +544,7 @@ async fn repair_rebuilds_the_indexes(cx: &mut TestAppContext) {
 /// "Repair the tree" from the window: Verify proposes the corrections and changes nothing; once the user agrees, the backup, the corrections, and what was done.
 #[gpui::test]
 async fn repair_proposes_then_corrects(cx: &mut TestAppContext) {
-    use saga_app::repair;
+    use saga_app::tools::repair;
     let dir = TempDir::new("tools-check");
     let path = example_saga(&dir.file("example.saga"));
     {
@@ -832,8 +832,11 @@ async fn normalize_sources_previews_then_applies(cx: &mut TestAppContext) {
 fn the_sheet_reads_the_link_notes() {
     use saga_calc::tool::normalizesources::link_note;
     let note = link_note(&format!("A record\n{ARK_A}"), ARK_A);
-    assert_eq!(saga_app::sheet::note_links(&note), vec![ARK_A.to_owned()]);
-    assert!(saga_app::sheet::note_links(&Note::new(ARK_A)).is_empty());
+    assert_eq!(
+        saga_app::person::sheet::model::note_links(&note),
+        vec![ARK_A.to_owned()]
+    );
+    assert!(saga_app::person::sheet::model::note_links(&Note::new(ARK_A)).is_empty());
 }
 
 /// "Verify the Data": the long labels wrap and every stepper stays inside the options card.
@@ -866,9 +869,9 @@ async fn verify_options_fit_their_card(cx: &mut TestAppContext) {
 fn every_tool_has_an_icon() {
     use gpui::AssetSource;
     for info in &tools::TOOLS {
-        let path = saga_app::assets::icon(info.id.icon());
+        let path = saga_app::ui::assets::icon(info.id.icon());
         assert!(
-            saga_app::assets::Assets.load(&path).unwrap().is_some(),
+            saga_app::ui::assets::Assets.load(&path).unwrap().is_some(),
             "{path}"
         );
     }
@@ -938,7 +941,7 @@ impl saga_calc::tool::wikidata::PlaceLookup for FakePlaces {
 /// "Normalise places" from the window: the lookup runs on its own thread and writes nothing, the preview shows the hierarchy with the flat places under the commune they become, Apply writes it in one change that Undo takes back.
 #[gpui::test]
 async fn normalize_places_previews_then_applies(cx: &mut TestAppContext) {
-    use saga_app::tools::PlacesRow;
+    use saga_app::tools::model::PlacesRow;
     use saga_model::place::Place;
     let dir = TempDir::new("tools-places");
     let path = example_saga(&dir.file("example.saga"));
@@ -1073,7 +1076,7 @@ fn the_lookup_says_where_it_stands_and_why_it_waits() {
 /// "Find duplicate records" from the window: the search writes nothing and ticks only the citations that are surely one record; a number given in the hierarchy's panel makes the search again; Merge merges the ticked ones in one change that Undo takes back.
 #[gpui::test]
 async fn duplicate_records_are_merged_after_a_choice(cx: &mut TestAppContext) {
-    use saga_app::tools::RecordsRow;
+    use saga_app::tools::model::RecordsRow;
     use saga_calc::tool::duplicaterecords::GroupKind;
     use saga_model::citation::Citation;
     let dir = TempDir::new("tools-records");
@@ -1209,7 +1212,7 @@ async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
             cx.notify();
             let model = v.records.as_ref().unwrap();
             model.rows(kind).iter().position(|row| match row {
-                saga_app::tools::RecordsRow::Citation(g, c) => {
+                saga_app::tools::model::RecordsRow::Citation(g, c) => {
                     model.groups[*g].citations[*c].page.place == page
                 }
                 _ => false,
@@ -1234,7 +1237,7 @@ async fn a_duplicate_record_opens_what_it_cites(cx: &mut TestAppContext) {
 /// "Add the images from Geneanet" from the window: reading the file writes nothing and ticks what is sure; the user says who the others are; Add writes the images ticked in one change that Undo takes back. The file and the tree are of an invented family.
 #[gpui::test]
 async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) {
-    use saga_app::tools::GeneanetRow;
+    use saga_app::tools::model::GeneanetRow;
     let dir = TempDir::new("tools-geneanet");
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-calc/tests/data");
     let path = dir.file("tree.saga");
@@ -1324,7 +1327,7 @@ async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) 
 /// "Compare with another tree", a Saga addition: another file is refused with words, the people of both trees come ticked and the absent ones not, a relative ticked beside a person is ticked among the absent, and Add is one change.
 #[gpui::test]
 async fn another_tree_is_compared_and_what_is_ticked_is_added(cx: &mut TestAppContext) {
-    use saga_app::compare::{CompareSource, CompareTab, Reply};
+    use saga_app::tools::compare::{CompareSource, CompareTab, Reply};
     let dir = TempDir::new("tools-compare");
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("../saga-calc/tests/data");
     let path = dir.file("tree.saga");
