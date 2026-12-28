@@ -11,12 +11,14 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ### Corrections
 
+- **L'histoire des lieux** est demandée au nouveau service de recherche de Wikidata : l'ancien, qui ferme en juin 2027, refusait presque toutes les demandes de Saga. Si Wikidata demande un jour d'attendre, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
 - Une source ou une citation dont l'enregistrement a été refusé, puis refait, n'a plus sa note en double.
 - Un arbre qu'un import n'a pas pu lire reste ouvert tel qu'il était, là où il pouvait se retrouver vide et verrouillé.
 - **Vérifier et réparer** qui s'arrête sur une erreur ne change rien ; auparavant, la moitié de ses corrections pouvait être écrite par le changement suivant.
 - **Annuler** qui échoue laisse le changement à annuler, et le dit.
 - Un arbre fermé par une erreur ne reste plus verrouillé.
 - Une fiche illisible est signalée comme une erreur du fichier, et non comme une fiche absente.
+- Si Saga n'arrive pas à lire une partie de l'arbre ouvert, un bandeau rouge le dit tout de suite en haut de la fenêtre, avec l'erreur. Auparavant la liste était seulement plus courte, et l'erreur n'apparaissait qu'à la fermeture.
 - Une personne retirée d'un arbre partagé l'apprend en enregistrant, au lieu de « la connexion est perdue ».
 - Les réglages du partage (`sharing.json`) devenus illisibles sont mis de côté au lieu d'être remplacés par des réglages vides.
 - En ligne de commande, un rapport demandé avec 0 génération est fait avec une seule ; un export, un rapport ou un outil qui échoue termine la commande avec le code 1, pour qu'un script le sache.

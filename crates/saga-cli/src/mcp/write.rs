@@ -57,7 +57,7 @@ const TITLES: [&str; 14] = [
     "Attach",
 ];
 
-pub fn exists(name: &str) -> bool {
+pub(super) fn exists(name: &str) -> bool {
     name == SAVE || PREPARE.contains(&name)
 }
 
@@ -214,7 +214,7 @@ fn description(name: &str) -> &'static str {
 }
 
 /// The tools that change the tree, for `tools/list`.
-pub fn list() -> Vec<Value> {
+pub(super) fn list() -> Vec<Value> {
     let mut tools: Vec<Value> = PREPARE
         .iter()
         .zip(TITLES)
@@ -261,7 +261,7 @@ struct Prepared {
 }
 
 /// The changes of one run of the server.
-pub struct Writer<'a> {
+pub(super) struct Writer<'a> {
     path: &'a Path,
     shown: Shown,
     /// By number, from 1; `None` once saved.
@@ -271,7 +271,7 @@ pub struct Writer<'a> {
 }
 
 impl<'a> Writer<'a> {
-    pub fn new(path: &'a Path, shown: Shown) -> Self {
+    pub(super) fn new(path: &'a Path, shown: Shown) -> Self {
         Writer {
             path,
             shown,
@@ -281,7 +281,7 @@ impl<'a> Writer<'a> {
     }
 
     /// The result of `tools/call`.
-    pub fn call(&mut self, name: &str, arguments: &Value) -> Value {
+    pub(super) fn call(&mut self, name: &str, arguments: &Value) -> Value {
         let answer = if name == SAVE {
             self.save(arguments)
         } else {

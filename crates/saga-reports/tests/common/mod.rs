@@ -11,7 +11,7 @@ use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
 /// `data/tests/example.gramps`, imported once per test thread (a `DbGeneric` is not `Sync`).
-pub fn example_db() -> &'static DbGeneric {
+pub(crate) fn example_db() -> &'static DbGeneric {
     thread_local! {
         static DB: &'static DbGeneric = Box::leak(Box::new({
             let example = Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -26,7 +26,7 @@ pub fn example_db() -> &'static DbGeneric {
 }
 
 /// A fixture of `crates/saga-reports/tests/data/`.
-pub fn fixture(name: &str) -> Value {
+pub(crate) fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/data")
         .join(name);
@@ -60,7 +60,7 @@ fn saga_ids(value: Value) -> Value {
 }
 
 /// Give the display formats of a tree's menu Gramps' letters, "b.", "d." and "m.", where Saga's defaults have symbols (`port/notes.md`, M8).
-pub fn gramps_letters(menu: &mut Menu) {
+pub(crate) fn gramps_letters(menu: &mut Menu) {
     // The birthday report of Gramps starts with the living people only.
     if menu.get_option_by_name("death_anniversaries").is_some() {
         menu.set_value("alive", PyValue::Bool(true));
@@ -88,7 +88,7 @@ pub fn gramps_letters(menu: &mut Menu) {
 }
 
 /// Gramps' record as Saga writes it (`port/notes.md`, M8, the footer of the birthday report and the calendar): the default footer "Produced with Gramps" is "Produced with Saga", and Gramps' homepage, the default third line, is empty, so the birthday report writes no paragraph for it; "Gramps ID" of the Place report is "ID".
-pub fn saga_footer(value: Value) -> Value {
+pub(crate) fn saga_footer(value: Value) -> Value {
     match value {
         Value::String(text) if text == "http://gramps-project.org/" => Value::String(String::new()),
         // Gramps' footer and its translations, alone or as a line of a plain text document, where the shorter line, centred, has one more space before it.
@@ -161,7 +161,7 @@ pub fn saga_footer(value: Value) -> Value {
 }
 
 /// A Python value as `json.dumps` writes it.
-pub fn py_json(value: &PyValue) -> Value {
+pub(crate) fn py_json(value: &PyValue) -> Value {
     match value {
         PyValue::None => Value::Null,
         PyValue::Bool(b) => json!(b),
@@ -181,7 +181,7 @@ pub fn py_json(value: &PyValue) -> Value {
 }
 
 /// Fail with every difference at once.
-pub fn report(section: &str, failures: &[String]) {
+pub(crate) fn report(section: &str, failures: &[String]) {
     assert!(
         failures.is_empty(),
         "{section}: {} differences\n{}",
@@ -191,12 +191,12 @@ pub fn report(section: &str, failures: &[String]) {
 }
 
 /// `[value, description]` pairs of an enumerated option.
-pub fn items_json(items: &[(PyValue, String)]) -> Value {
+pub(crate) fn items_json(items: &[(PyValue, String)]) -> Value {
     Value::Array(items.iter().map(|(v, d)| json!([py_json(v), d])).collect())
 }
 
 /// `option_json` of the oracle.
-pub fn option_json(name: &str, option: &MenuOption) -> Value {
+pub(crate) fn option_json(name: &str, option: &MenuOption) -> Value {
     let mut out = json!({
         "name": name,
         "class": option.kind.class_name(),
@@ -235,7 +235,7 @@ pub fn option_json(name: &str, option: &MenuOption) -> Value {
 }
 
 /// `menu_json` of the oracle.
-pub fn menu_json(menu: &Menu) -> Value {
+pub(crate) fn menu_json(menu: &Menu) -> Value {
     Value::Array(
         menu.get_categories()
             .iter()
@@ -265,7 +265,7 @@ pub fn menu_json(menu: &Menu) -> Value {
 }
 
 /// A JSON value of a fixture as the Python value it was.
-pub fn py_value(value: &Value) -> PyValue {
+pub(crate) fn py_value(value: &Value) -> PyValue {
     match value {
         Value::Bool(b) => PyValue::Bool(*b),
         Value::Number(n) if n.is_i64() => PyValue::Int(n.as_i64().unwrap()),
@@ -277,14 +277,14 @@ pub fn py_value(value: &Value) -> PyValue {
 }
 
 /// What a text report wrote: its calls, its plain text and its error, as `port/tools/oracle/textreport_lib.py` records them.
-pub struct TextRun {
+pub(crate) struct TextRun {
     pub calls: Value,
     pub txt: Option<String>,
     pub error: Option<(String, String)>,
 }
 
 /// A text report's `write_report`, as the reports of `saga_reports::textreport` take it.
-pub type WriteReport = dyn Fn(
+pub(crate) type WriteReport = dyn Fn(
     &dyn saga_calc::dbread::ReadDb,
     &Menu,
     &[saga_calc::display_name::NameFormat],
@@ -292,7 +292,7 @@ pub type WriteReport = dyn Fn(
 ) -> Result<(), saga_reports::report::ReportError>;
 
 /// Run a text report on example.gramps as `textreport_lib.run_text_report` does: the options set from `changes`, the report's default style sheet, A4 portrait, once on a recording document and once in plain text.
-pub fn run_text_report(
+pub(crate) fn run_text_report(
     class: &dyn saga_reports::report::options::OptionsClass,
     name: &str,
     changes: &Value,
@@ -302,7 +302,7 @@ pub fn run_text_report(
 }
 
 /// [`run_text_report`] on the tree `db`.
-pub fn run_text_report_on(
+pub(crate) fn run_text_report_on(
     db: &DbGeneric,
     class: &dyn saga_reports::report::options::OptionsClass,
     name: &str,
@@ -361,7 +361,7 @@ pub fn run_text_report_on(
 }
 
 /// Compare every run of a text report fixture with Saga's; the failures, each with the first call or line that differs.
-pub fn compare_text_runs(
+pub(crate) fn compare_text_runs(
     fixture_name: &str,
     class: &dyn saga_reports::report::options::OptionsClass,
     name: &str,
@@ -372,7 +372,7 @@ pub fn compare_text_runs(
 }
 
 /// [`compare_text_runs`] of the runs `runs` of a fixture, on the tree `db`.
-pub fn compare_text_runs_on(
+pub(crate) fn compare_text_runs_on(
     db: &DbGeneric,
     runs: &Value,
     class: &dyn saga_reports::report::options::OptionsClass,
@@ -436,7 +436,7 @@ pub fn compare_text_runs_on(
 }
 
 /// `textreport_lib.styles_json` of the oracle: the paragraph, table and cell styles of `sheet`, by name, with Gramps' integer sizes and boolean borders as numbers.
-pub fn styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
+pub(crate) fn styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
     let mut para = serde_json::Map::new();
     for name in sheet.get_paragraph_style_names() {
         let p = sheet.get_paragraph_style(&name).unwrap();
@@ -504,7 +504,7 @@ pub fn styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
 }
 
 /// Numbers and booleans as floats, to compare Python's integers, floats and booleans with Saga's.
-pub fn numbers(v: &Value) -> Value {
+pub(crate) fn numbers(v: &Value) -> Value {
     match v {
         Value::Bool(b) => json!(i64::from(*b) as f64),
         Value::Number(n) => json!(n.as_f64().unwrap()),
@@ -517,6 +517,6 @@ pub fn numbers(v: &Value) -> Value {
 }
 
 /// The paragraph styles of a style sheet as the oracles' `styles_dump` writes them: font, header level, alignment, borders, margins, padding, background, description.
-pub fn paragraph_styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
+pub(crate) fn paragraph_styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
     styles_json(sheet)["para"].clone()
 }

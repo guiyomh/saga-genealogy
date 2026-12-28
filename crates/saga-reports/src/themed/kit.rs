@@ -15,7 +15,7 @@ use super::{BookLook, Chapter};
 
 /// A name of the index and the pages that mention it, from 0.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Mention {
+pub(super) struct Mention {
     pub name: String,
     /// The years of the life, when another person has the same name.
     pub years: Option<String>,
@@ -24,7 +24,7 @@ pub struct Mention {
 
 /// What a page may ask of the book around it.
 #[derive(Clone, Copy)]
-pub struct Cx<'a> {
+pub(super) struct Cx<'a> {
     pub words: Words<'a>,
     /// The title of the book.
     pub book: &'a str,
@@ -42,21 +42,21 @@ pub struct Cx<'a> {
 
 impl Cx<'_> {
     /// The page where the book tells the most about a person, from 0.
-    pub fn page_of(&self, handle: &str) -> Option<usize> {
+    pub(super) fn page_of(&self, handle: &str) -> Option<usize> {
         ["s", "f", "d"]
             .iter()
             .find_map(|kind| self.marks.get(&format!("{kind}:{handle}")).copied())
     }
 
     /// "page 23"; empty for someone who has no page.
-    pub fn page_text(&self, person: &Person) -> String {
+    pub(super) fn page_text(&self, person: &Person) -> String {
         self.page_of(&person.handle).map_or(String::new(), |page| {
             self.words.with("page %s", &(page + 1).to_string())
         })
     }
 
     /// "47,26° nord · 0,08° ouest".
-    pub fn coordinates(&self, (lat, long): (f64, f64)) -> String {
+    pub(super) fn coordinates(&self, (lat, long): (f64, f64)) -> String {
         let w = &self.words;
         let of = |v: f64, plus: &str, minus: &str| {
             let sep = if w.code.starts_with("en") { "." } else { "," };
@@ -70,13 +70,13 @@ impl Cx<'_> {
         )
     }
 
-    pub fn link_to(&self, person: &Person) -> Option<Link> {
+    pub(super) fn link_to(&self, person: &Person) -> Option<Link> {
         self.page_of(&person.handle).map(Link::Page)
     }
 }
 
 /// The node, with the person in the index.
-pub fn indexed(node: Node, person: &Person) -> Node {
+pub(super) fn indexed(node: Node, person: &Person) -> Node {
     if person.key.is_empty() {
         node
     } else {
@@ -86,7 +86,7 @@ pub fn indexed(node: Node, person: &Person) -> Node {
 
 /// How a text looks: its font, its size, its colour and the height of its lines.
 #[derive(Debug, Clone, Copy)]
-pub struct Type {
+pub(super) struct Type {
     pub font: FontId,
     pub size: f32,
     pub color: Color,
@@ -95,7 +95,7 @@ pub struct Type {
 }
 
 impl Type {
-    pub const fn new(font: FontId, size: f32, color: Color, line: f32) -> Type {
+    pub(super) const fn new(font: FontId, size: f32, color: Color, line: f32) -> Type {
         Type {
             font,
             size,
@@ -104,7 +104,7 @@ impl Type {
         }
     }
 
-    pub fn span(&self, text: &str) -> Span {
+    pub(super) fn span(&self, text: &str) -> Span {
         Span {
             text: text.to_owned(),
             font: self.font,
@@ -115,32 +115,32 @@ impl Type {
         }
     }
 
-    pub fn t(&self, content: &str) -> Node {
+    pub(super) fn t(&self, content: &str) -> Node {
         self.linked(content, None)
     }
 
-    pub fn linked(&self, content: &str, link: Option<Link>) -> Node {
+    pub(super) fn linked(&self, content: &str, link: Option<Link>) -> Node {
         let mut span = self.span(content);
         span.link = link;
         text(vec![span], self.size * self.line)
     }
 
-    pub fn spans(&self, spans: Vec<Span>) -> Node {
+    pub(super) fn spans(&self, spans: Vec<Span>) -> Node {
         text(spans, self.size * self.line)
     }
 
-    pub fn color(mut self, color: Color) -> Type {
+    pub(super) fn color(mut self, color: Color) -> Type {
         self.color = color;
         self
     }
 
-    pub fn size(mut self, size: f32) -> Type {
+    pub(super) fn size(mut self, size: f32) -> Type {
         self.size = size;
         self
     }
 
     /// The size, made smaller until `content` holds in `lines` lines of `room`.
-    pub fn fitted(mut self, content: &str, room: f32, lines: usize) -> Type {
+    pub(super) fn fitted(mut self, content: &str, room: f32, lines: usize) -> Type {
         let least = self.size * 0.4;
         while self.size > least {
             let words = content.split_whitespace();
@@ -154,14 +154,14 @@ impl Type {
         self
     }
 
-    pub fn measure(&self, content: &str) -> f32 {
+    pub(super) fn measure(&self, content: &str) -> f32 {
         width(content, self.font, self.size / MM_PER_PT)
     }
 }
 
 /// The three cuts of a running text, and the colour of the numbers of its sources.
 #[derive(Debug, Clone, Copy)]
-pub struct Prose {
+pub(super) struct Prose {
     pub plain: Type,
     pub bold: FontId,
     pub italic: FontId,
@@ -169,7 +169,7 @@ pub struct Prose {
 }
 
 impl Prose {
-    pub fn spans(&self, p: &Para) -> Vec<Span> {
+    pub(super) fn spans(&self, p: &Para) -> Vec<Span> {
         let mut spans: Vec<Span> = p
             .pieces
             .iter()
@@ -194,12 +194,12 @@ impl Prose {
         spans
     }
 
-    pub fn p(&self, p: &Para) -> Node {
+    pub(super) fn p(&self, p: &Para) -> Node {
         self.plain.spans(self.spans(p))
     }
 
     /// The text followed by the numbers of its sources.
-    pub fn cited(&self, content: &str, sources: &str) -> Vec<Span> {
+    pub(super) fn cited(&self, content: &str, sources: &str) -> Vec<Span> {
         let mut spans = vec![self.plain.span(content)];
         if !sources.is_empty() {
             let mut span = self.plain.span(sources);
@@ -214,7 +214,7 @@ impl Prose {
 }
 
 /// The nodes in rows of `columns`, a row at a time so that a long list goes on over the pages.
-pub fn rows(columns: usize, gap_x: f32, gap_y: f32, nodes: Vec<Node>) -> Vec<Node> {
+pub(super) fn rows(columns: usize, gap_x: f32, gap_y: f32, nodes: Vec<Node>) -> Vec<Node> {
     let mut out = Vec::new();
     let mut nodes = nodes.into_iter().peekable();
     while nodes.peek().is_some() {
@@ -228,13 +228,13 @@ pub fn rows(columns: usize, gap_x: f32, gap_y: f32, nodes: Vec<Node>) -> Vec<Nod
 
 /// The shape a picture is cut to.
 #[derive(Debug, Clone, Copy, PartialEq)]
-pub enum Shape {
+pub(super) enum Shape {
     Round(f32),
     Oval,
 }
 
 impl Shape {
-    pub fn path(self, r: Rect) -> Path {
+    pub(super) fn path(self, r: Rect) -> Path {
         match self {
             Shape::Round(0.0) => Path::rect(r),
             Shape::Round(radius) => Path::rounded_rect(r, radius),
@@ -244,7 +244,7 @@ impl Shape {
 }
 
 /// The photograph, covering `r`.
-pub fn cover(photo: &Photo, r: Rect) -> Item {
+pub(super) fn cover(photo: &Photo, r: Rect) -> Item {
     let (left, top, w, h) = photo.shown();
     let scale = (r.width / w.max(1.0)).max(r.height / h.max(1.0));
     let x = r.x + r.width / 2.0 - (left + w / 2.0) * scale;
@@ -258,7 +258,7 @@ pub fn cover(photo: &Photo, r: Rect) -> Item {
 }
 
 /// The photograph, covering a box.
-pub fn photo(photo: &Photo, w: f32, h: f32, shape: Shape) -> Node {
+pub(super) fn photo(photo: &Photo, w: f32, h: f32, shape: Shape) -> Node {
     let photo = photo.clone();
     draw(w, h, move |w, h| {
         let r = Rect::new(0.0, 0.0, w, h);
@@ -270,7 +270,7 @@ pub fn photo(photo: &Photo, w: f32, h: f32, shape: Shape) -> Node {
 }
 
 /// The whole photograph, as large as a box allows, at its left.
-pub fn whole(photo: &Photo, w: f32, h: f32, radius: f32, frame: Option<Color>) -> Node {
+pub(super) fn whole(photo: &Photo, w: f32, h: f32, radius: f32, frame: Option<Color>) -> Node {
     let (_, _, iw, ih) = photo.shown();
     let scale = (w / iw.max(1.0)).min(h / ih.max(1.0));
     let photo = photo.clone();
@@ -296,13 +296,19 @@ fn pt(x: f32, y: f32) -> Point {
 
 /// What is behind a drawn portrait: a colour of its own, or that of the page.
 #[derive(Debug, Clone, Copy)]
-pub enum Ground {
+pub(super) enum Ground {
     Filled(Color),
     On(Color),
 }
 
 /// A drawn portrait, for someone without a photograph: 100 wide, its head at 42.
-pub fn silhouette(r: Rect, gender: Gender, shape: Shape, ground: Ground, ink: Color) -> Item {
+pub(super) fn silhouette(
+    r: Rect,
+    gender: Gender,
+    shape: Shape,
+    ground: Ground,
+    ink: Color,
+) -> Item {
     // A box wider than a portrait keeps the figure at its middle, seen to the shoulders.
     let k = (r.width / 100.0).min(r.height / 104.0);
     let left = r.x + (r.width - 100.0 * k) / 2.0;
@@ -356,7 +362,7 @@ pub fn silhouette(r: Rect, gender: Gender, shape: Shape, ground: Ground, ink: Co
 
 /// How a theme shows someone.
 #[derive(Debug, Clone, Copy)]
-pub struct Frame {
+pub(super) struct Frame {
     pub ground: Color,
     pub ink: Color,
     pub shape: Shape,
@@ -364,7 +370,7 @@ pub struct Frame {
 
 impl Frame {
     /// The photograph of a person, or their silhouette.
-    pub fn portrait(self, person: &Person, w: f32, h: f32) -> Node {
+    pub(super) fn portrait(self, person: &Person, w: f32, h: f32) -> Node {
         match &person.photo {
             Some(p) => photo(p, w, h, self.shape),
             None => {
@@ -383,7 +389,7 @@ impl Frame {
         }
     }
 
-    pub fn shaped(mut self, shape: Shape) -> Frame {
+    pub(super) fn shaped(mut self, shape: Shape) -> Frame {
         self.shape = shape;
         self
     }
@@ -405,7 +411,7 @@ pub enum Icon {
 }
 
 /// A drawing in lines, on a square of 48.
-pub fn icon(icon: Icon, size: f32, color: Color) -> Node {
+pub(super) fn icon(icon: Icon, size: f32, color: Color) -> Node {
     draw(size, size, move |w, _| {
         let k = w / 48.0;
         let stroke = Stroke::solid(color, 2.4 * k);
@@ -533,7 +539,7 @@ fn pin_path(x: f32, y: f32, k: f32) -> (Path, Stroked) {
 }
 
 /// A filled map pin with a light eye.
-pub fn pin(size: f32, color: Color, eye: Color) -> Node {
+pub(super) fn pin(size: f32, color: Color, eye: Color) -> Node {
     draw(size, size, move |w, _| {
         let k = w / 48.0;
         let r = Rect::new(18.5 * k, 12.5 * k, 11.0 * k, 11.0 * k);
@@ -546,7 +552,7 @@ pub fn pin(size: f32, color: Color, eye: Color) -> Node {
 
 /// How a theme draws its maps.
 #[derive(Debug, Clone, Copy)]
-pub struct MapLook {
+pub(super) struct MapLook {
     /// Under the tiles, and alone without them.
     pub ground: Color,
     pub pins: [Color; 3],
@@ -557,7 +563,7 @@ pub struct MapLook {
 }
 
 /// The map of the places of a life, each with its number. Several tiles go to an inch, so that the map prints finely.
-pub fn map(cx: &Cx, stops: &[Stop], w: f32, h: f32, look: MapLook) -> Node {
+pub(super) fn map(cx: &Cx, stops: &[Stop], w: f32, h: f32, look: MapLook) -> Node {
     const FINE: f64 = 1.5;
     let points: Vec<(f64, f64)> = stops.iter().map(|s| s.at).collect();
     let (wide, tall) = (f64::from(w) * FINE, f64::from(h) * FINE);
@@ -643,7 +649,7 @@ pub fn map(cx: &Cx, stops: &[Stop], w: f32, h: f32, look: MapLook) -> Node {
 }
 
 /// Boxes that flow in columns over the pages, with whether each stays with the next one (a heading). The last page has its columns even. Each page is a list of columns.
-pub fn flow(
+pub(super) fn flow(
     nodes: Vec<(Node, bool)>,
     width: f32,
     columns: usize,

@@ -60,7 +60,7 @@ pub(super) struct Facts {
 
 impl Facts {
     /// The people around, the closest first.
-    pub fn around(&self) -> impl Iterator<Item = (super::Link, &Handle)> {
+    pub(super) fn around(&self) -> impl Iterator<Item = (super::Link, &Handle)> {
         use super::Link;
         let link = |link: Link| move |h| (link, h);
         self.father
@@ -320,7 +320,7 @@ impl Matcher<'_> {
         }
     }
 
-    pub fn run(&self, answers: &Answers) -> Found {
+    pub(super) fn run(&self, answers: &Answers) -> Found {
         let mut found = Found::default();
         let mut taken: HashSet<Handle> = HashSet::new();
         for (theirs, mine) in &answers.same {

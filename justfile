@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Run every check that CI runs
-check: fmt-check lint test licenses ledger-check po-check layers-check errors-check
+check: fmt-check lint test licenses ledger-check po-check layers-check errors-check size-check
 
 # Format the Rust code
 fmt:
@@ -47,13 +47,17 @@ po-extract:
 po-check:
     python3 port/tools/po-check.py
 
-# Check that the interfaces open no transaction: changing a tree is a use case
+# Check that the dependencies between crates point down, and that the interfaces open no transaction: changing a tree is a use case
 layers-check:
     python3 port/tools/layers-check.py
 
 # Check that no function returns its error as a String: an error has a type
 errors-check:
     python3 port/tools/errors-check.py
+
+# Check that no source grows past the ceiling: a long file is cut by subject
+size-check:
+    python3 port/tools/size-check.py
 
 # Test the extension, for Firefox and Chrome, that records the images of one's Geneanet tree
 extension-test:

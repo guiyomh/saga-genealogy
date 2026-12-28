@@ -8,7 +8,7 @@ use saga_db::generic::DbGeneric;
 use saga_xml::importxml::{ImportOptions, import_data};
 
 /// `import_as_dict(EXAMPLE, User())`.
-pub fn example_db() -> DbGeneric {
+pub(crate) fn example_db() -> DbGeneric {
     let example =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
     let mut db = DbGeneric::new();

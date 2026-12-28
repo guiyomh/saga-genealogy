@@ -165,8 +165,7 @@ impl ToolsView {
                     column = column.child(banner(
                         true,
                         Some(tr("The search stopped before the end")),
-                        tr("%s. What was found is kept: run the search again later for the rest.")
-                            .replace("%s", error),
+                        crate::history::stopped_text(error, std::time::SystemTime::now()),
                     ));
                 } else {
                     column = column.child(banner(

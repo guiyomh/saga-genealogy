@@ -27,7 +27,7 @@ use saga_calc::tool::normalizeplaces::{self, Options as PlacesOptions};
 use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
 use saga_calc::tool::removeunused::{TABLES, UnusedRow};
 use saga_calc::tool::verify::{ERROR, VerifyResult};
-use saga_calc::tool::wikidata::{LookupState, PauseReason, Stage};
+use saga_calc::tool::wikidata::{LookupError, LookupState, PauseReason, Stage};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::file::FileEnv;
@@ -1381,6 +1381,35 @@ pub(crate) fn pause_text(state: &LookupState, now: std::time::Instant) -> Option
             .replace("%(attempt)d", &state.attempt.to_string())
             .replace("%(seconds)d", &seconds.to_string())
     })
+}
+
+/// Why Wikidata gave no answer, for the user. A refusal gives the hour and the day it ends, in the time of the computer: the message stays right when it is read later.
+pub fn lookup_error_text(error: &LookupError) -> String {
+    match error {
+        LookupError::Refused { until } => {
+            let secs = until
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap_or_default()
+                .as_secs()
+                // The hour shown is never before the end.
+                .next_multiple_of(60) as i64;
+            let part = |format| saga_db::clock::strftime_at(secs, format);
+            let number = |format| part(format).parse().unwrap_or_default();
+            let day = saga_date::Date::from_ymd(number("%Y"), number("%m"), number("%d"));
+            tr("Wikidata asks to wait until %(time)s on %(date)s")
+                .replace("%(time)s", &part("%H:%M"))
+                .replace("%(date)s", &crate::date_input::written(&day))
+        }
+        LookupError::Status(429) => tr("Wikidata asks to slow down"),
+        LookupError::Status(status) => {
+            tr("Wikidata did not answer the question (HTTP %d)").replace("%d", &status.to_string())
+        }
+        LookupError::Busy => tr("Wikidata's servers are busy"),
+        LookupError::Unreachable(error) => {
+            tr("Wikidata cannot be reached (%s)").replace("%s", error)
+        }
+        LookupError::Other(error) => error.clone(),
+    }
 }
 
 /// When a place is in the place that encloses it, in the interface's language: "since 1790", "until 2015", "1960 to 2015".

@@ -9,7 +9,7 @@ use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::Value;
 
 /// `import_as_dict(EXAMPLE, User())`.
-pub fn example_db() -> DbGeneric {
+pub(crate) fn example_db() -> DbGeneric {
     let example =
         Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
     let mut db = DbGeneric::new();
@@ -23,7 +23,7 @@ pub fn example_db() -> DbGeneric {
 }
 
 /// A fixture of `crates/saga-calc/tests/data/`.
-pub fn fixture(name: &str) -> Value {
+pub(crate) fn fixture(name: &str) -> Value {
     let path = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("tests/data")
         .join(name);
@@ -33,7 +33,7 @@ pub fn fixture(name: &str) -> Value {
 }
 
 /// The example database, imported once per test thread: a `DbGeneric` is not `Sync` once its storage is a `Box<dyn Storage>` (stage 5), so it cannot be a shared static.
-pub fn shared_example_db() -> &'static DbGeneric {
+pub(crate) fn shared_example_db() -> &'static DbGeneric {
     thread_local! {
         static DB: &'static DbGeneric = Box::leak(Box::new(example_db()));
     }
@@ -41,17 +41,17 @@ pub fn shared_example_db() -> &'static DbGeneric {
 }
 
 /// The arguments of a rule.
-pub fn args(items: &[&str]) -> Vec<String> {
+pub(crate) fn args(items: &[&str]) -> Vec<String> {
     items.iter().map(|s| (*s).to_owned()).collect()
 }
 
 /// A set of handles.
-pub fn set(items: &[&str]) -> std::collections::BTreeSet<String> {
+pub(crate) fn set(items: &[&str]) -> std::collections::BTreeSet<String> {
     items.iter().map(|s| (*s).to_owned()).collect()
 }
 
 /// `filter_with_rule` of Gramps' rule tests: the handles a filter of the namespace with this one rule matches.
-pub fn filter_with_rule(
+pub(crate) fn filter_with_rule(
     db: &DbGeneric,
     namespace: saga_calc::filters::Namespace,
     rule: std::sync::Arc<dyn saga_calc::filters::Rule>,

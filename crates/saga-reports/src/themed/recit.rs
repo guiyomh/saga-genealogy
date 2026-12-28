@@ -235,7 +235,7 @@ fn mark(node: Node, person: Option<&Rc<Person>>) -> Node {
 }
 
 /// Récit, as a layout.
-pub struct Recit;
+pub(super) struct Recit;
 
 impl Layout for Recit {
     fn cover(

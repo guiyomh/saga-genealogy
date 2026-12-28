@@ -157,6 +157,24 @@ pub fn write(
     around: &Surroundings,
     filename: &str,
 ) -> Result<(), BookError> {
+    let pages = compose(database, book, look, paper, write_of, around)?;
+    let failed = |error: &dyn std::fmt::Display| BookError {
+        item: String::new(),
+        error: ReportError::new(&error.to_string(), ""),
+    };
+    let bytes = pdf::write_linked(&pages, &[]).map_err(|error| failed(&error))?;
+    std::fs::write(filename, bytes).map_err(|error| failed(&error))
+}
+
+/// The pages of `book`, whose options are applied, in the theme of `look`: what [`write`] puts in the file.
+pub fn compose(
+    database: &DbGeneric,
+    book: &mut Book,
+    look: BookLook,
+    paper: &PaperStyle,
+    write_of: &dyn Fn(&BookItem) -> Option<&'static WriteItem>,
+    around: &Surroundings,
+) -> Result<Vec<ChartPage>, BookError> {
     let photos = Photos::default();
     let mut parts = Vec::new();
     for item in book.get_item_list_mut() {
@@ -170,13 +188,7 @@ pub fn write(
         _ => None,
     });
     let title = title.unwrap_or_else(|| book.get_name().to_owned());
-    let pages = lay_out(&parts, &title, look, paper, around);
-    let failed = |error: &dyn std::fmt::Display| BookError {
-        item: String::new(),
-        error: ReportError::new(&error.to_string(), ""),
-    };
-    let bytes = pdf::write_linked(&pages, &[]).map_err(|error| failed(&error))?;
-    std::fs::write(filename, bytes).map_err(|error| failed(&error))
+    Ok(lay_out(&parts, &title, look, paper, around))
 }
 
 /// The option values a themed page needs, in the place of the ones nobody chose: "first name, surname", and the dates in words. A format the user set is kept.

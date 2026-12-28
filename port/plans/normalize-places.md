@@ -20,7 +20,7 @@ Trees imported from a Geneanet GEDCOM have flat places: the whole text is the pl
 ## Source of reference: Wikidata, with a local cache
 
 - **Why Wikidata**: it covers every country, knows communes that merged or disappeared and the dated hierarchy (`P131` with `P580`/`P582` qualifiers), holds the INSEE (`P374`) and NIS (`P1567`) codes, the coordinates (`P625`) and names in every language, and its data is CC0.
-- **What is sent**: place names, codes and département names only, never people, as SPARQL queries to `query.wikidata.org` with a User-Agent naming Saga. Queries are batched (`VALUES`) and spaced, one at a time.
+- **What is sent**: place names, codes and département names only, never people, as SPARQL queries to `query-next.wikidata.org` with a User-Agent naming Saga. Queries are batched (`VALUES`) and spaced, one at a time.
 - **Cache**: each answer is kept as JSON in Saga's user directory (`places-cache/`, one file per Wikidata item and one per lookup key), so a second run, the preview and the command line work offline. The cache can be emptied from the screen.
 - **Offline**: without network or with the lookup turned off, the tool still splits, types and merges from the text alone, and lists what it could not confirm.
 - **Dependency**: `ureq` 3 with `native-tls` is already in the workspace (`saga-app`, remote media). The tool would add it to `saga-calc` (or a small crate), behind a trait so that the core and the tests never touch the network. To confirm with the user before adding.

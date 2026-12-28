@@ -579,7 +579,7 @@ impl ToolsView {
                 .await
                 {
                     Some(answer) => answer,
-                    None => Err(LookupError(tr("The lookup stopped."))),
+                    None => Err(LookupError::Other(tr("The lookup stopped."))),
                 };
             let _ = this.update(cx, |v, cx| v.finish_places_lookup(&collected, result, cx));
         })
@@ -607,7 +607,8 @@ impl ToolsView {
                 self.errors.insert(
                     tool,
                     format!(
-                        "{error}\n{}",
+                        "{}\n{}",
+                        tools::lookup_error_text(&error),
                         tr("Tick “Use only the answers kept from earlier runs” to work without Wikidata.")
                     ),
                 );

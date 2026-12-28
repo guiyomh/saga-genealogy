@@ -390,3 +390,29 @@ fn the_search_says_where_it_stands_and_why_it_waits() {
     assert_eq!(line.title, "0 of 3 places searched · World…");
     assert!(line.share > 0.);
 }
+
+/// A refusal of Wikidata says when it ends, with its day, and once that is past, that the search can go on: the message of the day before does not read as a refusal of today.
+#[test]
+fn a_refusal_says_when_it_ends_then_that_it_is_over() {
+    use saga_app::history::stopped_text;
+    use saga_calc::tool::wikidata::LookupError;
+    use std::time::{Duration, UNIX_EPOCH};
+    saga_app::i18n::init_language("en_US");
+    // 2026-12-26 at noon, UTC: the hour shown is the computer's.
+    // The end falls within the minute before: the hour shown is not before it.
+    let until = UNIX_EPOCH + Duration::from_secs(1_798_286_380);
+    let error = LookupError::Refused { until };
+    let hour = saga_db::clock::strftime_at(1_798_286_400, "%H:%M");
+    let text = stopped_text(&error, until - Duration::from_secs(600));
+    assert!(
+        text.starts_with(&format!("Wikidata asks to wait until {hour} on ")),
+        "{text}"
+    );
+    assert!(text.contains("2026"), "{text}");
+    assert!(text.ends_with(". What was found is kept: run the search again later for the rest."));
+    assert_eq!(
+        stopped_text(&error, until),
+        "The wait Wikidata asked for is over. What was found is kept: run the search again for the rest."
+    );
+    assert!(stopped_text(&LookupError::Status(503), until).contains("(HTTP 503)"));
+}

@@ -14,16 +14,16 @@ use super::people::{Person, Photo};
 use super::record::Para;
 
 /// A numbered ancestor: the number, the person when known, and the name.
-pub type Numbered = (String, Option<Rc<Person>>, String);
+pub(super) type Numbered = (String, Option<Rc<Person>>, String);
 /// A relative: the person when known, and the name.
-pub type Relative = (Option<Rc<Person>>, String);
+pub(super) type Relative = (Option<Rc<Person>>, String);
 /// The end of a line: the person when known, the name, and the way up to them.
-pub type End = (Option<Rc<Person>>, String, Vec<String>);
+pub(super) type End = (Option<Rc<Person>>, String, Vec<String>);
 /// A rank of a record: its name, its value and its people.
-pub type Rank = (String, String, Vec<Rc<Person>>);
+pub(super) type Rank = (String, String, Vec<Rc<Person>>);
 
 /// How a theme lays out each kind of page; each answers the sheets it fills. `page` is the page itself, for its heading.
-pub trait Layout {
+pub(super) trait Layout {
     /// The cover of the book.
     fn cover(
         &self,
@@ -101,7 +101,7 @@ pub trait Layout {
 }
 
 /// The sheets of a page in a theme.
-pub fn sheets(layout: &dyn Layout, page: &Page, cx: &Cx) -> Vec<Sheet> {
+pub(super) fn sheets(layout: &dyn Layout, page: &Page, cx: &Cx) -> Vec<Sheet> {
     match page {
         Page::Cover {
             title,
