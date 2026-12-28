@@ -1,0 +1,33 @@
+name: Retry without a machine
+
+# GitHub often has no Mac to give, and cancels a job that waited 15 minutes for one. This runs the jobs that stopped again, three times at most, and leaves alone the runs with a test that failed. GitHub uses the version of this file on main only.
+on:
+  workflow_run:
+    # Those that use a Mac.
+    workflows: [Packages, Release, Three systems]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  retry:
+    name: Run again
+    if: github.event.workflow_run.conclusion != 'success' && github.event.workflow_run.run_attempt <= 3
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      checks: read
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+    steps:
+      # The default branch, never the code of the run: this job can write to the actions.
+      - uses: actions/checkout@v4
+      - id: why
+        run: .github/no-machine.sh "$RUN" "$ATTEMPT" | tee -a "$GITHUB_OUTPUT"
+      - if: steps.why.outputs.retry == 'true'
+        run: gh api -X POST "repos/$GH_REPO/actions/runs/$RUN/rerun-failed-jobs"
