@@ -146,6 +146,45 @@ impl Workspace {
         cx.notify();
     }
 
+    /// A media object was deleted: its editor closes without a draft, and no other editor, shown or kept as a draft, refers to it any more. That is no change of theirs.
+    pub(super) fn media_deleted(
+        &mut self,
+        media: &Handle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let gone = EditorKey::Media(Some(media.clone()));
+        self.editors.retain(|(key, _, _)| *key != gone);
+        self.drafts.remove(&gone);
+        self.forget_opened();
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let editors: Vec<OpenEditor> = self
+            .editors
+            .iter()
+            .chain(self.drafts_over.values())
+            .map(|(_, editor, _)| editor)
+            .chain(self.drafts.values())
+            .cloned()
+            .collect();
+        for editor in editors {
+            let changed = self.data_has_changed(&editor, cx);
+            match &editor {
+                OpenEditor::Event(e) => e.update(cx, |e, _| e.forget_media(media)),
+                OpenEditor::Person(e) => e.update(cx, |e, cx| e.forget_media(media, cx)),
+                OpenEditor::Family(e) => e.update(cx, |e, cx| e.forget_media(media, cx)),
+                OpenEditor::Record(e) => e.update(cx, |e, cx| e.forget_media(&tree.db, media, cx)),
+                OpenEditor::Reorder(_) | OpenEditor::Media(_) | OpenEditor::Note(_) => {}
+            }
+            if !changed {
+                self.opened.insert(editor.id(), editor.state(cx));
+            }
+        }
+        self.focus_page(window, cx);
+        cx.notify();
+    }
+
     /// Forget what the editors closed for good showed.
     fn forget_opened(&mut self) {
         let kept: std::collections::HashSet<gpui::EntityId> = self

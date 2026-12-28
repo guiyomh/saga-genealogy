@@ -11,6 +11,7 @@ use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
+use saga_model::mediaref::MediaRef;
 use saga_model::note::Note;
 use saga_model::person::Gender;
 use saga_model::place::Place;
@@ -60,6 +61,13 @@ pub struct NewParticipant {
     pub role: i32,
 }
 
+/// A media object to take off a source of the event: neither the source nor the media object is deleted.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DetachedMedia {
+    pub citation: Handle,
+    pub media: Handle,
+}
+
 /// An event of the form, as it is to be.
 #[derive(Debug, Clone, Default)]
 pub struct EventForm {
@@ -70,6 +78,8 @@ pub struct EventForm {
     pub citations: Vec<NewCitation>,
     /// Image files of the record: they go to the last new citation, else to the event's first one, else to the event.
     pub images: Vec<std::path::PathBuf>,
+    /// The media taken off the citations the event keeps; those of the event itself leave its own list.
+    pub detached: Vec<DetachedMedia>,
     /// Every plain note the form shows; one of the tree left empty is taken off the event.
     pub notes: Vec<NoteForm>,
     pub participants: Vec<NewParticipant>,
@@ -138,6 +148,7 @@ pub(crate) fn event_changes(db: &DbGeneric, form: &EventForm) -> bool {
         || form.new_place.is_some()
         || !form.citations.is_empty()
         || !form.images.is_empty()
+        || form.detached.iter().any(|d| is_attached(db, d))
         || !form.participants.is_empty()
         || !form.removed_participants.is_empty()
         || notes_change(db, &form.notes)
@@ -222,6 +233,51 @@ fn write_citation(
     Ok(Some(citation))
 }
 
+fn is_media(reference: &MediaRef, media: &str) -> bool {
+    reference.r#ref.as_deref() == Some(media)
+}
+
+/// Whether the citation still has the media object.
+fn is_attached(db: &DbGeneric, detached: &DetachedMedia) -> bool {
+    db.get_citation_from_handle(&detached.citation)
+        .is_ok_and(|c| c.media_list.iter().any(|r| is_media(r, &detached.media)))
+}
+
+/// Take media off the citations of the event. A citation that something else uses too keeps them there: the event gets a copy of it without them.
+fn detach_media(
+    db: &mut DbGeneric,
+    event: &mut Event,
+    detached: &[DetachedMedia],
+    trans: &mut DbTxn,
+) -> Result<(), DbError> {
+    for handle in &mut event.citation_list {
+        let off: Vec<&str> = detached
+            .iter()
+            .filter(|d| d.citation == *handle && is_attached(db, d))
+            .map(|d| d.media.as_str())
+            .collect();
+        if off.is_empty() {
+            continue;
+        }
+        let mut citation = db.get_citation_from_handle(handle)?;
+        citation
+            .media_list
+            .retain(|r| !off.iter().any(|media| is_media(r, media)));
+        let shared = db
+            .find_backlink_handles(handle, None)
+            .iter()
+            .any(|(_, user)| Some(user) != event.handle.as_ref());
+        if shared {
+            citation.handle = None;
+            citation.saga_id = None;
+            *handle = db.add_citation(&mut citation, trans, true)?;
+        } else {
+            db.commit_citation(&mut citation, trans, None);
+        }
+    }
+    Ok(())
+}
+
 /// Attach the image files to the record, as [`RecordFiles`] takes them: the last new citation, else the event's first one, else the event.
 fn write_images(
     db: &mut DbGeneric,
@@ -286,6 +342,7 @@ pub(crate) fn write_event(
         place.set_name(place_name);
         event.set_place_handle(db.add_place(&mut place, trans, true)?);
     }
+    detach_media(db, &mut event, &form.detached, trans)?;
     let mut last = None;
     for new in form.citations {
         if let Some(citation) = write_citation(db, new, &event, wording, trans)? {

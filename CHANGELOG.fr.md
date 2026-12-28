@@ -4,6 +4,11 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **Vous pouvez retirer une image d'un événement.** Dans un événement, chaque image déjà enregistrée a sa ligne sous **Source**, avec **Retirer** : la source et l'image restent dans l'arbre, et les autres événements qui la montrent ne changent pas.
+- **Supprimer…** est aussi dans la fenêtre d'un média, et plus seulement dans la liste **Media**. Saga dit d'abord ce qui l'utilise, et **Annuler** le fait revenir.
+
 ## 0.3.1 (décembre 2026)
 
 - **Chercher sur d'autres sites…** ouvre les registres des archives de la Loire-Atlantique à leur nouvelle adresse, avec la commune, le type d'acte et les années déjà remplis. L'ancienne adresse menait à une page qui n'existe plus.

@@ -4,6 +4,11 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **You can take an image off an event.** In an event, each image already saved has its line under **Source**, with **Take off**: the source and the image stay in the tree, and the other events that show it do not change.
+- **Delete…** is in the window of a media too, no longer in the **Media** list only. Saga first says what uses it, and **Undo** brings it back.
+
 ## 0.3.1 (December 2026)
 
 - **Search on other sites…** opens the registers of the Loire-Atlantique archives at their new address, with the commune, the kind of record and the years already filled in. The former address led to a page that no longer exists.

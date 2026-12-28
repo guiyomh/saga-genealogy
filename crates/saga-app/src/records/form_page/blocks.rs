@@ -304,7 +304,10 @@ pub(crate) fn render_sources<P: EventPage>(
                     },
                 )),
         );
+        let id = format!("{key}-source-{i}");
+        list = list.children(render_media(&id, index, Some(&citation.handle), block, cx));
     }
+    list = list.children(render_media(&key, index, None, block, cx));
     for (i, new) in block.new_sources.iter().enumerate() {
         let card = match &new.source {
             NewSource::Link { url, shown } => {
@@ -418,6 +421,44 @@ pub(crate) fn render_sources<P: EventPage>(
         },
     ))
     .children(new.then(|| hint(will_be_created(typed.trim()))))
+}
+
+/// The media of a source of the event, under it, or those of the event itself: "Take off" leaves the source and the media in the tree.
+fn render_media<P: EventPage>(
+    id: &str,
+    index: usize,
+    citation: Option<&Handle>,
+    block: &EventBlock,
+    cx: &mut Context<P>,
+) -> Vec<gpui::Div> {
+    let rows = match citation {
+        Some(citation) => block
+            .citations
+            .iter()
+            .find(|row| row.handle == *citation)
+            .map_or(&[][..], |row| &row.media),
+        None => &block.media,
+    };
+    rows.iter()
+        .enumerate()
+        .filter(|(_, row)| !block.media_off.has(citation, &row.handle))
+        .map(|(i, row)| {
+            let (citation, media) = (citation.cloned(), row.handle.clone());
+            source_card(row.title.clone(), row.kind())
+                .when(citation.is_some(), |d| d.ml(px(28.)))
+                .child(action(
+                    format!("{id}-media-off-{i}"),
+                    tr("Take off"),
+                    cx,
+                    move |this: &mut P, _, cx| {
+                        this.blocks_mut()[index]
+                            .media_off
+                            .take_off(citation.as_ref(), &media);
+                        cx.notify();
+                    },
+                ))
+        })
+        .collect()
 }
 
 pub(crate) fn render_people<P: EventPage>(

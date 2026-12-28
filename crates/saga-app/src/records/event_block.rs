@@ -25,7 +25,9 @@ use saga_usecases::event_form::{
 use saga_usecases::person_form;
 
 use crate::i18n::{gramps, tr};
-use crate::records::event_sources::{CitationRow, citation_row};
+use crate::records::event_sources::{
+    CitationRow, MediaOff, MediaRow, citation_row, forget_media, media_rows,
+};
 use crate::ui::date_input::{DateInput, Fields};
 use crate::ui::form::{text_input, value};
 
@@ -503,6 +505,9 @@ pub struct EventBlock {
     /// The source field shows although the event has a source.
     pub more_source: bool,
     pub images: Vec<PathBuf>,
+    /// The media of the event itself, beside those of its sources.
+    pub media: Vec<MediaRow>,
+    pub media_off: MediaOff,
     pub participants: Vec<Participant>,
     pub removed: Vec<Handle>,
     pub added: Vec<NewPresence>,
@@ -583,6 +588,8 @@ impl EventBlock {
             source,
             more_source: false,
             images: Vec::new(),
+            media: Vec::new(),
+            media_off: MediaOff::default(),
             participants: Vec::new(),
             removed: Vec::new(),
             added: Vec::new(),
@@ -640,6 +647,7 @@ impl EventBlock {
             .iter()
             .filter_map(|h| citation_row(db, h))
             .collect();
+        self.media = media_rows(db, &self.base.media_list);
         self.participants = match &self.base.handle {
             Some(event) => {
                 event_form::participants(db, event, self.owner.as_deref().unwrap_or_default())
@@ -657,6 +665,12 @@ impl EventBlock {
         cx: &mut Context<P>,
     ) {
         if found.as_ref() == Some(&self.base) {
+            // Its sources may have other media now.
+            for row in &mut self.citations {
+                if let Some(now) = citation_row(db, &row.handle) {
+                    *row = now;
+                }
+            }
             return;
         }
         let Some(event) = found else {
@@ -693,6 +707,15 @@ impl EventBlock {
             if self.death.is_some() {
                 self.death = Some(DeathState::Dead);
             }
+        }
+    }
+
+    /// A media object was deleted from the tree.
+    pub(crate) fn forget_media(&mut self, media: &str) {
+        forget_media(&mut self.base.media_list, media);
+        self.media.retain(|row| row.handle != media);
+        for citation in &mut self.citations {
+            citation.media.retain(|row| row.handle != media);
         }
     }
 
@@ -870,6 +893,11 @@ impl EventBlock {
         cx: &App,
     ) -> EventForm {
         event.set_citation_list(self.citations.iter().map(|c| c.handle.clone()).collect());
+        event.media_list.retain(|r| {
+            r.r#ref
+                .as_ref()
+                .is_none_or(|h| !self.media_off.event.contains(h))
+        });
         let citation = |source: &NewSource, page: String| match source {
             NewSource::Link { url, .. } => NewCitation::Link(url.clone()),
             NewSource::Tree { handle, .. } => NewCitation::Source {
@@ -895,6 +923,7 @@ impl EventBlock {
             new_place,
             citations,
             images: self.images.clone(),
+            detached: self.media_off.sources.clone(),
             notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
             participants: self.added.iter().map(|p| p.participant.clone()).collect(),
             removed_participants: self.removed.clone(),

@@ -33,6 +33,7 @@ use crate::records::event_block::{
     Choices, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event, not_chosen,
     note_rows, refresh_notes,
 };
+use crate::records::event_sources::forget_media;
 use crate::records::form_page::{Entry, FormPage};
 use crate::ui::form::{text_input, value};
 
@@ -389,6 +390,18 @@ impl FamilyEditor {
             .map(|field| value(field, cx))
             .collect();
         format!("{:?} {typed:?}", self.form(cx))
+    }
+
+    /// A media object was deleted from the tree: saving must not refer to it again.
+    pub(crate) fn forget_media(&mut self, media: &str, cx: &App) {
+        let changed = self.is_changed(cx);
+        forget_media(&mut self.base.media_list, media);
+        for block in &mut self.blocks {
+            block.forget_media(media);
+        }
+        if !changed {
+            self.opened = self.state(cx);
+        }
     }
 
     /// Reload the family's events from the tree, after the event editor saved one or it was deleted. What was typed here stays.

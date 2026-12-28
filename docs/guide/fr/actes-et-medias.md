@@ -156,6 +156,17 @@ Sur une photo de groupe, ouvrez l'image et encadrez chaque personne : Saga saura
 
 L'acte d'une union concerne deux personnes : encadrez-le une seule fois, pour l'un ou l'autre des conjoints, et le cadre vaut pour les deux. L'image porte les deux noms, et chaque fiche montre l'acte recadré. Saga reconnaît un acte à sa source ou, sans source, à son étiquette « Acte » ; sur une photo de mariage, chacun garde son propre cadre.
 
+### Retirer une image d'un événement, ou la supprimer
+
+Si vous avez ajouté une image au mauvais événement :
+
+1. Sur la fiche de la personne, ouvrez l'événement avec le crayon.
+2. Sous **Source**, chaque image déjà enregistrée a sa ligne. Cliquez sur **Retirer** à côté d'elle, puis enregistrez.
+
+La source reste, l'image aussi, et les autres événements qui la montrent ne changent pas, même quand ils ont la même source : l'événement reçoit alors sa propre copie de la citation, sans l'image.
+
+Pour qu'un média quitte tout l'arbre, ouvrez-le avec **Modifier le média** et cliquez sur **Supprimer…**, en haut. Saga dit d'abord ce qui l'utilise. **Annuler** le fait revenir, et le fichier reste sur votre ordinateur.
+
 ## Où sont les images
 
 Saga ne copie pas les fichiers que vous ajoutez : il retient leur emplacement. **Si vous déplacez ou renommez un fichier, Saga ne le trouve plus.** Dans **Media**, le filtre **Fichier introuvable** montre ceux qui manquent.
