@@ -221,9 +221,9 @@ const visit = async ({ tab: from }) => {
   if (!page) return { page: "elsewhere", saga: await Link.state() };
   if (!SagaGeneanet.isShown(page)) return { page: "none", saga: await Link.state() };
   const person = SagaGeneanet.personOf(page);
-  // Without "(vendredi)".
-  const said = (type) => person.events.find((event) => event.type === type)?.text?.replace(/\s*\([^)]*\)/g, "");
-  const saga = await Link.look(SagaGeneanet.archive([{ ...person, media: [] }], [], new Date()));
+  // Without "le" and "(vendredi)".
+  const said = (type) => person.events.find((event) => event.type === type)?.text?.replace(/\s*\([^)]*\)/g, "").replace(/^(le|on)\s+/i, "");
+  const saga = await Link.look(SagaGeneanet.archive([person], [], new Date()));
   const { key, tree, firstname, lastname, sex, media } = person;
   return { page: "person", person: { key, tree, firstname, lastname, sex, images: media.length, birth: said(0), death: said(2) }, saga };
 };

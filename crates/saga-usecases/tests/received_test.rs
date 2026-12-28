@@ -9,12 +9,15 @@ use saga_calc::tool::comparetrees::{Field, Likeness, Link, Offer};
 use saga_db::generic::DbGeneric;
 use saga_db::user::NoUser;
 use saga_model::citation::Citation;
+use saga_model::event::Event;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
+use saga_model::media::Media;
+use saga_model::mediaref::MediaRef;
 use saga_model::person::Person;
 use saga_model::src::Source;
 use saga_usecases::exchange;
-use saga_usecases::received::{Does, Plan, Received, Ticks, Whom, keep};
+use saga_usecases::received::{Does, Plan, Received, Ticks, Whom, images_there, keep};
 
 fn data(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -108,12 +111,52 @@ fn someone_of_the_tree_is_enriched() {
         .unwrap();
     assert!(source.title.ends_with("exemple"));
 
+    // The records are in the tree now, whatever the page they are sent from.
+    let bytes = std::fs::read(data("geneanet-jean.tar")).unwrap();
+    assert!(images_there(bytes, &db, &kept.person) >= 2);
+
     // The same page sent again offers none of it twice, and still knows the person.
     let again = jean.plan(&db, &Whom::Guess);
     assert!(again.known.is_some());
     let left = again.ticks(true);
     assert!(!again.adds(&left), "{:?}", again.facts);
     assert!(keep(&mut db, &jean, &again, &left).unwrap().is_none());
+}
+
+/// The user has the page of the archives; the site has another copy of it.
+#[test]
+fn a_record_that_has_an_image_is_not_ticked() {
+    let dir = TempDir::new("received-record");
+    let mut db = tree(&dir);
+    let mine = person(&db, "I0001");
+    let bytes = std::fs::read(data("geneanet-jean.tar")).unwrap();
+    let there = |db: &DbGeneric| images_there(bytes.clone(), db, mine.handle.as_ref().unwrap());
+    // The tree has the address of his portrait.
+    assert_eq!(there(&db), 1);
+    let birth = mine.event_ref_list[0].r#ref.clone().unwrap();
+    let mut trans = db.transaction_begin("image", false);
+    let mut image = Media::new();
+    image.path = "vue-12.jpg".into();
+    image.desc = "Vue 12".into();
+    let image = db.add(&mut image, &mut trans, true).unwrap();
+    let mut event: Event = db.get_from_handle(&birth).unwrap();
+    let mut reference = MediaRef::new();
+    reference.r#ref = Some(image);
+    event.media_list.push(reference);
+    db.commit(&mut event, &mut trans, None);
+    db.transaction_commit(&mut trans).unwrap();
+
+    let jean = received("geneanet-jean.tar");
+    let plan = jean.plan(&db, &Whom::Guess);
+    let images = plan.facts.iter().filter_map(|r| match &r.field {
+        Field::Media(of) => Some((of.is_some(), r.mine.as_str(), r.default)),
+        _ => None,
+    });
+    let images: Vec<_> = images.collect();
+    assert!(images.contains(&(true, "Vue 12", false)), "{images:?}");
+    // The others are still ticked.
+    assert_eq!(images.iter().filter(|(_, _, ticked)| !ticked).count(), 1);
+    assert_eq!(there(&db), 2);
 }
 
 #[test]

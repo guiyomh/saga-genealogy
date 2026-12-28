@@ -599,6 +599,29 @@ fn planned(
     images
 }
 
+/// How many images of the first person of a recording the tree has, for the person of the tree they are: the image itself, known by its address, or any image of the same record.
+pub fn images_there(db: &dyn ReadDb, recording: &Recording, person: &Handle) -> usize {
+    let (Some(seen), Ok(person)) = (recording.people.first(), db.get_person_from_handle(person))
+    else {
+        return 0;
+    };
+    let (events, known) = (events(db, &person), Known::of(db));
+    let is_there = |image: &&SeenImage| {
+        let event = image.record.then(|| event_of(&events, image)).flatten();
+        let has_record = event.is_some_and(|(event, _)| {
+            let place = Place::Event {
+                event: event.handle.clone().unwrap_or_default(),
+                kind: String::new(),
+                citation: None,
+            };
+            !media_at(db, &person, &place).is_empty()
+        });
+        let mut at = known.at_geneanet.iter();
+        has_record || at.any(|(url, _)| same_image(url, &image.url))
+    };
+    seen.images.iter().filter(is_there).count()
+}
+
 /// Find the people of a recording in the tree, and where their images go. The people without images are left out.
 pub fn plan(db: &dyn ReadDb, recording: &Recording) -> Vec<PlannedPerson> {
     let known = Known::of(db);

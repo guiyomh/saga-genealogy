@@ -14,6 +14,8 @@ What changes for you from one version to the next, the latest first. The files t
 
 ### Corrections
 
+- The **Edit** button of a person's page is translated.
+- **Compare with another tree** no longer ticks an image for a record that already has one in your tree: you choose.
 - In the image viewer, the link that frames a person with a long name no longer runs out of the panel.
 - **The history of places** is asked of Wikidata's new search service: the old one, which closes in June 2027, refused nearly everything Saga asked. If Wikidata one day asks to wait, the message gives the hour and the day to run the search again, instead of a wait without a date.
 - A source or citation whose save was refused, then saved again, no longer has its note twice.

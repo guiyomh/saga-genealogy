@@ -16,7 +16,7 @@ use saga_model::person::Person;
 use saga_net::browser::{self, Browser, Call, Door};
 use saga_usecases::comparetrees::{Added, of_name};
 use saga_usecases::edit::SaveError;
-use saga_usecases::received::{Does, Kept, Known, Plan, Received, Ticks, Whom, keep};
+use saga_usecases::received::{Does, Kept, Known, Plan, Received, Ticks, Whom, images_there, keep};
 use serde_json::{Value, json};
 
 use crate::collaboration::write_private;
@@ -126,18 +126,19 @@ fn save(path: &Path, browsers: &[Browser]) {
 
 /// What a person sent would bring, for the extension's window.
 fn look(path: &Path, bytes: Vec<u8>) -> Result<Value, Failure> {
-    let received = Received::read(bytes).map_err(|e| Failure(crate::compare_view::failure(&e)))?;
+    let received =
+        Received::read(bytes.clone()).map_err(|e| Failure(crate::compare_view::failure(&e)))?;
     let db = saga_usecases::tree::snapshot(path).map_err(|e| Failure(e.message()))?;
     let plan = received.plan(&db, &Whom::Guess);
     let ticks = plan.ticks(true);
     let mut more: Vec<String> = Vec::new();
     let facts = plan.facts.iter().filter(|r| is_ticked(&ticks, r));
-    let created = plan
+    let relatives = plan
         .family
         .iter()
-        .filter(|r| matches!(r.does, Does::Create(_)));
-    // The images did not come: the extension counts them itself.
-    for row in facts.chain(created.map(|r| &r.row)) {
+        .filter(|r| matches!(r.does, Does::Create(_) | Does::Link(_)));
+    // The files of the images did not come: only their number is told.
+    for row in facts.chain(relatives.map(|r| &r.row)) {
         let label = field_label(&row.field);
         if row.category != Category::Media && !more.contains(&label) {
             more.push(label);
@@ -149,6 +150,7 @@ fn look(path: &Path, bytes: Vec<u8>) -> Result<Value, Failure> {
             "name": known.name,
             "years": years_label(known.years),
             "more": more,
+            "images": images_there(bytes, &db, &known.person),
         }),
         None => json!({
             "known": "no",

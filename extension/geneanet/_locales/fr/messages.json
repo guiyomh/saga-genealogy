@@ -159,7 +159,13 @@
     "message": "Geneanet en dit plus : $1."
   },
   "nothingMore": {
-    "message": "Geneanet n’en dit pas plus que votre arbre."
+    "message": "Rien à ajouter : tout ce que dit cette page est dans votre arbre."
+  },
+  "sameFacts": {
+    "message": "Cette page dit la même chose que votre arbre."
+  },
+  "newImages": {
+    "message": "Images que vous n’avez peut-être pas : $1."
   },
   "maybeWho": {
     "message": "Saga pense à $1. Vous vérifierez avant d’ajouter."
@@ -181,6 +187,9 @@
   },
   "enrich": {
     "message": "Enrichir sa fiche dans Saga"
+  },
+  "compareImages": {
+    "message": "Comparer ses images dans Saga"
   },
   "create": {
     "message": "Créer sa fiche dans Saga"

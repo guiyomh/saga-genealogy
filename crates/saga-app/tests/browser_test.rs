@@ -124,6 +124,8 @@ async fn someone_of_the_tree_is_enriched_and_taken_back(cx: &mut TestAppContext)
     assert_eq!((status, &said["known"]), (200, &json!("yes")));
     assert_eq!(said["years"], "1872–?");
     assert!(!said["more"].as_array().unwrap().is_empty());
+    // The tree has the address of his portrait, and no other image of the page.
+    assert_eq!(said["images"], 1);
     wait(&mut cx);
     // To look shows nothing in the window.
     let tools = tools(&workspace, &cx);

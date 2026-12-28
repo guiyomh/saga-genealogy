@@ -53,8 +53,18 @@ const pairing = () => {
 
 const gendered = (key, sex) => text(`${key}_${["male", "female"].includes(sex) ? sex : "other"}`);
 
-const answerOf = ({ person, saga }) => {
-  if (saga.known === "yes") return [gendered("known", person.sex), saga.more.length > 0 ? text("more", saga.more.join(", ").toLowerCase()) : text("nothingMore")];
+// The images of the page that the user's tree may not have.
+const newImages = ({ person, saga }) => Math.max(person.images - (saga.images ?? 0), 0);
+
+const hasNothingNew = (seen) => seen.saga.known === "yes" && seen.saga.more.length === 0 && newImages(seen) === 0;
+
+const answerOf = (seen) => {
+  const { person, saga } = seen;
+  if (saga.known === "yes") {
+    const said = [saga.more.length > 0 ? text("more", saga.more.join(", ").toLowerCase()) : text("sameFacts")];
+    if (newImages(seen) > 0) said.push(text("newImages", newImages(seen)));
+    return [gendered("known", person.sex), hasNothingNew(seen) ? text("nothingMore") : said.join(" ")];
+  }
   if (saga.known === "maybe") return [gendered("maybe", person.sex), text("maybeWho", [saga.name, saga.years].filter(Boolean).join(", "))];
   if (saga.known === "no") return [gendered("new", person.sex), saga.relation ? text("relation", saga.relation) : text("noRelation")];
   return [text("unknown"), ""];
@@ -89,7 +99,8 @@ const personParts = (state) => {
   if (mine(state.sent) && state.sent.status === "ok") {
     return [...parts, box("done", text("sentTitle"), [text("sentHow"), state.sent.missing > 0 ? text("sentMissing", state.sent.missing) : ""].join(" "))];
   }
-  const send = button({ yes: "enrich", no: "create" }[saga.known] ?? "sendIt", async () => {
+  if (hasNothingNew(visited)) return [...parts, box("done", ...answerOf(visited))];
+  const send = button({ yes: saga.more.length > 0 ? "enrich" : "compareImages", no: "create" }[saga.known] ?? "sendIt", async () => {
     draw(await message("send", { tab, ...wanted }), true);
   }, true);
   send.disabled = Boolean(state.sending);

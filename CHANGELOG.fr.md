@@ -14,6 +14,8 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ### Corrections
 
+- Le bouton **Modifier** de la fiche d'une personne n'est plus écrit en anglais.
+- **Comparer avec un autre arbre** ne coche plus d'office une image pour un acte qui a déjà la sienne dans votre arbre : à vous de choisir.
 - Dans la visionneuse, le lien qui encadre une personne au nom long ne sort plus du panneau.
 - **L'histoire des lieux** est demandée au nouveau service de recherche de Wikidata : l'ancien, qui ferme en juin 2027, refusait presque toutes les demandes de Saga. Si Wikidata demande un jour d'attendre, le message donne l'heure et le jour où relancer la recherche, au lieu d'un délai sans date.
 - Une source ou une citation dont l'enregistrement a été refusé, puis refait, n'a plus sa note en double.

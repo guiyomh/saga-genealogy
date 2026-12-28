@@ -159,7 +159,13 @@
     "message": "Geneanet says more: $1."
   },
   "nothingMore": {
-    "message": "Geneanet says nothing more than your tree."
+    "message": "Nothing to add: your tree has all that this page says."
+  },
+  "sameFacts": {
+    "message": "This page says the same as your tree."
+  },
+  "newImages": {
+    "message": "Images you may not have: $1."
   },
   "maybeWho": {
     "message": "Saga thinks of $1. You will check before adding anything."
@@ -181,6 +187,9 @@
   },
   "enrich": {
     "message": "Enrich their record in Saga"
+  },
+  "compareImages": {
+    "message": "Compare the images in Saga"
   },
   "create": {
     "message": "Create their record in Saga"

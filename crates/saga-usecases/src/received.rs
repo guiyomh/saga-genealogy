@@ -102,6 +102,13 @@ pub struct Ticks {
     pub people: HashSet<Handle>,
 }
 
+/// How many images the page shows, by what the extension sent of them, does the user's person have already.
+pub fn images_there(bytes: Vec<u8>, mine: &DbGeneric, person: &Handle) -> usize {
+    recording(bytes).map_or(0, |r| {
+        saga_calc::tool::geneanet::images_there(mine, &r, person)
+    })
+}
+
 impl Received {
     /// Read what the extension sent.
     pub fn read(bytes: Vec<u8>) -> Result<Self, ImportFailure> {

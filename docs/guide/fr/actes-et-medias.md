@@ -56,7 +56,7 @@ Tout se passe sur votre ordinateur, rien ne passe par Internet. **Ne plus relier
 **Envoyer une personne à Saga**
 
 1. Ouvrez votre arbre dans Saga. Dans l'arbre en ligne, ouvrez la fiche d'une personne, ou cliquez sur elle dans la vue **Arbre**.
-2. Cliquez sur l'icône de Saga. L'extension dit si la personne est déjà dans votre arbre, et ce que cette source en dit de plus.
+2. Cliquez sur l'icône de Saga. L'extension dit si la personne est déjà dans votre arbre, et ce que cette source en dit de plus. Quand votre arbre dit déjà tout, elle vous le dit et ne propose rien.
 3. Cliquez sur **Enrichir sa fiche dans Saga** ou **Créer sa fiche dans Saga**.
 4. Dans Saga, vérifiez de qui il s'agit : **Choisir une autre fiche…** corrige une erreur. Cochez ce que vous reprenez, et parmi sa famille les personnes à créer.
 5. Cliquez sur **Enrichir la fiche** ou **Créer la personne**. Rien n'est écrit avant. **Annuler l'ajout** reprend tout.
