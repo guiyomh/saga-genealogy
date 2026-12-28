@@ -463,7 +463,7 @@ fn a_frame_on_the_record_of_a_union_is_of_both_spouses() {
     assert!(apart.iter().all(|p| p.spouse.is_none()));
 
     save_region(db, &wife, &photo, None, Some([40, 30, 95, 90])).unwrap();
-    assert_eq!(handles(&people(db, &photo)[0]), [wife.clone()]);
+    assert_eq!(handles(&people(db, &photo)[0]), std::slice::from_ref(&wife));
     let mut tag = saga_model::tag::Tag::new();
     tag.set_name("Record");
     let mut media = db.get_media_from_handle(&photo).unwrap();
