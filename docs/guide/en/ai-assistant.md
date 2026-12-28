@@ -77,10 +77,14 @@ The assistant also asks for permission to use the tools that search and prepare.
 ## Accept a change
 
 1. The assistant prepares the change and tells you what will be different. Your tree has not changed yet.
-2. **Close the tree in Saga.** You can leave it open to ask questions, not to save.
-3. The assistant asks for permission to save. The exact text of each change is shown. Read it, then accept or refuse.
+2. The assistant asks for permission to save. The exact text of each change is shown. Read it, then accept or refuse.
+3. If the tree is open in Saga, the change appears there at once, with a message at the bottom of the window. **Undo** takes it back, as it does what you do yourself. The tree may also be closed.
 
-Before the first change of each session, Saga copies your tree to a dated file, next to it or in the backup folder of your Preferences. **To go back**, open that copy in Saga. These copies add up: delete the old ones when you no longer need them.
+**If you are editing the same record in Saga**, nothing is saved: the assistant asks you to save or cancel it first, so that neither of you erases the work of the other.
+
+**If the assistant says that Saga does not answer**, the open window is of an older version: quit Saga and open it again after the update, or close the tree while you save.
+
+Before the first change of each session, Saga copies your tree to a dated file, next to it or in the backup folder of your Preferences. **To go further back**, after you have closed Saga for example, open that copy in Saga. These copies add up: delete the old ones when you no longer need them.
 
 **Never set the assistant to accept everything without asking**: your agreement is what protects the tree.
 

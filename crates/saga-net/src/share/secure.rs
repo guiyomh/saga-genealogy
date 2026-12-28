@@ -18,11 +18,11 @@ const MAX_TEXT: usize = MAX_FRAME - 16;
 const ALPHABET: &[u8; 32] = b"23456789ABCDEFGHJKLMNPQRSTUVWXYZ";
 const HALF: usize = 3;
 
-pub(super) type Key = [u8; 32];
+pub(crate) type Key = [u8; 32];
 
 /// How a client says who it is, before anything is encrypted.
 #[derive(Clone, Copy, PartialEq, Eq)]
-pub(super) enum Kind {
+pub(crate) enum Kind {
     /// With the first half of a code.
     Code,
     /// With the number of a guest who has a key.
@@ -35,7 +35,7 @@ pub(crate) fn random<const N: usize>() -> io::Result<[u8; N]> {
     Ok(bytes)
 }
 
-pub(super) fn new_key() -> io::Result<Key> {
+pub(crate) fn new_key() -> io::Result<Key> {
     random()
 }
 
@@ -69,7 +69,7 @@ pub(crate) fn to_hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
-pub(super) fn key_from_hex(text: &str) -> Option<Key> {
+pub(crate) fn key_from_hex(text: &str) -> Option<Key> {
     if text.len() != 64 || !text.is_ascii() {
         return None;
     }
@@ -112,7 +112,7 @@ fn greeting(kind: Kind, id: &str) -> Vec<u8> {
 }
 
 /// A connection where everything is encrypted.
-pub(super) struct SecureStream<S> {
+pub(crate) struct SecureStream<S> {
     stream: S,
     state: TransportState,
     /// What was received and not read yet.
@@ -186,12 +186,12 @@ impl<S: Read + Write> SecureStream<S> {
     }
 
     /// Come back as a guest.
-    pub(super) fn with_key(stream: S, id: &str, key: Key) -> Result<Self, ShareError> {
+    pub(crate) fn with_key(stream: S, id: &str, key: Key) -> Result<Self, ShareError> {
         Self::initiate(stream, Kind::Guest, id, Secret::Key(key))
     }
 
     /// The server's side: `secret` finds what the guest who greets must know, or nothing when they are not expected. Returns who came.
-    pub(super) fn accept(
+    pub(crate) fn accept(
         mut stream: S,
         secret: impl FnOnce(Kind, &str) -> Option<Secret>,
     ) -> io::Result<(Self, Kind, String)> {
@@ -246,7 +246,7 @@ impl<S: Read + Write> SecureStream<S> {
 }
 
 /// What a guest must know.
-pub(super) enum Secret {
+pub(crate) enum Secret {
     Password(String),
     Key(Key),
 }

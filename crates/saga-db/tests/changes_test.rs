@@ -146,6 +146,36 @@ fn what_another_changed_since_is_not_undone() {
     assert_eq!(db.get_undodb().undo_count(), 1);
 }
 
+/// What another program of this computer prepared is written as a change made here.
+#[test]
+fn a_change_of_ones_own_is_undone_and_told() {
+    let (mut db, log) = watched();
+    let (person, _) = add_person(&mut db);
+    let (mut copy, copied) = watched();
+    copy.apply(&last(&log), true).unwrap();
+    // Two transactions there are one change here.
+    set_gender(&mut copy, &person, Gender::Male).unwrap();
+    set_gender(&mut copy, &person, Gender::Female).unwrap();
+    let change = Change::merged(copied.borrow().asked.clone()).unwrap();
+    assert_eq!(change.objects.len(), 1);
+    let before = state(&db);
+    db.apply_own(&change).unwrap();
+    assert_eq!(state(&db), state(&copy));
+    assert_eq!(last(&log).objects, change.objects, "the others are told");
+    assert_eq!(db.apply_own(&change), Err(DbError::Changed));
+    assert_eq!(state(&db), state(&copy));
+    assert!(db.undo().unwrap());
+    assert_eq!(state(&db), before);
+
+    // What comes back to where it was is no change.
+    let (mut copy, copied) = watched();
+    copy.apply(&log.borrow().asked[0], true).unwrap();
+    set_gender(&mut copy, &person, Gender::Male).unwrap();
+    assert!(copy.undo().unwrap());
+    assert_eq!(Change::merged(copied.borrow().asked.clone()), None);
+    assert_eq!(Change::merged([]), None);
+}
+
 #[test]
 fn a_change_made_on_an_older_state_is_refused() {
     let (mut db, log) = watched();

@@ -142,7 +142,7 @@ pub fn open_shared(path: &Path) -> Result<OpenedTree, OpenError> {
     })
 }
 
-/// The file of the tree at `path` as it is now, for another computer; the tree may be open in the application ([`snapshot`]).
+/// The file of the tree at `path` as it is now, for another computer or a copy; the tree may be open in the application ([`snapshot`]).
 pub fn shared_bytes(path: &Path) -> std::io::Result<Vec<u8>> {
     saga_db::sqlite::SqliteStorage::bytes(path).map_err(std::io::Error::other)
 }
@@ -168,6 +168,20 @@ pub fn rehearsal(path: &Path) -> Result<DbGeneric, OpenError> {
 
 /// Copy the file of a tree before something else than the application changes it, and return the copy: `<name>-<date>.saga`, a tree that opens like another, in the folder of the preferences for the backups (`database.backup-path`), or beside the tree while that is Gramps' default, the home folder. The caller holds the tree open, so that nothing writes to it meanwhile.
 pub fn safety_copy(path: &Path) -> std::io::Result<PathBuf> {
+    let copy = new_copy_path(path);
+    std::fs::copy(path, &copy)?;
+    Ok(copy)
+}
+
+/// A [`safety_copy`] of a tree the application has open: the tree as its last change left it.
+pub fn safety_copy_of_open(path: &Path) -> std::io::Result<PathBuf> {
+    let copy = new_copy_path(path);
+    std::fs::write(&copy, shared_bytes(path)?)?;
+    Ok(copy)
+}
+
+/// Where the next safety copy of the tree at `path` goes.
+fn new_copy_path(path: &Path) -> PathBuf {
     let config = saga_calc::config::config();
     let text = |value: Option<&str>| value.map(str::to_owned);
     let default = config.get_default("database.backup-path").ok();
@@ -185,8 +199,7 @@ pub fn safety_copy(path: &Path) -> std::io::Result<PathBuf> {
         copy = dir.join(format!("{stem} ({number}).{SAGA_EXTENSION}"));
         number += 1;
     }
-    std::fs::copy(path, &copy)?;
-    Ok(copy)
+    copy
 }
 
 /// The checks of `CLIManager._read_recent_file`: the tree exists and is not locked, unless its lock is to be broken.
