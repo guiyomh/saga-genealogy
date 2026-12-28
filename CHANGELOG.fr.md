@@ -4,7 +4,9 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
+## 0.3.0 (décembre 2026)
+
+Vos arbres, vos réglages et vos filtres de la version 0.2.0 sont repris tels quels. Si plusieurs ordinateurs se partagent un arbre, mettez-les tous à jour : il leur faut la même version de Saga.
 
 - L'extension de navigateur parle maintenant **directement à Saga**. Sur la page d'une personne, dans un arbre en ligne, elle vous dit si cette personne est déjà dans votre arbre et ce que cette source en dit de plus. Un clic l'envoie à Saga, qui vous propose d'enrichir sa fiche ou de la créer, avec ses parents, conjoints, enfants, photos et actes ; rien n'est écrit sans votre accord. Pour commencer, ouvrez **Outils**, puis **Relier le navigateur**. L'enregistrement de plusieurs personnes dans un fichier existe toujours, sous le nom de « trace ».
 - Elle accepte **tout arbre que vous pouvez consulter** sur un site pris en charge, et plus seulement le vôtre. Elle garde aussi ce que la page dit des personnes : dates, lieux, métier, parents, conjoints et enfants. **Comparer avec un autre arbre** lit aussi son fichier et vous laisse choisir ce que vous reprenez. Mettez l'extension à jour (0.3.0).
