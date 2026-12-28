@@ -66,6 +66,8 @@ pub enum Field {
     From,
     To,
     FamilySearch,
+    /// The kind of register, from what the search is about.
+    RegisterKind,
 }
 
 impl Query {
@@ -77,6 +79,13 @@ impl Query {
             Field::From => &self.from,
             Field::To => &self.to,
             Field::FamilySearch => &self.familysearch,
+            // The words of the French archives, which are not translated.
+            Field::RegisterKind => match self.scope {
+                Scope::Birth => "Baptêmes et naissances",
+                Scope::Marriage => "Mariages",
+                Scope::Death => "Sépultures et décès",
+                Scope::Life | Scope::Other => "",
+            },
         }
         .trim()
     }
@@ -109,7 +118,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -139,6 +148,7 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "death_place" => when(&[Death], Field::Place),
         "marriage_place" => when(&[Marriage], Field::Place),
         "FamilySearch.personID" => Some(Key::Field(Field::FamilySearch)),
+        "register_kind" => Some(Key::Field(Field::RegisterKind)),
         "locale" => Some(Key::Language),
         "middle" | "birth_root_place" | "death_root_place" | "birth_year_before"
         | "birth_year_after" | "death_year_before" | "death_year_after" => Some(Key::Empty),

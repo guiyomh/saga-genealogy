@@ -86,6 +86,9 @@ fn receives(link: &Link, query: &Query) -> String {
         .filter(|field| has(*field))
         .map(|field| query.field(field).to_owned())
         .collect();
+    if has(Field::RegisterKind) {
+        parts.push(query.field(Field::RegisterKind).to_owned());
+    }
     parts.push(years(&dates));
     if has(Field::FamilySearch) {
         parts.push(query.familysearch.clone());
@@ -155,7 +158,7 @@ impl WebSearch {
             Field::Place => Some(&self.place),
             Field::From => Some(&self.from),
             Field::To => Some(&self.to),
-            Field::FamilySearch => None,
+            Field::FamilySearch | Field::RegisterKind => None,
         }
     }
 
@@ -363,7 +366,7 @@ impl WebSearch {
             .into_any_element()
     }
 
-    /// The archives of the place, whose registers are read page by page: nothing is sent.
+    /// The archives of the place, whose registers are read page by page: most receive nothing, and the commune is copied for them.
     fn render_registers(
         &self,
         store: &Store,
@@ -384,34 +387,45 @@ impl WebSearch {
                 .replace("%(to)s", to),
         }
         .replace("%(place)s", &place);
-        let copy = place.clone();
+        let Link { url, sent } = registers.link(query);
+        let filled = !sent.is_empty();
+        let text = if filled {
+            receives(
+                &Link {
+                    url: url.clone(),
+                    sent,
+                },
+                query,
+            )
+        } else {
+            tr("The page of the registers. Nothing is sent: choose %s there.").replace("%s", &place)
+        };
+        let mut buttons = Vec::new();
+        if !filled {
+            buttons.push(self.copy_button(
+                "web-search-copy".to_owned(),
+                tr("Copy the commune"),
+                place,
+                cx,
+            ));
+        }
+        buttons.push(
+            button(
+                "web-search-open-registers",
+                format!("{} ↗", tr("Open")),
+                true,
+            )
+            .on_click(cx.listener(move |this, _, _, cx| this.open(&url, &registers.archives, cx)))
+            .into_any_element(),
+        );
         let line = Self::line(
             "web-search-registers".to_owned(),
             registers.archives.clone(),
             store
                 .opened(&self.person, &registers.archives)
                 .and_then(opened_on),
-            vec![
-                tr("The page of the registers. Nothing is sent: choose %s there.")
-                    .replace("%s", &place),
-            ],
-            vec![
-                self.copy_button(
-                    "web-search-copy".to_owned(),
-                    tr("Copy the commune"),
-                    copy,
-                    cx,
-                ),
-                button(
-                    "web-search-open-registers",
-                    format!("{} ↗", tr("Open")),
-                    true,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.open(&registers.url, &registers.archives, cx)
-                }))
-                .into_any_element(),
-            ],
+            vec![text],
+            buttons,
         );
         Some(
             div()

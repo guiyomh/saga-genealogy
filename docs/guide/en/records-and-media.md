@@ -45,7 +45,7 @@ Saga opens in your browser a search already filled in on Filae, Geneanet or Retr
 
 ![The search for a death record](../images/en/web-search.webp)
 
-The first line is the archives of the place, when Saga recognises the French department, or the State Archives for a place in Belgium. These sites do not search by name: **Copy the commune** saves you typing it there.
+The first line is the archives of the place, when Saga recognises the French department, or the State Archives for a place in Belgium. These sites do not search by name: **Copy the commune** saves you typing it there. The search of the Loire-Atlantique opens already filled in, with the commune, the kind of record and the years.
 
 Gallica refuses searches prepared elsewhere. Click **Copy the name**, then **Open ↗**, and paste the name into the search field of Gallica.
 

@@ -45,7 +45,7 @@ Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Fi
 
 ![La recherche d'un acte de décès](../images/fr/web-search.webp)
 
-La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place.
+La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place. La recherche de la Loire-Atlantique s'ouvre déjà remplie, avec la commune, le type d'acte et les années.
 
 Gallica refuse les recherches préparées ailleurs. Cliquez sur **Copier le nom**, puis sur **Ouvrir ↗**, et collez le nom dans le champ de recherche de Gallica.
 

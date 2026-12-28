@@ -256,8 +256,47 @@ fn test_every_department_has_its_registers() {
     assert_eq!(table().len(), 101);
     for registers in table() {
         assert_eq!(check(&registers.url), Ok(()), "{}", registers.name);
-        assert!(!registers.url.contains("%("));
     }
+}
+
+/// The site filled its fields in and found the register at the addresses below, for Varades in 1900 (a former commune, kept under Loireauxence) and for Bouaye in 1937 (2026-12-28).
+#[test]
+fn test_the_registers_of_loire_atlantique_are_searched() {
+    let registers = table().iter().find(|r| r.code == "44").unwrap();
+    let mut q = query(Scope::Death);
+    q.place = "Varades".into();
+    q.from = "1900".into();
+    q.to = "1900".into();
+    let link = registers.link(&q);
+    assert_eq!(
+        link.sent,
+        [Field::Place, Field::From, Field::To, Field::RegisterKind]
+    );
+    let page = "https://archives-numerisees.loire-atlantique.fr/chercher/etat-civil-et-registres-paroissiaux";
+    assert!(link.url.starts_with(&format!("{page}?")));
+    // Asked twice: among today's communes and among the former ones.
+    for value in [
+        "Varades",
+        "S%C3%A9pultures%20et%20d%C3%A9c%C3%A8s",
+        "1900%7C1900",
+    ] {
+        assert_eq!(
+            link.url.matches(&format!("%5Bq%5D%5B%5D={value}&")).count(),
+            2,
+            "{value}"
+        );
+    }
+    // The name of the person is not sent, and the whole life has no kind of register.
+    assert!(!link.url.contains("Moreau"));
+    q.scope = Scope::Life;
+    assert!(!registers.link(&q).sent.contains(&Field::RegisterKind));
+    // Without criteria, the page of the search.
+    let bare = registers.link(&Query::default());
+    assert_eq!((bare.url.as_str(), bare.sent.len()), (page, 0));
+    // The other archives receive nothing.
+    let aisne = table().iter().find(|r| r.code == "02").unwrap();
+    let link = aisne.link(&q);
+    assert_eq!((link.url, link.sent), (aisne.url.clone(), Vec::new()));
 }
 
 #[test]
