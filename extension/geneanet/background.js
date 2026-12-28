@@ -219,6 +219,7 @@ const readTab = async (from) => {
 const visit = async ({ tab: from }) => {
   const page = await readTab(from);
   if (!page) return { page: "elsewhere", saga: await Link.state() };
+  if (page.unread) return { page: "unread", saga: await Link.state() };
   if (!SagaGeneanet.isShown(page)) return { page: "none", saga: await Link.state() };
   const person = SagaGeneanet.personOf(page);
   // Without "le" and "(vendredi)".

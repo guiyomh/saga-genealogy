@@ -60,7 +60,7 @@ An imported tree may hold media that are only web addresses. In **Media**, **Dow
 
 ## Take people and images from Geneanet
 
-Geneanet's GEDCOM export gives one small image per person, and no record. Saga's extension for Firefox and Chrome takes what an online tree says of a person, in your tree or in another one you can read: their dates, their places, their parents, spouses and children, their photographs and their records. It does so in two ways: sending the person to Saga at once, or recording a trace of several people, to sort later. The site supported today is Geneanet.
+Geneanet's GEDCOM export gives one small image per person, and no record. Saga's extension for Firefox and Chrome takes what an online tree says of a person, in your tree or in another one you can read: their dates, their places, their parents, spouses and children, their photographs and their records. It does so in two ways: sending the person to Saga at once, or recording a trace of several people, to sort later. The sites supported today are Geneanet and FamilySearch; from FamilySearch, it takes for now the name, the birth, the death, the marriages, the family and the portrait.
 
 **Install the extension**
 

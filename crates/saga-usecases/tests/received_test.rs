@@ -245,3 +245,38 @@ fn a_person_nobody_is_related_to_is_created_too() {
 fn what_is_not_a_person_of_the_extension_is_refused() {
     assert!(Received::read(b"<html>".to_vec()).is_err());
 }
+
+/// FamilySearch tells its people by an identifier alone, the person of the page too.
+#[test]
+fn someone_of_familysearch_is_linked_to_her_parents() {
+    let dir = TempDir::new("received-familysearch");
+    let mut db = tree(&dir);
+    let marie = received("familysearch-marie.tar");
+    assert_eq!(marie.owner, "FamilySearch");
+    let plan = marie.plan(&db, &Whom::Guess);
+    assert!(plan.known.is_none());
+    let (link, parent) = plan.relation.clone().unwrap();
+    assert_eq!((link, parent.contains("Durand")), (Link::Child, true));
+    assert_eq!(
+        family(&plan),
+        [
+            (Link::Father, "link new"),
+            (Link::Mother, "link new"),
+            (Link::Spouse, "create"),
+            (Link::Child, "create"),
+        ]
+    );
+    let kept = keep(&mut db, &marie, &plan, &plan.ticks(true))
+        .unwrap()
+        .unwrap();
+    let created: Person = db.get_from_handle(&kept.person).unwrap();
+    let parents: Family = db.get_from_handle(&created.parent_family_list[0]).unwrap();
+    assert_eq!(parents.father_handle, person(&db, "I0001").handle);
+    // Married, with the day and the place.
+    let own: Family = db.get_from_handle(&created.family_list[0]).unwrap();
+    let wedding = own.event_ref_list[0].r#ref.as_ref().unwrap();
+    let wedding: Event = db.get_from_handle(wedding).unwrap();
+    assert!(wedding.r#type.is_marriage());
+    assert_eq!(wedding.date.get_ymd(), (1920, 4, 16));
+    assert!(!wedding.place.is_empty());
+}

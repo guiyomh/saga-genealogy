@@ -1,5 +1,6 @@
 // What needs neither the browser nor the site: tested by `just extension-test`.
 const SagaSheet = typeof module === "undefined" ? globalThis.SagaSheet : require("./sheet.js");
+const FamilySearch = typeof module === "undefined" ? globalThis.SagaFamilySearch : require("./familysearch.js");
 const SagaGeneanet = (() => {
   // The version of the file, which Saga reads (crates/saga-calc/src/tool/geneanet.rs).
   const FORMAT = "saga-geneanet";
@@ -42,6 +43,7 @@ const SagaGeneanet = (() => {
 
   // A person and their media, from what page.js read.
   const personOf = (page) => {
+    if (page.site === "familysearch") return FamilySearch.personOf(page);
     const { media, tree } = page;
     const person = page.person.sheet ? { ...page.person, ...SagaSheet.read(page.person, new Date().getFullYear()) } : page.person;
     const portrait = imageUrl(person.portrait);
@@ -83,7 +85,7 @@ const SagaGeneanet = (() => {
   };
 
   // Any tree the person can read, by their decision (port/notes.md, M9): someone whom Geneanet hides is not kept.
-  const isShown = (page) => Boolean(page.person) && !page.person.hidden && !(page.person.n === "x" && page.person.p === "x");
+  const isShown = (page) => page.site === "familysearch" ? FamilySearch.isShown(page) : Boolean(page.person) && !page.person.hidden && !(page.person.n === "x" && page.person.p === "x");
 
   const EXTENSIONS = {
     "image/jpeg": "jpg",
@@ -117,7 +119,9 @@ const SagaGeneanet = (() => {
         ...person,
         media: media.map(({ key: image, ...about }) => {
           const got = byKey.get(image);
-          return { id: image, ...about, file: got?.state === "done" ? fileOf(got) : null };
+          // Without the signature that opens an image for a day.
+          const url = about.url.replace(/\?X-Amz-.*$/, "");
+          return { id: image, ...about, url, file: got?.state === "done" ? fileOf(got) : null };
         }),
       })),
     };

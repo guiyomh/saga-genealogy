@@ -61,7 +61,7 @@ size-check:
 
 # Test the extension, for Firefox and Chrome, that records the images of one's Geneanet tree
 extension-test:
-    node --test extension/geneanet/test/lib.test.js
+    node --test extension/geneanet/test/*.test.js
 
 # Make the folder and the zip of the extension for Firefox and for Chrome, in target/extension/
 extension-package:

@@ -13,9 +13,11 @@
     "unlimitedStorage",
     "https://gw.geneanet.org/*",
     "https://www.geneanet.org/*",
+    "https://www.familysearch.org/*",
+    "https://ps-services-us-east-1-914248642252-tps.s3.amazonaws.com/*",
     "http://127.0.0.1/*"
   ],
-  "background": { "scripts": ["sheet.js", "lib.js", "store.js", "archive.js", "link.js", "background.js"], "persistent": true },
+  "background": { "scripts": ["sheet.js", "familysearch.js", "lib.js", "store.js", "archive.js", "link.js", "background.js"], "persistent": true },
   "browser_action": {
     "default_title": "__MSG_name__",
     "default_popup": "popup.html",
@@ -24,6 +26,8 @@
   "icons": { "48": "icon.png", "128": "icon.png" },
   "content_scripts": [
     { "matches": ["https://gw.geneanet.org/*"], "js": ["page.js"], "world": "MAIN", "run_at": "document_idle" },
-    { "matches": ["https://gw.geneanet.org/*"], "js": ["content.js"], "run_at": "document_idle" }
+    { "matches": ["https://gw.geneanet.org/*"], "js": ["content.js"], "run_at": "document_idle" },
+    { "matches": ["https://www.familysearch.org/*"], "js": ["familysearch-page.js"], "world": "MAIN", "run_at": "document_start" },
+    { "matches": ["https://www.familysearch.org/*"], "js": ["content.js"], "run_at": "document_idle" }
   ]
 }

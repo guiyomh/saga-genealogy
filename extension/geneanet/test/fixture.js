@@ -77,3 +77,19 @@ write("geneanet-anne.tar", [
     spouses: [paul],
   }, [])),
 ], false);
+
+// Marie, of FamilySearch, whose relatives have an identifier and no page address.
+const known = (id, givenPart, familyPart, gender, lifespan) => ({ id, gender, lifespan, living: false, name: `${givenPart} ${familyPart}`, nameConclusion: { details: { nameForms: [{ givenPart, familyPart }] } } });
+const marie = known("AAAA-111", "Marie", "Durand", "FEMALE", "1898–1970");
+const happened = (formalText, place) => ({ details: { date: { formalText, localizedText: formalText }, place: { localizedText: place } } });
+write("familysearch-marie.tar", [
+  lib.personOf({
+    site: "familysearch",
+    id: marie.id,
+    card: { ...marie, birth: happened("+1898-03-02", "Vertou, Loire-Atlantique, France"), death: happened("+1970/", "Nantes, Loire-Atlantique, France") },
+    family: {
+      parents: [{ preferred: true, parent1: known("AAAA-222", "Jean", "Durand", "MALE", "1872–1939"), parent2: known("AAAA-333", "Léa", "Petit", "FEMALE", "1874–1950"), children: [{ child: marie }] }],
+      spouses: [{ event: { type: "MARRIAGE", ...happened("+1920-04-16", "Rezé, Loire-Atlantique, France") }, parent1: known("AAAA-444", "Louis", "Moreau", "MALE", "1890–1960"), parent2: marie, children: [{ child: known("AAAA-555", "Rose", "Moreau", "FEMALE", "1921–1999") }] }],
+    },
+  }),
+]);

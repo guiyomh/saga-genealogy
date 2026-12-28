@@ -60,7 +60,7 @@ Un arbre importé peut contenir des médias qui ne sont que des adresses web. Da
 
 ## Récupérer les personnes et les images de Geneanet
 
-L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome prend ce que dit un arbre en ligne d'une personne, dans votre arbre ou dans un autre que vous pouvez consulter : ses dates, ses lieux, ses parents, conjoints et enfants, ses photos et ses actes. Elle le fait de deux façons : envoyer la personne à Saga tout de suite, ou enregistrer une trace de plusieurs personnes, à trier plus tard. Le site pris en charge aujourd'hui est Geneanet.
+L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome prend ce que dit un arbre en ligne d'une personne, dans votre arbre ou dans un autre que vous pouvez consulter : ses dates, ses lieux, ses parents, conjoints et enfants, ses photos et ses actes. Elle le fait de deux façons : envoyer la personne à Saga tout de suite, ou enregistrer une trace de plusieurs personnes, à trier plus tard. Les sites pris en charge aujourd'hui sont Geneanet et FamilySearch ; de FamilySearch, elle prend pour l'instant le nom, la naissance, le décès, les mariages, la famille et le portrait.
 
 **Installer l'extension**
 

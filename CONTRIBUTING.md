@@ -104,7 +104,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 
 ## The Geneanet extension
 
-`extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org). It talks to Saga through `link.js`, whose other side is `crates/saga-net/src/browser.rs`: the port and the version of the protocol change together.
+`extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org). Each site has its reader: `page.js` and `sheet.js` for Geneanet, `familysearch-page.js` and `familysearch.js` for FamilySearch. It talks to Saga through `link.js`, whose other side is `crates/saga-net/src/browser.rs`: the port and the version of the protocol change together.
 
 ## Make a release
 
