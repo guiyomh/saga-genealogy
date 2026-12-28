@@ -10,7 +10,9 @@ use crate::preferences::formats::{chosen_language_any, languages, listed_languag
 use crate::preferences::panels::AUTOBACKUPS;
 use crate::preferences::view::{Preferences, PreferencesEvent};
 use crate::records::editor::choices::matches;
-use crate::settings::{BACKUP_PATH, get_bool, get_int};
+use crate::settings::{
+    BACKUP_PATH, UpdateCheck, get_bool, get_int, update_check, update_last_check,
+};
 use crate::ui::form::value;
 use crate::ui::{fonts, theme};
 
@@ -142,7 +144,51 @@ impl Preferences {
                 )
                 .on_click(cx.listener(move |this, _, _, cx| this.set_autoload(!autoload, cx))),
             ))
+            .child(row(tr("Updates"), self.render_updates(cx)))
             .into_any_element()
+    }
+
+    /// The new versions of Saga (`crate::shell::updates`): a Saga addition.
+    fn render_updates(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        let daily = update_check() == UpdateCheck::Daily;
+        let last = match update_last_check() {
+            0 => tr("Never checked"),
+            time => tr("Last check: %s").replace("%s", &saga_date::datehandler::format_time(time)),
+        };
+        div()
+            .flex()
+            .flex_col()
+            .gap_2()
+            .child(
+                check(
+                    "pref-updates".into(),
+                    tr("Check once a day, at the start"),
+                    daily,
+                )
+                .on_click(cx.listener(move |_, _, _, cx| {
+                    cx.emit(PreferencesEvent::CheckUpdates(!daily));
+                    cx.notify();
+                })),
+            )
+            .child(
+                div()
+                    .flex()
+                    .flex_wrap()
+                    .items_center()
+                    .gap_x_3()
+                    .gap_y_1()
+                    .child(
+                        crate::ui::form::button("pref-updates-now", tr("Check now"), false)
+                            .flex_none()
+                            .on_click(cx.listener(|_, _, _, cx| {
+                                cx.emit(PreferencesEvent::SearchUpdates)
+                            })),
+                    )
+                    .child(hint(last)),
+            )
+            .child(hint(tr(
+                "Saga reads the list of its versions on GitHub, which sees the address of your connection as any site does. Nothing of your tree is sent.",
+            )))
     }
 
     pub(super) fn render_tree(&mut self, cx: &mut Context<Self>) -> AnyElement {

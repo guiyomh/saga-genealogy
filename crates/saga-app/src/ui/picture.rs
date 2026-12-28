@@ -2,7 +2,7 @@
 
 use std::path::PathBuf;
 
-use gpui::{AnyElement, ObjectFit, div, img, prelude::*, px, rgb, svg};
+use gpui::{AnimationExt, AnyElement, ObjectFit, div, img, prelude::*, px, rgb, svg};
 
 /// A media thumbnail: the cached picture, cropped to the reference's region and shown whole in the frame, or a blank card while it is being made or when there is none.
 pub(crate) fn thumbnail(path: Option<PathBuf>, width: f32, height: f32) -> AnyElement {
@@ -27,4 +27,20 @@ pub(crate) fn icon(name: &str, size: f32, color: u32) -> impl IntoElement {
         .size(px(size))
         .flex_none()
         .text_color(rgb(color))
+}
+
+/// A ring that turns while something is being made.
+pub(crate) fn spinner(id: &'static str, size: f32) -> impl IntoElement {
+    svg()
+        .path(crate::ui::assets::icon("spinner"))
+        .size(px(size))
+        .flex_none()
+        .text_color(rgb(crate::ui::theme::ACCENT))
+        .with_animation(
+            id,
+            gpui::Animation::new(std::time::Duration::from_millis(900)).repeat(),
+            |svg, delta| {
+                svg.with_transformation(gpui::Transformation::rotate(gpui::percentage(delta)))
+            },
+        )
 }

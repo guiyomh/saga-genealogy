@@ -129,4 +129,4 @@ Avant de supprimer quoi que ce soit, Saga pose une seule question : elle nomme c
 | Fermer l'arbre | ⌘W | Ctrl+W |
 | Préférences | ⌘, | Ctrl+, |
 
-Au pied de la colonne de gauche, deux flèches annulent et rétablissent le dernier changement, et le bouton **•••** ouvre les **Préférences…**, **Renommer l'arbre…**, **Fermer l'arbre** et **À propos de Saga**. Sur Linux et Windows, où Saga n'a pas de barre de menus, c'est là que vous les trouvez.
+Au pied de la colonne de gauche, deux flèches annulent et rétablissent le dernier changement, et le bouton **•••** ouvre les **Préférences…**, **Renommer l'arbre…**, **Fermer l'arbre**, **Rechercher les mises à jour…** et **À propos de Saga**. Sur Linux et Windows, où Saga n'a pas de barre de menus, c'est là que vous les trouvez.

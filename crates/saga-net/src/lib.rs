@@ -13,6 +13,7 @@ pub use http::HttpError;
 pub mod large_file;
 pub mod osm_tiles;
 pub mod recordimage;
+pub mod releases;
 pub mod remote_media;
 pub mod share;
 pub mod wikidata;

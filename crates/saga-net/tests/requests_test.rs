@@ -7,6 +7,7 @@ use std::thread::JoinHandle;
 use saga_calc::tool::recordimage::{
     ImageAddress, ImageError, ImageRequest, ManifestRequest, RecordImage,
 };
+use saga_net::releases::{self, ReleasesError};
 use saga_net::{recordimage, remote_media};
 
 const VERSION: &str = env!("CARGO_PKG_VERSION");
@@ -181,4 +182,39 @@ fn a_media_image_is_asked_with_the_name_of_saga_only() {
             &format!("user-agent: saga/{VERSION}"),
         ]
     );
+}
+
+/// One request for the versions of Saga, which names Saga and nothing of the user.
+#[test]
+fn the_versions_of_saga_take_one_request() {
+    let list = r#"[{"tag_name": "v0.2.0"}, {"tag_name": "v0.3.0", "prerelease": true}]"#;
+    let (root, server) = serve("200 OK", vec![list.into()]);
+    let found = releases::fetch_from(&format!("{root}/releases")).unwrap();
+    let versions: Vec<String> = found.iter().map(|r| r.version.to_string()).collect();
+    assert_eq!(versions, ["0.3.0", "0.2.0"]);
+    assert_eq!(
+        lines(&server.join().unwrap()[0]),
+        [
+            "get /releases http/1.1",
+            "accept-encoding: gzip",
+            "accept: */*",
+            &format!("user-agent: saga/{VERSION}"),
+        ]
+    );
+}
+
+#[test]
+fn versions_that_cannot_be_had_say_why() {
+    let (root, server) = serve("403 Forbidden", vec![b"{}".to_vec()]);
+    assert!(matches!(
+        releases::fetch_from(&root),
+        Err(ReleasesError::Http(_))
+    ));
+    server.join().unwrap();
+    let (root, server) = serve("200 OK", vec![b"<html>".to_vec()]);
+    assert!(matches!(
+        releases::fetch_from(&root),
+        Err(ReleasesError::Unreadable(_))
+    ));
+    server.join().unwrap();
 }

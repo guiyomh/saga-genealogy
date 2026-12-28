@@ -4,7 +4,7 @@
 
 Les Préférences s'ouvrent avec ⌘, sur Mac et Ctrl+, sur Linux.
 
-Elles tiennent en sept pages : **Général** (langue, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, suivi des actes, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
+Elles tiennent en sept pages : **Général** (langue, mises à jour, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, suivi des actes, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
 
 ## Sauvegarder votre arbre
 

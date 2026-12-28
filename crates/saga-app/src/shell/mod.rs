@@ -118,6 +118,7 @@ mod shown_person;
 mod todo;
 mod tree_file;
 mod unions;
+pub mod updates;
 mod web_images;
 mod web_search;
 pub mod welcome;
@@ -209,6 +210,8 @@ pub struct Workspace {
     pub web_search_dir: PathBuf,
     /// The window's width at the last render, for the layout of the sheet and the family view.
     viewport_width: f32,
+    /// Its height, for the rail and the news of a new version.
+    viewport_height: f32,
     /// A tree being opened on a background thread.
     opening: Option<PathBuf>,
     /// Indexes into `tree.people` of the rows the filter keeps.
@@ -300,6 +303,8 @@ pub struct Workspace {
     /// The "To do" screen, and the dialog of one of its records or of one of the sheet's.
     todo: Entity<TodoView>,
     todo_dialog: Option<TodoDialog>,
+    /// The new versions of Saga (`crate::shell::updates`).
+    pub updates: updates::Updates,
 }
 
 /// Where an import goes.
@@ -480,6 +485,7 @@ impl Workspace {
             web_search: None,
             web_search_dir: saga_calc::websearch::store::Store::default_dir(),
             viewport_width: 1280.,
+            viewport_height: 820.,
             collaboration,
             tree: None,
             opening: None,
@@ -536,6 +542,7 @@ impl Workspace {
             alike_places: None,
             todo,
             todo_dialog: None,
+            updates: updates::Updates::default(),
         }
     }
 }
@@ -550,6 +557,7 @@ fn file_name(path: &std::path::Path) -> String {
 impl Render for Workspace {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.viewport_width = f32::from(window.viewport_size().width);
+        self.viewport_height = f32::from(window.viewport_size().height);
         self.note_read_fault();
         let dupes = self
             .duplicates()

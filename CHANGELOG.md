@@ -4,6 +4,11 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **Saga tells you when a new version is out.** **Check for Updates…**, in the Saga menu on a Mac and in the menu ••• at the foot of the left column everywhere, says what the new version changes, downloads the right file in your browser and shows the steps to install it.
+- Saga can also check by itself, once a day, at the start: it asks you once, and does nothing before you say yes. A notice in the left column then announces the new version; its cross hides it until the next one. The choice is in the Preferences, on the **General** page. Nothing of your tree is sent.
+
 ## 0.3.0 (December 2026)
 
 Your trees, settings and filters of version 0.2.0 are kept as they are. If several computers share a tree, update them all: they need the same version of Saga.

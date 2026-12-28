@@ -19,6 +19,7 @@ use crate::shell::Workspace;
 use crate::shell::section::Section;
 use crate::start::about::AboutInfo;
 use crate::start::lock_dialog::{Action, LockQuestion};
+use crate::start::updates::model::UpdateDialog;
 
 /// A dialog drawn over the window.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -29,6 +30,8 @@ pub enum Dialog {
     ImportFailed(FailedImport),
     /// D31: About.
     About(AboutInfo),
+    /// The new versions of Saga (`crate::shell::updates`).
+    Update(UpdateDialog),
     /// The tree's information (`DbManager.__info_db`, Gramps' `Information` dialog).
     Information {
         name: String,
@@ -324,7 +327,7 @@ impl Workspace {
 }
 
 /// An action of the welcome screen, on the workspace.
-fn act(
+pub(in crate::shell) fn act(
     cx: &mut Context<Workspace>,
     f: impl Fn(&mut Workspace, &mut Window, &mut Context<Workspace>) + 'static,
 ) -> Action {

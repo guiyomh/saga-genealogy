@@ -1,9 +1,9 @@
 //! What the forms of the reports draw: cards, rows, check boxes, choices.
 
 use gpui::prelude::*;
-use gpui::{AnimationExt, AnyElement, FontWeight, Role, SharedString, div, px, rgb};
+use gpui::{AnyElement, FontWeight, Role, SharedString, div, px, rgb};
 
-use crate::ui::{assets, theme};
+use crate::ui::theme;
 
 pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
     let id = id.into();
@@ -19,22 +19,6 @@ pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .bg(rgb(theme::PANEL))
         .border_1()
         .border_color(rgb(theme::LINE))
-}
-
-/// A ring that turns while something is being made.
-pub(crate) fn spinner(id: &'static str, size: f32) -> impl IntoElement {
-    gpui::svg()
-        .path(assets::icon("spinner"))
-        .size(px(size))
-        .flex_none()
-        .text_color(rgb(theme::ACCENT))
-        .with_animation(
-            id,
-            gpui::Animation::new(std::time::Duration::from_millis(900)).repeat(),
-            |svg, delta| {
-                svg.with_transformation(gpui::Transformation::rotate(gpui::percentage(delta)))
-            },
-        )
 }
 
 pub(crate) fn muted(text: String) -> gpui::Div {

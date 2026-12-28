@@ -46,6 +46,7 @@ pub fn render_dialog(ws: &Workspace, cx: &mut Context<Workspace>) -> Option<AnyE
             )
             .into_any_element()
         }
+        Dialog::Update(update) => ws.render_update_dialog(&update, cx),
         Dialog::Information { name, lines } => {
             let title = tr("Database Information");
             let body = div()

@@ -28,6 +28,10 @@ pub(crate) fn saga_manager() -> saga_calc::configmanager::SharedManager {
         let _ = m.register("interface.sheet-todo-open", true);
         let _ = m.register("preferences.date-format-chosen", false);
         let _ = m.register("preferences.paper-chosen", false);
+        let _ = m.register("updates.check", "");
+        let _ = m.register("updates.last-check", 0);
+        let _ = m.register("updates.known", "");
+        let _ = m.register("updates.hidden", "");
         if FILE.load(Ordering::Relaxed) {
             let _ = m.init();
         }
@@ -237,6 +241,89 @@ pub fn set_sheet_todo_open(open: bool) {
     let manager = saga_manager();
     let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
     let _ = m.set("interface.sheet-todo-open", open);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
+}
+
+/// Whether Saga looks for a new version at the start (`crate::shell::updates`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum UpdateCheck {
+    /// The user was not asked yet: it does not.
+    NotAsked,
+    Daily,
+    Never,
+}
+
+pub fn update_check() -> UpdateCheck {
+    match own_text("updates.check").as_str() {
+        "daily" => UpdateCheck::Daily,
+        "never" => UpdateCheck::Never,
+        _ => UpdateCheck::NotAsked,
+    }
+}
+
+pub fn set_update_check(check: UpdateCheck) {
+    set_own(&[(
+        "updates.check",
+        match check {
+            UpdateCheck::NotAsked => "",
+            UpdateCheck::Daily => "daily",
+            UpdateCheck::Never => "never",
+        }
+        .into(),
+    )]);
+}
+
+/// The last search that GitHub answered, in seconds since 1970; 0 for never.
+pub fn update_last_check() -> i64 {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("updates.last-check")
+        .ok()
+        .and_then(|v| v.as_int())
+        .unwrap_or_default()
+}
+
+/// The newer version found by the last search, empty when there was none.
+pub fn update_known() -> String {
+    own_text("updates.known")
+}
+
+/// What a search found, at `time`: a start the same day announces it without asking again.
+pub fn set_update_found(version: &str, time: i64) {
+    set_own(&[
+        ("updates.known", version.into()),
+        ("updates.last-check", time.into()),
+    ]);
+}
+
+/// The version whose notice the user closed.
+pub fn update_hidden() -> String {
+    own_text("updates.hidden")
+}
+
+pub fn set_update_hidden(version: &str) {
+    set_own(&[("updates.hidden", version.into())]);
+}
+
+/// A text of Saga's own preferences.
+fn own_text(key: &str) -> String {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get(key)
+        .ok()
+        .and_then(|v| v.as_str().map(str::to_owned))
+        .unwrap_or_default()
+}
+
+/// Set several of Saga's own preferences, then write their file.
+fn set_own(values: &[(&str, saga_calc::pyvalue::PyValue)]) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    for (key, value) in values {
+        let _ = m.set(key, value.clone());
+    }
     if FILE.load(Ordering::Relaxed) {
         let _ = m.save(None, None);
     }

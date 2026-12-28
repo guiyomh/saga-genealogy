@@ -102,6 +102,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "share",
     "join",
     "offline",
+    "download",
     "screen",
     "close",
     "info",

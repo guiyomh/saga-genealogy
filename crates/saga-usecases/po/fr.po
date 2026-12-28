@@ -8637,3 +8637,183 @@ msgstr "Chercher"
 #. Saga: records to find
 msgid "Yes"
 msgstr "Oui"
+
+#. Saga: new versions
+msgid "Looking for a new version…"
+msgstr "Recherche d'une nouvelle version…"
+
+#. Saga: new versions
+msgid "Saga is up to date"
+msgstr "Saga est à jour"
+
+#. Saga: new versions
+msgid "Version %s is the latest."
+msgstr "La version %s est la plus récente."
+
+#. Saga: new versions
+msgid "What each version changes ↗"
+msgstr "Toutes les nouveautés ↗"
+
+#. Saga: new versions
+msgid "Saga %s is available"
+msgstr "Saga %s est disponible"
+
+#. Saga: new versions
+msgid "You have version %s."
+msgstr "Vous avez la version %s."
+
+#. Saga: new versions
+msgid "Version %s"
+msgstr "Version %s"
+
+#. Saga: new versions
+msgid "What changes for you"
+msgstr "Ce qui change pour vous"
+
+#. Saga: new versions
+msgid "No file for this computer yet."
+msgstr "Pas encore de fichier pour cet ordinateur."
+
+#. Saga: new versions
+msgid "See the versions ↗"
+msgstr "Voir les versions ↗"
+
+#. Saga: new versions
+msgid "Do you share a tree? Update all the computers: they need the same version."
+msgstr "Vous partagez un arbre ? Mettez à jour tous les ordinateurs : il leur faut la même version."
+
+#. Saga: new versions
+msgid "Later"
+msgstr "Plus tard"
+
+#. Saga: new versions
+msgid "Install the new version"
+msgstr "Installer la nouvelle version"
+
+#. Saga: new versions
+msgid "Your browser downloads %s."
+msgstr "Votre navigateur télécharge %s."
+
+#. Saga: new versions
+msgid "Your trees and settings are kept."
+msgstr "Vos arbres et vos réglages sont gardés."
+
+#. Saga: new versions
+msgid "Nothing downloads? ↗"
+msgstr "Rien ne se télécharge ? ↗"
+
+#. Saga: new versions
+msgid "The search failed"
+msgstr "La recherche a échoué"
+
+#. Saga: new versions
+msgid "Saga could not read its versions on GitHub. Check your connection, then try again."
+msgstr "Saga n'a pas pu lire ses versions sur GitHub. Vérifiez votre connexion, puis réessayez."
+
+#. Saga: new versions
+msgid "Download for Mac"
+msgstr "Télécharger pour Mac"
+
+#. Saga: new versions
+msgid "Download for Windows"
+msgstr "Télécharger pour Windows"
+
+#. Saga: new versions
+msgid "Download for Linux"
+msgstr "Télécharger pour Linux"
+
+#. Saga: new versions
+msgid "The button below does it, once the file is downloaded."
+msgstr "Le bouton ci-dessous le fait, une fois le fichier téléchargé."
+
+#. Saga: new versions
+msgid "Open %s and drag Saga to Applications"
+msgstr "Ouvrez %s et glissez Saga dans Applications"
+
+#. Saga: new versions
+msgid "Choose Replace."
+msgstr "Choisissez Remplacer."
+
+#. Saga: new versions
+msgid "Open Saga"
+msgstr "Ouvrez Saga"
+
+#. Saga: new versions
+msgid "If macOS refuses: System Settings, Privacy & Security, then Open Anyway."
+msgstr "Si macOS refuse : Réglages Système, Confidentialité et sécurité, puis Ouvrir quand même."
+
+#. Saga: new versions
+msgid "Open %s"
+msgstr "Ouvrez %s"
+
+#. Saga: new versions
+msgid "If Windows blocks it: More info, then Run anyway."
+msgstr "Si Windows le bloque : Informations complémentaires, puis Exécuter quand même."
+
+#. Saga: new versions
+msgid "Follow the installer"
+msgstr "Suivez l'installateur"
+
+#. Saga: new versions
+msgid "The new version takes the place of this one."
+msgstr "La nouvelle version prend la place de celle-ci."
+
+#. Saga: new versions
+msgid "In a terminal, in the folder of the file, type:"
+msgstr "Dans un terminal, dans le dossier du fichier, tapez :"
+
+#. Saga: new versions
+msgid "The new version has taken the place of this one."
+msgstr "La nouvelle version a pris la place de celle-ci."
+
+#. Saga: new versions
+msgid "Check for Updates…"
+msgstr "Rechercher les mises à jour…"
+
+#. Saga: new versions
+msgid "Check once a day, at the start"
+msgstr "Vérifier une fois par jour, au démarrage"
+
+#. Saga: new versions
+msgid "Hide until the next version"
+msgstr "Masquer jusqu'à la prochaine version"
+
+#. Saga: new versions
+msgid "See and install"
+msgstr "Voir et installer"
+
+#. Saga: new versions
+msgid "Be told of new versions?"
+msgstr "Être prévenu des nouvelles versions ?"
+
+#. Saga: new versions
+msgid "Saga asks GitHub once a day. Nothing of your tree is sent."
+msgstr "Saga interroge GitHub une fois par jour. Rien de votre arbre n'est envoyé."
+
+#. Saga: new versions
+msgid "No"
+msgstr "Non"
+
+#. Saga: new versions
+msgid "Updates"
+msgstr "Mises à jour"
+
+#. Saga: new versions
+msgid "Never checked"
+msgstr "Jamais vérifié"
+
+#. Saga: new versions
+msgid "Last check: %s"
+msgstr "Dernière vérification : %s"
+
+#. Saga: new versions
+msgid "Check now"
+msgstr "Rechercher maintenant"
+
+#. Saga: new versions
+msgid "Saga reads the list of its versions on GitHub, which sees the address of your connection as any site does. Nothing of your tree is sent."
+msgstr "Saga lit la liste de ses versions sur GitHub, qui voit l'adresse de votre connexion, comme tout site. Rien de votre arbre n'est envoyé."
+
+#. Saga: new versions
+msgid "Close Saga"
+msgstr "Fermez Saga"

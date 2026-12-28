@@ -10,12 +10,13 @@ use saga_reports::drawreport::output::MosaicChoice;
 
 use crate::failure::Failure;
 use crate::i18n::tr;
-use crate::reports::components::form::{card, choice_line, muted, spinner};
+use crate::reports::components::form::{card, choice_line, muted};
 use crate::reports::model as reports;
 use crate::reports::view::picker::Pick;
 use crate::reports::view::values::mosaic_label;
 use crate::reports::view::{PREVIEW_HEIGHT, ReportsView};
 use crate::ui::form::{chip, link};
+use crate::ui::picture::spinner;
 use crate::ui::theme;
 
 impl ReportsView {

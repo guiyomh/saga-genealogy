@@ -68,6 +68,10 @@ pub enum PreferencesEvent {
     ChooseBackupPath,
     /// The custom name formats changed: the open tree keeps them (`db.name_formats`).
     NameFormats(Vec<saga_calc::display_name::NameFormat>),
+    /// Whether to look for a new version of Saga once a day.
+    CheckUpdates(bool),
+    /// "Check now" of the new versions: the window closes for the answer.
+    SearchUpdates,
 }
 
 /// A custom name format in the editor: its number and the field of its name, the format in the interface language.
