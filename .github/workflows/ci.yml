@@ -30,14 +30,14 @@ jobs:
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
         run: .github/code-changed.sh "$BASE" >> "$GITHUB_OUTPUT"
 
-  # Linux only: the Mac and Windows tests take up to twice as long and rarely find anything more. They run each night and before a release (platforms.yml, release.yml).
+  # Linux only: the Mac and Windows tests take up to twice as long and rarely find anything more. They run each night and before a release (platforms.yml, release.yml), with those of Linux on x64, for which its package is made. Here it is Linux on ARM, whose free machine runs the same tests in two thirds of the time; it has no "latest" name.
   rust:
     name: Rust
     needs: changes
     if: needs.changes.outputs.code != 'false'
     uses: ./.github/workflows/tests.yml
     with:
-      systems: '["ubuntu-latest"]'
+      systems: '["ubuntu-26.04-arm"]'
 
   licenses:
     name: Dependency licenses
