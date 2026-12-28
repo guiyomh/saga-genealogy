@@ -157,7 +157,7 @@ pub struct Theme {
     pub typography: Typography,
 }
 
-/// Saga's colours, as the interface uses them (`crates/saga-app/src/theme.rs`).
+/// Saga's colours, as the interface uses them (`crates/saga-app/src/ui/theme.rs`).
 mod colors {
     use crate::scene::Color;
     pub(super) const ACCENT: Color = Color::hex(0x0f6a62);

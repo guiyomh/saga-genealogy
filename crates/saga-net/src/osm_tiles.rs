@@ -1,6 +1,6 @@
 //! The tiles of OpenStreetMap's standard tile server, for the maps of places: a Saga addition (`port/notes.md`, M7).
 //!
-//! The User-Agent names Saga, as the tile usage policy asks (<https://operations.osmfoundation.org/policies/tiles/>). The rest of the policy (the cache, one download at a time, a failed tile not asked again) is kept by the caller, `saga_app::osm_map`.
+//! The User-Agent names Saga, as the tile usage policy asks (<https://operations.osmfoundation.org/policies/tiles/>). The rest of the policy (the cache, one download at a time, a failed tile not asked again) is kept by the caller, `saga_app::places::osm_map`.
 
 use crate::http::{self, HttpError};
 

@@ -1,11 +1,11 @@
-//! The person sheet (`saga_app::sheet`) on Gramps' example.gramps, whose home person is I0044, Lewis Anderson Garner.
+//! The person sheet (`saga_app::person::sheet::model`) on Gramps' example.gramps, whose home person is I0044, Lewis Anderson Garner.
 
 mod common;
 
 use common::example_db;
-use saga_app::home_link::{HomeLink, Side};
-use saga_app::life::{self, LifeWhat};
-use saga_app::sheet::{PersonSheet, Sourcing, sourcing_of};
+use saga_app::person::home_link::{HomeLink, Side};
+use saga_app::person::life::{self, LifeWhat};
+use saga_app::person::sheet::model::{PersonSheet, Sourcing, sourcing_of};
 use saga_db::DbGeneric;
 
 fn sheet(db: &DbGeneric, saga_id: &str) -> PersonSheet {
@@ -188,7 +188,7 @@ fn photo_is_the_first_image_media() {
 #[test]
 fn web_addresses_of_a_text() {
     let text = "AD 56, https://recherche.archives.morbihan.fr/ark:/15049/vta5/daogrp/0/11. Voir aussi http://a.fr/x, fin";
-    let urls: Vec<&str> = saga_app::sheet_view::url_ranges(text)
+    let urls: Vec<&str> = saga_app::person::sheet::view::url_ranges(text)
         .into_iter()
         .map(|r| &text[r])
         .collect();
@@ -199,7 +199,7 @@ fn web_addresses_of_a_text() {
             "http://a.fr/x"
         ]
     );
-    assert!(saga_app::sheet_view::url_ranges("no address; http:// alone").is_empty());
+    assert!(saga_app::person::sheet::view::url_ranges("no address; http:// alone").is_empty());
 }
 
 /// The civil status cards: an icon per kind, and the age at death beside the death (`get_age`).
@@ -472,7 +472,7 @@ fn the_link_with_the_home_person() {
 /// The sheet's map: the places with coordinates of the person's events, then of the person's families' events, each once, with the kinds of the events held there (`GeoPerson._createmap_for_one_person`).
 #[test]
 fn sheet_map_holds_the_places_of_the_events() {
-    use saga_app::place_map::Kind;
+    use saga_app::places::place_map::Kind;
     use saga_model::eventbase::EventBase;
     saga_app::i18n::init_language("en_US");
     let db = example_db();
@@ -498,7 +498,7 @@ fn sheet_map_holds_the_places_of_the_events() {
         let event = db.get_event_from_handle(event).unwrap();
         let place = db.get_place_from_handle(&event.place);
         let Ok(place) = place else { continue };
-        if saga_app::osm_map::decimal(&place.lat, &place.long).is_none() {
+        if saga_app::places::osm_map::decimal(&place.lat, &place.long).is_none() {
             continue;
         }
         if Kind::of(event.get_type()) == Kind::Marriage {
@@ -685,8 +685,9 @@ fn the_record_of_a_union_is_on_both_sheets() {
     })
     .unwrap();
     let find = |sheet: &PersonSheet, media: &saga_model::media::Media| {
-        let found =
-            |r: &&saga_app::sheet::RecordMedia| Some(&r.line.handle) == media.handle.as_ref();
+        let found = |r: &&saga_app::person::sheet::model::RecordMedia| {
+            Some(&r.line.handle) == media.handle.as_ref()
+        };
         sheet.records.iter().find(found).cloned().unwrap()
     };
     let wife_id = db.get_person_from_handle(&wife.handle).unwrap().saga_id;

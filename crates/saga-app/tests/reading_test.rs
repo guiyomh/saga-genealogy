@@ -1,4 +1,4 @@
-//! Reading the handwriting of a record in the document view (`saga_app::reading`, a Saga addition), headless, with a script in place of llama.cpp's program: it answers with the context it was given, so the reading without the names differs.
+//! Reading the handwriting of a record in the document view (`saga_app::media::reading`, a Saga addition), headless, with a script in place of llama.cpp's program: it answers with the context it was given, so the reading without the names differs.
 #![cfg(unix)]
 #![allow(clippy::await_holding_lock)]
 
@@ -11,13 +11,13 @@ use std::time::{Duration, Instant};
 use common::TempDir;
 use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use image::{Rgb, RgbImage};
-use saga_app::document::{Document, FileState};
-use saga_app::document_view::{DocumentEvent, DocumentView, DrawTarget};
-use saga_app::editor::EditorEvent;
-use saga_app::media_editor::MediaRequest;
-use saga_app::reading::{Check, Reading, ReadingEvent};
-use saga_app::reading_model::Installation;
-use saga_app::record_picture::PictureEvent;
+use saga_app::media::document::{Document, FileState};
+use saga_app::media::document_view::{DocumentEvent, DocumentView, DrawTarget};
+use saga_app::media::media_editor::MediaRequest;
+use saga_app::media::reading::{Check, Reading, ReadingEvent};
+use saga_app::media::reading_model::Installation;
+use saga_app::media::record_picture::PictureEvent;
+use saga_app::records::editor::EditorEvent;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_db::dbconst::ObjKey;
@@ -51,7 +51,7 @@ fn share(dir: &TempDir, name: &str, cx: &mut TestAppContext) {
     );
     cx.update(|cx| {
         saga_app::i18n::init_language("en_US");
-        saga_app::app::init(cx);
+        saga_app::start::app::init(cx);
         Installation::share(installation, cx);
     });
 }

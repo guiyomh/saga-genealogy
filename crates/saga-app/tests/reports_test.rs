@@ -1,10 +1,10 @@
-//! The Reports section (`saga_app::reports`, `saga_app::reports_view`): the reports grouped as Gramps' Reports menu groups them, the options of a report as Gramps' report dialog sets them (the active person and family, the menu's handlers, the values saved to `report_options.xml`), then the screen in the main window.
+//! The Reports section (`saga_app::reports::model`, `saga_app::reports::view`): the reports grouped as Gramps' Reports menu groups them, the options of a report as Gramps' report dialog sets them (the active person and family, the menu's handlers, the values saved to `report_options.xml`), then the screen in the main window.
 
 mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::reports::{self, Active, ReportForm};
+use saga_app::reports::model::{self as reports, Active, ReportForm};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_calc::pyvalue::PyValue;
@@ -756,11 +756,11 @@ fn the_charts_show_the_civil_status_lights() {
         if let saga_reports::report::run::Drawing::Fan { chart, .. } = &drawing {
             let mut expected = [1; 3];
             for w in chart.wedges.iter().filter(|w| !w.id.is_empty()) {
-                let (_, sourcing) = saga_app::sheet::list_extras(&db, &w.id);
+                let (_, sourcing) = saga_app::person::sheet::model::list_extras(&db, &w.id);
                 expected[match sourcing {
-                    saga_app::sheet::Sourcing::Complete => 0,
-                    saga_app::sheet::Sourcing::Partial => 1,
-                    saga_app::sheet::Sourcing::None => 2,
+                    saga_app::person::sheet::model::Sourcing::Complete => 0,
+                    saga_app::person::sheet::model::Sourcing::Partial => 1,
+                    saga_app::person::sheet::model::Sourcing::None => 2,
                 }] += 1;
             }
             assert_eq!(found, expected);
@@ -941,7 +941,7 @@ async fn workspace_on_example(
     gpui::Entity<Workspace>,
     VisualTestContext,
     TempDir,
-    gpui::Entity<saga_app::reports_view::ReportsView>,
+    gpui::Entity<saga_app::reports::view::ReportsView>,
 ) {
     init(cx);
     let dir = TempDir::new(name);

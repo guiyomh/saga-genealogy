@@ -1,10 +1,10 @@
-//! The images of media whose path is a URL (`saga_app::remote_media`), fetched from a local server.
+//! The images of media whose path is a URL (`saga_app::media::remote_media`), fetched from a local server.
 
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::path::PathBuf;
 
-use saga_app::remote_media;
+use saga_app::media::remote_media;
 
 /// Serve `body` once, then stop; returns the URL.
 fn serve_once(body: Vec<u8>, name: &str) -> String {
@@ -64,12 +64,12 @@ fn image_is_downloaded_once() {
     assert_eq!(remote_media::cached(&dir, &url).as_ref(), Some(&path));
     // The server is gone: the copy is used.
     assert_eq!(remote_media::fetch(&dir, &url).unwrap(), path);
-    let thumbs = saga_app::thumbnails::Thumbnails::new(dir.join("thumbs"));
+    let thumbs = saga_app::media::thumbnails::Thumbnails::new(dir.join("thumbs"));
     let thumb = thumbs.get_thumbnail_path(
         &path.to_string_lossy(),
         Some("image/"),
         None,
-        saga_app::thumbnails::SIZE_NORMAL,
+        saga_app::media::thumbnails::SIZE_NORMAL,
     );
     assert!(thumb.file().is_some_and(|p| p.is_file()));
     let _ = std::fs::remove_dir_all(&dir);

@@ -44,7 +44,7 @@ impl Workspace {
             .zip(self.tree.as_ref())
             .and_then(|(event, t)| {
                 let object = t.db.get_person_from_handle(person).ok()?;
-                crate::person_editor::block_of(&t.db, &object, event)
+                crate::person::person_editor::block_of(&t.db, &object, event)
             });
         let Some(block) = block else {
             return self.edit_event(EventTarget::Person(person.clone()), event, window, cx);
@@ -52,7 +52,7 @@ impl Workspace {
         self.edit_person(Some(person.clone()), window, cx);
         if let Some(OpenEditor::Person(editor)) = self.editor().cloned() {
             editor.update(cx, |e, cx| {
-                e.go_to(crate::person_editor::section_of(block), cx)
+                e.go_to(crate::person::person_editor::section_of(block), cx)
             });
         }
     }
@@ -220,7 +220,7 @@ impl Workspace {
         if let Some((block, title, text)) = editor.read(cx).unfinished_block(cx) {
             return editor.update(cx, |e, cx| {
                 e.set_error(title, text, cx);
-                e.go_to(crate::person_editor::section_of(block), cx);
+                e.go_to(crate::person::person_editor::section_of(block), cx);
             });
         }
         let mut person = editor.read(cx).person(cx);
@@ -289,11 +289,11 @@ impl Workspace {
         &self,
         cx: &mut Context<Self>,
     ) -> Option<(Option<usize>, AnyElement)> {
-        use crate::editor::{button, chip, label};
+        use crate::records::editor::{button, chip, label};
         use saga_model::sagatype::SagaType;
         let form = self.name_form.as_ref()?;
         let mut kinds = div().flex().flex_wrap().items_center().gap_2();
-        for code in crate::name_form::TYPES {
+        for code in crate::person::name_form::TYPES {
             kinds = kinds.child(
                 chip(
                     format!("name-kind-{code}"),
@@ -393,9 +393,9 @@ impl Workspace {
         &self,
         cx: &mut Context<Self>,
     ) -> Option<(Option<usize>, AnyElement)> {
-        use crate::editor::{button, label, matches};
+        use crate::records::editor::{button, label, matches};
         let form = self.association_form.as_ref()?;
-        let query = crate::editor::value(&form.query, cx);
+        let query = crate::records::editor::value(&form.query, cx);
         let mut choices = div().flex().flex_col();
         for (i, (handle, name)) in matches(&form.people, &query, 6).into_iter().enumerate() {
             let choice = (handle.clone(), name.clone());
@@ -509,13 +509,14 @@ impl Workspace {
             return;
         };
         let db = &tree.db;
-        let form = crate::association_form::AssociationForm::new(db, &person, index, window, cx);
+        let form =
+            crate::person::association_form::AssociationForm::new(db, &person, index, window, cx);
         cx.observe(&form.query, |_, _, cx| cx.notify()).detach();
         self.association_form = Some(form);
         cx.notify();
     }
 
-    pub fn association_form(&self) -> Option<&crate::association_form::AssociationForm> {
+    pub fn association_form(&self) -> Option<&crate::person::association_form::AssociationForm> {
         self.association_form.as_ref()
     }
 
@@ -569,7 +570,7 @@ impl Workspace {
         };
         if remove {
             match form.index {
-                Some(index) if crate::association_form::remove(&mut person, index) => {}
+                Some(index) if crate::person::association_form::remove(&mut person, index) => {}
                 _ => return,
             }
         } else if let Err(error) = form.apply(&mut person, cx) {
@@ -639,7 +640,7 @@ impl Workspace {
 
     /// Open the tag form on the person shown, or on the family shown.
     pub fn open_tag_form(&mut self, owner: TagOwner, window: &mut Window, cx: &mut Context<Self>) {
-        let query = crate::editor::text_input(window, cx, "", crate::i18n::gramps("Tag"));
+        let query = crate::records::editor::text_input(window, cx, "", crate::i18n::gramps("Tag"));
         cx.subscribe_in(
             &query,
             window,
@@ -708,7 +709,7 @@ impl Workspace {
 
     /// "+ Tag" and the tag form of `owner`, when the tree can be written: the tags it has, each taken off by its cross, the name typed, the tags of the tree that match, "Create the tag" for a new name, and "Close".
     pub(super) fn tag_marks(&self, owner: TagOwner, cx: &Context<Self>) -> sheet_view::TagMarks {
-        use crate::editor::{chip, link, matches};
+        use crate::records::editor::{chip, link, matches};
         let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
             return sheet_view::TagMarks::default();
         };
@@ -820,11 +821,13 @@ impl Workspace {
         let Some(person) = self.selected_person() else {
             return;
         };
-        self.name_form = Some(crate::name_form::NameForm::new(&person, index, window, cx));
+        self.name_form = Some(crate::person::name_form::NameForm::new(
+            &person, index, window, cx,
+        ));
         cx.notify();
     }
 
-    pub fn name_form(&self) -> Option<&crate::name_form::NameForm> {
+    pub fn name_form(&self) -> Option<&crate::person::name_form::NameForm> {
         self.name_form.as_ref()
     }
 
@@ -859,7 +862,7 @@ impl Workspace {
         };
         if remove {
             match form.index {
-                Some(index) if crate::name_form::remove(&mut person, index) => {}
+                Some(index) if crate::person::name_form::remove(&mut person, index) => {}
                 _ => return,
             }
         } else {

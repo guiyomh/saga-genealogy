@@ -32,7 +32,7 @@ impl Workspace {
         let label = |handle: &str| {
             use saga_model::primaryobj::BasicPrimaryObject;
             let person = tree.db.get_person_from_handle(handle).ok()?;
-            let card = crate::sheet::card(&tree.db, &person);
+            let card = crate::person::sheet::model::card(&tree.db, &person);
             Some(match person.get_saga_id() {
                 Some(id) => format!("{} ({id})", card.name),
                 None => card.name,

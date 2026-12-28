@@ -1,6 +1,6 @@
 //! The download of the image of a media whose path is an http(s) URL: a Saga addition (`port/notes.md`, M7).
 //!
-//! Which media are fetched, the copy kept and the URLs not tried again are the caller's, `saga_app::remote_media`.
+//! Which media are fetched, the copy kept and the URLs not tried again are the caller's, `saga_app::media::remote_media`.
 
 use saga_calc::tool::recordimage::ImageError;
 

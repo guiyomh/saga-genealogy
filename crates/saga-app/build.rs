@@ -4,12 +4,12 @@ use std::path::{Path, PathBuf};
 
 // The same file is a public module of the crate, whose tests call it.
 #[allow(unreachable_pub)]
-#[path = "src/checkout.rs"]
+#[path = "src/start/checkout.rs"]
 mod checkout;
 
 fn main() {
     println!("cargo::rerun-if-changed=build.rs");
-    println!("cargo::rerun-if-changed=src/checkout.rs");
+    println!("cargo::rerun-if-changed=src/start/checkout.rs");
     let manifest_dir = PathBuf::from(
         std::env::var_os("CARGO_MANIFEST_DIR").expect("cargo sets CARGO_MANIFEST_DIR"),
     );
@@ -18,7 +18,7 @@ fn main() {
     windows_resources(&manifest_dir);
 }
 
-/// `SAGA_BRANCH` and `SAGA_WORKTREE`, for `saga_app::build_label`. A release is built from a tag or an archive, which have no branch.
+/// `SAGA_BRANCH` and `SAGA_WORKTREE`, for `saga_app::start::build_label`. A release is built from a tag or an archive, which have no branch.
 fn checkout_names(manifest_dir: &Path) {
     let root = manifest_dir
         .join("../..")

@@ -1,4 +1,4 @@
-//! The history of a person's places on their sheet (`saga_app::history`, `saga_calc::history`), headless: the box "With history", the question before Wikidata is asked, the lines among the events, the panel of a line and "Hide this event". Wikidata is a test's (`FakeWikidata`): no network.
+//! The history of a person's places on their sheet (`saga_app::person::history`, `saga_calc::history`), headless: the box "With history", the question before Wikidata is asked, the lines among the events, the panel of a line and "Hide this event". Wikidata is a test's (`FakeWikidata`): no network.
 
 mod common;
 
@@ -228,8 +228,8 @@ async fn the_sheet_shows_the_history_once_it_is_searched(cx: &mut TestAppContext
 /// "Preload the history of the places" lists the areas of the tree, asks Wikidata for those the tables do not have, and a second run has nothing left to ask.
 #[gpui::test]
 async fn the_tool_preloads_the_history_of_the_tree(cx: &mut TestAppContext) {
-    use saga_app::history::AreaState;
-    use saga_app::tools::ToolId;
+    use saga_app::person::history::AreaState;
+    use saga_app::tools::model::ToolId;
     let (workspace, mut cx, _dir, requests) = open(cx, "history-tool").await;
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
     workspace.update(&mut cx, |ws, cx| {
@@ -351,7 +351,7 @@ async fn the_sheet_shows_the_search_and_stops_it(cx: &mut TestAppContext) {
 /// The progress line of a search says the places done, the one it is at, and why nothing moves: a pause, or a question Wikidata works on.
 #[test]
 fn the_search_says_where_it_stands_and_why_it_waits() {
-    use saga_app::history::search_progress;
+    use saga_app::person::history::search_progress;
     use saga_calc::tool::wikidata::{LookupState, PauseReason};
     use std::time::{Duration, Instant};
     saga_app::i18n::init_language("en_US");
@@ -394,7 +394,7 @@ fn the_search_says_where_it_stands_and_why_it_waits() {
 /// A refusal of Wikidata says when it ends, with its day, and once that is past, that the search can go on: the message of the day before does not read as a refusal of today.
 #[test]
 fn a_refusal_says_when_it_ends_then_that_it_is_over() {
-    use saga_app::history::stopped_text;
+    use saga_app::person::history::stopped_text;
     use saga_calc::tool::wikidata::LookupError;
     use std::time::{Duration, UNIX_EPOCH};
     saga_app::i18n::init_language("en_US");

@@ -4,9 +4,9 @@ mod common;
 
 use common::{TempDir, example_saga};
 use gpui::TestAppContext;
-use saga_app::app::{self, AddPerson, SagaApp};
 use saga_app::session;
 use saga_app::shell::OpenEditor;
+use saga_app::start::app::{self, AddPerson, SagaApp};
 
 /// The main window with the application's actions and shortcuts, on example.gramps.
 async fn main_window(cx: &mut TestAppContext, dir: &TempDir) -> gpui::VisualTestContext {

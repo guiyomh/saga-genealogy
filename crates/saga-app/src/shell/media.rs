@@ -43,12 +43,12 @@ impl Workspace {
         // The sheet's pictures again, at the size it draws them.
         let mut large: Vec<_> = self.sheet.iter().flat_map(|s| s.all_media()).collect();
         for (lines, size) in [
-            (&mut lines, crate::thumbnails::SIZE_NORMAL),
-            (&mut large, crate::thumbnails::SIZE_SHEET),
+            (&mut lines, crate::media::thumbnails::SIZE_NORMAL),
+            (&mut large, crate::media::thumbnails::SIZE_SHEET),
         ] {
             lines.retain(|line| {
                 document::thumb_of_size(&paths, &thumbs, line, size).is_none()
-                    && crate::document::is_image(line)
+                    && crate::media::document::is_image(line)
             });
         }
         self.want_media(large.iter().chain(&lines).map(|line| line.path.as_str()));
@@ -58,8 +58,17 @@ impl Workspace {
         self.thumb_generation += 1;
         let generation = self.thumb_generation;
         let task = cx.background_executor().spawn(async move {
-            document::make_thumbs(&paths, &thumbs, &lines, crate::thumbnails::SIZE_NORMAL)
-                + document::make_thumbs(&paths, &thumbs, &large, crate::thumbnails::SIZE_SHEET)
+            document::make_thumbs(
+                &paths,
+                &thumbs,
+                &lines,
+                crate::media::thumbnails::SIZE_NORMAL,
+            ) + document::make_thumbs(
+                &paths,
+                &thumbs,
+                &large,
+                crate::media::thumbnails::SIZE_SHEET,
+            )
         });
         cx.spawn(async move |this, cx| {
             let made = task.await;
@@ -166,7 +175,7 @@ impl Workspace {
         let Ok(citation) = tree.db.get_citation_from_handle(handle) else {
             return;
         };
-        let (pages, at) = crate::record_image::pages(&tree.db, &citation);
+        let (pages, at) = crate::media::record_image::pages(&tree.db, &citation);
         let lines: Vec<_> = pages
             .into_iter()
             .filter_map(|(_, media)| {

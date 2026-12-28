@@ -1,9 +1,9 @@
-//! The paper a report starts with (`saga_app::reports::ExportChoice::of`): Gramps' first paper is Letter (`preferences.paper-preference` of gramps/gen/config.py); Saga starts with A4 until a paper is chosen.
+//! The paper a report starts with (`saga_app::reports::model::ExportChoice::of`): Gramps' first paper is Letter (`preferences.paper-preference` of gramps/gen/config.py); Saga starts with A4 until a paper is chosen.
 
 mod common;
 
 use common::{TempDir, example_db};
-use saga_app::reports::{self, Active, ExportChoice, ReportForm};
+use saga_app::reports::model::{self as reports, Active, ExportChoice, ReportForm};
 
 #[test]
 fn a_report_starts_on_a4_until_a_paper_is_chosen() {

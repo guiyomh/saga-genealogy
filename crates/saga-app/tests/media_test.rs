@@ -1,4 +1,4 @@
-//! Media (batch 7): `saga_app::imageutil` (gramps/gen/utils/image.py), `saga_app::thumbnails` (gramps/gen/utils/thumbnails.py) and `saga_app::selection` (the rules of gramps/gui/widgets/selectionwidget.py) on small images made here and on the images of Gramps' example; then the document view (D5) on example.gramps: a missing file, the picture, zoom, black and white, previous and next, and drawing a region that is saved in a transaction.
+//! Media (batch 7): `saga_app::media::imageutil` (gramps/gen/utils/image.py), `saga_app::media::thumbnails` (gramps/gen/utils/thumbnails.py) and `saga_app::media::selection` (the rules of gramps/gui/widgets/selectionwidget.py) on small images made here and on the images of Gramps' example; then the document view (D5) on example.gramps: a missing file, the picture, zoom, black and white, previous and next, and drawing a region that is saved in a transaction.
 //!
 //! Gramps has no test of image.py nor thumbnails.py; these tests are Saga's.
 
@@ -14,18 +14,18 @@ use gpui::{
 };
 use image::codecs::jpeg::{JpegEncoder, PixelDensity};
 use image::{DynamicImage, ImageFormat, Rgb, RgbImage};
-use saga_app::document::{Document, FileState};
-use saga_app::imageutil::{
+use saga_app::media::document::{Document, FileState};
+use saga_app::media::imageutil::{
     DEFAULT_DPI, crop_percentage_to_pixel, crop_percentage_to_subpixel, image_actual_size,
     image_dpi, image_size, resize_to_buffer, resize_to_jpeg, resize_to_jpeg_buffer,
 };
-use saga_app::selection::{
+use saga_app::media::selection::{
     MAX_SCALE, can_zoom_in, can_zoom_out, drag_region, find_region, minimum_region,
     order_coordinates, real_to_proportional, scale_to_fit,
 };
+use saga_app::media::thumbnails::{SIZE_LARGE, SIZE_NORMAL, Thumb, Thumbnails};
 use saga_app::session;
 use saga_app::shell::Workspace;
-use saga_app::thumbnails::{SIZE_LARGE, SIZE_NORMAL, Thumb, Thumbnails};
 use saga_model::mediabase::MediaBase;
 use saga_usecases::media::MediaPaths;
 
@@ -383,12 +383,12 @@ async fn document_view_missing_file(cx: &mut TestAppContext) {
     });
     // Drawing needs the picture.
     view.update(&mut cx, |v, cx| {
-        v.start_drawing(saga_app::document_view::DrawTarget::Person(0), cx)
+        v.start_drawing(saga_app::media::document_view::DrawTarget::Person(0), cx)
     });
     assert!(view.read_with(&cx, |v, _| v.drawing.is_none()));
     // Escape closes it.
     view.update(&mut cx, |_, cx| {
-        cx.emit(saga_app::document_view::DocumentEvent::Close)
+        cx.emit(saga_app::media::document_view::DocumentEvent::Close)
     });
     cx.run_until_parked();
     assert!(workspace.read_with(&cx, |ws, _| ws.document().is_none()));
@@ -397,7 +397,7 @@ async fn document_view_missing_file(cx: &mut TestAppContext) {
 /// The frame drawn for one spouse on the record of their marriage stands for both: one line, one label, no "Frame" left for the other. On a photograph of the wedding each has their own, until it gets the tag "Record".
 #[test]
 fn a_frame_on_the_record_of_a_union_is_of_both_spouses() {
-    use saga_app::document::DocPerson;
+    use saga_app::media::document::DocPerson;
     use saga_model::media::Media;
     use saga_model::mediaref::MediaRef;
     use saga_usecases::media::save_region;
@@ -591,7 +591,10 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
             .unwrap()
     });
     view.update(&mut cx, |v, cx| {
-        v.start_drawing(saga_app::document_view::DrawTarget::Person(garner), cx);
+        v.start_drawing(
+            saga_app::media::document_view::DrawTarget::Person(garner),
+            cx,
+        );
         v.drag_percent((40, 30), (20, 10), cx);
     });
     cx.run_until_parked();
@@ -624,7 +627,10 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
 
     // A click is no region: drawing goes on.
     view.update(&mut cx, |v, cx| {
-        v.start_drawing(saga_app::document_view::DrawTarget::Person(garner), cx);
+        v.start_drawing(
+            saga_app::media::document_view::DrawTarget::Person(garner),
+            cx,
+        );
         v.drag_percent((40, 30), (40, 30), cx);
     });
     assert!(view.read_with(&cx, |v, _| v.drawing.is_some()));
@@ -641,7 +647,10 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
             .unwrap()
     });
     view.update(&mut cx, |v, cx| {
-        v.start_drawing(saga_app::document_view::DrawTarget::Person(first), cx);
+        v.start_drawing(
+            saga_app::media::document_view::DrawTarget::Person(first),
+            cx,
+        );
         v.drag_percent((10, 10), (60, 70), cx);
     });
     cx.run_until_parked();
@@ -667,7 +676,10 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
             .unwrap()
     });
     view.update(&mut cx, |v, cx| {
-        v.start_drawing(saga_app::document_view::DrawTarget::New(other.clone()), cx);
+        v.start_drawing(
+            saga_app::media::document_view::DrawTarget::New(other.clone()),
+            cx,
+        );
         v.drag_percent((5, 5), (25, 45), cx);
     });
     cx.run_until_parked();
@@ -691,7 +703,7 @@ async fn document_view_and_regions(cx: &mut TestAppContext) {
 /// From a media object to its transcription, in the tree: the reading opens with what the tree knows, and the text kept is a note of type Transcript, shown in place of the reading.
 #[gpui::test]
 async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
-    use saga_app::reading::ReadingEvent;
+    use saga_app::media::reading::ReadingEvent;
     init(cx);
     let dir = TempDir::new("media-read");
     let path = example_tree(&dir, true);
@@ -732,14 +744,14 @@ async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
 /// The image of the birth's citation is on the sheet, under "Records", with its thumbnail, and opens after the person's own media; the media screen tags it, once.
 #[gpui::test]
 async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
-    use saga_app::list_view::ListEvent;
+    use saga_app::records::list_view::ListEvent;
     use saga_app::shell::Section;
 
     init(cx);
     let dir = TempDir::new("media-records");
     let path = example_tree(&dir, true);
     let mut db = saga_db::DbGeneric::load(&path, false).unwrap();
-    let birth = saga_app::sheet::PersonSheet::build(&db, GARNER)
+    let birth = saga_app::person::sheet::model::PersonSheet::build(&db, GARNER)
         .unwrap()
         .vitals[0]
         .event
@@ -782,7 +794,7 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
     assert!(at >= own);
     let paths = workspace.read_with(&cx, |ws, _| MediaPaths::of(&ws.tree().unwrap().db));
     let thumbs = workspace.read_with(&cx, |ws, _| ws.thumbnails().clone());
-    assert!(saga_app::document::thumb(&paths, &thumbs, &lines[at]).is_some());
+    assert!(saga_app::media::document::thumb(&paths, &thumbs, &lines[at]).is_some());
     // A click on the record opens it alone, not among the other records and photos.
     let card: &'static str = Box::leak(format!("sheet-media-{at}").into_boxed_str());
     let middle = cx.debug_bounds("sheet-records").unwrap().center();
@@ -819,7 +831,7 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
         assert!(ws.document().is_some());
     });
     view.update(&mut cx, |_, cx| {
-        cx.emit(saga_app::document_view::DocumentEvent::Close)
+        cx.emit(saga_app::media::document_view::DocumentEvent::Close)
     });
 
     workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Media, cx));
@@ -845,8 +857,8 @@ async fn the_records_of_a_person_open_and_are_tagged(cx: &mut TestAppContext) {
 /// One viewer for every image: a double click in the list of media opens the view the sheet opens, which "Close" leaves; the picture turns by quarter turns for the eye, its regions with it, and comes back upright to draw a region; "Edit the media" opens the editor over it.
 #[gpui::test]
 async fn the_viewer_from_the_list_turns_and_edits(cx: &mut TestAppContext) {
-    use saga_app::document_view::{DrawTarget, turned};
-    use saga_app::list_view::ListEvent;
+    use saga_app::media::document_view::{DrawTarget, turned};
+    use saga_app::records::list_view::ListEvent;
     use saga_app::shell::Section;
     // A quarter turn clockwise: the left of the picture is its top, and four turns bring a region back.
     assert_eq!(turned([10, 20, 30, 40], 1), [60, 10, 80, 30]);

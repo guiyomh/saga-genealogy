@@ -20,7 +20,7 @@ impl Workspace {
         let Some(tree) = &self.tree else {
             return;
         };
-        let Some(reorder) = crate::reorder::Reorder::new(&tree.db, person) else {
+        let Some(reorder) = crate::family::reorder::Reorder::new(&tree.db, person) else {
             return;
         };
         let title = format!(
@@ -352,7 +352,7 @@ impl Workspace {
         let Some(handle) = note.handle.clone() else {
             return;
         };
-        let label = crate::editor::first_line(&note.get());
+        let label = crate::records::editor::first_line(&note.get());
         self.editor_saved(Saved::Record(handle, label), window, cx);
         self.saved(result, window, cx);
     }

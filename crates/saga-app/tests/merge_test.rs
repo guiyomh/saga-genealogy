@@ -128,7 +128,7 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
         ws.merge_dialog().cloned().expect("D11")
     });
     dialog.read_with(&cx, |d, _| match &d.model {
-        saga_app::merge_view::MergeModel::Person(m) => {
+        saga_app::tools::merge_view::MergeModel::Person(m) => {
             assert_eq!(
                 m.person(Side::First).handle.as_deref(),
                 Some(first.as_str())
@@ -142,12 +142,12 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
     });
     click(&mut cx, "merge-base-2");
     dialog.read_with(&cx, |d, _| match &d.model {
-        saga_app::merge_view::MergeModel::Person(m) => assert_eq!(m.base, Side::Second),
+        saga_app::tools::merge_view::MergeModel::Person(m) => assert_eq!(m.base, Side::Second),
         _ => unreachable!(),
     });
     click(&mut cx, "merge-ignore-0");
     dialog.read_with(&cx, |d, _| match &d.model {
-        saga_app::merge_view::MergeModel::Person(m) => assert!(!m.items()[0].add),
+        saga_app::tools::merge_view::MergeModel::Person(m) => assert!(!m.items()[0].add),
         _ => unreachable!(),
     });
     click(&mut cx, "merge-cancel");
@@ -161,7 +161,7 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
     let picker = workspace.read_with(&cx, |ws, _| ws.merge_picker().cloned().expect("the search"));
     assert_eq!(
         picker.read_with(&cx, |p, _| p.kind),
-        saga_app::merge_view::PickerKind::Family
+        saga_app::tools::merge_view::PickerKind::Family
     );
     let query = picker.read_with(&cx, |p, _| p.query.clone());
     query.update_in(&mut cx, |state, window, cx| {
@@ -172,7 +172,7 @@ async fn merge_with_from_the_sheet_and_the_family_view(cx: &mut TestAppContext) 
         let dialog = ws.merge_dialog().expect("D11 bis");
         assert!(matches!(
             dialog.read(cx).model,
-            saga_app::merge_view::MergeModel::Family(_)
+            saga_app::tools::merge_view::MergeModel::Family(_)
         ));
     });
 }

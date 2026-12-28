@@ -1,9 +1,9 @@
-//! The Relationship Calculator's result (`saga_app::relcalc`) on example.gramps, in English and in French: the calculator follows the language Saga speaks (`saga_app::i18n::init_language`). One test, as the language is global to the process.
+//! The Relationship Calculator's result (`saga_app::person::relcalc`) on example.gramps, in English and in French: the calculator follows the language Saga speaks (`saga_app::i18n::init_language`). One test, as the language is global to the process.
 
 mod common;
 
 use common::example_db;
-use saga_app::relcalc::{ancestor_line, compute};
+use saga_app::person::relcalc::{ancestor_line, compute};
 use saga_calc::relationship::get_relationship_calculator;
 
 #[test]

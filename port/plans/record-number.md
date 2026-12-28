@@ -8,7 +8,7 @@ In the page of the citation (Volume/Page), after the place: `view 122, record no
 
 ## Where it is shown
 
-- **The citation's editor**: "Record number" beside "Volume/Page", and the text saved under them (`saga_app::record_editor`).
+- **The citation's editor**: "Record number" beside "Volume/Page", and the text saved under them (`saga_app::records::record_editor`).
 - **The hierarchy of sources**: "Record no. 3 · view 122", then what the record is about, "Birth of ...", which the text filter also searches. A citation without a number has the shortcut "+ record no." when another citation of its source has the same place; not on every citation, since many sources have no numbers. Rows stay in the order of the pages.
 - **The panel of a citation**: the image, what the record is about, its number (a click changes it, `saga_usecases::edit::save_record_number`), its place, date and confidence, the archive's page, who it concerns, its source and repository; its media, notes, "Used by" and other links are folded under "Details".
 

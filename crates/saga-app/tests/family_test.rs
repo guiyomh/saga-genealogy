@@ -1,9 +1,9 @@
-//! The family view of the D6 mockup on example.gramps (`saga_app::family`).
+//! The family view of the D6 mockup on example.gramps (`saga_app::family::model`).
 
 mod common;
 
 use common::example_db;
-use saga_app::family::{FamilySheet, family_of};
+use saga_app::family::model::{FamilySheet, family_of};
 
 fn setup() {
     saga_app::i18n::init_language("en_US");
@@ -120,7 +120,7 @@ fn arrows_to_the_families_above_and_below() {
         let family = family.unwrap();
         let sheet = FamilySheet::build(&db, family.handle.as_deref().unwrap()).unwrap();
         for spouse in [&sheet.father, &sheet.mother].into_iter().flatten() {
-            let up = |card: &Option<saga_app::sheet::PersonCard>| {
+            let up = |card: &Option<saga_app::person::sheet::model::PersonCard>| {
                 parents_family(card.as_ref().map(|c| &c.handle))
             };
             assert_eq!(spouse.father_up, up(&spouse.father));

@@ -1,4 +1,4 @@
-//! The panel "Reading records" of the Preferences (`saga_app::reading_model`, a Saga addition), headless: the model is installed, stopped, resumed and removed, with files of a few bytes and no network.
+//! The panel "Reading records" of the Preferences (`saga_app::media::reading_model`, a Saga addition), headless: the model is installed, stopped, resumed and removed, with files of a few bytes and no network.
 #![cfg(unix)]
 #![allow(clippy::await_holding_lock)]
 
@@ -12,10 +12,10 @@ use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::app::{self, SagaApp};
+use saga_app::media::reading_model::Installation;
 use saga_app::preferences::Panel;
-use saga_app::reading_model::Installation;
 use saga_app::session;
+use saga_app::start::app::{self, SagaApp};
 use saga_transcribe::install::{InstallError, Offer, RemoteFile, State};
 
 /// An offer whose files are in `dir`.
@@ -147,7 +147,12 @@ fn the_real_model_is_installed() {
     let install = |stop_at: u64| {
         let cancel = AtomicBool::new(false);
         let progress = |held| cancel.store(held > stop_at, Ordering::Relaxed);
-        offer.install(dir, &saga_app::reading_model::download, &progress, &cancel)
+        offer.install(
+            dir,
+            &saga_app::media::reading_model::download,
+            &progress,
+            &cancel,
+        )
     };
     assert_eq!(install(100_000_000), Err(InstallError::Cancelled));
     assert!(matches!(offer.state(dir), State::Partial(held) if held > 100_000_000));

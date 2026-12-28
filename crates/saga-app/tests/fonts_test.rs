@@ -3,9 +3,9 @@
 #[cfg(target_os = "macos")]
 fn main() {
     let text_system = gpui_platform::current_platform(true).text_system();
-    text_system.add_fonts(saga_app::fonts::files()).unwrap();
+    text_system.add_fonts(saga_app::ui::fonts::files()).unwrap();
     let names = text_system.all_font_names();
-    for family in [saga_app::fonts::TEXT, saga_app::fonts::TITLE] {
+    for family in [saga_app::ui::fonts::TEXT, saga_app::ui::fonts::TITLE] {
         assert!(
             names.iter().any(|name| name == family),
             "{family} is not a family name"

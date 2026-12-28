@@ -1,13 +1,13 @@
-//! The branch, the worktree or the version under the rail's logo (`saga_app::checkout`, `saga_app::build_label`), and the logo of the Dock.
+//! The branch, the worktree or the version under the rail's logo (`saga_app::start::checkout`, `saga_app::start::build_label`), and the logo of the Dock.
 
 mod common;
 
 use std::fs;
 
 use common::TempDir;
-use saga_app::build_label::{full, lines};
-use saga_app::checkout::{Checkout, read};
-use saga_app::splash::version_line;
+use saga_app::start::build_label::{full, lines};
+use saga_app::start::checkout::{Checkout, read};
+use saga_app::start::splash::version_line;
 
 fn checkout(branch: Option<&str>, worktree: Option<&str>) -> Checkout {
     Checkout {
@@ -74,5 +74,5 @@ fn a_development_build_shows_its_branch_and_a_release_its_version() {
 /// The Dock's logo is the splash screen's, with a margin.
 #[test]
 fn the_dock_logo_has_a_margin() {
-    assert!(saga_app::dock::icon_svg().contains("viewBox=\"-7.75 -7.75 79.5 79.5\""));
+    assert!(saga_app::start::dock::icon_svg().contains("viewBox=\"-7.75 -7.75 79.5 79.5\""));
 }

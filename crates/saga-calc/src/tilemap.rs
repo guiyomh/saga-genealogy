@@ -1,4 +1,4 @@
-//! The geometry of a map made of square tiles (Web Mercator), shared by the maps of the application (`saga_app::osm_map`, `saga_app::place_map`) and those of the books (`saga_reports::themed`).
+//! The geometry of a map made of square tiles (Web Mercator), shared by the maps of the application (`saga_app::places::osm_map`, `saga_app::places::place_map`) and those of the books (`saga_reports::themed`).
 //!
 //! A Saga addition (`port/notes.md`, M7): Gramps draws its maps with osm-gps-map.
 

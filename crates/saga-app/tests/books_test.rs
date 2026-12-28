@@ -1,12 +1,12 @@
-//! The books of the Reports section (`saga_app::books`, `saga_app::reports_view::books`), after Gramps' book dialog (gramps/gui/plug/report/_bookdialog.py): a book made, set up, saved to `books.xml` and written in PDF.
+//! The books of the Reports section (`saga_app::reports::books`, `saga_app::reports::view::books`), after Gramps' book dialog (gramps/gui/plug/report/_bookdialog.py): a book made, set up, saved to `books.xml` and written in PDF.
 
 mod common;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::books::{self, Books, family_book};
-use saga_app::reports::Active;
-use saga_app::reports_view::ReportsView;
+use saga_app::reports::books::{self, Books, family_book};
+use saga_app::reports::model::Active;
+use saga_app::reports::view::ReportsView;
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_calc::pyvalue::PyValue;
@@ -51,9 +51,9 @@ fn a_new_item_is_about_the_active_person() {
     assert!(row.subject.contains("Lewis Anderson"), "{row:?}");
     assert_eq!(row.warning, None);
     // The last person of the report.
-    let mut form = saga_app::reports::ReportForm::open(
+    let mut form = saga_app::reports::model::ReportForm::open(
         &db,
-        saga_app::reports::report("descend_report").unwrap(),
+        saga_app::reports::model::report("descend_report").unwrap(),
         &Active::default(),
         &options,
     )

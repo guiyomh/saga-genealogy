@@ -73,7 +73,7 @@ impl Workspace {
             TreeEvent::Generations(generations) => {
                 self.generations = *generations;
                 // Gramps' "Tree size", kept in the view's file.
-                let settings = crate::tree_settings::TreeSettings {
+                let settings = crate::tree::tree_settings::TreeSettings {
                     size: *generations,
                     ..self.tree_view.read(cx).settings()
                 };
@@ -195,7 +195,7 @@ impl Workspace {
         };
         match saga_calc::history::store::Store::open(&self.history_path) {
             Ok(store) => {
-                self.sheet_history = Some(crate::history::build(&tree.db, &person, &store));
+                self.sheet_history = Some(crate::person::history::build(&tree.db, &person, &store));
             }
             Err(error) => log::warn!("history tables: {error}"),
         }
@@ -210,7 +210,7 @@ impl Workspace {
     }
 
     /// The history of the sheet shown, when it shows history.
-    pub fn sheet_history(&self) -> Option<&crate::history::SheetHistory> {
+    pub fn sheet_history(&self) -> Option<&crate::person::history::SheetHistory> {
         self.sheet_history.as_ref()
     }
 
@@ -245,13 +245,13 @@ impl Workspace {
         if areas.is_empty() {
             return;
         }
-        let job = crate::history::Job::default();
+        let job = crate::person::history::Job::default();
         self.history_job = Some(job.clone());
         self.history_error = None;
         let path = self.history_path.clone();
         let maker = self.history_source.clone();
         let rx = crate::background::thread(move || {
-            crate::history::search(&path, &maker, &areas, again, &job)
+            crate::person::history::search(&path, &maker, &areas, again, &job)
         });
         cx.spawn_in(window, async move |this, cx| {
             let result = match crate::background::answer(&rx, Duration::from_millis(50), cx, |cx| {
@@ -268,7 +268,7 @@ impl Workspace {
                     Ok(outcome) => outcome
                         .stopped
                         .as_ref()
-                        .map(crate::tools::lookup_error_text)
+                        .map(crate::tools::model::lookup_error_text)
                         .or_else(|| {
                             outcome
                                 .failed

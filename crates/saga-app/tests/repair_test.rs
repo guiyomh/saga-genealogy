@@ -1,6 +1,6 @@
-//! What "Repair the tree" tells (`saga_app::repair`), in French: a file of its own, since a process keeps its language.
+//! What "Repair the tree" tells (`saga_app::tools::repair`), in French: a file of its own, since a process keeps its language.
 
-use saga_app::repair;
+use saga_app::tools::repair;
 use saga_calc::tool::check::{Checked, Finding, Problem};
 use saga_db::dbconst::ObjKey;
 

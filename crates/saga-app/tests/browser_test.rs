@@ -1,4 +1,4 @@
-//! "Link the browser" (`saga_app::browser`), a Saga addition: a browser is linked with the code of the screen, sends the people of an invented family (`crates/saga-calc/tests/data/geneanet-jean.tar`, `geneanet-anne.tar`), and nothing is written before the user says so.
+//! "Link the browser" (`saga_app::tools::browser`), a Saga addition: a browser is linked with the code of the screen, sends the people of an invented family (`crates/saga-calc/tests/data/geneanet-jean.tar`, `geneanet-anne.tar`), and nothing is written before the user says so.
 
 mod common;
 
@@ -11,7 +11,7 @@ use common::TempDir;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
-use saga_app::tools_view::ToolsView;
+use saga_app::tools::view::ToolsView;
 use saga_db::DbGeneric;
 use saga_db::user::NoUser;
 use saga_usecases::exchange;

@@ -5,7 +5,7 @@ default:
     @just --list
 
 # Run every check that CI runs
-check: fmt-check lint test licenses ledger-check po-check layers-check errors-check size-check
+check: fmt-check lint test licenses ledger-check po-check layers-check errors-check size-check app-check
 
 # Format the Rust code
 fmt:
@@ -58,6 +58,10 @@ errors-check:
 # Check that no source grows past the ceiling: a long file is cut by subject
 size-check:
     python3 port/tools/size-check.py
+
+# Check how the sources of saga-app are arranged: by subject, the logic apart from the drawing
+app-check:
+    python3 port/tools/app-check.py
 
 # Test the extension, for Firefox and Chrome, that records the images of one's Geneanet tree
 extension-test:

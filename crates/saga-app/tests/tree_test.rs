@@ -3,9 +3,9 @@
 mod common;
 
 use common::{example_db, fixture};
-use saga_app::graph_colors::{color_graph_box, color_graph_family, hex};
-use saga_app::pedigree::Pedigree;
-use saga_app::reorder::{Reorder, move_child};
+use saga_app::family::reorder::{Reorder, move_child};
+use saga_app::tree::graph_colors::{color_graph_box, color_graph_family, hex};
+use saga_app::tree::pedigree::Pedigree;
 use saga_calc::config::config;
 use saga_model::childref::ChildRef;
 use saga_model::eventbase::EventBase;
@@ -171,7 +171,7 @@ fn pedigree_layout_and_children() {
     // Saga's palette, in place of Gramps' preferences.
     assert_eq!(
         (father.fill, father.border),
-        saga_app::theme::tree_box(father.alive, Person::MALE)
+        saga_app::ui::theme::tree_box(father.alive, Person::MALE)
     );
     assert_eq!(father.fill, 0xe2e6ee);
 }
@@ -297,7 +297,7 @@ fn pedigree_kin() {
     let tree = Pedigree::build(&db, &home, 4).unwrap();
     for item in tree.boxes.iter().flatten() {
         let person = db.get_person_from_handle(&item.card.handle).unwrap();
-        assert_eq!(item.kin, saga_app::pedigree::Kin::of(&db, &person));
+        assert_eq!(item.kin, saga_app::tree::pedigree::Kin::of(&db, &person));
         assert_eq!(tree.kin_of(&item.card.handle), Some(item.kin));
     }
     let root = tree.boxes[0].as_ref().unwrap();
@@ -310,7 +310,7 @@ fn pedigree_kin() {
 /// Tag colours as Gramps writes them, `#RRGGBB` or `#RRRRGGGGBBBB`, for "Show tags".
 #[test]
 fn pedigree_tag_colors() {
-    use saga_app::pedigree::parse_color;
+    use saga_app::tree::pedigree::parse_color;
     assert_eq!(parse_color("#ff8000"), Some(0xff8000));
     assert_eq!(parse_color("#FFFF80800000"), Some(0xff8000));
     assert_eq!(parse_color("#000000000000"), Some(0));
