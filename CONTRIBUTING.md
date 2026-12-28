@@ -84,6 +84,7 @@ python3 port/tools/app-check.py
 | Coverage | `coverage.yml` | Each night when `main` has changed since the last night that passed, on a pull request that changes this file, or by hand |
 | Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand, for one system or all |
 | Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
+| Retry without a machine | `retry.yml` | After "Packages", "Release" or "Three systems", when GitHub had no machine for a job, often a Mac: it runs the stopped jobs again, three times at most. A run with a test that failed is left alone |
 
 A pull request is tested on Linux only. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
 
