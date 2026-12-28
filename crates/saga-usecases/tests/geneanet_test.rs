@@ -225,3 +225,109 @@ fn a_record_that_has_an_image_says_so() {
         .collect();
     assert_eq!(others, [0]);
 }
+
+/// "Compare with another tree" reads the recording as a tree: the people clicked with their events, those around them, and the images.
+#[test]
+fn a_recording_is_compared_as_a_tree() {
+    use saga_model::event::Event;
+    use saga_model::family::Family;
+    use saga_usecases::comparetrees;
+    use saga_usecases::labels::place_of;
+
+    let dir = TempDir::new("geneanet-compare");
+    let theirs = comparetrees::read(&data("geneanet.tar"), None, Box::new(NoUser)).unwrap();
+    let from = &theirs.db;
+    // The five clicked, the mother and the daughter of Jean.
+    assert_eq!(theirs.people(), 7);
+    assert_eq!(theirs.author(), "exemple");
+    assert_eq!(theirs.file, data("geneanet.tar"));
+    let event = |db: &DbGeneric, handle: &str| {
+        let event: Event = db.get_from_handle(handle).unwrap();
+        let date = saga_model::datebase::get_date(&event);
+        (event.r#type.to_string(), date, place_of(db, &event))
+    };
+    let jean = person(from, "I0001");
+    let told: Vec<_> = jean
+        .event_ref_list
+        .iter()
+        .map(|r| event(from, r.r#ref.as_deref().unwrap()))
+        .collect();
+    let vertou = "Vertou, 44120, Loire-Atlantique, Pays de la Loire, France";
+    assert_eq!(
+        told[0],
+        ("Birth".into(), "1872-04-05".into(), vertou.into())
+    );
+    assert_eq!(told[1].0, "Death");
+    assert!(told[1].1.contains("vers la Toussaint"), "{told:?}");
+    assert_eq!(told[2].0, "Occupation");
+    // One family, though both spouses were clicked.
+    assert_eq!(jean.family_list.len(), 1);
+    let family: Family = from.get_from_handle(&jean.family_list[0]).unwrap();
+    assert_eq!(family.child_ref_list.len(), 1);
+    assert_eq!(family.event_ref_list.len(), 1);
+    let wedding = family.event_ref_list[0].r#ref.as_deref().unwrap();
+    assert_eq!(event(from, wedding).1, "1895-06-01");
+    // The record of the marriage is on it, once.
+    let wedding: Event = from.get_from_handle(wedding).unwrap();
+    assert_eq!(titles(from, &wedding.media_list), ["Acte de mariage"]);
+    // Who may be alive is private, and nobody else.
+    let private: Vec<String> = from
+        .iter_objects::<Person>()
+        .map(Result::unwrap)
+        .filter(|p| p.private)
+        .map(|p| p.primary_name.first_name)
+        .collect();
+    assert_eq!(private, ["Rose"]);
+
+    let mut db = tree(&dir);
+    let found = theirs.compare(&db, &Default::default());
+    let rose = found.absent.iter().find(|s| s.name.contains("Rose"));
+    let mut choice = comparetrees::Choice::default();
+    choice.people.insert(rose.unwrap().theirs.clone());
+    let image = found.common.iter().flat_map(|s| &s.rows).find_map(|r| {
+        let comparetrees_offer = &r.offer;
+        match comparetrees_offer {
+            saga_calc::tool::comparetrees::Offer::Take(id) if r.theirs == "IMAG1" => {
+                Some(id.clone())
+            }
+            _ => None,
+        }
+    });
+    choice.rows.insert(image.unwrap());
+    let before = db.get_number_of_people();
+    let (added, _) = comparetrees::add(&mut db, &theirs, &found, &choice, "exemple")
+        .unwrap()
+        .unwrap();
+    assert_eq!((added.people, added.images), (1, 1));
+    assert_eq!(db.get_number_of_people(), before + 1);
+}
+
+/// The temporary images go with the tree, and a file of the extension from before it kept the events is refused with words.
+#[test]
+fn a_recording_leaves_nothing_behind_and_an_old_one_is_refused() {
+    use saga_usecases::comparetrees;
+    let dir = TempDir::new("geneanet-old");
+    let theirs = comparetrees::read(&data("geneanet.tar"), None, Box::new(NoUser)).unwrap();
+    let media = theirs.db.iter_objects::<Media>().map(Result::unwrap);
+    let image = media
+        .filter_map(|m| theirs.image(m.handle.as_ref().unwrap()).map(Path::to_owned))
+        .next()
+        .unwrap();
+    assert!(image.exists());
+    drop(theirs);
+    assert!(!image.parent().unwrap().exists());
+
+    let bytes = std::fs::read(data("geneanet.tar")).unwrap();
+    let mut old = bytes.clone();
+    for at in 0..old.len() - 8 {
+        if &old[at..at + 8] == b"\"events\"" {
+            old[at..at + 8].copy_from_slice(b"\"eventz\"");
+        }
+    }
+    let file = dir.file("old.tar");
+    std::fs::write(&file, old).unwrap();
+    let error = comparetrees::read(&file, None, Box::new(NoUser))
+        .err()
+        .unwrap();
+    assert!(error.messages()[0].detail.contains("older extension"));
+}

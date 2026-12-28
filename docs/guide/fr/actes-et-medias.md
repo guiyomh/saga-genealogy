@@ -37,28 +37,34 @@ Vérifiez les conditions de réutilisation de chaque service d'archives avant de
 
 Un arbre importé peut contenir des médias qui ne sont que des adresses web. Dans **Media**, **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses. Ce bouton n'apparaît que s'il y a des images à récupérer.
 
-## Récupérer vos images de Geneanet
+## Récupérer les personnes et les images de Geneanet
 
-L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome garde les photos et les actes des personnes que vous regardez dans **votre** arbre Geneanet, puis Saga les range au bon endroit.
+L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome garde ce que dit Geneanet des personnes sur lesquelles vous cliquez, dans votre arbre ou dans un autre que vous pouvez consulter : leurs dates, leurs lieux, leurs parents, conjoints et enfants, leurs photos et leurs actes. Saga les range ensuite au bon endroit.
 
 **Dans Firefox ou Chrome**
 
 1. Installez l'extension.
    - Firefox : téléchargez le code de Saga, ouvrez `about:debugging#/runtime/this-firefox`, cliquez sur **Charger un module complémentaire temporaire** et choisissez `extension/geneanet/manifest.json`. Firefox l'oublie quand il se ferme.
    - Chrome, version 148 ou plus : l'extension n'est pas encore distribuée, il faut [la fabriquer](../../../CONTRIBUTING.md#the-geneanet-extension). Ouvrez `chrome://extensions`, activez **Mode développeur**, cliquez sur **Charger l'extension non empaquetée** et choisissez son dossier. Gardez ce dossier : Chrome s'en sert à chaque démarrage.
-2. Connectez-vous à Geneanet et ouvrez votre arbre.
+2. Connectez-vous à Geneanet et ouvrez un arbre, en vue **Arbre** : la fiche seule ne donne que les dates de naissance et de décès.
 3. Cliquez sur l'icône de Saga, puis sur **Démarrer**, et cliquez sur les personnes voulues.
 4. Cliquez sur **Terminer et enregistrer le fichier**.
 
-L'extension ne garde rien des arbres des autres. Elle attend de 1 à 5 secondes entre deux images et s'arrête au premier refus. Les conditions de Geneanet interdisent les outils automatiques et le téléchargement en masse : votre compte pourrait être fermé. Prenez peu de personnes à la fois. L'image d'un acte peut n'en montrer que la première page : vérifiez les actes qui en ont plusieurs.
+**L'arbre de quelqu'un d'autre.** Pouvoir le consulter ne donne pas le droit d'en copier tout le contenu : les photos et les textes restent à leur auteur. Demandez-lui son accord, ne prenez que les personnes de votre famille, et ne publiez rien de lui sans lui en parler. Les personnes qui peuvent être vivantes entrent dans Saga comme privées.
 
-**Dans Saga**
+L'extension attend de 1 à 5 secondes entre deux images et s'arrête au premier refus. Les conditions de Geneanet interdisent les outils automatiques et le téléchargement en masse : votre compte pourrait être fermé. Prenez peu de personnes à la fois. L'image d'un acte peut n'en montrer que la première page : vérifiez les actes qui en ont plusieurs.
+
+**Dans Saga, pour les images de personnes que vous avez déjà**
 
 1. Ouvrez **Outils**, puis **Ajouter les images de Geneanet**, et cliquez sur **Choisir le fichier…**.
 2. Vérifiez les personnes trouvées. Quand plusieurs portent le même nom, dites de qui il s'agit.
 3. Décochez ce que vous ne voulez pas, puis cliquez sur **Ajouter**.
 
 Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Annuler** défait tout l'ajout.
+
+**Dans Saga, pour les personnes et leurs informations**
+
+Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même fichier. Saga montre ce que Geneanet dit de plus et les personnes que vous n'avez pas. Cliquez aussi, sur Geneanet, sur une personne que vous avez déjà : c'est à partir d'elle que Saga relie les autres. La suite est dans [Comparer avec un autre arbre](comparer.md).
 
 ## Ajouter vos photos et documents
 

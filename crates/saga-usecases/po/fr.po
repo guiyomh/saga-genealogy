@@ -5958,8 +5958,8 @@ msgid "Add the images from Geneanet"
 msgstr "Ajouter les images de Geneanet"
 
 #. Saga: add the images from Geneanet
-msgid "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there."
-msgstr "Ajoute aux personnes de votre arbre les photos et les actes que vous avez déposés sur Geneanet, à partir du fichier que l'extension Firefox de Saga enregistre pendant que vous y consultez votre arbre."
+msgid "Adds the photos and the records of the people you looked at on Geneanet to those of your tree, from the file that Saga's browser extension saves."
+msgstr "Ajoute à votre arbre les photos et les actes des personnes que vous avez regardées sur Geneanet, à partir du fichier que l'extension de navigateur de Saga enregistre."
 
 #. Saga: add the images from Geneanet
 msgid "Looking for the people of the file in the tree"
@@ -6042,8 +6042,16 @@ msgid "already in the tree, linked here"
 msgstr "déjà dans l'arbre, reliée ici"
 
 #. Saga: add the images from Geneanet
-msgid "This is not a file of Saga's Firefox extension."
-msgstr "Ce n'est pas un fichier de l'extension Firefox de Saga."
+msgid "This is not a file of Saga's Geneanet extension."
+msgstr "Ce n'est pas un fichier de l'extension Geneanet de Saga."
+
+#. Saga: add the images from Geneanet
+msgid "Could not read the file of the Geneanet extension"
+msgstr "Impossible de lire le fichier de l'extension Geneanet"
+
+#. Saga: add the images from Geneanet
+msgid "An older extension saved this file, with the images alone: update the extension and record the people again."
+msgstr "Une extension plus ancienne a enregistré ce fichier, avec les images seules : mettez l'extension à jour et enregistrez de nouveau les personnes."
 
 #. Saga: add the images from Geneanet
 msgid "The file is damaged or incomplete: save it again from the extension."
@@ -6887,9 +6895,6 @@ msgstr "Choisir le dossier…"
 msgid "If you were sent the photos apart, Saga finds them by the file names their tree gives."
 msgstr "Si la personne vous a envoyé ses photos à part, Saga les rattache aux noms de fichiers cités dans son arbre."
 
-msgid "Choose the GEDCOM file…"
-msgstr "Choisir le fichier GEDCOM…"
-
 msgid "Back to the comparison"
 msgstr "Revenir à la comparaison"
 
@@ -6904,6 +6909,9 @@ msgstr "Demandez à la personne un export GEDCOM de son arbre, sans les personne
 
 msgid "The photos are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait."
 msgstr "Les photos ne sont pas dans ce fichier : demandez-lui aussi leur dossier. Un export de Geneanet ne donne qu'un lien vers le portrait."
+
+msgid "For a few people of a tree on Geneanet, Saga's browser extension saves a file to choose here: their dates, places, parents, photos and records."
+msgstr "Pour quelques personnes d'un arbre de Geneanet, l'extension de navigateur de Saga enregistre un fichier à choisir ici : leurs dates, lieux, parents, photos et actes."
 
 msgid "%(file)s, %(people)d people. The file stays apart: only what you tick goes into your tree."
 msgstr "%(file)s, %(people)d personnes. Le fichier reste à part : seul ce que vous cochez entre dans votre arbre."

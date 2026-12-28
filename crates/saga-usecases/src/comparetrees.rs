@@ -32,10 +32,13 @@ use saga_model::placeref::PlaceRef;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 
+mod geneanet_tree;
+
 use crate::edit::SaveError;
 use crate::exchange::{Format, ImportFailure, import_file};
 use crate::i18n::tr;
 use crate::media::{MediaPaths, media_for_file, write_image_in};
+use geneanet_tree::Unpacked;
 
 /// The tree someone sent, in memory.
 pub struct OtherTree {
@@ -43,6 +46,8 @@ pub struct OtherTree {
     pub file: PathBuf,
     gedcom: bool,
     files: HashMap<Handle, (PathBuf, String)>,
+    /// The images of a recording, which has them inside.
+    _images: Option<Unpacked>,
 }
 
 /// The files of a folder and of those in it, by their name in lower case.
@@ -65,12 +70,15 @@ fn files_of(folder: &Path, depth: usize, found: &mut HashMap<String, PathBuf>) {
     }
 }
 
-/// Read the tree of `file`, a GEDCOM file or another format Saga imports, or a tree of Saga. Its images are looked for by name beside it and in `folder`: never at the address the file gives, which is another computer's.
+/// Read the tree of `file`, a GEDCOM file another format Saga imports, a tree of Saga, or a recording of Saga's Geneanet extension. Its images are looked for by name beside it and in `folder`: never at the address the file gives, which is another computer's.
 pub fn read(
     file: &Path,
     folder: Option<&Path>,
     user: Box<dyn User>,
 ) -> Result<OtherTree, ImportFailure> {
+    if file.extension().is_some_and(|e| e == "tar") {
+        return geneanet_tree::read(file, user);
+    }
     let format = Format::of(file);
     let is_saga = file.extension().is_some_and(|e| e == "saga");
     let db = if is_saga {
@@ -105,6 +113,7 @@ pub fn read(
         file: file.to_owned(),
         gedcom: format == Some(Format::Gedcom),
         files,
+        _images: None,
     })
 }
 

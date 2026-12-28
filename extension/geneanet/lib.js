@@ -48,6 +48,10 @@ const SagaGeneanet = (() => {
     return {
       key: `${tree}/${person.index}`,
       tree,
+      index: person.index,
+      // The tree of the person signed in, whom Geneanet calls its "wizard".
+      own: page.mode === "w",
+      contemporary: Boolean(person.contemporary),
       n: person.n,
       p: person.p,
       oc: person.oc,
@@ -60,6 +64,10 @@ const SagaGeneanet = (() => {
       mother: person.mother ?? null,
       spouses: person.spouses ?? [],
       portrait,
+      occupation: person.occupation ?? null,
+      // A page "Fiche" gives the dates of birth and death alone.
+      events: person.events ?? [[0, person.birth], [2, person.death]].filter(([, raw]) => raw).map(([type, raw]) => ({ type, name: "", raw: `/${isoDate(raw)?.replaceAll("-", "/")}#`, text: raw, place: null, source: null })),
+      families: person.families ?? [],
       media: [
         ...(cut ? [{ key: cut, type: "portrait", title: name, date: null, url: portrait }] : []),
         ...media.flatMap((m) => {
@@ -72,8 +80,8 @@ const SagaGeneanet = (() => {
     };
   };
 
-  // Only the tree of the person signed in, whom Geneanet calls its "wizard": the others' trees are not theirs to take.
-  const isOwnTree = (page) => page.mode === "w";
+  // Any tree the person can read, by their decision (port/notes.md, M9): someone whom Geneanet hides is not kept.
+  const isShown = (page) => Boolean(page.person) && !page.person.hidden;
 
   const EXTENSIONS = {
     "image/jpeg": "jpg",
@@ -152,7 +160,7 @@ const SagaGeneanet = (() => {
     return tar([{ name: "geneanet.json", blob: about }, ...got.map((image) => ({ name: fileOf(image), blob: image.blob }))], date);
   };
 
-  return { imageUrl, isoDate, documentDate, personOf, isOwnTree, extensionOf, verdict, describe, archive };
+  return { imageUrl, isoDate, documentDate, personOf, isShown, extensionOf, verdict, describe, archive };
 })();
 
 if (typeof module !== "undefined") module.exports = SagaGeneanet;

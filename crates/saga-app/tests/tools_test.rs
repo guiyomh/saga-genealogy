@@ -1265,7 +1265,7 @@ async fn images_from_geneanet_are_added_after_a_choice(cx: &mut TestAppContext) 
     );
     tools.read_with(&cx, |v, _| {
         assert!(v.geneanet.is_none());
-        assert!(v.errors[&ToolId::Geneanet].contains("not a file of Saga's Firefox extension"));
+        assert!(v.errors[&ToolId::Geneanet].contains("not a file of Saga's Geneanet extension"));
     });
 
     run(
@@ -1350,10 +1350,20 @@ async fn another_tree_is_compared_and_what_is_ticked_is_added(cx: &mut TestAppCo
             owner: String::new(),
         })
     };
-    run(&mut cx, source("geneanet.tar"));
+    run(&mut cx, source("../geneanet_test.rs"));
     tools.read_with(&cx, |v, _| {
         assert!(v.compare.model.is_none());
-        assert!(v.errors[&ToolId::CompareTrees].contains("geneanet.tar"));
+        assert!(v.errors[&ToolId::CompareTrees].contains("geneanet_test.rs"));
+    });
+    // A recording of the Geneanet extension is a tree, named after the one it comes from.
+    run(&mut cx, source("geneanet.tar"));
+    tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty());
+        let model = v.compare.model.as_ref().unwrap();
+        assert_eq!(
+            (model.owner.as_str(), model.theirs.people()),
+            ("exemple", 7)
+        );
     });
     run(&mut cx, source("compare-theirs.ged"));
 

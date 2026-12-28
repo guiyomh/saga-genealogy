@@ -37,28 +37,34 @@ Check each archive's conditions of reuse before you publish an image.
 
 An imported tree may hold media that are only web addresses. In **Media**, **Download the web images** saves them on your computer, with the same pauses. The button only appears when there are images to fetch.
 
-## Get your images back from Geneanet
+## Take people and images from Geneanet
 
-Geneanet's GEDCOM export gives one small image per person, and no record. Saga's extension for Firefox and Chrome keeps the photographs and the records of the people you look at in **your own** Geneanet tree, then Saga puts them in the right place.
+Geneanet's GEDCOM export gives one small image per person, and no record. Saga's extension for Firefox and Chrome keeps what Geneanet says of the people you click, in your tree or in another one you can read: their dates, their places, their parents, spouses and children, their photographs and their records. Saga then puts them in the right place.
 
 **In Firefox or Chrome**
 
 1. Install the extension.
    - Firefox: download Saga's code, open `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on** and choose `extension/geneanet/manifest.json`. Firefox forgets it when it closes.
    - Chrome, version 148 or later: the extension is not distributed yet, you have to [build it](../../../CONTRIBUTING.md#the-geneanet-extension). Open `chrome://extensions`, turn on **Developer mode**, click **Load unpacked** and choose its folder. Keep that folder: Chrome uses it at each start.
-2. Sign in to Geneanet and open your tree.
+2. Sign in to Geneanet and open a tree, in the **Tree** view: a person's page alone gives only the dates of birth and death.
 3. Click Saga's icon, then **Start**, and click the people you want.
 4. Click **Finish and save the file**.
 
-The extension keeps nothing of other people's trees. It waits 1 to 5 seconds between two images and stops at the first refusal. Geneanet's terms forbid automatic tools and mass download: your account could be closed. Take few people at a time. The image of a record may show its first page only: check the records that have several.
+**Someone else's tree.** Being able to read it does not give the right to copy all of it: the photographs and the texts remain their author's. Ask for their agreement, take only the people of your family, and publish nothing of theirs without telling them. People who may be alive enter Saga as private.
 
-**In Saga**
+The extension waits 1 to 5 seconds between two images and stops at the first refusal. Geneanet's terms forbid automatic tools and mass download: your account could be closed. Take few people at a time. The image of a record may show its first page only: check the records that have several.
+
+**In Saga, for the images of people you have already**
 
 1. Open **Tools**, then **Add the images from Geneanet**, and click **Choose the file…**.
 2. Check the people found. When several have the same name, say who it is.
 3. Untick what you do not want, then click **Add**.
 
 A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Undo** takes the whole addition back.
+
+**In Saga, for the people and what is said of them**
+
+Open **Tools**, then **Compare with another tree**, and choose the same file. Saga shows what Geneanet says more and the people you do not have. On Geneanet, also click a person you have already: Saga links the others from them. The rest is in [Compare with another tree](compare.md).
 
 ## Add your photographs and documents
 

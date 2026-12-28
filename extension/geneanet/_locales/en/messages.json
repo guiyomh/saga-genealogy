@@ -3,10 +3,10 @@
     "message": "Saga: my Geneanet images (unofficial)"
   },
   "description": {
-    "message": "Takes the photos and records of your own Geneanet tree to Saga, with the people they belong to."
+    "message": "Takes to Saga the people you look at in a Geneanet tree, with their dates, places, parents, photos and records."
   },
   "intro": {
-    "message": "Start, then click the people of your tree on Geneanet: their photos and records are kept as you go."
+    "message": "Start, then click the people you want in a tree on Geneanet: what it says of them, their photos and their records are kept as you go."
   },
   "start": {
     "message": "Start"
@@ -50,8 +50,8 @@
   "howTo": {
     "message": "There is a pause of 1 to 5 seconds between two images. You may go on browsing."
   },
-  "otherTree": {
-    "message": "This is not your tree, or you are not signed in to Geneanet: nothing is kept."
+  "nobody": {
+    "message": "This page shows nobody that Geneanet lets you see: nothing is kept. Click a person of a tree."
   },
   "refused": {
     "message": "Geneanet refused an image ($1). Nothing more is asked. Wait before trying again."

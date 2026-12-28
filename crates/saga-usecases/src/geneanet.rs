@@ -1,11 +1,13 @@
-//! Adding the images that Saga's browser extension recorded from the user's own tree on Geneanet: a Saga addition (`port/notes.md`, M9).
+//! Adding the images that Saga's browser extension recorded from a tree on Geneanet: a Saga addition (`port/notes.md`, M9).
 //!
 //! `saga_calc::tool::geneanet` reads the recording and says where each image would go; [`add`] writes the ones the user chose, in one transaction. No request is made to Geneanet.
 
 use std::collections::HashMap;
 
 use saga_calc::remotemedia::is_remote;
-use saga_calc::tool::geneanet::{Action, Place, PlannedImage, Recording, SeenImage, SeenPerson};
+use saga_calc::tool::geneanet::{
+    Action, Place, PlannedImage, ReadError, Recording, SeenImage, SeenPerson,
+};
 use saga_db::generic::DbGeneric;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
@@ -30,6 +32,17 @@ pub struct Choice {
     pub seen: usize,
     pub person: Handle,
     pub image: PlannedImage,
+}
+
+/// Why a recording cannot be read, for the user.
+pub fn unreadable(error: ReadError) -> String {
+    tr(match error {
+        ReadError::NotARecording => "This is not a file of Saga's Geneanet extension.",
+        ReadError::Damaged => {
+            "The file is damaged or incomplete: save it again from the extension."
+        }
+        ReadError::TooRecent => "A more recent extension saved this file: update Saga to read it.",
+    })
 }
 
 /// The title of an image: the one it has on Geneanet, with the person's name when it is a record's ("Acte de naissance, Jean Durand"), or their name alone.

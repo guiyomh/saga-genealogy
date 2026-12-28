@@ -15,7 +15,7 @@ const state = {
   finishing: false,
   // The site refused, or failed too often: nothing more is asked until the person says so.
   stopped: null,
-  // What the page last seen says: "own", "other" (not their tree, or not signed in).
+  // Whether the page last seen shows a person: "person", "none" (nobody, or someone Geneanet hides).
   page: null,
   error: null,
 };
@@ -58,13 +58,12 @@ const keepImage = async (image) => {
 
 const see = async (page, from) => {
   if (!state.recording) return;
-  if (!SagaGeneanet.isOwnTree(page)) {
-    await change({ page: "other" });
+  if (!SagaGeneanet.isShown(page)) {
+    await change({ page: "none" });
     return;
   }
-  await change({ page: "own" });
+  await change({ page: "person" });
   tab = from ?? tab;
-  if (!page.person) return;
   const person = SagaGeneanet.personOf(page);
   await Store.put("people", person);
   people.set(person.key, person);

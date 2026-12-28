@@ -8,20 +8,54 @@
     }
   };
 
-  // The person of the side panel, in the tree: birth, death, parents and spouses, as the page received them.
+  // Geneanet may put links in a source or a place: their text alone.
+  const plain = (text) => {
+    if (!text) return null;
+    return text.includes("<") ? new DOMParser().parseFromString(text, "text/html").body.textContent : text;
+  };
+
+  // A parent, a spouse or a child, with what the panel says of them; null for one whose name Geneanet hides.
+  const relative = (p) =>
+    p && !p.name_is_hidden
+      ? {
+          index: p.index,
+          n: p.n,
+          p: p.p,
+          lastname: p.lastname,
+          firstname: p.firstname,
+          sex: ["male", "female"][p.sex] ?? null,
+          contemporary: Boolean(p.is_contemporary),
+          birth: { raw: p.birth_date_raw ?? null, text: plain(p.birth_short_date), place: plain(p.birth_place) },
+          death: { raw: p.death_date_raw ?? null, text: plain(p.death_short_date), place: plain(p.death_place) },
+        }
+      : null;
+
+  // The person of the side panel, in the tree: their events, parents, spouses and children, as the page received them.
   const inTree = (panel) => {
     const person = window.angular?.element(panel).isolateScope()?.ctrl?.person;
     if (!person) return null;
-    const short = (p) => (p ? { n: p.n, p: p.p } : null);
-    const event = (type) => (person.events?.elements ?? []).find((e) => e.type === type)?.date_raw ?? null;
+    const events = person.events?.elements ?? [];
+    const raw = (type) => events.find((e) => e.type === type)?.date_raw ?? null;
     return {
       index: person.index,
-      birth: event(0),
-      death: event(2),
-      father: short(person.father),
-      mother: short(person.mother),
-      spouses: (person.families ?? []).map((f) => short(f.spouse)).filter(Boolean),
+      hidden: Boolean(person.name_is_hidden),
+      contemporary: Boolean(person.is_contemporary),
+      birth: raw(0),
+      death: raw(2),
+      father: relative(person.father),
+      mother: relative(person.mother),
+      spouses: (person.families ?? []).map((f) => relative(f.spouse)).filter(Boolean),
       portrait: person.image ?? null,
+      occupation: plain(person.occupation),
+      events: events.map((e) => ({ type: e.type, name: e.name ?? "", raw: e.date_raw ?? null, text: plain(e.date_long ?? e.date), place: plain(e.place), source: plain(e.src) })),
+      families: (person.families ?? []).map((f) => ({
+        spouse: relative(f.spouse),
+        children: (f.children ?? []).map(relative).filter(Boolean),
+        married: f.marriage_type === 0,
+        marriage: { raw: f.marriage_date_raw ?? null, text: plain(f.marriage_date_long), place: plain(f.marriage_place), source: plain(f.marriage_src) },
+        divorced: f.divorce_type === 1,
+        divorce: { raw: f.divorce_date_raw ?? null, text: plain(f.divorce_date_long), place: null, source: null },
+      })),
     };
   };
 

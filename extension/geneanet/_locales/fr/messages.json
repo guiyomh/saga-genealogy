@@ -3,10 +3,10 @@
     "message": "Saga : mes images Geneanet (non officiel)"
   },
   "description": {
-    "message": "Emporte dans Saga les photos et les actes de votre propre arbre Geneanet, avec les personnes concernées."
+    "message": "Emporte dans Saga les personnes que vous regardez dans un arbre Geneanet, avec leurs dates, lieux, parents, photos et actes."
   },
   "intro": {
-    "message": "Démarrez, puis cliquez sur les personnes de votre arbre Geneanet : leurs photos et leurs actes sont gardés au fur et à mesure."
+    "message": "Démarrez, puis cliquez sur les personnes voulues dans un arbre Geneanet : ce qu'il dit d'elles, leurs photos et leurs actes sont gardés au fur et à mesure."
   },
   "start": {
     "message": "Démarrer"
@@ -50,8 +50,8 @@
   "howTo": {
     "message": "Une pause de 1 à 5 secondes sépare deux images. Vous pouvez continuer à naviguer."
   },
-  "otherTree": {
-    "message": "Ce n'est pas votre arbre, ou vous n'êtes pas connecté à Geneanet : rien n'est gardé."
+  "nobody": {
+    "message": "Cette page ne montre personne que Geneanet vous laisse voir : rien n'est gardé. Cliquez sur une personne d'un arbre."
   },
   "refused": {
     "message": "Geneanet a refusé une image ($1). Plus rien n'est demandé. Attendez avant de réessayer."

@@ -117,7 +117,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 | Path | Content |
 |---|---|
 | `crates/` | The Rust crates of Saga |
-| `extension/` | The browser extension that takes one's images from Geneanet |
+| `extension/` | The browser extension that takes people and images from Geneanet |
 | `CHANGELOG.md`, `CHANGELOG.fr.md` | What each version changes for users |
 | `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `docs/guide/` | The guide for users, in English and in French |

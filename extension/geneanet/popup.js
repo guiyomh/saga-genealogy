@@ -49,7 +49,7 @@ const show = (state) => {
   element("progress").max = Math.max(total, 1);
   element("progress").value = state.done + state.failed;
   const warnings = [];
-  if (state.recording && state.page === "other") warnings.push(text("otherTree"));
+  if (state.recording && state.page === "none") warnings.push(text("nobody"));
   if (state.stopped) warnings.push(text(state.stopped.why === "refused" ? "refused" : "failing", state.stopped.status));
   else if (state.failed > 0) warnings.push(text("failed", state.failed));
   if (state.error) warnings.push(text("notSaved", state.error));

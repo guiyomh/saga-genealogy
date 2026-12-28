@@ -27,7 +27,7 @@ use gpui::{
 use saga_calc::tool::check::{Checked, Finding, verify};
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::{FindLoop, LoopRow};
-use saga_calc::tool::geneanet::{self, Action, Place, ReadError, Recording};
+use saga_calc::tool::geneanet::{self, Action, Place, Recording};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
 use saga_calc::tool::normalizesources::{NormalizePlan, TRANSACTION, build_plan};
@@ -840,7 +840,9 @@ pub fn run(
         }
         ToolRequest::GeneanetRead(file) => {
             let read = std::fs::read(&file).map_err(|error| error.to_string());
-            match read.and_then(|bytes| Recording::read(bytes).map_err(unreadable)) {
+            match read.and_then(|bytes| {
+                Recording::read(bytes).map_err(saga_usecases::geneanet::unreadable)
+            }) {
                 Ok(recording) => {
                     let people = geneanet::plan(&tree.db, &recording);
                     view.update(cx, |v, cx| {
@@ -1108,17 +1110,6 @@ pub(crate) fn history_progress(
             .when(stopping, |d| d.opacity(0.5))
             .on_click(on_stop),
         )
-}
-
-/// Why a file of "Add the images from Geneanet" cannot be read, for the user.
-fn unreadable(error: ReadError) -> String {
-    tr(match error {
-        ReadError::NotARecording => "This is not a file of Saga's Firefox extension.",
-        ReadError::Damaged => {
-            "The file is damaged or incomplete: save it again from the extension."
-        }
-        ReadError::TooRecent => "A more recent extension saved this file: update Saga to read it.",
-    })
 }
 
 /// "Jean Durand (1872–1939)", with the years that are known.

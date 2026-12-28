@@ -22,9 +22,31 @@ const person = (index, firstname, lastname, more, list) => ({
   media: list,
 });
 
+// What the tree's panel says, as page.js reads it.
+const said = (raw, place = null, text = null, source = null) => ({ raw, text, place, source });
+const relative = (index, firstname, lastname, sex, birth, death, more) => ({ index, n: lastname.toLowerCase(), p: firstname.toLowerCase(), lastname, firstname, sex, contemporary: false, birth: birth ?? said(null), death: death ?? said(null), ...more });
+const paul = relative(5, "Paul", "DURAND", "male", said("~/1840/0/0#", "Vertou, 44120, Loire-Atlantique, Pays de la Loire, France"));
+const anne = relative(6, "Anne", "MOREAU", "female", null, said(">/1880/0/0#"));
+const lea = relative(2, "Léa", "PETIT", "female");
+const jean = relative(1, "Jean", "DURAND", "male", said("/1872/4/5#"));
+const rose = relative(7, "Rose", "DURAND", "female", said("/1990/2/3#"), null, { contemporary: true });
+const wedding = { married: true, marriage: said("/1895/6/1#", "Rezé, 44400, Loire-Atlantique, Pays de la Loire, France", null, "Mariages de Rezé, vue 12"), divorced: false, divorce: said(null), children: [rose] };
+
 const people = [
-  person(1, "Jean", "DURAND", { birth: "/1872/4/5#", father: { n: "durand", p: "paul" }, spouses: [{ n: "petit", p: "lea" }], portrait: `http:${deposits}/200/medium.jpg?t=1` }, [birth, marriage, group, portrait, lost]),
-  person(2, "Léa", "PETIT", { spouses: [{ n: "durand", p: "jean" }] }, [marriage, group, wrongYear]),
+  person(1, "Jean", "DURAND", {
+    sex: "male",
+    father: paul,
+    mother: anne,
+    occupation: "Cultivateur",
+    events: [
+      { type: 0, name: "naissance", ...said("/1872/4/5#", "Vertou, 44120, Loire-Atlantique, Pays de la Loire, France", "5 avril 1872", "Naissances de Vertou, acte 27") },
+      { type: 100, name: "mariage", ...said("/1895/6/1#") },
+      { type: 2, name: "décès", ...said("(vers la Toussaint)", null, "vers la Toussaint") },
+    ],
+    families: [{ spouse: lea, ...wedding }],
+    birth: "/1872/4/5#", spouses: [lea], portrait: `http:${deposits}/200/medium.jpg?t=1`,
+  }, [birth, marriage, group, portrait, lost]),
+  person(2, "Léa", "PETIT", { sex: "female", events: [], families: [{ spouse: jean, ...wedding }], spouses: [jean] }, [marriage, group, wrongYear]),
   person(3, "Zoé", "DURAND", {}, [school]),
   person(4, "Ulysse", "INCONNU", {}, [stranger]),
   person(5, "Paul", "DURAND", {}, []),

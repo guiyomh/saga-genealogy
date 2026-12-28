@@ -136,7 +136,7 @@ pub const TOOLS: [ToolInfo; 11] = [
     ToolInfo {
         id: ToolId::Geneanet,
         name: "Add the images from Geneanet",
-        description: "Adds the photos and the records you put on Geneanet to the people of your tree, from the file that Saga's Firefox extension saves while you look at your tree there.",
+        description: "Adds the photos and the records of the people you looked at on Geneanet to those of your tree, from the file that Saga's browser extension saves.",
         category: Category::Tidy,
     },
     ToolInfo {

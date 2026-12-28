@@ -1,4 +1,4 @@
-//! "Add the images from Geneanet": the people and the images that Saga's browser extension (`extension/geneanet/`) recorded from the user's own tree on Geneanet, a Saga addition (`port/notes.md`, M9).
+//! "Add the images from Geneanet": the people and the images that Saga's browser extension (`extension/geneanet/`) recorded from a tree on Geneanet, a Saga addition (`port/notes.md`, M9).
 //!
 //! Geneanet's GEDCOM export names one image per person at most, and its export of images does not say who is on which. The extension writes a tar archive: `geneanet.json`, which says so, and the images. [`Recording::read`] reads it; [`plan`] finds each person in the tree and says where each image would go, and writes nothing. `saga_usecases::geneanet` adds the images chosen.
 
@@ -89,6 +89,8 @@ impl SeenPerson {
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Recording {
     pub people: Vec<SeenPerson>,
+    /// The description of the recording, which `super::geneanet_tree` reads for the rest of what the pages said; its people are those of `people`, in the same order.
+    pub(super) about: Value,
     bytes: Vec<u8>,
     files: HashMap<String, Range<usize>>,
     /// The MD5 of each image file, as the media objects keep it.
@@ -126,7 +128,7 @@ fn day(value: &Value) -> Option<Day> {
     Some((next()?, next()?, next()?)).filter(|(year, ..)| *year != 0)
 }
 
-fn string(value: &Value, name: &str) -> String {
+pub(super) fn string(value: &Value, name: &str) -> String {
     value[name].as_str().unwrap_or_default().trim().to_owned()
 }
 
@@ -137,7 +139,7 @@ fn relative(value: &Value) -> Option<Relative> {
     })
 }
 
-fn list(value: &Value) -> &[Value] {
+pub(super) fn list(value: &Value) -> &[Value] {
     value.as_array().map_or(&[], Vec::as_slice)
 }
 
@@ -192,6 +194,7 @@ impl Recording {
             .collect();
         Ok(Recording {
             people,
+            about,
             bytes,
             files,
             checksums,
@@ -381,7 +384,7 @@ fn agreement(db: &dyn ReadDb, seen: &SeenPerson, person: &Person) -> Option<usiz
 }
 
 /// The kind of record a title names, in the languages of Geneanet most used: "Acte de naissance", "Birth record"…
-fn record_kind(title: &str) -> Option<RecordKind> {
+pub(super) fn record_kind(title: &str) -> Option<RecordKind> {
     let title = key(title);
     let says = |words: &[&str]| words.iter().any(|w| title.contains(w));
     if says(&["naissance", "bapteme", "birth", "baptism"]) {

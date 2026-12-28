@@ -156,7 +156,7 @@ impl ToolsView {
         }
     }
 
-    /// "Choose the GEDCOM file…", or the folder of the photos.
+    /// "Choose the file…", or the folder of the photos.
     fn choose_compared(&mut self, folder: bool, cx: &mut Context<Self>) {
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: !folder,
@@ -321,7 +321,7 @@ impl ToolsView {
                     .items_center()
                     .gap_4()
                     .child(
-                        button("compare-choose", tr("Choose the GEDCOM file…"), true)
+                        button("compare-choose", tr("Choose the file…"), true)
                             .flex_none()
                             .on_click(cx.listener(|this, _, _, cx| {
                                 this.choose_compared(false, cx)
@@ -348,6 +348,9 @@ impl ToolsView {
             )))
             .child(muted(tr(
                 "The photos are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait.",
+            )))
+            .child(muted(tr(
+                "For a few people of a tree on Geneanet, Saga's browser extension saves a file to choose here: their dates, places, parents, photos and records.",
             )));
         div()
             .flex()
