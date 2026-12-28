@@ -16,7 +16,7 @@ pub struct TodoFrame<'a> {
     pub toggle: Navigate,
     /// What a click on a record does; `None` when the tree cannot be changed and the click would change it.
     pub act: &'a dyn Fn(Do, &Item) -> Option<Navigate>,
-    /// "+ Search", when the tree can be changed.
+    /// "+ Research note", when the tree can be changed.
     pub add: Option<Navigate>,
 }
 
@@ -68,7 +68,7 @@ pub(crate) fn render_todo(todo: &PersonTodo, frame: TodoFrame) -> Option<Statefu
         )
         .children(
             add.filter(|_| open)
-                .map(|add| text_action("sheet-todo-add", tr("+ Search"), add)),
+                .map(|add| text_action("sheet-todo-add", tr("+ Research note"), add)),
         );
     let rows = todo.items.iter().enumerate().map(|(i, item)| {
         let key = format!("sheet-todo{i}");

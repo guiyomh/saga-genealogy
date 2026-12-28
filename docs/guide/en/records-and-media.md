@@ -24,7 +24,7 @@ Below:
 3. If you no longer expect to find it, tick **Not found**: the record goes to the bottom of the list.
 4. Click **Save**.
 
-To look for something else, such as a marriage contract, open the person's sheet and click **+ Search** in the panel **To do**. When the search is over, delete it.
+To look for something else, such as a marriage contract, open the person's sheet and click **+ Research note** in the panel **To do**. When the search is over, delete the note.
 
 Your searches are "To Do" notes attached to the person, or to the couple for a marriage. They stay in the tree, and Gramps reads them after an export.
 

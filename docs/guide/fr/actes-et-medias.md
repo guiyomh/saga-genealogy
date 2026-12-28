@@ -24,7 +24,7 @@ En dessous :
 3. Si vous ne pensez plus le trouver, cochez **Introuvable** : l'acte passe en bas de la liste.
 4. Cliquez sur **Enregistrer**.
 
-Pour chercher autre chose, comme un contrat de mariage, ouvrez la fiche de la personne et cliquez sur **+ Recherche** dans le panneau **À faire**. Une fois la recherche finie, supprimez-la.
+Pour chercher autre chose, comme un contrat de mariage, ouvrez la fiche de la personne et cliquez sur **+ Note de recherche** dans le panneau **À faire**. Une fois la recherche finie, supprimez la note.
 
 Vos recherches sont des notes « À faire » attachées à la personne, ou au couple pour un mariage. Elles restent dans l'arbre, et Gramps les lit après un export.
 

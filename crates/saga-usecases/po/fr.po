@@ -8548,8 +8548,8 @@ msgid "To do"
 msgstr "À faire"
 
 #. Saga: records to find
-msgid "+ Search"
-msgstr "+ Recherche"
+msgid "+ Research note"
+msgstr "+ Note de recherche"
 
 #. Saga: records to find
 msgid "Every record of this person is complete."
@@ -8580,8 +8580,8 @@ msgid "Not found: goes to the bottom of the list"
 msgstr "Introuvable : passe en bas de la liste"
 
 #. Saga: records to find
-msgid "New search"
-msgstr "Nouvelle recherche"
+msgid "New research note"
+msgstr "Nouvelle note de recherche"
 
 #. Saga: records to find
 msgid "+ Person"

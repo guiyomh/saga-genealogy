@@ -248,7 +248,7 @@ impl Render for SearchDialog {
                 )
             });
         let title = match self.subject.title.as_str() {
-            "" => tr("New search"),
+            "" => tr("New research note"),
             title => title.to_owned(),
         };
         dialog(
