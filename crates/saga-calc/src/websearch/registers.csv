@@ -1,7 +1,7 @@
 Code,Name,Former name,Archives,URL
 01,Ain,,Archives départementales de l'Ain,http://www.archives-numerisees.ain.fr/archives/recherche/etatcivil/n:88
 02,Aisne,,Archives départementales de l'Aisne,https://archives.aisne.fr/archive/recherche/etatcivil/n:11
-03,Allier,,Archives départementales de l'Allier,http://recherche.archives.allier.fr/?id=recherche_etat_civil
+03,Allier,,Archives départementales de l'Allier,https://archives.allier.fr/rechercher/archives-numerisees/genealogie-histoire-des-familles/etat-civil-en-ligne
 04,Alpes-de-Haute-Provence,Basses-Alpes,Archives départementales des Alpes-de-Haute-Provence,http://www.archives04.fr/s/20/actes-etat-civil/?
 05,Hautes-Alpes,,Archives départementales des Hautes-Alpes,https://www.archives05.fr/archive/resultats/etatcivil/n:198?type=etatcivil
 06,Alpes-Maritimes,,Archives départementales des Alpes-Maritimes,https://archives06.fr/archive/resultats/etatcivil2/n:101?type=etatcivil2
@@ -17,16 +17,16 @@ Code,Name,Former name,Archives,URL
 16,Charente,,Archives départementales de la Charente,https://archives.lacharente.fr/s/12/registres-paroissiaux-et-etat-civil/
 17,Charente-Maritime,Charente-Inférieure,Archives départementales de la Charente-Maritime,http://archinoe.net/v2/ad17/registre.html
 18,Cher,,Archives départementales du Cher,http://www.archives18.fr/arkotheque/consult_fonds/index.php?ref_fonds=1
-19,Corrèze,,Archives départementales de la Corrèze,http://www.archinoe.fr/cg19/registre.php
-2A,Corse-du-Sud,Corse,Archives départementales de la Corse-du-Sud,http://archives.corsedusud.fr/Internet_THOT/FrmSommaireFrame.asp
-2B,Haute-Corse,,Archives départementales de la Haute-Corse,http://www.haute-corse.fr/site/index.php?page=etat-civil
-21,Côte-d'Or,,Archives départementales de la Côte-d'Or,http://www.archinoe.fr/console/ir_ead_visu.php?eadid=FRAD021_000000912V2&ir=23251
+19,Corrèze,,Archives départementales de la Corrèze,https://www.archives.correze.fr/search/form/3b1ba8cc-6c08-47cd-a90e-f9b231fdc30f
+2A,Corse-du-Sud,Corse,Archives départementales de la Corse-du-Sud,https://archives.isula.corsica/
+2B,Haute-Corse,,Archives départementales de la Haute-Corse,https://archives.isula.corsica/
+21,Côte-d'Or,,Archives départementales de la Côte-d'Or,https://archives.cotedor.fr/ead/AD21/FRAD021_000000912
 22,Côtes-d'Armor,Côtes-du-Nord,Archives départementales des Côtes-d'Armor,http://sallevirtuelle.cotesdarmor.fr/EC/ecx/connexion.aspx
 23,Creuse,,Archives départementales de la Creuse,http://archives.creuse.fr/s/2/registres-paroissiaux-et-d-etat-civil/?
-24,Dordogne,,Archives départementales de la Dordogne,https://archives.dordogne.fr/s/12/registres-paroissiaux-et-d-etat-civil/?
+24,Dordogne,,Archives départementales de la Dordogne,https://archives.dordogne.fr/archives-numerisees/genealogie/registres-paroissiaux-et-detat-civil
 25,Doubs,,Archives départementales du Doubs,http://recherche-archives.doubs.fr/?id=recherche_guidee_etat_civil_numerise
-26,Drôme,,Archives départementales de la Drôme,https://archives.ladrome.fr/search/form/2c69cc65-60ed-41ab-a16a-8648e53b091d
-27,Eure,,Archives départementales de l'Eure,https://archives.eure.fr/search?preset=80&view=list
+26,Drôme,,Archives départementales de la Drôme,https://archives.ladrome.fr/search/form/f6e7c1a1-9bda-40bc-a68b-13ed003eb0e5
+27,Eure,,Archives départementales de l'Eure,https://archives.eure.fr/search/form/a3b9883f-0939-449a-bcbf-9de4c2d49b89
 28,Eure-et-Loir,,Archives départementales d'Eure-et-Loir,http://www.archives28.fr/s/2/etat-civil/
 29,Finistère,,Archives départementales du Finistère,https://archives.finistere.fr/espace-de-recherche-dans-letat-civil
 30,Gard,,Archives départementales du Gard,https://earchives.gard.fr/archives/classification-scheme
@@ -57,11 +57,11 @@ Code,Name,Former name,Archives,URL
 55,Meuse,,Archives départementales de la Meuse,http://archives.meuse.fr/search?preset=35&view=list
 56,Morbihan,,Archives départementales du Morbihan,https://recherche.archives.morbihan.fr/archive/recherche/etatcivil/n:6
 57,Moselle,,Archives départementales de la Moselle,http://www.archives57.com/index.php/recherches/archives-en-ligne
-58,Nièvre,,Archives départementales de la Nièvre,http://archives.cg58.fr/?id=recherche_guidee_genealogie
+58,Nièvre,,Archives départementales de la Nièvre,https://archives.nievre.fr/search/form/9430efb3-399f-4de3-a3e7-004e232d8601
 59,Nord,,Archives départementales du Nord,https://archivesdepartementales.lenord.fr/?id=archives_online
 60,Oise,,Archives départementales de l'Oise,http://archives.oise.fr/archives-en-ligne/etat-civil/
 61,Orne,,Archives départementales de l'Orne,https://archives.orne.fr/etat-civil
-62,Pas-de-Calais,,Archives départementales du Pas-de-Calais,http://www.archivespasdecalais.fr/Archives-en-ligne/Etat-civil
+62,Pas-de-Calais,,Archives départementales du Pas-de-Calais,https://www.archivespasdecalais.fr/etat-civil
 63,Puy-de-Dôme,,Archives départementales du Puy-de-Dôme,http://www.archivesdepartementales.puydedome.fr/archive/recherche/etatcivil/n:13
 64,Pyrénées-Atlantiques,Basses-Pyrénées,Archives départementales des Pyrénées-Atlantiques,https://earchives.le64.fr/archives-en-ligne/etat-civil-search-form.html
 65,Hautes-Pyrénées,,Archives départementales des Hautes-Pyrénées,https://archivesenligne65.fr/archives-en-ligne/acces-thematique/naitre-vivre-et-mourir/les-registres-detat-civil
@@ -72,31 +72,31 @@ Code,Name,Former name,Archives,URL
 70,Haute-Saône,,Archives départementales de la Haute-Saône,http://archives.haute-saone.fr/archive/recherche/etatcivil2/n:119
 71,Saône-et-Loire,,Archives départementales de Saône-et-Loire,http://www.archives71.fr/article.php?larub=30&titre=familles-et-individus
 72,Sarthe,,Archives départementales de la Sarthe,http://archives.sarthe.fr/f/etatcivil/tableau/?fnbres=20
-73,Savoie,,Archives départementales de la Savoie,http://enligne.savoie-archives.fr/?id=recherche_guidee_etat_civil_web
-74,Haute-Savoie,,Archives départementales de la Haute-Savoie,http://www.archives.hautesavoie.fr/?id=908
-75,Paris,Seine,Archives de Paris,http://www.archives.paris.fr/r/124/etat-civil-de-paris/
+73,Savoie,,Archives départementales de la Savoie,https://archives.savoie.fr/
+74,Haute-Savoie,,Archives départementales de la Haute-Savoie,https://archives.hautesavoie.fr/archive/recherche/etatcivil/n:139
+75,Paris,Seine,Archives de Paris,https://archives.paris.fr/archives-numerisees/etat-civil-de-paris
 76,Seine-Maritime,Seine-Inférieure,Archives départementales de la Seine-Maritime,https://www.archivesdepartementales76.net/archive/resultats/etatcivil/n:113?type=etatcivil
 77,Seine-et-Marne,,Archives départementales de Seine-et-Marne,http://archives.seine-et-marne.fr/etat-civil
 78,Yvelines,Seine-et-Oise,Archives départementales des Yvelines,https://archives.yvelines.fr/rechercher/archives-en-ligne/registres-paroissiaux-et-detat-civil
 79,Deux-Sèvres,,Archives départementales des Deux-Sèvres,https://archives-deux-sevres-vienne.fr/archive/recherche/etatcivil/n:100
-80,Somme,,Archives départementales de la Somme,http://recherche.archives.somme.fr/?id=recherche_guidee_etat_civil
+80,Somme,,Archives départementales de la Somme,https://archives.somme.fr/search/results?formUuid=cebd4a00-25b1-4b1c-a31e-8ea66d58efa2&sort=date_asc&mode=list
 81,Tarn,,Archives départementales du Tarn,http://bach.tarn.fr/archives/classification-scheme
-82,Tarn-et-Garonne,,Archives départementales de Tarn-et-Garonne,http://www.archives82.fr/rechercher-et-consulter/archives-en-ligne/etat-civil.html
-83,Var,,Archives départementales du Var,http://www.archives.var.fr/arkotheque/consult_fonds/index.php?ref_fonds=2
+82,Tarn-et-Garonne,,Archives départementales de Tarn-et-Garonne,http://www.archives82.fr/index.php?id=2151
+83,Var,,Archives départementales du Var,https://archives.var.fr/recherche/faire-sa-genealogie-dans-le-var
 84,Vaucluse,,Archives départementales de Vaucluse,http://earchives.vaucluse.fr/archives/classification-scheme
-85,Vendée,,Archives départementales de la Vendée,https://etatcivil-archives.vendee.fr/f/etatcivil/tableau/
+85,Vendée,,Archives départementales de la Vendée,https://archives.vendee.fr/
 86,Vienne,,Archives départementales de la Vienne,https://archives-deux-sevres-vienne.fr/archive/recherche/etatcivil/n:100
 87,Haute-Vienne,,Archives départementales de la Haute-Vienne,http://archives.haute-vienne.fr/s/1/etat-civil/?
-88,Vosges,,Archives départementales des Vosges,http://archives.vosges.fr/recherche-en-ligne/base-de-donnees-et-images-numerisees
-89,Yonne,,Archives départementales de l'Yonne,http://archivesenligne.yonne-archives.fr/archive/recherche/etatcivil
+88,Vosges,,Archives départementales des Vosges,https://recherche-archives.vosges.fr/archive/recherche/etatcivil/n:2
+89,Yonne,,Archives départementales de l'Yonne,https://archives.yonne.fr/n/archives-en-ligne/n:156
 90,Territoire de Belfort,,Archives départementales du Territoire de Belfort,https://archives.territoiredebelfort.fr/search/form/ce8c3b7f-77f9-493b-81dd-d09d11bdc431
 91,Essonne,,Archives départementales de l'Essonne,https://archives.essonne.fr/search/form/f282515f-9106-4c17-a633-95f49fe7da66
-92,Hauts-de-Seine,,Archives départementales des Hauts-de-Seine,http://consultation.archives.hauts-de-seine.net/mdr/index.php/rechercheTheme/requeteConstructor/2/1/R/0/0
+92,Hauts-de-Seine,,Archives départementales des Hauts-de-Seine,https://archives.hauts-de-seine.fr/wform/wform/fill/etat_civil/n:305
 93,Seine-Saint-Denis,,Archives départementales de Seine-Saint-Denis,https://archives.seinesaintdenis.fr/search?preset=104&view=list
 94,Val-de-Marne,,Archives départementales du Val-de-Marne,http://archives.valdemarne.fr/e/etartcivil
 95,Val-d'Oise,,Archives départementales du Val-d'Oise,http://archives.valdoise.fr/archive/recherche/etatcivil/n:42
 971,Guadeloupe,,Archives départementales de la Guadeloupe,http://www.archivesguadeloupe.fr/archives-en-ligne/etat-civil-search-form.html
 972,Martinique,,Archives départementales de la Martinique,http://www.patrimoines-martinique.org/?id=chercher&formulaire=thematique
-973,Guyane,Guyane française,Archives nationales d'outre-mer,http://anom.archivesnationales.culture.gouv.fr/caomec2/
-974,La Réunion,Réunion,Archives nationales d'outre-mer,http://anom.archivesnationales.culture.gouv.fr/caomec2/
-976,Mayotte,,Archives nationales d'outre-mer,http://anom.archivesnationales.culture.gouv.fr/caomec2/
+973,Guyane,Guyane française,Archives nationales d'outre-mer,https://recherche-bases-anom.culture.gouv.fr/rediffusion/search/search/form:etatcivilanom?page=1&size=20&facet%5Bterritoire%5D%5B0%5D=GUYANE
+974,La Réunion,Réunion,Archives nationales d'outre-mer,https://recherche-bases-anom.culture.gouv.fr/rediffusion/search/search/form:etatcivilanom?page=1&size=20&facet%5Bterritoire%5D%5B0%5D=REUNION
+976,Mayotte,,Archives nationales d'outre-mer,https://recherche-bases-anom.culture.gouv.fr/rediffusion/search/search/form:etatcivilanom?page=1&size=20&facet%5Bterritoire%5D%5B0%5D=MAYOTTE
