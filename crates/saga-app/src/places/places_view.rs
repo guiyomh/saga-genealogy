@@ -17,7 +17,7 @@ use saga_usecases::places::{self, Choice, Uses};
 
 use crate::i18n::tr;
 use crate::records::editor::{button, link, matches, text_input, value};
-use crate::records::list_view::{ListEvent, ListView};
+use crate::records::list::view::{ListEvent, ListView};
 use crate::shell::{Section, Workspace};
 use crate::tools::model::ToolId;
 use crate::ui::{fonts, theme};

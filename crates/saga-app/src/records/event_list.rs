@@ -18,9 +18,10 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
 
 use crate::i18n::{gramps, tr};
-use crate::records::list_view::{
-    self, Column, Detail, DetailLine, DetailSection, ListModel, Row, change_key, change_text,
-    date_cells, field_text, private_text, tag_map, tag_names,
+use crate::records::list::model::{Column, Detail, DetailLine, DetailSection, ListModel, Row};
+use crate::records::list::texts::{
+    TypeTexts, change_key, change_text, citation_section, date_cells, field_text, flags,
+    note_section, obj_key, private_text, tag_map, tag_names,
 };
 use crate::records::note_list::type_xml;
 use crate::ui::empty_state::EmptyState;
@@ -257,7 +258,7 @@ impl ListModel for EventList {
         let who = participants(db);
         let participants_ms = started.elapsed().as_millis();
         let mut places = PlaceTexts::new(db);
-        let mut types = list_view::TypeTexts::default();
+        let mut types = TypeTexts::default();
         let display = saga_calc::display_place::displayer();
         let rows: Vec<Row> = db
             .iter_events()
@@ -291,7 +292,7 @@ impl ListModel for EventList {
                         String::new(),
                         change_key(event.change),
                     ],
-                    flags: list_view::flags(&tests),
+                    flags: flags(&tests),
                     handle,
                     ..Row::default()
                 })
@@ -334,7 +335,7 @@ impl ListModel for EventList {
                             links: Vec::new(),
                             text: displayer.display(&person).unwrap_or_default(),
                             note: event_ref.get_role().to_string(),
-                            target: list_view::obj_key(&class).map(|k| (k, h.clone())),
+                            target: obj_key(&class).map(|k| (k, h.clone())),
                         });
                     }
                 }
@@ -361,8 +362,8 @@ impl ListModel for EventList {
             count: Some(lines.len()),
             lines,
         }];
-        sections.extend(list_view::citation_section(db, &event.citation_list));
-        sections.extend(list_view::note_section(db, &event.note_list));
+        sections.extend(citation_section(db, &event.citation_list));
+        sections.extend(note_section(db, &event.note_list));
         Some(Detail {
             record: None,
             map: None,

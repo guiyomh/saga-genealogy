@@ -18,7 +18,7 @@ use saga_usecases::places;
 use crate::i18n::{gramps, tr};
 use crate::places::places_view::{Action, Item, item};
 use crate::records::editor::{button, link};
-use crate::records::list_view::{ListEvent, ListView};
+use crate::records::list::view::{ListEvent, ListView};
 use crate::shell::{Section, Workspace};
 use crate::ui::{fonts, theme};
 

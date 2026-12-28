@@ -8,9 +8,9 @@ use std::rc::Rc;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, TestAppContext, VisualTestContext};
 use saga_app::person::sheet::model::{self as sheet, Sourcing};
-use saga_app::records::list_view::{
-    Column, Detail, ListEvent, ListModel, ListState, ListView, Row,
-};
+use saga_app::records::list::model::{Column, Detail, ListModel, Row};
+use saga_app::records::list::state::ListState;
+use saga_app::records::list::view::{ListEvent, ListView};
 use saga_app::session;
 use saga_app::shell::{Section, Workspace};
 use saga_app::ui::empty_state::EmptyState;

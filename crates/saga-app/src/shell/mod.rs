@@ -51,7 +51,8 @@ use crate::records::editor::{
 };
 use crate::records::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::records::form_page::FormPage;
-use crate::records::list_view::{ListEvent, ListModel, ListView};
+use crate::records::list::model::ListModel;
+use crate::records::list::view::{ListEvent, ListView};
 use crate::records::note_editor::NoteEditor;
 use crate::records::record_editor::{
     AddImages, DownloadImage, NewRepository, PlaceChanged, Record, RecordEditor,
@@ -209,7 +210,7 @@ impl Section {
         })
     }
 
-    /// The list sections (D12 to D16), drawn by `crate::records::list_view`.
+    /// The list sections (D12 to D16), drawn by `crate::records::list`.
     pub fn is_list(self) -> bool {
         matches!(
             self,

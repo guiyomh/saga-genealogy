@@ -4,7 +4,7 @@ pub mod editor;
 pub mod event_block;
 pub mod event_list;
 pub mod form_page;
-pub mod list_view;
+pub mod list;
 pub mod note_editor;
 pub mod note_list;
 pub mod record_editor;
