@@ -93,6 +93,39 @@ Reading for display needs no use case: a screen asks `saga-calc` or `saga-report
 | decides what a report says | `saga-reports` |
 | decides how a drawing looks | `saga-chart` |
 
+## Inside saga-app
+
+The sources of `saga-app` are arranged by subject, not by kind: what is changed together is in one folder.
+
+| Folder | What is in it |
+|---|---|
+| `start/` | Starting Saga: the application and its menus, the splash and welcome screens, import and export, the About window |
+| `shell/` | The main window, which shows the screens and answers their events |
+| `ui/` | What every screen draws with: theme, fonts, icons, menus, date field |
+| `person/` | The sheet of a person, their life, the editors of what the sheet shows |
+| `family/` | A union: its view, its editor, the order of the families |
+| `tree/` | The ancestor tree and the wheel |
+| `records/` | The lists of the rail, and the editors of events, sources, repositories, citations and notes |
+| `places/` | The list of places, the maps, the migrations |
+| `media/` | The media, the document view, the images of the records and the reading of their handwriting |
+| `tools/` | The Tools section, the duplicates, the merges, the comparison of two trees, the link with the browser |
+| `reports/` | The reports, the books, printing |
+| `search/` | The search in the tree, and on other sites |
+| `sharing/` | A tree shared with other computers |
+| `preferences/` | The preferences and their window |
+
+At the root stay `lib.rs`, `main.rs` and what every folder uses: the translation (`i18n.rs`), the errors shown to the user (`failure.rs`), the open tree (`session.rs`), the work done in the background (`background.rs`) and the callbacks of the database (`callman.rs`).
+
+A subject, or a screen of it when it has several, separates the logic from the drawing:
+
+| File | What it does |
+|---|---|
+| `model.rs` | Computes what the screen shows, without GPUI, and is tested without a window |
+| `view.rs` | Keeps the state of the screen, answers the clicks and puts the components together |
+| `components/` | Receives data and draws. For large screens only: small functions of one subject stay in one file |
+
+A component that two subjects draw goes in `ui/`, which knows no screen. A screen does not use the main window: it sends an event, which `shell/` answers. `just app-check` enforces this; the dependencies that were there before the rule are listed in `port/tools/app-known.txt`, which only gets shorter. Older files do not all have these names yet: `*_view.rs` is a view, and the file of the same name without `_view` its model.
+
 ## What keeps a tree consistent
 
 Gramps' objects are records: a family names its children and each child names the family, so neither can keep the other right. The use case does, inside one transaction. That is why only one layer may open transactions for the user's actions, besides the importers, the merges and the tools of `saga-calc`, which open their own as in Gramps. `just layers-check` fails when a source of `saga-app` or `saga-cli` opens one, changes an object or writes a setting of the tree.

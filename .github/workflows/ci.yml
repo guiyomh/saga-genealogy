@@ -63,6 +63,7 @@ jobs:
       - run: python3 port/tools/layers-check.py
       - run: python3 port/tools/errors-check.py
       - run: python3 port/tools/size-check.py
+      - run: python3 port/tools/app-check.py
 
   # The one check that main asks of a pull request. The tests can't be it: skipped for a change of texts, they never report under their own name, and the pull request would wait for ever.
   passed:
