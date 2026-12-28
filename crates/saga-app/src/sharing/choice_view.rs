@@ -22,7 +22,7 @@ use serde_json::Value;
 
 use crate::i18n::tr;
 use crate::person::sheet::model as sheet;
-use crate::records::editor::date_text;
+use crate::records::editor::choices::date_text;
 use crate::sharing::collaboration_view::{dialog, main_button, show, spacer};
 use crate::shell::Workspace;
 use crate::ui::theme;

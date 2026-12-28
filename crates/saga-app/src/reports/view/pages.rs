@@ -1,8 +1,12 @@
 //! The pages a book can take, shown small: what a title page, a table of contents or a report looks like once printed, so that a page is chosen by eye. A page of a theme is a picture of the page itself (`crate::ui::assets::book_page`); one of the simple look is drawn here. A Saga addition: Gramps' book dialog lists the names of the reports.
 
-use super::*;
+use gpui::prelude::*;
+use gpui::{div, px, rgb};
 use saga_reports::registry::PluginData;
 use saga_reports::themed::Theme;
+
+use crate::i18n::tr;
+use crate::ui::theme;
 
 /// The width and height of a drawn page, in the units of its marks: an A4 sheet.
 const PAGE: (f32, f32) = (100., 141.);

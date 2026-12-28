@@ -18,7 +18,7 @@ use saga_model::mediaref::Rect;
 use crate::i18n::tr;
 use crate::media::document_view::{GROUND, GROUND_LINE, GROUND_MUTED, GROUND_TEXT, render_image};
 use crate::media::selection;
-use crate::records::editor::button;
+use crate::ui::form::button;
 use crate::ui::theme;
 
 /// The height of the frame.

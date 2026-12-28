@@ -764,11 +764,8 @@ impl Workspace {
                     .text_color(rgb(if blocked { CUT } else { theme::MUTED }))
                     .child(div().flex_1().min_w_0().child(about))
                     .child(
-                        crate::records::editor::link(
-                            "collaboration-renew".to_owned(),
-                            tr("New code"),
-                        )
-                        .on_click(cx.listener(|this, _, _, cx| this.renew_code(cx))),
+                        crate::ui::form::link("collaboration-renew".to_owned(), tr("New code"))
+                            .on_click(cx.listener(|this, _, _, cx| this.renew_code(cx))),
                     ),
             );
         let me = sharing.host.people().into_iter().next().unwrap_or_default();

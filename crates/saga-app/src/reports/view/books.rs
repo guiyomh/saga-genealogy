@@ -2,10 +2,26 @@
 //!
 //! Gramps' dialog has two lists, the available items and those of the book, with buttons that act on the line selected, and three more dialogs to open, set up and make a book. Saga shows the books in the list of the section; a book opens beside it: its name, its reports in their order, each with its subject and its own Move up, Move down, Set up and Remove, the pages that can be added, drawn small (`super::pages`), and the paper of the PDF. A report is set up on the screen of the reports, whose changes go into the book. Every change is saved at once; Delete asks first.
 
-use super::*;
-use crate::reports::books::{self as model, Books, Row};
+use crate::reports::view::{ReportsView, pages};
+use std::path::PathBuf;
+
+use gpui::prelude::*;
+use gpui::{
+    AnyElement, App, Context, Entity, FontWeight, Role, SharedString, Window, div, px, rgb,
+};
+use gpui_component::input::{Input, InputEvent, InputState};
+use saga_model::baseobj::Handle;
 use saga_reports::report::book::{Book, BookItem};
 use saga_reports::themed::{BookLook, Records, Theme};
+
+use crate::i18n::tr;
+use crate::records::editor::picker::Picker;
+use crate::reports::books::{Books, Row};
+use crate::reports::components::form::{card, choice_line, muted};
+use crate::reports::model::ReportForm;
+use crate::reports::{books as model, model as reports};
+use crate::ui::form::{button, chip, link};
+use crate::ui::theme;
 
 /// The books of the section and the one on screen.
 #[derive(Default)]
@@ -380,7 +396,7 @@ impl ReportsView {
             return;
         };
         let name = saga_model::path::file_name(name);
-        let directory = crate::shell::dirs_home();
+        let directory = crate::session::dirs_home();
         let path = cx.prompt_for_new_path(&directory, Some(&format!("{name}.pdf")));
         cx.spawn_in(window, async move |this, cx| {
             if let Ok(Ok(Some(path))) = path.await {
@@ -504,7 +520,7 @@ impl ReportsView {
     pub(super) fn render_books_card(&self, cx: &mut Context<Self>) -> AnyElement {
         let mut card = card("overview-books")
             .gap_2()
-            .child(crate::records::editor::label(tr("Books")))
+            .child(crate::ui::form::label(tr("Books")))
             .child(muted(tr(
                 "A book puts several reports one after the other in one PDF.",
             )));
@@ -668,7 +684,7 @@ impl ReportsView {
             }
             body = body.child(
                 card("book-export-card")
-                    .child(crate::records::editor::label(tr("Print and export")))
+                    .child(crate::ui::form::label(tr("Print and export")))
                     .child(self.paper_line(&papers, choice, cx))
                     .child(self.orientation_line(choice, cx)),
             );
@@ -729,7 +745,7 @@ impl ReportsView {
                 )
         });
         let mut card = card("book-look")
-            .child(crate::records::editor::label(tr("Theme of the book")))
+            .child(crate::ui::form::label(tr("Theme of the book")))
             .child(div().flex().flex_wrap().gap_2().children(tiles));
         if let Some(look) = look {
             let option =
@@ -785,7 +801,7 @@ impl ReportsView {
                 .items_center()
                 .justify_between()
                 .gap_3()
-                .child(crate::records::editor::label(tr("Pages of the book")))
+                .child(crate::ui::form::label(tr("Pages of the book")))
                 .child(
                     button("book-add", tr("+ Add a page"), true).on_click(cx.listener(
                         |this, _, _, cx| {
@@ -1009,7 +1025,7 @@ impl ReportsView {
                     )
             });
             card = card
-                .child(crate::records::editor::label(kind))
+                .child(crate::ui::form::label(kind))
                 .child(div().flex().flex_wrap().gap_2().children(tiles));
         }
         card.into_any_element()

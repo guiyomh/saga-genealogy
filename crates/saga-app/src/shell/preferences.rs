@@ -12,7 +12,8 @@ impl Workspace {
         }
         let info = self.preferences_tree();
         let sites = self.web_search_dir.clone();
-        let view = cx.new(|cx| crate::preferences::Preferences::new(info, &sites, window, cx));
+        let view =
+            cx.new(|cx| crate::preferences::view::Preferences::new(info, &sites, window, cx));
         cx.subscribe_in(&view, window, |this, _, event, window, cx| {
             this.preferences_event(event.clone(), window, cx)
         })
@@ -22,12 +23,12 @@ impl Workspace {
     }
 
     /// The Preferences window, when open.
-    pub fn preferences(&self) -> Option<&Entity<crate::preferences::Preferences>> {
+    pub fn preferences(&self) -> Option<&Entity<crate::preferences::view::Preferences>> {
         self.preferences.as_ref()
     }
 
     /// What the Family Tree panel shows of the open tree.
-    fn preferences_tree(&self) -> Option<crate::preferences::TreeInfo> {
+    fn preferences_tree(&self) -> Option<crate::preferences::view::TreeInfo> {
         let tree = self.tree.as_ref()?;
         let label = |handle: &str| {
             use saga_model::primaryobj::BasicPrimaryObject;
@@ -38,7 +39,7 @@ impl Workspace {
                 None => card.name,
             })
         };
-        Some(crate::preferences::TreeInfo {
+        Some(crate::preferences::view::TreeInfo {
             title: tree.title.clone(),
             path: tree.path.display().to_string(),
             size: std::fs::metadata(&tree.path).map(|m| m.len()).unwrap_or(0),
@@ -88,11 +89,11 @@ impl Workspace {
 
     fn preferences_event(
         &mut self,
-        event: crate::preferences::PreferencesEvent,
+        event: crate::preferences::view::PreferencesEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use crate::preferences::PreferencesEvent;
+        use crate::preferences::view::PreferencesEvent;
         match event {
             PreferencesEvent::Close => {
                 self.preferences = None;

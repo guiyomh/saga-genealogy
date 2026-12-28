@@ -560,3 +560,8 @@ pub fn rename_closed_tree(path: &Path, title: &str) -> Result<(), OpenError> {
     saga_usecases::exchange::rename_database(&mut db, path, title);
     db.close().map_err(load_error)
 }
+
+/// The user's home directory, where New… proposes to save.
+pub(crate) fn dirs_home() -> PathBuf {
+    saga_db::file::process_home().map_or_else(|| PathBuf::from("."), PathBuf::from)
+}

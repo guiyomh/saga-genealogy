@@ -8,10 +8,10 @@ use gpui_component::input::Input;
 use saga_db::dbconst::ObjKey;
 
 use crate::i18n::tr;
-use crate::records::editor;
 use crate::records::list::components::record_card::record_card;
 use crate::records::list::model::{Detail, RecordCard};
 use crate::records::list::view::{ListEvent, ListView};
+use crate::ui::form::button;
 use crate::ui::{fonts, theme};
 
 impl ListView {
@@ -134,16 +134,12 @@ impl ListView {
     }
 
     /// "Download the record's image".
-    pub(super) fn render_download(
-        &self,
-        detail: &Detail,
-        cx: &mut Context<Self>,
-    ) -> Option<AnyElement> {
+    fn render_download(&self, detail: &Detail, cx: &mut Context<Self>) -> Option<AnyElement> {
         if let Some(link) = detail.download.clone().filter(|_| self.writable) {
             let citation = self.selected.clone().unwrap_or_default();
             let busy = self.downloading;
             return Some(
-                editor::button(
+                button(
                     "detail-download",
                     if busy {
                         tr("Downloading…")
@@ -193,11 +189,7 @@ impl ListView {
     }
 
     /// The sections of the detail, each with its lines.
-    pub(super) fn render_sections(
-        &self,
-        detail: &Detail,
-        cx: &mut Context<Self>,
-    ) -> Vec<AnyElement> {
+    fn render_sections(&self, detail: &Detail, cx: &mut Context<Self>) -> Vec<AnyElement> {
         let mut found = Vec::new();
         for (s, section) in detail.sections.iter().enumerate() {
             let title = match section.count {
@@ -308,12 +300,12 @@ impl ListView {
                     .flex()
                     .gap_2()
                     .child(
-                        editor::button("detail-edit", tr("Edit"), false).on_click(cx.listener(
+                        button("detail-edit", tr("Edit"), false).on_click(cx.listener(
                             move |_, _, _, cx| cx.emit(ListEvent::Open(key, handle.clone())),
                         )),
                     )
                     .child(
-                        editor::button("detail-delete", tr("Delete"), false).on_click(cx.listener(
+                        button("detail-delete", tr("Delete"), false).on_click(cx.listener(
                             move |_, _, _, cx| cx.emit(ListEvent::Delete(key, delete.clone())),
                         )),
                     )
@@ -324,7 +316,7 @@ impl ListView {
     }
 
     /// The panel of a citation: the image of the record, what it is about, its number and view, the archive's page, who it concerns and its source; the rest is folded under "Details" (a Saga addition).
-    pub(super) fn render_record(
+    fn render_record(
         &self,
         detail: &Detail,
         record: &RecordCard,
@@ -406,7 +398,7 @@ impl ListView {
                             .child(Input::new(&self.number_input)),
                     )
                     .child(
-                        editor::button("record-number-save", tr("Save"), true)
+                        button("record-number-save", tr("Save"), true)
                             .flex_none()
                             .on_click(cx.listener(|this, _, _, cx| this.save_number(cx))),
                     ),
@@ -415,7 +407,7 @@ impl ListView {
         if let Some(link) = detail.links.first() {
             let url = link.clone();
             panel = panel.child(
-                editor::button(
+                button(
                     "record-open",
                     format!("{} ↗", tr("See at the archives")),
                     false,
@@ -426,7 +418,7 @@ impl ListView {
         match detail.image.clone().filter(|_| self.writable) {
             Some((_, media)) => {
                 panel = panel.child(div().flex().child(
-                    editor::button("detail-read", tr("Read the handwriting"), false).on_click(
+                    button("detail-read", tr("Read the handwriting"), false).on_click(
                         cx.listener(move |_, _, _, cx| {
                             cx.emit(ListEvent::ReadImage(media.clone()))
                         }),

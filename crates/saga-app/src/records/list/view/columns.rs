@@ -4,8 +4,8 @@ use gpui::prelude::*;
 use gpui::{Context, Role, div, px, rgb};
 
 use crate::i18n::tr;
-use crate::records::editor;
 use crate::records::list::view::ListView;
+use crate::ui::form::label;
 use crate::ui::theme;
 
 impl ListView {
@@ -82,7 +82,7 @@ impl ListView {
             .border_color(rgb(theme::LINE))
             .bg(rgb(theme::PANEL))
             .shadow_lg()
-            .child(editor::label(tr("Columns")))
+            .child(label(tr("Columns")))
             .children(self.layout().into_iter().map(|(col, on)| {
                 let title = columns
                     .get(col)

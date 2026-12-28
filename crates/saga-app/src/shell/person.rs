@@ -289,7 +289,7 @@ impl Workspace {
         &self,
         cx: &mut Context<Self>,
     ) -> Option<(Option<usize>, AnyElement)> {
-        use crate::records::editor::{button, chip, label};
+        use crate::ui::form::{button, chip, label};
         use saga_model::sagatype::SagaType;
         let form = self.name_form.as_ref()?;
         let mut kinds = div().flex().flex_wrap().items_center().gap_2();
@@ -393,9 +393,10 @@ impl Workspace {
         &self,
         cx: &mut Context<Self>,
     ) -> Option<(Option<usize>, AnyElement)> {
-        use crate::records::editor::{button, label, matches};
+        use crate::records::editor::choices::matches;
+        use crate::ui::form::{button, label};
         let form = self.association_form.as_ref()?;
-        let query = crate::records::editor::value(&form.query, cx);
+        let query = crate::ui::form::value(&form.query, cx);
         let mut choices = div().flex().flex_col();
         for (i, (handle, name)) in matches(&form.people, &query, 6).into_iter().enumerate() {
             let choice = (handle.clone(), name.clone());
@@ -640,7 +641,7 @@ impl Workspace {
 
     /// Open the tag form on the person shown, or on the family shown.
     pub fn open_tag_form(&mut self, owner: TagOwner, window: &mut Window, cx: &mut Context<Self>) {
-        let query = crate::records::editor::text_input(window, cx, "", crate::i18n::gramps("Tag"));
+        let query = crate::ui::form::text_input(window, cx, "", crate::i18n::gramps("Tag"));
         cx.subscribe_in(
             &query,
             window,
@@ -709,7 +710,8 @@ impl Workspace {
 
     /// "+ Tag" and the tag form of `owner`, when the tree can be written: the tags it has, each taken off by its cross, the name typed, the tags of the tree that match, "Create the tag" for a new name, and "Close".
     pub(super) fn tag_marks(&self, owner: TagOwner, cx: &Context<Self>) -> TagMarks {
-        use crate::records::editor::{chip, link, matches};
+        use crate::records::editor::choices::matches;
+        use crate::ui::form::{chip, link};
         let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
             return TagMarks::default();
         };

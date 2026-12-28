@@ -166,8 +166,8 @@ pub fn run(tree: Option<PathBuf>) {
     });
     application.run(move |cx: &mut App| {
         // The language comes from the preferences (D9), else from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
-        crate::preferences::use_file();
-        match crate::preferences::chosen_language() {
+        crate::preferences::settings::use_file();
+        match crate::preferences::settings::chosen_language() {
             Some(code) => crate::i18n::init_language(&code),
             None => crate::i18n::init(),
         }

@@ -51,7 +51,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<Entity<FamilyEditor>> {
         let editor = self.new_parents(person, window, cx);
-        if editor.is_some() && !crate::preferences::get_bool("preferences.family-warn") {
+        if editor.is_some() && !crate::preferences::settings::get_bool("preferences.family-warn") {
             self.warn_about_parents(window, cx);
         }
         editor
@@ -86,7 +86,7 @@ impl Workspace {
         );
         cx.spawn(async move |_, _| {
             if let Ok(1) = answer.await {
-                crate::preferences::set("preferences.family-warn", true);
+                crate::preferences::settings::set("preferences.family-warn", true);
             }
         })
         .detach();

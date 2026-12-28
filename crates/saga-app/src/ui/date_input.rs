@@ -12,7 +12,7 @@ use saga_date::date::{Calendar, Date, DateVal, Dmy, Modifier, NewYear, Quality, 
 use saga_date::datestrings::DateStrings;
 
 use crate::i18n::tr;
-use crate::records::editor::{text_input, value};
+use crate::ui::form::{text_input, value};
 use crate::ui::{menu, theme};
 
 /// The kind of a date, as the menu offers it.
@@ -394,7 +394,7 @@ impl DateInput {
         let mut fields = Fields::of(date);
         // `EditDate`: the calendar of the preferences, for new dates only.
         if date.is_empty() {
-            let wanted = crate::preferences::get_int("preferences.calendar-format-input");
+            let wanted = crate::preferences::settings::get_int("preferences.calendar-format-input");
             if let Some(calendar) = usize::try_from(wanted)
                 .ok()
                 .and_then(|i| Calendar::ALL.get(i))

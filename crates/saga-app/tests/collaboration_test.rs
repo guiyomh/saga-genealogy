@@ -2,7 +2,7 @@
 
 mod common;
 
-use saga_model::person::Gender;
+use saga_model::person::{Gender, Person};
 use std::path::Path;
 use std::sync::mpsc::channel;
 use std::sync::{Arc, Mutex};
@@ -10,7 +10,7 @@ use std::time::Duration;
 
 use common::TempDir;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::records::editor::EditorEvent;
+use saga_app::records::editor::frame::EditorEvent;
 use saga_app::session;
 use saga_app::sharing::choice_view;
 use saga_app::sharing::collaboration::CollaborationDialog;
@@ -19,7 +19,6 @@ use saga_db::DbGeneric;
 use saga_db::changes::{Change, ObjectChange};
 use saga_db::dbconst::ObjKey;
 use saga_model::media::Media;
-use saga_model::person::Person;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_net::share::client::{Entry, GuestEvent, MediaCopy, Visit};

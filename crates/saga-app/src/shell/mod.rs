@@ -24,9 +24,9 @@ use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
-use saga_usecases::settings;
 use saga_usecases::tags::TagOwner;
 use saga_usecases::tree::OpenError;
+use saga_usecases::{settings, transcription};
 
 use crate::family::family_editor::{FamilyEditor, FamilyRequest, Slot, UNION};
 use crate::family::model::{self as family, FamilySheet, family_of};
@@ -46,9 +46,9 @@ use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
 use crate::person::sheet::model::{self as sheet, PersonSheet, Sourcing};
 use crate::person::sheet::view as sheet_view;
-use crate::records::editor::{
-    EditorEvent, EventEditor, EventOwner, EventRequest, SectionRequest, Sections,
-};
+use crate::records::editor::event_editor::{EventEditor, EventOwner, EventRequest};
+use crate::records::editor::frame::EditorEvent;
+use crate::records::editor::sections::{SectionRequest, Sections};
 use crate::records::event_block::{EventPage, OpenEvent, OpenNote};
 use crate::records::form_page::FormPage;
 use crate::records::list::model::ListModel;
@@ -63,9 +63,8 @@ use crate::search::view::{Preview, SearchEvent, SearchPanel};
 use crate::session::{self, Tree};
 use crate::shell::editor_key::EditorKey;
 use crate::start::app::{self, error_dialog};
-use crate::start::build_label;
 use crate::start::exchange_view::{ExchangeEvent, ExchangePanel, Job};
-use crate::start::welcome;
+use crate::start::{build_label, welcome};
 use crate::tools::dupes_view::{DupesEvent, DupesView};
 use crate::tools::merge_view::{
     MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
@@ -81,7 +80,6 @@ use saga_calc::tool::recordimage::{ImageError, ImageRequest, image_request, read
 use saga_calc::tool::recordimagebatch::{Batch, Outcome, Pace, Step, batch_site};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use saga_usecases::record_image::Kept;
-use saga_usecases::transcription;
 
 pub(crate) mod editor_key;
 mod editors;
@@ -283,15 +281,15 @@ impl SectionOwner {
 
 /// [`Sections`] without its events, as a trait object.
 trait SectionsDyn {
-    fn lists(&mut self) -> &mut Vec<crate::records::editor::RefList>;
-    fn tags(&mut self) -> &mut crate::records::editor::TagField;
+    fn lists(&mut self) -> &mut Vec<crate::records::editor::sections::RefList>;
+    fn tags(&mut self) -> &mut crate::records::editor::sections::TagField;
 }
 
 impl<T: Sections> SectionsDyn for T {
-    fn lists(&mut self) -> &mut Vec<crate::records::editor::RefList> {
+    fn lists(&mut self) -> &mut Vec<crate::records::editor::sections::RefList> {
         self.ref_lists()
     }
-    fn tags(&mut self) -> &mut crate::records::editor::TagField {
+    fn tags(&mut self) -> &mut crate::records::editor::sections::TagField {
         self.tag_field()
     }
 }
@@ -432,7 +430,7 @@ pub struct Workspace {
     /// The sheet's association form, when open (`crate::person::association_form`).
     pub(crate) association_form: Option<crate::person::association_form::AssociationForm>,
     /// The Preferences window (D9), when open.
-    pub(crate) preferences: Option<Entity<crate::preferences::Preferences>>,
+    pub(crate) preferences: Option<Entity<crate::preferences::view::Preferences>>,
     /// "Search on other sites…", when open, and where its sites are kept (`crate::search::web_search`): Saga's data directory, or a test's.
     pub(crate) web_search: Option<Entity<crate::search::web_search::WebSearch>>,
     pub web_search_dir: PathBuf,
@@ -662,7 +660,7 @@ impl Workspace {
             sheet_more_open: false,
             rail_menu_open: false,
             sheet_with_family: true,
-            sheet_with_history: crate::preferences::sheet_with_history(),
+            sheet_with_history: crate::preferences::settings::sheet_with_history(),
             sheet_history: None,
             history_open: None,
             history_job: None,
@@ -741,11 +739,6 @@ fn file_name(path: &std::path::Path) -> String {
     path.file_name()
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default()
-}
-
-/// The user's home directory, where New… proposes to save.
-pub(crate) fn dirs_home() -> PathBuf {
-    saga_db::file::process_home().map_or_else(|| PathBuf::from("."), PathBuf::from)
 }
 
 impl Render for Workspace {

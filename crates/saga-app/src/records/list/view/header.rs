@@ -7,8 +7,8 @@ use saga_db::dbconst::ObjKey;
 
 use crate::i18n::tr;
 use crate::media::image_batch::BatchLine;
-use crate::records::editor;
 use crate::records::list::view::{ListEvent, ListView};
+use crate::ui::form::{button, chip};
 use crate::ui::{fonts, theme};
 
 impl ListView {
@@ -157,7 +157,7 @@ impl ListView {
                                 .into_iter()
                                 .enumerate()
                                 .map(|(i, label)| {
-                                    editor::chip(
+                                    chip(
                                         SharedString::from(format!("list-filter-{i}")),
                                         label,
                                         self.state.filter == i,
@@ -186,7 +186,7 @@ impl ListView {
     }
 
     /// "Download the images (12)", when rows ticked have images to download and no batch runs; "Download the web images (149)" in the media list.
-    pub(super) fn render_download_images(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn render_download_images(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let running = self.batch.as_ref().is_some_and(|b| b.running);
         if !self.writable || running {
             return None;
@@ -195,7 +195,7 @@ impl ListView {
         if web > 0 {
             let text = tr("Download the web images (%d)").replace("%d", &web.to_string());
             return Some(
-                editor::button("list-download-web", text, false)
+                button("list-download-web", text, false)
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadWebImages)))
                     .into_any_element(),
             );
@@ -205,21 +205,21 @@ impl ListView {
         }
         let text = tr("Download the images (%d)").replace("%d", &self.images_ready.to_string());
         Some(
-            editor::button("list-download-images", text, false)
+            button("list-download-images", text, false)
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadImages)))
                 .into_any_element(),
         )
     }
 
     /// "Tag the images of records (12)", in the media list, when some have no tag.
-    pub(super) fn render_tag_records(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
+    fn render_tag_records(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let count = self.model.records_to_tag();
         if !self.writable || count == 0 {
             return None;
         }
         let text = tr("Tag the images of records (%d)").replace("%d", &count.to_string());
         Some(
-            editor::button("list-tag-records", text, false)
+            button("list-tag-records", text, false)
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::TagRecords)))
                 .into_any_element(),
         )
@@ -274,7 +274,7 @@ impl ListView {
                             .child(batch.note.clone()),
                     )
                     .children(action.map(|(id, text, event)| {
-                        editor::button(id, text, false)
+                        button(id, text, false)
                             .on_click(cx.listener(move |_, _, _, cx| cx.emit(event.clone())))
                     })),
             )

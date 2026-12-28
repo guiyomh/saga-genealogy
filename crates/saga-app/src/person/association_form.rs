@@ -9,7 +9,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_usecases::edit::SaveError;
 
 use crate::i18n::tr;
-use crate::records::editor::{text_input, value};
+use crate::ui::form::{text_input, value};
 
 /// The open association form.
 pub struct AssociationForm {

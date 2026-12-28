@@ -2,18 +2,16 @@
 //!
 //! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::person::life`), the Sosa number, the link with the home person (`crate::person::home_link`) and the civil status completeness are Saga's additions (`port/notes.md`, M7 and M9).
 
-use saga_model::person::Gender;
+use saga_model::person::{Gender, Person};
 use std::collections::{HashSet, VecDeque};
 
-use saga_calc::ReadDb;
-use saga_calc::display_name;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
+use saga_calc::{ReadDb, display_name};
 use saga_model::baseobj::Handle;
 use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
-use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::labels::{gender_name, place_of, years};
@@ -422,7 +420,7 @@ pub struct PersonSheet {
 /// The years with the birth and death symbols, "* 1842  ✝ 1911", when the preferences say to use them (`utf8.in-use`); as they are otherwise.
 fn with_symbols(years: String) -> String {
     use saga_calc::symbols::Symbols;
-    if !crate::preferences::get_bool("utf8.in-use") {
+    if !crate::preferences::settings::get_bool("utf8.in-use") {
         return years;
     }
     let Some((birth, death)) = years.split_once('–') else {
@@ -693,7 +691,8 @@ fn age_at_death(db: &dyn ReadDb, person: &Person) -> Option<String> {
     let mut span = saga_calc::utils_db::get_age_span(db, person, true)
         .ok()
         .flatten()?;
-    let precision = crate::preferences::get_int("preferences.age-display-precision").clamp(1, 3);
+    let precision =
+        crate::preferences::settings::get_int("preferences.age-display-precision").clamp(1, 3);
     let whole = || {
         let birth = get_birth_or_fallback(db, person, None).ok()??.event.date;
         let death = get_death_or_fallback(db, person, None).ok()??.event.date;

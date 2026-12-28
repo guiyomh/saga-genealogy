@@ -7,7 +7,7 @@ use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::records::editor::EditorEvent;
+use saga_app::records::editor::frame::EditorEvent;
 use saga_app::session::{self, TreeState};
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_app::start::about::{self, AboutInfo};

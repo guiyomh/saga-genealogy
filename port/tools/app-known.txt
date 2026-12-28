@@ -4,7 +4,6 @@ person/relationship_view.rs shell
 places/alike_view.rs shell
 places/places_view.rs shell
 reports/view.rs shell
-reports/view/books.rs shell
 search/web_search.rs shell
 sharing/choice_view.rs shell
 sharing/collaboration.rs shell
@@ -12,6 +11,5 @@ sharing/collaboration_view.rs shell
 sharing/joint_editing.rs shell
 sharing/joint_editing.rs shell::editor_key
 tools/view.rs shell
-ui/date_input.rs preferences
-ui/date_input.rs records::editor
+ui/date_input.rs preferences::settings
 ui/empty_state.rs shell

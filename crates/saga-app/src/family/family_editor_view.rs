@@ -17,11 +17,12 @@ use crate::family::family_editor::{
     CHILD_RELATIONS, FamilyEditor, FamilyRequest, Menu, Slot, UNION, event_types,
 };
 use crate::i18n::{gramps, tr};
-use crate::records::editor::{button, matches, value};
+use crate::records::editor::choices::matches;
 use crate::records::form_page::{
     FormPage, SUGGESTIONS, action, column, field, hint, render_block, render_note, row,
     suggestions, wrap,
 };
+use crate::ui::form::{button, value};
 use crate::ui::text::title_of_size;
 use crate::ui::{colors, menu, theme};
 

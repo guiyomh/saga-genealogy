@@ -12,11 +12,13 @@ use saga_usecases::event_form::{Who, split_name};
 use saga_usecases::person_form::BAPTISM_TYPES;
 
 use crate::i18n::{gramps, tr};
-use crate::records::editor::{EditorEvent, button, chip, error_banner, matches, value};
+use crate::records::editor::choices::matches;
+use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
     DeathState, EventBlock, EventPage, Light, NewSource, NoteRow, OpenEvent, OpenNote, Presence,
     is_link,
 };
+use crate::ui::form::{button, chip, error_banner, value};
 use crate::ui::text::text_action;
 use crate::ui::{colors, fonts, theme};
 
@@ -625,7 +627,7 @@ pub(crate) fn render_note<P: EventPage>(
                 .rounded_md()
                 .bg(rgb(colors::SUBTLE))
                 .text_sm()
-                .child(crate::records::editor::first_line(&note.original))
+                .child(crate::records::editor::choices::first_line(&note.original))
                 .into_any_element()
         }
         _ => Textarea::new(&note.text).into_any_element(),

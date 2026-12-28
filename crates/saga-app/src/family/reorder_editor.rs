@@ -4,7 +4,8 @@ use gpui::{Context, EventEmitter, FontWeight, Role, Window, div, prelude::*, rgb
 
 use crate::family::reorder::Reorder;
 use crate::i18n::gramps;
-use crate::records::editor::{EditorEvent, button, frame, label};
+use crate::records::editor::frame::{EditorEvent, frame};
+use crate::ui::form::{button, label};
 use crate::ui::theme;
 
 /// Which list a row belongs to.

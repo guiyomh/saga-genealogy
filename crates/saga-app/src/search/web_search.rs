@@ -19,9 +19,9 @@ use saga_model::surnamebase::SurnameBase;
 
 use crate::failure::Failure;
 use crate::i18n::tr;
-use crate::preferences::hint;
-use crate::records::editor::{button, chip, label, link, text_input, value};
+use crate::preferences::components::form::hint;
 use crate::shell::Workspace;
+use crate::ui::form::{button, chip, label, link, text_input, value};
 use crate::ui::{fonts, theme};
 
 /// What the panel asks of the workspace.
@@ -675,7 +675,7 @@ impl Workspace {
                 this.open_preferences(window, cx);
                 if let Some(preferences) = &this.preferences {
                     preferences.update(cx, |p, cx| {
-                        p.set_panel(crate::preferences::Panel::Sites, cx);
+                        p.set_panel(crate::preferences::panels::Panel::Sites, cx);
                     });
                 }
             }

@@ -20,7 +20,7 @@ use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::media::imageutil;
 use crate::media::reading_model::Installation;
-use crate::records::editor::{button, error_banner, label, link, text_input, value};
+use crate::ui::form::{button, error_banner, label, link, text_input, value};
 use crate::ui::theme;
 
 /// The most differences shown: two readings that have more are two texts.

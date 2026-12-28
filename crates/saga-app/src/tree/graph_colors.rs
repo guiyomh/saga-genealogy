@@ -6,8 +6,7 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
-use saga_model::person::Gender;
-use saga_model::person::Person;
+use saga_model::person::{Gender, Person};
 use saga_model::sagatype::SagaType;
 
 /// A colour pair of the preferences, at the current scheme: `config.get(key)[scheme]`.
@@ -58,11 +57,11 @@ pub fn tree_box(alive: bool, gender: Gender) -> (u32, u32) {
     };
     let state = if alive { "alive" } else { "dead" };
     let chosen = |key: String, own: u32| {
-        let color = crate::preferences::scheme_color(&key, false);
-        if color == crate::preferences::scheme_color(&key, true) {
+        let color = crate::preferences::settings::scheme_color(&key, false);
+        if color == crate::preferences::settings::scheme_color(&key, true) {
             own
         } else {
-            crate::preferences::parse_hex(&color).unwrap_or(own)
+            crate::preferences::settings::parse_hex(&color).unwrap_or(own)
         }
     };
     (

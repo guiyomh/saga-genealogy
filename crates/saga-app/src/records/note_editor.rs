@@ -18,10 +18,12 @@ use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
 
 use crate::i18n::{gramps, tr};
-use crate::records::editor::{
-    EditorEvent, RefList, SectionRequest, Sections, TagField, back_references, backref_section,
-    chip, error_banner, frame, header, label, text_input, two_columns, value,
+use crate::records::editor::choices::back_references;
+use crate::records::editor::frame::{EditorEvent, frame, header};
+use crate::records::editor::sections::{
+    RefList, SectionRequest, Sections, TagField, backref_section,
 };
+use crate::ui::form::{chip, error_banner, label, text_input, two_columns, value};
 use crate::ui::theme;
 
 // ---- The styles of an edited text ------------------------------------

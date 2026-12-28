@@ -17,9 +17,9 @@ use saga_usecases::places;
 
 use crate::i18n::{gramps, tr};
 use crate::places::places_view::{Action, Item, item};
-use crate::records::editor::{button, link};
 use crate::records::list::view::{ListEvent, ListView};
 use crate::shell::{Section, Workspace};
+use crate::ui::form::{button, link};
 use crate::ui::{fonts, theme};
 
 /// The most groups shown at once; the next ones come as these are dealt with.

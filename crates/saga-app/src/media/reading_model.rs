@@ -13,8 +13,8 @@ use saga_transcribe::install::{FOLDER, InstallError, Offer, RemoteFile, State, f
 use saga_transcribe::{Model, TranscribeError};
 
 use crate::i18n::tr;
-use crate::preferences::{heading, hint, row};
-use crate::records::editor::{button, error_banner, link};
+use crate::preferences::components::form::{heading, hint, row};
+use crate::ui::form::{button, error_banner, link};
 use crate::ui::theme;
 
 /// `saga_transcribe::install::Fetch`, for a background thread.

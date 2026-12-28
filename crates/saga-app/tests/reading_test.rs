@@ -17,7 +17,7 @@ use saga_app::media::media_editor::MediaRequest;
 use saga_app::media::reading::{Check, Reading, ReadingEvent};
 use saga_app::media::reading_model::Installation;
 use saga_app::media::record_picture::PictureEvent;
-use saga_app::records::editor::EditorEvent;
+use saga_app::records::editor::frame::EditorEvent;
 use saga_app::session;
 use saga_app::shell::{OpenEditor, Workspace};
 use saga_db::dbconst::ObjKey;

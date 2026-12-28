@@ -1,7 +1,7 @@
 //! The pages of the Preferences window, which group Gramps' panels.
 
-use super::Panel;
 use crate::i18n::tr;
+use crate::preferences::panels::Panel;
 
 /// A page of the window: Saga's seven, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

@@ -9,9 +9,9 @@ use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
-use crate::records::editor;
 use crate::records::list::texts::field_text;
 use crate::records::list::view::{ListEvent, ListView};
+use crate::ui::form::{button, chip};
 use crate::ui::theme;
 
 impl ListView {
@@ -43,12 +43,7 @@ impl ListView {
         }
     }
 
-    pub(super) fn open_rule_form(
-        &mut self,
-        field: usize,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
+    fn open_rule_form(&mut self, field: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.rule_form = Some(field);
         let text = field_text(&self.rules, field);
         self.rule_input.update(cx, |input, cx| {
@@ -170,7 +165,7 @@ impl ListView {
                     .flex_wrap()
                     .gap_1()
                     .children(fields.into_iter().enumerate().map(|(i, label)| {
-                        editor::chip(
+                        chip(
                             SharedString::from(format!("list-rule-field-{i}")),
                             label,
                             i == field,
@@ -187,15 +182,15 @@ impl ListView {
                     .justify_end()
                     .gap_2()
                     .child(
-                        editor::button("list-rule-cancel", tr("Cancel"), false).on_click(
-                            cx.listener(|this, _, _, cx| {
+                        button("list-rule-cancel", tr("Cancel"), false).on_click(cx.listener(
+                            |this, _, _, cx| {
                                 this.rule_form = None;
                                 cx.notify();
-                            }),
-                        ),
+                            },
+                        )),
                     )
                     .child(
-                        editor::button("list-rule-add", tr("Add"), true).on_click(cx.listener(
+                        button("list-rule-add", tr("Add"), true).on_click(cx.listener(
                             move |this, _, _, cx| {
                                 let text = this.rule_input.read(cx).value().to_string();
                                 this.add_rule(field, &text, cx);

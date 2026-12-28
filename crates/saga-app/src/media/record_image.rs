@@ -82,33 +82,34 @@ pub struct RecordImages {
 
 /// The records a media object shows: the citations that refer to it, those with the most images first. An image may show the end of one record and the start of the next.
 pub fn records_of(db: &DbGeneric, media: &str) -> Vec<RecordImages> {
-    let mut records: Vec<RecordImages> = crate::records::editor::back_references(db, media)
-        .into_iter()
-        .filter(|(class, _, _)| class == "Citation")
-        .filter_map(|(_, citation, label)| {
-            let stored = db.get_citation_from_handle(&citation).ok()?;
-            let label = Some(stored.page.trim().to_owned())
-                .filter(|page| !page.is_empty())
-                .unwrap_or(label);
-            let images = images(db, &stored)
-                .into_iter()
-                .enumerate()
-                .map(|(i, (file, handle))| {
-                    let title = db
-                        .get_media_from_handle(&handle)
-                        .map(|m| m.desc)
-                        .unwrap_or_default();
-                    let name = image_name(&title, i);
-                    (file, handle, name)
+    let mut records: Vec<RecordImages> =
+        crate::records::editor::choices::back_references(db, media)
+            .into_iter()
+            .filter(|(class, _, _)| class == "Citation")
+            .filter_map(|(_, citation, label)| {
+                let stored = db.get_citation_from_handle(&citation).ok()?;
+                let label = Some(stored.page.trim().to_owned())
+                    .filter(|page| !page.is_empty())
+                    .unwrap_or(label);
+                let images = images(db, &stored)
+                    .into_iter()
+                    .enumerate()
+                    .map(|(i, (file, handle))| {
+                        let title = db
+                            .get_media_from_handle(&handle)
+                            .map(|m| m.desc)
+                            .unwrap_or_default();
+                        let name = image_name(&title, i);
+                        (file, handle, name)
+                    })
+                    .collect();
+                Some(RecordImages {
+                    citation,
+                    label,
+                    images,
                 })
-                .collect();
-            Some(RecordImages {
-                citation,
-                label,
-                images,
             })
-        })
-        .collect();
+            .collect();
     records.sort_by_key(|record| std::cmp::Reverse(record.images.len()));
     records
 }

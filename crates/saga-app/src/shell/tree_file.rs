@@ -3,6 +3,7 @@
 //! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::session::dirs_home;
 
 impl Workspace {
     /// After a transaction, an undo or a redo: read the person list again, drop the people that are gone from the history, show the active person again (or the home person, or the first of the list) and rebuild the menus, whose Undo and Redo labels follow the last transaction. `message` goes to the status bar.
@@ -384,7 +385,7 @@ impl Workspace {
 
     /// Leave Saga: the backup on exit, then the tree closes and its lock goes. Nothing is left to do the second time.
     pub(super) fn leave(&mut self) {
-        if crate::preferences::get_bool("database.backup-on-exit") {
+        if crate::preferences::settings::get_bool("database.backup-on-exit") {
             self.autobackup();
         }
         self.close_current();
@@ -393,7 +394,7 @@ impl Workspace {
 
     /// An automatic backup when its time has come (`preferences`, "Autobackup").
     pub(super) fn backup_tick(&mut self, cx: &mut Context<Self>) {
-        if crate::preferences::autobackup_interval()
+        if crate::preferences::settings::autobackup_interval()
             .is_some_and(|interval| self.backed_up.0.elapsed() >= interval)
         {
             self.autobackup();
@@ -443,8 +444,8 @@ impl Workspace {
         let label = saga_calc::utils_db::navigation_label(&tree.db, kind.class_name(), &handle)
             .ok()
             .flatten()?;
-        let wanted =
-            kind == ObjKey::Person && crate::preferences::get_int("interface.statusbar") > 1;
+        let wanted = kind == ObjKey::Person
+            && crate::preferences::settings::get_int("interface.statusbar") > 1;
         let relation = self
             .sheet
             .as_ref()
@@ -497,7 +498,7 @@ impl Workspace {
         self.close_current();
         self.show_image_batch(cx);
         self.show_web_batch(cx);
-        crate::preferences::clear_name_formats();
+        crate::preferences::settings::clear_name_formats();
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));
         self.section = Section::Person;
@@ -526,7 +527,7 @@ impl Workspace {
 
     /// Whether an editor, shown or kept as a draft, holds something that opening another tree would lose; never when the preferences say not to ask.
     pub(crate) fn has_unsaved_input(&self, cx: &gpui::App) -> bool {
-        !crate::preferences::get_bool("interface.dont-ask")
+        !crate::preferences::settings::get_bool("interface.dont-ask")
             && self
                 .editors
                 .iter()

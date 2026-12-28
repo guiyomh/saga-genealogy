@@ -21,8 +21,7 @@ use saga_model::genderstats::GenderStats;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::notebase::NoteBase;
-use saga_model::person::Gender;
-use saga_model::person::Person;
+use saga_model::person::{Gender, Person};
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
@@ -32,12 +31,13 @@ use saga_usecases::event_form::EventForm;
 use saga_usecases::person_form::{self, PersonForm};
 
 use crate::i18n::{gramps, tr};
-use crate::records::editor::{EditorEvent, text_input, value};
+use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
     Choices, DeathState, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event,
     note_rows, refresh_notes,
 };
 use crate::records::form_page::{Entry, FormPage};
+use crate::ui::form::{text_input, value};
 
 /// One row of the attributes.
 pub(crate) struct AttributeRow {

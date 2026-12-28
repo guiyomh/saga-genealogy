@@ -13,9 +13,9 @@ use saga_calc::websearch::{BadAddress, Field, Query, Site, check, fill};
 
 use crate::failure::Failure;
 use crate::i18n::tr;
-use crate::preferences::{heading, hint};
-use crate::records::editor::{button, chip, label, link, text_input, value};
+use crate::preferences::components::form::{heading, hint};
 use crate::search::web_search::{failure, site_name};
+use crate::ui::form::{button, chip, label, link, text_input, value};
 use crate::ui::theme;
 
 /// What "Insert" puts in an address: the words of the button and the name of the key.

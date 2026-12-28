@@ -42,7 +42,6 @@ use saga_net::wikidata::WikidataLookup;
 
 use crate::failure::Failure;
 use crate::i18n::{gramps, menu_label, tr};
-use crate::records::editor::{button, chip, label};
 use crate::session::Tree;
 use crate::shell::Workspace;
 use crate::tools::browser::BrowserState;
@@ -57,6 +56,7 @@ use crate::tools::model::{
 };
 use crate::tools::repair;
 use crate::ui::checkbox::checkbox;
+use crate::ui::form::{button, chip, label};
 use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
 use saga_usecases::edit::SaveError;
@@ -1275,7 +1275,7 @@ impl Render for ToolsView {
             (self.from_places && self.screen == Screen::Tool(ToolId::NormalizePlaces)).then(|| {
                 // In a row, so that only its text answers to a click.
                 div().flex().mb_3().child(
-                    crate::records::editor::link(
+                    crate::ui::form::link(
                         "tools-back-to-places",
                         format!("‹ {}", gramps("Places")),
                     )

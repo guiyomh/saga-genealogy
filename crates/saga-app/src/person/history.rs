@@ -199,7 +199,7 @@ pub fn build(db: &dyn ReadDb, person: &Person, store: &Store) -> SheetHistory {
     let last = match death_bounds {
         Some((_, last, _)) => last,
         None => {
-            let most = match crate::preferences::get_int("behavior.max-age-prob-alive") {
+            let most = match crate::preferences::settings::get_int("behavior.max-age-prob-alive") {
                 0 => 110,
                 years => years,
             };

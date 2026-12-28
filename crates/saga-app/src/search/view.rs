@@ -10,10 +10,9 @@ use gpui_component::input::{Input, InputEvent, InputState};
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
-use crate::records::editor::{button, chip, label};
+use crate::ui::form::{button, chip, label, text_input};
 use std::collections::HashSet;
 
-use crate::records::editor::text_input;
 use crate::search::model::{Kind, Results, RuleKind, SearchIndex, SearchRule};
 use crate::ui::theme;
 

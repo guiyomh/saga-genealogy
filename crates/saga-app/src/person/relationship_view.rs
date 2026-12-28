@@ -13,10 +13,10 @@ use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
 use crate::person::relcalc::{self, RelResult};
-use crate::records::editor::{label, text_input};
 use crate::session::Tree;
 use crate::shell::Workspace;
 use crate::tools::view::{banner, card};
+use crate::ui::form::{label, text_input};
 use crate::ui::{fonts, theme};
 
 /// What the screen asks of the workspace.
@@ -91,7 +91,7 @@ impl RelationshipView {
 
     /// Look for the people that match the filter, when it changed.
     fn update_matches(&mut self, cx: &mut Context<Self>) {
-        let filter = crate::records::editor::value(&self.filter, cx).to_lowercase();
+        let filter = crate::ui::form::value(&self.filter, cx).to_lowercase();
         if self.matches.0 == filter {
             return;
         }
@@ -407,12 +407,9 @@ impl Render for RelationshipView {
                     .items_start()
                     .gap_1()
                     .child(
-                        crate::records::editor::link(
-                            "relationship-back",
-                            format!("‹ {}", self.name),
-                        )
-                        .debug_selector(|| "relationship-back".to_owned())
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(RelationshipEvent::Close))),
+                        crate::ui::form::link("relationship-back", format!("‹ {}", self.name))
+                            .debug_selector(|| "relationship-back".to_owned())
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(RelationshipEvent::Close))),
                     )
                     .child(
                         div()

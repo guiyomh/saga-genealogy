@@ -13,7 +13,7 @@ use std::time::Duration;
 use common::{TempDir, example_saga};
 use gpui::{Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::media::reading_model::Installation;
-use saga_app::preferences::Panel;
+use saga_app::preferences::panels::Panel;
 use saga_app::session;
 use saga_app::start::app::{self, SagaApp};
 use saga_transcribe::install::{InstallError, Offer, RemoteFile, State};

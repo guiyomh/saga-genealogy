@@ -16,10 +16,10 @@ pub fn init() {
     set_language(&code, &locale.numeric);
 }
 
-/// Write dates in the format of the preferences (`crate::preferences::date_format`), as gramps/gen/datehandler/__init__.py does when it starts.
+/// Write dates in the format of the preferences (`crate::preferences::settings::date_format`), as gramps/gen/datehandler/__init__.py does when it starts.
 pub fn use_date_format() {
     let known = saga_date::datehandler::get_date_formats(glocale().as_ref()).len();
-    if let Some(format) = crate::preferences::date_format().filter(|f| *f < known) {
+    if let Some(format) = crate::preferences::settings::date_format().filter(|f| *f < known) {
         saga_date::datehandler::set_format(format);
     }
 }

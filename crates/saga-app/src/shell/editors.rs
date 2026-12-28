@@ -90,7 +90,7 @@ impl Workspace {
         let keep = matches!(event, EditorEvent::Dismiss);
         let draft = keep && matches!(back, Return::None);
         if draft
-            || crate::preferences::get_bool("interface.dont-ask")
+            || crate::preferences::settings::get_bool("interface.dont-ask")
             || !self.data_has_changed(editor, cx)
         {
             self.close_editor(keep, cx);

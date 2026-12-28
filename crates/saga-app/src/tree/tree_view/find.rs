@@ -1,15 +1,16 @@
 //! The search of a person on the tree screen (a Saga addition): a field in the toolbar, and under it the people found, those of the tree on show first. The index and the way it reads a query are those of the Search screen (`crate::search::model`).
 
-use saga_model::person::Gender;
 use std::ops::Range;
 use std::sync::Arc;
 
+use gpui::prelude::*;
 use gpui::{
     AnyElement, Context, Entity, FontWeight, HighlightStyle, MouseButton, Role, SharedString,
-    StyledText, Window, deferred, div, prelude::*, px, rgb,
+    StyledText, Window, deferred, div, px, rgb,
 };
 use gpui_component::input::{Enter, Escape, Input, InputEvent, InputState, MoveDown, MoveUp};
 use saga_model::baseobj::Handle;
+use saga_model::person::Gender;
 
 use super::{Pending, TreeEvent, TreeView};
 use crate::i18n::tr;
