@@ -264,12 +264,16 @@ impl Workspace {
             let _ = this.update(cx, |this, cx| {
                 this.history_job = None;
                 this.history_error = match result {
-                    Ok(outcome) => outcome.stopped.or_else(|| {
-                        outcome
-                            .failed
-                            .first()
-                            .map(|(name, error)| format!("{name}: {error}"))
-                    }),
+                    Ok(outcome) => outcome
+                        .stopped
+                        .as_ref()
+                        .map(crate::tools::lookup_error_text)
+                        .or_else(|| {
+                            outcome
+                                .failed
+                                .first()
+                                .map(|(name, error)| format!("{name}: {error}"))
+                        }),
                     Err(crate::failure::Failure(error)) => Some(error),
                 };
                 this.refresh_history();

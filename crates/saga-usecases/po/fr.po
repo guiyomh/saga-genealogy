@@ -3084,6 +3084,15 @@ msgstr "Wikidata est momentanément indisponible (HTTP %d)"
 msgid "Wikidata's servers are busy"
 msgstr "Les serveurs de Wikidata sont surchargés"
 
+msgid "Wikidata asks to wait until %(time)s on %(date)s"
+msgstr "Wikidata demande d’attendre jusqu’à %(time)s, le %(date)s"
+
+msgid "Wikidata did not answer the question (HTTP %d)"
+msgstr "Wikidata n’a pas répondu à la question (HTTP %d)"
+
+msgid "Wikidata cannot be reached (%s)"
+msgstr "Wikidata est injoignable (%s)"
+
 msgid "%(why)s: pause, attempt %(attempt)d of 6 in %(seconds)d s"
 msgstr "%(why)s : pause, essai %(attempt)d sur 6 dans %(seconds)d s"
 
@@ -7695,6 +7704,9 @@ msgstr "La recherche s’est arrêtée avant la fin"
 
 msgid "%s. What was found is kept: run the search again later for the rest."
 msgstr "%s. Ce qui a été trouvé est gardé : relancez la recherche plus tard pour le reste."
+
+msgid "The wait Wikidata asked for is over. What was found is kept: run the search again for the rest."
+msgstr "L’attente demandée par Wikidata est terminée. Ce qui a été trouvé est gardé : relancez la recherche pour le reste."
 
 msgid "%(places)d places searched, %(events)d events kept."
 msgstr "%(places)d lieux cherchés, %(events)d évènements gardés."

@@ -1,6 +1,6 @@
 //! The questions [`super::fetch`] asks Wikidata's query service, and the reading of its answers. No request is made here.
 //!
-//! The questions were tried on the service on 2026-12-26 (`port/notes.md`, M9). Each starts from what is small (the battles of a country, the places of a region) and turns the optimizer off, which otherwise starts from the dates of every item and is cut after a minute. Wikidata does not say that the First World War took place in France, but it says so of its battles: the wars of a country are those its battles are parts of.
+//! The questions were tried on the service on 2026-12-26, and on its second version on 2026-12-27 (`port/notes.md`, M9). Each finds its items first, from what is small (the battles of a country, the places of a region), then their dates and names. Wikidata does not say that the First World War took place in France, but it says so of its battles: the wars of a country are those its battles are parts of.
 
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -20,8 +20,6 @@ pub fn is_item(id: &str) -> bool {
         .is_some_and(|n| !n.is_empty() && n.len() <= 12 && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-const HINT: &str = "hint:Query hint:optimizer \"None\".";
-
 /// What every question asks of the items it found: how well known they are, their dates, their names, and what they are parts of.
 const TAIL: &str = "?i wikibase:sitelinks ?n. \
 OPTIONAL { ?i wdt:P580 ?s } OPTIONAL { ?i wdt:P585 ?p } OPTIONAL { ?i wdt:P582 ?e } \
@@ -33,7 +31,7 @@ OPTIONAL { ?i wdt:P361+ ?up }";
 pub fn wars_query(country: &str) -> String {
     format!(
         "SELECT ?i ?m ?n ?s ?p ?e ?fr ?en ?up WHERE {{ \
-{{ SELECT ?i (COUNT(DISTINCT ?b) AS ?m) WHERE {{ {HINT} \
+{{ SELECT ?i (COUNT(DISTINCT ?b) AS ?m) WHERE {{ \
 ?k wdt:P279* wd:Q178561. ?b wdt:P31 ?k. ?b wdt:P17 wd:{country}. \
 ?b wdt:P361+ ?i. ?i wdt:P31 ?k2. ?k2 wdt:P279* wd:Q198. }} GROUP BY ?i }} \
 {TAIL} }}"
@@ -50,7 +48,7 @@ pub const COUNTRY_CLASSES: [(&str, Category); 2] = [
 pub fn country_query(country: &str, class: &str) -> String {
     format!(
         "SELECT ?i ?n ?s ?p ?e ?fr ?en ?up WHERE {{ \
-{{ SELECT DISTINCT ?i WHERE {{ {HINT} \
+{{ SELECT DISTINCT ?i WHERE {{ \
 ?k wdt:P279* wd:{class}. ?i wdt:P31 ?k. ?i wdt:P17 wd:{country}. }} }} \
 {TAIL} }}"
     )
@@ -60,7 +58,7 @@ pub fn country_query(country: &str, class: &str) -> String {
 pub fn pandemics_query() -> String {
     format!(
         "SELECT ?i ?n ?s ?p ?e ?fr ?en ?up WHERE {{ \
-{{ SELECT DISTINCT ?i WHERE {{ {HINT} ?k wdt:P279* wd:Q12184. ?i wdt:P31 ?k. }} }} \
+{{ SELECT DISTINCT ?i WHERE {{ ?k wdt:P279* wd:Q12184. ?i wdt:P31 ?k. }} }} \
 {TAIL} }}"
     )
 }
@@ -69,7 +67,7 @@ pub fn pandemics_query() -> String {
 pub fn region_query(region: &str) -> String {
     format!(
         "SELECT ?i ?t ?pl ?n ?s ?p ?e ?fr ?en ?up WHERE {{ \
-{{ SELECT DISTINCT ?i ?pl WHERE {{ {HINT} ?pl wdt:P131* wd:{region}. \
+{{ SELECT DISTINCT ?i ?pl WHERE {{ ?pl wdt:P131* wd:{region}. \
 ?i wdt:P276|wdt:P131 ?pl. ?i wdt:P580|wdt:P585 ?d. }} }} \
 ?i wdt:P31 ?t. {TAIL} }}"
     )

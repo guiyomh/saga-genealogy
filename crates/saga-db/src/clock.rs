@@ -64,15 +64,20 @@ pub fn strftime_x_x_of(secs: i64) -> String {
 
 /// `time.strftime(format)`: now, in the user's time zone, or in UTC when a test fixes the clock. An unknown directive is written as it is, where Python leaves it to the system's C library.
 pub fn strftime(format: &str) -> String {
+    strftime_at(time() as i64, format)
+}
+
+/// `time.strftime(format, time.localtime(secs))`, as [`strftime`].
+pub fn strftime_at(secs: i64, format: &str) -> String {
     let fixed = FIXED.with(Cell::get);
     let zone = if fixed.is_some() {
         TimeZone::UTC
     } else {
         TimeZone::system()
     };
-    let now = Timestamp::from_second(time() as i64).unwrap_or_default();
+    let at = Timestamp::from_second(secs).unwrap_or_default();
     let config = strtime::Config::new().lenient(true);
-    strtime::BrokenDownTime::from(&now.to_zoned_datetime(zone))
+    strtime::BrokenDownTime::from(&at.to_zoned_datetime(zone))
         .to_string_with_config(&config, format)
         .unwrap_or_else(|_| format.to_owned())
 }
