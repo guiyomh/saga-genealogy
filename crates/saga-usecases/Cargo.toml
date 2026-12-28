@@ -12,7 +12,10 @@ workspace = true
 
 # No user interface and no network here (`docs/architecture.md`).
 [dependencies]
+# The pixels of a scan in a PDF, and the PNG file made of them (`pdf_image.rs`); `saga-xml` and `saga-app` have these crates already.
+flate2 = "1"
 log = "0.4"
+png = "0.18"
 saga-calc = { path = "../saga-calc" }
 saga-db = { path = "../saga-db" }
 saga-gedcom = { path = "../saga-gedcom" }

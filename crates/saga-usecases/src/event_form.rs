@@ -11,7 +11,6 @@ use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
 use saga_model::eventroletype::EventRoleType;
-use saga_model::mediaref::MediaRef;
 use saga_model::note::Note;
 use saga_model::person::Gender;
 use saga_model::place::Place;
@@ -22,8 +21,8 @@ use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surnamebase::SurnameBase;
 
-use crate::edit::{self, empty_person};
-use crate::media::{MediaPaths, media_for_file};
+use crate::edit::{self, SaveError, empty_person};
+use crate::media::RecordFiles;
 
 /// A new source of an event.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -223,24 +222,15 @@ fn write_citation(
     Ok(Some(citation))
 }
 
-/// Attach the image files to the record: the last new citation, else the event's first one, else the event.
+/// Attach the image files to the record, as [`RecordFiles`] takes them: the last new citation, else the event's first one, else the event.
 fn write_images(
     db: &mut DbGeneric,
     event: &mut Event,
     new: Option<Citation>,
     images: &[std::path::PathBuf],
     trans: &mut DbTxn,
-) -> Result<(), DbError> {
-    let paths = MediaPaths::of(db);
-    let mut refs = Vec::new();
-    for file in images {
-        if let Some(mut media) = media_for_file(&paths, file) {
-            let mut media_ref = MediaRef::new();
-            media_ref.r#ref = Some(db.add_media(&mut media, trans, true)?);
-            refs.push(media_ref);
-        }
-    }
-    if refs.is_empty() {
+) -> Result<(), SaveError> {
+    if images.is_empty() {
         return Ok(());
     }
     let citation = match (new, event.get_citation_list().first()) {
@@ -250,10 +240,20 @@ fn write_images(
     };
     match citation {
         Some(mut citation) => {
-            citation.media_list.extend(refs);
-            db.commit_citation(&mut citation, trans, None);
+            let refs = RecordFiles::of(db, &citation, images)?.write(db, trans)?;
+            if !refs.is_empty() {
+                citation.media_list.extend(refs);
+                db.commit_citation(&mut citation, trans, None);
+            }
         }
-        None => event.media_list.extend(refs),
+        None => {
+            // The event stands for its record, which has no source yet.
+            let mut record = Citation::new();
+            record.set_date_object(event.get_date_object().clone());
+            record.media_list.clone_from(&event.media_list);
+            let refs = RecordFiles::of(db, &record, images)?.write(db, trans)?;
+            event.media_list.extend(refs);
+        }
     }
     Ok(())
 }
@@ -266,7 +266,7 @@ pub(crate) fn write_event(
     form: EventForm,
     wording: &Wording,
     trans: &mut DbTxn,
-) -> Result<(), DbError> {
+) -> Result<(), SaveError> {
     let mut event = form.event;
     let known = event.handle.clone().filter(|h| !h.is_empty());
     if form.remove {

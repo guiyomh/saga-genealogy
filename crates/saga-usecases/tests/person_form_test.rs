@@ -293,6 +293,60 @@ fn an_image_goes_with_the_new_source() {
     assert_eq!(citation.media_list.len(), 1);
 }
 
+/// The PDF of an archive gives its scan, with a source or without one, and never the PDF itself; one without a scan is said, and nothing is saved.
+#[test]
+fn the_scan_of_a_pdf_goes_with_the_event() {
+    use saga_model::tagbase::TagBase;
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-pdf");
+    db.set_mediapath(Some(&dir.file("").to_string_lossy()));
+    let scan = b"\xff\xd8 scan \xff\xd9";
+    let mut pdf = format!(
+        "%PDF-1.3\n5 0 obj\n<</Subtype /Image /Width 9 /Height 9 /Filter /DCTDecode /Length {}>>\nstream\n",
+        scan.len()
+    )
+    .into_bytes();
+    pdf.extend(scan);
+    pdf.extend(b"\nendstream\nendobj\n");
+    let file = dir.file("print.pdf");
+    std::fs::write(&file, pdf).unwrap();
+
+    let mut birth = event(EventType::BIRTH, "1810");
+    birth.citations = vec![NewCitation::Title {
+        title: "A register".to_owned(),
+        page: "view 3".to_owned(),
+    }];
+    birth.images = vec![file.clone()];
+    let person = saved(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let citation = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    assert_eq!(citation.media_list.len(), 1);
+    let handle = citation.media_list[0].r#ref.clone().unwrap();
+    let media = db.get_media_from_handle(&handle).unwrap();
+    assert_eq!(media.mime, "image/jpeg");
+    assert_eq!(media.desc, "A register, view 3");
+    assert_eq!(media.get_tag_list().len(), 1);
+
+    // The same PDF for an event without a source: the media object of its scan is there already.
+    let mut birth = event(EventType::BIRTH, "1810");
+    birth.images = vec![file];
+    let person = saved(&mut db, form(named("Paul", "Synthetic"), vec![birth]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    assert_eq!(birth.media_list.len(), 1);
+    assert_eq!(birth.media_list[0].r#ref.as_ref(), Some(&handle));
+
+    let empty = dir.file("empty.pdf");
+    std::fs::write(&empty, b"%PDF-1.3\n").unwrap();
+    let mut birth = event(EventType::BIRTH, "1810");
+    birth.images = vec![empty];
+    let people = db.get_number_of_people();
+    let refused = form(named("Louis", "Synthetic"), vec![birth]);
+    assert!(save(&mut db, refused).1.is_err());
+    assert_eq!(db.get_number_of_people(), people);
+}
+
 #[test]
 fn a_typed_name_is_split() {
     let split = |text: &str| {

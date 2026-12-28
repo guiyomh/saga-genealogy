@@ -1,6 +1,20 @@
-//! The scans in a PDF: a Saga addition (`port/notes.md`, M7). Some archives do not let a reader download the image of a record, only print it to a PDF, which holds the scan as the archive serves it: a JPEG file, whole, as an image object with the filter `DCTDecode`.
+//! The scans in a PDF: a Saga addition (`port/notes.md`, M7). Some archives do not let a reader download the image of a record, only print it to a PDF, which holds the scan as an image object. Two forms are read, neither of which loses anything:
 //!
-//! Only these JPEG images are read. Nothing is decoded, so nothing is lost; an encrypted file, or an image stored in another way, gives nothing.
+//! - a JPEG file, whole, with the filter `DCTDecode`: it is taken as it is;
+//! - the pixels themselves, in 8-bit gray or RGB, with the filter `FlateDecode`, as the printing of the archives of the Vendée makes them: they become a PNG file.
+//!
+//! The transparency of an image (its `SMask`) is left out: a scan has none, and the mask is not a scan. An encrypted file, or an image stored in another way, gives nothing.
+
+use std::collections::HashSet;
+use std::io::Read;
+
+/// An image of a PDF, as a file.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Scan {
+    /// The extension of its file name: "jpg" or "png".
+    pub extension: &'static str,
+    pub bytes: Vec<u8>,
+}
 
 /// Where `needle` first is in `bytes`, from `from`.
 fn find(bytes: &[u8], needle: &[u8], from: usize) -> Option<usize> {
@@ -50,12 +64,88 @@ fn stream(pdf: &[u8], start: usize, length: Option<usize>) -> Option<&[u8]> {
     Some(data.strip_suffix(b"\r").unwrap_or(data))
 }
 
-/// The JPEG images of a PDF, in the order of the file, each a whole JPEG file. The small ones beside a scan, such as the logo of the archive, are left out.
-pub fn jpeg_images(pdf: &[u8]) -> Vec<Vec<u8>> {
+/// The text after `key` in an object's dictionary, up to the next space or delimiter: "DeviceRGB" for "/ColorSpace /DeviceRGB"; none when it is not a name.
+fn name<'a>(dictionary: &'a str, key: &str) -> Option<&'a str> {
+    let (_, rest) = dictionary.split_once(key)?;
+    let rest = rest.trim_start().strip_prefix('/')?;
+    rest.split(|c: char| c.is_whitespace() || matches!(c, '/' | '>' | '[' | ']' | '<'))
+        .next()
+}
+
+/// The object that `key` refers to in a dictionary: 19 for "/SMask 19 0 R".
+fn reference(dictionary: &str, key: &str) -> Option<usize> {
+    let (_, rest) = dictionary.split_once(key)?;
+    rest.split_whitespace().next()?.parse().ok()
+}
+
+/// A PNG file of the pixels of an image compressed by `FlateDecode`; none when they are not in a form read here, or not as many as the image has.
+fn png_of(dictionary: &str, data: &[u8]) -> Option<Vec<u8>> {
+    let (color, channels) = match name(dictionary, "/ColorSpace")? {
+        "DeviceRGB" => (png::ColorType::Rgb, 3),
+        "DeviceGray" => (png::ColorType::Grayscale, 1),
+        _ => return None,
+    };
+    // `DecodeParms` tells of a predictor, `Decode` of other values for the colors.
+    if number(dictionary, "/BitsPerComponent") != Some(8) || dictionary.contains("/Decode") {
+        return None;
+    }
+    let width = u32::try_from(number(dictionary, "/Width")?).ok()?;
+    let height = u32::try_from(number(dictionary, "/Height")?).ok()?;
+    let size = u64::from(width)
+        .checked_mul(u64::from(height))?
+        .checked_mul(channels)?;
+    let mut pixels = Vec::new();
+    // One byte more than the image has shows data that is not its pixels, without unpacking all of it.
+    flate2::read::ZlibDecoder::new(data)
+        .take(size.checked_add(1)?)
+        .read_to_end(&mut pixels)
+        .ok()?;
+    if u64::try_from(pixels.len()) != Ok(size) {
+        return None;
+    }
+    let mut file = Vec::new();
+    let mut encoder = png::Encoder::new(&mut file, width, height);
+    encoder.set_color(color);
+    encoder.set_depth(png::BitDepth::Eight);
+    let mut writer = encoder.write_header().ok()?;
+    writer.write_image_data(&pixels).ok()?;
+    writer.finish().ok()?;
+    Some(file)
+}
+
+/// The image of an object, from its dictionary and its stream; none when it is not an image, or not in a form read here.
+fn scan(dictionary: &str, data: &[u8]) -> Option<Scan> {
+    if !dictionary.contains("/Image") {
+        return None;
+    }
+    // The filters, among the keys "/Decode" and "/DecodeParms".
+    let filters = dictionary.matches("Decode").count() - dictionary.matches("/Decode").count();
+    if filters != 1 {
+        return None;
+    }
+    if dictionary.contains("/DCTDecode") && data.starts_with(&[0xff, 0xd8]) {
+        return Some(Scan {
+            extension: "jpg",
+            bytes: data.to_vec(),
+        });
+    }
+    if dictionary.contains("/FlateDecode") {
+        return png_of(dictionary, data).map(|bytes| Scan {
+            extension: "png",
+            bytes,
+        });
+    }
+    None
+}
+
+/// The scans of a PDF, in the order of the file. The small images beside a scan, such as the logo of the archive, are left out.
+pub fn scans(pdf: &[u8]) -> Vec<Scan> {
     if find(pdf, b"/Encrypt", 0).is_some() {
         return Vec::new();
     }
-    let mut found: Vec<(usize, &[u8])> = Vec::new();
+    // The number of each image's object, its size in pixels, and the image.
+    let mut found: Vec<(Option<usize>, usize, Scan)> = Vec::new();
+    let mut masks = HashSet::new();
     let mut from = 0;
     let mut object = 0;
     while let Some(at) = find(pdf, b"stream", from) {
@@ -65,9 +155,9 @@ pub fn jpeg_images(pdf: &[u8]) -> Vec<Vec<u8>> {
         if !head.trim_ascii_end().ends_with(b">>") {
             continue;
         }
-        let head = match head.windows(4).rposition(|w| w == b" obj") {
-            Some(start) => &head[start..],
-            None => head,
+        let (before, head) = match head.windows(4).rposition(|w| w == b" obj") {
+            Some(start) => head.split_at(start),
+            None => (&head[..0], head),
         };
         let start = match &pdf[from..] {
             [b'\r', b'\n', ..] => from + 2,
@@ -80,29 +170,30 @@ pub fn jpeg_images(pdf: &[u8]) -> Vec<Vec<u8>> {
         };
         from = start + data.len();
         object = from;
-        let filters = dictionary.matches("Decode").count()
-            - dictionary.matches("DecodeParms").count()
-            - dictionary.matches("/Decode ").count()
-            - dictionary.matches("/Decode[").count();
-        if dictionary.contains("/Image")
-            && dictionary.contains("/DCTDecode")
-            && filters == 1
-            && data.starts_with(&[0xff, 0xd8])
-        {
+        masks.extend(reference(&dictionary, "/SMask"));
+        if let Some(scan) = scan(&dictionary, data) {
             let side = |key| number(&dictionary, key).unwrap_or_default();
-            found.push((side("/Width").saturating_mul(side("/Height")), data));
+            let size = side("/Width").saturating_mul(side("/Height"));
+            found.push((object_number(before), size, scan));
         }
     }
-    let largest = found
-        .iter()
-        .map(|(size, _)| *size)
-        .max()
-        .unwrap_or_default();
+    found.retain(|(object, _, _)| object.is_none_or(|o| !masks.contains(&o)));
+    let largest = found.iter().map(|(_, size, _)| *size).max();
+    let smallest = largest.unwrap_or_default() / 4;
     found
         .into_iter()
-        .filter(|(size, _)| *size >= largest / 4)
-        .map(|(_, data)| data.to_vec())
+        .filter(|(_, size, _)| *size >= smallest)
+        .map(|(_, _, scan)| scan)
         .collect()
+}
+
+/// The number of an object, from what is before its " obj": 19 for "19 0".
+fn object_number(before: &[u8]) -> Option<usize> {
+    let mut words = before
+        .rsplit(u8::is_ascii_whitespace)
+        .filter(|w| !w.is_empty());
+    let _generation = words.next()?;
+    std::str::from_utf8(words.next()?).ok()?.parse().ok()
 }
 
 #[cfg(test)]
@@ -114,6 +205,13 @@ mod tests {
         bytes.extend(data);
         bytes.extend(b"\nendstream\nendobj\n");
         bytes
+    }
+
+    fn jpeg(bytes: &[u8]) -> Scan {
+        Scan {
+            extension: "jpg",
+            bytes: bytes.to_vec(),
+        }
     }
 
     fn image(size: usize, filter: &str, length: &str, data: &[u8]) -> Vec<u8> {
@@ -139,16 +237,98 @@ mod tests {
             image(3000, "[/DCTDecode]", "12 0 R", second),
         ]
         .concat();
-        assert_eq!(jpeg_images(&pdf), [scan.to_vec(), second.to_vec()]);
+        assert_eq!(scans(&pdf), [jpeg(scan), jpeg(second)]);
     }
 
     #[test]
     fn nothing_without_a_jpeg_or_when_encrypted() {
-        assert!(jpeg_images(b"").is_empty());
-        assert!(jpeg_images(b"%PDF-1.7\nstream\n\xff\xd8").is_empty());
+        assert!(scans(b"").is_empty());
+        assert!(scans(b"%PDF-1.7\nstream\n\xff\xd8").is_empty());
         let mut pdf = image(300, "/DCTDecode", "4", b"\xff\xd8\xff\xd9");
-        assert_eq!(jpeg_images(&pdf).len(), 1);
+        assert_eq!(scans(&pdf).len(), 1);
         pdf.extend(b"trailer <</Encrypt 9 0 R>>");
-        assert!(jpeg_images(&pdf).is_empty());
+        assert!(scans(&pdf).is_empty());
+    }
+
+    /// The object `number`, an image of 2 x 2 pixels compressed by `FlateDecode`.
+    fn pixels(number: usize, entries: &str, pixels: &[u8]) -> Vec<u8> {
+        use std::io::Write;
+        let mut zlib = flate2::write::ZlibEncoder::new(Vec::new(), Default::default());
+        zlib.write_all(pixels).unwrap();
+        let data = zlib.finish().unwrap();
+        let mut bytes = format!(
+            "{number} 0 obj\n<<\n/Type /XObject\n/Subtype /Image\n/Width 2\n/Height 2\n/Filter /FlateDecode\n{entries}\n/Length {}\n>>\nstream\n",
+            data.len()
+        )
+        .into_bytes();
+        bytes.extend(data);
+        bytes.extend(b"\nendstream\nendobj\n");
+        bytes
+    }
+
+    fn decoded(png: &[u8]) -> (png::ColorType, Vec<u8>) {
+        let mut reader = png::Decoder::new(std::io::Cursor::new(png))
+            .read_info()
+            .unwrap();
+        let mut pixels = vec![0; reader.output_buffer_size().unwrap()];
+        let info = reader.next_frame(&mut pixels).unwrap();
+        assert_eq!((info.width, info.height), (2, 2));
+        (info.color_type, pixels)
+    }
+
+    #[test]
+    fn the_pixels_of_a_scan_become_a_png_without_its_mask() {
+        let rgb: Vec<u8> = (0..12).map(|n| n * 20).collect();
+        let mask = pixels(
+            19,
+            "/BitsPerComponent 8\n/ColorSpace /DeviceGray",
+            &[255; 4],
+        );
+        let scan = pixels(
+            5,
+            "/BitsPerComponent 8\n/ColorSpace /DeviceRGB\n/SMask 19 0 R",
+            &rgb,
+        );
+        // The mask is left out before the scan as after it.
+        for pdf in [[mask.clone(), scan.clone()].concat(), [scan, mask].concat()] {
+            let found = scans(&pdf);
+            assert_eq!(found.len(), 1);
+            assert_eq!(found[0].extension, "png");
+            assert_eq!(decoded(&found[0].bytes), (png::ColorType::Rgb, rgb.clone()));
+        }
+        let gray = pixels(
+            5,
+            "/BitsPerComponent 8\n/ColorSpace /DeviceGray",
+            &[0, 90, 180, 255],
+        );
+        assert_eq!(
+            decoded(&scans(&gray)[0].bytes),
+            (png::ColorType::Grayscale, vec![0, 90, 180, 255])
+        );
+    }
+
+    /// Never a wrong image: what is not read here gives nothing.
+    #[test]
+    fn pixels_in_another_form_give_nothing() {
+        let rgb = "/BitsPerComponent 8\n/ColorSpace /DeviceRGB";
+        for (entries, data) in [
+            (rgb, &[0; 11][..]),
+            (rgb, &[0; 13][..]),
+            (
+                "/BitsPerComponent 8\n/ColorSpace [/Indexed /DeviceRGB 1 8 0 R]",
+                &[0; 12][..],
+            ),
+            ("/BitsPerComponent 1\n/ColorSpace /DeviceGray", &[0; 4][..]),
+            (
+                "/BitsPerComponent 8\n/ColorSpace /DeviceRGB\n/DecodeParms 9 0 R",
+                &[0; 12][..],
+            ),
+            (
+                "/BitsPerComponent 8\n/ColorSpace /DeviceGray\n/Decode [1 0]",
+                &[0; 4][..],
+            ),
+        ] {
+            assert!(scans(&pixels(5, entries, data)).is_empty(), "{entries}");
+        }
     }
 }

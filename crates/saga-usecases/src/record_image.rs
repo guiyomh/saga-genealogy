@@ -157,7 +157,7 @@ fn record_title(db: &DbGeneric, citation: &Citation) -> Option<String> {
     (!title.is_empty()).then_some(title)
 }
 
-/// Write the scans of a PDF printed from an archive's site as JPEG files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one.
+/// Write the scans of a PDF printed from an archive's site as image files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one.
 pub(crate) fn pdf_media(
     db: &DbGeneric,
     citation: &Citation,
@@ -168,8 +168,8 @@ pub(crate) fn pdf_media(
         text: format!("{}: {text}", pdf.display()),
     };
     let bytes = std::fs::read(pdf).map_err(|error| failed(error.to_string()))?;
-    let images = crate::pdf_image::jpeg_images(&bytes);
-    if images.is_empty() {
+    let scans = crate::pdf_image::scans(&bytes);
+    if scans.is_empty() {
         return Err(failed(tr("no scan was found in it.")));
     }
     let paths = MediaPaths::of(db);
@@ -183,21 +183,21 @@ pub(crate) fn pdf_media(
     let stem = pdf.file_stem().unwrap_or_default().to_string_lossy();
     let mut found = Vec::new();
     let mut number = 1;
-    for image in images {
+    for scan in scans {
         let file = loop {
             let name = match number {
-                1 => format!("{stem}.jpg"),
-                n => format!("{stem}-{n}.jpg"),
+                1 => format!("{stem}.{}", scan.extension),
+                n => format!("{stem}-{n}.{}", scan.extension),
             };
             number += 1;
             let file = image_path(&paths, link, &name);
             match std::fs::read(&file) {
-                Ok(there) if there == image => break file,
+                Ok(there) if there == scan.bytes => break file,
                 Ok(_) => continue,
                 Err(_) if file.exists() => continue,
                 Err(_) => {}
             }
-            write_file(&file, &image)
+            write_file(&file, &scan.bytes)
                 .map_err(|error| failed(format!("{}: {error}", file.display())))?;
             break file;
         };
