@@ -49,7 +49,7 @@ Pour vérifier vous-même, choisissez **Rechercher les mises à jour…**, dans 
 1. Saga montre ce que la nouvelle version change. Cliquez sur **Télécharger pour Mac**, **Télécharger pour Windows** ou **Télécharger pour Linux** : le fichier arrive dans votre navigateur.
 2. Suivez les étapes affichées. Saga n'installe rien lui-même.
 
-La recherche existe à partir de la version qui suit la 0.3.0. Avec une version plus ancienne, ou si vous préférez faire sans : les [Nouveautés](../../../CHANGELOG.fr.md) disent ce que chaque version change ; fermez Saga, téléchargez la nouvelle version et installez-la comme la première fois, par-dessus l'ancienne : sur Mac, choisissez **Remplacer**. Vos arbres et vos réglages sont gardés.
+La recherche existe à partir de la version 0.3.0. Avec une version plus ancienne, ou si vous préférez faire sans : les [Nouveautés](../../../CHANGELOG.fr.md) disent ce que chaque version change ; fermez Saga, téléchargez la nouvelle version et installez-la comme la première fois, par-dessus l'ancienne : sur Mac, choisissez **Remplacer**. Vos arbres et vos réglages sont gardés.
 
 Si vous [travaillez à plusieurs](a-plusieurs.md) sur un arbre, mettez à jour tous les ordinateurs : il leur faut la même version.
 

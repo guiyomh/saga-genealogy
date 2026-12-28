@@ -4,15 +4,12 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Next version
-
-- **Saga tells you when a new version is out.** **Check for Updates…**, in the Saga menu on a Mac and in the menu ••• at the foot of the left column everywhere, says what the new version changes, downloads the right file in your browser and shows the steps to install it.
-- Saga can also check by itself, once a day, at the start: it asks you once, and does nothing before you say yes. A notice in the left column then announces the new version; its cross hides it until the next one. The choice is in the Preferences, on the **General** page. Nothing of your tree is sent.
-
 ## 0.3.0 (December 2026)
 
 Your trees, settings and filters of version 0.2.0 are kept as they are. If several computers share a tree, update them all: they need the same version of Saga.
 
+- **Saga tells you when a new version is out.** **Check for Updates…**, in the Saga menu on a Mac and in the menu ••• at the foot of the left column everywhere, says what the new version changes, downloads the right file in your browser and shows the steps to install it.
+- Saga can also check by itself, once a day, at the start: it asks you once, and does nothing before you say yes. A notice in the left column then announces the new version; its cross hides it until the next one. The choice is in the Preferences, on the **General** page. Nothing of your tree is sent.
 - The browser extension now talks **directly to Saga**. On the page of a person, in an online tree, it tells you whether they are already in your tree and what that source says more. One click sends them to Saga, which offers to enrich their record or to create it, with their parents, spouses, children, photographs and records; nothing is written before you agree. To begin, open **Tools**, then **Link the browser**. Recording several people into a file is still there, under the name of "trace".
 - It takes **any tree you can read** on a supported site, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file too and lets you choose what you take. Update the extension (0.3.0).
 - It reads people from **several sites of online trees**: the guide lists them.
