@@ -39,7 +39,7 @@ Un arbre importé peut contenir des médias qui ne sont que des adresses web. Da
 
 ## Récupérer les personnes et les images de Geneanet
 
-L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome prend ce que dit Geneanet d'une personne, dans votre arbre ou dans un autre que vous pouvez consulter : ses dates, ses lieux, ses parents, conjoints et enfants, ses photos et ses actes. Elle le fait de deux façons : envoyer la personne à Saga tout de suite, ou enregistrer une trace de plusieurs personnes, à trier plus tard.
+L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun acte. L'extension de Saga pour Firefox et Chrome prend ce que dit un arbre en ligne d'une personne, dans votre arbre ou dans un autre que vous pouvez consulter : ses dates, ses lieux, ses parents, conjoints et enfants, ses photos et ses actes. Elle le fait de deux façons : envoyer la personne à Saga tout de suite, ou enregistrer une trace de plusieurs personnes, à trier plus tard. Le site pris en charge aujourd'hui est Geneanet.
 
 **Installer l'extension**
 
@@ -55,8 +55,8 @@ Tout se passe sur votre ordinateur, rien ne passe par Internet. **Ne plus relier
 
 **Envoyer une personne à Saga**
 
-1. Ouvrez votre arbre dans Saga. Sur Geneanet, ouvrez la fiche d'une personne, ou cliquez sur elle dans la vue **Arbre**.
-2. Cliquez sur l'icône de Saga. L'extension dit si la personne est déjà dans votre arbre, et ce que Geneanet en dit de plus.
+1. Ouvrez votre arbre dans Saga. Dans l'arbre en ligne, ouvrez la fiche d'une personne, ou cliquez sur elle dans la vue **Arbre**.
+2. Cliquez sur l'icône de Saga. L'extension dit si la personne est déjà dans votre arbre, et ce que cette source en dit de plus.
 3. Cliquez sur **Enrichir sa fiche dans Saga** ou **Créer sa fiche dans Saga**.
 4. Dans Saga, vérifiez de qui il s'agit : **Choisir une autre fiche…** corrige une erreur. Cochez ce que vous reprenez, et parmi sa famille les personnes à créer.
 5. Cliquez sur **Enrichir la fiche** ou **Créer la personne**. Rien n'est écrit avant. **Annuler l'ajout** reprend tout.

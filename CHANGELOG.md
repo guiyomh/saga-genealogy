@@ -6,10 +6,9 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
-- The extension now talks **directly to Saga**. On the page of a person on Geneanet, it tells you whether they are already in your tree and what Geneanet says more. One click sends them to Saga, which offers to enrich their record or to create it, with their parents, spouses, children, photographs and records; nothing is written before you agree. To begin, open **Tools**, then **Link the browser**. Recording several people into a file is still there, under the name of "trace".
-- The extension also reads a person's own **page**, no longer the Tree view alone.
-- The Geneanet extension takes **any tree you can read**, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file and lets you choose what you take. Update the extension (0.3.0).
-- The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
+- The browser extension now talks **directly to Saga**. On the page of a person, in an online tree, it tells you whether they are already in your tree and what that source says more. One click sends them to Saga, which offers to enrich their record or to create it, with their parents, spouses, children, photographs and records; nothing is written before you agree. To begin, open **Tools**, then **Link the browser**. Recording several people into a file is still there, under the name of "trace".
+- It takes **any tree you can read** on a supported site, no longer yours alone. It also keeps what the page says of the people: dates, places, occupation, parents, spouses and children. **Compare with another tree** reads its file too and lets you choose what you take. Update the extension (0.3.0).
+- It also exists for **Chrome**, and has a new name. If a site refuses an image, it remembers it after a restart and waits for you to click **Try again**.
 - **The record of a marriage, a civil union or any other union is about both spouses.** The frame you draw for one stands for the other: the image names both, and each sheet shows the record cropped to the frame. Frames already drawn count too.
 - What is attached to a union itself, such as a photograph of the couple, appears on the sheet of both spouses, and no longer on the family's page only.
 
