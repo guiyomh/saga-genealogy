@@ -50,6 +50,7 @@ use crate::records::editor::frame::{EditorEvent, frame, header};
 use crate::records::editor::picker::Picker;
 use crate::records::editor::rows::FieldRows;
 use crate::records::editor::sections::{RefList, SectionRequest, Sections, TagField};
+use crate::records::event_sources::forget_media;
 use crate::records::record_editor::cells::{
     address_get, address_set, gid_of, label_of, placename_get, placename_set, placeref_get,
     placeref_set, reporef_get, reporef_set, srcattr_get, srcattr_set, url_get, url_set,
@@ -723,6 +724,23 @@ impl RecordEditor {
         {
             o.media_list = stored.media_list;
             self.picture = picture_of(db, &self.base, cx);
+        }
+        cx.notify();
+    }
+
+    /// A media object was deleted from the tree: saving must not refer to it again.
+    pub(crate) fn forget_media(&mut self, db: &DbGeneric, media: &str, cx: &mut Context<Self>) {
+        for list in self.refs.iter_mut().filter(|r| r.key == ObjKey::Media) {
+            list.items.retain(|(handle, _)| handle != media);
+        }
+        match &mut self.base {
+            Record::Source(o) => forget_media(&mut o.media_list, media),
+            Record::Place(o) => forget_media(&mut o.media_list, media),
+            Record::Citation(o) => {
+                forget_media(&mut o.media_list, media);
+                self.picture = picture_of(db, &self.base, cx);
+            }
+            Record::Repository(_) | Record::Note(_) => {}
         }
         cx.notify();
     }

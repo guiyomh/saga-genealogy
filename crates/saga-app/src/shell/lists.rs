@@ -131,50 +131,7 @@ impl Workspace {
         }
         match event {
             ListEvent::Delete(ObjKey::Event, handle) => self.delete_event(handle, window, cx),
-            ListEvent::Delete(key, handle) => {
-                let key = *key;
-                let handle = handle.clone();
-                match saga_usecases::delete::delete_question(&tree.db, key, &handle) {
-                    None => {}
-                    Some(saga_usecases::delete::DeleteQuestion::Refused { title, text }) => {
-                        drop(window.prompt(
-                            PromptLevel::Critical,
-                            &title,
-                            Some(&text),
-                            &[tr("Close").as_str()],
-                            cx,
-                        ));
-                    }
-                    Some(saga_usecases::delete::DeleteQuestion::Ask {
-                        title,
-                        text,
-                        button,
-                    }) => {
-                        let answer = window.prompt(
-                            PromptLevel::Warning,
-                            &title,
-                            Some(&text),
-                            &[button.as_str(), tr("Cancel").as_str()],
-                            cx,
-                        );
-                        cx.spawn_in(window, async move |this, cx| {
-                            if answer.await == Ok(0) {
-                                let _ = this.update_in(cx, |this, window, cx| {
-                                    if let Some(tree) = &mut this.tree {
-                                        let result = saga_usecases::delete::delete_object(
-                                            &mut tree.db,
-                                            key,
-                                            &handle,
-                                        );
-                                        this.saved(result, window, cx);
-                                    }
-                                });
-                            }
-                        })
-                        .detach();
-                    }
-                }
-            }
+            ListEvent::Delete(key, handle) => self.ask_delete(*key, handle, window, cx),
             ListEvent::AddFiles => {
                 let paths = cx.prompt_for_paths(PathPromptOptions {
                     files: true,
@@ -196,6 +153,61 @@ impl Workspace {
             }
             _ => {}
         }
+    }
+
+    /// Delete a record that is not a person, a family or an event, after the question of `saga_usecases::delete::delete_question`: from its list, or from the media editor.
+    pub(super) fn ask_delete(
+        &mut self,
+        key: ObjKey,
+        handle: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use saga_usecases::delete::{DeleteQuestion, delete_object, delete_question};
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        let (title, text, button) = match delete_question(&tree.db, key, handle) {
+            None => return,
+            Some(DeleteQuestion::Refused { title, text }) => {
+                drop(window.prompt(
+                    PromptLevel::Critical,
+                    &title,
+                    Some(&text),
+                    &[tr("Close").as_str()],
+                    cx,
+                ));
+                return;
+            }
+            Some(DeleteQuestion::Ask {
+                title,
+                text,
+                button,
+            }) => (title, text, button),
+        };
+        let answer = window.prompt(
+            PromptLevel::Warning,
+            &title,
+            Some(&text),
+            &[button.as_str(), tr("Cancel").as_str()],
+            cx,
+        );
+        let handle = handle.to_owned();
+        cx.spawn_in(window, async move |this, cx| {
+            if answer.await == Ok(0) {
+                let _ = this.update_in(cx, |this, window, cx| {
+                    let Some(tree) = &mut this.tree else {
+                        return;
+                    };
+                    let result = delete_object(&mut tree.db, key, &handle);
+                    if result.is_ok() && key == ObjKey::Media {
+                        this.media_deleted(&handle, window, cx);
+                    }
+                    this.saved(result, window, cx);
+                });
+            }
+        })
+        .detach();
     }
 
     /// Open an object from a list: its editor when the tree can be written, else its view.

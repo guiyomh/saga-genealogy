@@ -55,6 +55,8 @@ pub enum MediaRequest {
     Preferences,
     /// Add images to the record of this citation.
     AddImages(Handle, Vec<PathBuf>),
+    /// Delete the media, after a question.
+    Delete(Handle),
 }
 
 /// An image shown: its file, its media object (`None` for a new one) and its name among them.
@@ -549,6 +551,23 @@ impl Render for MediaEditor {
             |this: &mut Self| this.private = !this.private,
             cx,
         );
+        // The reading keeps its text until it is left: no deletion under it.
+        let deleted = self.base.handle.clone().filter(|_| self.reading.is_none());
+        let head = div()
+            .flex()
+            .items_center()
+            .gap_3()
+            .when_some(deleted, |d, handle| {
+                d.child(
+                    link("media-delete", tr("Delete…"))
+                        .debug_selector(|| "media-delete".to_owned())
+                        .on_click(cx.listener(move |_, _, _, cx| {
+                            cx.emit(MediaRequest::Delete(handle.clone()))
+                        })),
+                )
+            })
+            .child(head)
+            .into_any_element();
         let expanded = self.picture.read(cx).expanded;
         let side = div()
             .w(px(FIELDS))

@@ -435,6 +435,7 @@ impl Workspace {
             return;
         };
         match request {
+            MediaRequest::Delete(handle) => self.ask_delete(ObjKey::Media, handle, window, cx),
             MediaRequest::Keep(texts) => {
                 let result = transcription::keep_all(&mut tree.db, texts);
                 if self.saved(result, window, cx) {

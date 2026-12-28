@@ -156,6 +156,17 @@ On a group photograph, open the image and frame each person: Saga will know who 
 
 The record of a union is about two people: frame it once, for either spouse, and the frame stands for both. The image names both, and each sheet shows the record cropped to the frame. Saga knows that an image is a record by its source, or by its tag "Record" when it has none; on a photograph of the wedding, each keeps their own frame.
 
+### Take an image off an event, or delete it
+
+If you added an image to the wrong event:
+
+1. On the person's sheet, open the event with the pencil.
+2. Under **Source**, each image already saved has its line. Click **Take off** beside it, then save.
+
+The source stays, so does the image, and the other events that show it do not change, even when they have the same source: the event then gets its own copy of the citation, without the image.
+
+To take a media out of the whole tree, open it with **Edit the media** and click **Delete…**, at the top. Saga first says what uses it. **Undo** brings it back, and the file stays on your computer.
+
 ## Where the images are
 
 Saga does not copy the files you add: it remembers where they are. **If you move or rename a file, Saga no longer finds it.** In **Media**, the filter **File not found** shows those that are missing.
