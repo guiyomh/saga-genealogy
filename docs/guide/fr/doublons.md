@@ -12,13 +12,16 @@ Les doublons arrivent surtout après un import, ou quand deux branches se rejoig
 
 ![Les paires de personnes à examiner](../images/fr/duplicate-people.webp)
 
-4. Cliquez sur **Comparer et fusionner…**. En haut, choisissez la personne à garder comme base ; les lignes en couleur sont celles qui diffèrent.
-5. Pour les évènements, les sources et les médias de l'autre personne, choisissez **+ Ajouter** ou **Ignorer**. Quand Saga écrit **doublon ?**, c'est souvent le même évènement, et **Ignorer** évite de l'avoir deux fois. Saga choisit **Ignorer** de lui-même quand l'évènement gardé dit déjà tout ; sinon, par exemple si l'autre a sa propre source, comparez et choisissez.
-6. Cliquez sur **Fusionner**.
+4. Cliquez sur **Comparer et fusionner…**. En haut, choisissez la **Fiche gardée**. Chaque fiche garde sa colonne ; les lignes en couleur sont celles qui diffèrent.
+5. Sur chaque ligne qui a des boutons, choisissez ce que vous gardez : le nom, l'identifiant, la naissance, le décès… Pour la naissance et le décès, Saga choisit d'avance la date la plus précise. Un seul évènement reste, avec les sources, les notes et les médias des deux ; si la date ou le lieu lui manque, il le prend à l'autre. La date que vous écartez n'est pas gardée : si vous hésitez, choisissez **Garder les deux**.
+6. Sous **Les autres informations**, décochez ce que vous ne voulez pas reprendre de l'autre fiche. Quand Saga écrit **doublon ?**, c'est souvent le même évènement : décochez-le pour ne pas l'avoir deux fois. Saga le décoche de lui-même quand la fiche gardée dit déjà tout.
+7. Lisez **Après la fusion**, en bas, puis cliquez sur **Fusionner**.
 
 ![La comparaison de deux personnes](../images/fr/merge-people.webp)
 
 Les parents, conjoints et enfants des deux personnes sont rattachés à celle qui reste, et le nom écarté devient un autre nom.
+
+La fusion de deux familles se fait de la même façon : le mariage s'y choisit comme ici la naissance.
 
 Pour fusionner deux personnes que Saga n'a pas rapprochées, ouvrez la fiche de l'une d'elles, cliquez sur **•••**, puis sur **Fusionner avec…**. C'est parfois nécessaire : « Jean-Baptiste » et « Jean Baptiste », par exemple, ne sont pas toujours rapprochés.
 

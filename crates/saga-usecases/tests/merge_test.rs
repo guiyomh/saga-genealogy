@@ -10,10 +10,14 @@ use saga_date::Date;
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_model::event::Event;
+use saga_model::eventref::EventRef;
+use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_usecases::edit::SaveError;
-use saga_usecases::merge::{self, FamilyMerge, ItemKind, PersonMerge, Side};
+use saga_usecases::merge::{
+    self, FamilyField, FamilyMerge, ItemKind, Keep, PersonField, PersonMerge, Side,
+};
 
 fn person(db: &DbGeneric, saga_id: &str) -> Person {
     db.get_from_saga_id::<Person>(saga_id).unwrap().unwrap()
@@ -81,7 +85,11 @@ fn the_choices_follow_the_base() {
     let (a, b) = (person(&db, "I1370"), person(&db, "I1371"));
     let mut m = PersonMerge::new(&db, &h(&a), &h(&b)).unwrap();
     let lines = m.lines();
-    assert_eq!(lines[0].choice, Some(Side::First), "the names differ");
+    assert_eq!(
+        lines[0].choice,
+        Some(Keep::One(Side::First)),
+        "the names differ"
+    );
     assert_eq!(lines[1].choice, None, "the same gender");
     assert!(lines[0].differ && !lines[1].differ);
     m.set_base(Side::Second);
@@ -89,7 +97,7 @@ fn the_choices_follow_the_base() {
         (m.name, m.gender, m.saga_id),
         (Side::Second, Side::Second, Side::Second)
     );
-    m.choose(merge::PersonField::Name, Side::First);
+    m.choose(PersonField::Name, Keep::One(Side::First));
     let (phoenix, titanic) = m.prepared();
     assert_eq!(phoenix.handle, b.handle);
     assert_eq!(
@@ -101,53 +109,208 @@ fn the_choices_follow_the_base() {
     assert!(m.items().iter().any(|i| i.kind == ItemKind::Citation));
 }
 
-/// A person merge with an ignored event: the event ignored stays in the tree, unlinked; the event added moves to the person kept; one undo brings both people back.
+/// The handle of the event `at` of the list of a person, for their birth or death.
+fn vital(p: &Person, at: i64) -> String {
+    event_handles(p)[usize::try_from(at).unwrap()].clone()
+}
+
+/// The births and the deaths both people have are chosen on their lines and are not among the items to take or leave. Both births kept, the one of the person that goes is one more event, as Gramps' merge does; the deaths united, one stays. One undo brings both people and the events back.
 #[test]
-fn merge_with_an_ignored_event_then_undo() {
+fn keep_both_births_and_one_death_then_undo() {
     let mut db = example_db();
-    let (kept, gone) = (person(&db, "I1469"), person(&db, "I1481"));
-    let gone_events = event_handles(&gone);
+    let (kept, gone) = (person(&db, "I0569"), person(&db, "I1491"));
+    let (birth, death) = (
+        vital(&kept, kept.birth_ref_index),
+        vital(&kept, kept.death_ref_index),
+    );
+    let (other_birth, other_death) = (
+        vital(&gone, gone.birth_ref_index),
+        vital(&gone, gone.death_ref_index),
+    );
     let mut m = PersonMerge::new(&db, &h(&kept), &h(&gone)).unwrap();
-    let events: Vec<(usize, String)> = m
-        .items()
-        .iter()
-        .enumerate()
-        .filter(|(_, i)| i.kind == ItemKind::Event)
-        .map(|(n, i)| (n, i.label.clone()))
-        .collect();
-    assert_eq!(events.len(), 2);
-    assert!(events[0].1.starts_with("Birth") && events[1].1.starts_with("Death"));
-    m.set_add(events[1].0, false);
+    assert!(
+        m.items()
+            .iter()
+            .filter(|i| i.kind == ItemKind::Event)
+            .all(|i| i.on_its_line)
+    );
+    assert!(m.records().contains(&other_death), "held while merging");
+    m.choose(PersonField::Birth, Keep::Both);
+    m.choose(PersonField::Death, Keep::One(Side::First));
+    let lines = m.lines();
+    assert_eq!(lines[3].choice, Some(Keep::Both));
+    assert_eq!(lines[4].choice, Some(Keep::One(Side::First)));
+    let undo = db.get_undodb().undo_count();
     let merged = m.execute(&mut db).unwrap();
     assert_eq!(merged.kept, h(&kept));
     assert_eq!(merged.message, "Merge Person");
     assert!(merged.warning.is_none());
+    assert_eq!(db.get_undodb().undo_count(), undo + 1, "one transaction");
 
     assert!(!db.has_handle(ObjKey::Person, &h(&gone)));
     let after = db.get_person_from_handle(&h(&kept)).unwrap();
-    let after_events = event_handles(&after);
-    assert!(after_events.contains(&gone_events[0]), "the birth added");
-    assert!(!after_events.contains(&gone_events[1]), "the death ignored");
+    assert_eq!(vital(&after, after.birth_ref_index), birth);
+    assert_eq!(vital(&after, after.death_ref_index), death);
+    assert!(event_handles(&after).contains(&other_birth));
+    assert!(!event_handles(&after).contains(&other_death));
+    assert!(!db.has_handle(ObjKey::Event, &other_death), "united");
     assert!(
-        db.has_handle(ObjKey::Event, &gone_events[1]),
-        "kept in the tree"
-    );
-    assert!(
-        db.find_backlink_handles(&gone_events[1], None).is_empty(),
-        "and unlinked"
-    );
-    assert!(
-        after.attribute_list.iter().any(|a| a.value == "I1481"),
+        after.attribute_list.iter().any(|a| a.value == "I1491"),
         "Merged Gramps ID"
     );
 
     assert!(db.undo().unwrap());
-    let back = db.get_person_from_handle(&h(&gone)).unwrap();
-    assert_eq!(event_handles(&back), gone_events);
+    assert_eq!(db.get_person_from_handle(&h(&gone)).unwrap(), gone);
     assert_eq!(db.get_person_from_handle(&h(&kept)).unwrap(), kept);
+    assert!(db.has_handle(ObjKey::Event, &other_death));
 }
 
-/// Merge into I1469 a second record of them whose birth is changed by `edit`, and give the "+ Add" the dialog starts with for the birth, its "duplicate?", and the number of births after the merge.
+/// Two records of one invented person, each with a birth made by `edit`.
+fn two_births(edit: [fn(&mut Event); 2]) -> (DbGeneric, [String; 2], [String; 2]) {
+    let mut db = example_db();
+    let mut txn = db.transaction_begin("", true);
+    let mut births = Vec::new();
+    let mut people = Vec::new();
+    for edit in edit {
+        let mut birth = Event::new();
+        birth.set_type(EventType::Birth);
+        edit(&mut birth);
+        let birth = db.add(&mut birth, &mut txn, true).unwrap();
+        let mut reference = EventRef::new();
+        reference.r#ref = Some(birth.clone());
+        let mut person = Person::new();
+        person.event_ref_list = vec![reference];
+        person.birth_ref_index = 0;
+        people.push(db.add(&mut person, &mut txn, true).unwrap());
+        births.push(birth);
+    }
+    db.transaction_commit(&mut txn).unwrap();
+    (db, people.try_into().unwrap(), births.try_into().unwrap())
+}
+
+/// The birth with the most precise date is chosen at first, whoever the base is. It takes what is missing in it, the place here, and the sources and notes of the other, which leaves the tree.
+#[test]
+fn the_most_precise_birth_takes_in_the_other() {
+    let (mut db, people, births) = two_births([
+        |e| {
+            e.date = Date::from_ymd(1912, 0, 0);
+            e.place = "nantes".to_owned();
+            e.description = "At home".to_owned();
+            e.citation_list = vec!["census".to_owned()];
+            e.note_list = vec!["note".to_owned()];
+        },
+        |e| {
+            e.date = Date::from_ymd(1912, 3, 14);
+            e.citation_list = vec!["record".to_owned()];
+        },
+    ]);
+    let mut m = PersonMerge::new(&db, &people[0], &people[1]).unwrap();
+    for base in [Side::Second, Side::First] {
+        m.set_base(base);
+        assert_eq!(m.lines()[3].choice, Some(Keep::One(Side::Second)));
+    }
+    assert_eq!(
+        m.lines()[3].hint.as_deref(),
+        Some(
+            "The place, missing here, is taken from the other record. The sources, notes and media of both are combined."
+        )
+    );
+    assert_eq!(m.preview().event_ref_list.len(), 1);
+    let after = |m: &PersonMerge| m.events_after()[0].1.clone();
+    assert_eq!(after(&m), "1912-03-14");
+    m.choose(PersonField::Birth, Keep::Both);
+    assert_eq!(after(&m), "1912 and 1912-03-14");
+    m.choose(PersonField::Birth, Keep::One(Side::Second));
+    m.execute(&mut db).unwrap();
+    let after = db.get_person_from_handle(&people[0]).unwrap();
+    assert_eq!(event_handles(&after), [births[1].clone()]);
+    assert_eq!(after.birth_ref_index, 0);
+    assert!(!db.has_handle(ObjKey::Event, &births[0]));
+    let birth = db.get_event_from_handle(&births[1]).unwrap();
+    assert_eq!(birth.date, Date::from_ymd(1912, 3, 14));
+    assert_eq!(birth.place, "nantes");
+    assert_eq!(birth.description, "At home");
+    assert_eq!(birth.citation_list, ["record", "census"]);
+    assert_eq!(birth.note_list, ["note"]);
+}
+
+/// The user's choice wins over the most precise date, and stays when the base changes.
+#[test]
+fn the_birth_chosen_stays() {
+    let (mut db, people, births) = two_births([
+        |e| e.date = Date::from_ymd(1912, 0, 0),
+        |e| e.date = Date::from_ymd(1913, 3, 14),
+    ]);
+    let mut m = PersonMerge::new(&db, &people[0], &people[1]).unwrap();
+    m.choose(PersonField::Birth, Keep::One(Side::First));
+    m.set_base(Side::Second);
+    assert_eq!(m.lines()[3].choice, Some(Keep::One(Side::First)));
+    m.execute(&mut db).unwrap();
+    let after = db.get_person_from_handle(&people[1]).unwrap();
+    assert_eq!(event_handles(&after), [births[0].clone()]);
+    let birth = db.get_event_from_handle(&births[0]).unwrap();
+    assert_eq!(birth.date, Date::from_ymd(1912, 0, 0));
+}
+
+/// Two births that read the same leave nothing to choose, and become one. Two descriptions that differ are shown, since one of them is lost.
+#[test]
+fn births_that_read_the_same_are_united() {
+    let (mut db, people, _) = two_births([
+        |e| e.date = Date::from_ymd(1912, 3, 14),
+        |e| e.date = Date::from_ymd(1912, 3, 14),
+    ]);
+    let m = PersonMerge::new(&db, &people[0], &people[1]).unwrap();
+    let line = &m.lines()[3];
+    assert_eq!(
+        (line.differ, line.choice, line.hint.clone()),
+        (false, None, None)
+    );
+    m.execute(&mut db).unwrap();
+    let after = db.get_person_from_handle(&people[0]).unwrap();
+    assert_eq!(after.event_ref_list.len(), 1);
+
+    let (db, people, _) = two_births([
+        |e| e.description = "At home".to_owned(),
+        |e| e.description = "At the hospital".to_owned(),
+    ]);
+    let m = PersonMerge::new(&db, &people[0], &people[1]).unwrap();
+    let line = &m.lines()[3];
+    assert_eq!(
+        (line.first.as_str(), line.second.as_str()),
+        ("At home", "At the hospital")
+    );
+    assert!(line.choice.is_some());
+}
+
+/// A birth that only one of the two has goes to the person kept, without a choice.
+#[test]
+fn a_birth_on_one_side_is_taken() {
+    let (mut db, people, births) = two_births([
+        |e| e.date = Date::from_ymd(1912, 0, 0),
+        |e| e.date = Date::from_ymd(1912, 3, 14),
+    ]);
+    let mut first = db.get_person_from_handle(&people[0]).unwrap();
+    first.event_ref_list.clear();
+    first.birth_ref_index = -1;
+    let mut txn = db.transaction_begin("", true);
+    db.commit(&mut first, &mut txn, None);
+    db.transaction_commit(&mut txn).unwrap();
+    let mut m = PersonMerge::new(&db, &people[0], &people[1]).unwrap();
+    assert_eq!(m.lines()[3].choice, None);
+    assert!(!m.items()[0].on_its_line);
+    assert_eq!(
+        m.events_after(),
+        [("Birth".to_owned(), "1912-03-14".to_owned())]
+    );
+    m.set_add(0, false);
+    assert!(m.events_after().is_empty(), "left out");
+    m.set_add(0, true);
+    m.execute(&mut db).unwrap();
+    let after = db.get_person_from_handle(&people[0]).unwrap();
+    assert_eq!(vital(&after, after.birth_ref_index), births[1]);
+}
+
+/// Merge into I1469 a second record of them whose birth is changed by `edit`, and give whether the dialog takes the birth at first, its "duplicate?", and the number of births after the merge.
 fn merge_a_second_record(edit: impl FnOnce(&mut Event)) -> (bool, bool, usize) {
     let mut db = example_db();
     let mut kept = person(&db, "I1469");
@@ -167,7 +330,8 @@ fn merge_a_second_record(edit: impl FnOnce(&mut Event)) -> (bool, bool, usize) {
     let mut reference = kept.event_ref_list[0].clone();
     reference.r#ref = Some(birth_handle);
     second.event_ref_list = vec![reference];
-    second.birth_ref_index = 0;
+    // Not said to be their birth: it is then an event like any other, without a line of its own.
+    second.birth_ref_index = -1;
     let second = db.add(&mut second, &mut txn, true).unwrap();
     db.commit(&mut kept, &mut txn, None);
     db.transaction_commit(&mut txn).unwrap();
@@ -251,7 +415,7 @@ fn merge_two_families() {
     let m = FamilyMerge::new(&db, &h(&kept), &h(&gone)).unwrap();
     let lines = m.lines();
     assert_eq!(lines[0].choice, None, "the same father");
-    assert_eq!(lines[1].choice, Some(Side::First), "two mothers");
+    assert_eq!(lines[1].choice, Some(Keep::One(Side::First)), "two mothers");
     assert!(
         m.parents_warning()
             .is_some_and(|w| w.contains("two mothers"))
@@ -273,11 +437,46 @@ fn merge_two_families() {
     assert_eq!(db.get_family_from_handle(&h(&gone)).unwrap(), gone);
 }
 
+/// The two families, each with a marriage on its line: one stays, in the undo step of the merge, which restores both families and the marriage that went.
+#[test]
+fn merge_two_families_and_their_marriages() {
+    let mut db = example_db();
+    let (kept, gone) = (family(&db, "F0079"), family(&db, "F0073"));
+    let gone_event = gone.event_ref_list[0].r#ref.clone().unwrap();
+    let kept_event = kept.event_ref_list[0].r#ref.clone().unwrap();
+    let mut m = FamilyMerge::new(&db, &h(&kept), &h(&gone)).unwrap();
+    assert!(m.items()[0].on_its_line);
+    m.choose(FamilyField::Marriage, Keep::Both);
+    assert_eq!(m.preview().event_ref_list.len(), 2);
+    m.choose(FamilyField::Marriage, Keep::One(Side::Second));
+    assert_eq!(m.preview().event_ref_list.len(), 1);
+    let undo = db.get_undodb().undo_count();
+    m.execute(&mut db).unwrap();
+    assert_eq!(db.get_undodb().undo_count(), undo + 1, "one transaction");
+    let after = db.get_family_from_handle(&h(&kept)).unwrap();
+    assert_eq!(after.event_ref_list.len(), 1);
+    assert_eq!(after.event_ref_list[0].r#ref.as_ref(), Some(&gone_event));
+    assert!(!db.has_handle(ObjKey::Event, &kept_event));
+    assert!(db.undo().unwrap());
+    assert_eq!(db.get_family_from_handle(&h(&gone)).unwrap(), gone);
+    assert_eq!(db.get_family_from_handle(&h(&kept)).unwrap(), kept);
+    assert!(db.has_handle(ObjKey::Event, &kept_event));
+}
+
 /// A family merge with its event ignored: the event stays in the tree, unlinked, and one undo restores both families.
 #[test]
 fn merge_two_families_with_an_ignored_event() {
     let mut db = example_db();
-    let (kept, gone) = (family(&db, "F0079"), family(&db, "F0073"));
+    let (kept, mut gone) = (family(&db, "F0079"), family(&db, "F0073"));
+    // Banns: an event without a line of its own.
+    let mut event = db
+        .get_event_from_handle(gone.event_ref_list[0].r#ref.as_ref().unwrap())
+        .unwrap();
+    event.set_type(EventType::MarrBanns);
+    let mut txn = db.transaction_begin("", true);
+    db.commit(&mut event, &mut txn, None);
+    db.commit(&mut gone, &mut txn, None);
+    db.transaction_commit(&mut txn).unwrap();
     let gone_event = gone.event_ref_list[0].r#ref.clone().unwrap();
     let mut m = FamilyMerge::new(&db, &h(&kept), &h(&gone)).unwrap();
     let i = m

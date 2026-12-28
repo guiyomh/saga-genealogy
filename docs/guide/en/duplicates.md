@@ -12,13 +12,16 @@ Duplicates mostly come from an import, or appear when two branches meet. Saga lo
 
 ![The pairs of people to examine](../images/en/duplicate-people.webp)
 
-4. Click **Compare and merge…**. At the top, choose the person to keep as the base; the coloured lines are those that differ.
-5. For the events, sources and media of the other person, choose **+ Add** or **Ignore**. When Saga writes **duplicate?**, it is often the same event, and **Ignore** avoids having it twice. Saga chooses **Ignore** by itself when the event kept already says everything; otherwise, for example when the other has a source of its own, compare and choose.
-6. Click **Merge**.
+4. Click **Compare and merge…**. At the top, choose the **Record kept**. Each record keeps its column; the coloured lines are those that differ.
+5. On each line that has buttons, choose what you keep: the name, the ID, the birth, the death… For the birth and the death, Saga chooses the most precise date beforehand. One event stays, with the sources, notes and media of both; if its date or its place is missing, it takes that of the other. The date you set aside is not kept: when in doubt, choose **Keep both**.
+6. Under **The other information**, untick what you do not want to take from the other record. When Saga writes **duplicate?**, it is often the same event: untick it to avoid having it twice. Saga unticks it by itself when the record kept already says everything.
+7. Read **After the merge**, at the bottom, then click **Merge**.
 
 ![Two people compared](../images/en/merge-people.webp)
 
 The parents, spouses and children of both people are attached to the one that stays, and the name not kept becomes an alternate name.
+
+Two families are merged in the same way: the marriage is chosen there as the birth is here.
 
 To merge two people Saga did not pair, open the sheet of one of them, click **•••**, then **Merge with…**. This is sometimes needed: "Jean-Baptiste" and "Jean Baptiste", for example, are not always paired.
 

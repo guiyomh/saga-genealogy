@@ -13,6 +13,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Chercher sur d'autres sites…** rappelle ce que l'arbre sait de l'acte : la date exacte et le lieu, les parents, le conjoint d'un mariage. Ce rappel sert à reconnaître le bon acte, et n'est pas envoyé aux sites.
 - Dans la même fenêtre, une date comme « après 1920 » n'affiche plus une mauvaise année de naissance ou de décès à côté du nom.
 - Sur la fiche d'une personne, le bouton **+ Recherche** du panneau **À faire** s'appelle maintenant **+ Note de recherche** : il écrit une note, et ne lance aucune recherche.
+- **En fusionnant deux personnes, vous choisissez la naissance et le décès sur leur ligne**, comme le nom ; et le mariage, en fusionnant deux familles. Saga choisit d'avance la date la plus précise, réunit les sources, les notes et les médias des deux évènements, et prend à l'autre le lieu qui manque. **Garder les deux** reste possible. Chaque fiche garde sa colonne, des cases à cocher remplacent **+ Ajouter** et **Ignorer**, et le bas de la fenêtre montre toujours ce que donnera la fusion.
 
 ## 0.3.1 (décembre 2026)
 

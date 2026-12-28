@@ -13,6 +13,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Search on other sites…** recalls what the tree knows of the record: the exact date and the place, the parents, the spouse of a marriage. It is there to recognise the right record, and is not sent to the sites.
 - In the same window, a date such as "after 1920" no longer shows a wrong year of birth or death beside the name.
 - On a person's sheet, the button **+ Search** of the panel **To do** is now **+ Research note**: it writes a note, and searches nothing by itself.
+- **When you merge two people, you choose the birth and the death on their line**, as you do the name; and the marriage, when you merge two families. Saga chooses the most precise date beforehand, combines the sources, notes and media of the two events, and takes from the other the place that is missing. **Keep both** remains possible. Each record keeps its column, boxes to tick replace **+ Add** and **Ignore**, and the foot of the window always shows what the merge will give.
 
 ## 0.3.1 (December 2026)
 
