@@ -25,6 +25,7 @@ use saga_usecases::event_form::{
 use saga_usecases::person_form;
 
 use crate::i18n::{gramps, tr};
+use crate::records::event_sources::{CitationRow, citation_row};
 use crate::ui::date_input::{DateInput, Fields};
 use crate::ui::form::{text_input, value};
 
@@ -380,37 +381,6 @@ pub fn refresh_notes<'a, P: 'static>(
         row.original = note.get();
         row.plain = event_form::is_plain(&note);
     }
-}
-
-/// A source the event has.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CitationRow {
-    pub handle: Handle,
-    pub title: String,
-    pub page: String,
-    /// The web address of the record.
-    pub link: Option<String>,
-}
-
-fn citation_row(db: &DbGeneric, handle: &Handle) -> Option<CitationRow> {
-    let citation = db.get_citation_from_handle(handle).ok()?;
-    let title = citation
-        .get_reference_handle()
-        .and_then(|h| db.get_source_from_handle(h).ok())
-        .map(|s| s.title)
-        .unwrap_or_default();
-    let link = citation
-        .note_list
-        .iter()
-        .filter_map(|h| db.get_note_from_handle(h).ok())
-        .flat_map(|note| crate::records::lines::note_links(&note))
-        .next();
-    Some(CitationRow {
-        handle: handle.clone(),
-        title,
-        page: citation.page,
-        link,
-    })
 }
 
 /// A source to add to the event.
