@@ -200,7 +200,7 @@ impl ToolsView {
                 .child(div().text_size(px(14.)).child(if browsers.is_empty() {
                     tr("The code is too old, or was typed wrongly too often: ask for another one.")
                 } else {
-                    tr("On the page of someone on Geneanet, click the icon of the Saga extension, then send the person. They arrive here, and nothing is written in your tree before you agree.")
+                    tr("On the page of someone in an online tree, click the icon of the Saga extension, then send the person. They arrive here, and nothing is written in your tree before you agree.")
                 }))
                 .child(
                     div().flex().child(
@@ -299,7 +299,7 @@ impl ToolsView {
             String::new(),
             tr("Information"),
             tr("In your tree"),
-            tr("On Geneanet, written your way"),
+            tr("In the online tree, written your way"),
         ]));
         for (index, row) in model.plan.facts.iter().enumerate() {
             facts = facts.child(self.render_received_fact(model, index, row, cx));
@@ -307,7 +307,7 @@ impl ToolsView {
         let mut family = div().flex().flex_col().child(table_header([
             String::new(),
             tr("Relationship"),
-            tr("On Geneanet"),
+            tr("In the online tree"),
             tr("What Saga will do"),
         ]));
         for (index, relative) in model.plan.family.iter().enumerate() {
@@ -324,7 +324,7 @@ impl ToolsView {
         let nothing = div()
             .px_5()
             .py_3()
-            .child(muted(tr("Geneanet says nothing more than your tree.")));
+            .child(muted(tr("The online tree says nothing more than yours.")));
         let create = model.plan.known.is_none();
         let enabled = !info.readonly && model.plan.adds(&model.ticks);
         let totals = model.plan.totals(&model.ticks);
@@ -362,7 +362,7 @@ impl ToolsView {
             .child(self.render_received_whom(model, cx))
             .child(table(
                 "received-facts",
-                tr("What Geneanet says"),
+                tr("What the online tree says"),
                 if model.plan.facts.is_empty() {
                     nothing
                 } else {

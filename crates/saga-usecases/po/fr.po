@@ -7918,8 +7918,8 @@ msgid "Link the browser"
 msgstr "Relier le navigateur"
 
 #. Saga: link the browser
-msgid "Receives the person you are looking at on Geneanet, sent by Saga's browser extension, and proposes to enrich their record or to create it."
-msgstr "Reçoit la personne que vous regardez sur Geneanet, envoyée par l'extension de navigateur de Saga, et propose d'enrichir sa fiche ou de la créer."
+msgid "Receives the person you are looking at in an online tree, sent by Saga's browser extension, and proposes to enrich their record or to create it."
+msgstr "Reçoit la personne que vous regardez dans un arbre en ligne, envoyée par l'extension de navigateur de Saga, et propose d'enrichir sa fiche ou de la créer."
 
 #. Saga: link the browser
 msgid "Looking for this person in your tree"
@@ -7950,8 +7950,8 @@ msgid "Nothing yet: someone like them is in your tree. Send their own page to de
 msgstr "Rien pour l'instant : une personne semblable est dans votre arbre. Envoyez sa propre page pour décider."
 
 #. Saga: link the browser
-msgid "Received from Geneanet, family tree of %s"
-msgstr "Reçu de Geneanet, arbre de %s"
+msgid "Received from the browser, family tree of %s"
+msgstr "Reçu du navigateur, arbre de %s"
 
 #. Saga: link the browser
 msgid "What to do with this person?"
@@ -7994,8 +7994,8 @@ msgid "The code is too old, or was typed wrongly too often: ask for another one.
 msgstr "Le code est trop ancien, ou a été mal tapé trop souvent : demandez-en un autre."
 
 #. Saga: link the browser
-msgid "On the page of someone on Geneanet, click the icon of the Saga extension, then send the person. They arrive here, and nothing is written in your tree before you agree."
-msgstr "Sur la page d'une personne de Geneanet, cliquez sur l'icône de l'extension Saga, puis envoyez la personne. Elle arrive ici, et rien n'est écrit dans votre arbre sans votre accord."
+msgid "On the page of someone in an online tree, click the icon of the Saga extension, then send the person. They arrive here, and nothing is written in your tree before you agree."
+msgstr "Sur la page d'une personne dans un arbre en ligne, cliquez sur l'icône de l'extension Saga, puis envoyez la personne. Elle arrive ici, et rien n'est écrit dans votre arbre sans votre accord."
 
 #. Saga: link the browser
 msgid "Show a code"
@@ -8026,20 +8026,20 @@ msgid "See the record"
 msgstr "Voir la fiche"
 
 #. Saga: link the browser
-msgid "On Geneanet, written your way"
-msgstr "Sur Geneanet, écrit à votre façon"
+msgid "In the online tree, written your way"
+msgstr "Dans l'arbre en ligne, écrit à votre façon"
 
 #. Saga: link the browser
-msgid "On Geneanet"
-msgstr "Sur Geneanet"
+msgid "In the online tree"
+msgstr "Dans l'arbre en ligne"
 
 #. Saga: link the browser
 msgid "What Saga will do"
 msgstr "Ce que Saga fera"
 
 #. Saga: link the browser
-msgid "Geneanet says nothing more than your tree."
-msgstr "Geneanet n'en dit pas plus que votre arbre."
+msgid "The online tree says nothing more than yours."
+msgstr "L'arbre en ligne n'en dit pas plus que le vôtre."
 
 #. Saga: link the browser
 msgid "the record of %s"
@@ -8054,8 +8054,8 @@ msgid "Everything added cites “%s”, with a low confidence. Undo takes it all
 msgstr "Tout ce qui est ajouté cite « %s », avec une confiance basse. Annuler reprend tout."
 
 #. Saga: link the browser
-msgid "What Geneanet says"
-msgstr "Ce que dit Geneanet"
+msgid "What the online tree says"
+msgstr "Ce que dit l'arbre en ligne"
 
 #. Saga: link the browser
 msgid "Their family"

@@ -464,9 +464,9 @@ pub(crate) fn does_text(does: &Does, ticked: bool) -> String {
     })
 }
 
-/// "Received from Geneanet, family tree of …".
+/// "Received from the browser, family tree of …".
 pub(crate) fn origin_text(owner: &str) -> String {
-    of_name(&tr("Received from Geneanet, family tree of %s"), owner)
+    of_name(&tr("Received from the browser, family tree of %s"), owner)
 }
 
 #[cfg(test)]

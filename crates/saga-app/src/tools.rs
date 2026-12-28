@@ -144,7 +144,7 @@ pub const TOOLS: [ToolInfo; 12] = [
     ToolInfo {
         id: ToolId::Browser,
         name: "Link the browser",
-        description: "Receives the person you are looking at on Geneanet, sent by Saga's browser extension, and proposes to enrich their record or to create it.",
+        description: "Receives the person you are looking at in an online tree, sent by Saga's browser extension, and proposes to enrich their record or to create it.",
         category: Category::Tidy,
     },
     ToolInfo {
