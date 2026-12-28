@@ -42,5 +42,6 @@ pub mod unittest;
 pub mod utils_config;
 pub mod utils_db;
 pub mod utils_place;
+pub mod websearch;
 
 pub use dbread::ReadDb;

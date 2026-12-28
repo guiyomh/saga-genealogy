@@ -1,5 +1,7 @@
 //! The person sheet, drawn: one page on one panel, in the order of the design the user approved on 2026-12-25 ("D"; `port/notes.md`, M9). Who the person is, with the light of their civil status; their family up to the grandparents; their life on a line of time; their places; their photos and records; their link with the home person; their names, associations and notes. Every person on it is a link to their sheet.
 
+mod event_sources;
+
 use std::cell::Cell;
 use std::path::PathBuf;
 use std::rc::Rc;
@@ -18,6 +20,7 @@ use crate::sheet::{
     CitationLine, EventLine, MediaLine, PersonCard, PersonSheet, Sourcing, SpouseSummary,
 };
 use crate::{fonts, theme};
+use event_sources::event_sources;
 
 /// What a click on a person does: open their sheet.
 pub type Navigate = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
@@ -656,6 +659,8 @@ pub struct SheetFrame<'a> {
     pub reports: &'a dyn Fn() -> Navigate,
     /// "Relationship with…": the Relationship Calculator, about this person.
     pub relationship: &'a dyn Fn() -> Navigate,
+    /// "Search on other sites…", on the whole life or on one event; `None` for someone who may be alive.
+    pub search: Option<&'a dyn Fn(Option<Handle>) -> Navigate>,
     /// Opens or closes the menu "•••".
     pub toggle_more: &'a dyn Fn() -> Navigate,
     /// When that menu is open, what closes it on a click outside.
@@ -1178,58 +1183,6 @@ fn render_families(
     families
 }
 
-/// The sources of an event of the timeline, each with its confidence and the links to its record.
-fn event_sources(key: &str, event: &EventLine) -> Vec<AnyElement> {
-    if event.citations.is_empty() {
-        return vec![
-            div()
-                .flex()
-                .items_center()
-                .gap_1p5()
-                .text_size(px(13.))
-                .text_color(rgb(colors::NONE_TEXT))
-                .child(icon("search", 13., colors::NONE_TEXT))
-                .child(tr("No source: to be researched"))
-                .into_any_element(),
-        ];
-    }
-    event
-        .citations
-        .iter()
-        .enumerate()
-        .map(|(k, citation)| {
-            div()
-                .flex()
-                .items_start()
-                .gap_1p5()
-                .text_size(px(13.))
-                .text_color(rgb(colors::MUTED_2))
-                .child(div().mt(px(3.)).child(icon("source", 13., colors::MUTED_2)))
-                .child(
-                    div()
-                        .min_w_0()
-                        .flex()
-                        .flex_wrap()
-                        .items_center()
-                        .gap_x_2()
-                        .child(div().min_w_0().max_w_full().child(linked_text(
-                            SharedString::from(format!("{key}-source{k}")),
-                            citation.text.clone(),
-                        )))
-                        .children(record_links(
-                            SharedString::from(format!("{key}-record{k}")),
-                            &citation.links,
-                        ))
-                        .child(confidence_bars(
-                            SharedString::from(format!("{key}-conf{k}")),
-                            Some(citation.confidence),
-                        )),
-                )
-                .into_any_element()
-        })
-        .collect()
-}
-
 /// An event of the person or of one of their families on the timeline.
 fn own_event(
     sheet: &PersonSheet,
@@ -1237,6 +1190,7 @@ fn own_event(
     nav: &dyn Fn(Handle) -> Navigate,
     media: Option<&MediaNav>,
     edit: Option<&SheetEdit>,
+    search: Option<&dyn Fn(Option<Handle>) -> Navigate>,
 ) -> gpui::Div {
     let LifeWhat::Own {
         event: index,
@@ -1356,7 +1310,12 @@ fn own_event(
                     d.child(text(event.description.clone()))
                 })
                 .children(participants_line(event, &key, nav))
-                .children(event_sources(&key, event)),
+                // The record of an event they only witnessed is not theirs.
+                .children(event_sources(
+                    &key,
+                    event,
+                    search.filter(|_| event.role.is_none()),
+                )),
         )
         .children(images)
         .when(event.citations.is_empty(), |d| {
@@ -1612,9 +1571,9 @@ fn render_life(
     nav: &dyn Fn(Handle) -> Navigate,
     media: Option<&MediaNav>,
     edit: Option<&SheetEdit>,
-    with_family: bool,
-    toggle_family: Navigate,
+    (with_family, toggle_family): (bool, Navigate),
     history: HistoryFrame,
+    search: Option<&dyn Fn(Option<Handle>) -> Navigate>,
 ) -> impl IntoElement {
     let mut actions = vec![
         crate::tools_view::checkbox("sheet-with-family", tr("With their family"), with_family)
@@ -1719,7 +1678,7 @@ fn render_life(
         let (selector, year, age, content) = match &row {
             LifeRow::Event(index, line) => {
                 let content = match &line.what {
-                    what @ LifeWhat::Own { .. } => own_event(sheet, what, nav, media, edit)
+                    what @ LifeWhat::Own { .. } => own_event(sheet, what, nav, media, edit, search)
                         .pt_1()
                         .into_any_element(),
                     LifeWhat::Relative { text, person } => div()
@@ -2530,7 +2489,7 @@ fn header_menu(id: &'static str, close: MouseDownOut, items: Vec<AnyElement>) ->
     )
 }
 
-/// The menu "•••": the tree, the reports, the relationship with someone, the home person, the merge, then the deletion, apart and in red. A tree open for reading only offers the first three.
+/// The menu "•••": the tree, the reports, the relationship with someone, the search on other sites, the home person, the merge, then the deletion, apart and in red. A tree open for reading only offers the first four.
 fn render_more_menu(
     sheet: &PersonSheet,
     frame: &SheetFrame,
@@ -2574,6 +2533,14 @@ fn render_more_menu(
             (frame.relationship)(),
         ),
     ];
+    if let Some(search) = frame.search {
+        items.push(item(
+            "sheet-web-search",
+            tr("Search on other sites…"),
+            theme::INK,
+            search(None),
+        ));
+    }
     if let Some(edit) = edit {
         if sheet.home_link != HomeLink::Home {
             items.push(item(
@@ -2696,6 +2663,7 @@ pub fn render(
         with_family,
         toggle_family,
         history,
+        search,
         scroll,
         associations,
         ..
@@ -2756,9 +2724,9 @@ pub fn render(
                     nav,
                     media,
                     edit,
-                    with_family,
-                    toggle_family,
+                    (with_family, toggle_family),
                     history,
+                    search,
                 ))
                 .children(render_places(sheet, map, wide))
                 .children(render_media(sheet, media, edit))

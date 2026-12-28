@@ -1022,6 +1022,13 @@ impl Workspace {
                                 this.open_relationship(&person, window, cx)
                             }))
                         };
+                        let search = |event: Option<Handle>| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.close_sheet_menus();
+                                this.open_web_search(&person, event.as_deref(), window, cx)
+                            }))
+                        };
                         let toggle_more = || -> Navigate {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 let open = !this.sheet_more_open;
@@ -1093,6 +1100,7 @@ impl Workspace {
                                 in_tree: &in_tree,
                                 reports: &reports,
                                 relationship: &relationship,
+                                search: sheet.searchable.then_some(&search),
                                 toggle_more: &toggle_more,
                                 more,
                                 locked: locked.is_some(),

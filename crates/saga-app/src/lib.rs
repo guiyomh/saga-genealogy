@@ -98,6 +98,8 @@ pub mod tools_view;
 pub mod tree_settings;
 pub mod tree_view;
 pub mod web_media;
+pub mod web_search;
+pub mod web_search_sites;
 pub mod welcome;
 
 /// Install the logger. GPUI logs through the `log` crate and prints nothing without one (`port/plans/etape-6-framework.md`). `RUST_LOG` chooses the levels; by default, warnings, and information from Saga.

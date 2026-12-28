@@ -421,7 +421,10 @@ pub struct Workspace {
     /// The sheet's association form, when open (`crate::association_form`).
     pub(crate) association_form: Option<crate::association_form::AssociationForm>,
     /// The Preferences window (D9), when open.
-    preferences: Option<Entity<crate::preferences::Preferences>>,
+    pub(crate) preferences: Option<Entity<crate::preferences::Preferences>>,
+    /// "Search on other sites…", when open, and where its sites are kept (`crate::web_search`): Saga's data directory, or a test's.
+    pub(crate) web_search: Option<Entity<crate::web_search::WebSearch>>,
+    pub web_search_dir: PathBuf,
     /// The window's width at the last render, for the layout of the sheet and the family view.
     viewport_width: f32,
     /// A tree being opened on a background thread.
@@ -661,6 +664,8 @@ impl Workspace {
             tag_form: None,
             association_form: None,
             preferences: None,
+            web_search: None,
+            web_search_dir: saga_calc::websearch::store::Store::default_dir(),
             viewport_width: 1280.,
             collaboration,
             tree: None,
@@ -864,6 +869,7 @@ impl Render for Workspace {
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
             .children(self.places_dialog.clone())
+            .children(self.web_search.clone())
             .children(self.preferences.clone())
             .children(self.render_collaboration_overlay(cx))
     }

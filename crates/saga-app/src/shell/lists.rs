@@ -16,6 +16,7 @@ impl Workspace {
             self.put_page_aside(cx);
             self.merges.dupes_shown = false;
             self.relationship = None;
+            self.web_search = None;
             self.alike_places = None;
             self.section = section;
             self.refresh_section(cx);
