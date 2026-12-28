@@ -420,7 +420,10 @@ fn an_image_is_taken_off_an_event() {
     let now = find_event(&db, &person, DEATH_TYPES).unwrap();
     assert_eq!(now.citation_list, death.citation_list);
     assert!(media_of(&db, &death.citation_list[0]).is_empty());
-    assert_eq!(media_of(&db, &birth.citation_list[0]), [media.clone()]);
+    assert_eq!(
+        media_of(&db, &birth.citation_list[0]),
+        std::slice::from_ref(&media)
+    );
     assert!(db.get_media_from_handle(&media).is_ok());
     assert_eq!(counts(&db), before);
 
@@ -450,7 +453,7 @@ fn an_image_of_a_shared_source_stays_on_the_other_event() {
     let person = saved(&mut db, form(person, vec![without(death, &media)]));
     let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
     let death = find_event(&db, &person, DEATH_TYPES).unwrap();
-    assert_eq!(birth.citation_list, [shared.clone()]);
+    assert_eq!(birth.citation_list, std::slice::from_ref(&shared));
     assert_eq!(media_of(&db, &shared), [media]);
     assert_eq!(death.citation_list.len(), 1);
     assert_ne!(death.citation_list[0], shared);
