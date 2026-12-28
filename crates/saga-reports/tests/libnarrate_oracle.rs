@@ -16,7 +16,6 @@ use saga_reports::docgen::stylesheet::StyleSheet;
 use saga_reports::libs::libnarrate::{Narrator, NarratorOptions};
 use saga_reports::report::ReportError;
 use saga_reports::report::reportbase::{ReportBase, ReportLocale, tree_name_formats};
-use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
 /// The clock of the oracle: 2026-04-09 00:00:00 UTC (`saga_cli.FIXED_TIME`).
@@ -136,15 +135,7 @@ fn change(db: &mut DbGeneric) {
 
 /// The changed copy of example.gramps.
 fn changed_db() -> DbGeneric {
-    let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../upstream/data/tests/example.gramps");
-    let mut db = DbGeneric::new();
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .expect("import example.gramps");
+    let mut db = saga_xml::example::example_db();
     change(&mut db);
     db
 }

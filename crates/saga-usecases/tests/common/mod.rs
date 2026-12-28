@@ -5,7 +5,6 @@
 use std::path::{Path, PathBuf};
 
 use saga_db::DbGeneric;
-use saga_xml::importxml::{ImportOptions, import_data};
 
 /// A directory removed when dropped, which holds the recent list of the test: the user's is never touched.
 pub(crate) struct TempDir(pub PathBuf);
@@ -36,31 +35,12 @@ impl Drop for TempDir {
 
 /// `import_as_dict(EXAMPLE, User())`: Gramps' `data/tests/example.gramps` (2,128 people) in a database in memory, as Gramps' tests and the fixtures of `port/tools/oracle/` load it.
 pub(crate) fn example_db() -> DbGeneric {
-    let example =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/data/tests/example.gramps");
-    let mut db = DbGeneric::new();
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .expect("import example.gramps");
-    db
+    saga_xml::example::example_db()
 }
 
 /// Gramps' `example.gramps` (2,157 people), imported into a closed `.saga` file at `path`.
 pub(crate) fn example_saga(path: &Path) -> PathBuf {
-    let example =
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps/example.gramps");
-    let mut db = DbGeneric::create(path, "Example").unwrap();
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .expect("import example.gramps");
-    db.close().unwrap();
-    path.to_owned()
+    saga_xml::example::example_saga(path)
 }
 
 /// A fixture of `crates/saga-usecases/tests/data/`.

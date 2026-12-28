@@ -13,7 +13,6 @@ use saga_model::urltype::UrlType;
 use saga_reports::docgen::StyleSheet;
 use saga_reports::report::options::{OptionsClass, ReportOptions};
 use saga_reports::textreport::tagreport::{TagOptions, write_report};
-use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
 /// The ID lists of a kind in the fixture's `tagged` or `private`.
@@ -84,15 +83,7 @@ fn change(db: &mut DbGeneric, record: &Value) {
 
 /// example.gramps, changed as the oracle changes it.
 fn changed_db(record: &Value) -> DbGeneric {
-    let example = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("../../upstream/data/tests/example.gramps");
-    let mut db = DbGeneric::new();
-    import_data(
-        &mut db,
-        &example.to_string_lossy(),
-        &ImportOptions::default(),
-    )
-    .expect("import example.gramps");
+    let mut db = saga_xml::example::example_db();
     change(&mut db, record);
     db
 }

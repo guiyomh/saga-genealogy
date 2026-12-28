@@ -122,6 +122,12 @@ pub trait Storage: fmt::Debug {
     /// The `DELETE` of `_do_remove`: the removed state, if the row was there.
     fn remove(&mut self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError>;
 
+    /// The storage itself when it is in memory, for the tests that start from copies of one tree (`DbGeneric::into_memory_storage`).
+    #[cfg(feature = "test-copy")]
+    fn as_memory(&self) -> Option<&MemoryStorage> {
+        None
+    }
+
     // ---- references ---------------------------------------------------
 
     /// `SELECT ref_class, ref_handle FROM reference WHERE obj_handle = ?`.
@@ -485,6 +491,11 @@ impl MemoryStorage {
 }
 
 impl Storage for MemoryStorage {
+    #[cfg(feature = "test-copy")]
+    fn as_memory(&self) -> Option<&MemoryStorage> {
+        Some(self)
+    }
+
     fn get_raw_data(&self, key: ObjKey, handle: &str) -> Result<Option<Value>, StorageError> {
         Ok({ self.table(key).rows.get(handle).cloned() })
     }

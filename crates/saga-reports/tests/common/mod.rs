@@ -7,20 +7,12 @@ use std::path::Path;
 use saga_calc::pyvalue::PyValue;
 use saga_db::generic::DbGeneric;
 use saga_reports::menu::{Menu, MenuOption, OptionKind};
-use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
 
-/// `data/tests/example.gramps`, imported once per test thread (a `DbGeneric` is not `Sync`).
+/// `data/tests/example.gramps`, a copy for each test thread (a `DbGeneric` is not `Sync`).
 pub(crate) fn example_db() -> &'static DbGeneric {
     thread_local! {
-        static DB: &'static DbGeneric = Box::leak(Box::new({
-            let example = Path::new(env!("CARGO_MANIFEST_DIR"))
-                .join("../../upstream/data/tests/example.gramps");
-            let mut db = DbGeneric::new();
-            import_data(&mut db, &example.to_string_lossy(), &ImportOptions::default())
-                .expect("import example.gramps");
-            db
-        }));
+        static DB: &'static DbGeneric = Box::leak(Box::new(saga_xml::example::example_db()));
     }
     DB.with(|db| *db)
 }

@@ -21,4 +21,4 @@ serde_json = { version = "1", features = ["preserve_order"] }
 
 [dev-dependencies]
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
-saga-xml = { path = "../saga-xml" }
+saga-xml = { path = "../saga-xml", features = ["test-example"] }
