@@ -8853,3 +8853,11 @@ msgstr "Saga lit la liste de ses versions sur GitHub, qui voit l'adresse de votr
 #. Saga: new versions
 msgid "Close Saga"
 msgstr "Fermez Saga"
+
+#. Saga: AI assistant
+msgid "The AI assistant has changed the tree: %s"
+msgstr "L'assistant IA a modifié l'arbre : %s"
+
+#. Saga: AI assistant
+msgid "The AI assistant has made %d changes in the tree."
+msgstr "L'assistant IA a fait %d changements dans l'arbre."

@@ -2,13 +2,15 @@
 //!
 //! A change is prepared on a copy in memory (`saga_usecases::tree::rehearsal`), where it is really made: what the assistant shows the user is what the tree then says, and a change the tree would refuse is refused at once. Saving is one tool apart, so that an assistant's program can ask the user about it alone. It must repeat the text of each change as Saga wrote it: the program shows the user the arguments of the call, and they accept what will be done, not a number.
 //!
-//! The tree must be closed in the application, which would not see the change and could write over it; its Undo knows nothing of the changes made here, so the file is copied before the first one (`saga_usecases::tree::safety_copy`).
+//! A tree open in the application is written by it alone, which would not see a change made to the file and could write over it: the changes are made on a copy, and what they did there is sent to it (`saga_net::assistant`). A closed tree is written here. Its Undo is lost when it closes, so the file is copied before the first change (`saga_usecases::tree::safety_copy`).
 
 use std::path::{Path, PathBuf};
 
 use saga_db::DbGeneric;
+use saga_db::changes;
 use saga_db::dbconst::ObjKey;
 use saga_model::person::Person;
+use saga_net::assistant::{self as open_saga, Saved, Unreached};
 use saga_usecases::assistant::{self, Change, CitationEdit, EventEdit, FamilyEdit, Object};
 use saga_usecases::edit::SaveError;
 use saga_usecases::person::{PersonEdit, VitalEdit};
@@ -232,7 +234,7 @@ pub(super) fn list() -> Vec<Value> {
     tools.push(json!({
         "name": SAVE,
         "title": "Save changes in the tree",
-        "description": "Make prepared changes in the tree, in the order given. Call it only when the user has seen each change and accepted it. The tree must be closed in Saga.",
+        "description": "Make prepared changes in the tree, in the order given. Call it only when the user has seen each change and accepted it. The tree may be open in Saga.",
         "inputSchema": {
             "type": "object",
             "properties": {"changes": {"type": "array", "minItems": 1, "items": {
@@ -400,12 +402,11 @@ impl<'a> Writer<'a> {
         if numbers.is_empty() {
             return Err(Refusal("Give “changes”.".to_owned()));
         }
-        let opened = tree::open(self.path, false).map_err(|error| {
-            Refusal(match error {
-                OpenError::Locked(_) => "Nothing is saved: the tree is open in Saga. Ask the user to close it there, then save again.".to_owned(),
-                error => error.message(),
-            })
-        })?;
+        let opened = match tree::open(self.path, false) {
+            Ok(opened) => opened,
+            Err(OpenError::Locked(_)) => return self.save_through_saga(&numbers),
+            Err(error) => return Err(Refusal(error.message())),
+        };
         let mut db = opened.db;
         let answer = if opened.readonly {
             Err(Refusal(
@@ -420,8 +421,84 @@ impl<'a> Writer<'a> {
         Ok(answer)
     }
 
-    /// Make the changes in the open tree. All are checked first: two of them may be about the same object.
-    fn save_in(&mut self, db: &mut DbGeneric, numbers: &[usize]) -> Answer {
+    /// Have the Saga that has the tree open make the changes. They are all made on a copy first: when one is refused, nothing is saved.
+    fn save_through_saga(&mut self, numbers: &[usize]) -> Answer {
+        let mut db = tree::rehearsal(self.path).map_err(|error| Refusal(error.message()))?;
+        tree::apply_preferences(&mut db);
+        self.refuse_outdated(&db, numbers)?;
+        let mut made = Vec::new();
+        for index in numbers {
+            let Some(prepared) = &self.prepared[*index] else {
+                continue;
+            };
+            let (object, change) =
+                assistant::record(&mut db, &prepared.change).map_err(|error| {
+                    let Refusal(message) = said(error);
+                    Refusal(format!(
+                        "Nothing is saved: the change {} is refused. {message}",
+                        index + 1
+                    ))
+                })?;
+            made.push((*index, object, change));
+        }
+        let saga = open_saga::reach(self.path).map_err(|error| {
+            Refusal(
+                match error {
+                    Unreached::Closed => "Nothing is saved: the tree is open in Saga, which does not answer. Ask the user to close it there, then save again; if it is not open, to open it and close it.",
+                    Unreached::Version => "Nothing is saved: the tree is open in another version of Saga than this one. Ask the user to close Saga and this assistant, then to start them again.",
+                }
+                .to_owned(),
+            )
+        })?;
+        self.copy_first(tree::safety_copy_of_open)?;
+        let sent = made.iter().filter_map(|(_, _, change)| change.as_ref());
+        let sent: Vec<Value> = sent.map(changes::Change::to_json).collect();
+        let Saved { written, refusal } = saga.save(&sent).map_err(|error| {
+            Refusal(format!(
+                "Saga did not answer ({error}): the changes may be saved or not. Read the tree again before anything else."
+            ))
+        })?;
+        let mut saved = Vec::new();
+        let mut left = written;
+        let mut stopped = None;
+        for (index, object, change) in &made {
+            if change.is_some() {
+                if left == 0 {
+                    stopped = Some(index + 1);
+                    break;
+                }
+                left -= 1;
+            }
+            self.prepared[*index] = None;
+            saved.push(saved_as(*index, object));
+        }
+        match (refusal, stopped) {
+            (Some(refusal), Some(number)) => {
+                let why = match refusal {
+                    open_saga::Refusal::Editing => "the user has a record it changes open in an editor of Saga, or left there without saving. Ask them to save or cancel it, then save again.".to_owned(),
+                    open_saga::Refusal::Changed => "the tree has just changed. Save again, and prepare it again if that is refused.".to_owned(),
+                    open_saga::Refusal::ReadOnly => "the tree is read-only in Saga.".to_owned(),
+                    open_saga::Refusal::Busy => "Saga is busy, or the tree has just been closed there. Save again in a moment.".to_owned(),
+                    open_saga::Refusal::Other(reason) => reason,
+                };
+                Err(Refusal(if saved.is_empty() {
+                    format!("Nothing is saved: {why}")
+                } else {
+                    not_all_saved(number, &why, saved)
+                }))
+            }
+            _ => {
+                let mut answer = self.all_saved(saved);
+                answer["undo"] = json!(
+                    "The tree is open in Saga: the user sees the changes there, and Undo takes them back one by one."
+                );
+                Ok(answer)
+            }
+        }
+    }
+
+    /// Refuse the changes prepared from what the tree does not say any more. All are checked before the first is made: two of them may be about the same object.
+    fn refuse_outdated(&self, db: &DbGeneric, numbers: &[usize]) -> Result<(), Refusal> {
         for index in numbers {
             let Some(prepared) = &self.prepared[*index] else {
                 continue;
@@ -434,39 +511,63 @@ impl<'a> Writer<'a> {
                 )));
             }
         }
+        Ok(())
+    }
+
+    /// Copy the tree before the first change of this run.
+    fn copy_first(&mut self, copy: fn(&Path) -> std::io::Result<PathBuf>) -> Result<(), Refusal> {
         if self.copy.is_none() {
-            let copy = tree::safety_copy(self.path).map_err(|error| {
+            let copy = copy(self.path).map_err(|error| {
                 Refusal(format!(
                     "Nothing is saved: the tree could not be copied first ({error})."
                 ))
             })?;
             self.copy = Some(copy);
         }
+        Ok(())
+    }
+
+    /// Make the changes in the tree, open here.
+    fn save_in(&mut self, db: &mut DbGeneric, numbers: &[usize]) -> Answer {
+        self.refuse_outdated(db, numbers)?;
+        self.copy_first(tree::safety_copy)?;
         let mut saved = Vec::new();
         for index in numbers {
             let Some(prepared) = self.prepared[*index].take() else {
                 continue;
             };
             match assistant::make(db, &prepared.change) {
-                Ok(object) => saved.push(json!({
-                    "number": index + 1,
-                    "class": format!("{:?}", object.class),
-                    "id": object.id,
-                })),
+                Ok(object) => saved.push(saved_as(*index, &object)),
                 Err(error) => {
                     self.prepared[*index] = Some(prepared);
                     let Refusal(message) = said(error);
-                    return Err(Refusal(format!(
-                        "The change {} is not saved: {message} The changes after it are not either. Saved before it: {}.",
-                        index + 1,
-                        Value::Array(saved)
-                    )));
+                    return Err(Refusal(not_all_saved(index + 1, &message, saved)));
                 }
             }
         }
-        let copy = self.copy.as_ref().map(|copy| copy.display().to_string());
-        Ok(json!({"saved": saved, "copy_of_the_tree_before": copy}))
+        Ok(self.all_saved(saved))
     }
+
+    fn all_saved(&self, saved: Vec<Value>) -> Value {
+        let copy = self.copy.as_ref().map(|copy| copy.display().to_string());
+        json!({"saved": saved, "copy_of_the_tree_before": copy})
+    }
+}
+
+/// A change made, for the assistant.
+fn saved_as(index: usize, object: &Object) -> Value {
+    json!({
+        "number": index + 1,
+        "class": format!("{:?}", object.class),
+        "id": object.id,
+    })
+}
+
+fn not_all_saved(number: usize, why: &str, saved: Vec<Value>) -> String {
+    format!(
+        "The change {number} is not saved: {why} The changes after it are not either. Saved before it: {}.",
+        Value::Array(saved)
+    )
 }
 
 fn said(error: SaveError) -> Refusal {

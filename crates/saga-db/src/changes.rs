@@ -78,6 +78,25 @@ impl Change {
         }
     }
 
+    /// Several changes made one after the other, as one that has the message of the first; `None` when nothing is changed in the end.
+    pub fn merged(changes: impl IntoIterator<Item = Change>) -> Option<Self> {
+        let mut changes = changes.into_iter();
+        let mut merged = changes.next()?;
+        for change in changes {
+            merged.batch |= change.batch;
+            merged.home = change.home.or(merged.home);
+            for object in change.objects {
+                let same = |o: &&mut ObjectChange| o.key == object.key && o.handle == object.handle;
+                match merged.objects.iter_mut().find(same) {
+                    Some(before) => before.new = object.new,
+                    None => merged.objects.push(object),
+                }
+            }
+        }
+        merged.objects.retain(|object| object.old != object.new);
+        (!merged.is_empty()).then_some(merged)
+    }
+
     /// Whether there is nothing to tell the others.
     pub fn is_empty(&self) -> bool {
         self.objects.is_empty() && !self.batch
@@ -264,25 +283,9 @@ impl DbGeneric {
             self.check_change(change)?;
         }
         let mut trans = self.transaction_begin(&change.message, false);
-        for object in &change.objects {
-            let old = self.get_raw_data(object.key, &object.handle);
-            if old == object.new {
-                continue;
-            }
-            let written = match &object.new {
-                Some(new) => self.write_state(object.key, &object.handle, old, new, &mut trans),
-                None => {
-                    // What it is not to do on a tree open for reading, it does here all the same: the change is not the user's.
-                    let readonly = std::mem::replace(&mut self.readonly, false);
-                    self.remove(object.key, &object.handle, &mut trans);
-                    self.readonly = readonly;
-                    Ok(())
-                }
-            };
-            if let Err(error) = written {
-                self.transaction_abort(&mut trans);
-                return Err(error);
-            }
+        if let Err(error) = self.write_objects(change, &mut trans) {
+            self.transaction_abort(&mut trans);
+            return Err(error);
         }
         if trans.is_empty() {
             self.transaction_abort(&mut trans);
@@ -297,6 +300,32 @@ impl DbGeneric {
         }
         self.write_transaction(&mut trans)?;
         Ok(true)
+    }
+
+    /// Write a change the user accepted, which another program of this computer prepared on a copy of the tree: when [`Self::check_change`] allows it, and as a transaction made here, which can be undone and which the watch hears of.
+    pub fn apply_own(&mut self, change: &Change) -> Result<(), DbError> {
+        self.check_change(change)?;
+        self.with_txn(&change.message, |db, trans| db.write_objects(change, trans))
+    }
+
+    /// Give each object of a change its new state, unless it has it.
+    fn write_objects(&mut self, change: &Change, trans: &mut DbTxn) -> Result<(), DbError> {
+        for object in &change.objects {
+            let old = self.get_raw_data(object.key, &object.handle);
+            if old == object.new {
+                continue;
+            }
+            match &object.new {
+                Some(new) => self.write_state(object.key, &object.handle, old, new, trans)?,
+                None => {
+                    // What it is not to do on a tree open for reading, it does here all the same: the change is not the user's.
+                    let readonly = std::mem::replace(&mut self.readonly, false);
+                    self.remove(object.key, &object.handle, trans);
+                    self.readonly = readonly;
+                }
+            }
+        }
+        Ok(())
     }
 
     /// Give the object of a class known by its key the state `new`.

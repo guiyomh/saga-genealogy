@@ -4,6 +4,10 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **The AI assistant saves while your tree is open in Saga.** You no longer have to close it: once you have accepted, the change appears at once in Saga, and **Undo** takes it back. If you are editing the same record, the assistant asks you to save or cancel first. Saga and the assistant's command must both be of this version.
+
 ## 0.3.1 (December 2026)
 
 - **Search on other sites…** opens the registers of the Loire-Atlantique archives at their new address, with the commune, the kind of record and the years already filled in. The former address led to a page that no longer exists.

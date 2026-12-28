@@ -4,6 +4,10 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **L'assistant IA enregistre pendant que votre arbre est ouvert dans Saga.** Vous n'avez plus à le fermer : dès que vous avez accepté, le changement apparaît dans Saga, et **Annuler** le défait. Si vous êtes en train de modifier la même fiche, l'assistant vous demande d'abord d'enregistrer ou d'annuler. Saga et la commande de l'assistant doivent être tous deux de cette version.
+
 ## 0.3.1 (décembre 2026)
 
 - **Chercher sur d'autres sites…** ouvre les registres des archives de la Loire-Atlantique à leur nouvelle adresse, avec la commune, le type d'acte et les années déjà remplis. L'ancienne adresse menait à une page qui n'existe plus.

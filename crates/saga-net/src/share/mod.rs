@@ -6,7 +6,7 @@ pub mod client;
 pub(crate) mod http;
 pub(crate) mod secure;
 pub mod server;
-mod wire;
+pub(crate) mod wire;
 
 use std::io;
 use std::net::{IpAddr, SocketAddr, UdpSocket};

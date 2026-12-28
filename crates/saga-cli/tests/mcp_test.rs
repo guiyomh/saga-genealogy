@@ -3,10 +3,12 @@
 use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
+use std::sync::mpsc::channel;
 
 use base64::Engine;
 use image::{DynamicImage, GenericImageView, Rgb, RgbImage};
 use saga_cli::mcp::{Shown, serve};
+use saga_db::changes::Change;
 use saga_db::user::NoUser;
 use saga_db::{DbGeneric, recentfiles};
 use saga_model::citation::Citation;
@@ -16,6 +18,7 @@ use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_net::assistant::{Door, Proposal, Refusal, Saved};
 use saga_usecases::{exchange, tree};
 use serde_json::{Value, json};
 
@@ -755,7 +758,98 @@ fn a_change_is_shown_then_saved() {
     assert_eq!(media["title"], json!("Naissance"));
 }
 
-/// Nothing is written while the tree is open in the application, when it has changed since, or when the text the user reads is not Saga's.
+/// What stands for the Saga that has the tree open: it writes each proposal as the window does, `refusal` in place of the changes after the first `accepted`.
+fn open_saga(
+    path: &Path,
+    accepted: usize,
+    refusal: Option<Refusal>,
+) -> (Door, std::thread::JoinHandle<Vec<Option<String>>>) {
+    let (proposals, received) = channel::<Proposal>();
+    let (ready, opened) = channel();
+    let tree = path.to_owned();
+    let window = std::thread::spawn(move || {
+        let mut open = tree::open(&tree, false).unwrap();
+        ready.send(()).unwrap();
+        let mut undone = Vec::new();
+        for proposal in received {
+            assert!(proposal.take());
+            let changes: Vec<Change> = proposal
+                .changes
+                .iter()
+                .map(|change| Change::from_json(change).unwrap())
+                .collect();
+            let written = accepted.min(changes.len());
+            for change in &changes[..written] {
+                saga_usecases::assistant::write(&mut open.db, change).unwrap();
+            }
+            undone.push(saga_usecases::edit::undo_label(&open.db));
+            let refusal = refusal.clone().filter(|_| written < changes.len());
+            proposal.answer(Saved { written, refusal });
+        }
+        open.db.close().unwrap();
+        undone
+    });
+    opened.recv().unwrap();
+    (Door::open(path, proposals).unwrap(), window)
+}
+
+/// The Saga that has the tree open writes the changes, and the tree is copied as it was before them.
+#[test]
+fn a_change_is_saved_while_the_tree_is_open() {
+    let s = Session::new("open-write");
+    let (door, window) = open_saga(&s.tree(), usize::MAX, None);
+    let (_, result) = s.write(&[
+        ("edit_event", json!({"id": "E0000", "description": "Vu"})),
+        ("add_source", json!({"title": "Registre"})),
+    ]);
+    let result = said(&result);
+    assert_eq!(len(&result["saved"]), 2);
+    assert!(result["undo"].as_str().unwrap().contains("one by one"));
+    let source = result["saved"][1]["id"].clone();
+    // Read while it is still open.
+    let event = s.ask(ALL, "get_event", json!({"id": "E0000"}));
+    assert_eq!(event["description"], json!("Vu"));
+    drop(door);
+    let undone = window.join().unwrap();
+    assert!(undone[0].is_some(), "it can be undone");
+
+    let found = s.ask(ALL, "search_sources", json!({"text": "Registre"}));
+    assert_eq!(found["items"][0]["id"], source);
+    let copies = s.copies();
+    assert_eq!(copies.len(), 1);
+    let before = tree::read(&copies[0], false).unwrap();
+    let event = before.get_event_from_saga_id("E0000").unwrap();
+    assert_ne!(event.unwrap().description, "Vu");
+}
+
+/// What the open Saga refuses is told, with what it saved before.
+#[test]
+fn what_the_open_saga_refuses_is_told() {
+    let s = Session::new("editing");
+    let changes = [
+        ("edit_event", json!({"id": "E0000", "description": "Vu"})),
+        ("edit_event", json!({"id": "E0001", "description": "Lu"})),
+    ];
+    let text = |accepted, refusal| {
+        let (door, window) = open_saga(&s.tree(), accepted, Some(refusal));
+        let (_, result) = s.write(&changes[..]);
+        assert_eq!(result["isError"], json!(true), "{result}");
+        drop(door);
+        window.join().unwrap();
+        result["content"][0]["text"].as_str().unwrap().to_owned()
+    };
+    let nothing = text(0, Refusal::Editing);
+    assert!(nothing.starts_with("Nothing is saved"), "{nothing}");
+    assert!(nothing.contains("editor of Saga"), "{nothing}");
+    let one = text(1, Refusal::Changed);
+    assert!(one.starts_with("The change 2 is not saved"), "{one}");
+    assert!(one.contains("E0000"), "{one}");
+    let description = |id| s.ask(ALL, "get_event", json!({"id": id}))["description"].clone();
+    assert_eq!(description("E0000"), json!("Vu"));
+    assert_ne!(description("E0001"), json!("Lu"));
+}
+
+/// Nothing is written while the tree is open in a Saga that does not answer, when it has changed since, or when the text the user reads is not Saga's.
 #[test]
 fn a_save_that_is_not_what_was_shown_is_refused() {
     let s = Session::new("refuse");

@@ -37,7 +37,7 @@ enum Command {
     Export(ExportArgs),
     /// Let an AI assistant read a family tree, and change it with --write: a Model Context Protocol server on standard input and output
     ///
-    /// The assistant starts this command itself; see its documentation to declare it. It reads while the tree is open in Saga. With --write it can also change the tree, closed in Saga: it shows what would change, and the assistant asks before saving. What the assistant reads is sent to the company that runs it. The living people and the records marked private are left out unless asked for.
+    /// The assistant starts this command itself; see its documentation to declare it. The tree may be open in Saga. With --write it can also change the tree: it shows what would change, and the assistant asks before saving. What the assistant reads is sent to the company that runs it. The living people and the records marked private are left out unless asked for.
     Mcp(McpArgs),
     /// Find, add or edit people
     #[command(subcommand)]

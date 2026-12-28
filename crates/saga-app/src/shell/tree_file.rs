@@ -357,6 +357,7 @@ impl Workspace {
         self.backed_up = (Instant::now(), tree.db.has_changed);
         self.tree = Some(tree);
         self.share_again();
+        self.open_assistant_door(cx);
         let text = self.filter.read(cx).value().to_lowercase();
         self.apply_filter(&text);
         if let Some(start) = start {
@@ -460,6 +461,7 @@ impl Workspace {
     /// Remember the active person in the tree's metadata, then close the tree.
     pub(super) fn close_current(&mut self) {
         let leaves = self.tree.is_some() && self.importing.is_none();
+        self.assistant_door = None;
         if let Some(mut tree) = self.tree.take() {
             if let Some(active) = &self.selected
                 && !tree.readonly
