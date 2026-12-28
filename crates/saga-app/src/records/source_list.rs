@@ -22,9 +22,13 @@ use saga_model::urltype::UrlType;
 use saga_usecases::labels::{people_names, record_number, record_title};
 
 use crate::i18n::{gramps, tr};
-use crate::records::list_view::{
-    self, Column, Detail, DetailLine, DetailSection, ListModel, NewAction, RecordCard, RecordLink,
-    Row, change_key, change_text, date_cells, field_text, private_text, tag_map, tag_names,
+use crate::records::list::model::{
+    Column, DETAIL_LINES, Detail, DetailLine, DetailSection, ListModel, NewAction, RecordCard,
+    RecordLink, Row,
+};
+use crate::records::list::texts::{
+    backlink_section, change_key, change_text, date_cells, field_text, flags, note_section,
+    private_text, tag_map, tag_names,
 };
 use crate::records::note_list::type_xml;
 use crate::ui::empty_state::EmptyState;
@@ -252,7 +256,7 @@ impl SourceList {
                     kids.len().to_string(),
                 ],
                 keys,
-                flags: list_view::flags(&[kids.is_empty()]),
+                flags: flags(&[kids.is_empty()]),
                 handle: handle.clone(),
                 depth: 1,
                 parent: Some(
@@ -335,7 +339,7 @@ impl SourceList {
             .sort_by_cached_key(|s| saga_calc::sagalocale::saga_locale().sort_key(&title_text(s)));
         let lines = sources
             .iter()
-            .take(list_view::DETAIL_LINES)
+            .take(DETAIL_LINES)
             .map(|s| DetailLine {
                 links: Vec::new(),
                 text: title_text(s),
@@ -369,7 +373,7 @@ impl SourceList {
             .filter_map(Result::ok)
             .filter_map(|source| {
                 let handle = source.handle.clone()?;
-                let flags = list_view::flags(&[!cited.contains(&handle)]);
+                let flags = flags(&[!cited.contains(&handle)]);
                 Some(Row {
                     cells: vec![
                         title_text(&source),
@@ -540,7 +544,7 @@ impl SourceList {
         let count = citations.len();
         let lines = citations
             .iter()
-            .take(list_view::DETAIL_LINES)
+            .take(DETAIL_LINES)
             .filter_map(|h| db.get_citation_from_handle(h).ok())
             .map(|c| DetailLine {
                 links: Vec::new(),
@@ -558,7 +562,7 @@ impl SourceList {
             count: Some(count),
             lines,
         });
-        sections.extend(list_view::note_section(db, &source.note_list));
+        sections.extend(note_section(db, &source.note_list));
         Some(Detail {
             record: None,
             map: None,
@@ -606,7 +610,7 @@ impl SourceList {
             });
         }
         let mut sections = Vec::new();
-        sections.push(list_view::backlink_section(db, tr("Used by"), handle, None));
+        sections.push(backlink_section(db, tr("Used by"), handle, None));
         let media: Vec<DetailLine> = citation
             .media_list
             .iter()
@@ -629,7 +633,7 @@ impl SourceList {
                 lines: media,
             });
         }
-        sections.extend(list_view::note_section(db, &citation.note_list));
+        sections.extend(note_section(db, &citation.note_list));
         let links = crate::media::record_image::links(db, &citation);
         Some(Detail {
             record: Some(RecordCard {
@@ -675,13 +679,13 @@ impl SourceList {
                 fields.push((url.r#type.to_string(), url.path.clone()));
             }
         }
-        let mut sections = vec![list_view::backlink_section(
+        let mut sections = vec![backlink_section(
             db,
             gramps("Sources"),
             handle,
             Some(&["Source"]),
         )];
-        sections.extend(list_view::note_section(db, &repo.note_list));
+        sections.extend(note_section(db, &repo.note_list));
         Some(Detail {
             record: None,
             map: None,

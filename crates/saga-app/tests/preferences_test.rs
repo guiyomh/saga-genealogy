@@ -6,7 +6,12 @@ mod common;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::preferences::{self, Page, Panel};
+use saga_app::preferences::formats::{languages, levels_valid};
+use saga_app::preferences::page::Page;
+use saga_app::preferences::panels::{NEW_NAME_FORMAT, Panel, SYMBOLS, WARNINGS};
+use saga_app::preferences::settings::{
+    autobackup_interval, backup_path, clear_name_formats, scheme_color, set, set_scheme_color,
+};
 use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_app::start::app::{self, OpenPreferences, SagaApp};
@@ -174,7 +179,7 @@ async fn the_preferences_change_the_id_formats(cx: &mut TestAppContext) {
         ws.tree().unwrap().db.id_prefix(ObjKey::Person).to_owned()
     });
     assert_eq!(prefix, "P%05d");
-    preferences::set("preferences.iprefix", "I%04d");
+    set("preferences.iprefix", "I%04d");
 }
 
 /// Close the window with nothing open: no tree, the Family Tree panel says so.
@@ -252,7 +257,7 @@ async fn the_name_format_editor(cx: &mut TestAppContext) {
     assert_eq!(formats.len(), 2, "{formats:?}");
     let new = formats
         .iter()
-        .position(|f| f[2] == preferences::NEW_NAME_FORMAT)
+        .position(|f| f[2] == NEW_NAME_FORMAT)
         .expect("the new format");
     let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
     let (row, field) = prefs.read_with(&cx, |p, _| {
@@ -273,7 +278,7 @@ async fn the_name_format_editor(cx: &mut TestAppContext) {
     click(&mut cx, Box::leak(remove.into_boxed_str()));
     let formats = stored(&mut cx);
     assert_eq!(formats[new][3], false, "inactive: {formats:?}");
-    preferences::clear_name_formats();
+    clear_name_formats();
 }
 
 /// Data > Place format > Edit…: Add makes a format "New"; levels that cannot be read are not taken (`_validate`); Remove takes it away; the first format cannot be changed.
@@ -320,10 +325,10 @@ async fn the_place_format_editor(cx: &mut TestAppContext) {
 
 #[test]
 fn levels_are_validated() {
-    assert!(preferences::levels_valid(":"));
-    assert!(preferences::levels_valid("0:2,p:-1"));
-    assert!(!preferences::levels_valid("1:2:3"));
-    assert!(!preferences::levels_valid("x"));
+    assert!(levels_valid(":"));
+    assert!(levels_valid("0:2,p:-1"));
+    assert!(!levels_valid("1:2:3"));
+    assert!(!levels_valid("x"));
 }
 
 fn get(key: &str) -> saga_calc::pyvalue::PyValue {
@@ -350,7 +355,7 @@ async fn the_warnings_and_import_panels(cx: &mut TestAppContext) {
     let dir = TempDir::new("prefs-warnings");
     let mut cx = main_window(cx, &dir).await;
     let ws = workspace(&mut cx);
-    let saved: Vec<_> = preferences::WARNINGS
+    let saved: Vec<_> = WARNINGS
         .iter()
         .map(|(_, k)| *k)
         .chain([
@@ -361,7 +366,7 @@ async fn the_warnings_and_import_panels(cx: &mut TestAppContext) {
         .map(|k| (k, get(k)))
         .collect();
     open_panel(&mut cx, &ws, Panel::Warnings);
-    for (_, key) in preferences::WARNINGS {
+    for (_, key) in WARNINGS {
         let before = get(key).truth();
         let selector = format!("pref-{}", key.replace('.', "-"));
         click(&mut cx, Box::leak(selector.into_boxed_str()));
@@ -421,12 +426,12 @@ async fn the_colors_panel(cx: &mut TestAppContext) {
     let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
     let field = prefs.read_with(&cx, |p, _| p.colors[0].1.clone());
     retype(&mut cx, &field, "#123456");
-    assert_eq!(preferences::scheme_color(key, false), "#123456");
+    assert_eq!(scheme_color(key, false), "#123456");
     let dark = get(key).as_list().unwrap()[1].as_str().unwrap().to_owned();
     assert_eq!(dark, "#1f344a");
     // A colour that cannot be read is not taken.
     retype(&mut cx, &field, "blue");
-    assert_eq!(preferences::scheme_color(key, false), "#123456");
+    assert_eq!(scheme_color(key, false), "#123456");
     click(&mut cx, "pref-scheme-1");
     assert_eq!(
         field.read_with(&cx, |s, _| s.value().to_string()),
@@ -434,7 +439,7 @@ async fn the_colors_panel(cx: &mut TestAppContext) {
     );
     click(&mut cx, "pref-scheme-0");
     click(&mut cx, "pref-colors-restore");
-    assert_eq!(preferences::scheme_color(key, false), "#b8cee6");
+    assert_eq!(scheme_color(key, false), "#b8cee6");
     assert_eq!(
         field.read_with(&cx, |s, _| s.value().to_string()),
         "#b8cee6"
@@ -450,7 +455,7 @@ async fn the_symbols_panel(cx: &mut TestAppContext) {
     let dir = TempDir::new("prefs-symbols");
     let mut cx = main_window(cx, &dir).await;
     let ws = workspace(&mut cx);
-    let saved: Vec<_> = preferences::SYMBOLS
+    let saved: Vec<_> = SYMBOLS
         .iter()
         .map(|(_, k, _)| *k)
         .chain(["utf8.death-symbol"])
@@ -605,7 +610,7 @@ fn add_a_burial(cx: &mut VisualTestContext, ws: &gpui::Entity<Workspace>) {
         if let Some(saga_app::shell::OpenEditor::Event(e)) = ws.editor().cloned() {
             e.update(cx, |e, cx| {
                 e.set_type(saga_model::eventtype::EventType::BURIAL, cx);
-                cx.emit(saga_app::records::editor::EditorEvent::Save { another: false })
+                cx.emit(saga_app::records::editor::frame::EditorEvent::Save { another: false })
             });
         }
     });
@@ -628,9 +633,9 @@ async fn the_automatic_backup(cx: &mut TestAppContext) {
     prefs.update_in(&mut cx, |p, window, cx| {
         p.set_backup_path(&folder.display().to_string(), window, cx)
     });
-    assert_eq!(preferences::backup_path(), Some(folder.clone()));
+    assert_eq!(backup_path(), Some(folder.clone()));
     assert_eq!(
-        preferences::autobackup_interval(),
+        autobackup_interval(),
         Some(std::time::Duration::from_secs(900))
     );
     assert_eq!(ws.update(&mut cx, |ws, _| ws.autobackup()), None);
@@ -702,7 +707,7 @@ fn the_colours_of_the_tree() {
     assert_eq!(graph_colors::tree_box(true, Gender::Male), own);
     let _kept = Setting::new("colors.male-alive", get("colors.male-alive"));
     let _scheme = Setting::new("colors.scheme", 0i64);
-    preferences::set_scheme_color("colors.male-alive", "#123456");
+    set_scheme_color("colors.male-alive", "#123456");
     assert_eq!(
         graph_colors::tree_box(true, Gender::Male),
         (0x123456, own.1)
@@ -801,7 +806,7 @@ async fn the_languages(cx: &mut TestAppContext) {
     let _global = one_at_a_time();
     let dir = TempDir::new("prefs-languages");
     let mut cx = main_window(cx, &dir).await;
-    let all = preferences::languages("", "fr_FR");
+    let all = languages("", "fr_FR");
     assert_eq!(
         all.len(),
         saga_calc::sagalocale::get_available_translations().len()
@@ -812,8 +817,8 @@ async fn the_languages(cx: &mut TestAppContext) {
         ["Allemand", "Allemand (Autriche)", "Anglais (États-Unis)"]
     );
     let french = ("fr".to_owned(), "Français".to_owned());
-    assert_eq!(preferences::languages("francais", "fr_FR"), [french]);
-    assert!(preferences::languages("klingon", "fr_FR").is_empty());
+    assert_eq!(languages("francais", "fr_FR"), [french]);
+    assert!(languages("klingon", "fr_FR").is_empty());
 
     let ws = workspace(&mut cx);
     ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));

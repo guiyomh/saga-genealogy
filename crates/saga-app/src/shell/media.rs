@@ -310,7 +310,7 @@ impl Workspace {
                 self.open_preferences(window, cx);
                 if let Some(preferences) = &self.preferences {
                     preferences.update(cx, |p, cx| {
-                        p.set_panel(crate::preferences::Panel::Reading, cx)
+                        p.set_panel(crate::preferences::panels::Panel::Reading, cx)
                     });
                 }
             }

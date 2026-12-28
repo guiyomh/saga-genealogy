@@ -7,7 +7,8 @@ use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use saga_app::family::family_editor::{FamilyEditor, Slot, UNION};
 use saga_app::family::reorder_editor::List;
 use saga_app::person::person_editor::PersonEditor;
-use saga_app::records::editor::{EditorEvent, EventEditor, EventRequest};
+use saga_app::records::editor::event_editor::{EventEditor, EventRequest};
+use saga_app::records::editor::frame::EditorEvent;
 use saga_app::records::event_block::{EventPage, OpenNote};
 use saga_app::records::form_page::FormPage;
 use saga_app::records::record_editor::{NewRepository, RecordEditor};
@@ -1539,9 +1540,9 @@ async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
     // The preference silences the question..
     let editor = start(&mut cx);
     change(&editor, &mut cx);
-    saga_app::preferences::set("interface.dont-ask", true);
+    saga_app::preferences::settings::set("interface.dont-ask", true);
     cancel(&editor, &mut cx);
-    saga_app::preferences::set("interface.dont-ask", false);
+    saga_app::preferences::settings::set("interface.dont-ask", false);
     assert!(!cx.has_pending_prompt());
     assert!(closed(&cx));
 }

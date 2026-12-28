@@ -23,7 +23,8 @@ use crate::i18n::tr;
 use crate::media::imageutil;
 use crate::media::thumbnails::{SIZE_NORMAL, SIZE_SHEET, Thumbnails};
 use crate::person::sheet::model::{CitationLine, MediaLine, PersonCard, card, card_of, citations};
-use crate::records::list_view::{DetailLine, RecordLink, object_line};
+use crate::records::list::model::{DetailLine, RecordLink};
+use crate::records::list::texts::object_line;
 use crate::records::source_list::subject_card;
 
 /// The cached thumbnail of a media line, without making it.

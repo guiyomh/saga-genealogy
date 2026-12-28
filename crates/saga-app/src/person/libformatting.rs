@@ -7,18 +7,17 @@
 use std::cell::RefCell;
 use std::collections::HashMap;
 
-use saga_calc::ReadDb;
-use saga_calc::display_name;
-use saga_calc::display_place;
 use saga_calc::symbols::Symbols;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
+use saga_calc::{ReadDb, display_name, display_place};
 use saga_model::datebase::get_date;
 use saga_model::family::Family;
 use saga_model::person::Person;
 
 /// The death symbol the preferences choose (`uistate.death_symbol`).
 pub fn death_symbol(symbols: &Symbols) -> &str {
-    let index = usize::try_from(crate::preferences::get_int("utf8.death-symbol")).unwrap_or(0);
+    let index =
+        usize::try_from(crate::preferences::settings::get_int("utf8.death-symbol")).unwrap_or(0);
     symbols.get_death_symbol_for_char(index.min(symbols.get_death_symbols().len() - 1))
 }
 
@@ -57,7 +56,7 @@ impl FormattingHelper {
     pub fn reload_symbols(&mut self) {
         let symbols = Symbols::new();
         self.clear_cache();
-        let in_use = crate::preferences::get_bool("utf8.in-use");
+        let in_use = crate::preferences::settings::get_bool("utf8.in-use");
         let get = |symbol: usize| {
             if in_use {
                 symbols.get_symbol_for_string(symbol).to_owned()

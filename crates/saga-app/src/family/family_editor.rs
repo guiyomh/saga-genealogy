@@ -28,12 +28,13 @@ use saga_usecases::family_form::{self, FamilyForm, UnionKind};
 use crate::family::reorder::move_child;
 use crate::i18n::{gramps, tr};
 use crate::person::sheet::model::PersonCard;
-use crate::records::editor::{EditorEvent, text_input, value};
+use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
     Choices, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event, not_chosen,
     note_rows, refresh_notes,
 };
 use crate::records::form_page::{Entry, FormPage};
+use crate::ui::form::{text_input, value};
 
 /// A slot of the family.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

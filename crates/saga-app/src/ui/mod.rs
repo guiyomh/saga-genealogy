@@ -8,6 +8,7 @@ pub mod date_input;
 pub mod datefield;
 pub mod empty_state;
 pub mod fonts;
+pub mod form;
 pub(crate) mod menu;
 pub(crate) mod picture;
 pub mod tags;

@@ -3,9 +3,9 @@
 use gpui::{Role, SharedString, div, prelude::*, px, rgb};
 
 use crate::i18n::tr;
-use crate::records::editor::button;
 use crate::tools::model::LookupProgress;
 use crate::ui::click::Navigate;
+use crate::ui::form::button;
 use crate::ui::text::muted;
 use crate::ui::theme;
 

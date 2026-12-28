@@ -20,7 +20,8 @@ use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
 use crate::places::place_map::{Layer, PlaceMap, Projection};
-use crate::records::editor;
+use crate::records::editor::choices::matches;
+use crate::ui::form::{button, text_input};
 use crate::ui::{fonts, theme};
 
 /// The colours of the branches: fir green, blue, orange, purple.
@@ -392,7 +393,7 @@ impl MigrationView {
 
     fn open_search(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if self.search.take().is_none() {
-            let input = editor::text_input(window, cx, "", tr("Name or ID"));
+            let input = text_input(window, cx, "", tr("Name or ID"));
             input.update(cx, |state, cx| state.focus(window, cx));
             self.search = Some(input);
         }
@@ -404,7 +405,7 @@ impl MigrationView {
             .search
             .as_ref()
             .map(|input| {
-                editor::matches(&self.shown.people, input.read(cx).value().as_ref(), 8)
+                matches(&self.shown.people, input.read(cx).value().as_ref(), 8)
                     .into_iter()
                     .cloned()
                     .collect()
@@ -430,7 +431,7 @@ impl MigrationView {
                             }),
                     )
                     .child(
-                        editor::button("migrations-person", tr("Change…"), false)
+                        button("migrations-person", tr("Change…"), false)
                             .flex_none()
                             .on_click(
                                 cx.listener(|this, _, window, cx| this.open_search(window, cx)),
@@ -461,7 +462,7 @@ impl MigrationView {
     fn render_modes(&self, cx: &mut Context<Self>) -> AnyElement {
         let mode = |id: &'static str, label: String, mode: Mode| {
             let on = self.mode == mode;
-            editor::button(id, label, false)
+            button(id, label, false)
                 .flex_1()
                 .text_center()
                 .font_weight(FontWeight::SEMIBOLD)
@@ -618,7 +619,7 @@ impl MigrationView {
             .border_color(rgb(theme::LINE))
             .bg(rgb(theme::PANEL))
             .child(
-                editor::button("migrations-play", label, true)
+                button("migrations-play", label, true)
                     .min_w(px(100.))
                     .text_center()
                     .font_weight(FontWeight::SEMIBOLD)

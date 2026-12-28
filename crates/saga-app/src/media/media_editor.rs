@@ -32,11 +32,13 @@ use crate::media::reading::{Reading, ReadingEvent};
 use crate::media::record_image::{RecordImages, image_name, records_of};
 use crate::media::record_picture::{PictureEvent, RecordPicture};
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::records::editor::{
-    EditorEvent, FieldRows, RefList, SectionRequest, Sections, TagField, back_references,
-    backref_section, button, class_label, error_banner, header, label, link, object_label,
-    ref_section, section_card, text_input, value, wide_frame,
+use crate::records::editor::choices::{back_references, class_label, object_label};
+use crate::records::editor::frame::{EditorEvent, header, wide_frame};
+use crate::records::editor::rows::FieldRows;
+use crate::records::editor::sections::{
+    RefList, SectionRequest, Sections, TagField, backref_section, ref_section, section_card,
 };
+use crate::ui::form::{button, error_banner, label, link, text_input, value};
 use crate::ui::picture::thumbnail;
 use crate::ui::theme;
 

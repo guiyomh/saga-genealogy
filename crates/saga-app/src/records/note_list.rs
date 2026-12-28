@@ -10,9 +10,10 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
 
 use crate::i18n::{gramps, tr};
-use crate::records::list_view::{
-    self, Column, Detail, DetailSection, ListModel, Row, change_key, change_text, field_text,
-    private_text, tag_map, tag_names,
+use crate::records::list::model::{Column, Detail, DetailSection, ListModel, Row};
+use crate::records::list::texts::{
+    TypeTexts, backlink_section, change_key, change_text, field_text, flags, private_text, tag_map,
+    tag_names,
 };
 use crate::ui::empty_state::EmptyState;
 
@@ -68,13 +69,13 @@ impl ListModel for NoteList {
 
     fn load(&mut self, db: &DbGeneric) -> Vec<Row> {
         let tags = tag_map(db);
-        let mut types = list_view::TypeTexts::default();
+        let mut types = TypeTexts::default();
         db.iter_notes()
             .filter_map(Result::ok)
             .filter_map(|note| {
                 let handle = note.handle.clone()?;
                 let value = note.r#type.value();
-                let flags = list_view::flags(&TYPES.map(|t| t == value));
+                let flags = flags(&TYPES.map(|t| t == value));
                 Some(Row {
                     handle,
                     cells: vec![
@@ -108,12 +109,8 @@ impl ListModel for NoteList {
         if !tag_text.is_empty() {
             fields.push((gramps("Tags"), tag_text));
         }
-        let sections: Vec<DetailSection> = vec![list_view::backlink_section(
-            db,
-            tr("Attached to"),
-            handle,
-            None,
-        )];
+        let sections: Vec<DetailSection> =
+            vec![backlink_section(db, tr("Attached to"), handle, None)];
         Some(Detail {
             record: None,
             map: None,

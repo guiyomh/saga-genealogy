@@ -15,7 +15,6 @@ use saga_usecases::exchange::ImportFailure;
 
 use crate::i18n::tr;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::records::editor::{button, label, text_input};
 use crate::tools::compare::{
     CompareModel, CompareSource, CompareTab, Reply, alike_label, category_label, field_label,
     relation_label, tab_label, years_label,
@@ -23,6 +22,7 @@ use crate::tools::compare::{
 use crate::tools::model::ToolId;
 use crate::tools::view::{ToolRequest, ToolsView, TreeInfo, banner, card, small};
 use crate::ui::checkbox::checkbox;
+use crate::ui::form::{button, label, text_input};
 use crate::ui::picture::thumbnail;
 use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
@@ -178,7 +178,7 @@ impl ToolsView {
                         let source = CompareSource {
                             file: path,
                             folder: this.compare.folder.clone(),
-                            owner: crate::records::editor::value(&this.compare.owner, cx),
+                            owner: crate::ui::form::value(&this.compare.owner, cx),
                         };
                         this.request(vec![ToolRequest::CompareRead(source)], cx);
                     }

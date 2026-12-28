@@ -352,7 +352,7 @@ impl Workspace {
         let Some(handle) = note.handle.clone() else {
             return;
         };
-        let label = crate::records::editor::first_line(&note.get());
+        let label = crate::records::editor::choices::first_line(&note.get());
         self.editor_saved(Saved::Record(handle, label), window, cx);
         self.saved(result, window, cx);
     }
@@ -452,7 +452,7 @@ impl Workspace {
                 self.open_preferences(window, cx);
                 if let Some(preferences) = &self.preferences {
                     preferences.update(cx, |p, cx| {
-                        p.set_panel(crate::preferences::Panel::Reading, cx)
+                        p.set_panel(crate::preferences::panels::Panel::Reading, cx)
                     });
                 }
             }

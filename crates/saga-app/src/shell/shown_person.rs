@@ -204,7 +204,7 @@ impl Workspace {
     /// The box "With history" of the sheet: show or hide the history, and remember it.
     pub fn set_sheet_with_history(&mut self, shown: bool, cx: &mut Context<Self>) {
         self.sheet_with_history = shown;
-        crate::preferences::set_sheet_with_history(shown);
+        crate::preferences::settings::set_sheet_with_history(shown);
         self.refresh_history();
         cx.notify();
     }

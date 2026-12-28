@@ -3,6 +3,7 @@
 //! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::session::dirs_home;
 
 impl Workspace {
     /// The import and export screen.

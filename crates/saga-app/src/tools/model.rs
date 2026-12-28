@@ -274,7 +274,7 @@ pub fn backup_name(title: &str) -> String {
 
 /// The folder of the backups: the one of the preferences (`database.backup-path`) or, while that setting is Gramps' default, the home folder, the folder of the tree's file.
 fn backup_dir(tree_path: &Path) -> PathBuf {
-    crate::preferences::backup_path()
+    crate::preferences::settings::backup_path()
         .or_else(|| tree_path.parent().map(Path::to_path_buf))
         .unwrap_or_else(|| PathBuf::from("."))
 }

@@ -25,7 +25,7 @@ use crate::media::imageutil;
 use crate::media::reading::{Reading, ReadingEvent};
 use crate::media::selection::{self, RESIZE_RATIO};
 use crate::person::sheet::model::MediaLine;
-use crate::records::list_view::record_card;
+use crate::records::list::components::record_card::record_card;
 use crate::ui::picture::thumbnail;
 use crate::ui::{fonts, theme};
 
@@ -1115,7 +1115,7 @@ impl DocumentView {
                     .child(tr("No source.")),
             );
         }
-        let levels = crate::records::editor::confidence_labels();
+        let levels = crate::records::editor::choices::confidence_labels();
         for (i, citation) in doc.citations.iter().enumerate() {
             let level = usize::try_from(citation.line.confidence)
                 .ok()
@@ -1397,7 +1397,7 @@ impl DocumentView {
                     .when(self.writable, |d| {
                         let media = doc.handle.clone();
                         d.child(
-                            crate::records::editor::button(
+                            crate::ui::form::button(
                                 "document-edit-media",
                                 tr("Edit the media"),
                                 false,
@@ -1411,14 +1411,10 @@ impl DocumentView {
                         )
                     })
                     .child(
-                        crate::records::editor::button(
-                            "document-back",
-                            self.back_label.clone(),
-                            true,
-                        )
-                        .flex_1()
-                        .text_center()
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
+                        crate::ui::form::button("document-back", self.back_label.clone(), true)
+                            .flex_1()
+                            .text_center()
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
                     ),
             )
     }

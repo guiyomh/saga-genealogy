@@ -21,12 +21,12 @@ use serde_json::{Value, json};
 
 use crate::failure::Failure;
 use crate::i18n::tr;
-use crate::records::editor::text_input;
 use crate::session::Tree;
 use crate::sharing::collaboration::write_private;
 use crate::tools::compare::{field_label, relation_of, years_label};
 use crate::tools::model::ToolId;
 use crate::tools::view::{Screen, ToolRequest, ToolsEvent, ToolsView};
+use crate::ui::form::text_input;
 
 /// Between two looks at what the browser sent.
 const POLL: Duration = Duration::from_millis(200);

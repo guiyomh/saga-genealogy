@@ -10,13 +10,13 @@ use saga_usecases::received::{Does, Known, Relative, Whom, image};
 
 use crate::i18n::tr;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::records::editor::{button, value};
 use crate::tools::browser::{Done, ReceivedModel, does_text, is_ticked, origin_text};
 use crate::tools::compare::{added_label, alike_text, field_label, hints, years_label};
 use crate::tools::compare_view::{RULE, WARNING, cell, footer, table_header, title};
 use crate::tools::model::ToolId;
 use crate::tools::view::{ToolRequest, ToolsEvent, ToolsView, TreeInfo, banner, card, small};
 use crate::ui::checkbox::checkbox;
+use crate::ui::form::{button, value};
 use crate::ui::picture::thumbnail;
 use crate::ui::text::muted;
 use crate::ui::theme;

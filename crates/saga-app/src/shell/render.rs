@@ -553,7 +553,7 @@ impl Workspace {
             let row = match &self.items[ix] {
                 ListItem::Group { surname, count } => {
                     let surname = if surname.is_empty() {
-                        crate::preferences::get_text("preferences.no-surname-text")
+                        crate::preferences::settings::get_text("preferences.no-surname-text")
                     } else {
                         surname.clone()
                     };

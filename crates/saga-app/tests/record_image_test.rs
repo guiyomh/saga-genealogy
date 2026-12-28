@@ -4,7 +4,7 @@ mod common;
 
 use common::{TempDir, example_db};
 use saga_app::media::record_image::download_link;
-use saga_app::records::list_view::ListModel;
+use saga_app::records::list::model::ListModel;
 use saga_app::records::source_list::{self, SourceList};
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::dbconst::ObjKey;

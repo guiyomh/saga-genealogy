@@ -21,11 +21,11 @@ use serde_json::{Map, Value, json};
 
 use crate::i18n::tr;
 use crate::media::thumbnails::SHARED_DIR;
-use crate::records::editor::{text_input, value};
 use crate::session;
 use crate::sharing::joint_editing::{Holding, Link};
 use crate::sharing::shared_media::{HostMedia, MediaCopies};
 use crate::shell::Workspace;
+use crate::ui::form::{text_input, value};
 
 /// Between two looks at what the other computers did.
 const POLL: Duration = Duration::from_millis(25);

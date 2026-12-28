@@ -63,7 +63,7 @@ pub struct Welcome {
 impl Welcome {
     /// The welcome screen's state, for the workspace being built.
     pub fn new(window: &mut Window, cx: &mut Context<Workspace>) -> Entity<Welcome> {
-        let filter = crate::records::editor::text_input(window, cx, "", tr("Filter"));
+        let filter = crate::ui::form::text_input(window, cx, "", tr("Filter"));
         cx.new(|_| Welcome {
             filter,
             rows: Vec::new(),
@@ -93,7 +93,7 @@ impl Welcome {
 
     /// The recent trees the filter keeps.
     pub fn rows(&self, cx: &App) -> Vec<RecentTree> {
-        let filter = crate::records::editor::value(&self.filter, cx);
+        let filter = crate::ui::form::value(&self.filter, cx);
         self.rows
             .iter()
             .filter(|row| row.matches(&filter))
@@ -299,7 +299,7 @@ impl Workspace {
         let Some((path, field)) = self.welcome.update(cx, |w, _| w.renaming.take()) else {
             return;
         };
-        let title = crate::records::editor::value(&field, cx);
+        let title = crate::ui::form::value(&field, cx);
         match session::rename_closed_tree(&path, &title) {
             Ok(()) => self.welcome.update(cx, |w, _| w.error = None),
             Err(error @ saga_usecases::tree::OpenError::Locked(_)) => {
@@ -628,7 +628,7 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
                             .child(tr("To discover").to_uppercase()),
                     )
                     .child(
-                        crate::records::editor::link(
+                        crate::ui::form::link(
                             "welcome-demo",
                             if demo_busy {
                                 tr("Preparing the demonstration tree…")
@@ -650,7 +650,7 @@ pub fn render(ws: &Workspace, cx: &mut Context<Workspace>) -> impl IntoElement {
         .child(div().flex_1())
         .child(
             div().flex().gap(px(18.)).child(
-                crate::records::editor::link("welcome-about", tr("About Saga"))
+                crate::ui::form::link("welcome-about", tr("About Saga"))
                     .on_click(cx.listener(|this, _, _, cx| this.show_about(cx))),
             ),
         );
