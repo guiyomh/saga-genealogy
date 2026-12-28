@@ -4,6 +4,8 @@
 //!
 //! Saga additions (`port/notes.md`, M7, batch 12): the "why this pair" comparison of D10, the pairs sorted by score, and the "Add?" rows of D11 and D11 bis, where an item of the object that goes can be left out of the merge (an event is at first, when the object that stays has one that already says all it does): it is removed from a copy of that object before the query runs, so it is not combined and stays in the tree, unlinked.
 
+mod choices;
+
 use std::collections::HashSet;
 
 use saga_calc::ReadDb;
@@ -24,6 +26,8 @@ use saga_model::secondaryobj::SecondaryObject;
 use crate::edit::{SaveError, Warning};
 use crate::i18n::{gramps, tr};
 use crate::labels::{gender_name, place_of, years};
+
+pub use choices::{family_choices, people_choices};
 
 /// One of the two objects of a merge: the first or the second, as Gramps' `handle_btn1` and `handle_btn2`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
@@ -1245,38 +1249,4 @@ fn merge_with_ignored(query: &mut MergeFamilyQuery, items: &[AddItem]) -> Result
             Err(err)
         }
     }
-}
-
-// ---- "Merge with…" -----------------------------------------------------
-
-/// The people the "Merge with…" search offers, "Name [ID]", without `except`.
-pub fn people_choices(db: &dyn ReadDb, except: &str) -> Vec<(Handle, String)> {
-    db.iter_person_handles()
-        .filter(|h| h != except)
-        .filter_map(|h| db.get_person_from_handle(&h).ok())
-        .map(|p| (handle(&p), person_text(Some(&p))))
-        .collect()
-}
-
-/// The families the "Merge with…" search offers, "Father and Mother [ID]", without `except`.
-pub fn family_choices(db: &dyn ReadDb, except: &str) -> Vec<(Handle, String)> {
-    db.iter_family_handles()
-        .filter(|h| h != except)
-        .filter_map(|h| db.get_family_from_handle(&h).ok())
-        .map(|f| {
-            let name = |h: Option<&Handle>| {
-                get_person(db, h)
-                    .map(|p| person_name(&p))
-                    .unwrap_or_else(|| "?".to_owned())
-            };
-            let label = format!(
-                "{} {} {} [{}]",
-                name(f.get_father_handle()),
-                tr("and"),
-                name(f.get_mother_handle()),
-                gid(&f)
-            );
-            (handle(&f), label)
-        })
-        .collect()
 }
