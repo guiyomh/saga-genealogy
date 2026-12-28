@@ -35,7 +35,6 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: rustfmt, clippy
-      - uses: taiki-e/install-action@nextest
       # The dependencies compiled by an earlier run. Only main writes the cache: every pull request can read it, and theirs would push it out of the 10 GB GitHub gives.
       - uses: Swatinem/rust-cache@v2
         with:
@@ -53,7 +52,4 @@ jobs:
         shell: bash
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
-      # cargo test runs the 280 test programs one after the other, and many of them keep one core busy: nextest runs the tests of all of them side by side, each in its own process.
-      - run: cargo nextest run --workspace --no-fail-fast
-      # The examples in the documentation, which nextest does not run.
-      - run: cargo test --workspace --doc --no-fail-fast
+      - run: cargo test --workspace --no-fail-fast
