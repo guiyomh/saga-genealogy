@@ -1100,6 +1100,14 @@ A Saga addition, by decision of the user (2026-12-28), from an approved mock-up:
 - **Searches are Gramps' "To Do" notes** on the person, or on the family for a marriage, with one line per look, its day first, and the tag "Not found" ("Introuvable"). "People identified" and "Not needed" are attributes of the citation. Nothing is kept elsewhere, so that all of it survives an export to Gramps. The words are read in English and in French, whatever the language they were written in (`records::Word`). A search about no record is deleted when it is over, by decision of the user: there is no state "done".
 - **On the sheet**, a tag beside the Sosa number replaces the box "Civil status", and the panel "To do" folds; whether it is open is a preference (`interface.sheet-todo-open`). Proof: crates/saga-app/tests/todo_test.rs, `the_light_is_a_tag` (crates/saga-app/tests/overlay_test.rs).
 
+### New versions of Saga
+
+- **Saga looks for its new versions** (the user's request and approved mock-up, 2026-12-28; a Saga addition: Gramps only checks its addons, gramps/gen/plug/utils.py, `available_updates`). `saga_net::releases` reads the list of GitHub, `saga_calc::releases` compares the numbers and reads the notes, `crates/saga-app/src/start/updates/` draws the windows and `crates/saga-app/src/shell/updates.rs` holds the notice of the rail. Tests: `releases_test.rs`, `requests_test.rs`, `crates/saga-app/tests/updates_test.rs`.
+- **Nothing is asked before the user agrees**: the menu "Check for Updates…", or a yes to a question asked once in the rail, then once a day at the start. A failure at the start is only logged; a failure asked for is shown.
+- **Pre-releases count** (user's decision, 2026-12-28): the whole list is read, not `releases/latest`, which leaves them out, and a trial such as 0.4.0-rc1 is announced too, before its version. The file of a version is found by its extension, so the names of `packaging/` must keep `.dmg`, `-setup.exe` and `_amd64.deb`; the notes are cut by the headings that `packaging/release-notes.py` writes.
+- **Saga does not install itself**: the packages are not signed, so the file opens in the browser and a window gives the steps.
+- **In a low window**, the sections of the rail scroll so that its foot stays in sight, the notice is one line, and the question stands in place of the box "Collaboration" while no tree is shared.
+
 ### Corrections after the audit of the code
 
 Decided by the user on 2026-12-27: these corrections follow the practice of Rust rather than the shape of Gramps, where the behaviour gets better and a test pins it. Each one is a deviation recorded here.

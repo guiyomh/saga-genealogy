@@ -29,6 +29,7 @@ actions!(
         SetHomePerson,
         Search,
         About,
+        CheckForUpdates,
         OpenPreferences,
         GoBack,
         GoForward,
@@ -109,6 +110,7 @@ pub fn set_menus(cx: &mut App) {
     cx.set_menus([
         Menu::new("Saga").items([
             MenuItem::action(tr("About Saga"), About),
+            MenuItem::action(tr("Check for Updates…"), CheckForUpdates),
             MenuItem::separator(),
             MenuItem::action(tr("Preferences…"), OpenPreferences),
             MenuItem::separator(),

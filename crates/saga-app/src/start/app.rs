@@ -19,9 +19,10 @@ use crate::i18n::tr;
 use crate::session::{self, PreparedTree};
 use crate::shell::Workspace;
 use crate::shell::menus::{
-    About, AddEvent, AddPerson, ClearRecent, CloseTree, DeletePerson, EditPerson, ExportFile,
-    GoBack, GoForward, GoHome, ImportFile, NewTree, OpenPreferences, OpenRecent, OpenTree, Quit,
-    Redo, RenameTree, SagaApp, Search, SetHomePerson, Undo, set_menus, with_workspace,
+    About, AddEvent, AddPerson, CheckForUpdates, ClearRecent, CloseTree, DeletePerson, EditPerson,
+    ExportFile, GoBack, GoForward, GoHome, ImportFile, NewTree, OpenPreferences, OpenRecent,
+    OpenTree, Quit, Redo, RenameTree, SagaApp, Search, SetHomePerson, Undo, set_menus,
+    with_workspace,
 };
 use crate::start::APP_ID;
 use crate::start::splash::{self, Splash};
@@ -147,6 +148,7 @@ pub fn init(cx: &mut App) {
     cx.set_global(SagaApp::default());
     cx.on_action(|_: &Quit, cx| cx.quit());
     cx.on_action(|_: &About, cx| with_workspace(cx, |ws, _, cx| ws.show_about(cx)));
+    cx.on_action(|_: &CheckForUpdates, cx| with_workspace(cx, |ws, _, cx| ws.look_for_updates(cx)));
     cx.on_action(|_: &OpenPreferences, cx| {
         with_workspace(cx, |ws, window, cx| ws.open_preferences(window, cx))
     });
@@ -309,6 +311,7 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
                     shown.elapsed().as_millis()
                 );
                 cx.update(open_asked_tree);
+                cx.update(|cx| with_workspace(cx, |ws, _, cx| ws.updates_at_start(cx)));
                 if let Some(splash) = splash {
                     let _ = splash.update(cx, |view: &mut Splash, _, cx| {
                         view.set_status(tr("Ready"), cx)

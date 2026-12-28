@@ -42,7 +42,14 @@ Saga apparaît ensuite dans le menu des applications.
 
 ## Mettre à jour Saga
 
-Les [Nouveautés](../../../CHANGELOG.fr.md) disent ce que chaque version change. Pour mettre à jour, fermez Saga, téléchargez la nouvelle version et installez-la comme la première fois, par-dessus l'ancienne : sur Mac, choisissez **Remplacer**. Vos arbres et vos réglages sont gardés.
+Saga peut vous prévenir d'une nouvelle version. Au premier démarrage, il vous demande en bas de la colonne de gauche s'il peut vérifier une fois par jour : tant que vous n'avez pas répondu **Oui**, il ne demande rien à personne. Il lit seulement la liste de ses versions sur GitHub ; rien de votre arbre n'est envoyé. Vous changez d'avis dans les Préférences, page **Général**.
+
+Pour vérifier vous-même, choisissez **Rechercher les mises à jour…**, dans le menu Saga sur Mac ou dans le menu **•••** au pied de la colonne de gauche :
+
+1. Saga montre ce que la nouvelle version change. Cliquez sur **Télécharger pour Mac**, **Télécharger pour Windows** ou **Télécharger pour Linux** : le fichier arrive dans votre navigateur.
+2. Suivez les étapes affichées. Saga n'installe rien lui-même.
+
+La recherche existe à partir de la version qui suit la 0.3.0. Avec une version plus ancienne, ou si vous préférez faire sans : les [Nouveautés](../../../CHANGELOG.fr.md) disent ce que chaque version change ; fermez Saga, téléchargez la nouvelle version et installez-la comme la première fois, par-dessus l'ancienne : sur Mac, choisissez **Remplacer**. Vos arbres et vos réglages sont gardés.
 
 Si vous [travaillez à plusieurs](a-plusieurs.md) sur un arbre, mettez à jour tous les ordinateurs : il leur faut la même version.
 

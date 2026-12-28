@@ -101,6 +101,15 @@ impl Workspace {
                 cx.notify();
                 return;
             }
+            PreferencesEvent::CheckUpdates(daily) => {
+                self.check_updates_daily(daily, cx);
+                return;
+            }
+            PreferencesEvent::SearchUpdates => {
+                self.preferences = None;
+                self.look_for_updates(cx);
+                return;
+            }
             PreferencesEvent::Changed => self.changed(None, cx),
             PreferencesEvent::Prefixes => {
                 if let Some(tree) = &mut self.tree {

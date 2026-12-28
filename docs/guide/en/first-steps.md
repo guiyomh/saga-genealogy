@@ -129,4 +129,4 @@ Before it deletes anything, Saga asks a single question: it names what you delet
 | Close the tree | ⌘W | Ctrl+W |
 | Preferences | ⌘, | Ctrl+, |
 
-At the foot of the left column, two arrows undo and redo the last change, and the **•••** button opens **Preferences…**, **Rename Family Tree…**, **Close the tree** and **About Saga**. On Linux and Windows, where Saga has no menu bar, this is where you find them.
+At the foot of the left column, two arrows undo and redo the last change, and the **•••** button opens **Preferences…**, **Rename Family Tree…**, **Close the tree**, **Check for Updates…** and **About Saga**. On Linux and Windows, where Saga has no menu bar, this is where you find them.

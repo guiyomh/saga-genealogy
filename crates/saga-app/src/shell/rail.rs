@@ -29,7 +29,7 @@ impl Workspace {
         } else {
             tr("Fold the menu")
         };
-        let mut rail = div()
+        let rail = div()
             .id("rail")
             .role(Role::Navigation)
             .aria_label(tr("Views"))
@@ -117,9 +117,21 @@ impl Workspace {
                         })),
                 )
             });
+        // In a low window the sections scroll, and the foot stays in sight.
+        let mut sections = div()
+            .id("rail-sections")
+            .w_full()
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
+            .flex()
+            .flex_col()
+            .gap_1()
+            .pb_2()
+            .when(folded, |d| d.items_center());
         for section in Section::ALL {
             if section.after_gap() {
-                rail = rail.child(div().h(px(18.)));
+                sections = sections.child(div().h(px(18.)).flex_none());
             }
             let shown = self.tree.is_some() || section.without_tree();
             let active = self.section == section && shown;
@@ -133,9 +145,10 @@ impl Workspace {
             } else {
                 theme::LINE
             };
-            rail = rail.child(
+            sections = sections.child(
                 div()
                     .id(SharedString::from(format!("rail-{section:?}")))
+                    .flex_none()
                     .debug_selector(move || format!("rail-{section:?}"))
                     .role(Role::Button)
                     .aria_label(section.label())
@@ -175,8 +188,11 @@ impl Workspace {
                     .when(!folded, |d| d.child(section.label())),
             );
         }
-        rail.child(div().flex_1().min_h(px(18.)))
-            .child(self.render_collaboration_box(folded, cx))
+        rail.child(sections)
+            .children(self.render_update_notice(cx))
+            .when(!self.question_replaces_collaboration(), |d| {
+                d.child(self.render_collaboration_box(folded, cx))
+            })
             .child(self.render_rail_foot(cx))
     }
 
@@ -228,6 +244,9 @@ impl Workspace {
         };
         let can_rename = self.tree.as_ref().is_some_and(|t| !t.readonly) && !self.busy();
         let has_tree = self.tree.is_some();
+        // The mark of a new version whose notice was closed.
+        let update = self.updates.known().is_some() && self.updates.announced().is_none();
+        let dot = || div().size(px(7.)).rounded_full().bg(rgb(theme::ACCENT));
         let menu =
             self.rail_menu_open.then(|| {
                 let menu =
@@ -277,6 +296,17 @@ impl Workspace {
                             ),
                         )
                         .child(div().my_1().h(px(1.)).bg(rgb(theme::LINE)))
+                        .child(
+                            item("rail-menu-updates", tr("Check for Updates…"), true)
+                                .flex()
+                                .items_center()
+                                .justify_between()
+                                .when(update, |d| d.child(dot()))
+                                .on_click(cx.listener(|this, _, _, cx| {
+                                    this.rail_menu_open = false;
+                                    this.look_for_updates(cx);
+                                })),
+                        )
                         .child(item("rail-menu-about", tr("About Saga"), true).on_click(
                             cx.listener(|this, _, _, cx| {
                                 this.rail_menu_open = false;
@@ -324,6 +354,9 @@ impl Workspace {
                             cx.notify();
                         })),
                     )
+                    .when(update, |d| {
+                        d.child(dot().absolute().top(px(2.)).right(px(2.)))
+                    })
                     .children(menu),
             )
     }

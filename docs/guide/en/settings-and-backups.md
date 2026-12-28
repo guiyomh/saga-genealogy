@@ -4,7 +4,7 @@
 
 The Preferences open with ⌘, on a Mac and Ctrl+, on Linux.
 
-They hold seven pages: **General** (language, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, records to find, researcher, ID formats), **Reading records**, **Search sites** and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
+They hold seven pages: **General** (language, updates, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, records to find, researcher, ID formats), **Reading records**, **Search sites** and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
 
 ## Back up your tree
 

@@ -30,6 +30,7 @@ pub mod pyvalue;
 pub mod recordnumber;
 pub mod records;
 pub mod relationship;
+pub mod releases;
 pub mod remotemedia;
 pub mod sagalocale;
 pub mod sort;
