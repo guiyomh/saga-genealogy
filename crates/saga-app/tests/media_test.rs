@@ -394,6 +394,88 @@ async fn document_view_missing_file(cx: &mut TestAppContext) {
     assert!(workspace.read_with(&cx, |ws, _| ws.document().is_none()));
 }
 
+/// The frame drawn for one spouse on the record of their marriage stands for both: one line, one label, no "Frame" left for the other. On a photograph of the wedding each has their own, until it gets the tag "Record".
+#[test]
+fn a_frame_on_the_record_of_a_union_is_of_both_spouses() {
+    use saga_app::document::DocPerson;
+    use saga_model::media::Media;
+    use saga_model::mediaref::MediaRef;
+    use saga_usecases::media::save_region;
+
+    saga_app::i18n::init_language("en_US");
+    let dir = TempDir::new("media-union");
+    let path = example_tree(&dir, false);
+    let mut tree = session::open_tree(&path, false).unwrap();
+    let paths = MediaPaths::of(&tree.db);
+    let db = &mut tree.db;
+    let family = db.get_person_from_handle(GARNER).unwrap().family_list[0].clone();
+    let family = db.get_family_from_handle(&family).unwrap();
+    let wife = family
+        .get_father_handle()
+        .into_iter()
+        .chain(family.get_mother_handle())
+        .find(|h| *h != GARNER)
+        .cloned()
+        .unwrap();
+    let mut event = family
+        .event_ref_list
+        .iter()
+        .find_map(|r| db.get_event_from_handle(r.r#ref.as_deref()?).ok())
+        .unwrap();
+    let mut citation = saga_model::citation::Citation::new();
+    citation.source_handle = db.iter_sources().find_map(|s| s.ok()?.handle);
+    let (mut record, mut photo) = (Media::new(), Media::new());
+    record.mime = "image/jpeg".to_owned();
+    photo.mime = "image/jpeg".to_owned();
+    db.with_txn("test", |db, trans| {
+        let mut reference = MediaRef::new();
+        reference.r#ref = Some(db.add_media(&mut record, trans, true)?);
+        citation.media_list.push(reference);
+        let handle = db.add_citation(&mut citation, trans, true)?;
+        event.citation_list.push(handle);
+        let mut reference = MediaRef::new();
+        reference.r#ref = Some(db.add_media(&mut photo, trans, true)?);
+        event.media_list.push(reference);
+        db.commit_event(&mut event, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let (record, photo) = (record.handle.unwrap(), photo.handle.unwrap());
+    let people = |db: &saga_db::DbGeneric, media: &str| -> Vec<DocPerson> {
+        Document::build(db, &paths, media).unwrap().people
+    };
+    let handles = |p: &DocPerson| -> Vec<String> { p.cards().map(|c| c.handle.clone()).collect() };
+
+    // Drawn from the sheet of either.
+    save_region(db, &wife, &record, None, Some([40, 30, 95, 90])).unwrap();
+    let on_record = people(db, &record);
+    assert_eq!(on_record.len(), 1);
+    assert_eq!(handles(&on_record[0]), [wife.clone(), GARNER.to_owned()]);
+    let names: Vec<&str> = on_record[0].cards().map(|c| c.name.as_str()).collect();
+    assert_eq!(on_record[0].label(), names.join(" and "));
+    // The other refers to it without a region: still one line.
+    save_region(db, GARNER, &record, None, None).unwrap();
+    assert_eq!(people(db, &record), on_record);
+    // With a region of their own, each has their line.
+    save_region(db, GARNER, &record, None, Some([1, 2, 30, 40])).unwrap();
+    let apart = people(db, &record);
+    assert_eq!(apart.iter().filter(|p| p.rect.is_some()).count(), 2);
+    assert!(apart.iter().all(|p| p.spouse.is_none()));
+
+    save_region(db, &wife, &photo, None, Some([40, 30, 95, 90])).unwrap();
+    assert_eq!(handles(&people(db, &photo)[0]), [wife.clone()]);
+    let mut tag = saga_model::tag::Tag::new();
+    tag.set_name("Record");
+    let mut media = db.get_media_from_handle(&photo).unwrap();
+    db.with_txn("test", |db, trans| {
+        media.tag_list.push(db.add_tag(&mut tag, trans));
+        db.commit_media(&mut media, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    assert_eq!(handles(&people(db, &photo)[0]), [wife, GARNER.to_owned()]);
+}
+
 #[gpui::test]
 async fn document_view_and_regions(cx: &mut TestAppContext) {
     init(cx);

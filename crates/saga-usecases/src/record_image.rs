@@ -5,6 +5,7 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+use saga_calc::ReadDb;
 use saga_calc::tool::normalizesources::site_of;
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::generic::DbGeneric;
@@ -72,7 +73,7 @@ pub(crate) fn path_in(paths: &MediaPaths, folder: &str, file_name: &str) -> Path
 }
 
 /// The tag of the records' media: the one the tree has under that name, whatever its case.
-fn record_tag(db: &DbGeneric) -> Option<Handle> {
+pub(crate) fn record_tag(db: &dyn ReadDb) -> Option<Handle> {
     let name = tr("Record").to_lowercase();
     db.iter_tags()
         .filter_map(Result::ok)
