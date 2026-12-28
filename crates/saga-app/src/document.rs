@@ -17,11 +17,12 @@ use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::notebase::NoteBase;
 use saga_usecases::media::{MediaPaths, valid_rectangle};
+use saga_usecases::union_record::spouse_on_record;
 
 use crate::i18n::tr;
 use crate::imageutil;
 use crate::list_view::{DetailLine, RecordLink, object_line};
-use crate::sheet::{CitationLine, MediaLine, PersonCard, card, citations};
+use crate::sheet::{CitationLine, MediaLine, PersonCard, card, card_of, citations};
 use crate::source_list::subject_card;
 use crate::thumbnails::{SIZE_NORMAL, SIZE_SHEET, Thumbnails};
 
@@ -104,6 +105,43 @@ pub struct DocPerson {
     /// The index of the reference in the person's media list.
     pub ref_index: usize,
     pub rect: Option<Rect>,
+    /// On the record of their union, the spouse the region stands for too (`share_frames`).
+    pub spouse: Option<PersonCard>,
+}
+
+impl DocPerson {
+    /// The people the region is about: the person, then the spouse who shares it.
+    pub fn cards(&self) -> impl Iterator<Item = &PersonCard> {
+        std::iter::once(&self.person).chain(&self.spouse)
+    }
+
+    /// Who the region is about: "Louis LE GOFF and Marie LE BRIS".
+    pub fn label(&self) -> String {
+        match &self.spouse {
+            Some(spouse) => tr("%s and %s")
+                .replacen("%s", &self.person.name, 1)
+                .replacen("%s", &spouse.name, 1),
+            None => self.person.name.clone(),
+        }
+    }
+}
+
+/// The frame drawn for one spouse on the record of their union stands for the other too, unless they have their own (`saga_usecases::union_record`): one line for both. Nothing is written in the tree.
+fn share_frames(db: &DbGeneric, media: &str, people: &mut Vec<DocPerson>) {
+    let mut shared: Vec<Handle> = Vec::new();
+    for i in 0..people.len() {
+        if people[i].rect.is_none() {
+            continue;
+        }
+        let spouse = spouse_on_record(db, media, &people[i].person.handle).filter(|spouse| {
+            !people
+                .iter()
+                .any(|p| p.rect.is_some() && p.person.handle == *spouse)
+        });
+        people[i].spouse = card_of(db, spouse.as_ref());
+        shared.extend(spouse);
+    }
+    people.retain(|p| !shared.contains(&p.person.handle));
 }
 
 /// A citation of the document: its line, and what it proves, the events, people and families that use it.
@@ -187,6 +225,7 @@ impl Document {
                         person: person_card.clone(),
                         ref_index,
                         rect: valid_rectangle(media_ref.get_rectangle()),
+                        spouse: None,
                     });
                 }
             } else if class == "Citation" {
@@ -197,6 +236,7 @@ impl Document {
                 used_by.push(object_line(db, &class, &owner));
             }
         }
+        share_frames(db, handle, &mut people);
         for handle in image_of {
             if !citation_handles.contains(&handle) {
                 citation_handles.push(handle);

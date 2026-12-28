@@ -819,7 +819,7 @@ impl DocumentView {
                             .font_weight(FontWeight::SEMIBOLD)
                             .bg(rgb(if selected { theme::ACCENT } else { FRAME }))
                             .text_color(rgb(0xffffff))
-                            .child(person.person.name.clone()),
+                            .child(person.label()),
                     );
             }
             if let Some(r) = self.reading.as_ref().and_then(|r| r.read(cx).area(0)) {
@@ -1153,13 +1153,16 @@ impl DocumentView {
         body = body.child(sources);
 
         // The people on the document.
-        let frame_person = self
-            .context_person
-            .clone()
-            .filter(|(h, _)| self.writable && !doc.people.iter().any(|p| &p.person.handle == h));
+        let frame_person = self.context_person.clone().filter(|(h, _)| {
+            let mut there = doc.people.iter().flat_map(|p| p.cards());
+            self.writable && !there.any(|card| &card.handle == h)
+        });
         let mut people = div().flex().flex_col().gap_1().child(
             div()
                 .flex()
+                // A long name goes under the title, not out of the panel.
+                .flex_wrap()
+                .gap_x_3()
                 .justify_between()
                 .items_baseline()
                 .child(cap(tr("People on the document")))
@@ -1190,7 +1193,26 @@ impl DocumentView {
         }
         for (i, person) in doc.people.iter().enumerate() {
             let selected = self.selected == Some(i);
-            let handle = person.person.handle.clone();
+            let names = person.cards().enumerate().map(|(n, card)| {
+                let handle = card.handle.clone();
+                let id = if n == 0 {
+                    format!("document-person-name-{i}")
+                } else {
+                    format!("document-person-spouse-{i}")
+                };
+                div()
+                    .id(SharedString::from(id))
+                    .role(Role::Link)
+                    .text_size(px(14.))
+                    .font_weight(FontWeight::MEDIUM)
+                    .cursor_pointer()
+                    .hover(|d| d.underline())
+                    .on_click(cx.listener(move |_, _, _, cx| {
+                        cx.emit(DocumentEvent::OpenPerson(handle.clone()))
+                    }))
+                    .child(card.name.clone())
+            });
+            let names = div().flex_1().min_w_0().children(names);
             let can_draw = self.writable && doc.image_path().is_some();
             people = people.child(
                 div()
@@ -1217,21 +1239,7 @@ impl DocumentView {
                                 theme::LINE
                             })),
                     )
-                    .child(
-                        div()
-                            .id(SharedString::from(format!("document-person-name-{i}")))
-                            .role(Role::Link)
-                            .flex_1()
-                            .min_w_0()
-                            .text_size(px(14.))
-                            .font_weight(FontWeight::MEDIUM)
-                            .cursor_pointer()
-                            .hover(|d| d.underline())
-                            .on_click(cx.listener(move |_, _, _, cx| {
-                                cx.emit(DocumentEvent::OpenPerson(handle.clone()))
-                            }))
-                            .child(person.person.name.clone()),
-                    )
+                    .child(names)
                     .when(can_draw, |d| {
                         let label = if person.rect.is_some() {
                             tr("Redraw region")
