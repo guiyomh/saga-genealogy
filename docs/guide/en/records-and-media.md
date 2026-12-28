@@ -4,7 +4,7 @@
 
 ## Search for a record on other sites
 
-Saga opens in your browser a search already filled in on Filae, Geneanet, Gallica or Retronews, and the page of the registers of the French department.
+Saga opens in your browser a search already filled in on Filae, Geneanet or Retronews, and the page of the registers of the French department.
 
 1. On the sheet of a person, open the menu **•••**, then **Search on other sites…**. Or, beside "No source: to be researched", click **Search for this record ›**.
 2. Choose what you are looking for: the whole life, or the record of an event.
@@ -14,6 +14,8 @@ Saga opens in your browser a search already filled in on Filae, Geneanet, Gallic
 ![The search for a death record](../images/en/web-search.webp)
 
 The first line is the archives of the place, when Saga recognises the French department, or the State Archives for a place in Belgium. These sites do not search by name: **Copy the commune** saves you typing it there.
+
+Gallica refuses searches prepared elsewhere. Click **Copy the name**, then **Open ↗**, and paste the name into the search field of Gallica.
 
 Saga does not read the answers of the sites. When you have found the record, copy its address and paste it into the event. Saga remembers the day you opened a site for someone, on this computer only.
 

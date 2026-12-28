@@ -49,7 +49,8 @@ pub struct WebSearch {
     store: Result<Store, Failure>,
     /// Why the day of the last opening could not be kept.
     error: Option<Failure>,
-    copied: bool,
+    /// The text the last "Copy" put in the clipboard, while its button says so.
+    copied: Option<String>,
 }
 
 impl EventEmitter<WebSearchEvent> for WebSearch {}
@@ -143,7 +144,7 @@ impl WebSearch {
         let mut field = |text: &str| {
             let state = text_input(window, cx, text, String::new());
             // "Copied" is about the commune that was there.
-            cx.observe(&state, |this: &mut Self, _, _| this.copied = false)
+            cx.observe(&state, |this: &mut Self, _, _| this.copied = None)
                 .detach();
             state
         };
@@ -159,7 +160,7 @@ impl WebSearch {
             chosen,
             store: Store::open(&dir).map_err(Failure::from),
             error: None,
-            copied: false,
+            copied: None,
         }
     }
 
@@ -200,7 +201,7 @@ impl WebSearch {
     /// Search another event: its place and years, with the names as they were typed.
     fn choose(&mut self, index: usize, window: &mut Window, cx: &mut Context<Self>) {
         self.chosen = index;
-        self.copied = false;
+        self.copied = None;
         if let Some(query) = self.subject().map(|s| s.query.clone()) {
             for (state, text) in [
                 (&self.place, query.place),
@@ -358,6 +359,27 @@ impl WebSearch {
             .into_any_element()
     }
 
+    /// Puts `text` in the clipboard, to paste on a site that takes no search from Saga, and says so.
+    fn copy_button(
+        &self,
+        id: String,
+        label: String,
+        text: String,
+        cx: &mut Context<Self>,
+    ) -> AnyElement {
+        let label = match &self.copied {
+            Some(copied) if *copied == text => tr("Copied"),
+            _ => label,
+        };
+        button(id, label, false)
+            .on_click(cx.listener(move |this, _, _, cx| {
+                cx.write_to_clipboard(ClipboardItem::new_string(text.clone()));
+                this.copied = Some(text.clone());
+                cx.notify();
+            }))
+            .into_any_element()
+    }
+
     /// The archives of the place, whose registers are read page by page: nothing is sent.
     fn render_registers(
         &self,
@@ -391,21 +413,12 @@ impl WebSearch {
                     .replace("%s", &place),
             ],
             vec![
-                button(
-                    "web-search-copy",
-                    if self.copied {
-                        tr("Copied")
-                    } else {
-                        tr("Copy the commune")
-                    },
-                    false,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    cx.write_to_clipboard(ClipboardItem::new_string(copy.clone()));
-                    this.copied = true;
-                    cx.notify();
-                }))
-                .into_any_element(),
+                self.copy_button(
+                    "web-search-copy".to_owned(),
+                    tr("Copy the commune"),
+                    copy,
+                    cx,
+                ),
                 button(
                     "web-search-open-registers",
                     format!("{} ↗", tr("Open")),
@@ -448,21 +461,31 @@ impl WebSearch {
             }
             let (url, name) = (link.url.clone(), site.name.clone());
             let shown = site_name(site);
+            let mut buttons = Vec::new();
+            if link.sent.is_empty() && !query.full_name().is_empty() {
+                buttons.push(self.copy_button(
+                    format!("web-search-copy{i}"),
+                    tr("Copy the name"),
+                    query.full_name(),
+                    cx,
+                ));
+            }
+            buttons.push(
+                button(
+                    format!("web-search-open{i}"),
+                    format!("{} ↗", tr("Open")),
+                    false,
+                )
+                .aria_label(format!("{} {shown}", tr("Open")))
+                .on_click(cx.listener(move |this, _, _, cx| this.open(&url, &name, cx)))
+                .into_any_element(),
+            );
             lines.push(Self::line(
                 format!("web-search-site{i}"),
                 shown.clone(),
                 store.opened(&self.person, &site.name).and_then(opened_on),
                 texts,
-                vec![
-                    button(
-                        format!("web-search-open{i}"),
-                        format!("{} ↗", tr("Open")),
-                        false,
-                    )
-                    .aria_label(format!("{} {shown}", tr("Open")))
-                    .on_click(cx.listener(move |this, _, _, cx| this.open(&url, &name, cx)))
-                    .into_any_element(),
-                ],
+                buttons,
             ));
         }
         let none = usable.is_empty();

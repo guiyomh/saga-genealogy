@@ -89,7 +89,7 @@ impl Query {
     }
 
     /// "Jean Moreau", or the only part of the name there is.
-    fn full_name(&self) -> String {
+    pub fn full_name(&self) -> String {
         self.name_fields()
             .map(|field| self.field(field))
             .collect::<Vec<_>>()
@@ -100,8 +100,6 @@ impl Query {
 /// What a key of an address stands for.
 enum Key {
     Field(Field),
-    /// The given names, then the surname.
-    FullName,
     /// The full name in the parameter `q` of Retronews.
     Retronews,
     /// Known, but without a value in this search.
@@ -111,7 +109,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `full_name`, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -125,7 +123,6 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "surname" => Some(Key::Field(Field::Surname)),
         "given" => Some(Key::Field(Field::Given)),
         "place" => Some(Key::Field(Field::Place)),
-        "full_name" => Some(Key::FullName),
         "Retronews.query" => Some(Key::Retronews),
         "year_from" => Some(Key::Field(Field::From)),
         "year_to" => Some(Key::Field(Field::To)),
@@ -287,16 +284,10 @@ pub fn fill(template: &str, query: &Query) -> Option<Link> {
                             sent.push(field);
                             out.push_str(&encoded(query.field(field)));
                         }
-                        name @ (Key::FullName | Key::Retronews)
-                            if query.name_fields().next().is_some() =>
-                        {
+                        Key::Retronews if query.name_fields().next().is_some() => {
                             values += 1;
                             sent.extend(query.name_fields());
-                            let text = query.full_name();
-                            out.push_str(&encoded(&match name {
-                                Key::Retronews => retronews(&text),
-                                _ => text,
-                            }));
+                            out.push_str(&encoded(&retronews(&query.full_name())));
                         }
                         Key::Language if !query.language.is_empty() => {
                             values += 1;
@@ -354,7 +345,7 @@ impl Site {
                     .into_iter()
                     .flat_map(|scope| match key(name, scope) {
                         Some(Key::Field(field)) => vec![field],
-                        Some(Key::FullName | Key::Retronews) => {
+                        Some(Key::Retronews) => {
                             vec![Field::Surname, Field::Given]
                         }
                         _ => Vec::new(),

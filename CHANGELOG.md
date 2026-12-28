@@ -6,7 +6,7 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
-- **Search on other sites…**, in the menu ••• of a person, opens in your browser a search already filled in on Filae, Geneanet, Gallica and Retronews, and the page of the registers of the department. Beside an event without a source, **Search for this record** does the same for that record. You see what is sent before anything leaves, and you choose or add sites in the Preferences.
+- **Search on other sites…**, in the menu ••• of a person, opens in your browser a search already filled in on Filae, Geneanet and Retronews, the front page of Gallica with the name to paste, and the page of the registers of the department. Beside an event without a source, **Search for this record** does the same for that record. You see what is sent before anything leaves, and you choose or add sites in the Preferences.
 - The extension that takes your photos and records from Geneanet also exists for **Chrome**. It is now called "Saga: my Geneanet images (unofficial)". If Geneanet refuses an image, it remembers it after a restart and waits for you to click **Try again**.
 
 ### Corrections

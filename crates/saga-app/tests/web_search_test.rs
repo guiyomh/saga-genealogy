@@ -98,10 +98,17 @@ async fn a_person_is_searched_from_the_menu(cx: &mut TestAppContext) {
     let store = Store::open(&dir.file("web-search")).unwrap();
     assert!(store.opened(&person, "Filae").is_some());
 
-    // Each of Saga's sites that can be searched by name is there: Filae, Geneanet, Gallica and Retronews.
+    // Each of Saga's sites that can be searched by name is there: Filae, Geneanet, Retronews and Gallica.
     for i in 1..=4 {
         assert!(bounds(&mut cx, &format!("web-search-site{i}")).is_some());
     }
+    // Gallica takes no search from elsewhere: the name is copied for it alone.
+    assert!(bounds(&mut cx, "web-search-copy3").is_none());
+    click(&mut cx, "web-search-copy4");
+    let copied = cx.read_from_clipboard().and_then(|item| item.text());
+    assert_eq!(copied.as_deref(), Some("Moreau"));
+    click(&mut cx, "web-search-open4");
+    assert_eq!(cx.opened_url().as_deref(), Some("https://gallica.bnf.fr/"));
 
     click(&mut cx, "web-search-close");
     assert!(ws.read_with(&cx, |ws, _| ws.web_search().is_none()));

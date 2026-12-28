@@ -7961,6 +7961,9 @@ msgstr "Copié"
 msgid "Copy the commune"
 msgstr "Copier la commune"
 
+msgid "Copy the name"
+msgstr "Copier le nom"
+
 msgid "By name"
 msgstr "Par le nom"
 
@@ -7978,6 +7981,9 @@ msgstr "Le jour de cette recherche n'a pas pu être gardé : %s"
 
 msgid "FamilySearch person page"
 msgstr "FamilySearch, sa page"
+
+msgid "It refuses a search prepared elsewhere: paste the name there."
+msgstr "Il refuse les recherches préparées ailleurs : collez-y le nom."
 
 msgid "A free account is needed."
 msgstr "Compte gratuit demandé."

@@ -82,22 +82,19 @@ fn test_an_empty_field_is_not_sent() {
     );
 }
 
-/// The address Gallica itself gives for "Jean Moreau", copied from a browser: the older one of WebSearch, `Search?…&q=`, finds nothing any more.
+/// Gallica blocks a search opened from elsewhere, even at the address its own page gives: its front page is opened, and the name is copied.
 #[test]
-fn test_gallica_is_searched_as_on_its_own_page() {
+fn test_gallica_is_opened_on_its_front_page() {
     let sites = saga_sites();
     let gallica = sites.iter().find(|site| site.name == "Gallica").unwrap();
     let mut q = query(Scope::Life);
-    q.given = "Jean".into();
-    assert_eq!(
-        gallica.link(&q).unwrap().url,
-        "https://gallica.bnf.fr/services/engine/search/sru?operation=searchRetrieve&version=1.2&query=%28gallica%20all%20%22Jean%20Moreau%22%29&lang=fr&suggest=0"
-    );
-    // One name alone leaves no space where the other would be.
-    q.given.clear();
     let link = gallica.link(&q).unwrap();
-    assert!(link.url.contains("%20%22Moreau%22%29"), "{}", link.url);
-    assert_eq!(link.sent, [Field::Surname]);
+    assert_eq!(link.url, "https://gallica.bnf.fr/");
+    assert_eq!(link.sent, []);
+    assert_eq!(q.full_name(), "Élise Anne Moreau");
+    // One name alone has no space where the other would be.
+    q.given.clear();
+    assert_eq!(q.full_name(), "Moreau");
 }
 
 /// Retronews hides its search in a code: percent-encoded JSON, in Base64. The code below, for "Élise Anne Moreau", was opened on the site, which filled its field in and searched.
@@ -158,7 +155,8 @@ fn test_saga_sites_are_all_usable() {
         assert!(site.url.starts_with("https://"), "{}", site.name);
         let link = site.link(&full).unwrap();
         assert!(!link.url.contains("%("), "{}", link.url);
-        assert!(!link.sent.is_empty());
+        // A site that receives nothing says why.
+        assert!(!link.sent.is_empty() || !site.comment.is_empty());
     }
     let filae = list.sites.iter().find(|s| s.name == "Filae").unwrap();
     assert_eq!(

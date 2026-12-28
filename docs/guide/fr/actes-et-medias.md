@@ -4,7 +4,7 @@
 
 ## Chercher un acte sur d'autres sites
 
-Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet, Gallica ou Retronews, et la page des registres du département.
+Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet ou Retronews, et la page des registres du département.
 
 1. Sur la fiche d'une personne, ouvrez le menu **•••**, puis **Chercher sur d'autres sites…**. Ou bien, à côté de « Aucune source : à rechercher », cliquez sur **Chercher cet acte ›**.
 2. Choisissez ce que vous cherchez : toute sa vie, ou l'acte d'un événement.
@@ -14,6 +14,8 @@ Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Fi
 ![La recherche d'un acte de décès](../images/fr/web-search.webp)
 
 La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place.
+
+Gallica refuse les recherches préparées ailleurs. Cliquez sur **Copier le nom**, puis sur **Ouvrir ↗**, et collez le nom dans le champ de recherche de Gallica.
 
 Saga ne lit pas les réponses des sites. Quand vous avez trouvé l'acte, copiez son adresse et collez-la dans l'événement. Saga se souvient du jour où vous avez ouvert un site pour quelqu'un, sur cet ordinateur seulement.
 
