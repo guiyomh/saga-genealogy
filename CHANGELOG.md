@@ -8,6 +8,7 @@ What changes for you from one version to the next, the latest first. The files t
 
 - **You can take an image off an event.** In an event, each image already saved has its line under **Source**, with **Take off**: the source and the image stay in the tree, and the other events that show it do not change.
 - **Delete…** is in the window of a media too, no longer in the **Media** list only. Saga first says what uses it, and **Undo** brings it back.
+- **The AI assistant saves while your tree is open in Saga.** You no longer have to close it: once you have accepted, the change appears at once in Saga, and **Undo** takes it back. If you are editing the same record, the assistant asks you to save or cancel first. Saga and the assistant's command must both be of this version.
 
 ## 0.3.1 (December 2026)
 

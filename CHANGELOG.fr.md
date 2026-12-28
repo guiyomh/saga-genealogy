@@ -8,6 +8,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 - **Vous pouvez retirer une image d'un événement.** Dans un événement, chaque image déjà enregistrée a sa ligne sous **Source**, avec **Retirer** : la source et l'image restent dans l'arbre, et les autres événements qui la montrent ne changent pas.
 - **Supprimer…** est aussi dans la fenêtre d'un média, et plus seulement dans la liste **Media**. Saga dit d'abord ce qui l'utilise, et **Annuler** le fait revenir.
+- **L'assistant IA enregistre pendant que votre arbre est ouvert dans Saga.** Vous n'avez plus à le fermer : dès que vous avez accepté, le changement apparaît dans Saga, et **Annuler** le défait. Si vous êtes en train de modifier la même fiche, l'assistant vous demande d'abord d'enregistrer ou d'annuler. Saga et la commande de l'assistant doivent être tous deux de cette version.
 
 ## 0.3.1 (décembre 2026)
 

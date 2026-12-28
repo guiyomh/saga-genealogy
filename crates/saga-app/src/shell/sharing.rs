@@ -44,8 +44,8 @@ const TYPING_POLLS: usize = 200;
 const MEDIA_POLLS: usize = 16;
 const LIST_POLLS: usize = 160;
 
-/// The looks during which a message stays.
-const TOAST_POLLS: usize = 280;
+/// How long a message stays.
+const TOAST: Duration = Duration::from_secs(7);
 
 /// A copy of the visited tree as it was read.
 pub(crate) enum Copy {
@@ -62,7 +62,8 @@ pub struct Collaboration {
     pub(crate) error: Option<String>,
     /// What just happened, for a few seconds.
     pub(crate) toast: Option<String>,
-    toast_polls: usize,
+    /// The number of the last message: an earlier one does not take it away.
+    toasts: usize,
     /// The address to give the others, looked at when the window that shows it opens.
     pub(crate) address: Option<String>,
     pub(crate) name: Entity<InputState>,
@@ -97,7 +98,7 @@ impl Collaboration {
             dialog: None,
             error: None,
             toast: None,
-            toast_polls: 0,
+            toasts: 0,
             address: None,
             name,
             join_address,
@@ -324,7 +325,6 @@ impl Workspace {
                     if polls % TYPING_POLLS == 0 {
                         this.watch_typing(cx);
                     }
-                    this.age_toast(cx);
                     true
                 });
                 if !going.unwrap_or(false) {
@@ -337,18 +337,19 @@ impl Workspace {
 
     pub(crate) fn toast(&mut self, text: String, cx: &mut Context<Self>) {
         self.collaboration.toast = Some(text);
-        self.collaboration.toast_polls = TOAST_POLLS;
+        self.collaboration.toasts += 1;
+        let shown = self.collaboration.toasts;
+        cx.spawn(async move |this, cx| {
+            cx.background_executor().timer(TOAST).await;
+            let _ = this.update(cx, |this, cx| {
+                if this.collaboration.toasts == shown {
+                    this.collaboration.toast = None;
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
         cx.notify();
-    }
-
-    fn age_toast(&mut self, cx: &mut Context<Self>) {
-        if self.collaboration.toast.is_some() {
-            self.collaboration.toast_polls -= 1;
-            if self.collaboration.toast_polls == 0 {
-                self.collaboration.toast = None;
-                cx.notify();
-            }
-        }
     }
 
     /// Tell the guests when the settings of the tree have changed since the last look, or the whole tree by an import, which closes it meanwhile.

@@ -144,7 +144,7 @@ impl Refusal {
 }
 
 /// A key as 64 hexadecimal digits.
-pub(super) mod hex_key {
+pub(crate) mod hex_key {
     use serde::{Deserialize, Deserializer, Serializer};
 
     use crate::share::secure::{self, Key};

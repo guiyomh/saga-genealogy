@@ -6,6 +6,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
+pub mod assistant;
 pub mod browser;
 pub mod history;
 mod http;
@@ -15,5 +16,6 @@ pub mod osm_tiles;
 pub mod recordimage;
 pub mod releases;
 pub mod remote_media;
+pub mod secret_file;
 pub mod share;
 pub mod wikidata;

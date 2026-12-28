@@ -10,6 +10,7 @@ use saga_calc::tool::comparetrees::{Category, Offer, Row, RowId};
 use saga_model::baseobj::Handle;
 use saga_model::person::Person;
 use saga_net::browser::{Browser, Call};
+use saga_net::secret_file;
 use saga_usecases::comparetrees::{Added, of_name};
 use saga_usecases::received::{Does, Known, Plan, Received, Ticks, Whom, images_there};
 use serde_json::{Value, json};
@@ -17,7 +18,6 @@ use serde_json::{Value, json};
 use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::session::Tree;
-use crate::sharing::collaboration::write_private;
 use crate::tools::compare::{field_label, relation_of, years_label};
 
 /// The tree open in the window, for the threads of the door: its file and its title.
@@ -76,7 +76,7 @@ pub(crate) fn load(path: &Path) -> Vec<Browser> {
 pub(crate) fn save(path: &Path, browsers: &[Browser]) {
     let written = serde_json::to_string(browsers)
         .map_err(std::io::Error::other)
-        .and_then(|text| write_private(path, &text));
+        .and_then(|text| secret_file::write(path, &text));
     if let Err(error) = written {
         log::error!("{}: {error}", path.display());
     }

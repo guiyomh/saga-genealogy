@@ -91,6 +91,7 @@ use crate::ui::tags::TagMarks;
 use crate::ui::{fonts, theme};
 
 mod alert;
+mod assistant;
 pub(crate) mod editor_key;
 mod editors;
 pub mod empty_tree;
@@ -288,6 +289,8 @@ pub struct Workspace {
     pub(crate) welcome: Entity<welcome::Welcome>,
     /// The tree shared with other computers, or the one joined on another (`crate::sharing::collaboration`).
     pub(crate) collaboration: crate::shell::sharing::Collaboration,
+    /// Where the AI assistants of this computer bring the changes of the open tree (`crate::shell::assistant`).
+    assistant_door: Option<saga_net::assistant::Door>,
     /// The Tools section (D23 to D27).
     tools: Entity<ToolsView>,
     /// "Relationship with…" of the person sheet, when open.
@@ -487,6 +490,7 @@ impl Workspace {
             viewport_width: 1280.,
             viewport_height: 820.,
             collaboration,
+            assistant_door: None,
             tree: None,
             opening: None,
             filtered: Vec::new(),

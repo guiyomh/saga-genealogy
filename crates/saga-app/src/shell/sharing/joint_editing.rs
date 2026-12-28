@@ -328,6 +328,21 @@ impl Workspace {
         edited
     }
 
+    /// What is edited here, the editors kept as drafts and the text being read off an image included: they would be saved over what someone else writes.
+    pub(crate) fn edited_or_kept(&self, cx: &gpui::App) -> BTreeSet<Handle> {
+        let mut edited = self.edited(cx);
+        let over = self.drafts_over.values().map(|(key, _, _)| key);
+        let kept = self.drafts.keys().chain(over);
+        edited.extend(kept.flat_map(|key| self.records_of(key)));
+        if let Some(view) = &self.document {
+            let view = view.read(cx);
+            if view.reading.is_some() {
+                edited.insert(view.document.handle.clone());
+            }
+        }
+        edited
+    }
+
     /// Hold the records of an editor about to open, under `key`; `false`, with a word to the user, when someone else is editing one of them.
     pub(crate) fn hold_for(
         &mut self,

@@ -1,7 +1,11 @@
 //! The changes an AI assistant can make to a tree (`saga mcp --write`, `port/notes.md`, M9). A Saga addition.
 //!
-//! A [`Change`] names the objects by their IDs, so that it can first be made on a copy of the tree ([`crate::tree::rehearsal`]), shown to the user, then made again on the tree itself. Nothing is deleted, merged or detached by these changes. The refusals written here are read by the assistant: they are in English.
+//! A [`Change`] names the objects by their IDs, so that it can first be made on a copy of the tree ([`crate::tree::rehearsal`]), shown to the user, then made again on the tree itself. While the tree is open in the application, the copy tells what the change does ([`record`]) and the application writes that ([`write`]). Nothing is deleted, merged or detached by these changes. The refusals written here are read by the assistant: they are in English.
 
+use std::cell::RefCell;
+use std::rc::Rc;
+
+use saga_db::changes::{self, Refused, Watch};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::{DbError, DbGeneric, DbObject};
 use saga_db::id::create_id;
@@ -568,6 +572,39 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             done(to.class, to.id.clone())
         }
     }
+}
+
+/// Keeps what is changed.
+#[derive(Debug, Default)]
+struct Recorder(Rc<RefCell<Vec<changes::Change>>>);
+
+impl Watch for Recorder {
+    fn ask(&mut self, _: &changes::Change) -> Result<(), Refused> {
+        Ok(())
+    }
+
+    fn done(&mut self, change: &changes::Change, written: bool) {
+        if written {
+            self.0.borrow_mut().push(change.clone());
+        }
+    }
+}
+
+/// [`make`] a change on a copy of the tree, and return with the object what it changed there, for the application that has the tree open to [`write`] it; `None` when the tree said so already.
+pub fn record(
+    copy: &mut DbGeneric,
+    change: &Change,
+) -> Result<(Object, Option<changes::Change>), SaveError> {
+    let heard = Rc::default();
+    copy.set_watch(Some(Box::new(Recorder(Rc::clone(&heard)))));
+    let made = make(copy, change);
+    copy.set_watch(None);
+    Ok((made?, changes::Change::merged(heard.take())))
+}
+
+/// Write in the open tree what a change did on a copy of it ([`record`]). `DbError::Changed` when a record is not any more as the copy had it; nothing is written then. The user undoes it as what they did themselves.
+pub fn write(db: &mut DbGeneric, change: &changes::Change) -> Result<(), DbError> {
+    db.apply_own(change)
 }
 
 /// The media object of a file the tree does not have yet. A PDF is left to the application, which takes its scans out of it.

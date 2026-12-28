@@ -91,7 +91,7 @@ impl Store {
         }
         let joined: Vec<Value> = self.joined.iter().map(Membership::to_json).collect();
         let data = json!({"name": self.name, "guests": self.guests, "joined": joined});
-        if let Err(error) = write_private(path, &data.to_string()) {
+        if let Err(error) = saga_net::secret_file::write(path, &data.to_string()) {
             log::error!("{}: {error}", path.display());
         }
     }
@@ -119,22 +119,6 @@ impl Store {
         self.joined.retain(|m| m.id != id);
         self.save();
     }
-}
-
-/// Write a file that only the user may read, in place of the earlier one at once.
-pub(crate) fn write_private(path: &Path, text: &str) -> std::io::Result<()> {
-    use std::io::Write;
-    if let Some(dir) = path.parent() {
-        std::fs::create_dir_all(dir)?;
-    }
-    let new = path.with_extension("json.new");
-    let _ = std::fs::remove_file(&new);
-    let mut options = std::fs::OpenOptions::new();
-    options.write(true).create_new(true);
-    #[cfg(unix)]
-    std::os::unix::fs::OpenOptionsExt::mode(&mut options, 0o600);
-    options.open(&new)?.write_all(text.as_bytes())?;
-    std::fs::rename(&new, path)
 }
 
 /// This window shares its tree.

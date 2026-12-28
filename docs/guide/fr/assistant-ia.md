@@ -77,10 +77,14 @@ L'assistant demande aussi la permission de se servir des outils de recherche et 
 ## Accepter un changement
 
 1. L'assistant prépare le changement et vous dit ce qui sera différent. Votre arbre n'a pas encore bougé.
-2. **Fermez l'arbre dans Saga.** Vous pouvez le laisser ouvert pour poser des questions, pas pour enregistrer.
-3. L'assistant demande la permission d'enregistrer. Le texte exact de chaque changement est affiché, parfois entouré de mots en anglais. Lisez-le, puis acceptez ou refusez.
+2. L'assistant demande la permission d'enregistrer. Le texte exact de chaque changement est affiché, parfois entouré de mots en anglais. Lisez-le, puis acceptez ou refusez.
+3. Si l'arbre est ouvert dans Saga, le changement y apparaît aussitôt, avec un message en bas de la fenêtre. **Annuler** le défait, comme ce que vous faites vous-même. L'arbre peut aussi être fermé.
 
-Avant le premier changement de chaque séance, Saga copie votre arbre dans un fichier daté, à côté de lui ou dans le dossier de sauvegarde de vos Préférences. **Pour revenir en arrière**, ouvrez cette copie dans Saga. Ces copies s'accumulent : supprimez les anciennes quand vous n'en avez plus besoin.
+**Si vous êtes en train de modifier la même fiche dans Saga**, rien n'est enregistré : l'assistant vous demande de l'enregistrer ou de l'annuler d'abord, pour qu'aucun des deux n'efface le travail de l'autre.
+
+**Si l'assistant dit que Saga ne répond pas**, c'est que la fenêtre ouverte est d'une version plus ancienne : quittez Saga et rouvrez-le après la mise à jour, ou fermez l'arbre le temps d'enregistrer.
+
+Avant le premier changement de chaque séance, Saga copie votre arbre dans un fichier daté, à côté de lui ou dans le dossier de sauvegarde de vos Préférences. **Pour revenir plus loin en arrière**, par exemple après avoir fermé Saga, ouvrez cette copie dans Saga. Ces copies s'accumulent : supprimez les anciennes quand vous n'en avez plus besoin.
 
 **Ne réglez jamais l'assistant pour qu'il accepte tout sans demander** : c'est votre accord qui protège l'arbre.
 
