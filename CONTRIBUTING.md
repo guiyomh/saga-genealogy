@@ -93,7 +93,7 @@ The tests are skipped when only Markdown files and `docs/` change (`.github/code
 
 ![The steps of the tests](docs/images/ci-tests.png)
 
-These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
+These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. They run the tests with [cargo-nextest](https://nexte.st), which starts each test in its own process and several at once. On your machine, `cargo test` runs the same tests; `cargo nextest run --workspace` is there for those who install it.
 
 ![How the installers are made and tried on each system](docs/images/ci-installers.png)
 
