@@ -1,6 +1,6 @@
 //! The person sheet, as data: what the sheet shows of a person, read from the tree, without GPUI. One page, in the order of the design the user approved on 2026-12-25 ("D"; `port/notes.md`, M9).
 //!
-//! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::person::life`), the Sosa number, the link with the home person (`crate::person::home_link`) and the civil status completeness are Saga's additions (`port/notes.md`, M7 and M9).
+//! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::person::life`), the Sosa number, the link with the home person (`crate::person::home_link`) and the light of the records are Saga's additions (`port/notes.md`, M7 and M9).
 
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
 use saga_calc::{ReadDb, display_name};
@@ -19,7 +19,7 @@ use crate::person::card::{PersonCard, card, card_of, with_symbols};
 use crate::person::home_link::sosa_number;
 use crate::records::lines::{EventLine, MediaLine, citations, event_line};
 
-/// How well the vital events are sourced: the dots of the list and the civil status badge of the sheet (Saga's addition).
+/// How well the vital events are sourced: the dots of the list and the badge of the sheet (Saga's addition).
 pub use saga_calc::sourcing::Sourcing;
 
 /// A vital event: birth, baptism or christening, marriage, death, burial or cremation, with the fallbacks of gramps/gen/utils/db.py for birth and death.
@@ -147,7 +147,8 @@ pub struct PersonSheet {
     pub sosa: Option<Sosa>,
     pub names: Vec<NameLine>,
     pub vitals: Vec<VitalLine>,
-    pub sourcing: Sourcing,
+    /// How far their records have got, and what is to be done about them (`crate::todo`).
+    pub todo: crate::todo::model::PersonTodo,
     pub events: Vec<EventLine>,
     pub associations: Vec<Association>,
     /// The photo of the header ([`portrait`]).
@@ -245,19 +246,7 @@ fn children(db: &dyn ReadDb, family: &Family, except: Option<&str>) -> Vec<Perso
         .collect()
 }
 
-/// The civil status sourcing of a list of vital events.
-pub fn sourcing_of<'a>(vitals: impl IntoIterator<Item = &'a EventLine>) -> Sourcing {
-    let (mut cited, mut total) = (0, 0);
-    for event in vitals {
-        total += 1;
-        if !event.citations.is_empty() {
-            cited += 1;
-        }
-    }
-    Sourcing::of_counts(cited, total)
-}
-
-/// What the person list shows of a person besides the name: the years and the civil status sourcing. Computed for the visible rows only.
+/// What the person list shows of a person besides the name: the years and the light of the records. Computed for the visible rows only.
 pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
     let Ok(person) = db.get_person_from_handle(handle) else {
         return (String::new(), Sourcing::None);
@@ -440,7 +429,6 @@ impl PersonSheet {
             ))
         };
         let (birth_text, death_text) = (headline("birth"), headline("death"));
-        let sourcing = sourcing_of(vitals.iter().map(|v| &v.event));
 
         let mut events: Vec<EventLine> = person
             .get_event_ref_list()
@@ -577,7 +565,7 @@ impl PersonSheet {
             sosa,
             names,
             vitals,
-            sourcing,
+            todo: crate::todo::model::person_todo(db, &person),
             events,
             associations,
             portrait,

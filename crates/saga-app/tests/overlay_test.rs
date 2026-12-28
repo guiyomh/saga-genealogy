@@ -443,8 +443,8 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     let unions = cx.debug_bounds("sheet-unions").expect("the unions");
     assert!(unions.top() >= parents.bottom(), "the unions go below");
     let name = cx.debug_bounds("sheet-name").expect("the name");
-    let light = cx.debug_bounds("civil-status").expect("the light");
-    assert!(light.top() >= name.bottom(), "the light goes below");
+    let add = cx.debug_bounds("sheet-add").expect("the buttons");
+    assert!(add.top() >= name.bottom(), "the buttons go below");
     // The title above the name and the nickname under it (the home person of the example is "Dr." and "Big Louie").
     let title = cx.debug_bounds("sheet-title").expect("the title");
     let nick = cx.debug_bounds("sheet-nick").expect("the nickname");
@@ -473,8 +473,8 @@ async fn the_sheet_stacks_its_columns_when_narrow(cx: &mut TestAppContext) {
     let unions = cx.debug_bounds("sheet-unions").expect("the unions");
     assert!(unions.left() > parents.right(), "the unions at the right");
     let name = cx.debug_bounds("sheet-name").expect("the name");
-    let light = cx.debug_bounds("civil-status").expect("the light");
-    assert!(light.left() > name.right(), "the light at the right");
+    let add = cx.debug_bounds("sheet-add").expect("the buttons");
+    assert!(add.left() > name.right(), "the buttons at the right");
 
     // Unfolded again.
     let point = cx
@@ -884,20 +884,18 @@ async fn the_add_menu_scrolls_to_the_association_form(cx: &mut TestAppContext) {
     assert_eq!(offset, gpui::px(0.));
 }
 
-/// The light of the civil status is under the buttons, with a line for each of its events.
+/// The light of the records is a tag beside the Sosa number, and what is left to do is under the head of the sheet.
 #[gpui::test]
-async fn the_light_is_under_the_buttons(cx: &mut TestAppContext) {
+async fn the_light_is_a_tag(cx: &mut TestAppContext) {
     let size = gpui::size(gpui::px(1440.), gpui::px(900.));
-    let (workspace, mut cx, _dir, _home) = open_sized(cx, "overlay-sheet-light", Some(size)).await;
+    let (_workspace, mut cx, _dir, _home) = open_sized(cx, "overlay-sheet-light", Some(size)).await;
     cx.run_until_parked();
-    assert!(cx.debug_bounds("sheet-copy-id").is_some());
-    let add = cx.debug_bounds("sheet-add").expect("Add…");
-    let light = cx.debug_bounds("civil-status").expect("the light");
-    assert!(light.top() >= add.bottom(), "{light:?} under {add:?}");
-    let vitals = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().vitals.len());
-    assert_eq!(vitals, 4, "birth, marriage, death, burial");
-    let last = cx.debug_bounds("vital3").expect("the burial");
-    assert!(last.bottom() <= light.bottom());
+    let badges = cx.debug_bounds("sheet-badges").expect("the tags");
+    let light = cx.debug_bounds("sheet-records-tag").expect("the light");
+    assert!(badges.contains(&light.center()));
+    let todo = cx.debug_bounds("sheet-todo").expect("the panel");
+    let parents = cx.debug_bounds("sheet-parents").expect("the parents");
+    assert!(todo.top() >= badges.bottom() && todo.bottom() <= parents.top());
 }
 
 /// Add a child, from the tree's menu on a mother: the family editor opens on her family with her husband, with her as mother and him as father, even when a family where she has no spouse comes first in her list.

@@ -24,6 +24,7 @@ pub mod person_form;
 pub mod places;
 pub mod received;
 pub mod record_image;
+pub mod records;
 pub mod settings;
 pub mod shared;
 pub mod system_locale;

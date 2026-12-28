@@ -2,6 +2,38 @@
 
 [Guide](README.md) · [Français](../fr/actes-et-medias.md)
 
+## Keep track of the records to find
+
+**To do**, in the menu on the left, tells how much of your tree is proven.
+
+![The records to find](../images/en/todo.webp)
+
+At the top, the score is the share of complete records among those of your direct ancestors, starting from the home person: the birth, each marriage and the death. The death of a person who may be alive is not asked for. On the right, each branch has its own score; click one to see only its records.
+
+Below:
+
+- **To find** lists the records without a source, the nearest generations first. **Search for it ›** opens [the search for that record on other sites](#search-for-a-record-on-other-sites);
+- **To finish** lists the sourced records that lack the image, the transcription or the people. This tab only appears if you ask for more than a source. **Not needed** exempts a record from that step;
+- **My searches** gathers what you have noted;
+- **Lines that stop** names the ancestors with an unknown parent.
+
+### Note where you have looked
+
+1. Click **Write a note** beside the record, in **To do** or on the person's sheet.
+2. Write the register or site you consulted, and what it gave, then **Add**. Saga keeps the day.
+3. If you no longer expect to find it, tick **Not found**: the record goes to the bottom of the list.
+4. Click **Save**.
+
+To look for something else, such as a marriage contract, open the person's sheet and click **+ Search** in the panel **To do**. When the search is over, delete it.
+
+Your searches are "To Do" notes attached to the person, or to the couple for a marriage. They stay in the tree, and Gramps reads them after an export.
+
+### Choose when a record is complete
+
+At first, a source is enough. Click **Change** under the score, or open the Preferences, on the **This tree** page, **Records to find**: you can also ask for the downloaded image, then the transcription, then the identified people. Saga cannot know whether everyone named in a record is identified: you tick it yourself.
+
+The score, the list and the dots follow this choice. It is kept with the tree: everyone who shares it sees the same score.
+
 ## Search for a record on other sites
 
 Saga opens in your browser a search already filled in on Filae, Geneanet or Retronews, and the page of the registers of the French department.

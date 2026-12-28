@@ -17,13 +17,14 @@ pub enum Section {
     Media,
     Notes,
     Search,
+    Todo,
     Exchange,
     Reports,
     Tools,
 }
 
 impl Section {
-    pub const ALL: [Section; 12] = [
+    pub const ALL: [Section; 13] = [
         Section::Person,
         Section::Family,
         Section::Tree,
@@ -33,6 +34,7 @@ impl Section {
         Section::Media,
         Section::Notes,
         Section::Search,
+        Section::Todo,
         Section::Exchange,
         Section::Reports,
         Section::Tools,
@@ -49,6 +51,7 @@ impl Section {
             Section::Media => gramps("Media"),
             Section::Notes => gramps("Notes"),
             Section::Search => tr("Search"),
+            Section::Todo => tr("To do"),
             Section::Exchange => tr("Import and export"),
             Section::Reports => tr("Reports"),
             Section::Tools => tr("Tools"),
@@ -67,6 +70,7 @@ impl Section {
             Section::Media => "media",
             Section::Notes => "notes",
             Section::Search => "search",
+            Section::Todo => "todo",
             Section::Exchange => "exchange",
             Section::Reports => "reports",
             Section::Tools => "tools",

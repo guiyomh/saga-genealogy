@@ -424,6 +424,28 @@ impl Workspace {
                                 cx.notify();
                             }))
                         });
+                        let writable =
+                            self.tree.as_ref().is_some_and(|t| !t.readonly) && locked.is_none();
+                        let todo_act = |what: Do, item: &Item| -> Option<Navigate> {
+                            if !writable && what != Do::Search {
+                                return None;
+                            }
+                            let (person, item) = (person.clone(), item.clone());
+                            Some(Box::new(cx.listener(
+                                move |this: &mut Self, _, window, cx| {
+                                    this.todo_do(what, &person, &item, window, cx)
+                                },
+                            )))
+                        };
+                        let todo_add = writable.then(|| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.new_search(&person, window, cx)
+                            }))
+                        });
+                        let toggle_todo: Navigate = Box::new(
+                            cx.listener(|this: &mut Self, _, _, cx| this.toggle_sheet_todo(cx)),
+                        );
                         let toggle_family: Navigate =
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.sheet_with_family = !this.sheet_with_family;
@@ -463,8 +485,6 @@ impl Workspace {
                         let thumb = |line: &crate::records::lines::MediaLine| {
                             document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
                         };
-                        let writable =
-                            self.tree.as_ref().is_some_and(|t| !t.readonly) && locked.is_none();
                         let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
                         let media = MediaNav {
                             thumb: &thumb,
@@ -485,6 +505,12 @@ impl Workspace {
                                 toggle_more: &toggle_more,
                                 more,
                                 locked: locked.is_some(),
+                                todo: TodoFrame {
+                                    open: self.sheet_todo_open,
+                                    toggle: toggle_todo,
+                                    act: &todo_act,
+                                    add: todo_add,
+                                },
                                 with_family: self.sheet_with_family,
                                 toggle_family,
                                 history: HistoryFrame {

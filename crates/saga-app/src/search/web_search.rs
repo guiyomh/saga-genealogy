@@ -11,7 +11,6 @@ use gpui::{
 use gpui_component::input::{Input, InputState};
 use saga_calc::websearch::store::Store;
 use saga_calc::websearch::{Field, Link, Query, Site, Subject};
-use saga_date::Date;
 use saga_model::baseobj::Handle;
 use saga_model::eventtype::EventType;
 use saga_model::sagatype::SagaType;
@@ -19,6 +18,7 @@ use saga_model::sagatype::SagaType;
 use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::preferences::components::form::hint;
+use crate::ui::date_input::{today, written_day};
 use crate::ui::form::{button, chip, label, link, text_input, value};
 use crate::ui::{fonts, theme};
 
@@ -97,24 +97,9 @@ fn receives(link: &Link, query: &Query) -> String {
     }
 }
 
-/// Today, as the store keeps it: "2026-12-27".
-fn today() -> String {
-    let today = saga_calc::alive::today();
-    format!(
-        "{:04}-{:02}-{:02}",
-        today.get_year(),
-        today.get_month(),
-        today.get_day()
-    )
-}
-
-/// "Already opened on 27 December 2026", from the day the store keeps.
+/// "Already opened on…", for the day the store keeps.
 fn opened_on(day: &str) -> Option<String> {
-    let mut numbers = day.split('-').map(|part| part.parse::<i64>().ok());
-    let mut date = Date::new();
-    date.set_yr_mon_day(numbers.next()??, numbers.next()??, numbers.next()??, None)
-        .ok()?;
-    Some(tr("Already opened on %s").replace("%s", &crate::ui::date_input::written(&date)))
+    Some(tr("Already opened on %s").replace("%s", &written_day(day)?))
 }
 
 impl WebSearch {

@@ -50,6 +50,7 @@ use crate::person::relationship_view::{RelationshipEvent, RelationshipView};
 use crate::person::sheet::components::actions::{FamilyEdit, HistoryFrame, SheetEdit, SheetFrame};
 use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
+use crate::person::sheet::components::todo::TodoFrame;
 use crate::person::sheet::model::{self as sheet, PersonSheet, Sourcing};
 use crate::person::sheet::view as sheet_view;
 use crate::records::editor::event_editor::{EventEditor, EventOwner, EventRequest};
@@ -73,6 +74,9 @@ use crate::shell::section::Section;
 use crate::shell::welcome::dialogs::render_dialog;
 use crate::start::build_label;
 use crate::start::exchange_view::{ExchangeEvent, ExchangePanel, Job};
+use crate::todo::components::item::Do;
+use crate::todo::model::Item;
+use crate::todo::view::TodoView;
 use crate::tools::dupes_view::{DupesEvent, DupesView};
 use crate::tools::merge_view::{
     MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
@@ -111,11 +115,14 @@ pub mod section;
 mod sections;
 pub(crate) mod sharing;
 mod shown_person;
+mod todo;
 mod tree_file;
 mod unions;
 mod web_images;
 mod web_search;
 pub mod welcome;
+
+pub use todo::TodoDialog;
 
 /// A row of the person list: a surname group's header, or a person (an index into `tree.people`).
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -172,6 +179,8 @@ pub struct Workspace {
     rail_menu_open: bool,
     /// Whether the life on the sheet shows the events of the close family.
     sheet_with_family: bool,
+    /// Whether its panel "To do" is unfolded.
+    sheet_todo_open: bool,
     /// Whether it shows the history of the person's places (`crate::person::history`), what the tables have of it for the sheet shown, and the line whose panel is open.
     sheet_with_history: bool,
     sheet_history: Option<crate::person::history::SheetHistory>,
@@ -288,6 +297,9 @@ pub struct Workspace {
     pub(crate) places_dialog: Option<Entity<crate::places::places_view::PlacesDialog>>,
     /// The page of the places that look alike, over the list of places.
     pub(crate) alike_places: Option<Entity<crate::places::alike_view::AlikeView>>,
+    /// The "To do" screen, and the dialog of one of its records or of one of the sheet's.
+    todo: Entity<TodoView>,
+    todo_dialog: Option<TodoDialog>,
 }
 
 /// Where an import goes.
@@ -417,6 +429,11 @@ impl Workspace {
             this.tools_event(event, window, cx);
         })
         .detach();
+        let todo = cx.new(|_| TodoView::default());
+        cx.subscribe_in(&todo, window, |this, _, event, window, cx| {
+            this.todo_event(event, window, cx);
+        })
+        .detach();
         // `UiState.set_backup_timer`: looked at each minute, so that a change of the setting needs no new timer.
         cx.spawn(async move |this, cx| {
             loop {
@@ -446,6 +463,7 @@ impl Workspace {
             sheet_more_open: false,
             rail_menu_open: false,
             sheet_with_family: true,
+            sheet_todo_open: crate::settings::sheet_todo_open(),
             sheet_with_history: crate::settings::sheet_with_history(),
             sheet_history: None,
             history_open: None,
@@ -516,6 +534,8 @@ impl Workspace {
             merges: Merges::default(),
             places_dialog: None,
             alike_places: None,
+            todo,
+            todo_dialog: None,
         }
     }
 }
@@ -566,6 +586,9 @@ impl Render for Workspace {
                         (None, None) => d,
                     },
                 )
+                .when(self.section == Section::Todo, |d| {
+                    d.child(self.todo.clone())
+                })
                 .when(self.section == Section::Tools, |d| {
                     d.child(self.tools.clone())
                 })
@@ -574,6 +597,7 @@ impl Render for Workspace {
                 })
                 .when(
                     self.section != Section::Search
+                        && self.section != Section::Todo
                         && self.section != Section::Tools
                         && self.section != Section::Reports
                         && !self.section.is_list(),
@@ -654,6 +678,7 @@ impl Render for Workspace {
             .children(self.merges.dialog.clone())
             .children(self.merges.picker.clone())
             .children(self.places_dialog.clone())
+            .children(self.todo_dialog.as_ref().map(|dialog| dialog.view()))
             .children(self.web_search.clone())
             .children(self.preferences.clone())
             .children(self.render_collaboration_overlay(cx))

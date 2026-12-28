@@ -66,11 +66,13 @@ This window and the page of the person offer the same fields for an event: what 
 
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 
-- **green**: the whole civil status (birth, baptism, marriage, death, burial) has a source;
-- **yellow**: only part of it does;
+- **green**: their birth, marriage and death records all have a source;
+- **yellow**: only some of them do;
 - **red**: no source, everything is still to be researched.
 
-On the sheet, the box under the buttons gives the detail, record by record. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family; tick **With history** to see [the wars and epidemics the person lived through](tidy-after-import.md#see-the-history-a-person-lived-through).
+A baptism stands for the birth record, a burial for the death record. You can ask for more, and wait for the image or the transcription too: see [Keep track of the records to find](records-and-media.md#keep-track-of-the-records-to-find).
+
+On the sheet, a tag beside the Sosa number says how many records are complete, and the panel **To do** names those that are missing. A click on its title folds or unfolds it. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family; tick **With history** to see [the wars and epidemics the person lived through](tidy-after-import.md#see-the-history-a-person-lived-through).
 
 ## Find your way around
 
@@ -83,6 +85,7 @@ The menu on the left leads to each part of the tree.
 | **Tree** | Browse the ancestors as a chart |
 | **Events**, **Places**, **Sources**, **Media**, **Notes** | Find and correct everything the tree holds |
 | **Search** | Look everywhere at once |
+| **To do** | See the records still to be found, and [note your searches](records-and-media.md#keep-track-of-the-records-to-find) |
 | **Import and export** | Bring a tree in or send it out |
 | **Reports** | Print charts, sheets and books |
 | **Tools** | Find duplicates, tidy up, check |

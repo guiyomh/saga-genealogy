@@ -44,7 +44,7 @@ The diagram is the target and leaves out the dependencies that skip a layer.
 | `saga-date` | Dates, calendars, reading and showing dates in each language |
 | `saga-model` | Person, family, event, place, source…: records linked by handles |
 | `saga-db` | The open tree (`DbGeneric`), transactions, undo, signals, the changes made on another computer (`changes`) and how they go with one's own (`combine`), and its storage: SQLite in a `.saga` file, or memory |
-| `saga-calc` | Relationships, names, filters, proxies, merges, tools, preferences, the migrations of the ancestors, the history of the places of a person (`history`), the addresses of the searches on other websites (`websearch`) |
+| `saga-calc` | Relationships, names, filters, proxies, merges, tools, preferences, the migrations of the ancestors, the history of the places of a person (`history`), the addresses of the searches on other websites (`websearch`), the records to find and the score (`records`) |
 | `saga-gedcom`, `saga-xml` | Import and export of GEDCOM, GeneWeb and Gramps XML |
 | `saga-chart` | Layout and drawing; knows nothing of genealogy |
 | `saga-reports` | The content of the reports, and their documents |
@@ -108,6 +108,7 @@ The sources of `saga-app` are arranged by subject, not by kind: what is changed 
 | `records/` | The lists of the rail, and the editors of events, sources, repositories, citations and notes |
 | `places/` | The list of places, the maps, the migrations |
 | `media/` | The media, the document view, the images of the records and the reading of their handwriting |
+| `todo/` | The records to find: the score, the lists, the notes of the searches |
 | `tools/` | The Tools section, the duplicates, the merges, the comparison of two trees, the link with the browser |
 | `reports/` | The reports, the books, printing |
 | `search/` | The search in the tree, and on other sites |

@@ -25,6 +25,7 @@ pub(crate) fn saga_manager() -> saga_calc::configmanager::SharedManager {
         let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
         let _ = m.register("preferences.language", "");
         let _ = m.register("interface.sheet-with-history", false);
+        let _ = m.register("interface.sheet-todo-open", true);
         let _ = m.register("preferences.date-format-chosen", false);
         let _ = m.register("preferences.paper-chosen", false);
         if FILE.load(Ordering::Relaxed) {
@@ -218,6 +219,24 @@ pub fn set_sheet_with_history(shown: bool) {
     let manager = saga_manager();
     let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
     let _ = m.set("interface.sheet-with-history", shown);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
+}
+
+/// Whether the panel "To do" of a person's sheet is unfolded: it is, until the user folds it.
+pub fn sheet_todo_open() -> bool {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    m.get("interface.sheet-todo-open")
+        .map(|v| v.truth())
+        .unwrap_or(true)
+}
+
+pub fn set_sheet_todo_open(open: bool) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = m.set("interface.sheet-todo-open", open);
     if FILE.load(Ordering::Relaxed) {
         let _ = m.save(None, None);
     }

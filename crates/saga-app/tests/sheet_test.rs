@@ -5,7 +5,7 @@ mod common;
 use common::example_db;
 use saga_app::person::home_link::{HomeLink, Side};
 use saga_app::person::life::{self, LifeWhat};
-use saga_app::person::sheet::model::{PersonSheet, Sourcing, sourcing_of};
+use saga_app::person::sheet::model::{PersonSheet, Sourcing};
 use saga_db::DbGeneric;
 
 fn sheet(db: &DbGeneric, saga_id: &str) -> PersonSheet {
@@ -64,7 +64,7 @@ fn home_person_sheet() {
             ("Burial", "1911-07-01", "Twin Falls, Twin Falls, ID, USA"),
         ]
     );
-    assert_eq!(s.sourcing, Sourcing::Partial);
+    assert_eq!(s.todo.sourcing, Sourcing::Partial);
     let birth = &s.vitals[0].event;
     assert_eq!(
         birth
@@ -149,20 +149,6 @@ fn every_sheet_builds() {
         }
     }
     assert!(with_participants > 0);
-}
-
-/// Civil status sourcing: complete when every vital event has a citation, partial when some have, none otherwise.
-#[test]
-fn sourcing() {
-    saga_app::i18n::init_language("en_US");
-    let db = example_db();
-    let s = sheet(&db, "I0044");
-    let cited = &s.vitals[0].event;
-    let uncited = &s.vitals[1].event;
-    assert_eq!(sourcing_of([cited]), Sourcing::Complete);
-    assert_eq!(sourcing_of([cited, uncited]), Sourcing::Partial);
-    assert_eq!(sourcing_of([uncited]), Sourcing::None);
-    assert_eq!(sourcing_of([]), Sourcing::None);
 }
 
 /// The photo of the sheet's header is the person's first media when it is an image, as in Gramps' relationship view (`write_person`); some people of the example have one.
@@ -274,7 +260,7 @@ fn a_marriage_counts_in_the_light() {
             .unwrap();
         event.citation_list = citations;
         saga_usecases::edit::save_event(&mut db, &mut event).unwrap();
-        sheet(&db, "I0044").sourcing
+        sheet(&db, "I0044").todo.sourcing
     };
     for index in [0, 2, 3] {
         cite(index, source.clone());

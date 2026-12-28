@@ -20,6 +20,9 @@ use crate::dbconst::{ObjKey, TXNADD, TXNUPD};
 use crate::generic::{DbError, DbGeneric, DbObject, NAME_KEY, from_state, note};
 use crate::txn::DbTxn;
 
+/// The metadata key of the level from which a record is complete (`saga_calc::records::Level`), a Saga addition everyone who shares the tree sees.
+pub const RECORD_LEVEL_KEY: &str = "saga-record-level";
+
 /// The state of an object before and after a change, `None` where it does not exist.
 #[derive(Debug, Clone, PartialEq)]
 pub struct ObjectChange {
@@ -331,7 +334,7 @@ impl DbGeneric {
         Ok(())
     }
 
-    /// What the tree holds beside its objects and everyone sees: its title, home person, name formats, media folder, owner and surname groups. To know when they change.
+    /// What the tree holds beside its objects and everyone sees: its title, home person, name formats, media folder, owner, surname groups and the level from which a record is complete. To know when they change.
     pub fn shared_settings(&self) -> Value {
         let get = |key: &str| self.get_metadata(key, Value::Null);
         let groups: Vec<Value> = self
@@ -346,6 +349,7 @@ impl DbGeneric {
             "media": self.own_mediapath(),
             "owner": get("researcher"),
             "groups": groups,
+            "records": get(RECORD_LEVEL_KEY),
         })
     }
 
@@ -361,6 +365,10 @@ impl DbGeneric {
         self.set_mediapath(other.own_mediapath().as_deref());
         let owner = other.get_researcher().clone();
         self.set_researcher(&owner);
+        self.set_metadata(
+            RECORD_LEVEL_KEY,
+            other.get_metadata(RECORD_LEVEL_KEY, Value::Null),
+        );
         for name in self.get_name_group_keys() {
             self.set_name_group_mapping(&name, None);
         }

@@ -9,6 +9,8 @@ pub enum Panel {
     Input,
     General,
     FamilyTree,
+    /// Saga: from which level a record is complete (`crate::preferences::view::records`).
+    Records,
     Backups,
     Import,
     Limits,
@@ -25,11 +27,12 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const ALL: [Panel; 15] = [
+    pub const ALL: [Panel; 16] = [
         Panel::Data,
         Panel::Input,
         Panel::General,
         Panel::FamilyTree,
+        Panel::Records,
         Panel::Backups,
         Panel::Import,
         Panel::Limits,
@@ -50,6 +53,7 @@ impl Panel {
             Panel::Input => "Input Options",
             Panel::General => "General",
             Panel::FamilyTree => "Family Tree",
+            Panel::Records => "Records to find",
             Panel::Backups => "Backup Management",
             Panel::Import => "Import",
             Panel::Limits => "Limits",
@@ -71,6 +75,7 @@ impl Panel {
             Panel::Input => "input",
             Panel::General => "general",
             Panel::FamilyTree => "tree",
+            Panel::Records => "records",
             Panel::Backups => "backups",
             Panel::Import => "import",
             Panel::Limits => "limits",
@@ -351,7 +356,12 @@ impl Page {
             Page::General => &[Panel::General, Panel::Backups],
             Page::Display => &[Panel::Data, Panel::Symbols, Panel::Colors],
             Page::Entry => &[Panel::Input],
-            Page::Tree => &[Panel::FamilyTree, Panel::Researcher, Panel::IdFormats],
+            Page::Tree => &[
+                Panel::FamilyTree,
+                Panel::Records,
+                Panel::Researcher,
+                Panel::IdFormats,
+            ],
             Page::Reading => &[Panel::Reading],
             Page::Sites => &[Panel::Sites],
             Page::Advanced => &[Panel::Limits, Panel::Text, Panel::Warnings, Panel::Import],

@@ -7,6 +7,7 @@ mod data;
 mod general;
 mod name_formats;
 mod place_formats;
+pub mod records;
 mod switches;
 
 use std::sync::atomic::Ordering;
@@ -43,6 +44,7 @@ pub struct TreeInfo {
     /// The tree's people, to change the home person.
     pub people: Vec<(Handle, String)>,
     pub readonly: bool,
+    pub records: records::Levels,
     /// The home person's primary name: the example of the name format editor.
     pub example: Option<saga_model::name::Name>,
 }
@@ -56,6 +58,8 @@ pub enum PreferencesEvent {
     /// The ID formats changed: the open tree takes them (`update_gendb`).
     Prefixes,
     SetHome(Handle),
+    /// The level from which a record is complete.
+    RecordLevel(saga_calc::records::Level),
     /// The base media path, or `None` to clear it.
     MediaPath(Option<String>),
     /// "Choose…" of the base media path.
@@ -486,6 +490,14 @@ impl Render for Preferences {
                 Panel::Input => self.render_input(cx),
                 Panel::General => self.render_general(cx),
                 Panel::FamilyTree => self.render_tree(cx),
+                Panel::Records => {
+                    let tree = self.tree.as_ref();
+                    records::panel(
+                        tree.map(|t| &t.records),
+                        tree.is_none_or(|t| t.readonly),
+                        cx,
+                    )
+                }
                 Panel::Backups => self.render_backups(cx),
                 Panel::Limits | Panel::IdFormats | Panel::Researcher | Panel::Text => {
                     self.render_fields(panel)

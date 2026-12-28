@@ -6,9 +6,6 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "%(cited)d/%(total)d sourced"
-msgstr "%(cited)d/%(total)d sourcés"
-
 msgid "%d generations"
 msgstr "%d générations"
 
@@ -2312,15 +2309,6 @@ msgstr "Choisissez un résultat pour le voir ici."
 msgid "Civil status"
 msgstr "État civil"
 
-msgid "Civil status complete and sourced"
-msgstr "État civil complet et sourcé"
-
-msgid "Civil status partly sourced"
-msgstr "État civil partiellement sourcé"
-
-msgid "Civil status without source"
-msgstr "État civil à sourcer"
-
 msgid "Clear Menu"
 msgstr "Effacer le menu"
 
@@ -2567,9 +2555,6 @@ msgstr "Nouvelle source…"
 
 msgid "Next document"
 msgstr "Document suivant"
-
-msgid "No birth or death is recorded."
-msgstr "Aucune naissance ni aucun décès n'est enregistré."
 
 msgid "No child."
 msgstr "Aucun enfant."
@@ -6204,18 +6189,6 @@ msgid "Died %s"
 msgstr "Décès %s"
 
 #. Saga: the person sheet
-msgid "Civil status sourced"
-msgstr "État civil sourcé"
-
-#. Saga: the person sheet
-msgid "Civil status partial"
-msgstr "État civil partiel"
-
-#. Saga: the person sheet
-msgid "Civil status unsourced"
-msgstr "État civil à sourcer"
-
-#. Saga: the person sheet
 msgid "Link with the home person"
 msgstr "Lien avec la souche"
 
@@ -6282,10 +6255,6 @@ msgstr "Ses lieux"
 #. Saga: the person sheet
 msgid "With their family"
 msgstr "Avec sa famille"
-
-#. Saga: the person sheet
-msgid "To be researched"
-msgstr "À rechercher"
 
 #. Saga: the person sheet
 msgid "With a source"
@@ -8296,3 +8265,375 @@ msgstr "%d autre personne attend"
 #. Saga: link the browser
 msgid "%d other people wait"
 msgstr "%d autres personnes attendent"
+
+#. Saga: records to find. Written in the tree: the same words as in saga_calc::records.
+msgid "Birth record"
+msgstr "Acte de naissance"
+
+#. Saga: records to find. Written in the tree.
+msgid "Marriage record"
+msgstr "Acte de mariage"
+
+#. Saga: records to find. Written in the tree.
+msgid "Death record"
+msgstr "Acte de décès"
+
+#. Saga: records to find. Written in the tree.
+msgid "Not found"
+msgstr "Introuvable"
+
+#. Saga: records to find. Written in the tree.
+msgid "People identified"
+msgstr "Personnes identifiées"
+
+#. Saga: records to find. Written in the tree.
+msgid "Not needed"
+msgstr "Pas nécessaire"
+
+#. Saga: records to find. Written in the tree.
+msgid "People named"
+msgstr "Personnes citées"
+
+#. Saga: records to find
+msgid "Cannot save the search"
+msgstr "La recherche ne peut pas être enregistrée"
+
+#. Saga: records to find
+msgid "Say what is to be found."
+msgstr "Dites ce qui est à trouver."
+
+#. Saga: records to find
+msgid "Note a search (%s)"
+msgstr "Noter une recherche (%s)"
+
+#. Saga: records to find
+msgid "To find (%d)"
+msgstr "À chercher (%d)"
+
+#. Saga: records to find
+msgid "To finish (%d)"
+msgstr "À compléter (%d)"
+
+#. Saga: records to find
+msgid "My searches (%d)"
+msgstr "Mes recherches (%d)"
+
+#. Saga: records to find
+msgid "Lines that stop (%d)"
+msgstr "Lignées qui s'arrêtent (%d)"
+
+#. Saga: records to find
+msgid "Write a note"
+msgstr "Noter"
+
+#. Saga: records to find
+msgid "1 note"
+msgstr "1 note"
+
+#. Saga: records to find
+msgid "Found"
+msgstr "Trouvé"
+
+#. Saga: records to find
+msgid "Download the image"
+msgstr "Télécharger l'image"
+
+#. Saga: records to find
+msgid "Add the image"
+msgstr "Ajouter l'image"
+
+#. Saga: records to find
+msgid "Transcribe"
+msgstr "Transcrire"
+
+#. Saga: records to find
+msgid "Identify"
+msgstr "Identifier"
+
+#. Saga: records to find
+msgid "%(day)s: %(text)s"
+msgstr "%(day)s : %(text)s"
+
+#. Saga: records to find
+msgid "not in the tree"
+msgstr "pas dans l'arbre"
+
+#. Saga: records to find
+msgid "not in the tree, after %s"
+msgstr "pas dans l'arbre, après %s"
+
+#. Saga: records to find
+msgid "without a source"
+msgstr "sans source"
+
+#. Saga: records to find
+msgid "sourced, image to add"
+msgstr "sourcé, image à ajouter"
+
+#. Saga: records to find
+msgid "image kept, to be transcribed"
+msgstr "image gardée, texte à transcrire"
+
+#. Saga: records to find
+msgid "transcribed, people to be identified"
+msgstr "transcrit, personnes à identifier"
+
+#. Saga: records to find
+msgid "with a source"
+msgstr "avec une source"
+
+#. Saga: records to find
+msgid "Records complete"
+msgstr "Actes complets"
+
+#. Saga: records to find
+msgid "Records in progress"
+msgstr "Actes en cours"
+
+#. Saga: records to find
+msgid "Records without a source"
+msgstr "Actes sans source"
+
+#. Saga: records to find
+msgid "%(done)d of %(total)d"
+msgstr "%(done)d sur %(total)d"
+
+#. Saga: records to find
+msgid "Parents unknown"
+msgstr "Parents inconnus"
+
+#. Saga: records to find
+msgid "Father unknown"
+msgstr "Père inconnu"
+
+#. Saga: records to find
+msgid "Mother unknown"
+msgstr "Mère inconnue"
+
+#. Saga: records to find
+msgid "The line stops in %s"
+msgstr "La lignée s'arrête en %s"
+
+#. Saga: records to find
+msgid "Grandparents"
+msgstr "Grands-parents"
+
+#. Saga: records to find
+msgid "Great-grandparents"
+msgstr "Arrière-grands-parents"
+
+#. Saga: records to find
+msgid "Great-great-grandparents"
+msgstr "Arrière-arrière-grands-parents"
+
+#. Saga: records to find
+msgid "%s, father's side"
+msgstr "%s, côté père"
+
+#. Saga: records to find
+msgid "%s, mother's side"
+msgstr "%s, côté mère"
+
+#. Saga: records to find
+msgid "%d line"
+msgstr "%d lignée"
+
+#. Saga: records to find
+msgid "%d lines"
+msgstr "%d lignées"
+
+#. Saga: records to find
+msgid "%d search"
+msgstr "%d recherche"
+
+#. Saga: records to find
+msgid "%d searches"
+msgstr "%d recherches"
+
+#. Saga: records to find
+msgid "%d record"
+msgstr "%d acte"
+
+#. Saga: records to find
+msgid "%d records"
+msgstr "%d actes"
+
+#. Saga: records to find
+msgid "Sourced"
+msgstr "Sourcé"
+
+#. Saga: records to find
+msgid "Sourced, with its image downloaded"
+msgstr "Sourcé, avec son image téléchargée"
+
+#. Saga: records to find
+msgid "Sourced, downloaded and transcribed"
+msgstr "Sourcé, téléchargé et transcrit"
+
+#. Saga: records to find
+msgid "All of that, and the people are identified on the records"
+msgstr "Tout cela, et les personnes sont identifiées sur les actes"
+
+#. Saga: records to find
+msgid "Image kept"
+msgstr "Image gardée"
+
+#. Saga: records to find
+msgid "Transcribed"
+msgstr "Transcrit"
+
+#. Saga: records to find
+msgid "Complete = sourced"
+msgstr "Complet = sourcé"
+
+#. Saga: records to find
+msgid "Complete = sourced and downloaded"
+msgstr "Complet = sourcé et téléchargé"
+
+#. Saga: records to find
+msgid "Complete = sourced, downloaded and transcribed"
+msgstr "Complet = sourcé, téléchargé et transcrit"
+
+#. Saga: records to find
+msgid "Complete = transcribed, people identified"
+msgstr "Complet = transcrit, personnes identifiées"
+
+#. Saga: records to find
+msgid "To do"
+msgstr "À faire"
+
+#. Saga: records to find
+msgid "+ Search"
+msgstr "+ Recherche"
+
+#. Saga: records to find
+msgid "Every record of this person is complete."
+msgstr "Tous les actes de cette personne sont complets."
+
+#. Saga: records to find
+msgid "Marriage contract at the notary's"
+msgstr "Contrat de mariage chez le notaire"
+
+#. Saga: records to find
+msgid "Deaths of Laon, 1910–1920: nothing"
+msgstr "Décès de Laon, 1910–1920 : rien"
+
+#. Saga: records to find
+msgid "What is to be found"
+msgstr "Ce qui est à trouver"
+
+#. Saga: records to find
+msgid "Where I have looked"
+msgstr "Où j'ai cherché"
+
+#. Saga: records to find
+msgid "The register or site consulted, and what it gave"
+msgstr "Registre ou site consulté, et ce qu'il a donné"
+
+#. Saga: records to find
+msgid "Not found: goes to the bottom of the list"
+msgstr "Introuvable : passe en bas de la liste"
+
+#. Saga: records to find
+msgid "New search"
+msgstr "Nouvelle recherche"
+
+#. Saga: records to find
+msgid "+ Person"
+msgstr "+ Personne"
+
+#. Saga: records to find
+msgid "Everyone is identified"
+msgstr "Toutes les personnes sont identifiées"
+
+#. Saga: records to find
+msgid "People named in the record"
+msgstr "Personnes citées dans l'acte"
+
+#. Saga: records to find
+msgid "Every record has a source."
+msgstr "Tous les actes ont une source."
+
+#. Saga: records to find
+msgid "Nothing is left to finish."
+msgstr "Il ne reste rien à compléter."
+
+#. Saga: records to find
+msgid "You have not noted any search yet."
+msgstr "Vous n'avez encore noté aucune recherche."
+
+#. Saga: records to find
+msgid "Every line goes on."
+msgstr "Aucune lignée ne s'arrête."
+
+#. Saga: records to find
+msgid "%(done)d complete records of %(total)d"
+msgstr "soit %(done)d sur %(total)d actes"
+
+#. Saga: records to find
+msgid "By branch"
+msgstr "Par branche"
+
+#. Saga: records to find
+msgid "Goes back to %s"
+msgstr "Remonte à %s"
+
+#. Saga: records to find
+msgid "Generation"
+msgstr "Génération"
+
+#. Saga: records to find
+msgid "Branch"
+msgstr "Branche"
+
+#. Saga: records to find
+msgid "Show every branch"
+msgstr "Revoir toutes les branches"
+
+#. Saga: records to find
+msgid "Group by"
+msgstr "Grouper par"
+
+#. Saga: records to find
+msgid "%s%"
+msgstr "%s %"
+
+#. Saga: records to find
+msgid "The tree has no home person yet: choose one, and Saga lists the records of their ancestors."
+msgstr "L'arbre n'a pas encore de souche : choisissez-la, et Saga dresse la liste des actes de ses ascendants."
+
+#. Saga: records to find
+msgid "The tree has no ancestor of %s yet."
+msgstr "L'arbre n'a encore aucun ascendant de %s."
+
+#. Saga: records to find
+msgid "Records to find"
+msgstr "Suivi des actes"
+
+#. Saga: records to find
+msgid "A record is complete when it is:"
+msgstr "Un acte est complet quand il est :"
+
+#. Saga: records to find
+msgid "%(done)d records of %(total)d today"
+msgstr "%(done)d sur %(total)d actes aujourd'hui"
+
+#. Saga: records to find
+msgid "The score, the list “To do” and the lights follow this choice. It is kept with the tree: everyone who shares it sees the same score."
+msgstr "Le score, la liste « À faire » et les pastilles suivent ce choix. Il est gardé avec l'arbre : tous ceux qui le partagent voient le même score."
+
+#. Saga: records to find
+msgid "Partly"
+msgstr "En cours"
+
+#. Saga: records to find
+msgid "%d notes so far"
+msgstr "%d notes"
+
+#. Saga: records to find
+msgid "Search for it"
+msgstr "Chercher"
+
+#. Saga: records to find
+msgid "Yes"
+msgstr "Oui"

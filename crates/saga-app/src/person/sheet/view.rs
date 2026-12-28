@@ -1,4 +1,4 @@
-//! The person sheet, drawn: one page on one panel, in the order of the design the user approved on 2026-12-25 ("D"; `port/notes.md`, M9). Who the person is, with the light of their civil status; their family up to the grandparents; their life on a line of time; their places; their photos and records; their link with the home person; their names, associations and notes. Every person on it is a link to their sheet.
+//! The person sheet, drawn: one page on one panel, in the order of the design the user approved on 2026-12-25 ("D"; `port/notes.md`, M9). Who the person is, with the light of their records; what is to be found or finished about them; their family up to the grandparents; their life on a line of time; their places; their photos and records; their link with the home person; their names, associations and notes. Every person on it is a link to their sheet.
 
 use gpui::{AnyElement, Role, canvas, div, prelude::*, px, rgb};
 use saga_model::baseobj::Handle;
@@ -7,13 +7,14 @@ use crate::person::sheet::components::actions::{SheetEdit, SheetFrame};
 use crate::person::sheet::components::families::render_families;
 use crate::person::sheet::components::home_link::render_home_link;
 use crate::person::sheet::components::identity::{
-    render_attributes, render_civil_status, render_identity, render_portrait,
+    render_attributes, render_identity, render_portrait,
 };
 use crate::person::sheet::components::life::render_life;
 use crate::person::sheet::components::media::{MediaNav, render_media};
 use crate::person::sheet::components::menus::render_actions;
 use crate::person::sheet::components::names::{render_associations, render_names, render_notes};
 use crate::person::sheet::components::places::render_places;
+use crate::person::sheet::components::todo::render_todo;
 use crate::person::sheet::model::PersonSheet;
 use crate::ui::click::Navigate;
 use crate::ui::{colors, theme};
@@ -38,6 +39,7 @@ pub fn render(
         tags,
         association_form,
         map,
+        todo,
         with_family,
         toggle_family,
         history,
@@ -63,11 +65,7 @@ pub fn render(
         .child(
             div()
                 .when(wide, |d| d.w(px(280.)).flex_none())
-                .flex()
-                .flex_col()
-                .gap_4()
-                .child(actions)
-                .child(render_civil_status(sheet)),
+                .child(actions),
         );
     div()
         .id("sheet")
@@ -95,6 +93,7 @@ pub fn render(
                 .rounded(px(14.))
                 .bg(rgb(theme::PANEL))
                 .child(identity.pb_8().border_b_1().border_color(rgb(colors::RULE)))
+                .children(render_todo(&sheet.todo, todo))
                 .child(render_families(sheet, nav, family_nav, edit, wide))
                 .children(render_attributes(sheet))
                 .child(render_life(

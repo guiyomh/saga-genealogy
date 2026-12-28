@@ -120,7 +120,7 @@ impl Workspace {
             .into_any_element()
     }
 
-    /// The caption "Civil status" over the one-line segmented filter of D1: Complete, Partial, Without source, each with its light. It is also the legend of the list's lights.
+    /// The caption "Records" over the one-line segmented filter of D1: Complete, Partial, Without source, each with its light. It is also the legend of the list's lights.
     fn render_sourcing_filter(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.sourcing_filter;
         let segment = |sourcing: Sourcing, label: String, first: bool| {
@@ -166,13 +166,13 @@ impl Workspace {
                     .text_size(px(10.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::MUTED))
-                    .child(tr("Civil status").to_uppercase()),
+                    .child(tr("Records").to_uppercase()),
             )
             .child(
                 div()
                     .id("sourcing-filter")
                     .role(Role::RadioGroup)
-                    .aria_label(tr("Civil status"))
+                    .aria_label(tr("Records"))
                     .flex()
                     .rounded(px(9.))
                     .border_1()
@@ -182,7 +182,7 @@ impl Workspace {
                     .text_size(px(12.))
                     .text_color(rgb(theme::INK))
                     .child(segment(Sourcing::Complete, tr("Complete"), true))
-                    .child(segment(Sourcing::Partial, tr("Partial"), false))
+                    .child(segment(Sourcing::Partial, tr("Partly"), false))
                     .child(segment(Sourcing::None, tr("Without source"), false)),
             )
     }

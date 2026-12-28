@@ -15,6 +15,10 @@ Your trees, settings and filters of version 0.2.0 are kept as they are. If sever
 - **Search on other sites…**, in the menu ••• of a person, opens in your browser a search already filled in on Filae, Geneanet and Retronews, the front page of Gallica with the name to paste, and the page of the registers of the department. Beside an event without a source, **Search for this record** does the same for that record. You see what is sent before anything leaves, and you choose or add sites in the Preferences.
 - **The record of a marriage, a civil union or any other union is about both spouses.** The frame you draw for one stands for the other: the image names both, and each sheet shows the record cropped to the frame. Frames already drawn count too.
 - What is attached to a union itself, such as a photograph of the couple, appears on the sheet of both spouses, and no longer on the family's page only.
+- **To do**, in the menu on the left, tells how much of your tree is proven: a score for your direct ancestors and for each branch, the birth, marriage and death records still to be found, the nearest generations first, and the lines that stop. **Search for it ›** opens the search for that record on other sites, already filled in.
+- **Write a note** keeps where you have looked and what it gave, with the day. A record marked **Not found** goes to the bottom of the list. On a person's sheet, the panel **To do** shows the same records, and **+ Search** adds anything else you look for about them. These notes are "To Do" notes of the tree: Gramps reads them after an export.
+- **You choose when a record is complete**: sourced, with its image downloaded, transcribed, or with its people identified. The choice is in the Preferences, on the **This tree** page, and is kept with the tree.
+- The dots of the list of people, and those of the printed charts, follow this choice. They now count the birth, marriage and death records that are missing from the tree too, a baptism or a burial standing for the record of a birth or a death: some dots may change colour. On the sheet, a tag beside the Sosa number replaces the box "Civil status".
 
 ### Corrections
 
