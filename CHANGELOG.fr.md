@@ -4,13 +4,6 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
-
-- **À faire**, dans le menu de gauche, dit quelle part de votre arbre est prouvée : un score pour vos ancêtres directs et pour chaque branche, les actes de naissance, de mariage et de décès qu'il reste à trouver, les générations les plus proches d'abord, et les lignées qui s'arrêtent. **Chercher ›** ouvre la recherche de cet acte sur d'autres sites, déjà remplie.
-- **Noter** garde où vous avez cherché et ce que cela a donné, avec le jour. Un acte marqué **Introuvable** passe en bas de la liste. Sur la fiche d'une personne, le panneau **À faire** montre les mêmes actes, et **+ Recherche** ajoute toute autre chose que vous cherchez sur elle. Ces notes sont des notes « À faire » de l'arbre : Gramps les lit après un export.
-- **Vous choisissez quand un acte est complet** : sourcé, avec son image téléchargée, transcrit, ou avec ses personnes identifiées. Le choix se fait dans les Préférences, page **Cet arbre**, et il est gardé avec l'arbre.
-- Les pastilles de la liste des personnes, et celles des arbres imprimés, suivent ce choix. Elles comptent maintenant aussi les actes de naissance, de mariage et de décès absents de l'arbre, un baptême ou une inhumation valant pour l'acte de naissance ou de décès : certaines pastilles peuvent changer de couleur. Sur la fiche, une étiquette à côté du numéro Sosa remplace l'encart « État civil ».
-
 ## 0.3.0 (décembre 2026)
 
 Vos arbres, vos réglages et vos filtres de la version 0.2.0 sont repris tels quels. Si plusieurs ordinateurs se partagent un arbre, mettez-les tous à jour : il leur faut la même version de Saga.
@@ -22,6 +15,10 @@ Vos arbres, vos réglages et vos filtres de la version 0.2.0 sont repris tels qu
 - **Chercher sur d'autres sites…**, dans le menu ••• d'une personne, ouvre dans votre navigateur une recherche déjà remplie sur Filae, Geneanet et Retronews, l'accueil de Gallica avec le nom à coller, et la page des registres du département. À côté d'un événement sans source, **Chercher cet acte** fait de même pour cet acte. Vous voyez ce qui est envoyé avant que rien ne parte, et vous choisissez ou ajoutez des sites dans les Préférences.
 - **L'acte d'un mariage, d'un PACS ou de toute autre union vaut pour les deux conjoints.** Le cadre que vous tracez pour l'un sert à l'autre : l'image porte les deux noms, et chaque fiche montre l'acte recadré. Les cadres déjà tracés comptent aussi.
 - Ce qui est attaché à l'union elle-même, comme une photo du couple, apparaît sur la fiche des deux conjoints, et non plus seulement sur la page de la famille.
+- **À faire**, dans le menu de gauche, dit quelle part de votre arbre est prouvée : un score pour vos ancêtres directs et pour chaque branche, les actes de naissance, de mariage et de décès qu'il reste à trouver, les générations les plus proches d'abord, et les lignées qui s'arrêtent. **Chercher ›** ouvre la recherche de cet acte sur d'autres sites, déjà remplie.
+- **Noter** garde où vous avez cherché et ce que cela a donné, avec le jour. Un acte marqué **Introuvable** passe en bas de la liste. Sur la fiche d'une personne, le panneau **À faire** montre les mêmes actes, et **+ Recherche** ajoute toute autre chose que vous cherchez sur elle. Ces notes sont des notes « À faire » de l'arbre : Gramps les lit après un export.
+- **Vous choisissez quand un acte est complet** : sourcé, avec son image téléchargée, transcrit, ou avec ses personnes identifiées. Le choix se fait dans les Préférences, page **Cet arbre**, et il est gardé avec l'arbre.
+- Les pastilles de la liste des personnes, et celles des arbres imprimés, suivent ce choix. Elles comptent maintenant aussi les actes de naissance, de mariage et de décès absents de l'arbre, un baptême ou une inhumation valant pour l'acte de naissance ou de décès : certaines pastilles peuvent changer de couleur. Sur la fiche, une étiquette à côté du numéro Sosa remplace l'encart « État civil ».
 
 ### Corrections
 

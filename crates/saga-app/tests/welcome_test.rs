@@ -1,4 +1,4 @@
-//! The welcome screen and the dialogs over the window (`saga_app::start::welcome`, `lock_dialog`, `about`, D8 and D28 to D31): the recent trees with their counts and locks, the lock's holder, About's information, a failed import's first lines and outcome, the first person of an empty tree as home person; then the same in the main window, headless.
+//! The welcome screen and the dialogs over the window (`saga_app::shell::welcome`, `lock_dialog`, `about`, D8 and D28 to D31): the recent trees with their counts and locks, the lock's holder, About's information, a failed import's first lines and outcome, the first person of an empty tree as home person; then the same in the main window, headless.
 
 mod common;
 
@@ -7,12 +7,13 @@ use std::time::Duration;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::records::editor::EditorEvent;
+use saga_app::records::editor::frame::EditorEvent;
 use saga_app::session::{self, TreeState};
-use saga_app::shell::{OpenEditor, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::open_editor::OpenEditor;
+use saga_app::shell::welcome::Dialog;
 use saga_app::start::about::{self, AboutInfo};
 use saga_app::start::lock_dialog::LockQuestion;
-use saga_app::start::welcome::Dialog;
 use saga_db::dbconst::ObjKey;
 use saga_db::sqlite::{FORMAT_KEY, MIN_FORMAT_VERSION, SqliteStorage};
 use saga_db::storage::Storage;
@@ -357,7 +358,7 @@ async fn empty_tree_first_person(cx: &mut TestAppContext) {
     let tree = session::create_tree(&dir.file("Famille Riou")).unwrap();
     workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
     cx.run_until_parked();
-    assert!(workspace.read_with(&cx, |ws, _| saga_app::ui::empty_state::is_empty_tree(ws)));
+    assert!(workspace.read_with(&cx, |ws, _| saga_app::shell::empty_tree::is_empty_tree(ws)));
     let add = cx
         .debug_bounds("empty-action")
         .expect("Add the first person");
@@ -390,7 +391,7 @@ async fn empty_tree_first_person(cx: &mut TestAppContext) {
     assert_eq!(count, 1);
     assert!(home.is_some());
     assert_eq!(home, selected);
-    assert!(!workspace.read_with(&cx, |ws, _| saga_app::ui::empty_state::is_empty_tree(ws)));
+    assert!(!workspace.read_with(&cx, |ws, _| saga_app::shell::empty_tree::is_empty_tree(ws)));
 }
 
 /// About shows over the window and closes.

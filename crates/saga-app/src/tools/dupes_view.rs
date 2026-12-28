@@ -11,8 +11,8 @@ use saga_model::baseobj::Handle;
 use saga_usecases::merge::{self, DuplicatePair};
 
 use crate::i18n::tr;
-use crate::records::editor::{button, chip};
 use crate::tools::model::ToolId;
+use crate::ui::form::{button, chip};
 use crate::ui::{colors, fonts, theme};
 
 /// What the screen asks of the workspace.
@@ -234,7 +234,7 @@ impl DupesView {
                     .child(Self::render_person(&pair.first))
                     .child(Self::render_person(&pair.second))
                     .child(
-                        crate::records::editor::link(
+                        crate::ui::form::link(
                             format!("dupes-compare-{i}"),
                             tr("Compare and merge…"),
                         )
@@ -387,7 +387,7 @@ impl Render for DupesView {
                     .gap_1()
                     .text_size(px(13.))
                     .child(
-                        crate::records::editor::link("dupes-back", tr("Tools"))
+                        crate::ui::form::link("dupes-back", tr("Tools"))
                             .on_click(cx.listener(|_, _, _, cx| cx.emit(DupesEvent::Back))),
                     )
                     .child(div().text_color(rgb(theme::MUTED)).child(format!(

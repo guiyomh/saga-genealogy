@@ -12,11 +12,16 @@ use saga_app::media::thumbnails::Thumbnails;
 use saga_app::places::alike_view::AlikeEvent;
 use saga_app::places::place_list::PlaceList;
 use saga_app::records::event_list::EventList;
-use saga_app::records::list_view::{ListEvent, ListModel, ListState, Row};
-use saga_app::records::note_list::{self, NoteList};
+use saga_app::records::list::model::{ListModel, Row};
+use saga_app::records::list::state::ListState;
+use saga_app::records::list::texts;
+use saga_app::records::list::view::ListEvent;
+use saga_app::records::note_list::NoteList;
 use saga_app::records::source_list::{self, SourceList};
 use saga_app::session;
-use saga_app::shell::{OpenEditor, Section, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::open_editor::OpenEditor;
+use saga_app::shell::section::Section;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;
@@ -558,13 +563,9 @@ fn notes_list() {
     let db = example_db();
     let mut model = NoteList;
     assert_eq!(shown(&model), ["Preview", "ID", "Type"]);
-    assert_eq!(
-        note_list::preview("  a\n\nb  c "),
-        "a b c",
-        "blanks collapsed"
-    );
+    assert_eq!(texts::preview("  a\n\nb  c "), "a b c", "blanks collapsed");
     let long = "x".repeat(81);
-    assert_eq!(note_list::preview(&long), format!("{}...", "x".repeat(80)));
+    assert_eq!(texts::preview(&long), format!("{}...", "x".repeat(80)));
     let rows = model.load(&db);
     assert_eq!(rows.len(), db.get_number_of_notes());
     let n12 = by_id(&rows, 1, "N0012");

@@ -1,6 +1,6 @@
 //! The images of records the window downloads, one by one or by batch.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 
@@ -242,7 +242,7 @@ impl Workspace {
                 };
                 return (
                     outcome,
-                    Report::Failed(crate::media::record_image::error_text(&error)),
+                    Report::Failed(crate::media::remote_media::error_text(&error)),
                 );
             }
         };

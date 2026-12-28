@@ -1,8 +1,9 @@
 //! The Tools section: "Remove unused objects".
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card, header, id_text, small};
 
 impl ToolsView {
     pub(super) fn render_unused(

@@ -1,6 +1,6 @@
 //! The window's duplicates and merges of people and unions.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 

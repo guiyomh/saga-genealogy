@@ -1,8 +1,9 @@
 //! The Tools section: "Normalise sources from web links".
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card, small};
 
 impl ToolsView {
     /// "Normalise sources from web links": Preview, the numbers of what Apply writes, the repositories, registers and citations with their tick boxes, the sources removed or kept, the links not recognised, Apply and Copy the preview.

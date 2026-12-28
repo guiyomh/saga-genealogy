@@ -21,14 +21,14 @@ pub struct ListRow {
     pub row: PersonListRow,
     /// "Surname, Given", as Gramps' default name format sorts and shows the list.
     pub label: String,
-    /// The text the list's filter searches: the label and the Gramps ID, folded (`crate::search::model::fold`).
+    /// The text the list's filter searches: the label and the Gramps ID, folded (`crate::i18n::fold`).
     pub search: String,
 }
 
 impl ListRow {
     /// Whether the row holds every word of `text`, in any order, accents and case aside, as the Search section reads a query.
     pub fn matches(&self, text: &str) -> bool {
-        crate::search::model::fold(text)
+        crate::i18n::fold(text)
             .split_whitespace()
             .all(|word| self.search.contains(word))
     }
@@ -93,7 +93,7 @@ pub fn person_list(db: &DbGeneric) -> Vec<ListRow> {
                 locale.sort_key(&row.surname),
                 locale.sort_key(&row.given_name)
             );
-            let search = crate::search::model::fold(&format!("{} {}", label, row.saga_id));
+            let search = crate::i18n::fold(&format!("{} {}", label, row.saga_id));
             (key, ListRow { row, label, search })
         })
         .collect();
@@ -559,4 +559,9 @@ pub fn rename_closed_tree(path: &Path, title: &str) -> Result<(), OpenError> {
     let mut db = DbGeneric::load(path, false).map_err(load_error)?;
     saga_usecases::exchange::rename_database(&mut db, path, title);
     db.close().map_err(load_error)
+}
+
+/// The user's home directory, where New… proposes to save.
+pub(crate) fn dirs_home() -> PathBuf {
+    saga_db::file::process_home().map_or_else(|| PathBuf::from("."), PathBuf::from)
 }

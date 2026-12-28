@@ -2,15 +2,10 @@
 //!
 //! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::person::life`), the Sosa number, the link with the home person (`crate::person::home_link`) and the light of the records are Saga's additions (`port/notes.md`, M7 and M9).
 
-use saga_model::person::Gender;
-use std::collections::{HashSet, VecDeque};
-
-use saga_calc::ReadDb;
-use saga_calc::display_name;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
+use saga_calc::{ReadDb, display_name};
 use saga_model::baseobj::Handle;
-use saga_model::datebase::{DateBase, get_date};
-use saga_model::event::Event;
+use saga_model::datebase::get_date;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
 use saga_model::person::Person;
@@ -19,46 +14,10 @@ use saga_model::surnamebase::SurnameBase;
 use saga_usecases::labels::{gender_name, place_of, years};
 
 use crate::i18n::{gramps, tr};
-
-/// A person as the sheet links to them: name, years and gender.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PersonCard {
-    pub handle: Handle,
-    pub name: String,
-    pub years: String,
-    /// The year of birth alone, "?" when only the death is known; empty when neither is.
-    pub birth_year: String,
-    pub gender: Gender,
-}
-
-/// A citation of an event: the source title and page, and Gramps' confidence level (0, very low, to 4, very high).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct CitationLine {
-    pub text: String,
-    pub confidence: i64,
-    /// The web links of its notes (their `LINK` tags), which open the record (a Saga addition, for the links "Normalise sources from web links" puts there).
-    pub links: Vec<String>,
-}
-
-/// An event of the person or of one of their families.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct EventLine {
-    pub handle: Handle,
-    pub type_name: String,
-    pub date: String,
-    /// The date in words, for the civil status (`crate::ui::date_input::written`); empty without a date.
-    pub date_words: String,
-    /// For a date in another calendar than the Gregorian one: that calendar, and the Gregorian date it is, in words.
-    pub gregorian: Option<(String, String)>,
-    pub sort_value: i64,
-    pub place: String,
-    pub description: String,
-    /// The person's role, when it is not the primary one (or the family one for a family event).
-    pub role: Option<String>,
-    /// The other people the event names, with their role.
-    pub participants: Vec<(PersonCard, String)>,
-    pub citations: Vec<CitationLine>,
-}
+use crate::media::record_media::{RecordMedia, portrait, split_media};
+use crate::person::card::{PersonCard, card, card_of, with_symbols};
+use crate::person::home_link::sosa_number;
+use crate::records::lines::{EventLine, MediaLine, citations, event_line};
 
 /// How well the vital events are sourced: the dots of the list and the badge of the sheet (Saga's addition).
 pub use saga_calc::sourcing::Sourcing;
@@ -93,214 +52,6 @@ pub struct Association {
     pub index: usize,
     pub relation: String,
     pub person: PersonCard,
-}
-
-/// A media object of the person or family, with the region of the reference.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct MediaLine {
-    pub handle: Handle,
-    pub title: String,
-    pub path: String,
-    pub mime: String,
-    pub rect: Option<saga_model::mediaref::Rect>,
-}
-
-/// A media object of the events shown, or of their citations: the image of a record, most often (a Saga addition).
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RecordMedia {
-    pub line: MediaLine,
-    /// The events it is about, "Birth, 1855-06-21", in the order of the sheet.
-    pub events: Vec<String>,
-    /// Where it is in the source, "view 4, record no. 5": the page of its first citation; empty for a media of an event only.
-    pub page: String,
-    /// The next pages of the same record, each with its place in the source.
-    pub more: Vec<(MediaLine, String)>,
-    /// The handles of `events`, and the source of the first citation: what tells the pages of one record.
-    pub about: (Vec<Handle>, Option<Handle>),
-}
-
-impl RecordMedia {
-    /// The line under its image: its events, then the places of its pages in the source, each written once.
-    pub fn note(&self) -> String {
-        let pages = std::iter::once(&self.page).chain(self.more.iter().map(|(_, page)| page));
-        let mut parts: Vec<&str> = Vec::new();
-        for part in self.events.iter().chain(pages) {
-            if !part.is_empty() && !parts.contains(&part.as_str()) {
-                parts.push(part);
-            }
-        }
-        parts.join(" · ")
-    }
-}
-
-/// Join the pages of a record: the images that one source gives for the same events, in the order of their views. An image there twice, as two media objects of one file, is one page.
-fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
-    let mut joined: Vec<Vec<RecordMedia>> = Vec::new();
-    for record in records {
-        let same = |pages: &&mut Vec<RecordMedia>| {
-            record.about.1.is_some() && pages[0].about == record.about
-        };
-        match joined.iter_mut().find(same) {
-            Some(pages) if pages.iter().any(|p| p.line.path == record.line.path) => {}
-            Some(pages) => pages.push(record),
-            None => joined.push(vec![record]),
-        }
-    }
-    joined
-        .into_iter()
-        .filter_map(|mut pages| {
-            pages.sort_by_key(|p| saga_calc::recordnumber::view(&p.page));
-            let mut pages = pages.into_iter();
-            let mut first = pages.next()?;
-            first.more = pages.map(|p| (p.line, p.page)).collect();
-            Some(first)
-        })
-        .collect()
-}
-
-/// Whether a media object is the image of a record: a citation refers to it.
-fn is_record(db: &dyn ReadDb, media: &str) -> bool {
-    !db.find_backlink_handles(media, Some(&["Citation"]))
-        .is_empty()
-}
-
-/// The photo that stands for a person: their first media, when it is an image, as in Gramps' relationship view (`write_person`); the images of records are passed over, a frame drawn on one does not make it a portrait (a Saga addition).
-pub fn portrait(db: &dyn ReadDb, person: &Person) -> Option<MediaLine> {
-    person
-        .media_list
-        .iter()
-        .filter(|r| r.r#ref.as_deref().is_some_and(|h| !is_record(db, h)))
-        .find_map(|r| crate::media::document::media_line(db, r))
-        .filter(crate::media::document::is_image)
-}
-
-/// The region the spouse has on the record of the couple's union: it stands for the person too (`saga_usecases::union_record`).
-fn spouse_region(db: &dyn ReadDb, media: &str, person: &str) -> Option<saga_model::mediaref::Rect> {
-    let spouse = saga_usecases::union_record::spouse_on_record(db, media, person)?;
-    let spouse = db.get_person_from_handle(&spouse).ok()?;
-    let mut on_media = spouse
-        .media_list
-        .iter()
-        .filter(|r| r.r#ref.as_deref() == Some(media));
-    on_media.find_map(|r| saga_usecases::media::valid_rectangle(r.get_rectangle()))
-}
-
-/// The media attached to the families themselves, neither to an event nor to a citation: both spouses have them on their sheet, under the name of the other.
-fn add_union_media(
-    db: &dyn ReadDb,
-    families: &[Family],
-    person: &str,
-    records: &mut Vec<RecordMedia>,
-) {
-    for family in families {
-        let spouse = [family.get_father_handle(), family.get_mother_handle()]
-            .into_iter()
-            .flatten()
-            .find(|h| *h != person);
-        let label = match card_of(db, spouse) {
-            Some(spouse) => tr("Union with %s").replace("%s", &spouse.name),
-            None => family.get_relationship().to_string(),
-        };
-        for media_ref in &family.media_list {
-            let Some(line) = crate::media::document::media_line(db, media_ref) else {
-                continue;
-            };
-            if records.iter().all(|r| r.line.handle != line.handle) {
-                records.push(RecordMedia {
-                    line,
-                    events: vec![label.clone()],
-                    page: String::new(),
-                    more: Vec::new(),
-                    about: (Vec::new(), None),
-                });
-            }
-        }
-    }
-}
-
-/// The media `own` of `person` and those of the events, of their citations and of the families, each on one side only: the media of a citation is a record, cropped to the person's region when they have one on it, else to the one of their spouse on the record of their union; one of an event or a family only, such as a photograph, stays with the person's own when it is there.
-fn split_media(
-    db: &dyn ReadDb,
-    person: &str,
-    events: &[EventLine],
-    families: &[Family],
-    mut own: Vec<MediaLine>,
-) -> (Vec<MediaLine>, Vec<RecordMedia>) {
-    let mut records = record_media(db, events);
-    add_union_media(db, families, person, &mut records);
-    records.retain_mut(|record| {
-        let at = |line: &&MediaLine| line.handle == record.line.handle;
-        if own.iter().any(|line| at(&line)) && !is_record(db, &record.line.handle) {
-            return false;
-        }
-        let region = own.iter().filter(at).find_map(|line| line.rect);
-        if let Some(rect) = region.or_else(|| spouse_region(db, &record.line.handle, person)) {
-            record.line.rect = Some(rect);
-        }
-        true
-    });
-    own.retain(|line| records.iter().all(|r| r.line.handle != line.handle));
-    (own, join_pages(records))
-}
-
-/// The media of the events and of their citations, each once, in the order of the events.
-fn record_media(db: &dyn ReadDb, events: &[EventLine]) -> Vec<RecordMedia> {
-    let mut records: Vec<RecordMedia> = Vec::new();
-    for line in events {
-        let Ok(event) = db.get_event_from_handle(&line.handle) else {
-            continue;
-        };
-        let label = if line.date.is_empty() {
-            line.type_name.clone()
-        } else {
-            format!("{}, {}", line.type_name, line.date)
-        };
-        let of_citations = event
-            .citation_list
-            .iter()
-            .filter_map(|h| db.get_citation_from_handle(h).ok())
-            .flat_map(|citation| {
-                let page = citation.page.trim().to_owned();
-                let source = citation.source_handle.clone();
-                citation
-                    .media_list
-                    .into_iter()
-                    .map(move |r| (r, page.clone(), source.clone()))
-            });
-        let of_event = event
-            .media_list
-            .iter()
-            .map(|r| (r.clone(), String::new(), None));
-        for (media_ref, page, source) in of_event.chain(of_citations) {
-            let Some(media) = crate::media::document::media_line(db, &media_ref) else {
-                continue;
-            };
-            match records.iter_mut().find(|r| r.line.handle == media.handle) {
-                Some(record) => {
-                    if !record.events.contains(&label) {
-                        record.events.push(label.clone());
-                    }
-                    if !record.about.0.contains(&line.handle) {
-                        record.about.0.push(line.handle.clone());
-                    }
-                    if record.about.1.is_none() {
-                        record.about.1 = source;
-                    }
-                    if record.page.is_empty() {
-                        record.page = page;
-                    }
-                }
-                None => records.push(RecordMedia {
-                    line: media,
-                    events: vec![label.clone()],
-                    page,
-                    more: Vec::new(),
-                    about: (vec![line.handle.clone()], source),
-                }),
-            }
-        }
-    }
-    records
 }
 
 /// A family where the person is a child: the parents, their marriage and the siblings.
@@ -383,7 +134,7 @@ pub struct PersonSheet {
     pub private: bool,
     /// Whether they can be searched on other sites (`saga_calc::websearch::searchable`): not someone who may be alive.
     pub searchable: bool,
-    /// The person's tags: name and colour (`crate::tree::pedigree::parse_color`).
+    /// The person's tags: name and colour (`crate::ui::colors::parse_color`).
     pub tags: Vec<(String, Option<u32>)>,
     /// The person's attributes: type, value, and whether a citation backs it. The private ones are shown too: the sheet is the user's own view.
     pub attributes: Vec<AttributeLine>,
@@ -418,108 +169,6 @@ pub struct PersonSheet {
     pub home_link: crate::person::home_link::HomeLink,
     /// The places of the person's events and of the person's families' events that have coordinates: the sheet's map.
     pub places: Vec<crate::places::place_map::MapPlace>,
-}
-
-/// The years with the birth and death symbols, "* 1842  ✝ 1911", when the preferences say to use them (`utf8.in-use`); as they are otherwise.
-fn with_symbols(years: String) -> String {
-    use saga_calc::symbols::Symbols;
-    if !crate::preferences::get_bool("utf8.in-use") {
-        return years;
-    }
-    let Some((birth, death)) = years.split_once('–') else {
-        return years;
-    };
-    let symbols = Symbols::new();
-    let part = |symbol: &str, year: &str| {
-        (year != "?").then(|| format!("{symbol} {year}").trim().to_owned())
-    };
-    [
-        part(symbols.get_symbol_for_string(Symbols::SYMBOL_BIRTH), birth),
-        part(crate::person::libformatting::death_symbol(&symbols), death),
-    ]
-    .into_iter()
-    .flatten()
-    .collect::<Vec<_>>()
-    .join("  ")
-}
-
-/// The card of a person.
-pub fn card(db: &dyn ReadDb, person: &Person) -> PersonCard {
-    let years = years(db, person);
-    PersonCard {
-        handle: person.handle.clone().unwrap_or_default(),
-        name: display_name::displayer()
-            .display(person)
-            .unwrap_or_default(),
-        birth_year: years.split('–').next().unwrap_or_default().to_owned(),
-        years: with_symbols(years),
-        gender: person.get_gender(),
-    }
-}
-
-pub(crate) fn card_of(db: &dyn ReadDb, handle: Option<&Handle>) -> Option<PersonCard> {
-    let handle = handle.filter(|h| !h.is_empty())?;
-    db.get_person_from_handle(handle)
-        .ok()
-        .map(|person| card(db, &person))
-}
-
-pub(crate) fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine> {
-    handles
-        .iter()
-        .filter_map(|handle| db.get_citation_from_handle(handle).ok())
-        .map(|citation| {
-            let source = citation
-                .get_reference_handle()
-                .and_then(|h| db.get_source_from_handle(h).ok())
-                .map(|source| source.get_title().clone())
-                .unwrap_or_default();
-            let page = citation.get_page();
-            let text = match (source.is_empty(), page.is_empty()) {
-                (false, false) => format!("{source}, {page}"),
-                (false, true) => source,
-                (true, _) => page.clone(),
-            };
-            let links = citation
-                .note_list
-                .iter()
-                .filter_map(|h| db.get_note_from_handle(h).ok())
-                .flat_map(|note| note_links(&note))
-                .collect();
-            CitationLine {
-                text,
-                confidence: citation.get_confidence_level(),
-                links,
-            }
-        })
-        .collect()
-}
-
-/// The web addresses a note's `LINK` tags point to: their value, or else the text they cover.
-pub fn note_links(note: &saga_model::note::Note) -> Vec<String> {
-    use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
-    let chars: Vec<char> = note.text.string.chars().collect();
-    let mut links = Vec::new();
-    for tag in &note.text.tags {
-        if tag.name.value() != StyledTextTagType::LINK {
-            continue;
-        }
-        for &(start, end) in &tag.ranges {
-            let link = match &tag.value {
-                Some(StyleValue::Str(value)) if !value.is_empty() => value.clone(),
-                _ => chars
-                    .get(start.max(0) as usize..(end.max(0) as usize).min(chars.len()))
-                    .map(|c| c.iter().collect())
-                    .unwrap_or_default(),
-            };
-            if (link.starts_with("http://") || link.starts_with("https://"))
-                && !links.contains(&link)
-            {
-                links.push(link);
-            }
-        }
-    }
-    links
 }
 
 /// The descriptions of a person's occupation events, each once.
@@ -573,47 +222,6 @@ fn spouse_summary(db: &dyn ReadDb, spouse: &Person) -> SpouseSummary {
     }
 }
 
-/// An event as the sheet shows it, for `person` with `role`.
-pub(crate) fn event_line(
-    db: &dyn ReadDb,
-    event: &Event,
-    person_handle: &str,
-    role: Option<String>,
-) -> EventLine {
-    let handle = event.handle.clone().unwrap_or_default();
-    let mut participants = Vec::new();
-    for (class, other) in db.find_backlink_handles(&handle, Some(&["Person"])) {
-        if class != "Person" || other == person_handle {
-            continue;
-        }
-        let Ok(other_person) = db.get_person_from_handle(&other) else {
-            continue;
-        };
-        for event_ref in other_person.get_event_ref_list() {
-            if event_ref.r#ref.as_deref() == Some(handle.as_str()) {
-                participants.push((card(db, &other_person), event_ref.get_role().to_string()));
-            }
-        }
-    }
-    EventLine {
-        handle,
-        type_name: event.get_type().to_string(),
-        date: get_date(event),
-        date_words: if event.get_date_object().is_empty() {
-            String::new()
-        } else {
-            crate::ui::date_input::written(event.get_date_object())
-        },
-        gregorian: crate::ui::date_input::gregorian(event.get_date_object()),
-        sort_value: event.get_date_object().get_sort_value(),
-        place: place_of(db, event),
-        description: event.get_description().to_owned(),
-        role,
-        participants,
-        citations: citations(db, &event.citation_list),
-    }
-}
-
 pub(crate) fn marriage_text(db: &dyn ReadDb, family: &Family) -> String {
     let Some(found) = get_marriage_or_fallback(db, family, None).ok().flatten() else {
         return String::new();
@@ -638,36 +246,6 @@ fn children(db: &dyn ReadDb, family: &Family, except: Option<&str>) -> Vec<Perso
         .collect()
 }
 
-/// The Sosa number of `target` among the ancestors of `home` (1 for `home`, 2n for the father and 2n + 1 for the mother of n, through the main parents' family), the smallest when it occurs several times; `None` when `target` is not an ancestor, or beyond 120 generations.
-pub fn sosa_number(db: &dyn ReadDb, home: &Person, target: &str) -> Option<u128> {
-    let mut queue = VecDeque::from([(home.clone(), 1u128)]);
-    let mut seen = HashSet::new();
-    while let Some((person, number)) = queue.pop_front() {
-        let handle = person.handle.clone().unwrap_or_default();
-        if handle == target {
-            return Some(number);
-        }
-        if !seen.insert((handle, number)) || number >= 1u128 << 120 {
-            continue;
-        }
-        let Some(family) = person
-            .get_main_parents_family_handle()
-            .and_then(|h| db.get_family_from_handle(h).ok())
-        else {
-            continue;
-        };
-        for (parent, n) in [
-            (family.get_father_handle(), number * 2),
-            (family.get_mother_handle(), number * 2 + 1),
-        ] {
-            if let Some(parent) = parent.and_then(|h| db.get_person_from_handle(h).ok()) {
-                queue.push_back((parent, n));
-            }
-        }
-    }
-    None
-}
-
 /// What the person list shows of a person besides the name: the years and the light of the records. Computed for the visible rows only.
 pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
     let Ok(person) = db.get_person_from_handle(handle) else {
@@ -682,7 +260,7 @@ fn age_at_death(db: &dyn ReadDb, person: &Person) -> Option<String> {
     let mut span = saga_calc::utils_db::get_age_span(db, person, true)
         .ok()
         .flatten()?;
-    let precision = crate::preferences::get_int("preferences.age-display-precision").clamp(1, 3);
+    let precision = crate::settings::get_int("preferences.age-display-precision").clamp(1, 3);
     let whole = || {
         let birth = get_birth_or_fallback(db, person, None).ok()??.event.date;
         let death = get_death_or_fallback(db, person, None).ok()??.event.date;
@@ -896,7 +474,7 @@ impl PersonSheet {
         let media = person
             .media_list
             .iter()
-            .filter_map(|media_ref| crate::media::document::media_line(db, media_ref))
+            .filter_map(|media_ref| crate::records::lines::media_line(db, media_ref))
             .collect();
         let (media, records) = split_media(db, handle, &events, &families, media);
         let portrait = portrait(db, &person);
@@ -960,7 +538,7 @@ impl PersonSheet {
                 .map(|tag| {
                     (
                         tag.get_name().to_owned(),
-                        crate::tree::pedigree::parse_color(tag.get_color()),
+                        crate::ui::colors::parse_color(tag.get_color()),
                     )
                 })
                 .collect(),

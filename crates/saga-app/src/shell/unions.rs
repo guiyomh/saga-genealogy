@@ -1,8 +1,9 @@
 //! The window's page of a union: opening one, adding parents, a spouse, a sibling or a child.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::shell::open_editor::Saved;
 
 impl Workspace {
     /// Open the family editor on a family of the tree, or on a new one (`EditFamily`).
@@ -51,7 +52,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) -> Option<Entity<FamilyEditor>> {
         let editor = self.new_parents(person, window, cx);
-        if editor.is_some() && !crate::preferences::get_bool("preferences.family-warn") {
+        if editor.is_some() && !crate::settings::get_bool("preferences.family-warn") {
             self.warn_about_parents(window, cx);
         }
         editor
@@ -86,7 +87,7 @@ impl Workspace {
         );
         cx.spawn(async move |_, _| {
             if let Ok(1) = answer.await {
-                crate::preferences::set("preferences.family-warn", true);
+                crate::settings::set("preferences.family-warn", true);
             }
         })
         .detach();

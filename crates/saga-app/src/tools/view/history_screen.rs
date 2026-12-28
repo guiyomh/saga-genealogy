@@ -1,18 +1,21 @@
 //! The Tools section: the history of the places asked of Wikidata, its search and its progress.
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card, header, id_text};
 
 impl ToolsView {
     /// Read the areas of the tree and what the tables have of them. No request is made.
     pub fn refresh_history(&mut self, cx: &mut Context<Self>) {
-        self.history = self.workspace.upgrade().and_then(|workspace| {
-            let workspace = workspace.read(cx);
-            let tree = workspace.tree()?;
-            let mut store = saga_calc::history::store::Store::open(&workspace.history_path).ok()?;
-            Some(crate::person::history::tree_rows(&tree.db, &mut store))
-        });
+        self.history = self.history_rows(cx);
+    }
+
+    fn history_rows(&self, cx: &App) -> Option<Vec<crate::person::history::AreaRow>> {
+        let tree = self.tree.tree(cx)?;
+        let (path, _) = (self.history_tables)(cx)?;
+        let mut store = saga_calc::history::store::Store::open(&path).ok()?;
+        Some(crate::person::history::tree_rows(&tree.db, &mut store))
     }
 
     /// Whether a search of history runs.
@@ -38,13 +41,7 @@ impl ToolsView {
             .filter(|row| row.to_search())
             .map(|row| row.area.clone())
             .collect();
-        let Some((path, maker)) = self.workspace.upgrade().map(|workspace| {
-            let workspace = workspace.read(cx);
-            (
-                workspace.history_path.clone(),
-                workspace.history_source.clone(),
-            )
-        }) else {
+        let Some((path, maker)) = (self.history_tables)(cx) else {
             return;
         };
         if areas.is_empty() {

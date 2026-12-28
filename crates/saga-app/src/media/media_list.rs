@@ -17,9 +17,12 @@ use saga_usecases::media::MediaPaths;
 use crate::i18n::{gramps, tr};
 use crate::media::remote_media;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::records::list_view::{
-    self, Column, Detail, DetailLine, DetailSection, ListModel, Row, ThumbJob, change_key,
-    change_text, field_text, private_text, tag_map, tag_names,
+use crate::records::list::model::{
+    Column, Detail, DetailLine, DetailSection, ListModel, Row, ThumbJob,
+};
+use crate::records::list::texts::{
+    backlink_section, change_key, change_text, citation_section, field_text, flags, note_section,
+    private_text, tag_map, tag_names,
 };
 use crate::ui::empty_state::EmptyState;
 
@@ -197,7 +200,7 @@ impl ListModel for MediaList {
                         String::new(),
                         change_key(media.change),
                     ],
-                    flags: list_view::flags(&[image, !image, !attached, !found]),
+                    flags: flags(&[image, !image, !attached, !found]),
                     thumb,
                     handle,
                     ..Row::default()
@@ -279,7 +282,7 @@ impl ListModel for MediaList {
                 lines: people,
             });
         }
-        sections.push(list_view::backlink_section(
+        sections.push(backlink_section(
             db,
             tr("Used by"),
             handle,
@@ -293,8 +296,8 @@ impl ListModel for MediaList {
                 "Note",
             ]),
         ));
-        sections.extend(list_view::citation_section(db, &media.citation_list));
-        sections.extend(list_view::note_section(db, &media.note_list));
+        sections.extend(citation_section(db, &media.citation_list));
+        sections.extend(note_section(db, &media.note_list));
         Some(Detail {
             record: None,
             map: None,

@@ -13,7 +13,7 @@ use gpui_component::input::{Input, InputState};
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
-use crate::records::editor::{button, chip, label, link, text_input};
+use crate::ui::form::{button, chip, label, link, text_input};
 use crate::ui::{fonts, theme};
 use saga_usecases::exchange::{
     COUNTED, Content, ExportChoice, ExportFormat, ExportReport, Format, ImportReport, Message,
@@ -127,7 +127,7 @@ impl ExchangePanel {
 
     /// The title typed in the field.
     pub fn title_text(&self, cx: &gpui::App) -> String {
-        crate::records::editor::value(&self.title, cx)
+        crate::ui::form::value(&self.title, cx)
     }
 
     /// Put the cursor in the title field (File > Rename Family Tree…).

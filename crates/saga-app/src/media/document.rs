@@ -6,7 +6,6 @@
 
 use std::path::{Path, PathBuf};
 
-use saga_calc::ReadDb;
 use saga_calc::tool::duplicaterecords::subjects;
 use saga_db::file::UnknownVariable;
 use saga_db::generic::DbGeneric;
@@ -14,7 +13,7 @@ use saga_model::baseobj::Handle;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::get_date;
 use saga_model::mediabase::MediaBase;
-use saga_model::mediaref::{MediaRef, Rect};
+use saga_model::mediaref::Rect;
 use saga_model::notebase::NoteBase;
 use saga_usecases::media::{MediaPaths, valid_rectangle};
 use saga_usecases::union_record::spouse_on_record;
@@ -22,8 +21,10 @@ use saga_usecases::union_record::spouse_on_record;
 use crate::i18n::tr;
 use crate::media::imageutil;
 use crate::media::thumbnails::{SIZE_NORMAL, SIZE_SHEET, Thumbnails};
-use crate::person::sheet::model::{CitationLine, MediaLine, PersonCard, card, card_of, citations};
-use crate::records::list_view::{DetailLine, RecordLink, object_line};
+use crate::person::card::{PersonCard, card, card_of};
+use crate::records::lines::{CitationLine, MediaLine, citations, is_image};
+use crate::records::list::model::{DetailLine, RecordLink};
+use crate::records::list::texts::object_line;
 use crate::records::source_list::subject_card;
 
 /// The cached thumbnail of a media line, without making it.
@@ -81,25 +82,6 @@ pub fn make_thumbs(
         }
     }
     made
-}
-
-/// Whether a media line is an image: its MIME type says so, or it is a URL whose image Saga fetches (`crate::media::remote_media::wants_image`).
-pub fn is_image(line: &MediaLine) -> bool {
-    line.mime.starts_with("image")
-        || crate::media::remote_media::wants_image(&line.path, &line.mime)
-}
-
-/// A media line of a person or family: the media and the region of the reference.
-pub fn media_line(db: &dyn ReadDb, media_ref: &MediaRef) -> Option<MediaLine> {
-    let handle = media_ref.r#ref.clone()?;
-    let media = db.get_media_from_handle(&handle).ok()?;
-    Some(MediaLine {
-        handle,
-        title: media.get_description().clone(),
-        path: media.get_path().clone(),
-        mime: media.get_mime_type().clone(),
-        rect: valid_rectangle(media_ref.get_rectangle()),
-    })
 }
 
 /// A person who refers to the document: one per media reference.

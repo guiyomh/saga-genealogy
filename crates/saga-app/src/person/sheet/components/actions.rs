@@ -98,7 +98,7 @@ pub struct HistoryFrame<'a> {
     /// Asks Wikidata: for what is missing, or again for everything.
     pub search: &'a dyn Fn(bool) -> Navigate,
     /// Where a running search stands, and whether it was asked to stop.
-    pub searching: Option<(crate::tools::model::LookupProgress, bool)>,
+    pub searching: Option<(crate::tools::model::places::LookupProgress, bool)>,
     /// Stops the running search.
     pub stop: &'a dyn Fn() -> Navigate,
     /// Why the last search ended early.

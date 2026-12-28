@@ -20,7 +20,7 @@ use saga_net::wikidata::WikidataLookup;
 use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::person::life::{age_span, birth_of, bounds, death_of};
-use crate::tools::model::LookupProgress;
+use crate::tools::model::places::LookupProgress;
 
 /// A line of history on the timeline.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -199,7 +199,7 @@ pub fn build(db: &dyn ReadDb, person: &Person, store: &Store) -> SheetHistory {
     let last = match death_bounds {
         Some((_, last, _)) => last,
         None => {
-            let most = match crate::preferences::get_int("behavior.max-age-prob-alive") {
+            let most = match crate::settings::get_int("behavior.max-age-prob-alive") {
                 0 => 110,
                 years => years,
             };
@@ -335,8 +335,8 @@ pub fn search_progress(state: &LookupState, now: Instant) -> LookupProgress {
             .replace("%(done)d", &state.done.to_string())
             .replace("%(total)d", &state.total.to_string())
             .replace("%(name)s", &name),
-        counts: crate::tools::model::counts_text(state),
-        pause: crate::tools::model::pause_text(state, now),
+        counts: crate::tools::model::places::counts_text(state),
+        pause: crate::tools::model::places::pause_text(state, now),
         working,
         share: (state.done as f32 / state.total.max(1) as f32).clamp(0.05, 1.),
     }
@@ -349,7 +349,7 @@ pub fn stopped_text(error: &LookupError, now: SystemTime) -> String {
             "The wait Wikidata asked for is over. What was found is kept: run the search again for the rest.",
         ),
         _ => tr("%s. What was found is kept: run the search again later for the rest.")
-            .replace("%s", &crate::tools::model::lookup_error_text(error)),
+            .replace("%s", &crate::tools::model::places::lookup_error_text(error)),
     }
 }
 

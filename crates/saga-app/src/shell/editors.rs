@@ -1,8 +1,9 @@
 //! The editors the window shows: which one is on top, the drafts set aside, and what happens when one is saved or left.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::shell::open_editor::Saved;
 
 impl Workspace {
     /// The editor shown: the top of the stack.
@@ -90,7 +91,7 @@ impl Workspace {
         let keep = matches!(event, EditorEvent::Dismiss);
         let draft = keep && matches!(back, Return::None);
         if draft
-            || crate::preferences::get_bool("interface.dont-ask")
+            || crate::settings::get_bool("interface.dont-ask")
             || !self.data_has_changed(editor, cx)
         {
             self.close_editor(keep, cx);

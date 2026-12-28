@@ -9,10 +9,10 @@ use saga_model::baseobj::Handle;
 use saga_usecases::records::Entry;
 
 use crate::i18n::tr;
-use crate::records::editor::{button, text_input, value};
 use crate::todo::model::Subject;
 use crate::ui::checkbox::checkbox;
 use crate::ui::date_input::{today, written_day};
+use crate::ui::form::{button, text_input, value};
 use crate::ui::text::text_action;
 use crate::ui::{colors, fonts, theme};
 

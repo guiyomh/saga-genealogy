@@ -6,8 +6,8 @@
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`), run and shown with "Verify the Data": the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
-//! - "Compare with another tree", a Saga addition, in `crate::tools::compare_view`;
-//! - "Link the browser", a Saga addition, in `crate::tools::browser` and `crate::tools::browser_view`;
+//! - "Compare with another tree", a Saga addition, in `crate::tools::view::compare_screen`;
+//! - "Link the browser", a Saga addition, in `crate::tools::browser` and `crate::tools::view::browser_screen`;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Correct the names", a Saga addition (`saga_calc::tool::normalizenames`): how to write the surnames and the given names, then each writing that changes with what it becomes, with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Normalise places", a Saga addition (`saga_calc::tool::normalizeplaces`): the communes looked up on Wikidata on a thread of their own (the tree is read before, on the window's thread), then the preview of the hierarchy, place by place, each place and each merge with a tick box, the doubtful merges unticked; Apply writes what is ticked in one undoable transaction.
@@ -17,187 +17,66 @@
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
 use std::path::PathBuf;
-use std::sync::Arc;
+use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    App, ClickEvent, ClipboardItem, Context, Entity, EventEmitter, FontWeight, PathPromptOptions,
-    Role, SharedString, UniformListScrollHandle, WeakEntity, Window, div, prelude::*, px, rgb,
-    uniform_list,
+    App, ClickEvent, ClipboardItem, Context, EventEmitter, FontWeight, PathPromptOptions, Role,
+    SharedString, UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
 };
-use saga_calc::tool::check::{Checked, Finding, verify};
+use saga_calc::tool::check::{Checked, Finding};
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
-use saga_calc::tool::findloop::{FindLoop, LoopRow};
-use saga_calc::tool::geneanet::{self, Action, Place, Recording};
+use saga_calc::tool::findloop::LoopRow;
+use saga_calc::tool::geneanet::{Action, Place};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
-use saga_calc::tool::normalizesources::{NormalizePlan, TRANSACTION, build_plan};
-use saga_calc::tool::removeunused::{UnusedRow, collect_unused};
-use saga_calc::tool::verify::{Verify, VerifyOptions};
-use saga_calc::tool::wikidata::{LookupError, LookupStatus, PlaceLookup};
+use saga_calc::tool::verify::VerifyOptions;
+use saga_calc::tool::wikidata::{LookupError, LookupStatus};
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::sagatype::SagaType;
 use saga_net::wikidata::WikidataLookup;
+use saga_usecases::exchange::type_name;
 
 use crate::failure::Failure;
 use crate::i18n::{gramps, menu_label, tr};
-use crate::records::editor::{button, chip, label};
-use crate::session::Tree;
-use crate::shell::Workspace;
-use crate::tools::browser::BrowserState;
-use crate::tools::compare::CompareSource;
-use crate::tools::compare_view::CompareState;
+use crate::open_tree::OpenTree;
+use crate::tools::components::parts::row;
 use crate::tools::components::progress::history_progress;
-use crate::tools::model::{
-    self as tools, GeneanetModel, GeneanetRow, NamesModel, NormalizeModel, NormalizeRow,
-    NormalizeTab, PlacesModel, PlacesRow, PlacesTab, RecordsModel, RecordsRow, ToolId,
-    UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel, VerifyModel, lookup_progress, normalize_wording,
-    places_options, unused_key, verify_key,
+use crate::tools::lookup::{LookupMaker, wikidata_maker};
+use crate::tools::model::geneanet::{GeneanetModel, GeneanetRow};
+use crate::tools::model::names::NamesModel;
+use crate::tools::model::places::{
+    PlacesModel, PlacesRow, PlacesTab, lookup_progress, places_options,
 };
+use crate::tools::model::records::{RecordsModel, RecordsRow};
+use crate::tools::model::sources::{NormalizeModel, NormalizeRow, NormalizeTab};
+use crate::tools::model::unused::{UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel, unused_key};
+use crate::tools::model::verify::{VerifyModel, verify_key};
+use crate::tools::model::{self as tools, ToolId};
 use crate::tools::repair;
+use crate::tools::steps::ToolRequest;
+use crate::tools::view::browser_state::BrowserState;
+use crate::tools::view::compare_screen::CompareState;
 use crate::ui::checkbox::checkbox;
+use crate::ui::form::{button, chip, label};
 use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
-use saga_usecases::edit::SaveError;
-use saga_usecases::exchange::type_name;
-use saga_usecases::geneanet::Choice;
-use saga_usecases::received::Whom;
 
+pub(crate) mod browser_screen;
+mod browser_state;
 mod check_screen;
+pub(crate) mod compare_screen;
 mod geneanet_screen;
 mod history_screen;
 mod names_screen;
 mod overview;
 mod places_screen;
 mod records_screen;
+pub(crate) mod runner;
 mod sources_screen;
 mod unused_screen;
 mod verify_screen;
-
-/// A step of a tool's run, done by [`run`].
-#[derive(Debug, Clone, PartialEq)]
-pub enum ToolRequest {
-    /// Copy the tree in a `.saga` file next to it.
-    Backup,
-    /// "Repair the tree": look for the problems, without a change to the tree.
-    Check,
-    /// Correct them.
-    Repair,
-    /// "Verify the Data" with these options.
-    Verify(VerifyOptions),
-    /// "Find database loop".
-    FindLoop,
-    /// `RemoveUnused.find` over the tables chosen (in the order of `TABLES`).
-    FindUnused([bool; 7]),
-    /// `RemoveUnused.do_remove` of these rows.
-    RemoveUnused(Vec<UnusedRow>),
-    /// The three rebuilds of Gramps, after the check: the secondary indexes, the reference maps, the gender statistics.
-    Rebuild,
-    /// "Find duplicate records": look for them.
-    RecordsSearch,
-    /// Merge each list of citations into its first one.
-    RecordsMerge(Vec<Vec<Handle>>),
-    /// "Correct the names": compute the preview.
-    NamesPreview(names::Options),
-    /// Write the changes, but those left out.
-    NamesApply(names::Options, names::Excluded),
-    /// "Add the images from Geneanet": read this file and find its people.
-    GeneanetRead(PathBuf),
-    /// Add these images of the file read.
-    GeneanetAdd(Vec<Choice>),
-    /// "Link the browser": read the next person sent, and compare them with the tree.
-    ReceivedRead,
-    /// Compare them again, with whom the user says they are.
-    ReceivedPlan(Whom),
-    /// Add what is ticked.
-    ReceivedAdd,
-    /// "Compare with another tree": read it and compare it with the user's.
-    CompareRead(CompareSource),
-    /// Compare again, after the user's answers or a change of the tree.
-    CompareAgain,
-    /// Add what is ticked.
-    CompareAdd,
-    /// "Normalise sources from web links": compute the preview.
-    NormalizePreview,
-    /// Write this plan.
-    NormalizeApply(NormalizePlan),
-    /// "Normalise places": read the tree, then look the communes up on a thread of their own.
-    PlacesPreview,
-    /// Write this plan.
-    PlacesApply(places::NormalizePlan),
-}
-
-/// Makes the lookup of "Normalise places", offline or not: Wikidata's, or a test's.
-pub type LookupMaker = Arc<dyn Fn(bool) -> Box<dyn PlaceLookup + Send> + Send + Sync>;
-
-/// Wikidata, with the cache under Saga's user cache directory.
-pub fn wikidata_maker() -> LookupMaker {
-    Arc::new(|offline| {
-        Box::new(WikidataLookup::new(
-            Some(WikidataLookup::default_cache()),
-            offline,
-        ))
-    })
-}
-
-impl ToolRequest {
-    /// The tool the step belongs to.
-    pub fn tool(&self) -> ToolId {
-        match self {
-            ToolRequest::Backup
-            | ToolRequest::Check
-            | ToolRequest::Repair
-            | ToolRequest::Rebuild => ToolId::Check,
-            ToolRequest::Verify(_) | ToolRequest::FindLoop => ToolId::Verify,
-            ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
-            ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
-            ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
-            ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
-            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
-                ToolId::Browser
-            }
-            ToolRequest::CompareRead(_) | ToolRequest::CompareAgain | ToolRequest::CompareAdd => {
-                ToolId::CompareTrees
-            }
-            ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
-                ToolId::NormalizeSources
-            }
-            ToolRequest::PlacesPreview | ToolRequest::PlacesApply(_) => ToolId::NormalizePlaces,
-        }
-    }
-
-    /// What the progress says during the step: the text of Gramps' progress meter or status bar.
-    pub fn progress_text(&self) -> String {
-        match self {
-            ToolRequest::Backup => tr("Making a backup of the tree…"),
-            ToolRequest::Check => tr("Verifying the tree…"),
-            ToolRequest::Repair => tr("Correcting the tree…"),
-            ToolRequest::Verify(_) => tr("Data Verify tool"),
-            ToolRequest::FindLoop => tr("Looking for possible loop for each person"),
-            ToolRequest::FindUnused(_) => tr("Looking for unused objects"),
-            ToolRequest::RemoveUnused(_) => gramps("Remove unused objects"),
-            ToolRequest::Rebuild => tr("Rebuilding the indexes of the tree"),
-            ToolRequest::RecordsSearch => tr("Looking for duplicate records"),
-            ToolRequest::RecordsMerge(_) => tr(tools::RECORDS_TRANSACTION),
-            ToolRequest::NamesPreview(_) => tr("Reading the names of the tree"),
-            ToolRequest::NamesApply(..) => tr(tools::NAMES_TRANSACTION),
-            ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
-            ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
-            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) => {
-                tr("Looking for this person in your tree")
-            }
-            ToolRequest::ReceivedAdd => tr("Adding to your tree"),
-            ToolRequest::CompareRead(_) => tr("Reading the other tree"),
-            ToolRequest::CompareAgain => tr("Comparing the two trees"),
-            ToolRequest::CompareAdd => tr("Adding to your tree"),
-            ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
-            ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
-            ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
-            ToolRequest::PlacesApply(_) => tr(places::TRANSACTION),
-        }
-    }
-}
 
 /// What the screen asks of the workspace.
 #[derive(Debug, Clone, PartialEq)]
@@ -220,17 +99,10 @@ pub enum ToolsEvent {
     ShowReceived,
     /// Show the person with this handle.
     ShowPerson(Handle),
+    /// Undo the last change of the tree.
+    Undo,
     /// Go back to the places, from which "Tidy the places" was opened.
     ShowPlaces,
-}
-
-/// What a step did to the tree.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StepOutcome {
-    /// Whether the next step may run.
-    pub go_on: bool,
-    /// The tree changed: the message for the status bar.
-    pub changed: Option<String>,
 }
 
 /// A run in progress.
@@ -276,9 +148,14 @@ enum VerifyItem {
     Row(usize),
 }
 
+/// Gives the file of the tables of history and the maker of their source; `None` once the main window is closed.
+pub type HistoryTables = Rc<dyn Fn(&App) -> Option<(PathBuf, crate::person::history::SourceMaker)>>;
+
 /// The Tools section.
 pub struct ToolsView {
-    pub(crate) workspace: WeakEntity<Workspace>,
+    pub(crate) tree: OpenTree,
+    /// Where the tables of the history of the places are, and what makes their source.
+    history_tables: HistoryTables,
     pub screen: Screen,
     /// "Tidy the places" was opened from the places: a link goes back to them.
     pub from_places: bool,
@@ -347,12 +224,14 @@ impl EventEmitter<ToolsEvent> for ToolsView {}
 
 impl ToolsView {
     pub fn new(
-        workspace: WeakEntity<Workspace>,
+        tree: OpenTree,
+        history_tables: HistoryTables,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         ToolsView {
-            workspace,
+            tree,
+            history_tables,
             screen: Screen::Overview,
             from_places: false,
             running: None,
@@ -513,7 +392,7 @@ impl ToolsView {
     /// Save the marks of "Verify the Data" (`VerifyResults.close` saves them; Saga at each change).
     fn save_marks(&self) {
         if let (Some(model), Some(path)) = (&self.verify, &self.verify_marks)
-            && !tools::save_ignored(path, &model.ignores())
+            && !crate::tools::model::verify::save_ignored(path, &model.ignores())
         {
             log::warn!("cannot write the marks file {}", path.display());
         }
@@ -637,7 +516,7 @@ impl ToolsView {
                     tool,
                     format!(
                         "{}\n{}",
-                        tools::lookup_error_text(&error),
+                        crate::tools::model::places::lookup_error_text(&error),
                         tr("Tick “Use only the answers kept from earlier runs” to work without Wikidata.")
                     ),
                 );
@@ -661,406 +540,12 @@ impl ToolsView {
     }
 }
 
-/// Run one step on the open tree and show its result in the view.
-pub fn run(
-    view: &Entity<ToolsView>,
-    tree: &mut Tree,
-    request: ToolRequest,
-    cx: &mut App,
-) -> StepOutcome {
-    let tool = request.tool();
-    let mut outcome = StepOutcome {
-        go_on: true,
-        changed: None,
-    };
-    let fail = |view: &Entity<ToolsView>, error: String, cx: &mut App| {
-        log::error!("{}: {error}", tool.name());
-        view.update(cx, |v, cx| {
-            v.errors.insert(tool, error);
-            cx.notify();
-        });
-    };
-    match request {
-        ToolRequest::Backup => {
-            let result = tools::backup(&mut tree.db, &tree.path, &tree.title)
-                .map(|path| (path, saga_db::clock::strftime("%H:%M")))
-                .map_err(|e| Failure(e.to_string()));
-            outcome.go_on = result.is_ok();
-            view.update(cx, |v, cx| {
-                v.backup_result = Some(result);
-                cx.notify();
-            });
-        }
-        ToolRequest::Check | ToolRequest::Repair => {
-            let repaired = request == ToolRequest::Repair;
-            let result = if repaired {
-                tools::repair(&mut tree.db, tools::file_env())
-            } else {
-                verify(&mut tree.db, tools::file_env()).map(Some)
-            };
-            outcome.go_on = matches!(result, Ok(Some(_)));
-            match result {
-                Ok(Some(checked)) => {
-                    if repaired {
-                        outcome.changed = Some(tool.name());
-                    }
-                    view.update(cx, |v, cx| {
-                        v.check = Some(CheckDone {
-                            checked,
-                            repaired,
-                            stale: false,
-                            rebuilt: false,
-                            took: v.took(),
-                        });
-                        v.check_others = false;
-                        cx.notify();
-                    });
-                }
-                // A read-only tree: the button is not enabled.
-                Ok(None) => {}
-                Err(error) => fail(view, tools::error_text(&error), cx),
-            }
-        }
-        ToolRequest::Verify(options) => match Verify::run_the_tool(&tree.db, options.clone()) {
-            Ok(results) => {
-                let path = tools::ignores_path(&tree.path);
-                let model = VerifyModel::new(results, &tools::load_ignored(&path));
-                view.update(cx, |v, cx| {
-                    v.verify_options = options;
-                    v.verify = Some(model);
-                    v.verify_marks = Some(path);
-                    v.expanded.clear();
-                    v.save_marks();
-                    cx.notify();
-                });
-            }
-            Err(error) => fail(view, error.to_string(), cx),
-        },
-        ToolRequest::FindLoop => match FindLoop::run(&tree.db) {
-            Ok(rows) => view.update(cx, |v, cx| {
-                v.loop_selected = (!rows.is_empty()).then_some(0);
-                v.loops = Some(rows);
-                cx.notify();
-            }),
-            Err(error) => fail(view, error.to_string(), cx),
-        },
-        ToolRequest::FindUnused(options) => match collect_unused(&tree.db, options) {
-            Ok(rows) => view.update(cx, |v, cx| {
-                v.unused_options = options;
-                v.unused = Some(UnusedModel::new(rows));
-                cx.notify();
-            }),
-            Err(error) => fail(view, error.to_string(), cx),
-        },
-        ToolRequest::RemoveUnused(rows) => {
-            if tree.readonly || rows.is_empty() {
-                return outcome;
-            }
-            match saga_usecases::tools::remove_unused(&mut tree.db, &rows) {
-                Ok(()) => {
-                    outcome.changed = Some(gramps("Remove unused objects"));
-                    view.update(cx, |v, cx| {
-                        if let Some(model) = &mut v.unused {
-                            model.drop_marked();
-                        }
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-        ToolRequest::Rebuild => {
-            if tree.readonly {
-                return outcome;
-            }
-            match saga_usecases::tools::rebuild_all(&mut tree.db) {
-                Ok(()) => {
-                    outcome.changed = Some(tool.name());
-                    view.update(cx, |v, cx| {
-                        if let Some(done) = &mut v.check {
-                            done.rebuilt = true;
-                        }
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-        ToolRequest::RecordsSearch => {
-            let model = RecordsModel::new(duplicaterecords::find(&tree.db));
-            view.update(cx, |v, cx| {
-                // The first kind that has something to show.
-                v.records_kind = [
-                    GroupKind::Same,
-                    GroupKind::SameLink,
-                    GroupKind::Pages,
-                    GroupKind::Doubtful,
-                    GroupKind::NoNumber,
-                ]
-                .into_iter()
-                .find(|kind| model.count(*kind) > 0)
-                .unwrap_or(GroupKind::Same);
-                v.records = Some(model);
-                v.messages.remove(&tool);
-                cx.notify();
-            });
-        }
-        ToolRequest::RecordsMerge(lists) => {
-            if tree.readonly || lists.is_empty() {
-                return outcome;
-            }
-            let name = tr(tools::RECORDS_TRANSACTION);
-            match saga_usecases::tools::merge_duplicates(&mut tree.db, &lists, &name) {
-                Ok(count) => {
-                    outcome.changed = Some(name);
-                    view.update(cx, |v, cx| {
-                        v.messages.insert(
-                            tool,
-                            (
-                                tr("Duplicate records merged"),
-                                tr("%d citations merged into another. Undo takes it all back.")
-                                    .replace("%d", &count.to_string()),
-                            ),
-                        );
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-        ToolRequest::NamesPreview(options) => match names::find(&tree.db, options) {
-            Ok(changes) => view.update(cx, |v, cx| {
-                let model = NamesModel::new(options, changes);
-                // The part shown has something to show, when the other has.
-                if model.rows(v.names_part).is_empty()
-                    && let Some(change) = model.changes.first()
-                {
-                    v.names_part = change.part;
-                }
-                v.names = Some(model);
-                v.messages.remove(&tool);
-                cx.notify();
-            }),
-            Err(error) => fail(view, error.to_string(), cx),
-        },
-        ToolRequest::NamesApply(options, excluded) => {
-            if tree.readonly {
-                return outcome;
-            }
-            let title = tr(tools::NAMES_TRANSACTION);
-            match saga_usecases::tools::correct_names(&mut tree.db, options, &excluded, &title) {
-                Ok(count) => {
-                    outcome.changed = Some(title);
-                    view.update(cx, |v, cx| {
-                        v.names = None;
-                        v.messages.insert(
-                            tool,
-                            (
-                                tr("Names written"),
-                                tr("%d people changed. Undo takes it all back.")
-                                    .replace("%d", &count.to_string()),
-                            ),
-                        );
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-        ToolRequest::GeneanetRead(file) => {
-            let read = std::fs::read(&file).map_err(|error| error.to_string());
-            match read.and_then(|bytes| {
-                Recording::read(bytes).map_err(saga_usecases::geneanet::unreadable)
-            }) {
-                Ok(recording) => {
-                    let people = geneanet::plan(&tree.db, &recording);
-                    view.update(cx, |v, cx| {
-                        v.geneanet = Some(GeneanetModel::new(Arc::new(recording), people));
-                        v.messages.remove(&tool);
-                        v.errors.remove(&tool);
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, format!("{}: {error}", file.display()), cx),
-            }
-        }
-        ToolRequest::GeneanetAdd(choices) => {
-            let model = view.read(cx).geneanet.clone();
-            let Some(model) = model.filter(|_| !tree.readonly && !choices.is_empty()) else {
-                return outcome;
-            };
-            match saga_usecases::geneanet::add(&mut tree.db, &model.recording, &choices) {
-                Ok(None) => {}
-                Ok(Some((count, name))) => {
-                    outcome.changed = Some(name);
-                    let people = geneanet::plan(&tree.db, &model.recording);
-                    view.update(cx, |v, cx| {
-                        v.geneanet = Some(model.refreshed(people));
-                        v.messages.insert(
-                            tool,
-                            (
-                                tr("Images added"),
-                                tr("%d images added to the tree. Undo takes it all back.")
-                                    .replace("%d", &count.to_string()),
-                            ),
-                        );
-                        cx.notify();
-                    });
-                }
-                Err(SaveError::Dialog { title, text }) => {
-                    fail(view, format!("{title}: {text}"), cx)
-                }
-                Err(error) => fail(view, format!("{error:?}"), cx),
-            }
-        }
-        ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
-            match view.update(cx, |v, cx| v.run_received(tree, &request, cx)) {
-                Ok(changed) => outcome.changed = changed,
-                Err(Failure(error)) => fail(view, error, cx),
-            }
-        }
-        ToolRequest::CompareRead(source) => {
-            match saga_usecases::comparetrees::read(
-                &source.file,
-                source.folder.as_deref(),
-                Box::new(saga_db::user::NoUser),
-            ) {
-                Ok(theirs) => {
-                    let found = theirs.compare(&tree.db, &Default::default());
-                    view.update(cx, |v, cx| {
-                        v.compare.read(theirs, source.owner, found);
-                        v.errors.remove(&tool);
-                        cx.notify();
-                    });
-                }
-                Err(failure) => {
-                    let text = crate::tools::compare_view::failure(&failure);
-                    fail(view, format!("{}: {text}", source.file.display()), cx)
-                }
-            }
-        }
-        ToolRequest::CompareAgain => view.update(cx, |v, cx| {
-            if let Some(model) = &mut v.compare.model {
-                let found = model.theirs.compare(&tree.db, &model.answers);
-                model.compared(found);
-                cx.notify();
-            }
-        }),
-        ToolRequest::CompareAdd => {
-            let done = view.update(cx, |v, _| {
-                let model = v.compare.model.as_mut()?;
-                if tree.readonly || model.stale {
-                    return None;
-                }
-                let (choice, _) = model.choice();
-                let (theirs, owner) = (model.theirs.clone(), model.owner.clone());
-                let found = &model.found;
-                let done =
-                    saga_usecases::comparetrees::add(&mut tree.db, &theirs, found, &choice, &owner);
-                if let Ok(Some((added, _))) = &done {
-                    model.taken(&choice);
-                    v.compare.done = Some(*added);
-                    v.compare.just_added = true;
-                }
-                Some(done)
-            });
-            match done {
-                None | Some(Ok(None)) => {}
-                Some(Ok(Some((_, name)))) => outcome.changed = Some(name),
-                Some(Err(SaveError::Dialog { title, text })) => {
-                    fail(view, format!("{title}: {text}"), cx)
-                }
-                Some(Err(error)) => fail(view, format!("{error:?}"), cx),
-            }
-        }
-        ToolRequest::NormalizePreview => match build_plan(&tree.db, normalize_wording()) {
-            Ok(plan) => view.update(cx, |v, cx| {
-                v.normalize = Some(NormalizeModel::new(plan));
-                v.normalize_tab = NormalizeTab::Preview;
-                v.messages.remove(&tool);
-                cx.notify();
-            }),
-            Err(error) => fail(view, error.to_string(), cx),
-        },
-        ToolRequest::NormalizeApply(plan) => {
-            if tree.readonly || plan.moves.is_empty() {
-                return outcome;
-            }
-            match saga_usecases::tools::normalize_sources(&mut tree.db, &plan, &tr(TRANSACTION)) {
-                Ok(done) => {
-                    outcome.changed = Some(tr(TRANSACTION));
-                    let text = tr("%(repositories)d repositories and %(sources)d sources created, %(moved)d citations moved, %(copies)d citations created, %(removed)d sources removed. Undo takes it all back.")
-                        .replace("%(repositories)d", &done.repositories.to_string())
-                        .replace("%(sources)d", &done.sources.to_string())
-                        .replace("%(moved)d", &done.citations_moved.to_string())
-                        .replace("%(copies)d", &done.citations_new.to_string())
-                        .replace("%(removed)d", &done.sources_removed.to_string());
-                    view.update(cx, |v, cx| {
-                        v.normalize = None;
-                        v.messages.insert(tool, (tr("Sources normalised"), text));
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-        ToolRequest::PlacesPreview => match places::collect(&tree.db) {
-            Ok(collected) => view.update(cx, |v, cx| v.start_places_lookup(collected, cx)),
-            Err(error) => fail(view, error.to_string(), cx),
-        },
-        ToolRequest::PlacesApply(plan) => {
-            if tree.readonly || plan.nodes.is_empty() {
-                return outcome;
-            }
-            match saga_usecases::tools::normalize_places(
-                &mut tree.db,
-                &plan,
-                &tr(places::TRANSACTION),
-            ) {
-                Ok(done) => {
-                    outcome.changed = Some(tr(places::TRANSACTION));
-                    let text = tr("%(created)d places created, %(changed)d changed, %(merged)d merged. Undo takes it all back.")
-                        .replace("%(created)d", &done.created.to_string())
-                        .replace("%(changed)d", &done.changed.to_string())
-                        .replace("%(merged)d", &done.merged.to_string());
-                    view.update(cx, |v, cx| {
-                        v.places = None;
-                        v.messages.insert(tool, (tr("Places normalised"), text));
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, error.to_string(), cx),
-            }
-        }
-    }
-    if !view.read(cx).errors.is_empty() {
-        outcome.go_on = false;
-    }
-    outcome
-}
-
 // ---- Drawing --------------------------------------------------------------
 
 /// What the screens show of the open tree.
 pub(crate) struct TreeInfo {
     pub(crate) readonly: bool,
     pub(crate) path: PathBuf,
-}
-
-pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
-    let id = id.into();
-    let selector = id.to_string();
-    div()
-        .id(gpui::ElementId::Name(id))
-        .debug_selector(move || selector.clone())
-        .flex()
-        .flex_col()
-        .gap_3()
-        .p_5()
-        .rounded(px(14.))
-        .bg(rgb(theme::PANEL))
-        .border_1()
-        .border_color(rgb(theme::LINE))
 }
 
 /// "Jean Durand (1872–1939)", with the years that are known.
@@ -1075,78 +560,6 @@ fn with_years(name: String, (birth, death): (i64, i64)) -> String {
     }
 }
 
-/// A banner: orange for a warning, green for a note.
-pub(crate) fn banner(warning: bool, title: Option<String>, text: String) -> gpui::Div {
-    div()
-        .flex()
-        .flex_col()
-        .gap_1()
-        .p_3()
-        .rounded(px(12.))
-        .text_size(px(14.))
-        .bg(rgb(if warning { 0xfbefdf } else { 0xeef6f4 }))
-        .when_some(title, |d, t| {
-            d.child(div().font_weight(FontWeight::SEMIBOLD).child(t))
-        })
-        .child(text)
-}
-
-/// A small button of a list's header.
-pub(crate) fn small(id: impl Into<SharedString>, text: String) -> gpui::Stateful<gpui::Div> {
-    let id = id.into();
-    let selector = id.to_string();
-    div()
-        .id(gpui::ElementId::Name(id))
-        .debug_selector(move || selector.clone())
-        .role(Role::Button)
-        .aria_label(text.clone())
-        .px_3()
-        .py_1()
-        .rounded(px(8.))
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .text_size(px(13.))
-        .cursor_pointer()
-        .hover(|d| d.bg(rgb(theme::HOVER)))
-        .child(text)
-}
-
-/// The title of a card.
-fn card_title(text: String) -> gpui::Div {
-    div()
-        .font_family(fonts::TITLE)
-        .text_size(px(20.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .child(text)
-}
-
-/// The title of a part of a card.
-fn group_title(text: String) -> gpui::Div {
-    div()
-        .font_family(fonts::TITLE)
-        .text_size(px(15.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .child(text)
-}
-
-fn sentence(text: String) -> gpui::Div {
-    div()
-        .text_size(px(14.))
-        .text_color(rgb(theme::MUTED))
-        .child(text)
-}
-
-/// A row of a list in a card.
-fn row() -> gpui::Div {
-    div()
-        .flex()
-        .gap_3()
-        .items_center()
-        .py_2()
-        .border_t_1()
-        .border_color(rgb(0xeef0ed))
-}
-
 /// The button that looks for the problems, and changes nothing.
 fn verify_button(
     msgid: &str,
@@ -1158,90 +571,6 @@ fn verify_button(
         this.request(vec![ToolRequest::Check], cx);
     }))
 }
-
-/// The verifications in their groups: what is done about a problem, or that there was none.
-fn render_verifications(checked: Option<&Checked>) -> gpui::Stateful<gpui::Div> {
-    let mut list = card("check-list");
-    if checked.is_none() {
-        list = list.child(
-            div()
-                .flex()
-                .gap_3()
-                .child(div().flex_1().child(muted(
-                    tr("%d verifications").replace("%d", &repair::count().to_string()),
-                )))
-                .child(div().w(px(360.)).child(muted(tr("If a problem is found")))),
-        );
-    }
-    for (group, lines) in repair::groups() {
-        list = list.child(
-            div()
-                .flex()
-                .flex_col()
-                .child(div().pb_1().child(group_title(group)))
-                .children(
-                    lines
-                        .into_iter()
-                        .map(|line| verification_row(line, checked.is_some())),
-                ),
-        );
-    }
-    list
-}
-
-fn verification_row(line: repair::Line, verified: bool) -> gpui::Div {
-    row()
-        .child(
-            div()
-                .w(px(16.))
-                .flex_none()
-                .text_size(px(13.))
-                .font_weight(FontWeight::BOLD)
-                .text_color(rgb(if verified {
-                    theme::ACCENT
-                } else {
-                    theme::MUTED
-                }))
-                .child(if verified { "✓" } else { "·" }),
-        )
-        .child(div().flex_1().min_w_0().text_size(px(14.)).child(line.name))
-        .child(
-            div()
-                .w(px(if verified { 160. } else { 360. }))
-                .child(muted(if verified {
-                    tr("Nothing to correct")
-                } else {
-                    line.remedy
-                })),
-        )
-}
-
-/// The header cells of a table, with their widths as fractions.
-pub(crate) fn header(columns: &[(String, f32)]) -> gpui::Div {
-    let mut row = div()
-        .flex()
-        .px_3()
-        .py_2()
-        .border_b_1()
-        .border_color(rgb(theme::LINE))
-        .bg(rgb(0xfbfbf9))
-        .text_size(px(11.))
-        .font_weight(FontWeight::SEMIBOLD)
-        .text_color(rgb(theme::MUTED));
-    for (text, width) in columns {
-        row = row.child(div().w(gpui::relative(*width)).child(text.to_uppercase()));
-    }
-    row
-}
-
-fn id_text(text: String) -> gpui::Div {
-    div()
-        .text_size(px(12.))
-        .text_color(rgb(theme::MUTED))
-        .child(text)
-}
-
-impl ToolsView {}
 
 impl Render for ToolsView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
@@ -1275,7 +604,7 @@ impl Render for ToolsView {
             (self.from_places && self.screen == Screen::Tool(ToolId::NormalizePlaces)).then(|| {
                 // In a row, so that only its text answers to a click.
                 div().flex().mb_3().child(
-                    crate::records::editor::link(
+                    crate::ui::form::link(
                         "tools-back-to-places",
                         format!("‹ {}", gramps("Places")),
                     )

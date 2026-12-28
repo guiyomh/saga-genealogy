@@ -233,7 +233,7 @@ async fn the_tool_preloads_the_history_of_the_tree(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, requests) = open(cx, "history-tool").await;
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
     workspace.update(&mut cx, |ws, cx| {
-        ws.set_section(saga_app::shell::Section::Tools, cx)
+        ws.set_section(saga_app::shell::section::Section::Tools, cx)
     });
     tools.update(&mut cx, |v, cx| v.open(ToolId::History, cx));
     cx.run_until_parked();

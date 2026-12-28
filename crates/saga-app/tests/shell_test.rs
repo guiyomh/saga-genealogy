@@ -5,7 +5,8 @@ mod common;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
-use saga_app::shell::{ListItem, Section, Workspace};
+use saga_app::shell::section::Section;
+use saga_app::shell::{ListItem, Workspace};
 use saga_app::start::splash::Splash;
 use saga_app::tree::tree_view::TreeEvent;
 
@@ -287,7 +288,7 @@ fn app_init_runs(cx: &mut TestAppContext) {
         let bindings = bindings.borrow();
         assert!(
             bindings
-                .bindings_for_action(&saga_app::start::app::OpenTree)
+                .bindings_for_action(&saga_app::shell::menus::OpenTree)
                 .next()
                 .is_some()
         );

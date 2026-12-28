@@ -1,6 +1,6 @@
 //! The window's preferences and the home person.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 
@@ -12,7 +12,8 @@ impl Workspace {
         }
         let info = self.preferences_tree();
         let sites = self.web_search_dir.clone();
-        let view = cx.new(|cx| crate::preferences::Preferences::new(info, &sites, window, cx));
+        let view =
+            cx.new(|cx| crate::preferences::view::Preferences::new(info, &sites, window, cx));
         cx.subscribe_in(&view, window, |this, _, event, window, cx| {
             this.preferences_event(event.clone(), window, cx)
         })
@@ -22,23 +23,23 @@ impl Workspace {
     }
 
     /// The Preferences window, when open.
-    pub fn preferences(&self) -> Option<&Entity<crate::preferences::Preferences>> {
+    pub fn preferences(&self) -> Option<&Entity<crate::preferences::view::Preferences>> {
         self.preferences.as_ref()
     }
 
     /// What the Family Tree panel shows of the open tree.
-    fn preferences_tree(&self) -> Option<crate::preferences::TreeInfo> {
+    fn preferences_tree(&self) -> Option<crate::preferences::view::TreeInfo> {
         let tree = self.tree.as_ref()?;
         let label = |handle: &str| {
             use saga_model::primaryobj::BasicPrimaryObject;
             let person = tree.db.get_person_from_handle(handle).ok()?;
-            let card = crate::person::sheet::model::card(&tree.db, &person);
+            let card = crate::person::card::card(&tree.db, &person);
             Some(match person.get_saga_id() {
                 Some(id) => format!("{} ({id})", card.name),
                 None => card.name,
             })
         };
-        Some(crate::preferences::TreeInfo {
+        Some(crate::preferences::view::TreeInfo {
             title: tree.title.clone(),
             path: tree.path.display().to_string(),
             size: std::fs::metadata(&tree.path).map(|m| m.len()).unwrap_or(0),
@@ -54,7 +55,7 @@ impl Workspace {
                 .filter_map(|row| Some((row.row.handle.clone(), label(&row.row.handle)?)))
                 .collect(),
             readonly: tree.readonly,
-            records: crate::preferences::records::Levels::of(&tree.db),
+            records: crate::preferences::view::records::Levels::of(&tree.db),
             example: tree
                 .db
                 .get_default_handle()
@@ -89,11 +90,11 @@ impl Workspace {
 
     fn preferences_event(
         &mut self,
-        event: crate::preferences::PreferencesEvent,
+        event: crate::preferences::view::PreferencesEvent,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use crate::preferences::PreferencesEvent;
+        use crate::preferences::view::PreferencesEvent;
         match event {
             PreferencesEvent::Close => {
                 self.preferences = None;

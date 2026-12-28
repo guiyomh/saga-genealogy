@@ -5,7 +5,8 @@ mod common;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
-use saga_app::shell::{Section, TodoDialog, Workspace};
+use saga_app::shell::section::Section;
+use saga_app::shell::{TodoDialog, Workspace};
 use saga_app::todo::model::{Grouping, Status, Tab};
 use saga_calc::records::score::board;
 use saga_calc::records::{Level, wanted};
@@ -285,7 +286,7 @@ async fn the_preferences_choose_the_level(cx: &mut TestAppContext) {
     ws.update_in(&mut cx, |ws, window, cx| {
         ws.open_preferences(window, cx);
         ws.preferences().unwrap().clone().update(cx, |p, cx| {
-            p.set_panel(saga_app::preferences::Panel::Records, cx);
+            p.set_panel(saga_app::preferences::panels::Panel::Records, cx);
         });
     });
     cx.run_until_parked();

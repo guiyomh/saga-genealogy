@@ -271,7 +271,7 @@ fn image_link(db: &dyn ReadDb, citation: &str) -> Option<String> {
         .note_list
         .iter()
         .filter_map(|note| db.get_note_from_handle(note).ok())
-        .flat_map(|note| crate::person::sheet::model::note_links(&note))
+        .flat_map(|note| crate::records::lines::note_links(&note))
         .collect();
     crate::media::record_image::download_link(&links)
 }
@@ -608,7 +608,7 @@ fn generation_name(generation: u32) -> String {
 /// "MOREAU, father's side".
 pub fn branch_name(branch: &Branch) -> String {
     let surname = match branch.surname.trim() {
-        "" => crate::preferences::get_text("preferences.no-surname-text"),
+        "" => crate::settings::get_text("preferences.no-surname-text"),
         surname => surname.to_uppercase(),
     };
     tr(if branch.sosa < 6 {

@@ -15,8 +15,9 @@ use saga_usecases::merge::{
 };
 
 use crate::i18n::tr;
-use crate::records::editor::{button, error_banner, link, matches, text_input, value};
+use crate::records::editor::choices::matches;
 use crate::tools::dupes_view::DupesView;
+use crate::ui::form::{button, error_banner, link, text_input, value};
 use crate::ui::{colors, fonts, theme};
 
 /// The background of a line whose two values differ.
@@ -261,7 +262,7 @@ impl MergeView {
             .flex()
             .flex_col()
             .gap_2()
-            .child(crate::records::editor::label(tr("Keep as base")))
+            .child(crate::ui::form::label(tr("Keep as base")))
             .child(row)
     }
 
@@ -567,7 +568,7 @@ impl Render for MergeView {
                     .p_3()
                     .rounded_md()
                     .bg(rgb(colors::SUBTLE))
-                    .child(crate::records::editor::label(tr("After the merge")))
+                    .child(crate::ui::form::label(tr("After the merge")))
                     .child(div().text_size(px(13.)).child(self.after())),
             );
         let footer = div()

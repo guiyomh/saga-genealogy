@@ -1,9 +1,6 @@
-//! What is drawn over the window, headless: the editors' dialog and the tree's action menu take the clicks made on them, and the views under them get none (`saga_app::records::editor::frame`, `saga_app::tree::tree_view`).
+//! What is drawn over the window, headless: the editors' dialog and the tree's action menu take the clicks made on them, and the views under them get none (`saga_app::records::editor::frame::frame`, `saga_app::tree::tree_view`).
 
 mod common;
-
-use saga_app::tree::pedigree::Pedigree;
-use saga_app::tree::tree_view::TreeEvent;
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -13,10 +10,13 @@ use gpui::{
     AppContext, Context, Entity, EventEmitter, IntoElement, Modifiers, ParentElement, Render,
     Styled, TestAppContext, VisualTestContext, Window, div, prelude::*,
 };
-use saga_app::records::editor::{self, EditorEvent};
+use saga_app::records::editor::frame::{EditorEvent, frame};
 use saga_app::search::model::Kind;
 use saga_app::session;
-use saga_app::shell::{Section, Workspace};
+use saga_app::shell::Workspace;
+use saga_app::shell::section::Section;
+use saga_app::tree::pedigree::Pedigree;
+use saga_app::tree::tree_view::TreeEvent;
 use saga_usecases::edit::EventTarget;
 
 fn init(cx: &mut TestAppContext) {
@@ -54,7 +54,7 @@ impl Render for Host {
                     .inset_0()
                     .on_click(move |_, _, _| *clicks.borrow_mut() += 1),
             )
-            .child(editor::frame(
+            .child(frame(
                 "Editor".to_owned(),
                 div().into_any_element(),
                 div().into_any_element(),
@@ -292,7 +292,7 @@ async fn the_tree_menu_follows_the_family(cx: &mut TestAppContext) {
         // The person editor of the new child is over the family editor of the parents.
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Person(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Person(_))
         ));
         assert!(parents.is_some());
     });
@@ -598,7 +598,7 @@ async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Family(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Family(_))
         ));
     });
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
@@ -607,7 +607,7 @@ async fn the_marriage_on_the_timeline(cx: &mut TestAppContext) {
     workspace.read_with(&cx, |ws, _| {
         assert!(matches!(
             ws.editor(),
-            Some(saga_app::shell::OpenEditor::Person(_))
+            Some(saga_app::shell::open_editor::OpenEditor::Person(_))
         ));
     });
     workspace.update(&mut cx, |ws, cx| ws.close_editor(false, cx));
@@ -717,7 +717,7 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let call = person(&mut cx).primary_name.get_call_name().to_owned();
     let surname = workspace.update_in(&mut cx, |ws, window, cx| {
         ws.open_name_form(Some(0), window, cx);
-        saga_app::records::editor::value(&ws.name_form().unwrap().surname, cx)
+        saga_app::ui::form::value(&ws.name_form().unwrap().surname, cx)
     });
     cx.run_until_parked();
     assert!(cx.debug_bounds("name-form-delete").is_none());
@@ -787,7 +787,7 @@ async fn the_sheet_association_form(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("association-form").is_some());
     assert!(cx.debug_bounds("association-form-delete").is_none());
     let relation = workspace.read_with(&cx, |ws, cx| {
-        saga_app::records::editor::value(&ws.association_form().unwrap().relation, cx)
+        saga_app::ui::form::value(&ws.association_form().unwrap().relation, cx)
     });
     assert_eq!(relation, "Godfather");
 
@@ -808,8 +808,12 @@ async fn the_sheet_association_form(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert!(cx.debug_bounds("association-person-0").is_some());
     let first = workspace.read_with(&cx, |ws, _| {
-        saga_app::records::editor::matches(&ws.association_form().unwrap().people, "Garner", 1)[0]
-            .clone()
+        saga_app::records::editor::choices::matches(
+            &ws.association_form().unwrap().people,
+            "Garner",
+            1,
+        )[0]
+        .clone()
     });
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.set_association_person(Some(first), window, cx)
@@ -933,7 +937,7 @@ async fn add_child_to_a_mother(cx: &mut TestAppContext) {
             .editors()
             .iter()
             .find_map(|e| match e {
-                saga_app::shell::OpenEditor::Family(f) => Some(f.clone()),
+                saga_app::shell::open_editor::OpenEditor::Family(f) => Some(f.clone()),
                 _ => None,
             })
             .expect("the family editor");

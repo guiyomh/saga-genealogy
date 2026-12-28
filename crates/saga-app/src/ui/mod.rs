@@ -3,11 +3,12 @@
 pub mod assets;
 pub(crate) mod checkbox;
 pub mod click;
-pub(crate) mod colors;
+pub mod colors;
 pub mod date_input;
 pub mod datefield;
 pub mod empty_state;
 pub mod fonts;
+pub mod form;
 pub(crate) mod menu;
 pub(crate) mod picture;
 pub mod tags;

@@ -7,16 +7,24 @@
 //!
 //! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `saga_usecases::edit`. The note of a source or citation is edited in `crate::records::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
 
-use std::collections::{BTreeMap, HashSet};
-use std::time::Duration;
+mod cells;
+mod citation;
+mod fields;
+mod place;
+mod repository;
+mod source;
+mod suggest;
 
-use gpui::{
-    Context, Entity, EventEmitter, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb,
-};
-use gpui_component::input::{Input, InputEvent, InputState, Textarea, TextareaState};
-use saga_calc::tool::normalizeplaces::{self as places, Suggestion};
+use std::collections::{BTreeMap, HashSet};
+
+use gpui::prelude::*;
+use gpui::{Context, Entity, EventEmitter, Window, div};
+use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
+use saga_calc::tool::normalizeplaces as places;
+use saga_calc::tool::normalizeplaces::Suggestion;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
+use saga_model::SagaType;
 use saga_model::address::Address;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
@@ -31,25 +39,25 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
 use saga_model::reporef::RepoRef;
 use saga_model::repotype::RepositoryType;
-use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcattribute::SrcAttribute;
-use saga_model::srcattrtype::SrcAttributeType;
-use saga_model::srcmediatype::SourceMediaType;
 use saga_model::url::Url;
-use saga_model::urltype::UrlType;
 
 use crate::i18n::{gramps, tr};
 use crate::media::record_picture::RecordPicture;
-use crate::records::editor::{
-    EditorEvent, FieldRows, Picker, RefList, SectionRequest, Sections, TagField, back_references,
-    backref_section, button, chip, confidence_labels, date_text, error_banner, frame, header,
-    label, link, matches, parse_date, ref_section, section_card, text_input, two_columns, value,
+use crate::records::editor::choices::back_references;
+use crate::records::editor::frame::{EditorEvent, frame, header};
+use crate::records::editor::picker::Picker;
+use crate::records::editor::rows::FieldRows;
+use crate::records::editor::sections::{RefList, SectionRequest, Sections, TagField};
+use crate::records::record_editor::cells::{
+    address_get, address_set, gid_of, label_of, placename_get, placename_set, placeref_get,
+    placeref_set, reporef_get, reporef_set, srcattr_get, srcattr_set, url_get, url_set,
 };
-use crate::ui::theme;
+use crate::records::record_editor::citation::picture_of;
+use crate::records::record_editor::repository::{repository_choices, repository_holdings};
+use crate::ui::form::{error_banner, label, text_input, two_columns, value};
 
-/// A record of one of the kinds.
-// One record per editor, moved rarely: boxing the large variants would buy nothing.
 #[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq)]
 pub enum Record {
@@ -143,7 +151,7 @@ pub struct RecordEditor {
     pub custom_kind: String,
     /// "Suggest with Wikidata", and what makes its lookup (a test gives its own).
     pub suggest: Suggest,
-    pub lookup_maker: crate::tools::view::LookupMaker,
+    pub lookup_maker: crate::tools::lookup::LookupMaker,
     /// The places of the tree that hold a Wikidata link, by item.
     pub by_item: BTreeMap<String, Handle>,
     /// The text of a note, or a new note of a source or citation.
@@ -200,18 +208,6 @@ impl Sections for RecordEditor {
     }
 }
 
-fn gid_of(record: &Record) -> String {
-    match record {
-        Record::Source(o) => o.get_saga_id(),
-        Record::Citation(o) => o.get_saga_id(),
-        Record::Place(o) => o.get_saga_id(),
-        Record::Repository(o) => o.get_saga_id(),
-        Record::Note(o) => o.get_saga_id(),
-    }
-    .cloned()
-    .unwrap_or_default()
-}
-
 /// The tree's places with their titles.
 pub fn place_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
     db.iter_places()
@@ -225,124 +221,7 @@ pub fn place_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
         .collect()
 }
 
-/// The tree's repositories with their names.
-fn repository_choices(db: &DbGeneric) -> Vec<(Handle, String)> {
-    db.iter_repositories()
-        .filter_map(Result::ok)
-        .filter_map(|r| Some((r.handle.clone()?, r.get_name().to_owned())))
-        .collect()
-}
-
-fn label_of(choices: &[(Handle, String)], handle: Option<&Handle>) -> String {
-    handle
-        .and_then(|h| choices.iter().find(|(c, _)| c == h))
-        .map(|(_, l)| l.clone())
-        .unwrap_or_default()
-}
-
 // The columns of the secondary objects, as their editors show them.
-
-fn placeref_get(r: &PlaceRef) -> Vec<String> {
-    vec![date_text(r.get_date_object())]
-}
-fn placeref_set(r: &mut PlaceRef, v: &[String]) {
-    r.set_date_object(parse_date(&v[0]));
-}
-fn placename_get(n: &PlaceName) -> Vec<String> {
-    vec![
-        n.get_value().to_owned(),
-        n.get_language().to_owned(),
-        date_text(n.get_date_object()),
-    ]
-}
-fn placename_set(n: &mut PlaceName, v: &[String]) {
-    n.set_value(v[0].trim().to_owned());
-    n.set_language(v[1].trim().to_owned());
-    n.set_date_object(parse_date(&v[2]));
-}
-fn url_get(u: &Url) -> Vec<String> {
-    vec![
-        u.get_type().to_string(),
-        u.get_path().to_owned(),
-        u.get_description().to_owned(),
-    ]
-}
-fn url_set(u: &mut Url, v: &[String]) {
-    u.set_type(UrlType::from_string(v[0].trim()));
-    u.set_path(v[1].trim().to_owned());
-    u.set_description(v[2].clone());
-}
-fn reporef_get(r: &RepoRef) -> Vec<String> {
-    vec![r.get_call_number().clone(), r.get_media_type().to_string()]
-}
-fn reporef_set(r: &mut RepoRef, v: &[String]) {
-    r.set_call_number(v[0].clone());
-    r.set_media_type(SourceMediaType::from_string(v[1].trim()));
-}
-fn srcattr_get(a: &SrcAttribute) -> Vec<String> {
-    vec![a.r#type.to_string(), a.value.clone()]
-}
-fn srcattr_set(a: &mut SrcAttribute, v: &[String]) {
-    a.r#type = SrcAttributeType::from_string(v[0].trim());
-    a.value = v[1].clone();
-}
-fn address_get(a: &Address) -> Vec<String> {
-    vec![
-        a.street.clone(),
-        a.locality.clone(),
-        a.city.clone(),
-        a.county.clone(),
-        a.state.clone(),
-        a.postal.clone(),
-        a.country.clone(),
-        a.phone.clone(),
-        date_text(&a.date),
-    ]
-}
-fn address_set(a: &mut Address, v: &[String]) {
-    a.street = v[0].clone();
-    a.locality = v[1].clone();
-    a.city = v[2].clone();
-    a.county = v[3].clone();
-    a.state = v[4].clone();
-    a.postal = v[5].clone();
-    a.country = v[6].clone();
-    a.phone = v[7].clone();
-    a.date = parse_date(&v[8]);
-}
-
-fn add_alt_name(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
-    this.alt_names.push(PlaceName::new(), None, window, cx);
-}
-fn add_url(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
-    this.urls.push(Url::new(), None, window, cx);
-}
-fn add_data(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
-    this.data.push(SrcAttribute::new(), None, window, cx);
-}
-fn add_address(this: &mut RecordEditor, window: &mut Window, cx: &mut Context<RecordEditor>) {
-    this.addresses.push(Address::new(), None, window, cx);
-}
-
-/// The images of a citation's record, on the citation's own, when it has some.
-fn picture_of(
-    db: &DbGeneric,
-    record: &Record,
-    cx: &mut Context<RecordEditor>,
-) -> Option<Entity<RecordPicture>> {
-    let Record::Citation(citation) = record else {
-        return None;
-    };
-    let (pages, at) = crate::media::record_image::pages(db, citation);
-    let files: Vec<_> = pages.into_iter().map(|(file, _)| file).collect();
-    (!files.is_empty()).then(|| {
-        cx.new(|cx| {
-            let mut picture = RecordPicture::new(files, cx);
-            picture.show(at, cx);
-            picture
-        })
-    })
-}
 
 impl RecordEditor {
     /// An editor of `record`, of the tree or new.
@@ -610,7 +489,7 @@ impl RecordEditor {
             kind,
             custom_kind,
             suggest: Suggest::Idle,
-            lookup_maker: crate::tools::view::wikidata_maker(),
+            lookup_maker: crate::tools::lookup::wikidata_maker(),
             by_item,
             text,
             link,
@@ -848,85 +727,6 @@ impl RecordEditor {
         cx.notify();
     }
 
-    /// "See at the archives", and "Download the record's image" when the archive allows it: what the editor offers when the citation has no image.
-    fn render_links(&self, cx: &mut Context<Self>) -> Option<gpui::Div> {
-        let url = self.links.first()?.clone();
-        let mut row = div().flex().flex_wrap().gap_2().child(
-            button(
-                "record-open",
-                format!("{} ↗", tr("See at the archives")),
-                false,
-            )
-            .on_click(move |_, _, cx| cx.open_url(&url)),
-        );
-        if self.picture.is_none()
-            && self.citation().is_some()
-            && let Some(link) = crate::media::record_image::download_link(&self.links)
-        {
-            let busy = self.downloading;
-            let text = if busy {
-                tr("Downloading…")
-            } else {
-                tr("Download the record's image")
-            };
-            row = row.child(button("record-download", text, false).when(!busy, |b| {
-                b.on_click(cx.listener(move |this, _, _, cx| {
-                    this.downloading = true;
-                    cx.emit(DownloadImage(link.clone()));
-                    cx.notify();
-                }))
-            }));
-        }
-        Some(row)
-    }
-
-    /// "+ Add an image": the files of the other pages of the record, or of its first one. A citation is added to the tree before its images.
-    fn render_add_image(&self, cx: &mut Context<Self>) -> Option<impl IntoElement> {
-        self.citation()?;
-        Some(
-            button(
-                "record-add-image",
-                format!("+ {}", tr("Add an image")),
-                false,
-            )
-            .debug_selector(|| "record-add-image".to_owned())
-            .on_click(cx.listener(|_, _, _, cx| {
-                let paths = cx.prompt_for_paths(gpui::PathPromptOptions {
-                    files: true,
-                    directories: false,
-                    multiple: true,
-                    prompt: Some(tr("Add").into()),
-                });
-                cx.spawn(async move |this, cx| {
-                    if let Ok(Ok(Some(files))) = paths.await {
-                        let _ = this.update(cx, |_, cx| cx.emit(AddImages(files)));
-                    }
-                })
-                .detach();
-            })),
-        )
-    }
-
-    /// The page of the citation, from the place and the number typed.
-    pub fn record_page(&self, cx: &gpui::App) -> String {
-        let Record::Citation(citation) = &self.base else {
-            return String::new();
-        };
-        saga_usecases::labels::record_page(
-            citation.get_page(),
-            &self.field("page", cx),
-            &self.field("number", cx),
-        )
-    }
-
-    fn field(&self, name: &str, cx: &gpui::App) -> String {
-        self.fields
-            .iter()
-            .find(|(n, _, _)| *n == name)
-            .map(|(_, _, s)| value(s, cx))
-            .unwrap_or_default()
-    }
-
     /// The text of the note: the note itself, or the new note of a source or citation.
     pub fn note_text(&self, cx: &gpui::App) -> String {
         self.text.read(cx).value().to_string()
@@ -1061,625 +861,6 @@ impl RecordEditor {
             }
         }
     }
-
-    /// Ask Wikidata for the places that fit the name, on a thread of its own.
-    pub fn start_suggest(&mut self, cx: &mut Context<Self>) {
-        let text = self.field("name", cx);
-        if text.trim().is_empty() || self.suggest == Suggest::Looking {
-            return;
-        }
-        self.suggest = Suggest::Looking;
-        let maker = self.lookup_maker.clone();
-        let options = crate::tools::model::places_options();
-        let rx = crate::background::thread(move || {
-            let mut lookup = maker(false);
-            places::suggest(&text, lookup.as_mut(), &options)
-        });
-        cx.spawn(async move |this, cx| {
-            let result = match crate::background::answer(
-                &rx,
-                Duration::from_millis(100),
-                cx,
-                |_| {},
-            )
-            .await
-            {
-                Some(answer) => answer,
-                None => Err(saga_calc::tool::wikidata::LookupError::Other(tr(
-                    "The lookup stopped.",
-                ))),
-            };
-            let _ = this.update(cx, |this, cx| {
-                this.suggest = match result {
-                    Ok(found) => Suggest::Found(found),
-                    Err(error) => Suggest::Failed(crate::tools::model::lookup_error_text(&error)),
-                };
-                cx.notify();
-            });
-        })
-        .detach();
-        cx.notify();
-    }
-
-    /// Fill the editor with a suggestion: name and language, type, code and coordinates when Wikidata has them, the names in other languages, the Wikidata link, and the nearest enclosing place the tree has (by its Wikidata link) when the place has none.
-    pub fn apply_suggestion(
-        &mut self,
-        suggestion: &Suggestion,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let options = crate::tools::model::places_options();
-        self.set_field("name", &suggestion.name, window, cx);
-        self.set_field("lang", &suggestion.lang, window, cx);
-        if !suggestion.code.is_empty() {
-            self.set_field("code", &suggestion.code, window, cx);
-        }
-        if !suggestion.lat.is_empty() {
-            self.set_field("latitude", &suggestion.lat, window, cx);
-            self.set_field("longitude", &suggestion.long, window, cx);
-        }
-        let kind = places::suggestion_type(suggestion, &options);
-        self.kind = kind.value();
-        if self.kind == PlaceType::CUSTOM {
-            self.custom_kind = kind.string();
-        }
-        let names = self.alt_names.items(cx);
-        for (name, lang) in &suggestion.alt_names {
-            if !names.iter().any(|n| n.get_value() == name) {
-                let mut alt = PlaceName::new();
-                alt.set_value(name.clone());
-                alt.set_language(lang.clone());
-                self.alt_names.push(alt, None, window, cx);
-            }
-        }
-        let path = format!("{}{}", places::WIKIDATA_URL, suggestion.id);
-        if !self.urls.items(cx).iter().any(|u| *u.get_path() == path) {
-            let mut url = Url::new();
-            url.set_type(UrlType::from_value(UrlType::WEB_HOME));
-            url.set_path(path);
-            url.set_description("Wikidata".to_owned());
-            self.urls.push(url, None, window, cx);
-        }
-        if self.enclosed_by.items(cx).is_empty()
-            && let Some(handle) = suggestion
-                .enclosing
-                .iter()
-                .find_map(|(item, _)| self.by_item.get(item).cloned())
-        {
-            let title = label_of(&self.places.choices, Some(&handle));
-            self.set_link(Some((handle, title)), window, cx);
-        }
-        self.suggest = Suggest::Idle;
-        cx.notify();
-    }
-
-    /// The button, then what Wikidata suggests.
-    fn render_suggest(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let looking = self.suggest == Suggest::Looking;
-        let mut column = div().flex().flex_col().gap_2().child(
-            div()
-                .flex()
-                .items_center()
-                .gap_3()
-                .child(
-                    link("place-suggest", tr("Suggest with Wikidata"))
-                        .flex_none()
-                        .on_click(cx.listener(|this, _, _, cx| this.start_suggest(cx))),
-                )
-                .child(
-                    div()
-                        .text_size(px(12.))
-                        .text_color(rgb(theme::MUTED))
-                        .child(match &self.suggest {
-                            Suggest::Looking => tr("Looking on Wikidata…"),
-                            Suggest::Found(found) if found.is_empty() => {
-                                tr("Wikidata suggests no place for this name.")
-                            }
-                            Suggest::Failed(error) => error.clone(),
-                            _ => tr("Only the name is sent to Wikidata."),
-                        }),
-                ),
-        );
-        if looking {
-            return column;
-        }
-        if let Suggest::Found(found) = &self.suggest {
-            let options = crate::tools::model::places_options();
-            for (index, suggestion) in found.iter().enumerate() {
-                let chosen = suggestion.clone();
-                let kind = places::suggestion_type(suggestion, &options).to_string();
-                column = column.child(
-                    div()
-                        .id(SharedString::from(format!("place-suggestion-{index}")))
-                        .role(Role::Button)
-                        .aria_label(format!(
-                            "{} · {kind} · {}",
-                            suggestion.name,
-                            suggestion.context()
-                        ))
-                        .flex()
-                        .flex_col()
-                        .px_3()
-                        .py_2()
-                        .rounded(px(8.))
-                        .border_1()
-                        .border_color(rgb(theme::LINE))
-                        .cursor_pointer()
-                        .hover(|d| d.bg(rgb(theme::HOVER)))
-                        .on_click(cx.listener(move |this, _, window, cx| {
-                            this.apply_suggestion(&chosen, window, cx)
-                        }))
-                        .child(
-                            div()
-                                .flex()
-                                .gap_2()
-                                .text_size(px(14.))
-                                .child(
-                                    div()
-                                        .font_weight(FontWeight::SEMIBOLD)
-                                        .child(suggestion.name.clone()),
-                                )
-                                .child(div().text_color(rgb(theme::MUTED)).child(kind)),
-                        )
-                        .child(
-                            div()
-                                .text_size(px(12.))
-                                .text_color(rgb(theme::MUTED))
-                                .truncate()
-                                .child(match suggestion.former_until {
-                                    Some(year) => format!(
-                                        "{} · {}",
-                                        suggestion.context(),
-                                        tr("former place, until %s")
-                                            .replace("%s", &year.to_string())
-                                    ),
-                                    None => suggestion.context(),
-                                }),
-                        ),
-                );
-            }
-        }
-        column
-    }
-
-    fn types(&self) -> &'static [i32] {
-        match self.base {
-            Record::Place(_) => &PLACE_TYPES,
-            Record::Repository(_) => &REPOSITORY_TYPES,
-            Record::Note(_) => &NOTE_TYPES,
-            _ => &[],
-        }
-    }
-
-    fn type_name(&self, value: i32) -> String {
-        match self.base {
-            Record::Place(_) => PlaceType::from_value(value).to_string(),
-            Record::Repository(_) => RepositoryType::from_value(value).to_string(),
-            _ => NoteType::from_value(value).to_string(),
-        }
-    }
-
-    fn toggle(&mut self, key: &'static str) {
-        if !self.open.remove(key) {
-            self.open.insert(key);
-        }
-    }
-
-    fn render_fields(&self, cx: &mut Context<Self>) -> gpui::Div {
-        let mut body = div().flex().flex_col().gap_3();
-        for (index, (name, caption, state)) in self.fields.iter().enumerate() {
-            // The page of a citation and the number of its record are on one line.
-            if *name == "number" {
-                continue;
-            }
-            if *name == "page"
-                && let Some((_, number_caption, number)) = self.fields.get(index + 1)
-            {
-                body = body.child(
-                    div()
-                        .flex()
-                        .gap_3()
-                        .child(
-                            div()
-                                .flex()
-                                .flex_col()
-                                .gap_3()
-                                .flex_1()
-                                .min_w_0()
-                                .child(label(caption.clone()))
-                                .child(Input::new(state)),
-                        )
-                        .child(
-                            div()
-                                .flex()
-                                .flex_col()
-                                .gap_3()
-                                .w(px(180.))
-                                .flex_none()
-                                .child(label(number_caption.clone()))
-                                .child(Input::new(number)),
-                        ),
-                );
-                // With a number, what Gramps shows as the page is not what is typed in the first field.
-                if !value(number, cx).trim().is_empty() {
-                    body = body.child(
-                        div()
-                            .text_size(px(12.))
-                            .text_color(rgb(theme::MUTED))
-                            .child(tr("Saved as: %s").replace("%s", &self.record_page(cx))),
-                    );
-                }
-                continue;
-            }
-            body = body.child(label(caption.clone())).child(Input::new(state));
-            if *name == "name" && matches!(self.base, Record::Place(_)) {
-                body = body.child(self.render_suggest(cx));
-            }
-            let shown = value(state, cx);
-            let note = match *name {
-                "latitude" => saga_usecases::edit::latitude_error(shown.trim()),
-                "longitude" => saga_usecases::edit::longitude_error(shown.trim()),
-                _ => None,
-            };
-            body = body.when_some(note, |d, line| {
-                d.child(
-                    div()
-                        .id(gpui::ElementId::Name(format!("record-{name}-note").into()))
-                        .role(Role::Status)
-                        .aria_label(line.clone())
-                        .text_size(px(13.))
-                        .text_color(rgb(0x8a1f1f))
-                        .child(line),
-                )
-            });
-        }
-        if let Some(date) = &self.date {
-            body = body.child(label(gramps("Date"))).child(date.clone());
-        }
-        let types = self.types();
-        if !types.is_empty() {
-            let mut row = div().flex().flex_wrap().gap_2();
-            if matches!(self.base, Record::Place(_)) && !self.custom_kind.is_empty() {
-                row = row.child(
-                    chip(
-                        "record-type-custom",
-                        self.custom_kind.clone(),
-                        self.kind == PlaceType::CUSTOM,
-                    )
-                    .on_click(cx.listener(|this, _, _, cx| {
-                        this.kind = PlaceType::CUSTOM;
-                        cx.notify();
-                    })),
-                );
-            }
-            for &value in types {
-                row = row.child(
-                    chip(
-                        format!("record-type-{value}"),
-                        self.type_name(value),
-                        self.kind == value,
-                    )
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.kind = value;
-                        cx.notify();
-                    })),
-                );
-            }
-            body = body.child(label(gramps("Type"))).child(row);
-        }
-        body
-    }
-
-    fn render_place(&mut self, cx: &mut Context<Self>) -> (gpui::AnyElement, gpui::AnyElement) {
-        // `update_title`: the workspace computes the title when the name or the enclosing places change.
-        let key = format!(
-            "{}|{}",
-            self.field("name", cx),
-            self.enclosed_by
-                .items(cx)
-                .iter()
-                .map(|r| format!("{:?}{}", r.r#ref, date_text(&r.date)))
-                .collect::<Vec<_>>()
-                .join(";")
-        );
-        if self.preview_key.as_ref() != Some(&key) {
-            self.preview_key = Some(key);
-            cx.emit(PlaceChanged);
-        }
-        let skip: Vec<Handle> = self
-            .enclosed_by
-            .items(cx)
-            .into_iter()
-            .filter_map(|r| r.r#ref)
-            .collect();
-        let left = self
-            .render_fields(cx)
-            .child(label(tr("Paste coordinates")))
-            .child(Input::new(&self.paste))
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("Paste “latitude, longitude” copied from a map site.")),
-            )
-            .child(label(tr("Enclosed By")))
-            .child(self.enclosed_by.render(
-                "enclosed-by",
-                |this: &mut Self| &mut this.enclosed_by,
-                None,
-                cx,
-            ))
-            .child(self.places.render(
-                "enclosing",
-                &skip,
-                |this: &mut Self, choice, window, cx| this.set_link(Some(choice), window, cx),
-                cx,
-            ))
-            .child(label(tr("Displayed title")))
-            .child(
-                div()
-                    .id("place-title")
-                    .role(Role::Status)
-                    .aria_label(self.title_preview.clone())
-                    .text_sm()
-                    .child(self.title_preview.clone()),
-            )
-            .child(
-                div()
-                    .text_size(px(12.))
-                    .text_color(rgb(theme::MUTED))
-                    .child(tr("computed, by the place format")),
-            )
-            .child(label(tr("Alternative Names")))
-            .child(self.alt_names.render(
-                "alt-names",
-                |this: &mut Self| &mut this.alt_names,
-                Some(add_alt_name),
-                cx,
-            ))
-            .child(self.tags.render(cx))
-            .into_any_element();
-        let enclosed: Vec<(String, Handle, String)> = self
-            .backrefs
-            .iter()
-            .filter(|(c, _, _)| c == "Place")
-            .cloned()
-            .collect();
-        let used: Vec<(String, Handle, String)> = self
-            .backrefs
-            .iter()
-            .filter(|(c, _, _)| c != "Place")
-            .cloned()
-            .collect();
-        let mut right = div().flex().flex_col().gap_3().child(backref_section(
-            "enclosed",
-            tr("Places enclosed"),
-            &enclosed,
-            self.open.contains("enclosed"),
-            |this: &mut Self| this.toggle("enclosed"),
-            cx,
-        ));
-        for (i, list) in self.refs.iter().enumerate() {
-            right = right.child(ref_section(list, i, cx));
-        }
-        let urls = self
-            .urls
-            .render("urls", |this: &mut Self| &mut this.urls, Some(add_url), cx);
-        right = right
-            .child(section_card(
-                "urls",
-                gramps("Internet"),
-                self.urls.summary(cx),
-                self.urls.len(),
-                self.open.contains("urls"),
-                |this: &mut Self| this.toggle("urls"),
-                Some(urls),
-                cx,
-            ))
-            .child(backref_section(
-                "used-by",
-                tr("Used by"),
-                &used,
-                self.open.contains("used-by"),
-                |this: &mut Self| this.toggle("used-by"),
-                cx,
-            ));
-        (left, right.into_any_element())
-    }
-
-    fn render_source(&mut self, cx: &mut Context<Self>) -> (gpui::AnyElement, gpui::AnyElement) {
-        let skip: Vec<Handle> = self
-            .reporefs
-            .items(cx)
-            .into_iter()
-            .filter_map(|r| r.r#ref)
-            .collect();
-        let left = self
-            .render_fields(cx)
-            .child(label(tr("Repositories where to find it")))
-            .child(
-                self.reporefs
-                    .render("reporefs", |this: &mut Self| &mut this.reporefs, None, cx),
-            )
-            .child(self.repositories.render(
-                "repository",
-                &skip,
-                |this: &mut Self, choice, window, cx| this.set_link(Some(choice), window, cx),
-                cx,
-            ))
-            .child(
-                link("record-new-repository", tr("New repository…"))
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(NewRepository))),
-            )
-            .child(self.tags.render(cx))
-            .into_any_element();
-        let data = self
-            .data
-            .render("data", |this: &mut Self| &mut this.data, Some(add_data), cx);
-        let mut right = div().flex().flex_col().gap_3().child(section_card(
-            "data",
-            tr("Data"),
-            self.data.summary(cx),
-            self.data.len(),
-            self.open.contains("data"),
-            |this: &mut Self| this.toggle("data"),
-            Some(data),
-            cx,
-        ));
-        for (i, list) in self.refs.iter().enumerate() {
-            right = right.child(ref_section(list, i, cx));
-        }
-        right = right.child(backref_section(
-            "used-by",
-            tr("Used by"),
-            &self.backrefs,
-            self.open.contains("used-by"),
-            |this: &mut Self| this.toggle("used-by"),
-            cx,
-        ));
-        (left, right.into_any_element())
-    }
-
-    fn render_repository(
-        &mut self,
-        cx: &mut Context<Self>,
-    ) -> (gpui::AnyElement, gpui::AnyElement) {
-        let left = self
-            .render_fields(cx)
-            .child(label(gramps("Addresses")))
-            .child(self.addresses.render(
-                "addresses",
-                |this: &mut Self| &mut this.addresses,
-                Some(add_address),
-                cx,
-            ))
-            .child(label(gramps("Internet")))
-            .child(
-                self.urls
-                    .render("urls", |this: &mut Self| &mut this.urls, Some(add_url), cx),
-            )
-            .child(self.tags.render(cx))
-            .into_any_element();
-        let mut right = div().flex().flex_col().gap_3();
-        for (i, list) in self.refs.iter().enumerate() {
-            right = right.child(ref_section(list, i, cx));
-        }
-        right = right.child(backref_section(
-            "held",
-            tr("Sources held"),
-            &self.backrefs,
-            self.open.contains("held"),
-            |this: &mut Self| this.toggle("held"),
-            cx,
-        ));
-        (left, right.into_any_element())
-    }
-
-    fn render_citation(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
-        let mut row = div().flex().flex_wrap().gap_1();
-        for (level, text) in confidence_labels().into_iter().enumerate() {
-            let level = level as i64;
-            row = row.child(
-                chip(
-                    format!("record-confidence-{level}"),
-                    text,
-                    self.confidence == level,
-                )
-                .on_click(cx.listener(move |this, _, _, cx| {
-                    this.confidence = level;
-                    cx.notify();
-                })),
-            );
-        }
-        let mut list = div().flex().flex_col();
-        for (i, (handle, text)) in matches(&self.choices, &value(&self.link_query, cx), 6)
-            .into_iter()
-            .enumerate()
-        {
-            let choice = (handle.clone(), text.clone());
-            let query = self.link_query.clone();
-            list = list.child(
-                div()
-                    .id(("record-match", i))
-                    .role(Role::ListBoxOption)
-                    .aria_label(text.clone())
-                    .px_2()
-                    .py_1()
-                    .rounded_md()
-                    .text_sm()
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, window, cx| {
-                        this.set_link(Some(choice.clone()), window, cx);
-                        query.update(cx, |s, cx| s.set_value(String::new(), window, cx));
-                    }))
-                    .child(text.clone()),
-            );
-        }
-        let fields = self
-            .render_fields(cx)
-            .children(self.render_links(cx))
-            .when(self.picture.is_none(), |d| {
-                d.child(div().flex().children(self.render_add_image(cx)))
-            })
-            .child(label(gramps("Confidence")))
-            .child(row)
-            .child(label(gramps("Source")))
-            .child(
-                div().text_sm().child(
-                    self.link
-                        .as_ref()
-                        .map_or_else(|| tr("No source"), |(_, t)| t.clone()),
-                ),
-            )
-            .child(Input::new(&self.link_query))
-            .child(list)
-            .child(label(tr("Add a note")))
-            .child(Textarea::new(&self.text));
-        let Some(picture) = &self.picture else {
-            return fields.into_any_element();
-        };
-        div()
-            .flex()
-            .gap_6()
-            .items_start()
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .flex()
-                    .flex_col()
-                    .gap_2()
-                    .child(picture.clone())
-                    .child(div().flex().children(self.render_add_image(cx))),
-            )
-            .child(div().w(px(420.)).flex_none().child(fields))
-            .into_any_element()
-    }
-}
-
-/// `SourceBackRefList` of a repository: the sources that hold a reference to it, "Title · call number".
-fn repository_holdings(db: &DbGeneric, handle: &str) -> Vec<(String, Handle, String)> {
-    back_references(db, handle)
-        .into_iter()
-        .map(|(class, h, label)| {
-            let number = db
-                .get_source_from_handle(&h)
-                .ok()
-                .and_then(|s| {
-                    s.reporef_list
-                        .iter()
-                        .find(|r| r.r#ref.as_deref() == Some(handle))
-                        .map(|r| r.get_call_number().clone())
-                })
-                .filter(|n| !n.is_empty());
-            let label = match number {
-                Some(n) => format!("{label} · {n}"),
-                None => label,
-            };
-            (class, h, label)
-        })
-        .collect()
 }
 
 impl Render for RecordEditor {

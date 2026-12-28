@@ -3,8 +3,7 @@
 //! Gramps' person tree is Saga's person list, filtered by name or ID (the first 200 matches); choosing a person computes the text, as `RelCalc.on_apply_clicked` does on each change of the selection. The result is `crate::person::relcalc`'s. Out of the Tools section by decision of the user (`port/notes.md`, M9).
 
 use gpui::{
-    Context, Entity, EventEmitter, FontWeight, Role, SharedString, WeakEntity, Window, div,
-    prelude::*, px, rgb,
+    Context, Entity, EventEmitter, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb,
 };
 use gpui_component::input::{Input, InputState};
 use saga_calc::relationship::get_relationship_calculator;
@@ -12,11 +11,11 @@ use saga_calc::tool::ToolError;
 use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
+use crate::open_tree::OpenTree;
 use crate::person::relcalc::{self, RelResult};
-use crate::records::editor::{label, text_input};
 use crate::session::Tree;
-use crate::shell::Workspace;
-use crate::tools::view::{banner, card};
+use crate::tools::components::parts::{banner, card};
+use crate::ui::form::{label, text_input};
 use crate::ui::{fonts, theme};
 
 /// What the screen asks of the workspace.
@@ -30,7 +29,7 @@ pub enum RelationshipEvent {
 
 /// The screen, for one person.
 pub struct RelationshipView {
-    workspace: WeakEntity<Workspace>,
+    tree: OpenTree,
     /// The person of the sheet, and their name.
     pub person: Handle,
     name: String,
@@ -47,14 +46,14 @@ impl EventEmitter<RelationshipEvent> for RelationshipView {}
 
 impl RelationshipView {
     pub fn new(
-        workspace: WeakEntity<Workspace>,
+        tree: OpenTree,
         person: Handle,
         name: String,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
         RelationshipView {
-            workspace,
+            tree,
             person,
             name,
             filter: text_input(window, cx, "", tr("Filter by name or ID")),
@@ -67,16 +66,13 @@ impl RelationshipView {
 
     /// `on_apply_clicked`: the relationships of `other` to the person of the sheet.
     pub fn choose(&mut self, other: Handle, cx: &mut Context<Self>) {
-        let Some(workspace) = self.workspace.upgrade() else {
-            return;
-        };
         let compute = |tree: &Tree| -> Result<RelResult, ToolError> {
             let person = tree.db.get_person_from_handle(&self.person)?;
             let other = tree.db.get_person_from_handle(&other)?;
             let mut calculator = get_relationship_calculator(false, None);
             relcalc::compute(&tree.db, &mut calculator, &person, &other)
         };
-        let result = workspace.read(cx).tree().map(compute);
+        let result = self.tree.tree(cx).map(compute);
         (self.result, self.error) = match result {
             Some(Ok(result)) => (Some(result), None),
             Some(Err(error)) => {
@@ -91,28 +87,26 @@ impl RelationshipView {
 
     /// Look for the people that match the filter, when it changed.
     fn update_matches(&mut self, cx: &mut Context<Self>) {
-        let filter = crate::records::editor::value(&self.filter, cx).to_lowercase();
+        let filter = crate::ui::form::value(&self.filter, cx).to_lowercase();
         if self.matches.0 == filter {
             return;
         }
         let people = self
-            .workspace
-            .upgrade()
-            .and_then(|w| {
-                w.read(cx).tree().map(|tree| {
-                    tree.people
-                        .iter()
-                        .filter(|row| row.row.handle != self.person)
-                        .filter(|row| row.matches(&filter))
-                        .take(200)
-                        .map(|row| {
-                            (
-                                row.row.handle.clone(),
-                                format!("{} · {}", row.label, row.row.saga_id),
-                            )
-                        })
-                        .collect()
-                })
+            .tree
+            .tree(cx)
+            .map(|tree| {
+                tree.people
+                    .iter()
+                    .filter(|row| row.row.handle != self.person)
+                    .filter(|row| row.matches(&filter))
+                    .take(200)
+                    .map(|row| {
+                        (
+                            row.row.handle.clone(),
+                            format!("{} · {}", row.label, row.row.saga_id),
+                        )
+                    })
+                    .collect()
             })
             .unwrap_or_default();
         self.matches = (filter, people);
@@ -122,7 +116,7 @@ impl RelationshipView {
     fn person_card(
         &self,
         id: String,
-        person: &crate::person::sheet::model::PersonCard,
+        person: &crate::person::card::PersonCard,
         strong: bool,
         cx: &mut Context<Self>,
     ) -> impl IntoElement + use<> {
@@ -239,7 +233,7 @@ impl RelationshipView {
                     }
                 };
                 let column = |key: &str,
-                              people: &[crate::person::sheet::model::PersonCard],
+                              people: &[crate::person::card::PersonCard],
                               cx: &mut Context<Self>| {
                     let mut column = div().flex().flex_col().items_center();
                     // From just below the common ancestor down to the person.
@@ -407,12 +401,9 @@ impl Render for RelationshipView {
                     .items_start()
                     .gap_1()
                     .child(
-                        crate::records::editor::link(
-                            "relationship-back",
-                            format!("‹ {}", self.name),
-                        )
-                        .debug_selector(|| "relationship-back".to_owned())
-                        .on_click(cx.listener(|_, _, _, cx| cx.emit(RelationshipEvent::Close))),
+                        crate::ui::form::link("relationship-back", format!("‹ {}", self.name))
+                            .debug_selector(|| "relationship-back".to_owned())
+                            .on_click(cx.listener(|_, _, _, cx| cx.emit(RelationshipEvent::Close))),
                     )
                     .child(
                         div()

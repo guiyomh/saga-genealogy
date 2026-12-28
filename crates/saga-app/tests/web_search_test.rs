@@ -4,7 +4,7 @@ mod common;
 
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::preferences::Panel;
+use saga_app::preferences::panels::Panel;
 use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_calc::websearch::store::Store;

@@ -1,8 +1,9 @@
 //! The Tools section: "Correct the names".
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card, small};
 
 impl ToolsView {
     /// Ask for the preview of "Correct the names" with the options shown.

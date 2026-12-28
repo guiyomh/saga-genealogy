@@ -4,12 +4,14 @@
 Fails if:
 
 - a file or a folder is at the root of `src` without being named in `ROOT_FILES` or `SUBJECTS`: a source goes in the folder of its subject;
-- a `model.rs` uses GPUI: it computes, and is tested without a window;
-- a `model.rs`, or a file of a `components/` folder, uses a view (`view.rs`, `*_view.rs`, the main window);
+- a `model.rs`, or a file of a `model/` folder, uses GPUI: it computes, and is tested without a window;
+- a model, or a file of a `components/` folder, uses a view (`view.rs`, `*_view.rs`, the main window);
 - a file of `ui/` uses a subject: `ui/` knows no screen;
-- a file of a subject uses the main window (`shell/`). `start/`, which opens it, may.
+- a file at the root of `src` uses a folder: every folder uses it;
+- a file of a subject uses the main window (`shell/`). `start/`, which opens it, may;
+- modules use each other in a loop. A module and the parts in the folder of its name (`view.rs` and `view/`) count as one, and so does the main window.
 
-The dependencies that were there when the check was written are listed in `port/tools/app-known.txt`. The list only gets shorter: a dependency that is not in it fails, and so does a line that is no longer true.
+There is no list of exceptions.
 """
 
 from __future__ import annotations
@@ -20,12 +22,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "crates/saga-app/src"
-KNOWN = Path(__file__).with_name("app-known.txt")
-ROOT_FILES = {"lib.rs", "main.rs", "background.rs", "callman.rs", "failure.rs", "i18n.rs", "session.rs"}
+ROOT_FILES = {"lib.rs", "main.rs", "background.rs", "callman.rs", "failure.rs", "i18n.rs", "open_tree.rs", "session.rs", "settings.rs"}
 # The folders of `src`. A new subject is added here and in docs/architecture.md.
 SUBJECTS = {"family", "media", "person", "places", "preferences", "records", "reports", "search", "sharing", "start", "todo", "tools", "tree"}
 FOLDERS = SUBJECTS | {"shell", "ui"}
 COMMENT = re.compile(r"^[ \t]*//.*$", re.MULTILINE)
+# The tests written at the end of a source: they see all of it.
+TESTS = re.compile(r"^#\[cfg\(test\)\]\nmod \w+ \{.*?^\}$", re.MULTILINE | re.DOTALL)
 GPUI = re.compile(r"\bgpui(_component|_platform)?\b")
 START = re.compile(r"(?<![\w:])(crate|super)::")
 NAME = re.compile(r"\w+")
@@ -85,14 +88,32 @@ def target(path: tuple[str, ...], modules: set[tuple[str, ...]]) -> tuple[str, .
     return path
 
 
-def known() -> set[tuple[str, str]]:
-    pairs = set()
-    for line in KNOWN.read_text(encoding="utf-8").splitlines():
-        line = line.split("#")[0].strip()
-        if line:
-            source, module = line.split()
-            pairs.add((source, module))
-    return pairs
+def whole(module: tuple[str, ...], files: set[tuple[str, ...]]) -> tuple[str, ...]:
+    """The module that `module` is a part of: `tools::view::overview` is a part of `tools::view`, whose file is `tools/view.rs`."""
+    if module[:1] == ("shell",):
+        return module[:1]
+    return next((module[:end] for end in range(1, len(module)) if module[:end] in files), module)
+
+
+def loops(uses: dict[tuple[str, ...], set[tuple[str, ...]]]) -> list[list[tuple[str, ...]]]:
+    """The groups of modules that use each other: what each one reaches, and what reaches it back."""
+
+    def reached(start: tuple[str, ...]) -> set[tuple[str, ...]]:
+        seen: set[tuple[str, ...]] = set()
+        waiting = [start]
+        while waiting:
+            for module in uses.get(waiting.pop(), set()) - seen:
+                seen.add(module)
+                waiting.append(module)
+        return seen
+
+    reach = {module: reached(module) for module in uses}
+    groups = {
+        tuple(sorted(other for other in reach[module] if module in reach.get(other, set())))
+        for module in uses
+        if module in reach[module]
+    }
+    return [list(group) for group in sorted(groups)]
 
 
 def main() -> int:
@@ -106,13 +127,15 @@ def main() -> int:
         if path.name not in (FOLDERS if path.is_dir() else ROOT_FILES):
             errors.append(f"crates/saga-app/src/{path.name}: at the root of src: put it in the folder of its subject")
     modules = {module_of(path) for path in sources}
+    files = {module_of(path) for path in sources if path.name != "mod.rs"} - {()}
+    uses: dict[tuple[str, ...], set[tuple[str, ...]]] = {}
     found: dict[tuple[str, str], str] = {}
     for path in sources:
         name = path.relative_to(SRC).as_posix()
-        text = COMMENT.sub("", path.read_text(encoding="utf-8"))
+        text = TESTS.sub("", COMMENT.sub("", path.read_text(encoding="utf-8")))
         module = module_of(path)
         folder = module[0] if module else ""
-        model = path.name == "model.rs"
+        model = "model" in module[1:]
         drawn = "components" in path.relative_to(SRC).parts[:-1]
         if model and GPUI.search(text):
             found[name, "gpui"] = "a model does not use GPUI"
@@ -120,24 +143,29 @@ def main() -> int:
             to = target(names, modules)
             if not to or to == module:
                 continue
+            part, other = whole(module, files), whole(to, files)
+            if part and part != other:
+                uses.setdefault(part, set()).add(other)
             pair = (name, "::".join(to))
             if (model or drawn) and (any(map(is_view, to)) or to[0] == "shell"):
                 found[pair] = "a model or a component does not use a view"
             elif folder == "ui" and to[0] in FOLDERS - {"ui"}:
                 found[pair] = "ui/ knows no screen"
+            elif path.parent == SRC and path.name not in ("lib.rs", "main.rs") and to[0] in FOLDERS:
+                found[pair] = "every folder uses the files at the root, which use none"
             elif folder in SUBJECTS - {"start"} and to[0] == "shell":
                 found[pair] = "a screen does not use the main window: it sends an event"
-    allowed = known()
-    for pair in sorted(set(found) - allowed):
-        errors.append(f"crates/saga-app/src/{pair[0]}: uses {pair[1]}: {found[pair]}")
-    for source, module in sorted(allowed - set(found)):
-        errors.append(f"port/tools/app-known.txt: {source} no longer uses {module}: remove the line")
+    for source, module in sorted(found):
+        errors.append(f"crates/saga-app/src/{source}: uses {module}: {found[source, module]}")
+    for group in loops(uses):
+        names = ", ".join("::".join(module) for module in group)
+        errors.append(f"crates/saga-app/src: modules in a loop, move what they share to a module of its own: {names}")
 
     for error in errors:
         print(f"error: {error}", file=sys.stderr)
     if errors:
         print('See docs/architecture.md, "Inside saga-app".', file=sys.stderr)
-    print(f"{len(sources)} sources of saga-app, {len(allowed)} known dependencies to undo, {len(errors)} errors")
+    print(f"{len(sources)} sources of saga-app, {len(errors)} errors")
     return 1 if errors else 0
 
 

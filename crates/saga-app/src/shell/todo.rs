@@ -73,7 +73,7 @@ impl Workspace {
     /// Fold or unfold the panel "To do" of the sheet, and remember it.
     pub fn toggle_sheet_todo(&mut self, cx: &mut Context<Self>) {
         self.sheet_todo_open = !self.sheet_todo_open;
-        crate::preferences::set_sheet_todo_open(self.sheet_todo_open);
+        crate::settings::set_sheet_todo_open(self.sheet_todo_open);
         cx.notify();
     }
 

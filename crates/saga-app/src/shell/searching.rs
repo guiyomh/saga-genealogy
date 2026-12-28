@@ -1,6 +1,6 @@
 //! The window's search: the index of the tree, the rules, the saved filters and the preview of a result.
 //!
-//! A part of [`Workspace`], the main window (`shell.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
 

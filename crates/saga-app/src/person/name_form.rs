@@ -9,7 +9,7 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::i18n::tr;
-use crate::records::editor::{text_input, value};
+use crate::ui::form::{text_input, value};
 
 /// The types the form offers as choices; any other is typed as a custom one.
 pub const TYPES: [i32; 3] = [NameType::BIRTH, NameType::AKA, NameType::MARRIED];

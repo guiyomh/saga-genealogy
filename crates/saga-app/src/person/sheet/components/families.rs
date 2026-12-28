@@ -5,11 +5,12 @@ use saga_model::baseobj::Handle;
 use saga_model::person::Person;
 
 use crate::i18n::{gramps, tr};
+use crate::person::card::PersonCard;
 use crate::person::home_link::Side;
 use crate::person::sheet::components::actions::{FamilyEdit, SheetEdit};
 use crate::person::sheet::components::layout::{block_title, edit_button};
 use crate::person::sheet::components::people::{family_link, person_link, person_row};
-use crate::person::sheet::model::{PersonCard, PersonSheet, SpouseSummary};
+use crate::person::sheet::model::{PersonSheet, SpouseSummary};
 use crate::ui::click::Navigate;
 use crate::ui::colors;
 use crate::ui::text::{small_text, text_action};

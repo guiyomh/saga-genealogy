@@ -146,7 +146,7 @@ pub fn render(
     open: impl Fn(&'static str) -> Action,
 ) -> impl IntoElement {
     let link = |id: &'static str, text: String, url: &'static str| {
-        crate::records::editor::link(id, text).on_click(open(url))
+        crate::ui::form::link(id, text).on_click(open(url))
     };
     let body = div()
         .flex()

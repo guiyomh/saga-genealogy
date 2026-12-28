@@ -19,9 +19,10 @@ use saga_usecases::places::Uses;
 
 use crate::i18n::{gramps, tr};
 use crate::records::event_list::PlaceTexts;
-use crate::records::list_view::{
-    self, Column, Detail, DetailLine, DetailSection, ListModel, Row, change_key, change_text,
-    field_text, private_text, tag_map, tag_names,
+use crate::records::list::model::{Column, Detail, DetailLine, DetailSection, ListModel, Row};
+use crate::records::list::texts::{
+    TypeTexts, backlink_section, change_key, change_text, citation_section, field_text, flags,
+    note_section, private_text, tag_map, tag_names,
 };
 use crate::records::note_list::type_xml;
 use crate::ui::empty_state::EmptyState;
@@ -88,7 +89,7 @@ impl PlaceList {
         db: &DbGeneric,
         display: &saga_calc::display_place::PlaceDisplay,
         tags: &HashMap<Handle, String>,
-        types: &mut list_view::TypeTexts,
+        types: &mut TypeTexts,
         place: &Place,
     ) -> Option<Row> {
         let handle = place.handle.clone()?;
@@ -127,7 +128,7 @@ impl PlaceList {
                 change_key(place.change),
                 format!("{:08}", uses.total()),
             ],
-            flags: list_view::flags(&tests),
+            flags: flags(&tests),
             handle,
             ..Row::default()
         })
@@ -267,7 +268,7 @@ impl ListModel for PlaceList {
         let tags = tag_map(db);
         let places = PlaceTexts::new(db);
         let display = saga_calc::display_place::displayer();
-        let mut types = list_view::TypeTexts::default();
+        let mut types = TypeTexts::default();
         let rows: Vec<Row> = places
             .places()
             .filter_map(|p| Self::row(db, &display, &tags, &mut types, p))
@@ -369,11 +370,11 @@ impl ListModel for PlaceList {
                 lines: enclosed,
             });
         }
-        let encloses = list_view::backlink_section(db, tr("Encloses"), handle, Some(&["Place"]));
+        let encloses = backlink_section(db, tr("Encloses"), handle, Some(&["Place"]));
         if !encloses.lines.is_empty() {
             sections.push(encloses);
         }
-        sections.push(list_view::backlink_section(
+        sections.push(backlink_section(
             db,
             tr("Used by"),
             handle,
@@ -388,8 +389,8 @@ impl ListModel for PlaceList {
                 "Note",
             ]),
         ));
-        sections.extend(list_view::citation_section(db, &place.citation_list));
-        sections.extend(list_view::note_section(db, &place.note_list));
+        sections.extend(citation_section(db, &place.citation_list));
+        sections.extend(note_section(db, &place.note_list));
         Some(Detail {
             record: None,
             map,

@@ -9,7 +9,7 @@ use saga_model::primaryobj::BasicPrimaryObject;
 use saga_usecases::edit::SaveError;
 
 use crate::i18n::tr;
-use crate::records::editor::{text_input, value};
+use crate::ui::form::{text_input, value};
 
 /// The open association form.
 pub struct AssociationForm {
@@ -26,7 +26,7 @@ pub struct AssociationForm {
 
 /// A person's name and Gramps ID, as the search lists them.
 fn person_label(db: &dyn ReadDb, person: &Person) -> String {
-    let card = crate::person::sheet::model::card(db, person);
+    let card = crate::person::card::card(db, person);
     match person.get_saga_id() {
         Some(id) => format!("{} ({id})", card.name),
         None => card.name,

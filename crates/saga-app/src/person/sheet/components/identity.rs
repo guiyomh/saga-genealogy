@@ -86,7 +86,7 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
         })
 }
 
-/// The person's photo (`crate::person::sheet::model::portrait`), or their initials.
+/// The person's photo (`crate::media::record_media::portrait`), or their initials.
 pub(crate) fn render_portrait(sheet: &PersonSheet, media: Option<&MediaNav>) -> impl IntoElement {
     let photo = media.and_then(|media| (media.thumb)(sheet.portrait.as_ref()?));
     let frame = div()

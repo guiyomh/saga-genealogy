@@ -1,4 +1,4 @@
-//! The application: start-up, the menu bar, the actions and their shortcuts.
+//! The application: start-up, what the actions of the menus (`crate::shell::menus`) do, and their shortcuts.
 //!
 //! Start-up shows the splash screen at once, reads the preferences and opens the tree given on the command line (or the last one, when `behavior.autoload` is set, as `ArgHandler.handle_args_gui` in gramps/cli/arghandler.py) on a background thread, then opens the main window and closes the splash screen, which stays at least [`splash::MIN_TIME`].
 
@@ -9,45 +9,23 @@ use std::sync::mpsc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    Action, App, AsyncApp, Bounds, Global, KeyBinding, Menu, MenuItem, PromptLevel, SharedString,
-    SystemMenuType, Task, WeakEntity, WindowBounds, WindowHandle, WindowOptions, actions,
-    prelude::*, px, size,
+    App, AsyncApp, Bounds, Global, KeyBinding, SharedString, Task, WindowBounds, WindowHandle,
+    WindowOptions, prelude::*, px, size,
 };
 use gpui_component::Root;
 use saga_usecases::tree::OpenError;
 
-use crate::i18n::{menu_label, tr};
+use crate::i18n::tr;
 use crate::session::{self, PreparedTree};
 use crate::shell::Workspace;
+use crate::shell::menus::{
+    About, AddEvent, AddPerson, ClearRecent, CloseTree, DeletePerson, EditPerson, ExportFile,
+    GoBack, GoForward, GoHome, ImportFile, NewTree, OpenPreferences, OpenRecent, OpenTree, Quit,
+    Redo, RenameTree, SagaApp, Search, SetHomePerson, Undo, set_menus, with_workspace,
+};
+use crate::start::APP_ID;
 use crate::start::splash::{self, Splash};
 use crate::ui::{fonts, theme};
-
-actions!(
-    saga,
-    [
-        Quit,
-        NewTree,
-        OpenTree,
-        CloseTree,
-        ClearRecent,
-        ImportFile,
-        ExportFile,
-        RenameTree,
-        Undo,
-        Redo,
-        AddPerson,
-        EditPerson,
-        AddEvent,
-        DeletePerson,
-        SetHomePerson,
-        Search,
-        About,
-        OpenPreferences,
-        GoBack,
-        GoForward,
-        GoHome
-    ]
-);
 
 /// A shortcut with the platform's command modifier: ⌘ on macOS, Ctrl elsewhere. GPUI's `secondary-` alias is not accepted by `KeyBinding::new` (it panics), only by `Keystroke::parse_with_os`.
 macro_rules! shortcut {
@@ -70,25 +48,6 @@ macro_rules! nav_shortcut {
         }
     };
 }
-
-/// File > Open Recent > one tree.
-#[derive(Clone, PartialEq, Debug, Action)]
-#[action(namespace = saga, no_json)]
-pub struct OpenRecent {
-    pub path: String,
-}
-
-/// The application's state: the main window's workspace.
-#[derive(Default)]
-pub struct SagaApp {
-    pub workspace: Option<WeakEntity<Workspace>>,
-    pub window: Option<WindowHandle<Root>>,
-}
-
-impl Global for SagaApp {}
-
-/// The name of the application for the system: the bundle's identifier on macOS, the name of the desktop file and of its icon on Linux (`packaging/`).
-pub const APP_ID: &str = "io.github.guiyomh.saga";
 
 /// The tree the system asked Saga to open, until the main window opens it. Of several files, the last: Saga has one tree open.
 #[derive(Clone, Default)]
@@ -166,8 +125,8 @@ pub fn run(tree: Option<PathBuf>) {
     });
     application.run(move |cx: &mut App| {
         // The language comes from the preferences (D9), else from the environment, and on macOS the system settings: read here, not in `init`, which tests call in a process they share.
-        crate::preferences::use_file();
-        match crate::preferences::chosen_language() {
+        crate::settings::use_file();
+        match crate::settings::chosen_language() {
             Some(code) => crate::i18n::init_language(&code),
             None => crate::i18n::init(),
         }
@@ -207,7 +166,7 @@ pub fn init(cx: &mut App) {
     });
     cx.on_action(|_: &ExportFile, cx| {
         with_workspace(cx, |ws, _, cx| {
-            ws.set_section(crate::shell::Section::Exchange, cx)
+            ws.set_section(crate::shell::section::Section::Exchange, cx)
         })
     });
     cx.on_action(|_: &RenameTree, cx| {
@@ -279,110 +238,6 @@ pub fn init(cx: &mut App) {
     })
     .detach();
     set_menus(cx);
-}
-
-/// Run `f` on the main window's workspace, if it is open.
-fn with_workspace(
-    cx: &mut App,
-    f: impl FnOnce(&mut Workspace, &mut gpui::Window, &mut gpui::Context<Workspace>) + 'static,
-) {
-    // A menu item or a shortcut is dispatched while GPUI updates the window, which cannot be updated again from its handler (`window.update` fails, and the action did nothing): the workspace runs it right after.
-    cx.defer(move |cx| {
-        let state = cx.global::<SagaApp>();
-        let (Some(workspace), Some(window)) = (
-            state.workspace.as_ref().and_then(WeakEntity::upgrade),
-            state.window,
-        ) else {
-            return;
-        };
-        let _ = window.update(cx, |_, window, cx| {
-            workspace.update(cx, |ws, cx| f(ws, window, cx));
-        });
-    });
-}
-
-/// The menu bar: Saga, File, Edit, View, Go (Gramps' navigation menu), Window, Help. Rebuilt when the recent trees change, and after each change of the tree: Undo and Redo name the transaction they undo or redo, as Gramps' `undo_callback` and `redo_callback` set them.
-pub fn set_menus(cx: &mut App) {
-    let workspace = cx
-        .try_global::<SagaApp>()
-        .and_then(|state| state.workspace.as_ref())
-        .and_then(WeakEntity::upgrade);
-    let ((undo, redo), can_delete, can_add, can_search, busy) = workspace
-        .map(|ws| {
-            let ws = ws.read(cx);
-            (
-                ws.undo_labels(),
-                ws.selected().is_some() && ws.tree().is_some_and(|t| !t.readonly),
-                ws.tree().is_some_and(|t| !t.readonly),
-                ws.tree().is_some(),
-                ws.busy(),
-            )
-        })
-        .unwrap_or(((None, None), false, false, false, false));
-    let recent = session::recent_trees();
-    let mut recent_items: Vec<MenuItem> = recent
-        .iter()
-        .map(|item| {
-            MenuItem::action(
-                item.name.clone(),
-                OpenRecent {
-                    path: item.path.clone(),
-                },
-            )
-        })
-        .collect();
-    if !recent_items.is_empty() {
-        recent_items.push(MenuItem::separator());
-    }
-    recent_items.push(MenuItem::action(tr("Clear Menu"), ClearRecent).disabled(recent.is_empty()));
-    cx.set_menus([
-        Menu::new("Saga").items([
-            MenuItem::action(tr("About Saga"), About),
-            MenuItem::separator(),
-            MenuItem::action(tr("Preferences…"), OpenPreferences),
-            MenuItem::separator(),
-            MenuItem::os_submenu(tr("Services"), SystemMenuType::Services),
-            MenuItem::separator(),
-            MenuItem::action(tr("Quit Saga"), Quit),
-        ]),
-        Menu::new(tr("File")).items([
-            MenuItem::action(tr("New Family Tree…"), NewTree),
-            MenuItem::action(tr("Open…"), OpenTree),
-            MenuItem::submenu(Menu::new(tr("Open Recent")).items(recent_items)),
-            MenuItem::separator(),
-            MenuItem::action(tr("Close"), CloseTree),
-            MenuItem::separator(),
-            MenuItem::action(tr("Rename Family Tree…"), RenameTree).disabled(!can_add || busy),
-            MenuItem::separator(),
-            MenuItem::action(tr("Import…"), ImportFile).disabled(busy),
-            MenuItem::action(tr("Export…"), ExportFile).disabled(!can_search || busy),
-        ]),
-        Menu::new(menu_label("_Edit")).items([
-            MenuItem::action(undo.clone().unwrap_or_else(|| tr("Undo")), Undo)
-                .disabled(undo.is_none()),
-            MenuItem::action(redo.clone().unwrap_or_else(|| tr("Redo")), Redo)
-                .disabled(redo.is_none()),
-            MenuItem::separator(),
-            MenuItem::action(tr("Add Person…"), AddPerson).disabled(!can_add),
-            MenuItem::action(tr("Edit Person…"), EditPerson).disabled(!can_delete),
-            MenuItem::action(tr("Add Event…"), AddEvent).disabled(!can_delete),
-            MenuItem::separator(),
-            MenuItem::action(tr("Delete Person…"), DeletePerson).disabled(!can_delete),
-            MenuItem::separator(),
-            MenuItem::action(menu_label("Set _Home Person"), SetHomePerson).disabled(!can_delete),
-            MenuItem::separator(),
-            MenuItem::action(tr("Search…"), Search).disabled(!can_search),
-        ]),
-        Menu::new(tr("View")),
-        Menu::new(menu_label("_Go")).items([
-            MenuItem::action(menu_label("_Back"), GoBack),
-            MenuItem::action(menu_label("_Forward"), GoForward),
-            MenuItem::separator(),
-            MenuItem::action(menu_label("_Home"), GoHome),
-        ]),
-        Menu::new(tr("Window")),
-        Menu::new(tr("Help")).items([MenuItem::action(tr("About Saga"), About)]),
-    ]);
 }
 
 /// What the start-up thread tells the interface.
@@ -512,15 +367,4 @@ pub fn open_main_window(
         cx.update(|cx| cx.global_mut::<SagaApp>().window = Some(handle));
         Ok(handle)
     })
-}
-
-/// A short error dialog in `window`.
-pub fn error_dialog(window: &mut gpui::Window, error: &OpenError, cx: &mut App) {
-    drop(window.prompt(
-        PromptLevel::Critical,
-        &error.title(),
-        Some(&error.message()),
-        &[tr("Close").as_str()],
-        cx,
-    ));
 }

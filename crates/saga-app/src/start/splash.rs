@@ -2,9 +2,8 @@
 //!
 //! Its design is the D0 mockup, approved by the user on 2026-12-21: a 560 × 340 card with rounded corners, the logo and the name, the version, the start-up step over an indeterminate bar (still when the system asks for reduced motion, which GPUI's animations respect), and the licence line.
 
-use std::time::Duration;
-
 use std::sync::Arc;
+use std::time::Duration;
 
 use gpui::{
     Animation, AnimationExt, App, Bounds, Context, FontWeight, Image, ImageFormat, Role,
@@ -89,7 +88,7 @@ pub fn open(cx: &mut App) -> Task<gpui::Result<WindowHandle<Splash>>> {
     cx.open_window(
         WindowOptions {
             window_bounds: Some(WindowBounds::Windowed(bounds)),
-            app_id: Some(crate::start::app::APP_ID.to_owned()),
+            app_id: Some(crate::start::APP_ID.to_owned()),
             titlebar: None,
             kind: WindowKind::PopUp,
             is_movable: false,

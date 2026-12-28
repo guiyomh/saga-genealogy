@@ -15,16 +15,13 @@ use saga_chart::tile;
 use saga_db::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::primaryobj::BasicPrimaryObject;
-use saga_reports::docgen::DocFormat;
-use saga_reports::docgen::PAPER_PORTRAIT;
 use saga_reports::docgen::graphdoc::GVOptions;
 use saga_reports::docgen::stylesheet::{StyleSheet, StyleSheetList};
+use saga_reports::docgen::{DocFormat, PAPER_PORTRAIT};
 use saga_reports::drawreport::chartstyle::ChartTexts;
-use saga_reports::drawreport::output::MosaicChoice;
-use saga_reports::drawreport::output::PaperChoice;
+use saga_reports::drawreport::output::{MosaicChoice, PaperChoice};
 use saga_reports::menu::{MenuOption, OptionKind};
-use saga_reports::registry::ReportClass;
-use saga_reports::registry::{self, PluginData};
+use saga_reports::registry::{self, PluginData, ReportClass};
 use saga_reports::report::book::BookItem;
 use saga_reports::report::constants::{CATEGORY_GRAPHVIZ, standalone_categories};
 use saga_reports::report::options::{OptionsClass, ReportOptions, report_collection};
@@ -370,14 +367,14 @@ pub struct ExportChoice {
 }
 
 impl ExportChoice {
-    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4; and A4 for Gramps' Letter until a paper is chosen, `crate::preferences::paper_chosen`) and its last orientation, no mosaic yet.
+    /// PDF, the report's last paper when it is one of [`PAPERS`] (else A4; and A4 for Gramps' Letter until a paper is chosen, `crate::settings::paper_chosen`) and its last orientation, no mosaic yet.
     pub fn of(form: &ReportForm) -> ExportChoice {
         let handler = form.options.handler.as_ref();
         let paper = handler
             .map(|h| h.paper_name.clone())
             .filter(|p| PAPERS.contains(&p.as_str()))
             // Gramps' first paper is Letter: Saga keeps it only once a paper was chosen.
-            .filter(|p| p != "Letter" || crate::preferences::paper_chosen())
+            .filter(|p| p != "Letter" || crate::settings::paper_chosen())
             .unwrap_or_else(|| PAPERS[0].to_owned());
         ExportChoice {
             format: DocFormat::Pdf,

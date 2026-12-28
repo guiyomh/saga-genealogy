@@ -12,13 +12,13 @@ use saga_db::DbGeneric;
 use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
-use crate::records::editor::chip;
 use crate::todo::components::item::{Do, item_actions, item_text};
 use crate::todo::model::{
     self, Group, Grouping, Item, Lists, Row, Tab, branch_name, count_label, level_choice,
     level_reached, level_rule,
 };
 use crate::ui::click::Navigate;
+use crate::ui::form::chip;
 use crate::ui::picture::icon;
 use crate::ui::text::{muted, text_action};
 use crate::ui::{colors, fonts, theme};
@@ -103,7 +103,7 @@ impl TodoView {
                 self.lists = Lists::default();
             }
         }
-        self.root = root.map(|root| crate::person::sheet::model::card(db, &root).name);
+        self.root = root.map(|root| crate::person::card::card(db, &root).name);
         if self.tab == Tab::Finish && self.board.wanted == Level::Sourced {
             self.tab = Tab::Find;
         }

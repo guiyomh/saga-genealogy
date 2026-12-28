@@ -4,25 +4,24 @@
 //!
 //! A query is words, all of which must match (and). A word matches when the object's text contains it, case and accents ignored; a word ending in `*` matches a word of the text that starts with it (`18*`: any year 18xx). A person's text holds their name, Gramps ID, and the type, year and place of their events, so `delorme lanvézec 18*` finds the Delormes with an event at Lanvézec in the 1800s. A query that is a Gramps ID also offers to go to that object. "Sounds like" matches the people's names by soundex (gramps/gen/soundex.py).
 
-use saga_model::person::Gender;
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::filters::{Error as FilterError, FilterList, GenericFilter, Namespace, Rule};
-
 use saga_calc::soundex::soundex;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventroletype::EventRoleType;
+use saga_model::person::Gender;
 use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
 
-use crate::i18n::{gramps, tr};
+use crate::i18n::{fold, gramps, tr};
 
 /// The kinds of objects searched, in the order the results show them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -88,45 +87,6 @@ pub struct SearchIndex {
     parents: HashMap<Handle, String>,
     /// How long the index took to build.
     pub built_in: Duration,
-}
-
-/// Lower case, accents removed: the form the index and the queries compare.
-pub fn fold(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    for c in text.chars() {
-        for c in c.to_lowercase() {
-            let base = match c {
-                'à' | 'á' | 'â' | 'ã' | 'ä' | 'å' | 'ā' | 'ă' | 'ą' => "a",
-                'æ' => "ae",
-                'ç' | 'ć' | 'ĉ' | 'ċ' | 'č' => "c",
-                'ď' | 'đ' => "d",
-                'è' | 'é' | 'ê' | 'ë' | 'ē' | 'ĕ' | 'ė' | 'ę' | 'ě' => "e",
-                'ĝ' | 'ğ' | 'ġ' | 'ģ' => "g",
-                'ĥ' | 'ħ' => "h",
-                'ì' | 'í' | 'î' | 'ï' | 'ĩ' | 'ī' | 'ĭ' | 'į' | 'ı' => "i",
-                'ĵ' => "j",
-                'ķ' => "k",
-                'ĺ' | 'ļ' | 'ľ' | 'ŀ' | 'ł' => "l",
-                'ñ' | 'ń' | 'ņ' | 'ň' => "n",
-                'ò' | 'ó' | 'ô' | 'õ' | 'ö' | 'ø' | 'ō' | 'ŏ' | 'ő' => "o",
-                'œ' => "oe",
-                'ŕ' | 'ŗ' | 'ř' => "r",
-                'ś' | 'ŝ' | 'ş' | 'š' => "s",
-                'ß' => "ss",
-                'ţ' | 'ť' | 'ŧ' => "t",
-                'ù' | 'ú' | 'û' | 'ü' | 'ũ' | 'ū' | 'ŭ' | 'ů' | 'ű' | 'ų' => "u",
-                'ŵ' => "w",
-                'ý' | 'ÿ' | 'ŷ' => "y",
-                'ź' | 'ż' | 'ž' => "z",
-                _ => {
-                    out.push(c);
-                    continue;
-                }
-            };
-            out.push_str(base);
-        }
-    }
-    out
 }
 
 fn year_of(date: &saga_date::date::Date) -> Option<i64> {

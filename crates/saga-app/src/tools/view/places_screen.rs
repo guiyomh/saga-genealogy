@@ -1,8 +1,10 @@
 //! The Tools section: "Normalise places".
 //!
-//! A part of [`ToolsView`], the Tools section (`tools_view.rs`), which says what it follows of Gramps; moved here whole.
+//! A part of [`ToolsView`], the Tools section (`tools/view.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::tools::components::parts::{banner, card, small};
+use crate::tools::model::places::link_span;
 
 impl ToolsView {
     /// "Normalise places": what is sent to Wikidata, Use only the answers kept, Preview, the lookup's progress, the numbers of what Apply writes, the hierarchy with its tick boxes, the places left alone, Copy the preview and Apply.
@@ -341,9 +343,10 @@ impl ToolsView {
                             .iter()
                             .filter(|p| p.start.is_some() || p.end.is_some())
                             .filter_map(|p| {
-                                plan.nodes.iter().find(|n| n.key == p.key).map(|parent| {
-                                    format!("{} {}", parent.name, tools::link_span(p))
-                                })
+                                plan.nodes
+                                    .iter()
+                                    .find(|n| n.key == p.key)
+                                    .map(|parent| format!("{} {}", parent.name, link_span(p)))
                             })
                             .collect();
                         if !dated.is_empty() {
