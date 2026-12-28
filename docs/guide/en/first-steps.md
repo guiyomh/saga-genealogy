@@ -26,7 +26,7 @@ On a person's sheet, the **Add…** button offers an event, a union, parents, an
 ![The Add menu of a sheet](../images/en/add-menu.webp)
 
 - **Parents**: choose **Parents**. Look for the father and mother among the people of the tree, or create them with **New person…**: their page opens, then brings you back to the union. An unknown parent stays empty.
-- **Brothers and sisters**: add them as children of that same family.
+- **Brothers and sisters**: add them as children of that same family. The children the father or the mother had in another union appear by themselves on the sheet, under **Other union of the father** or **Other union of the mother**.
 - **A spouse and children**: choose **Union**.
 
 In all three cases, the page of the union opens. To find it again later, click the pencil of the union, on the sheet of either spouse.

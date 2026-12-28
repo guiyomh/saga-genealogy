@@ -17,6 +17,7 @@ use crate::i18n::{gramps, tr};
 use crate::media::record_media::{RecordMedia, portrait, split_media};
 use crate::person::card::{PersonCard, card, card_of, with_symbols};
 use crate::person::home_link::sosa_number;
+use crate::person::sheet::half_siblings::{HalfSiblings, half_siblings};
 use crate::records::lines::{EventLine, MediaLine, citations, event_line};
 
 /// How well the vital events are sourced: the dots of the list and the badge of the sheet (Saga's addition).
@@ -159,6 +160,8 @@ pub struct PersonSheet {
     pub records: Vec<RecordMedia>,
     pub notes: Vec<String>,
     pub parents: Vec<ParentFamily>,
+    /// The children the person's parents had in other unions.
+    pub half_siblings: Vec<HalfSiblings>,
     pub unions: Vec<Union>,
     /// The families of the person's father, then mother, as children.
     pub grandparents: Vec<Grandparents>,
@@ -573,6 +576,7 @@ impl PersonSheet {
             records,
             notes,
             parents,
+            half_siblings: half_siblings(db, &person),
             unions,
             places: crate::places::place_map::person_places(db, &person),
         })
