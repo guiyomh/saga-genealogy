@@ -132,6 +132,7 @@ async fn an_event_without_a_source_is_searched(cx: &mut TestAppContext) {
         assert_ne!(panel.query(cx).scope, Scope::Life);
         assert_eq!(panel.event(), Some(handle.as_str()));
     });
+    assert!(bounds(&mut cx, "web-search-reminder").is_some());
     // Back to the whole life, with the names as typed.
     type_in(&mut cx, &ws, Field::Surname, "Moreau");
     click(&mut cx, "web-search-scope0");

@@ -24,7 +24,7 @@ Below:
 3. If you no longer expect to find it, tick **Not found**: the record goes to the bottom of the list.
 4. Click **Save**.
 
-To look for something else, such as a marriage contract, open the person's sheet and click **+ Search** in the panel **To do**. When the search is over, delete it.
+To look for something else, such as a marriage contract, open the person's sheet and click **+ Research note** in the panel **To do**. When the search is over, delete the note.
 
 Your searches are "To Do" notes attached to the person, or to the couple for a marriage. They stay in the tree, and Gramps reads them after an export.
 
@@ -39,7 +39,7 @@ The score, the list and the dots follow this choice. It is kept with the tree: e
 Saga opens in your browser a search already filled in on Filae, Geneanet or Retronews, and the page of the registers of the French department.
 
 1. On the sheet of a person, open the menu **•••**, then **Search on other sites…**. Or, beside "No source: to be researched", click **Search for this record ›**.
-2. Choose what you are looking for: the whole life, or the record of an event.
+2. Choose what you are looking for: the whole life, or the record of an event. **To recognise the record** recalls what the tree knows of it: the exact date and the place, the parents, the spouse. Nothing of this reminder is sent.
 3. Check **What the sites will receive**. Correct a field, or empty it so that it is not sent: a surname alone sometimes finds more than a full name.
 4. Click **Open ↗** beside a site.
 

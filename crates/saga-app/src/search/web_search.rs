@@ -18,6 +18,7 @@ use saga_model::sagatype::SagaType;
 use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::preferences::components::form::hint;
+use crate::search::web_search_reminder::Reminder;
 use crate::ui::date_input::{today, written_day};
 use crate::ui::form::{button, chip, label, link, text_input, value};
 use crate::ui::{fonts, theme};
@@ -35,7 +36,8 @@ pub struct WebSearch {
     person: Handle,
     /// Their name and years: "Élise Moreau, 1828–1899".
     who: String,
-    subjects: Vec<Subject>,
+    /// What can be searched, and what the tree knows of it.
+    subjects: Vec<(Subject, Reminder)>,
     /// The subject chosen, in `subjects`.
     chosen: usize,
     surname: Entity<InputState>,
@@ -110,7 +112,7 @@ impl WebSearch {
     pub fn new(
         person: Handle,
         who: String,
-        subjects: Vec<Subject>,
+        subjects: Vec<(Subject, Reminder)>,
         event: Option<&str>,
         dir: PathBuf,
         window: &mut Window,
@@ -120,12 +122,12 @@ impl WebSearch {
             .and_then(|event| {
                 subjects
                     .iter()
-                    .position(|s| s.event.as_deref() == Some(event))
+                    .position(|(s, _)| s.event.as_deref() == Some(event))
             })
             .unwrap_or_default();
         let query = subjects
             .get(chosen)
-            .map(|s| s.query.clone())
+            .map(|(s, _)| s.query.clone())
             .unwrap_or_default();
         let mut field = |text: &str| {
             let state = text_input(window, cx, text, String::new());
@@ -163,7 +165,12 @@ impl WebSearch {
     }
 
     fn subject(&self) -> Option<&Subject> {
-        self.subjects.get(self.chosen)
+        self.subjects.get(self.chosen).map(|(subject, _)| subject)
+    }
+
+    /// What the tree knows of the subject chosen; the sites do not receive it.
+    fn reminder(&self) -> Option<&Reminder> {
+        self.subjects.get(self.chosen).map(|(_, known)| known)
     }
 
     /// The event searched; `None` for the whole life.
@@ -226,21 +233,41 @@ impl WebSearch {
 
     /// The choice between the whole life and its events.
     fn render_scopes(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let chips = self.subjects.iter().enumerate().map(|(i, subject)| {
-            let text = match &subject.kind {
-                None => tr("Whole life"),
-                Some(kind) => format!("{kind} {}", subject.query.from).trim().to_owned(),
-            };
-            let id = format!("web-search-scope{i}");
-            chip(id.clone(), text, i == self.chosen)
-                .debug_selector(move || id.clone())
-                .on_click(cx.listener(move |this, _, window, cx| this.choose(i, window, cx)))
-        });
+        let chips = self
+            .subjects
+            .iter()
+            .enumerate()
+            .map(|(i, (subject, known))| {
+                let text = match &subject.kind {
+                    None => tr("Whole life"),
+                    Some(kind) => format!("{kind} {}", known.year).trim().to_owned(),
+                };
+                let id = format!("web-search-scope{i}");
+                chip(id.clone(), text, i == self.chosen)
+                    .debug_selector(move || id.clone())
+                    .on_click(cx.listener(move |this, _, window, cx| this.choose(i, window, cx)))
+            });
         div()
             .flex()
             .flex_wrap()
             .gap_2()
             .children(chips.collect::<Vec<_>>())
+    }
+
+    /// What the tree knows of the record, to recognise it on a site; apart from the fields, as it is not sent.
+    fn render_reminder(&self) -> Option<impl IntoElement> {
+        let known = self.reminder().filter(|known| !known.lines.is_empty())?;
+        let lines = known.lines.iter().map(|line| div().child(line.clone()));
+        Some(
+            div()
+                .debug_selector(|| "web-search-reminder".to_owned())
+                .flex()
+                .flex_col()
+                .gap_1()
+                .text_size(px(14.))
+                .child(label(tr("To recognise the record (not sent)")))
+                .children(lines),
+        )
     }
 
     /// "What the sites receive": the fields.
@@ -547,6 +574,7 @@ impl Render for WebSearch {
             .flex_col()
             .gap_3p5()
             .child(self.render_scopes(cx))
+            .children(self.render_reminder())
             .child(self.render_fields());
         match &self.store {
             Ok(store) => {

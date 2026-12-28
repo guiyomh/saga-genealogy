@@ -149,7 +149,7 @@ impl Workspace {
         event.media_list.into_iter().find_map(|r| r.r#ref)
     }
 
-    /// "+ Search" of the sheet: something else to look for about the person.
+    /// "+ Research note" of the sheet: something else to look for about the person.
     pub fn new_search(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
         let subject = self
             .tree

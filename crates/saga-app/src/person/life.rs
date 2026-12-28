@@ -197,7 +197,7 @@ fn year(date: &Date) -> String {
 }
 
 /// The other spouse of a family.
-fn spouse_of<'a>(family: &'a Family, person: &str) -> Option<&'a Handle> {
+pub(crate) fn spouse_of<'a>(family: &'a Family, person: &str) -> Option<&'a Handle> {
     if family.get_father_handle().map(String::as_str) == Some(person) {
         family.get_mother_handle()
     } else {
