@@ -66,11 +66,13 @@ Cette fenêtre et la page de la personne offrent les mêmes champs pour un évè
 
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 
-- **verte** : tout l'état civil (naissance, baptême, mariage, décès, inhumation) a une source ;
+- **verte** : ses actes de naissance, de mariage et de décès ont tous une source ;
 - **jaune** : une partie seulement ;
 - **rouge** : aucune source, tout reste à rechercher.
 
-Sur la fiche, l'encart placé sous les boutons donne le détail, acte par acte. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches ; cochez **Avec l'histoire** pour y voir [les guerres et les épidémies que la personne a traversées](ranger-apres-import.md#voir-lhistoire-quune-personne-a-traversée).
+Un baptême vaut pour l'acte de naissance, une inhumation pour l'acte de décès. Vous pouvez être plus exigeant, et attendre aussi l'image ou la transcription : voyez [Suivre les actes à trouver](actes-et-medias.md#suivre-les-actes-à-trouver).
+
+Sur la fiche, une étiquette à côté du numéro Sosa dit combien d'actes sont complets, et le panneau **À faire** nomme ceux qui manquent. Un clic sur son titre le replie ou le déplie. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches ; cochez **Avec l'histoire** pour y voir [les guerres et les épidémies que la personne a traversées](ranger-apres-import.md#voir-lhistoire-quune-personne-a-traversée).
 
 ## Trouver son chemin
 
@@ -83,6 +85,7 @@ Le menu de gauche mène à chaque partie de l'arbre.
 | **Arbre** | Parcourir les ascendants en image |
 | **Évènements**, **Lieux**, **Sources**, **Media**, **Notes** | Retrouver et corriger tout ce que contient l'arbre |
 | **Recherche** | Chercher partout à la fois |
+| **À faire** | Voir les actes qu'il reste à trouver, et [noter vos recherches](actes-et-medias.md#suivre-les-actes-à-trouver) |
 | **Import et export** | Faire entrer ou sortir un arbre |
 | **Rapports** | Imprimer des arbres, des fiches et des livres |
 | **Outils** | Chercher les doublons, ranger, vérifier |

@@ -471,7 +471,7 @@ impl Workspace {
             .into_any_element()
     }
 
-    /// The caption "Civil status" over the one-line segmented filter of D1: Complete, Partial, Without source, each with its light. It is also the legend of the list's lights.
+    /// The caption "Records" over the one-line segmented filter of D1: Complete, Partial, Without source, each with its light. It is also the legend of the list's lights.
     fn render_sourcing_filter(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let current = self.sourcing_filter;
         let segment = |sourcing: Sourcing, label: String, first: bool| {
@@ -517,13 +517,13 @@ impl Workspace {
                     .text_size(px(10.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::MUTED))
-                    .child(tr("Civil status").to_uppercase()),
+                    .child(tr("Records").to_uppercase()),
             )
             .child(
                 div()
                     .id("sourcing-filter")
                     .role(Role::RadioGroup)
-                    .aria_label(tr("Civil status"))
+                    .aria_label(tr("Records"))
                     .flex()
                     .rounded(px(9.))
                     .border_1()
@@ -533,7 +533,7 @@ impl Workspace {
                     .text_size(px(12.))
                     .text_color(rgb(theme::INK))
                     .child(segment(Sourcing::Complete, tr("Complete"), true))
-                    .child(segment(Sourcing::Partial, tr("Partial"), false))
+                    .child(segment(Sourcing::Partial, tr("Partly"), false))
                     .child(segment(Sourcing::None, tr("Without source"), false)),
             )
     }
@@ -1041,6 +1041,28 @@ impl Workspace {
                                 cx.notify();
                             }))
                         });
+                        let writable =
+                            self.tree.as_ref().is_some_and(|t| !t.readonly) && locked.is_none();
+                        let todo_act = |what: Do, item: &Item| -> Option<Navigate> {
+                            if !writable && what != Do::Search {
+                                return None;
+                            }
+                            let (person, item) = (person.clone(), item.clone());
+                            Some(Box::new(cx.listener(
+                                move |this: &mut Self, _, window, cx| {
+                                    this.todo_do(what, &person, &item, window, cx)
+                                },
+                            )))
+                        };
+                        let todo_add = writable.then(|| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.new_search(&person, window, cx)
+                            }))
+                        });
+                        let toggle_todo: Navigate = Box::new(
+                            cx.listener(|this: &mut Self, _, _, cx| this.toggle_sheet_todo(cx)),
+                        );
                         let toggle_family: Navigate =
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.sheet_with_family = !this.sheet_with_family;
@@ -1080,8 +1102,6 @@ impl Workspace {
                         let thumb = |line: &sheet::MediaLine| {
                             document::sheet_thumb(paths.as_ref()?, &self.thumbs, line)
                         };
-                        let writable =
-                            self.tree.as_ref().is_some_and(|t| !t.readonly) && locked.is_none();
                         let open = Self::media_open(|i| sheet.viewer(i), Some(person.clone()), cx);
                         let media = MediaNav {
                             thumb: &thumb,
@@ -1102,6 +1122,12 @@ impl Workspace {
                                 toggle_more: &toggle_more,
                                 more,
                                 locked: locked.is_some(),
+                                todo: TodoFrame {
+                                    open: self.sheet_todo_open,
+                                    toggle: toggle_todo,
+                                    act: &todo_act,
+                                    add: todo_add,
+                                },
                                 with_family: self.sheet_with_family,
                                 toggle_family,
                                 history: HistoryFrame {

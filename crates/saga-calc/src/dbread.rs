@@ -206,6 +206,12 @@ pub trait ReadDb {
         self.proxied_db().and_then(ReadDb::get_dbname)
     }
 
+    /// A setting the tree keeps beside its objects (`DbGeneric::get_metadata`), null when it has none; a proxy gives the one of the database it wraps. A Saga addition.
+    fn tree_setting(&self, key: &str) -> Value {
+        self.proxied_db()
+            .map_or(Value::Null, |db| db.tree_setting(key))
+    }
+
     /// `get_family_bookmarks().get()`: the bookmarked families.
     fn get_family_bookmarks(&self) -> Vec<Handle>;
 
@@ -440,6 +446,10 @@ impl ReadDb for DbGeneric {
 
     fn get_default_handle(&self) -> Option<Handle> {
         DbGeneric::get_default_handle(self)
+    }
+
+    fn tree_setting(&self, key: &str) -> Value {
+        self.get_metadata(key, Value::Null)
     }
 
     fn get_bookmarks(&self) -> Vec<Handle> {

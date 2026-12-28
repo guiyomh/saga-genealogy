@@ -22,9 +22,9 @@ pub fn sourcing_color(sourcing: Sourcing) -> u32 {
 /// What a sourcing level means, for the screen reader and the badge.
 pub fn sourcing_label(sourcing: Sourcing) -> String {
     match sourcing {
-        Sourcing::Complete => tr("Civil status complete and sourced"),
-        Sourcing::Partial => tr("Civil status partly sourced"),
-        Sourcing::None => tr("Civil status without source"),
+        Sourcing::Complete => tr("Records complete"),
+        Sourcing::Partial => tr("Records in progress"),
+        Sourcing::None => tr("Records without a source"),
     }
 }
 

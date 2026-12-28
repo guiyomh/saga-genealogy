@@ -54,6 +54,7 @@ impl Workspace {
                 .filter_map(|row| Some((row.row.handle.clone(), label(&row.row.handle)?)))
                 .collect(),
             readonly: tree.readonly,
+            records: crate::preferences::records::Levels::of(&tree.db),
             example: tree
                 .db
                 .get_default_handle()
@@ -106,6 +107,7 @@ impl Workspace {
                 }
             }
             PreferencesEvent::SetHome(handle) => self.set_home_person(&handle, cx),
+            PreferencesEvent::RecordLevel(level) => self.set_record_level(level, cx),
             PreferencesEvent::NameFormats(formats) => {
                 if self.only_at_host(cx) {
                     return;

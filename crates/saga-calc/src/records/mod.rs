@@ -1,0 +1,281 @@
+//! How far the records of a person have been found and kept: Saga's own (`port/notes.md`, "Records to find"; the user's design of 2026-12-28), Gramps has nothing like it.
+//!
+//! Three records are expected of a person: the birth or the baptism, each marriage, and the death or the burial unless they may be alive. Each reaches a [`Level`], and the tree keeps the one from which the user calls a record complete ([`wanted`]). The lights of the people ([`crate::sourcing`]), the score and the lists of what is left to do ([`score`]) all follow it, and [`search`] reads where the user has looked.
+
+pub mod score;
+pub mod search;
+
+use saga_model::attribute::AttributeRoot;
+use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::family::Family;
+use saga_model::familyreltype::FamilyRelType;
+use saga_model::mediaref::MediaRef;
+use saga_model::notetype::NoteType;
+use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
+use saga_model::srcattribute::SrcAttribute;
+
+use crate::ReadDb;
+use crate::remotemedia::is_remote;
+use crate::sourcing::{Vital, vital_events};
+use crate::utils_db::get_marriage_or_fallback;
+use crate::websearch::searchable;
+
+/// The key of the wanted level among the settings of a tree.
+pub const LEVEL_KEY: &str = saga_db::changes::RECORD_LEVEL_KEY;
+
+/// How far a record has got; each level holds the ones before it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
+pub enum Level {
+    /// The event has a citation.
+    #[default]
+    Sourced,
+    /// And an image of it is kept on this computer, not only at a web address.
+    Image,
+    /// And it is transcribed.
+    Transcribed,
+    /// And the user says that everyone it names is identified: Saga cannot know it.
+    People,
+}
+
+impl Level {
+    pub const ALL: [Level; 4] = [
+        Level::Sourced,
+        Level::Image,
+        Level::Transcribed,
+        Level::People,
+    ];
+
+    /// The word the settings of a tree keep.
+    pub fn key(self) -> &'static str {
+        match self {
+            Level::Sourced => "sourced",
+            Level::Image => "image",
+            Level::Transcribed => "transcribed",
+            Level::People => "people",
+        }
+    }
+
+    pub fn from_key(key: &str) -> Option<Level> {
+        Level::ALL.into_iter().find(|level| level.key() == key)
+    }
+
+    /// The level after this one.
+    pub fn next(self) -> Option<Level> {
+        Level::ALL.into_iter().find(|level| *level > self)
+    }
+}
+
+/// The level from which a record is complete in this tree.
+pub fn wanted(db: &dyn ReadDb) -> Level {
+    db.tree_setting(LEVEL_KEY)
+        .as_str()
+        .and_then(Level::from_key)
+        .unwrap_or_default()
+}
+
+/// Which record of a life.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub enum Act {
+    /// The birth, or the baptism.
+    Birth,
+    Marriage,
+    /// The death, or the burial.
+    Death,
+}
+
+/// A text Saga writes in the tree and reads again: in English and in French, so that a tree is read whatever the language it was written in.
+pub struct Word {
+    pub en: &'static str,
+    pub fr: &'static str,
+}
+
+impl Word {
+    pub fn is(&self, text: &str) -> bool {
+        let text = text.trim().to_lowercase();
+        text == self.en.to_lowercase() || text == self.fr.to_lowercase()
+    }
+}
+
+/// The attribute of a citation whose record names only people who are identified.
+pub const PEOPLE_IDENTIFIED: Word = Word {
+    en: "People identified",
+    fr: "Personnes identifiées",
+};
+
+/// The attribute of a citation that does without a level; its value says which ([`level_word`]).
+pub const NOT_NEEDED: Word = Word {
+    en: "Not needed",
+    fr: "Pas nécessaire",
+};
+
+/// The value of [`NOT_NEEDED`] for a level.
+pub fn level_word(level: Level) -> Word {
+    match level {
+        Level::Sourced => Word {
+            en: "Source",
+            fr: "Source",
+        },
+        Level::Image => Word {
+            en: "Image",
+            fr: "Image",
+        },
+        Level::Transcribed => Word {
+            en: "Transcription",
+            fr: "Transcription",
+        },
+        Level::People => Word {
+            en: "People named",
+            fr: "Personnes citées",
+        },
+    }
+}
+
+/// Whether an attribute says that a citation does without `level`, or has it.
+pub fn grants(attribute: &SrcAttribute, level: Level) -> bool {
+    let kind = attribute.get_type().xml_str();
+    (NOT_NEEDED.is(&kind) && level_word(level).is(attribute.get_value()))
+        || (level == Level::People && PEOPLE_IDENTIFIED.is(&kind))
+}
+
+/// A record expected of a person, and the events of the tree it is about.
+#[derive(Debug, Clone)]
+pub struct Expected {
+    pub act: Act,
+    /// The family of a marriage.
+    pub family: Option<Handle>,
+    /// The birth then the baptism, the death then the burial; none when the tree has nothing yet.
+    pub events: Vec<Event>,
+}
+
+/// How far a record has got, and by which citation.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Reached {
+    /// `None` without a source.
+    pub level: Option<Level>,
+    /// The event and the citation that got the furthest.
+    pub event: Option<Handle>,
+    pub citation: Option<Handle>,
+}
+
+impl Expected {
+    /// How far it has got, looking no further than `most`: the lights of a long list only read what they need.
+    pub fn reached(&self, db: &dyn ReadDb, most: Level) -> Reached {
+        let mut best = Reached {
+            event: self.events.first().and_then(|event| event.handle.clone()),
+            ..Reached::default()
+        };
+        for event in &self.events {
+            for handle in &event.citation_list {
+                let level = citation_level(db, event, handle, most);
+                if best.level.is_none_or(|known| level > known) {
+                    best = Reached {
+                        level: Some(level),
+                        event: event.handle.clone(),
+                        citation: Some(handle.clone()),
+                    };
+                }
+            }
+        }
+        best
+    }
+}
+
+fn citation_level(db: &dyn ReadDb, event: &Event, handle: &str, most: Level) -> Level {
+    let mut level = Level::Sourced;
+    if most == level {
+        return level;
+    }
+    let Ok(citation) = db.get_citation_from_handle(handle) else {
+        return level;
+    };
+    while let Some(next) = level.next().filter(|next| *next <= most) {
+        let has = citation.attribute_list.iter().any(|a| grants(a, next))
+            || match next {
+                Level::Image => has_image(db, event, &citation),
+                Level::Transcribed => has_transcription(db, event, &citation),
+                Level::Sourced | Level::People => false,
+            };
+        if !has {
+            break;
+        }
+        level = next;
+    }
+    level
+}
+
+/// The media of a record: those of its citation, and those the user put on the event itself.
+fn media<'a>(event: &'a Event, citation: &'a Citation) -> impl Iterator<Item = &'a str> {
+    citation
+        .media_list
+        .iter()
+        .chain(&event.media_list)
+        .filter_map(|r: &MediaRef| r.r#ref.as_deref())
+}
+
+fn has_image(db: &dyn ReadDb, event: &Event, citation: &Citation) -> bool {
+    media(event, citation)
+        .filter_map(|handle| db.get_media_from_handle(handle).ok())
+        .any(|media| !media.path.is_empty() && !is_remote(&media.path))
+}
+
+/// A note of type Transcript on an image of the record, or on its citation.
+fn has_transcription(db: &dyn ReadDb, event: &Event, citation: &Citation) -> bool {
+    let transcript = |notes: &[Handle]| {
+        notes
+            .iter()
+            .filter_map(|handle| db.get_note_from_handle(handle).ok())
+            .any(|note| note.get_type().value() == NoteType::TRANSCRIPT)
+    };
+    transcript(&citation.note_list)
+        || media(event, citation)
+            .filter_map(|handle| db.get_media_from_handle(handle).ok())
+            .any(|media| transcript(&media.note_list))
+}
+
+/// Whether a record of marriage is expected of a couple: not of one the tree says unmarried, unless it has a marriage all the same.
+fn marriage(db: &dyn ReadDb, handle: &str, family: &Family) -> Option<Expected> {
+    let event = get_marriage_or_fallback(db, family, None)
+        .ok()
+        .flatten()
+        .map(|found| found.event);
+    let couple = family.father_handle.is_some() && family.mother_handle.is_some();
+    let expected = couple && family.r#type.value() != FamilyRelType::UNMARRIED;
+    (event.is_some() || expected).then(|| Expected {
+        act: Act::Marriage,
+        family: Some(handle.to_owned()),
+        events: event.into_iter().collect(),
+    })
+}
+
+/// The records expected of a person: the birth, the marriages, the death.
+pub fn expected(db: &dyn ReadDb, person: &Person) -> Vec<Expected> {
+    let (mut birth, mut death) = (Vec::new(), Vec::new());
+    for (vital, event) in vital_events(db, person) {
+        match vital {
+            Vital::Birth | Vital::Baptism => birth.push(event),
+            Vital::Death | Vital::Burial => death.push(event),
+            Vital::Marriage => {}
+        }
+    }
+    let mut records = vec![Expected {
+        act: Act::Birth,
+        family: None,
+        events: birth,
+    }];
+    for handle in &person.family_list {
+        if let Ok(family) = db.get_family_from_handle(handle) {
+            records.extend(marriage(db, handle, &family));
+        }
+    }
+    if !death.is_empty() || searchable(db, person) {
+        records.push(Expected {
+            act: Act::Death,
+            family: None,
+            events: death,
+        });
+    }
+    records
+}

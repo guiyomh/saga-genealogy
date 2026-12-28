@@ -162,6 +162,7 @@ impl Workspace {
             self.association_form = None;
             self.relationship = None;
             self.web_search = None;
+            self.todo_dialog = None;
             self.sheet_scroll.set_offset(gpui::Point::default());
         }
         if self.selected.as_deref() != Some(handle) {

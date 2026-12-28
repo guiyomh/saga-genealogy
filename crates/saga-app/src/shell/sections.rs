@@ -221,6 +221,12 @@ impl Workspace {
                 self.tree_view
                     .update(cx, |view, cx| view.set_pedigree(pedigree, cx));
             }
+            Section::Todo => {
+                let writable = !tree.readonly;
+                self.todo
+                    .update(cx, |view, cx| view.load(&tree.db, writable, cx));
+                log::debug!("records read in {} ms", started.elapsed().as_millis());
+            }
             section if section.is_list() => {
                 if let Some(view) = self.lists.get(&section) {
                     let writable = !tree.readonly;

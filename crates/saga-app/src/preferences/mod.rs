@@ -3,6 +3,7 @@
 //! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Two more panels, Saga additions, install the model that reads records (`crate::media::reading_model`) and hold the search sites (`crate::search::web_search_sites`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
 
 mod page;
+pub(crate) mod records;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
@@ -20,6 +21,7 @@ use crate::records::editor::{chip, matches, text_input, value};
 use crate::ui::{fonts, theme};
 
 pub use page::Page;
+pub use records::{set_sheet_todo_open, sheet_todo_open};
 
 /// The panels: Gramps', in its order, with its "Data" panel in two (what is shown, what is entered) and the backups apart from the tree; then Saga's. Each is a part of a [`Page`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -28,6 +30,8 @@ pub enum Panel {
     Input,
     General,
     FamilyTree,
+    /// Saga: from which level a record is complete (`records`).
+    Records,
     Backups,
     Import,
     Limits,
@@ -44,11 +48,12 @@ pub enum Panel {
 }
 
 impl Panel {
-    pub const ALL: [Panel; 15] = [
+    pub const ALL: [Panel; 16] = [
         Panel::Data,
         Panel::Input,
         Panel::General,
         Panel::FamilyTree,
+        Panel::Records,
         Panel::Backups,
         Panel::Import,
         Panel::Limits,
@@ -69,6 +74,7 @@ impl Panel {
             Panel::Input => "Input Options",
             Panel::General => "General",
             Panel::FamilyTree => "Family Tree",
+            Panel::Records => "Records to find",
             Panel::Backups => "Backup Management",
             Panel::Import => "Import",
             Panel::Limits => "Limits",
@@ -90,6 +96,7 @@ impl Panel {
             Panel::Input => "input",
             Panel::General => "general",
             Panel::FamilyTree => "tree",
+            Panel::Records => "records",
             Panel::Backups => "backups",
             Panel::Import => "import",
             Panel::Limits => "limits",
@@ -402,6 +409,7 @@ fn saga_manager() -> saga_calc::configmanager::SharedManager {
         let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
         let _ = m.register("preferences.language", "");
         let _ = m.register("interface.sheet-with-history", false);
+        let _ = m.register(records::SHEET_OPEN, true);
         let _ = m.register("preferences.date-format-chosen", false);
         let _ = m.register("preferences.paper-chosen", false);
         if FILE.load(Ordering::Relaxed) {
@@ -531,6 +539,7 @@ pub struct TreeInfo {
     /// The tree's people, to change the home person.
     pub people: Vec<(Handle, String)>,
     pub readonly: bool,
+    pub records: records::Levels,
     /// The home person's primary name: the example of the name format editor.
     pub example: Option<saga_model::name::Name>,
 }
@@ -544,6 +553,8 @@ pub enum PreferencesEvent {
     /// The ID formats changed: the open tree takes them (`update_gendb`).
     Prefixes,
     SetHome(Handle),
+    /// The level from which a record is complete.
+    RecordLevel(saga_calc::records::Level),
     /// The base media path, or `None` to clear it.
     MediaPath(Option<String>),
     /// "Choose…" of the base media path.
@@ -1720,6 +1731,14 @@ impl Render for Preferences {
                 Panel::Input => self.render_input(cx),
                 Panel::General => self.render_general(cx),
                 Panel::FamilyTree => self.render_tree(cx),
+                Panel::Records => {
+                    let tree = self.tree.as_ref();
+                    records::panel(
+                        tree.map(|t| &t.records),
+                        tree.is_none_or(|t| t.readonly),
+                        cx,
+                    )
+                }
                 Panel::Backups => self.render_backups(cx),
                 Panel::Limits | Panel::IdFormats | Panel::Researcher | Panel::Text => {
                     self.render_fields(panel)

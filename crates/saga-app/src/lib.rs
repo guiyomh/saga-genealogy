@@ -22,6 +22,7 @@ pub mod session;
 pub mod sharing;
 pub mod shell;
 pub mod start;
+pub mod todo;
 pub mod tools;
 pub mod tree;
 pub mod ui;

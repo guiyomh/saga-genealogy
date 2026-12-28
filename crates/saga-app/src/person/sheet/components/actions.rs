@@ -7,6 +7,7 @@ use gpui::{AnyElement, Bounds, Pixels};
 use saga_model::baseobj::Handle;
 
 use crate::person::history;
+use crate::person::sheet::components::todo::TodoFrame;
 use crate::ui::click::{MouseDownOut, Navigate};
 use crate::ui::tags::TagMarks;
 
@@ -62,6 +63,8 @@ pub struct SheetFrame<'a> {
     pub more: Option<MouseDownOut>,
     /// Someone else is editing the person: "Edit" and "Add…" are shown, but closed.
     pub locked: bool,
+    /// The panel "To do".
+    pub todo: TodoFrame<'a>,
     /// Whether the life shows the events of the close family, and what changes it.
     pub with_family: bool,
     pub toggle_family: Navigate,

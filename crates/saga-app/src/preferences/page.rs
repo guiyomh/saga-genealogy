@@ -69,7 +69,12 @@ impl Page {
             Page::General => &[Panel::General, Panel::Backups],
             Page::Display => &[Panel::Data, Panel::Symbols, Panel::Colors],
             Page::Entry => &[Panel::Input],
-            Page::Tree => &[Panel::FamilyTree, Panel::Researcher, Panel::IdFormats],
+            Page::Tree => &[
+                Panel::FamilyTree,
+                Panel::Records,
+                Panel::Researcher,
+                Panel::IdFormats,
+            ],
             Page::Reading => &[Panel::Reading],
             Page::Sites => &[Panel::Sites],
             Page::Advanced => &[Panel::Limits, Panel::Text, Panel::Warnings, Panel::Import],

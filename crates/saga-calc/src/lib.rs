@@ -28,6 +28,7 @@ pub mod proxy;
 pub mod pyconv;
 pub mod pyvalue;
 pub mod recordnumber;
+pub mod records;
 pub mod relationship;
 pub mod remotemedia;
 pub mod sagalocale;

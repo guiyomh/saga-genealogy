@@ -2,6 +2,38 @@
 
 [Guide](README.md) · [English](../en/records-and-media.md)
 
+## Suivre les actes à trouver
+
+**À faire**, dans le menu de gauche, dit où en est la preuve de votre arbre.
+
+![Les actes à trouver](../images/fr/todo.webp)
+
+En haut, le score est la part des actes complets parmi ceux de vos ancêtres directs, à partir de la souche : la naissance, chaque mariage et le décès. Le décès d'une personne qui peut être en vie n'est pas demandé. À droite, chaque branche a son propre score ; cliquez sur l'une d'elles pour ne voir que ses actes.
+
+En dessous :
+
+- **À chercher** liste les actes sans source, les générations les plus proches d'abord. **Chercher ›** ouvre [la recherche de cet acte sur d'autres sites](#chercher-un-acte-sur-dautres-sites) ;
+- **À compléter** liste les actes sourcés auxquels il manque l'image, la transcription ou les personnes. Cet onglet n'apparaît que si vous demandez plus qu'une source. **Pas nécessaire** dispense un acte de cette étape ;
+- **Mes recherches** rassemble ce que vous avez noté ;
+- **Lignées qui s'arrêtent** nomme les ancêtres dont un parent est inconnu.
+
+### Noter où vous avez cherché
+
+1. Cliquez sur **Noter** à côté de l'acte, dans **À faire** ou sur la fiche de la personne.
+2. Écrivez le registre ou le site consulté, et ce qu'il a donné, puis **Ajouter**. Saga garde le jour.
+3. Si vous ne pensez plus le trouver, cochez **Introuvable** : l'acte passe en bas de la liste.
+4. Cliquez sur **Enregistrer**.
+
+Pour chercher autre chose, comme un contrat de mariage, ouvrez la fiche de la personne et cliquez sur **+ Recherche** dans le panneau **À faire**. Une fois la recherche finie, supprimez-la.
+
+Vos recherches sont des notes « À faire » attachées à la personne, ou au couple pour un mariage. Elles restent dans l'arbre, et Gramps les lit après un export.
+
+### Choisir quand un acte est complet
+
+Au départ, une source suffit. Cliquez sur **Changer** sous le score, ou ouvrez les Préférences, page **Cet arbre**, **Suivi des actes** : vous pouvez demander aussi l'image téléchargée, puis la transcription, puis les personnes identifiées. Saga ne peut pas savoir si toutes les personnes citées dans un acte sont identifiées : c'est vous qui le cochez.
+
+Le score, la liste et les pastilles suivent ce choix. Il est gardé avec l'arbre : tous ceux qui le partagent voient le même score.
+
 ## Chercher un acte sur d'autres sites
 
 Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Filae, Geneanet ou Retronews, et la page des registres du département.

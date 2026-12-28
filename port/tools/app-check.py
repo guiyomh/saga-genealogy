@@ -23,7 +23,7 @@ SRC = ROOT / "crates/saga-app/src"
 KNOWN = Path(__file__).with_name("app-known.txt")
 ROOT_FILES = {"lib.rs", "main.rs", "background.rs", "callman.rs", "failure.rs", "i18n.rs", "session.rs"}
 # The folders of `src`. A new subject is added here and in docs/architecture.md.
-SUBJECTS = {"family", "media", "person", "places", "preferences", "records", "reports", "search", "sharing", "start", "tools", "tree"}
+SUBJECTS = {"family", "media", "person", "places", "preferences", "records", "reports", "search", "sharing", "start", "todo", "tools", "tree"}
 FOLDERS = SUBJECTS | {"shell", "ui"}
 COMMENT = re.compile(r"^[ \t]*//.*$", re.MULTILINE)
 GPUI = re.compile(r"\bgpui(_component|_platform)?\b")

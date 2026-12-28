@@ -1,4 +1,4 @@
-//! How well the civil status of a person is sourced: Saga's own (`port/notes.md`, M7 and M8), Gramps has nothing like it. The lights of the person list, the badge of the person sheet and the lights of the fan chart all follow this rule.
+//! How well the civil status of a person is sourced: Saga's own (`port/notes.md`, M7, M8 and "Records to find"), Gramps has nothing like it. The lights of the person list, the badge of the person sheet and the lights of the fan chart all follow this rule.
 
 use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
@@ -7,26 +7,29 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
+use crate::records::{self, Level};
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
 
 /// How well the vital events are sourced.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Sourcing {
-    /// Every vital event the tree holds has a citation.
+    /// Every record expected of the person has reached the level the tree wants ([`records::wanted`]).
     Complete,
-    /// Some have one.
+    /// At least one has a source.
     Partial,
-    /// None has one, or there is no vital event.
+    /// None has one.
     None,
 }
 
 impl Sourcing {
-    /// The sourcing of `total` vital events, `cited` of which have a citation.
-    pub fn of_counts(cited: usize, total: usize) -> Sourcing {
-        match cited {
-            0 => Sourcing::None,
-            c if c == total => Sourcing::Complete,
-            _ => Sourcing::Partial,
+    /// The light of records that have reached these levels.
+    pub fn of_levels(levels: &[Option<Level>], wanted: Level) -> Sourcing {
+        if levels.iter().all(Option::is_none) {
+            Sourcing::None
+        } else if levels.iter().all(|level| *level >= Some(wanted)) {
+            Sourcing::Complete
+        } else {
+            Sourcing::Partial
         }
     }
 }
@@ -87,12 +90,12 @@ pub fn vital_events(db: &dyn ReadDb, person: &Person) -> Vec<(Vital, Event)> {
 
 /// The civil status sourcing of a person.
 pub fn sourcing(db: &dyn ReadDb, person: &Person) -> Sourcing {
-    let vitals = vital_events(db, person);
-    let cited = vitals
+    let wanted = records::wanted(db);
+    let levels: Vec<Option<Level>> = records::expected(db, person)
         .iter()
-        .filter(|(_, e)| !e.citation_list.is_empty())
-        .count();
-    Sourcing::of_counts(cited, vitals.len())
+        .map(|record| record.reached(db, wanted).level)
+        .collect();
+    Sourcing::of_levels(&levels, wanted)
 }
 
 #[cfg(test)]
@@ -100,10 +103,19 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_lights_follow_the_cited_events() {
-        assert_eq!(Sourcing::of_counts(0, 0), Sourcing::None);
-        assert_eq!(Sourcing::of_counts(0, 2), Sourcing::None);
-        assert_eq!(Sourcing::of_counts(1, 2), Sourcing::Partial);
-        assert_eq!(Sourcing::of_counts(2, 2), Sourcing::Complete);
+    fn the_lights_follow_the_wanted_level() {
+        use Level::{Image, Sourced};
+        let light = Sourcing::of_levels;
+        assert_eq!(light(&[], Sourced), Sourcing::None);
+        assert_eq!(light(&[None, None], Sourced), Sourcing::None);
+        assert_eq!(light(&[Some(Sourced), None], Sourced), Sourcing::Partial);
+        assert_eq!(
+            light(&[Some(Sourced), Some(Image)], Sourced),
+            Sourcing::Complete
+        );
+        assert_eq!(
+            light(&[Some(Sourced), Some(Image)], Image),
+            Sourcing::Partial
+        );
     }
 }

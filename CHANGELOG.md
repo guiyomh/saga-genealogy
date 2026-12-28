@@ -4,6 +4,13 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **To do**, in the menu on the left, tells how much of your tree is proven: a score for your direct ancestors and for each branch, the birth, marriage and death records still to be found, the nearest generations first, and the lines that stop. **Search for it ›** opens the search for that record on other sites, already filled in.
+- **Write a note** keeps where you have looked and what it gave, with the day. A record marked **Not found** goes to the bottom of the list. On a person's sheet, the panel **To do** shows the same records, and **+ Search** adds anything else you look for about them. These notes are "To Do" notes of the tree: Gramps reads them after an export.
+- **You choose when a record is complete**: sourced, with its image downloaded, transcribed, or with its people identified. The choice is in the Preferences, on the **This tree** page, and is kept with the tree.
+- The dots of the list of people, and those of the printed charts, follow this choice. They now count the birth, marriage and death records that are missing from the tree too, a baptism or a burial standing for the record of a birth or a death: some dots may change colour. On the sheet, a tag beside the Sosa number replaces the box "Civil status".
+
 ## 0.3.0 (December 2026)
 
 Your trees, settings and filters of version 0.2.0 are kept as they are. If several computers share a tree, update them all: they need the same version of Saga.

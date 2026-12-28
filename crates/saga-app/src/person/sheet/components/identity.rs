@@ -1,15 +1,14 @@
-//! The head of the sheet: the portrait, the names, the chips, the tags, the light of the civil status; and the attributes.
+//! The head of the sheet: the portrait, the names, the chips, the light of the records, the tags; and the attributes.
 
 use gpui::{FontWeight, ObjectFit, Role, Stateful, div, img, prelude::*, px, rgb};
 
 use crate::i18n::{gramps, tr};
 use crate::person::sheet::components::layout::part;
 use crate::person::sheet::components::media::MediaNav;
-use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
+use crate::person::sheet::components::sources::sourcing_color;
 use crate::person::sheet::model::{PersonSheet, Sourcing};
 use crate::ui::picture::icon;
 use crate::ui::tags::TagMarks;
-use crate::ui::text::small_text;
 use crate::ui::{colors, fonts, theme};
 
 /// Who the person is: their names, the surname in capitals on its line, their chips, their birth, their death and their occupations.
@@ -184,7 +183,29 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
         };
     }
     let id = sheet.saga_id.clone();
+    let (tint, ink) = match sheet.todo.sourcing {
+        Sourcing::Complete => (theme::ACCENT_TINT, colors::CHIP_TEXT),
+        Sourcing::Partial => (0xfdf1d8, 0x6b4708),
+        Sourcing::None => (0xfbe6da, colors::NONE_TEXT),
+    };
     badges
+        .child(
+            chip(false)
+                .id("sheet-records-tag")
+                .debug_selector(|| "sheet-records-tag".to_owned())
+                .role(Role::Status)
+                .aria_label(sheet.todo.label())
+                .bg(rgb(tint))
+                .text_color(rgb(ink))
+                .child(
+                    div()
+                        .size(px(9.))
+                        .flex_none()
+                        .rounded_full()
+                        .bg(rgb(sourcing_color(sheet.todo.sourcing))),
+                )
+                .child(sheet.todo.label()),
+        )
         .child(chip(false).child(sheet.gender_name.clone()))
         .child(
             chip(false).child(sheet.saga_id.clone()).child(
@@ -249,93 +270,6 @@ fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
                 .child(name.clone())
         }))
         .children(tags.elements("sheet"))
-}
-
-/// The light of the civil status, under the buttons: how much of it is sourced, then each of its events.
-pub(crate) fn render_civil_status(sheet: &PersonSheet) -> impl IntoElement {
-    let sourcing = sheet.sourcing;
-    let dot = |color: u32, size: f32| {
-        div()
-            .size(px(size))
-            .flex_none()
-            .rounded_full()
-            .bg(rgb(color))
-    };
-    let cited = sheet
-        .vitals
-        .iter()
-        .filter(|v| !v.event.citations.is_empty())
-        .count();
-    let mut card = div()
-        .id("civil-status")
-        .debug_selector(|| "civil-status".to_owned())
-        .role(Role::Status)
-        .aria_label(sourcing_label(sourcing))
-        .w_full()
-        .flex()
-        .flex_col()
-        .gap_1p5()
-        .p_3()
-        .rounded(px(10.))
-        .bg(rgb(colors::SUBTLE))
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .child(
-            div()
-                .flex()
-                .items_center()
-                .gap_2()
-                .child(dot(sourcing_color(sourcing), 12.))
-                .child(
-                    div()
-                        .flex_1()
-                        .min_w_0()
-                        .text_size(px(14.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .text_color(rgb(theme::INK))
-                        .child(match sourcing {
-                            Sourcing::Complete => tr("Civil status sourced"),
-                            Sourcing::Partial => tr("Civil status partial"),
-                            Sourcing::None => tr("Civil status unsourced"),
-                        }),
-                )
-                .when(!sheet.vitals.is_empty(), |d| {
-                    d.child(
-                        small_text(
-                            tr("%(cited)d/%(total)d sourced")
-                                .replace("%(cited)d", &cited.to_string())
-                                .replace("%(total)d", &sheet.vitals.len().to_string()),
-                        )
-                        .flex_none(),
-                    )
-                }),
-        );
-    if sheet.vitals.is_empty() {
-        return card.child(small_text(tr("No birth or death is recorded.")));
-    }
-    card = card.child(div().h(px(1.)).bg(rgb(colors::RULE)));
-    for (i, vital) in sheet.vitals.iter().enumerate() {
-        let sourced = !vital.event.citations.is_empty();
-        let (text, color, dot_color) = if sourced {
-            (tr("With a source"), colors::TEXT_2, theme::ACCENT)
-        } else {
-            (tr("To be researched"), colors::NONE_TEXT, colors::NONE)
-        };
-        card = card.child(
-            div()
-                .debug_selector(move || format!("vital{i}"))
-                .flex()
-                .items_center()
-                .gap_2()
-                .text_size(px(13.))
-                .text_color(rgb(colors::TEXT_2))
-                .child(icon(vital.icon, 14., colors::MUTED_2))
-                .child(div().flex_1().min_w_0().child(vital.kind.clone()))
-                .child(div().text_color(rgb(color)).child(text))
-                .child(dot(dot_color, 8.)),
-        );
-    }
-    card
 }
 
 /// The person's attributes, a line each: the type, the value, and whether a source backs it. `None` without attributes.

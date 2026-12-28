@@ -105,6 +105,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "screen",
     "close",
     "info",
+    "todo",
 ];
 
 /// The asset source of the application.
