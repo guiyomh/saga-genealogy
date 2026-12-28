@@ -4,9 +4,10 @@ use saga_calc::ReadDb;
 use saga_calc::display_place;
 use saga_calc::recordnumber;
 use saga_calc::tool::duplicaterecords::Subject;
-use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback};
-use saga_model::datebase::DateBase;
+use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
+use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
+use saga_model::family::Family;
 use saga_model::person::Gender;
 use saga_model::person::Person;
 
@@ -42,6 +43,21 @@ pub fn place_of(db: &dyn ReadDb, event: &Event) -> String {
     display_place::displayer()
         .display_event(db, Some(event), -1)
         .unwrap_or_default()
+}
+
+/// The marriage of a family, or the event standing for it: its date and place, "1875-04-01, Paragould, Greene, AR, USA"; empty without one.
+pub fn marriage_text(db: &dyn ReadDb, family: &Family) -> String {
+    let Some(found) = get_marriage_or_fallback(db, family, None).ok().flatten() else {
+        return String::new();
+    };
+    let date = get_date(&found.event);
+    let place = place_of(db, &found.event);
+    match (date.is_empty(), place.is_empty()) {
+        (true, true) => String::new(),
+        (false, true) => date,
+        (true, false) => place,
+        (false, false) => format!("{date}, {place}"),
+    }
 }
 
 /// The name of a gender, with Gramps' msgids.

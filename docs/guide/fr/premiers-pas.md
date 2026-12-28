@@ -26,7 +26,7 @@ Sur la fiche d'une personne, le bouton **Ajouter…** propose un évènement, un
 ![Le menu Ajouter d'une fiche](../images/fr/add-menu.webp)
 
 - **Les parents** : choisissez **Parents**. Cherchez le père et la mère parmi les personnes de l'arbre, ou créez-les avec **Nouvelle personne…** : leur page s'ouvre, puis vous ramène à l'union. Un parent inconnu reste vide.
-- **Les frères et sœurs** : ajoutez-les comme enfants dans cette même famille.
+- **Les frères et sœurs** : ajoutez-les comme enfants dans cette même famille. Les enfants que le père ou la mère a eus dans une autre union apparaissent d'eux-mêmes sur la fiche, sous **Autre union du père** ou **Autre union de la mère**.
 - **Un conjoint et des enfants** : choisissez **Union**.
 
 Dans les trois cas, la page de l'union s'ouvre. Pour la retrouver plus tard, cliquez sur le crayon de l'union, sur la fiche de l'un des conjoints.
