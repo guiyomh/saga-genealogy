@@ -1,6 +1,6 @@
 //! Searches on other websites (`saga_calc::websearch`), on synthetic trees: no network.
 
-use saga_calc::websearch::registers::{of_place, table};
+use saga_calc::websearch::registers::{all, of_place, table};
 use saga_calc::websearch::store::Store;
 use saga_calc::websearch::{
     BadAddress, Field, Query, Scope, check, fill, read_sites, saga_sites, searchable, subjects,
@@ -229,6 +229,55 @@ fn test_store_keeps_the_user_sites_apart() {
     std::fs::remove_dir_all(&dir).unwrap();
 }
 
+/// An address of the user replaces Saga's, survives the changes of the other page, and goes away; Saga's own is not kept, so that an update still corrects it.
+#[test]
+fn test_the_user_replaces_the_address_of_registers() {
+    let dir = std::env::temp_dir().join(format!("saga-registers-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let aisne = all().find(|r| r.code == "02").unwrap();
+    let mut store = Store::open(&dir).unwrap();
+    let mut other = Store::open(&dir).unwrap();
+    let mine = "https://mine.org/?c=%(place)s&k=%(register_kind)s&y=%(year_from)s";
+    store.set_address("02", Some(mine)).unwrap();
+    other.reload().unwrap();
+    other.set_enabled("Gallica", false).unwrap();
+    let again = Store::open(&dir).unwrap();
+    let registers = again.registers_of(aisne);
+    assert_eq!(
+        (registers.url.as_str(), &registers.archives),
+        (mine, &aisne.archives)
+    );
+    assert_eq!(
+        registers.link(&query(Scope::Birth)).url,
+        "https://mine.org/?c=Laon&k=Bapt%C3%AAmes%20et%20naissances&y=1828"
+    );
+    let allier = all().find(|r| r.code == "03").unwrap();
+    assert_eq!(&again.registers_of(allier), allier);
+
+    store.set_address("02", None).unwrap();
+    assert_eq!(&store.registers_of(aisne), aisne);
+    store.set_address("02", Some(&aisne.url)).unwrap();
+    let state = std::fs::read_to_string(dir.join("state.json")).unwrap();
+    assert!(!state.contains("aisne"), "{state}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn test_departments_are_found_by_name_or_number() {
+    let found = |words: &str| -> Vec<&str> {
+        all()
+            .filter(|r| r.matches(words))
+            .map(|r| r.code.as_str())
+            .collect()
+    };
+    assert_eq!(found("").len(), 102);
+    assert_eq!(found("44"), ["44"]);
+    assert_eq!(found("2a"), ["2A"]);
+    assert_eq!(found("vendee"), ["85"]);
+    assert_eq!(found("Seine-Inférieure"), ["76"]);
+    assert_eq!(found("Laon"), [""; 0]);
+}
+
 fn place(
     db: &mut DbGeneric,
     trans: &mut DbTxn,
@@ -256,8 +305,47 @@ fn test_every_department_has_its_registers() {
     assert_eq!(table().len(), 101);
     for registers in table() {
         assert_eq!(check(&registers.url), Ok(()), "{}", registers.name);
-        assert!(!registers.url.contains("%("));
     }
+}
+
+/// The site filled its fields in and found the register at the addresses below, for Varades in 1900 (a former commune, kept under Loireauxence) and for Bouaye in 1937 (2026-12-28).
+#[test]
+fn test_the_registers_of_loire_atlantique_are_searched() {
+    let registers = table().iter().find(|r| r.code == "44").unwrap();
+    let mut q = query(Scope::Death);
+    q.place = "Varades".into();
+    q.from = "1900".into();
+    q.to = "1900".into();
+    let link = registers.link(&q);
+    assert_eq!(
+        link.sent,
+        [Field::Place, Field::From, Field::To, Field::RegisterKind]
+    );
+    let page = "https://archives-numerisees.loire-atlantique.fr/chercher/etat-civil-et-registres-paroissiaux";
+    assert!(link.url.starts_with(&format!("{page}?")));
+    // Asked twice: among today's communes and among the former ones.
+    for value in [
+        "Varades",
+        "S%C3%A9pultures%20et%20d%C3%A9c%C3%A8s",
+        "1900%7C1900",
+    ] {
+        assert_eq!(
+            link.url.matches(&format!("%5Bq%5D%5B%5D={value}&")).count(),
+            2,
+            "{value}"
+        );
+    }
+    // The name of the person is not sent, and the whole life has no kind of register.
+    assert!(!link.url.contains("Moreau"));
+    q.scope = Scope::Life;
+    assert!(!registers.link(&q).sent.contains(&Field::RegisterKind));
+    // Without criteria, the page of the search.
+    let bare = registers.link(&Query::default());
+    assert_eq!((bare.url.as_str(), bare.sent.len()), (page, 0));
+    // The other archives receive nothing.
+    let aisne = table().iter().find(|r| r.code == "02").unwrap();
+    let link = aisne.link(&q);
+    assert_eq!((link.url, link.sent), (aisne.url.clone(), Vec::new()));
 }
 
 #[test]

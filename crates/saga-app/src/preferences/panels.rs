@@ -24,10 +24,12 @@ pub enum Panel {
     Reading,
     /// Saga: the sites where a person is searched (`crate::search::web_search_sites`).
     Sites,
+    /// Saga: the registers of the departments (`crate::search::web_search_archives`).
+    Archives,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 16] = [
+    pub const ALL: [Panel; 17] = [
         Panel::Data,
         Panel::Input,
         Panel::General,
@@ -44,6 +46,7 @@ impl Panel {
         Panel::Researcher,
         Panel::Reading,
         Panel::Sites,
+        Panel::Archives,
     ];
 
     /// The panel's title, as each `add_*_panel` returns it.
@@ -65,6 +68,7 @@ impl Panel {
             Panel::Researcher => "Researcher",
             Panel::Reading => "Reading records",
             Panel::Sites => "Search sites",
+            Panel::Archives => "Departmental archives",
         })
     }
 
@@ -87,6 +91,7 @@ impl Panel {
             Panel::Researcher => "researcher",
             Panel::Reading => "reading",
             Panel::Sites => "sites",
+            Panel::Archives => "archives",
         }
     }
 
@@ -290,7 +295,7 @@ pub const SURNAME_STYLES: [&str; 4] = [
 /// The first of the formats `__new_name` picks from (Gramps picks one at random): "Surname, Given Suffix (Common)".
 pub const NEW_NAME_FORMAT: &str = "Surname, Given Suffix (Common)";
 
-/// A page of the window: Saga's seven, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
+/// A page of the window: Saga's eight, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     General,
@@ -299,17 +304,19 @@ pub enum Page {
     Tree,
     Reading,
     Sites,
+    Archives,
     Advanced,
 }
 
 impl Page {
-    pub const ALL: [Page; 7] = [
+    pub const ALL: [Page; 8] = [
         Page::General,
         Page::Display,
         Page::Entry,
         Page::Tree,
         Page::Reading,
         Page::Sites,
+        Page::Archives,
         Page::Advanced,
     ];
 
@@ -321,6 +328,7 @@ impl Page {
             Page::Tree => "This tree",
             Page::Reading => "Reading records",
             Page::Sites => "Search sites",
+            Page::Archives => "Departmental archives",
             Page::Advanced => "Advanced",
         })
     }
@@ -334,6 +342,7 @@ impl Page {
             Page::Tree => "tree",
             Page::Reading => "reading",
             Page::Sites => "sites",
+            Page::Archives => "archives",
             Page::Advanced => "advanced",
         }
     }
@@ -346,6 +355,7 @@ impl Page {
             Page::Tree => "tree",
             Page::Reading => "pref-reading",
             Page::Sites => "search",
+            Page::Archives => "places",
             Page::Advanced => "pref-limits",
         }
     }
@@ -364,6 +374,7 @@ impl Page {
             ],
             Page::Reading => &[Panel::Reading],
             Page::Sites => &[Panel::Sites],
+            Page::Archives => &[Panel::Archives],
             Page::Advanced => &[Panel::Limits, Panel::Text, Panel::Warnings, Panel::Import],
         }
     }

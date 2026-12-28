@@ -8026,11 +8026,47 @@ msgstr "Reçoit"
 msgid "Added by"
 msgstr "Ajouté par"
 
-msgid "Registers of the archives"
-msgstr "Registres des archives"
+msgid "kind of record"
+msgstr "type d'acte"
 
-msgid "nothing: the page of the department"
-msgstr "rien : la page du département"
+msgid "Departmental archives"
+msgstr "Archives départementales"
+
+msgid "Where the registers of a place are, for “Search on other sites…”. An update of Saga may correct its own addresses; it never touches yours."
+msgstr "Où se trouvent les registres d'un lieu, pour « Chercher sur d'autres sites… ». Une mise à jour de Saga peut corriger ses adresses. Elle ne touche jamais aux vôtres."
+
+msgid "Propose the archives of the place"
+msgstr "Proposer les archives du lieu"
+
+msgid "Department or number"
+msgstr "Département ou numéro"
+
+msgid "Address from"
+msgstr "Adresse de"
+
+msgid "No department has this name."
+msgstr "Aucun département ne porte ce nom."
+
+msgid "Kind of record"
+msgstr "Type d'acte"
+
+msgid "Address of its registers"
+msgstr "Adresse de ses registres"
+
+msgid "Paste the address of the page of the registers. If the site shows your search in its address, select in it each word you had typed and click what it is."
+msgstr "Collez l'adresse de la page des registres. Si le site écrit votre recherche dans son adresse, sélectionnez-y chaque mot que vous aviez tapé et cliquez sur ce qu'il est."
+
+msgid "Example with a birth at Laon in 1828"
+msgstr "Exemple avec une naissance à Laon en 1828"
+
+msgid "Go back to Saga's address"
+msgstr "Revenir à l'adresse de Saga"
+
+msgid "The address could not be kept: %s"
+msgstr "L'adresse n'a pas pu être enregistrée : %s"
+
+msgid "The addresses cannot be read: %s"
+msgstr "Les adresses ne peuvent pas être lues : %s"
 
 msgid "Your site"
 msgstr "Votre site"

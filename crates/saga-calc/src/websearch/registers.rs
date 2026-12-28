@@ -1,6 +1,8 @@
 //! The archives that keep the parish and civil registers of a place: those of its French department, or the State Archives of Belgium.
 //!
 //! The pages of the departments come from the map "Etat civil en ligne" of FranceArchives (https://francearchives.gouv.fr/map/223682/), read on 2026-12-27. The table also has the former names of departments, since records and trees have them.
+//!
+//! An address may have the keys of [`super::fill`]: the search of the Loire-Atlantique is filled in with the commune, the kind of record and the years. It asks for the commune among today's or the former ones, as the site keeps Varades under Loireauxence.
 
 use std::sync::OnceLock;
 
@@ -9,6 +11,7 @@ use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
 use saga_model::sagatype::SagaType;
 
+use super::{Link, Query, fill};
 use crate::ReadDb;
 use crate::tool::normalizeplaces::{Parsed, key, split_title};
 
@@ -24,7 +27,28 @@ pub struct Registers {
     former: String,
     /// The archives, by their own name, which is not translated: "Archives départementales de l'Aisne".
     pub archives: String,
+    /// The page of the registers, or the address of a search with keys.
     pub url: String,
+}
+
+impl Registers {
+    /// Whether the words typed name it: its number, or a part of its name, today's or a former one, whatever the accents.
+    pub fn matches(&self, words: &str) -> bool {
+        let words = key(words);
+        words.is_empty()
+            || key(&self.code) == words
+            || [&self.name, &self.former]
+                .iter()
+                .any(|name| key(name).contains(&words))
+    }
+
+    /// The page to open for a search, and what it receives: the page without criteria when the search has none.
+    pub fn link(&self, query: &Query) -> Link {
+        fill(&self.url, query).unwrap_or_else(|| Link {
+            url: self.url.split('?').next().unwrap_or_default().to_owned(),
+            sent: Vec::new(),
+        })
+    }
 }
 
 /// The table, read once.
@@ -58,6 +82,11 @@ fn belgium() -> &'static Registers {
         archives: "Archives de l'État en Belgique".to_owned(),
         url: "https://agatha.arch.be/".to_owned(),
     })
+}
+
+/// Every registers Saga knows: the departments in their order, then Belgium.
+pub fn all() -> impl Iterator<Item = &'static Registers> {
+    table().iter().chain(std::iter::once(belgium()))
 }
 
 /// The regions of France, today's and those before 2016: a title may end with one.

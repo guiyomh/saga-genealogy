@@ -3,4 +3,5 @@
 pub mod model;
 pub mod view;
 pub mod web_search;
+pub mod web_search_archives;
 pub mod web_search_sites;

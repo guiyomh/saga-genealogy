@@ -4,6 +4,12 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **Search on other sites…** opens the registers of the Loire-Atlantique archives at their new address, with the commune, the kind of record and the years already filled in. The former address led to a page that no longer exists.
+- The registers of 23 other departments, overseas ones included, have new addresses too: the former ones no longer opened. For Corsica, Savoie and the Vendée, it is the front page of the archives.
+- **You can correct the address of departmental archives.** The new page **Departmental archives** of the Preferences lists them all: **Edit** puts your address in place of Saga's, and an update never touches it.
+
 ## 0.3.0 (December 2026)
 
 Your trees, settings and filters of version 0.2.0 are kept as they are. If several computers share a tree, update them all: they need the same version of Saga.
