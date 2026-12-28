@@ -188,7 +188,7 @@ fn photo_is_the_first_image_media() {
 #[test]
 fn web_addresses_of_a_text() {
     let text = "AD 56, https://recherche.archives.morbihan.fr/ark:/15049/vta5/daogrp/0/11. Voir aussi http://a.fr/x, fin";
-    let urls: Vec<&str> = saga_app::person::sheet::view::url_ranges(text)
+    let urls: Vec<&str> = saga_app::ui::text::url_ranges(text)
         .into_iter()
         .map(|r| &text[r])
         .collect();
@@ -199,7 +199,7 @@ fn web_addresses_of_a_text() {
             "http://a.fr/x"
         ]
     );
-    assert!(saga_app::person::sheet::view::url_ranges("no address; http:// alone").is_empty());
+    assert!(saga_app::ui::text::url_ranges("no address; http:// alone").is_empty());
 }
 
 /// The civil status cards: an icon per kind, and the age at death beside the death (`get_age`).

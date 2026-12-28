@@ -124,7 +124,7 @@ A subject, or a screen of it when it has several, separates the logic from the d
 | `view.rs` | Keeps the state of the screen, answers the clicks and puts the components together |
 | `components/` | Receives data and draws. For large screens only: small functions of one subject stay in one file |
 
-A component that two subjects draw goes in `ui/`, which knows no screen. A screen does not use the main window: it sends an event, which `shell/` answers. `just app-check` enforces this; the dependencies that were there before the rule are listed in `port/tools/app-known.txt`, which only gets shorter. Older files do not all have these names yet: `*_view.rs` is a view, and the file of the same name without `_view` its model.
+A component that two subjects draw goes in `ui/`, which knows no screen. If it draws the data of one of them, as a link to a person does, it stays in the `components/` of that subject, and the other takes it there; nothing is taken from the view of another screen. `person/sheet/` is the example to follow. A screen does not use the main window: it sends an event, which `shell/` answers. `just app-check` enforces this; the dependencies that were there before the rule are listed in `port/tools/app-known.txt`, which only gets shorter. Older files do not all have these names yet: `*_view.rs` is a view, and the file of the same name without `_view` its model.
 
 ## What keeps a tree consistent
 

@@ -141,7 +141,7 @@ impl RelationshipView {
             .bg(rgb(if strong {
                 theme::ACCENT_TINT
             } else {
-                crate::person::sheet::view::colors::SUBTLE
+                crate::ui::colors::SUBTLE
             }))
             .border_l_3()
             .border_color(rgb(theme::gender_color(person.gender)))
@@ -227,7 +227,7 @@ impl RelationshipView {
                 .children(sentences.get(i).map(|sentence| {
                     div()
                         .text_size(px(14.))
-                        .text_color(rgb(crate::person::sheet::view::colors::TEXT_2))
+                        .text_color(rgb(crate::ui::colors::TEXT_2))
                         .child(sentence.trim().to_owned())
                 }));
             if let Some(ancestor) = line.line_a.last() {

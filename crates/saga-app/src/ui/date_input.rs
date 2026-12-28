@@ -13,8 +13,7 @@ use saga_date::datestrings::DateStrings;
 
 use crate::i18n::tr;
 use crate::records::editor::{text_input, value};
-use crate::ui::menu;
-use crate::ui::theme;
+use crate::ui::{menu, theme};
 
 /// The kind of a date, as the menu offers it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

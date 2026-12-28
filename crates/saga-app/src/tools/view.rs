@@ -41,13 +41,14 @@ use saga_model::sagatype::SagaType;
 use saga_net::wikidata::WikidataLookup;
 
 use crate::failure::Failure;
-use crate::i18n::{gramps, tr};
+use crate::i18n::{gramps, menu_label, tr};
 use crate::records::editor::{button, chip, label};
 use crate::session::Tree;
-use crate::shell::{Workspace, menu_label};
+use crate::shell::Workspace;
 use crate::tools::browser::BrowserState;
 use crate::tools::compare::CompareSource;
 use crate::tools::compare_view::CompareState;
+use crate::tools::components::progress::history_progress;
 use crate::tools::model::{
     self as tools, GeneanetModel, GeneanetRow, NamesModel, NormalizeModel, NormalizeRow,
     NormalizeTab, PlacesModel, PlacesRow, PlacesTab, RecordsModel, RecordsRow, ToolId,
@@ -55,6 +56,8 @@ use crate::tools::model::{
     places_options, unused_key, verify_key,
 };
 use crate::tools::repair;
+use crate::ui::checkbox::checkbox;
+use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
 use saga_usecases::edit::SaveError;
 use saga_usecases::exchange::type_name;
@@ -1060,90 +1063,6 @@ pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
         .border_color(rgb(theme::LINE))
 }
 
-pub(crate) fn muted(text: String) -> gpui::Div {
-    div()
-        .text_size(px(13.))
-        .text_color(rgb(theme::MUTED))
-        .child(text)
-}
-
-/// A search of history that runs, on the sheet and in the preloading tool, as "Normalise places" shows its lookup: where it stands, the bar, why it waits, and "Stop".
-pub(crate) fn history_progress(
-    id: &str,
-    progress: &crate::tools::model::LookupProgress,
-    stopping: bool,
-    on_stop: crate::person::sheet::view::Navigate,
-) -> gpui::Div {
-    let selector = format!("{id}-progress");
-    let waits = progress.pause.is_some();
-    div()
-        .debug_selector(move || selector.clone())
-        .flex()
-        .items_center()
-        .gap_3()
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .gap_1p5()
-                .child(
-                    div()
-                        .flex()
-                        .justify_between()
-                        .gap_3()
-                        .text_size(px(14.))
-                        .child(
-                            div()
-                                .id(SharedString::from(format!("{id}-progress-title")))
-                                .role(Role::Status)
-                                .min_w_0()
-                                .truncate()
-                                .child(progress.title.clone()),
-                        )
-                        .child(muted(progress.counts.clone()).flex_none()),
-                )
-                .child(
-                    div()
-                        .id(SharedString::from(format!("{id}-progress-bar")))
-                        .role(Role::ProgressIndicator)
-                        .h(px(6.))
-                        .w_full()
-                        .rounded_full()
-                        .bg(rgb(theme::LINE))
-                        .child(
-                            div()
-                                .h_full()
-                                .rounded_full()
-                                .bg(rgb(if waits { 0xc9a227 } else { theme::ACCENT }))
-                                .w(gpui::relative(progress.share)),
-                        ),
-                )
-                .children(
-                    progress
-                        .pause
-                        .clone()
-                        .or_else(|| progress.working.clone())
-                        .map(|text| muted(text).when(waits, |d| d.text_color(rgb(0x8a6d00)))),
-                ),
-        )
-        .child(
-            button(
-                SharedString::from(format!("{id}-stop")),
-                if stopping {
-                    tr("Stopping…")
-                } else {
-                    tr("Stop")
-                },
-                false,
-            )
-            .flex_none()
-            .when(stopping, |d| d.opacity(0.5))
-            .on_click(on_stop),
-        )
-}
-
 /// "Jean Durand (1872–1939)", with the years that are known.
 fn with_years(name: String, (birth, death): (i64, i64)) -> String {
     let year = |year: i64| match year {
@@ -1170,44 +1089,6 @@ pub(crate) fn banner(warning: bool, title: Option<String>, text: String) -> gpui
             d.child(div().font_weight(FontWeight::SEMIBOLD).child(t))
         })
         .child(text)
-}
-
-/// A check box with its label.
-pub(crate) fn checkbox(
-    id: impl Into<SharedString>,
-    text: String,
-    on: bool,
-) -> gpui::Stateful<gpui::Div> {
-    let id = id.into();
-    let selector = id.to_string();
-    div()
-        .id(gpui::ElementId::Name(id))
-        .debug_selector(move || selector.clone())
-        .role(Role::CheckBox)
-        .aria_label(text.clone())
-        .flex()
-        .items_center()
-        .gap_2()
-        .text_size(px(14.))
-        .cursor_pointer()
-        .child(
-            div()
-                .size(px(16.))
-                .flex_none()
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded(px(4.))
-                .border_1()
-                .border_color(rgb(if on { theme::ACCENT } else { 0xb9c2bd }))
-                .when(on, |d| {
-                    d.bg(rgb(theme::ACCENT))
-                        .text_color(rgb(theme::PANEL))
-                        .text_size(px(11.))
-                        .child("✓")
-                }),
-        )
-        .when(!text.is_empty(), |d| d.child(text))
 }
 
 /// A small button of a list's header.

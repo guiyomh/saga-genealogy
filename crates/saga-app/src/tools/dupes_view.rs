@@ -11,10 +11,9 @@ use saga_model::baseobj::Handle;
 use saga_usecases::merge::{self, DuplicatePair};
 
 use crate::i18n::tr;
-use crate::person::sheet::view::colors;
 use crate::records::editor::{button, chip};
 use crate::tools::model::ToolId;
-use crate::ui::{fonts, theme};
+use crate::ui::{colors, fonts, theme};
 
 /// What the screen asks of the workspace.
 #[derive(Debug, Clone, PartialEq)]

@@ -232,7 +232,7 @@ impl SearchSites {
             .text_size(px(14.))
             .child(
                 cell(0.12).child(
-                    crate::tools::view::checkbox(id, String::new(), on)
+                    crate::ui::checkbox::checkbox(id, String::new(), on)
                         .aria_label(aria)
                         .on_click(cx.listener(move |this, _, _, cx| toggle(this, !on, cx))),
                 ),
