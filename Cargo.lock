@@ -6057,7 +6057,7 @@ checksum = "9774ba4a74de5f7b1c1451ed6cd5285a32eddb5cccb8cc655a4e50009e06477f"
 
 [[package]]
 name = "saga-app"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "embed-resource",
  "env_logger",
@@ -6086,7 +6086,7 @@ dependencies = [
 
 [[package]]
 name = "saga-calc"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64 0.22.1",
  "icu_collator",
@@ -6106,7 +6106,7 @@ dependencies = [
 
 [[package]]
 name = "saga-chart"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "krilla",
  "rustybuzz",
@@ -6114,7 +6114,7 @@ dependencies = [
 
 [[package]]
 name = "saga-cli"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "base64 0.22.1",
  "clap",
@@ -6137,7 +6137,7 @@ dependencies = [
 
 [[package]]
 name = "saga-date"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "regex",
  "saga-i18n",
@@ -6146,7 +6146,7 @@ dependencies = [
 
 [[package]]
 name = "saga-db"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "indexmap",
  "jiff 1.1.1",
@@ -6162,7 +6162,7 @@ dependencies = [
 
 [[package]]
 name = "saga-gedcom"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "indexmap",
  "regex",
@@ -6177,11 +6177,11 @@ dependencies = [
 
 [[package]]
 name = "saga-i18n"
-version = "0.3.0"
+version = "0.3.1"
 
 [[package]]
 name = "saga-model"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "indexmap",
  "regex",
@@ -6192,7 +6192,7 @@ dependencies = [
 
 [[package]]
 name = "saga-net"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "getrandom 0.4.4",
  "log",
@@ -6208,7 +6208,7 @@ dependencies = [
 
 [[package]]
 name = "saga-reports"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "indexmap",
  "saga-calc",
@@ -6223,14 +6223,14 @@ dependencies = [
 
 [[package]]
 name = "saga-transcribe"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "rustix",
 ]
 
 [[package]]
 name = "saga-usecases"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "flate2",
  "log",
@@ -6249,7 +6249,7 @@ dependencies = [
 
 [[package]]
 name = "saga-xml"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "flate2",
  "indexmap",
