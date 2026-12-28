@@ -2,7 +2,7 @@
 //!
 //! It gathers what Gramps' person editor (gramps/gui/editors/editperson.py) shows in its tabs and its relationship view (gramps/plugins/view/relview.py) shows of the families, on one page: the vital events, the parents with the siblings and the grandparents, each union with its spouse and children, in Gramps' family order, every event with its date, place, description, role, other participants and citations, the media, the names, the associations and the notes. The timeline (`crate::person::life`), the Sosa number, the link with the home person (`crate::person::home_link`) and the light of the records are Saga's additions (`port/notes.md`, M7 and M9).
 
-use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
+use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback};
 use saga_calc::{ReadDb, display_name};
 use saga_model::baseobj::Handle;
 use saga_model::datebase::get_date;
@@ -11,7 +11,7 @@ use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
-use saga_usecases::labels::{gender_name, place_of, years};
+use saga_usecases::labels::{gender_name, marriage_text, place_of, years};
 
 use crate::i18n::{gramps, tr};
 use crate::media::record_media::{RecordMedia, portrait, split_media};
@@ -222,20 +222,6 @@ fn spouse_summary(db: &dyn ReadDb, spouse: &Person) -> SpouseSummary {
             .as_ref()
             .and_then(|f| card_of(db, f.get_mother_handle())),
         death,
-    }
-}
-
-pub(crate) fn marriage_text(db: &dyn ReadDb, family: &Family) -> String {
-    let Some(found) = get_marriage_or_fallback(db, family, None).ok().flatten() else {
-        return String::new();
-    };
-    let date = get_date(&found.event);
-    let place = place_of(db, &found.event);
-    match (date.is_empty(), place.is_empty()) {
-        (true, true) => String::new(),
-        (false, true) => date,
-        (true, false) => place,
-        (false, false) => format!("{date}, {place}"),
     }
 }
 

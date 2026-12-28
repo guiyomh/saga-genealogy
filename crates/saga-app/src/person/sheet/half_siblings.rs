@@ -11,10 +11,10 @@ use saga_model::childreftype::ChildRefType;
 use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_usecases::labels::marriage_text;
 
 use crate::person::card::{PersonCard, card_of};
 use crate::person::home_link::Side;
-use crate::person::sheet::model::marriage_text;
 
 /// Another union of one of the person's parents, with the children born of it.
 #[derive(Debug, Clone, PartialEq, Eq)]
