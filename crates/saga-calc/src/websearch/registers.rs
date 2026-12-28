@@ -32,6 +32,16 @@ pub struct Registers {
 }
 
 impl Registers {
+    /// Whether the words typed name it: its number, or a part of its name, today's or a former one, whatever the accents.
+    pub fn matches(&self, words: &str) -> bool {
+        let words = key(words);
+        words.is_empty()
+            || key(&self.code) == words
+            || [&self.name, &self.former]
+                .iter()
+                .any(|name| key(name).contains(&words))
+    }
+
     /// The page to open for a search, and what it receives: the page without criteria when the search has none.
     pub fn link(&self, query: &Query) -> Link {
         fill(&self.url, query).unwrap_or_else(|| Link {
@@ -72,6 +82,11 @@ fn belgium() -> &'static Registers {
         archives: "Archives de l'État en Belgique".to_owned(),
         url: "https://agatha.arch.be/".to_owned(),
     })
+}
+
+/// Every registers Saga knows: the departments in their order, then Belgium.
+pub fn all() -> impl Iterator<Item = &'static Registers> {
+    table().iter().chain(std::iter::once(belgium()))
 }
 
 /// The regions of France, today's and those before 2016: a title may end with one.

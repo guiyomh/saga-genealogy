@@ -116,6 +116,8 @@ pub struct Preferences {
     reading: Entity<crate::media::reading_model::Installation>,
     /// The sites where a person is searched.
     pub sites: Entity<crate::search::web_search_sites::SearchSites>,
+    /// The registers of the departments.
+    pub archives: Entity<crate::search::web_search_archives::Archives>,
 }
 
 impl EventEmitter<PreferencesEvent> for Preferences {}
@@ -277,6 +279,8 @@ impl Preferences {
             colors,
             reading,
             sites: cx.new(|_| crate::search::web_search_sites::SearchSites::new(sites)),
+            archives: cx
+                .new(|cx| crate::search::web_search_archives::Archives::new(sites, window, cx)),
         }
     }
 
@@ -512,6 +516,7 @@ impl Render for Preferences {
                 Panel::Warnings => self.render_warnings(cx),
                 Panel::Reading => crate::media::reading_model::panel(&self.reading, cx),
                 Panel::Sites => self.sites.clone().into_any_element(),
+                Panel::Archives => self.archives.clone().into_any_element(),
             };
             let key = panel.key();
             sections.push(

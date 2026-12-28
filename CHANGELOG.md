@@ -7,6 +7,7 @@ What changes for you from one version to the next, the latest first. The files t
 ## Next version
 
 - **Search on other sites…** opens the registers of the Loire-Atlantique archives at their new address, with the commune, the kind of record and the years already filled in. The former address led to a page that no longer exists.
+- **You can correct the address of departmental archives.** The new page **Departmental archives** of the Preferences lists them all: **Edit** puts your address in place of Saga's, and an update never touches it.
 
 ## 0.3.0 (December 2026)
 

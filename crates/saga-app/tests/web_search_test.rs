@@ -7,6 +7,7 @@ use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::preferences::panels::Panel;
 use saga_app::session;
 use saga_app::shell::Workspace;
+use saga_calc::websearch::registers::all;
 use saga_calc::websearch::store::Store;
 use saga_calc::websearch::{Field, Scope, searchable};
 
@@ -161,6 +162,69 @@ async fn the_living_have_no_search(cx: &mut TestAppContext) {
         ws.open_web_search(&living, None, window, cx)
     });
     assert!(ws.read_with(&cx, |ws, _| ws.web_search().is_none()));
+}
+
+#[gpui::test]
+async fn the_address_of_archives_is_changed_in_the_preferences(cx: &mut TestAppContext) {
+    let (ws, mut cx, dir) = open(cx, "web-search-archives").await;
+    click(&mut cx, "sheet-more");
+    click(&mut cx, "sheet-web-search");
+    click(&mut cx, "web-search-choose");
+    click(&mut cx, "pref-page-archives");
+    let panel = ws.read_with(&cx, |ws, cx| {
+        let preferences = ws.preferences().unwrap().read(cx);
+        assert_eq!(preferences.panel, Panel::Archives);
+        preferences.archives.clone()
+    });
+    assert!(bounds(&mut cx, "archives-02").is_some());
+    let set = |cx: &mut VisualTestContext, form: bool, text: &str| {
+        let text = text.to_owned();
+        panel.update_in(cx, |panel, window, cx| {
+            let input = if form {
+                panel.form_input().unwrap()
+            } else {
+                panel.filter()
+            };
+            input
+                .clone()
+                .update(cx, |state, cx| state.set_value(text, window, cx));
+        });
+        cx.run_until_parked();
+    };
+    set(&mut cx, false, "vendee");
+    assert!(bounds(&mut cx, "archives-02").is_none());
+    assert!(bounds(&mut cx, "archives-85").is_some());
+
+    // Refused, then kept with a key.
+    let address = |dir: &TempDir| {
+        let vendee = all().find(|r| r.code == "85").unwrap();
+        let store = Store::open(&dir.file("web-search")).unwrap();
+        (store.registers_of(vendee).url, vendee.url.clone())
+    };
+    click(&mut cx, "archives-edit-85");
+    assert!(bounds(&mut cx, "archives-reset").is_none());
+    set(&mut cx, true, "vendee.example/?c=");
+    click(&mut cx, "archives-save");
+    assert!(bounds(&mut cx, "archives-form-error").is_some());
+    set(&mut cx, true, "https://vendee.example/?c=");
+    click(&mut cx, "archives-key-place");
+    click(&mut cx, "archives-save");
+    assert!(bounds(&mut cx, "archives-form").is_none());
+    assert_eq!(address(&dir).0, "https://vendee.example/?c=%(place)s");
+
+    // The archives are not proposed any more; the page of the sites, read before, does not undo it.
+    click(&mut cx, "archives-proposed");
+    click(&mut cx, "pref-page-sites");
+    click(&mut cx, "search-site1");
+    let store = Store::open(&dir.file("web-search")).unwrap();
+    assert!(!store.registers && !store.sites[1].enabled);
+    assert_eq!(address(&dir).0, "https://vendee.example/?c=%(place)s");
+
+    click(&mut cx, "pref-page-archives");
+    click(&mut cx, "archives-edit-85");
+    click(&mut cx, "archives-reset");
+    let (now, saga) = address(&dir);
+    assert_eq!(now, saga);
 }
 
 #[gpui::test]

@@ -374,7 +374,7 @@ impl WebSearch {
         cx: &mut Context<Self>,
     ) -> Option<AnyElement> {
         let subject = self.subject()?;
-        let registers = subject.registers.filter(|_| store.registers)?;
+        let registers = store.registers_of(subject.registers.filter(|_| store.registers)?);
         let place = subject.query.place.clone();
         let heading = match (query.field(Field::From), query.field(Field::To)) {
             ("", "") => tr("For %(place)s"),
@@ -400,6 +400,7 @@ impl WebSearch {
         } else {
             tr("The page of the registers. Nothing is sent: choose %s there.").replace("%s", &place)
         };
+        let archives = registers.archives.clone();
         let mut buttons = Vec::new();
         if !filled {
             buttons.push(self.copy_button(
@@ -415,7 +416,7 @@ impl WebSearch {
                 format!("{} ↗", tr("Open")),
                 true,
             )
-            .on_click(cx.listener(move |this, _, _, cx| this.open(&url, &registers.archives, cx)))
+            .on_click(cx.listener(move |this, _, _, cx| this.open(&url, &archives, cx)))
             .into_any_element(),
         );
         let line = Self::line(

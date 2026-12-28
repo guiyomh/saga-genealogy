@@ -1,6 +1,6 @@
 //! Searches on other websites (`saga_calc::websearch`), on synthetic trees: no network.
 
-use saga_calc::websearch::registers::{of_place, table};
+use saga_calc::websearch::registers::{all, of_place, table};
 use saga_calc::websearch::store::Store;
 use saga_calc::websearch::{
     BadAddress, Field, Query, Scope, check, fill, read_sites, saga_sites, searchable, subjects,
@@ -227,6 +227,55 @@ fn test_store_keeps_the_user_sites_apart() {
     std::fs::write(dir.join("state.json"), "{").unwrap();
     assert!(Store::open(&dir).is_err());
     std::fs::remove_dir_all(&dir).unwrap();
+}
+
+/// An address of the user replaces Saga's, survives the changes of the other page, and goes away; Saga's own is not kept, so that an update still corrects it.
+#[test]
+fn test_the_user_replaces_the_address_of_registers() {
+    let dir = std::env::temp_dir().join(format!("saga-registers-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    let aisne = all().find(|r| r.code == "02").unwrap();
+    let mut store = Store::open(&dir).unwrap();
+    let mut other = Store::open(&dir).unwrap();
+    let mine = "https://mine.org/?c=%(place)s&k=%(register_kind)s&y=%(year_from)s";
+    store.set_address("02", Some(mine)).unwrap();
+    other.reload().unwrap();
+    other.set_enabled("Gallica", false).unwrap();
+    let again = Store::open(&dir).unwrap();
+    let registers = again.registers_of(aisne);
+    assert_eq!(
+        (registers.url.as_str(), &registers.archives),
+        (mine, &aisne.archives)
+    );
+    assert_eq!(
+        registers.link(&query(Scope::Birth)).url,
+        "https://mine.org/?c=Laon&k=Bapt%C3%AAmes%20et%20naissances&y=1828"
+    );
+    let allier = all().find(|r| r.code == "03").unwrap();
+    assert_eq!(&again.registers_of(allier), allier);
+
+    store.set_address("02", None).unwrap();
+    assert_eq!(&store.registers_of(aisne), aisne);
+    store.set_address("02", Some(&aisne.url)).unwrap();
+    let state = std::fs::read_to_string(dir.join("state.json")).unwrap();
+    assert!(!state.contains("aisne"), "{state}");
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn test_departments_are_found_by_name_or_number() {
+    let found = |words: &str| -> Vec<&str> {
+        all()
+            .filter(|r| r.matches(words))
+            .map(|r| r.code.as_str())
+            .collect()
+    };
+    assert_eq!(found("").len(), 102);
+    assert_eq!(found("44"), ["44"]);
+    assert_eq!(found("2a"), ["2A"]);
+    assert_eq!(found("vendee"), ["85"]);
+    assert_eq!(found("Seine-Inférieure"), ["76"]);
+    assert_eq!(found("Laon"), [""; 0]);
 }
 
 fn place(

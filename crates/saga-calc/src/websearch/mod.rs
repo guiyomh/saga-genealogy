@@ -342,30 +342,33 @@ impl Site {
         fill(&self.url, query)
     }
 
-    /// The parts of a search its address has keys for, whatever the search is about.
+    /// [`takes`] of its address.
     pub fn takes(&self) -> Vec<Field> {
-        let mut fields: Vec<Field> = pieces(&self.url)
-            .into_iter()
-            .filter_map(|piece| match piece {
-                Piece::Text(_) => None,
-                Piece::Key(name) => Some(name),
-            })
-            .flat_map(|name| {
-                [Scope::Life, Scope::Marriage, Scope::Death]
-                    .into_iter()
-                    .flat_map(|scope| match key(name, scope) {
-                        Some(Key::Field(field)) => vec![field],
-                        Some(Key::Retronews) => {
-                            vec![Field::Surname, Field::Given]
-                        }
-                        _ => Vec::new(),
-                    })
-            })
-            .collect();
-        fields.sort_unstable();
-        fields.dedup();
-        fields
+        takes(&self.url)
     }
+}
+
+/// The parts of a search an address has keys for, whatever the search is about.
+pub fn takes(template: &str) -> Vec<Field> {
+    let mut fields: Vec<Field> = pieces(template)
+        .into_iter()
+        .filter_map(|piece| match piece {
+            Piece::Text(_) => None,
+            Piece::Key(name) => Some(name),
+        })
+        .flat_map(|name| {
+            [Scope::Life, Scope::Marriage, Scope::Death]
+                .into_iter()
+                .flat_map(|scope| match key(name, scope) {
+                    Some(Key::Field(field)) => vec![field],
+                    Some(Key::Retronews) => vec![Field::Surname, Field::Given],
+                    _ => Vec::new(),
+                })
+        })
+        .collect();
+    fields.sort_unstable();
+    fields.dedup();
+    fields
 }
 
 /// The rows of a CSV text: fields between commas, those with a comma or a quote between quotes.

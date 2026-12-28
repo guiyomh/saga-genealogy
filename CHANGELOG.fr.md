@@ -7,6 +7,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 ## Prochaine version
 
 - **Chercher sur d'autres sites…** ouvre les registres des archives de la Loire-Atlantique à leur nouvelle adresse, avec la commune, le type d'acte et les années déjà remplis. L'ancienne adresse menait à une page qui n'existe plus.
+- **Vous pouvez corriger l'adresse d'archives départementales.** La nouvelle page **Archives départementales** des Préférences les liste toutes : **Modifier** met votre adresse à la place de celle de Saga, et une mise à jour n'y touche jamais.
 
 ## 0.3.0 (décembre 2026)
 

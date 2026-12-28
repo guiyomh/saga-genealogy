@@ -4,7 +4,7 @@
 
 Les Préférences s'ouvrent avec ⌘, sur Mac et Ctrl+, sur Linux.
 
-Elles tiennent en sept pages : **Général** (langue, mises à jour, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, suivi des actes, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
+Elles tiennent en huit pages : **Général** (langue, mises à jour, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, suivi des actes, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche**, **Archives départementales** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
 
 ## Sauvegarder votre arbre
 
@@ -42,6 +42,17 @@ Pour ajouter le vôtre, celui d'un cercle généalogique par exemple :
 4. Vérifiez l'exemple, puis cliquez sur **Enregistrer**.
 
 **Importer une liste…** reprend un fichier CSV de WebSearch, une extension de Gramps. Saga n'en garde que les recherches de personnes et de lieux.
+
+## Corriger l'adresse d'archives départementales
+
+Le site d'un service d'archives change parfois d'adresse. Dans les Préférences, page **Archives départementales** :
+
+1. Tapez le nom ou le numéro du département, puis cliquez sur **Modifier** sur sa ligne.
+2. Collez l'adresse de la page de ses registres.
+3. Si le site écrit votre recherche dans son adresse, sélectionnez-y la commune, puis cliquez sur **Commune**. Faites de même pour les années et le type d'acte.
+4. Cliquez sur **Enregistrer**.
+
+Une mise à jour de Saga ne touche jamais à vos adresses. Pour reprendre celle de Saga, cliquez sur **Modifier**, puis sur **Revenir à l'adresse de Saga**. Décochez **Proposer les archives du lieu** si vous ne voulez pas de ces lignes dans la recherche.
 
 ## « Retirer le verrou ? »
 

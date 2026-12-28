@@ -4,7 +4,7 @@
 
 The Preferences open with ⌘, on a Mac and Ctrl+, on Linux.
 
-They hold seven pages: **General** (language, updates, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, records to find, researcher, ID formats), **Reading records**, **Search sites** and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
+They hold eight pages: **General** (language, updates, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, records to find, researcher, ID formats), **Reading records**, **Search sites**, **Departmental archives** and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
 
 ## Back up your tree
 
@@ -42,6 +42,17 @@ To add your own, the site of a genealogy society for instance:
 4. Check the example, then click **Save**.
 
 **Import a list…** takes a CSV file of WebSearch, an addon of Gramps. Saga keeps only its searches for people and places.
+
+## Correct the address of departmental archives
+
+The website of an archive sometimes changes its address. In the Preferences, page **Departmental archives**:
+
+1. Type the name or the number of the department, then click **Edit** on its line.
+2. Paste the address of the page of its registers.
+3. If the site writes your search in its address, select the commune in it, then click **Commune**. Do the same for the years and the kind of record.
+4. Click **Save**.
+
+An update of Saga never touches your addresses. To take Saga's again, click **Edit**, then **Go back to Saga's address**. Untick **Propose the archives of the place** if you do not want these lines in the search.
 
 ## "Break lock?"
 

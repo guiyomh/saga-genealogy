@@ -60,14 +60,14 @@ fn sample() -> Query {
     }
 }
 
-/// What a site receives: "surname, given names, years".
-fn takes(site: &Site) -> String {
-    let fields = site.takes();
+/// What a site receives, from the parts its address takes: "surname, given names, years".
+pub(super) fn received(fields: &[Field]) -> String {
     let mut words: Vec<String> = Vec::new();
     for (field, word) in [
         (Field::Surname, "surname"),
         (Field::Given, "given names"),
         (Field::Place, "place"),
+        (Field::RegisterKind, "kind of record"),
     ] {
         if fields.contains(&field) {
             words.push(tr(word));
@@ -87,7 +87,7 @@ fn takes(site: &Site) -> String {
 }
 
 /// Why an address cannot be kept.
-fn refusal(bad: &BadAddress) -> String {
+pub(super) fn refusal(bad: &BadAddress) -> String {
     match bad {
         BadAddress::NotWeb => {
             tr("The address must start with https:// or http:// and the name of the site.")
@@ -122,7 +122,8 @@ impl SearchSites {
         change: impl FnOnce(&mut Store) -> io::Result<T>,
     ) -> Option<T> {
         let store = self.store.as_mut().ok()?;
-        let done = change(store);
+        // The page of the archives writes the same file.
+        let done = store.reload().and_then(|()| change(store));
         cx.notify();
         match done {
             Ok(done) => {
@@ -268,21 +269,7 @@ impl SearchSites {
                     .child(head(0.32, tr("Receives")))
                     .child(head(0.14, tr("Added by")))
                     .child(head(0.12, String::new())),
-            )
-            .child(Self::row(
-                "search-site-registers".to_owned(),
-                [
-                    tr("Registers of the archives"),
-                    tr("nothing: the page of the department"),
-                    "Saga".to_owned(),
-                ],
-                store.registers,
-                None,
-                |this, on, cx| {
-                    this.change(cx, |store| store.set_registers(on));
-                },
-                cx,
-            ));
+            );
         for (i, site) in store.sites.iter().enumerate() {
             let edit = site.mine.then(|| {
                 let id = format!("search-site-edit{i}");
@@ -302,7 +289,7 @@ impl SearchSites {
             let name = site.name.clone();
             table = table.child(Self::row(
                 format!("search-site{i}"),
-                [site_name(site), takes(site), by],
+                [site_name(site), received(&site.takes()), by],
                 site.enabled,
                 edit,
                 move |this, on, cx| {
