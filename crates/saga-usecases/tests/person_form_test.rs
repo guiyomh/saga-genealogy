@@ -17,7 +17,7 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use saga_usecases::edit::{SaveError, empty_person};
 use saga_usecases::event_form::{
-    EventForm, NewCitation, NewParticipant, NoteForm, Who, participants, split_name,
+    DetachedMedia, EventForm, NewCitation, NewParticipant, NoteForm, Who, participants, split_name,
 };
 use saga_usecases::person_form::{
     BAPTISM_TYPES, BIRTH_TYPES, BURIAL_TYPES, DEATH_TYPES, PersonForm, find_event, save,
@@ -358,4 +358,114 @@ fn a_typed_name_is_split() {
     assert_eq!(split("Delattre, Paul Louis"), "Paul Louis|Delattre");
     assert_eq!(split("Delattre"), "|Delattre");
     assert_eq!(split(" "), "|");
+}
+
+/// A birth and a death with the same image, each through a source of its own: the birth, the death and the image.
+fn two_events_with_an_image(db: &mut DbGeneric, dir: &common::TempDir) -> (Person, String) {
+    let file = dir.file("record.png");
+    std::fs::write(&file, b"\x89PNG\r\n\x1a\n").unwrap();
+    let with_image = |kind, date| {
+        let mut form = event(kind, date);
+        form.citations = vec![NewCitation::Title {
+            title: "A register".to_owned(),
+            page: "view 319".to_owned(),
+        }];
+        form.images = vec![file.clone()];
+        form
+    };
+    let events = vec![
+        with_image(EventType::BIRTH, "1815"),
+        with_image(EventType::DEATH, "1900"),
+    ];
+    let person = saved(db, form(named("Jeanne", "Synthetic"), events));
+    let birth = find_event(db, &person, BIRTH_TYPES).unwrap();
+    let media = media_of(db, &birth.citation_list[0]);
+    assert_eq!(media.len(), 1);
+    (person, media[0].clone())
+}
+
+fn media_of(db: &DbGeneric, citation: &str) -> Vec<String> {
+    let citation = db.get_citation_from_handle(citation).unwrap();
+    citation
+        .media_list
+        .into_iter()
+        .filter_map(|r| r.r#ref)
+        .collect()
+}
+
+/// `event` without `media` on its first source.
+fn without(event: Event, media: &str) -> EventForm {
+    EventForm {
+        detached: vec![DetachedMedia {
+            citation: event.citation_list[0].clone(),
+            media: media.to_owned(),
+        }],
+        event,
+        ..Default::default()
+    }
+}
+
+/// An image put on the wrong event is taken off it: the source and the image stay, and so does the image of the other event. One Undo brings it back.
+#[test]
+fn an_image_is_taken_off_an_event() {
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-detach");
+    let (person, media) = two_events_with_an_image(&mut db, &dir);
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let death = find_event(&db, &person, DEATH_TYPES).unwrap();
+    let before = counts(&db);
+
+    let off = without(death.clone(), &media);
+    let person = saved(&mut db, form(person, vec![off.clone()]));
+    let now = find_event(&db, &person, DEATH_TYPES).unwrap();
+    assert_eq!(now.citation_list, death.citation_list);
+    assert!(media_of(&db, &death.citation_list[0]).is_empty());
+    assert_eq!(
+        media_of(&db, &birth.citation_list[0]),
+        std::slice::from_ref(&media)
+    );
+    assert!(db.get_media_from_handle(&media).is_ok());
+    assert_eq!(counts(&db), before);
+
+    // Taken off already: nothing to save.
+    assert!(save(&mut db, form(person, vec![off])).1.unwrap().is_none());
+    assert!(db.undo().unwrap());
+    assert_eq!(media_of(&db, &death.citation_list[0]), [media]);
+}
+
+/// A source that proves two events keeps its image for the other one: the event gets a copy of the source without it.
+#[test]
+fn an_image_of_a_shared_source_stays_on_the_other_event() {
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-detach-shared");
+    let (person, media) = two_events_with_an_image(&mut db, &dir);
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let mut death = find_event(&db, &person, DEATH_TYPES).unwrap();
+    let shared = birth.citation_list[0].clone();
+    death.citation_list = vec![shared.clone()];
+    let together = EventForm {
+        event: death,
+        ..Default::default()
+    };
+    let person = saved(&mut db, form(person, vec![together]));
+    let death = find_event(&db, &person, DEATH_TYPES).unwrap();
+
+    let person = saved(&mut db, form(person, vec![without(death, &media)]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let death = find_event(&db, &person, DEATH_TYPES).unwrap();
+    assert_eq!(birth.citation_list, std::slice::from_ref(&shared));
+    assert_eq!(media_of(&db, &shared), [media]);
+    assert_eq!(death.citation_list.len(), 1);
+    assert_ne!(death.citation_list[0], shared);
+    assert!(media_of(&db, &death.citation_list[0]).is_empty());
+    let (old, new) = (
+        db.get_citation_from_handle(&shared).unwrap(),
+        db.get_citation_from_handle(&death.citation_list[0])
+            .unwrap(),
+    );
+    assert_eq!(
+        (new.source_handle, &new.page),
+        (old.source_handle, &old.page)
+    );
+    assert_ne!(new.saga_id, old.saga_id);
 }

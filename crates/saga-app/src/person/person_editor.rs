@@ -36,6 +36,7 @@ use crate::records::event_block::{
     Choices, DeathState, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event,
     note_rows, refresh_notes,
 };
+use crate::records::event_sources::forget_media;
 use crate::records::form_page::{Entry, FormPage};
 use crate::ui::form::{text_input, value};
 
@@ -541,6 +542,21 @@ impl PersonEditor {
             self.opened = self.state(cx);
         }
         cx.notify();
+    }
+
+    /// A media object was deleted from the tree: saving must not refer to it again.
+    pub(crate) fn forget_media(&mut self, media: &str, cx: &App) {
+        let changed = self.is_changed(cx);
+        forget_media(&mut self.base.media_list, media);
+        for block in &mut self.blocks {
+            block.forget_media(media);
+        }
+        for row in &mut self.occupations {
+            forget_media(&mut row.base.media_list, media);
+        }
+        if !changed {
+            self.opened = self.state(cx);
+        }
     }
 
     /// The person's handle, once in the tree.

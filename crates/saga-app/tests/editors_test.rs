@@ -7,8 +7,11 @@ use gpui::{AppContext, Entity, TestAppContext, VisualTestContext};
 use saga_app::family::family_editor::FamilyEditor;
 use saga_app::media::media_editor::MediaEditor;
 use saga_app::media::media_file::{framed, region_text};
+use saga_app::person::person_editor::PersonEditor;
 use saga_app::records::editor::frame::EditorEvent;
 use saga_app::records::editor::sections::SectionRequest;
+use saga_app::records::event_block::EventPage;
+use saga_app::records::form_page::FormPage;
 use saga_app::records::note_editor::{NoteEditor, edit_styled, note_types};
 use saga_app::records::record_editor::{Record, RecordEditor};
 use saga_app::session;
@@ -866,4 +869,152 @@ async fn a_citation_shows_the_images_of_its_record(cx: &mut TestAppContext) {
     });
     assert_eq!(saved.page, "view 122, record no. 4");
     assert_eq!(saved.media_list.len(), 3);
+}
+
+fn click(id: &'static str, cx: &mut VisualTestContext) {
+    let point = cx
+        .debug_bounds(id)
+        .unwrap_or_else(|| panic!("{id}"))
+        .center();
+    cx.simulate_click(point, gpui::Modifiers::none());
+    cx.run_until_parked();
+}
+
+fn person_page(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entity<PersonEditor> {
+    workspace.read_with(cx, |ws, _| match ws.editor() {
+        Some(OpenEditor::Person(e)) => e.clone(),
+        _ => panic!("no person page"),
+    })
+}
+
+/// "Delete…" in the media editor asks first; then the media, the references to it and its editor are gone, and a page kept as a draft does not bring the reference back. One Undo restores them.
+#[gpui::test]
+async fn a_media_is_deleted_from_its_editor(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir) = open(cx, "editors-media-delete").await;
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(950.)));
+    let (person, media) = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.iter_people()
+            .filter_map(Result::ok)
+            .find_map(|p| Some((p.handle?, p.media_list.first()?.r#ref.clone()?)))
+            .unwrap()
+    });
+    let refers = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let person = db.get_person_from_handle(&person).unwrap();
+            person
+                .media_list
+                .iter()
+                .any(|r| r.r#ref.as_ref() == Some(&media))
+        })
+    };
+    let exists = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            ws.tree().unwrap().db.has_handle(ObjKey::Media, &media)
+        })
+    };
+    assert!(refers(&cx));
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_person(Some(person.clone()), window, cx)
+    });
+    let page = person_page(&workspace, &cx);
+    page.update_in(&mut cx, |e, window, cx| {
+        e.set_field("nick", "Synthetic", window, cx)
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(ObjKey::Media, &media, window, cx)
+    });
+    cx.run_until_parked();
+
+    click("media-delete", &mut cx);
+    cx.simulate_prompt_answer("Cancel");
+    cx.run_until_parked();
+    assert!(exists(&cx));
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_some()));
+
+    click("media-delete", &mut cx);
+    cx.simulate_prompt_answer("Delete");
+    cx.run_until_parked();
+    assert!(!exists(&cx));
+    assert!(!refers(&cx));
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_person(Some(person.clone()), window, cx)
+    });
+    let page = person_page(&workspace, &cx);
+    save(&page, &mut cx);
+    assert!(!refers(&cx), "the draft brought the reference back");
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.undo(window, cx);
+        ws.undo(window, cx);
+    });
+    cx.run_until_parked();
+    assert!(exists(&cx));
+    assert!(refers(&cx));
+}
+
+/// The image of a record, once saved, shows under its source on the person's page: "Take off" takes it off that event alone, and leaves the source and the image in the tree. So does the one of an event without a source.
+#[gpui::test]
+async fn a_saved_image_is_taken_off_an_event(cx: &mut TestAppContext) {
+    use saga_app::person::person_editor::{BIRTH, DEATH};
+    let (workspace, mut cx, dir) = open(cx, "editors-image-off").await;
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(1400.)));
+    let file = dir.file("record.png");
+    std::fs::write(&file, b"\x89PNG\r\n\x1a\n").unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+    let page = person_page(&workspace, &cx);
+    page.update_in(&mut cx, |e, window, cx| {
+        e.set_field("given", "Jeanne", window, cx);
+        e.set_field("surname", "Synthetic", window, cx);
+        e.set_gender(saga_model::person::Person::FEMALE, cx);
+        e.set_date(BIRTH, "1815", window, cx);
+        e.set_block_field(BIRTH, "source", "A synthetic register", window, cx);
+        e.add_images(BIRTH, vec![file.clone()], cx);
+        e.set_date(DEATH, "1900", window, cx);
+        e.add_images(DEATH, vec![file.clone()], cx);
+    });
+    save(&page, &mut cx);
+    let person = workspace.read_with(&cx, |ws, _| ws.selected().unwrap().to_owned());
+    // The media of the source of the birth, then those of the death itself.
+    let media = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let person = db.get_person_from_handle(&person).unwrap();
+            let event = |r: Option<&saga_model::eventref::EventRef>| {
+                let handle = r.unwrap().r#ref.clone().unwrap();
+                db.get_event_from_handle(&handle).unwrap()
+            };
+            let birth = event(person.get_birth_ref());
+            assert_eq!(birth.citation_list.len(), 1);
+            let citation = db
+                .get_citation_from_handle(&birth.citation_list[0])
+                .unwrap();
+            let death = event(person.get_death_ref());
+            (citation.media_list.len(), death.media_list.len())
+        })
+    };
+    let total = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_media())
+    };
+    assert_eq!(media(&cx), (1, 1));
+    let before = total(&cx);
+
+    for (button, left) in [
+        ("person-death-media-off-0", (1, 0)),
+        ("person-birth-source-0-media-off-0", (0, 0)),
+    ] {
+        workspace.update_in(&mut cx, |ws, window, cx| {
+            ws.edit_person(Some(person.clone()), window, cx)
+        });
+        cx.run_until_parked();
+        let page = person_page(&workspace, &cx);
+        click(button, &mut cx);
+        assert!(cx.debug_bounds(button).is_none(), "{button} is still there");
+        assert!(page.read_with(&cx, |e, cx| e.is_changed(cx)));
+        save(&page, &mut cx);
+        assert_eq!(media(&cx), left);
+        assert_eq!(total(&cx), before);
+    }
 }

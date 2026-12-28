@@ -24,6 +24,7 @@ use crate::records::editor::frame::{EditorEvent, frame};
 use crate::records::event_block::{
     Choices, EventBlock, EventPage, OpenEvent, OpenNote, refresh_notes,
 };
+use crate::records::event_sources::forget_media;
 use crate::records::form_page::{blocks, parts};
 use crate::ui::form::{chip, error_banner, label, link, text_input, value};
 use crate::ui::{date_input, theme};
@@ -248,6 +249,12 @@ impl EventEditor {
             refresh_notes(self.blocks[0].notes.iter_mut(), db, window, cx);
             cx.notify();
         }
+    }
+
+    /// A media object was deleted from the tree: saving must not refer to it again.
+    pub(crate) fn forget_media(&mut self, media: &str) {
+        forget_media(&mut self.base.media_list, media);
+        self.blocks[0].forget_media(media);
     }
 
     /// The event as the editor shows it.
