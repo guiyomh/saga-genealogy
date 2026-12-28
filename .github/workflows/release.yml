@@ -1,8 +1,15 @@
 name: Release
 
-# Tests Saga on the three systems, makes the packages, tries them, and puts them in a draft release named after the version of Cargo.toml. A draft is seen only by those who can write to the repository, and has no tag: publishing it, on GitHub's page, creates the tag. Run by hand.
+# Tests Saga, makes the packages, tries them, and puts them in a draft release named after the version of Cargo.toml. A draft is seen only by those who can write to the repository, and has no tag: publishing it, on GitHub's page, creates the tag. Run by hand.
+#
+# GitHub often has no Mac to give: without the box "mac", nothing waits for one. The disk image is then made on the maintainer's Mac, with the commands that the draft job writes in the summary of the run, and added to the draft by hand.
 on:
   workflow_dispatch:
+    inputs:
+      mac:
+        description: Test and make the disk image on GitHub's Mac too
+        type: boolean
+        default: false
 
 concurrency:
   group: release
@@ -23,6 +30,8 @@ jobs:
     needs: notes
     name: Rust
     uses: ./.github/workflows/tests.yml
+    with:
+      systems: ${{ inputs.mac && '["ubuntu-latest", "macos-latest", "windows-latest"]' || '["ubuntu-latest", "windows-latest"]' }}
 
   # After the tests, not beside them: a version that fails leaves no package to download.
   packages:
@@ -30,6 +39,7 @@ jobs:
     uses: ./.github/workflows/package.yml
     with:
       keep: true
+      system: ${{ inputs.mac && 'all' || 'all but macos' }}
 
   draft:
     name: Draft release
@@ -41,6 +51,7 @@ jobs:
     env:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
+      MAC: ${{ inputs.mac }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -51,7 +62,8 @@ jobs:
         run: |
           version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
           tag=v$version
-          ls packages/Saga-"$version".dmg packages/saga-genealogy_"$version"_*.deb packages/Saga-"$version"-setup.exe
+          if [ "$MAC" = true ]; then ls packages/Saga-"$version".dmg; fi
+          ls packages/saga-genealogy_"$version"_*.deb packages/Saga-"$version"-setup.exe
           (cd packages && sha256sum ./* > ../SHA256SUMS)
           # A draft of the same version is replaced; a published release never is.
           state=$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null || echo none)
@@ -61,6 +73,27 @@ jobs:
           esac
           packaging/release-notes.py "$version" > notes.md
           gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Saga $version" --notes-file notes.md packages/* SHA256SUMS
+      - name: Tell how to make the disk image
+        if: ${{ !inputs.mac }}
+        run: |
+          version=$(sed -n '/^\[workspace.package\]/,/^\[/s/^version = "\(.*\)"/\1/p' Cargo.toml)
+          # A copy apart, on no branch, since a build made on a branch says "development".
+          cat >> "$GITHUB_STEP_SUMMARY" <<END
+          ## The disk image is missing
+
+          On a Mac with an Apple processor, in a new folder:
+
+          \`\`\`bash
+          git clone "$GITHUB_SERVER_URL/$GH_REPO" saga-$version
+          cd saga-$version
+          git checkout --detach $GITHUB_SHA
+          port/tools/fetch-upstream.sh
+          cargo test --workspace
+          packaging/macos/bundle.sh --dmg
+          \`\`\`
+
+          Try \`target/package/Saga-$version.dmg\`, then add it to the draft, on its page. Running this workflow again replaces the draft: the disk image is then to be added again. \`SHA256SUMS\` leaves it out; GitHub shows its sum beside it.
+          END
       - name: Delete the artifacts, which anyone signed in to GitHub could download
         if: always()
         run: |

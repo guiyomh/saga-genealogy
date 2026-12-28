@@ -19,6 +19,10 @@ on:
         description: Keep the packages as artifacts, for the job that publishes them
         type: boolean
         default: false
+      system:
+        description: One system only, "all", or "all but macos"
+        type: string
+        default: all
   pull_request:
     paths:
       - "packaging/**"
@@ -35,7 +39,7 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
-# The input `system` is empty for a pull request and for a release, which make them all.
+# The input `system` is empty for a pull request, which makes them all.
 jobs:
   macos:
     name: macOS bundle
@@ -95,7 +99,7 @@ jobs:
 
   linux:
     name: Debian package
-    if: (inputs.system || 'all') == 'all' || inputs.system == 'linux'
+    if: (inputs.system || 'all') == 'all' || inputs.system == 'linux' || inputs.system == 'all but macos'
     # Not the latest: a program needs the C library of the system it was built on, or a later one. This one opens it to Ubuntu 24.04 and Debian 13.
     runs-on: ubuntu-24.04
     steps:
@@ -131,7 +135,7 @@ jobs:
 
   windows:
     name: Windows installer
-    if: (inputs.system || 'all') == 'all' || inputs.system == 'windows'
+    if: (inputs.system || 'all') == 'all' || inputs.system == 'windows' || inputs.system == 'all but macos'
     runs-on: windows-latest
     defaults:
       run:

@@ -113,6 +113,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call.
 1. In `CHANGELOG.md` and `CHANGELOG.fr.md`, replace the heading "Next version" ("Prochaine version") with the number and the date, and give `Cargo.toml` the same number. The middle number goes up for new features, the last one for corrections alone.
 2. Check the text with `packaging/release-notes.py`, which joins what is new with how to install (`packaging/release-notes.md` and `.fr.md`).
 3. Once merged, run "Release" by hand on `main`. It makes a draft that only the maintainer sees; publishing it is done on GitHub's page.
+4. GitHub often has no Mac to give, so "Release" does not wait for one unless its box is ticked. The summary of the run gives the commands that test Saga and make the disk image on your Mac: add `Saga-<version>.dmg` to the draft before you publish it. Saga offers it to those who look for updates on a Mac.
 
 ## Find your way around
 

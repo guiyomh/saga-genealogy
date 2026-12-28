@@ -405,9 +405,8 @@ fn a_lost_connection_comes_back() {
     guest.tree();
 }
 
-/// Nobody who listens sees the code, the names or the tree.
-#[test]
-fn nothing_passes_in_clear() {
+/// Whether who listens sees the second half of the code, once a guest has come with it. The rest of what they must not see is checked at the same time.
+fn code_passes_in_clear() -> bool {
     let shared = share(Vec::new());
     *shared.tree.lock().unwrap() = b"Famille Moreau, un secret".repeat(10);
     let relay = Relay::start(shared.address());
@@ -428,9 +427,16 @@ fn nothing_passes_in_clear() {
     let found = |text: &str| seen.windows(text.len()).any(|w| w == text.as_bytes());
     // The first half only says which code it is.
     assert!(found(first));
-    for text in [second, "Marie-Anne", "Moreau", "secret", "HTTP"] {
+    for text in ["Marie-Anne", "Moreau", "secret", "HTTP"] {
         assert!(!found(text), "{text}");
     }
+    found(second)
+}
+
+/// Nobody who listens sees the code, the names or the tree. Three letters or digits may be by chance in the encrypted bytes, or in the number of the guest: only a code seen each time passes in clear.
+#[test]
+fn nothing_passes_in_clear() {
+    assert!(!(0..3).all(|_| code_passes_in_clear()));
 }
 
 #[test]
