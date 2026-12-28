@@ -4,7 +4,7 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
+## 0.3.1 (décembre 2026)
 
 - **Chercher sur d'autres sites…** ouvre les registres des archives de la Loire-Atlantique à leur nouvelle adresse, avec la commune, le type d'acte et les années déjà remplis. L'ancienne adresse menait à une page qui n'existe plus.
 - Les registres de 23 autres départements, outre-mer compris, ont eux aussi une nouvelle adresse : l'ancienne ne s'ouvrait plus. Pour la Corse, la Savoie et la Vendée, c'est la page d'accueil des archives.
