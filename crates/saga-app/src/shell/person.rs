@@ -76,6 +76,13 @@ impl Workspace {
         let pages = self.page_count();
         if pages > 0 {
             self.editors.truncate(pages);
+            if self
+                .editors
+                .iter()
+                .any(|(_, editor, _)| self.data_has_changed(editor, cx))
+            {
+                self.tell_not_saved(cx);
+            }
             if pages == 2
                 && let Some(over) = self.editors.pop()
             {

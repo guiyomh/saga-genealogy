@@ -6,6 +6,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **Vos modifications ne se perdent plus en silence.** Quand vous quittez la page d'une personne ou d'une famille par **‹ Retour** ou la touche Échap sans avoir enregistré, Saga vous demande s'il faut enregistrer. Si vous passez à une autre fiche ou à une autre rubrique, il vous dit que vos modifications ne sont pas enregistrées, et les garde pour votre retour.
 - **Vous savez de qui il s'agit avant d'enrichir une fiche.** Quand votre navigateur envoie une personne, Saga écrit l'identifiant, le numéro Sosa, les années et les parents de la fiche qu'il propose. En laissant le pointeur dessus, vous voyez ses dates et lieux, son métier, ses conjoints et ses enfants. **Choisir une autre fiche…** donne les mêmes détails, pour distinguer deux personnes du même nom.
 - Dans la même fenêtre, **Sa famille** suit l'ordre du tableau du dessus : **Chez vous**, puis **Dans l'arbre en ligne**. Vous voyez quelle personne de votre arbre correspond à chaque parent, conjoint ou enfant ; ce que Saga fera est écrit dessous.
 - **Vous dites qui est chaque proche.** Quand Saga hésite, vous répondez sur la ligne même : **C'est la même personne**, **Créer sa fiche** ou **Choisir dans votre arbre…**, sans avoir à envoyer sa page.
