@@ -12,6 +12,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Search on other sites…** recalls what the tree knows of the record: the exact date and the place, the parents, the spouse of a marriage. It is there to recognise the right record, and is not sent to the sites.
 - In the same window, a date such as "after 1920" no longer shows a wrong year of birth or death beside the name.
 - On a person's sheet, the button **+ Search** of the panel **To do** is now **+ Research note**: it writes a note, and searches nothing by itself.
+- The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.
 
 ## 0.3.1 (December 2026)
 

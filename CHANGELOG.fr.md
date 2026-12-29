@@ -12,6 +12,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Chercher sur d'autres sites…** rappelle ce que l'arbre sait de l'acte : la date exacte et le lieu, les parents, le conjoint d'un mariage. Ce rappel sert à reconnaître le bon acte, et n'est pas envoyé aux sites.
 - Dans la même fenêtre, une date comme « après 1920 » n'affiche plus une mauvaise année de naissance ou de décès à côté du nom.
 - Sur la fiche d'une personne, le bouton **+ Recherche** du panneau **À faire** s'appelle maintenant **+ Note de recherche** : il écrit une note, et ne lance aucune recherche.
+- Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
 
 ## 0.3.1 (décembre 2026)
 
