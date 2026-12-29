@@ -11,6 +11,7 @@ use saga_model::citation::Citation;
 use saga_model::eventtype::EventType;
 use saga_model::mediabase::MediaBase;
 use saga_model::sagatype::SagaType;
+use saga_usecases::edit::save_record_pages;
 use saga_usecases::media::RecordFile;
 use saga_usecases::record_form::{
     RecordEvent, RecordForm, RecordImages, RecordSource, add, events_of, last_source, suggested,
@@ -159,4 +160,29 @@ fn a_record_by_its_link() {
     let citations = db.get_number_of_citations();
     assert!(add(&mut db, &bad, &Wording::default()).is_err());
     assert_eq!(db.get_number_of_citations(), citations);
+}
+
+/// The pages and numbers of several records in one transaction; nothing is written when nothing changes, and what the page says besides stays.
+#[test]
+fn the_pages_of_several_records() {
+    let mut db = example_db();
+    let handles: Vec<String> = db
+        .iter_citations()
+        .filter_map(Result::ok)
+        .filter_map(|c| c.handle)
+        .take(2)
+        .collect();
+    let page = |db: &DbGeneric, i: usize| db.get_citation_from_handle(&handles[i]).unwrap().page;
+    let before = page(&db, 1);
+    let asked = |numbers: [&str; 2]| {
+        let both = handles.iter().zip(numbers);
+        both.map(|(h, n)| (h.clone(), "view 12".to_owned(), n.to_owned()))
+            .collect::<Vec<_>>()
+    };
+    assert!(save_record_pages(&mut db, &asked(["3", ""])).unwrap().is_some());
+    assert_eq!(page(&db, 0), "view 12, record no. 3");
+    assert_eq!(page(&db, 1), "view 12");
+    assert!(save_record_pages(&mut db, &asked(["3", ""])).unwrap().is_none());
+    db.undo().unwrap();
+    assert_eq!(page(&db, 1), before);
 }

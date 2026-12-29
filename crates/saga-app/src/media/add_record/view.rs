@@ -618,7 +618,7 @@ impl AddRecord {
     }
 
     /// The record as the fields give it, or what is missing.
-    fn asked(&self, again: bool, cx: &App) -> Result<Request, String> {
+    fn asked(&self, again: bool, cx: &App) -> Result<Request, Failure> {
         let (person, _) = self
             .person
             .clone()
@@ -632,7 +632,7 @@ impl AddRecord {
         let source = if by_link && self.link.is_some() {
             RecordSource::Link
         } else if title.is_empty() {
-            return Err(tr("Name the source of the record."));
+            return Err(tr("Name the source of the record.").into());
         } else {
             match named(&self.sources, &title) {
                 Some((handle, _)) => RecordSource::Tree(handle.clone()),
@@ -668,7 +668,7 @@ impl AddRecord {
                 self.error = None;
                 cx.emit(AddRecordEvent::Save(Box::new(request)));
             }
-            Err(text) => self.error = Some((tr("Cannot save the record"), text)),
+            Err(why) => self.error = Some((tr("Cannot save the record"), why.0)),
         }
         cx.notify();
     }

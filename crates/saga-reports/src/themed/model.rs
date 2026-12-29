@@ -784,16 +784,7 @@ impl Reader<'_> {
                     };
                     seen.push(handle.clone());
                     let object = db.get_media_from_handle(&handle).ok();
-                    // The text of the record first: that of the image may be of another one it shows.
-                    let mut said = self.text_of(notes, &[NoteType::TRANSCRIPT]);
-                    if said.is_empty() {
-                        said = object
-                            .map(|m| self.transcript(&m.note_list))
-                            .unwrap_or_default();
-                    }
-                    if said.is_empty() {
-                        said = self.transcript(notes);
-                    }
+                    let said = transcript::of_record(&self.people.db, notes, object.as_ref());
                     acts.push(Act {
                         title: title.to_owned(),
                         when: when.to_owned(),
@@ -847,26 +838,6 @@ impl Reader<'_> {
             }
         }
         acts
-    }
-
-    /// The text of a record, when a note holds it.
-    fn transcript(&self, notes: &[String]) -> String {
-        let kinds = [
-            NoteType::TRANSCRIPT,
-            NoteType::SOURCE_TEXT,
-            NoteType::CITATION,
-        ];
-        self.text_of(notes, &kinds)
-    }
-
-    /// The text of the first note of one of these types.
-    fn text_of(&self, notes: &[String], kinds: &[i32]) -> String {
-        notes
-            .iter()
-            .filter_map(|h| self.people.db.get_note_from_handle(h).ok())
-            .find(|n| kinds.contains(&n.r#type.value()))
-            .map(|n| n.text.string.trim().to_owned())
-            .unwrap_or_default()
     }
 
     // The sheet of a family.

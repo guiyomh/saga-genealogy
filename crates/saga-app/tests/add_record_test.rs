@@ -1,0 +1,498 @@
+//! "Add a record", "Records on this image" and "Tidy the transcriptions": three screens of Saga's own, on Gramps' example.
+
+mod common;
+
+use std::path::{Path, PathBuf};
+use std::sync::Arc;
+
+use common::{TempDir, example_saga};
+use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
+use image::{Rgb, RgbImage};
+use saga_app::media::add_record::model::Images;
+use saga_app::media::add_record::view::{AddRecord, Step};
+use saga_app::media::document_view::{DocumentEvent, DocumentView, DrawTarget};
+use saga_app::media::reading::ReadingEvent;
+use saga_app::media::record_picture::PictureEvent;
+use saga_app::session;
+use saga_app::shell::Workspace;
+use saga_app::tools::model::ToolId;
+use saga_app::tools::steps::ToolRequest;
+use saga_calc::tool::recordimage::{ImageError, RecordImage};
+use saga_db::generic::DbGeneric;
+use saga_model::citation::Citation;
+use saga_model::mediabase::MediaBase;
+use saga_usecases::edit;
+use saga_usecases::media::add_citation_files;
+use saga_usecases::transcription::{Holder, keep, of_citation, records_on, transcript};
+
+fn image_file(dir: &TempDir, name: &str, width: u32) -> PathBuf {
+    let file = dir.file(name);
+    RgbImage::from_pixel(width, 100, Rgb([250, 245, 230]))
+        .save(&file)
+        .unwrap();
+    file
+}
+
+/// The example, its media in the test's folder, changed by `change` before it is opened.
+async fn open(
+    cx: &mut TestAppContext,
+    dir: &TempDir,
+    change: impl FnOnce(&mut DbGeneric),
+) -> (Entity<Workspace>, VisualTestContext) {
+    cx.update(|cx| {
+        gpui_component::init(cx);
+        saga_app::i18n::init_language("en_US");
+    });
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    change(&mut db);
+    db.close().unwrap();
+    let window = cx
+        .update(|cx| {
+            cx.open_window(Default::default(), |window, cx| {
+                cx.new(|cx| Workspace::new(window, cx))
+            })
+        })
+        .await
+        .unwrap();
+    let mut cx = VisualTestContext::from_window(window.into(), cx);
+    let workspace = window.root(&mut cx).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.set_thumbnail_dir(dir.file("thumb"));
+        ws.set_tree(
+            session::open_tree(Path::new(&path), false).unwrap(),
+            window,
+            cx,
+        );
+    });
+    cx.run_until_parked();
+    (workspace, cx)
+}
+
+/// Two people whose birth has no source.
+fn people(db: &DbGeneric) -> [(String, String); 2] {
+    let found = db.iter_people().filter_map(Result::ok).filter_map(|p| {
+        let birth = p.get_birth_ref()?.r#ref.clone()?;
+        let event = db.get_event_from_handle(&birth).ok()?;
+        event
+            .citation_list
+            .is_empty()
+            .then_some((p.handle.clone()?, birth))
+    });
+    found.take(2).collect::<Vec<_>>().try_into().unwrap()
+}
+
+fn citations(db: &DbGeneric, event: &str) -> Vec<Citation> {
+    let event = db.get_event_from_handle(event).unwrap();
+    let list = event.citation_list.iter();
+    list.map(|c| db.get_citation_from_handle(c).unwrap())
+        .collect()
+}
+
+fn screen(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entity<AddRecord> {
+    workspace.read_with(cx, |ws, _| {
+        ws.add_record_view().cloned().expect("the screen")
+    })
+}
+
+fn click(id: &'static str, cx: &mut VisualTestContext) {
+    let at = cx
+        .debug_bounds(id)
+        .unwrap_or_else(|| panic!("{id} is shown"))
+        .center();
+    cx.simulate_click(at, Modifiers::default());
+    cx.run_until_parked();
+}
+
+fn with_db<R>(
+    workspace: &Entity<Workspace>,
+    cx: &VisualTestContext,
+    read: impl FnOnce(&DbGeneric) -> R,
+) -> R {
+    workspace.read_with(cx, |ws, _| read(&ws.tree().unwrap().db))
+}
+
+/// The image, its frame, the source, the page and the number in one screen, then another record of the view for someone else; "Undo" of the toast takes the last one back.
+#[gpui::test]
+async fn two_records_of_one_view(cx: &mut TestAppContext) {
+    let dir = TempDir::new("add-record");
+    let file = image_file(&dir, "register.png", 200);
+    let (workspace, mut cx) = open(cx, &dir, |_| {}).await;
+    let [(one, birth), (two, second)] = with_db(&workspace, &cx, people);
+    let media = with_db(&workspace, &cx, |db| db.get_number_of_media());
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.add_record(&one, &birth, window, cx)
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("add-record-drop").is_some());
+
+    let view = screen(&workspace, &cx);
+    view.update_in(&mut cx, |v, window, cx| {
+        v.choose_files(vec![file.clone()], window, cx);
+        assert_eq!(v.step, Step::Fields);
+        // The source used last is proposed.
+        assert!(!v.fields(cx).0.is_empty());
+        // Without a source, nothing is saved, and the screen says why.
+        v.type_fields(Some(""), "page 3", "8", window, cx);
+        v.save(true, cx);
+        assert!(v.error.is_some());
+        v.type_fields(
+            Some("Register of Valbrune, births"),
+            "page 3",
+            "8",
+            window,
+            cx,
+        );
+    });
+    let picture = view.read_with(&cx, |v, _| v.picture.clone());
+    picture.update(&mut cx, |_, cx| {
+        cx.emit(PictureEvent::Framed(0, [50, 0, 100, 30]))
+    });
+    cx.run_until_parked();
+    click("add-record-save-again", &mut cx);
+
+    let (first, image) = with_db(&workspace, &cx, |db| {
+        let cited = citations(db, &birth).pop().expect("the birth is sourced");
+        assert_eq!(cited.page, "page 3, record no. 8");
+        let source = cited.source_handle.clone().unwrap();
+        let source = db.get_source_from_handle(&source).unwrap();
+        assert_eq!(source.title, "Register of Valbrune, births");
+        assert_eq!(db.get_number_of_media(), media + 1);
+        let image = cited.media_list[0].r#ref.clone().unwrap();
+        let person = db.get_person_from_handle(&one).unwrap();
+        let framed = person.get_media_list().iter();
+        assert!(framed.clone().any(|r| {
+            r.r#ref.as_ref() == Some(&image) && r.get_rectangle() == Some([50, 0, 100, 30])
+        }));
+        (cited, image)
+    });
+
+    // The next record: the same image, source and page; the person, the event and the number are asked.
+    let view = screen(&workspace, &cx);
+    view.update_in(&mut cx, |v, window, cx| {
+        assert_eq!(v.images, Images::Tree(vec![image.clone()]));
+        assert_eq!(v.person, None);
+        let (source, place, number) = v.fields(cx);
+        assert_eq!(source, "Register of Valbrune, births");
+        assert_eq!((place.as_str(), number.as_str()), ("page 3", ""));
+        v.save(false, cx);
+        assert!(v.error.is_some(), "the person is asked");
+        v.choose_person(two.clone(), "Someone".to_owned(), cx);
+        // The birth, as for the record before.
+        assert!(v.event.is_some());
+        v.type_fields(None, "page 3", "", window, cx);
+        v.set_frame(0, [50, 60, 100, 95], cx);
+    });
+    cx.run_until_parked();
+    click("add-record-save", &mut cx);
+    with_db(&workspace, &cx, |db| {
+        let cited = citations(db, &second)
+            .pop()
+            .expect("the second birth is sourced");
+        assert_eq!(cited.page, "page 3");
+        assert_eq!(cited.source_handle, first.source_handle);
+        assert_eq!(records_on(db, &image).len(), 2);
+        assert_eq!(db.get_number_of_media(), media + 1);
+    });
+    assert!(workspace.read_with(&cx, |ws, _| ws.add_record_view().is_none()));
+    assert!(cx.debug_bounds("record-toast-another").is_some());
+    click("record-toast-undo", &mut cx);
+    assert!(cx.debug_bounds("record-toast").is_none());
+    with_db(&workspace, &cx, |db| {
+        assert!(citations(db, &second).is_empty());
+        assert_eq!(citations(db, &birth).len(), 1);
+    });
+}
+
+/// An image the tree has is recognised under another name, and is not added again; its source and page are proposed.
+#[gpui::test]
+async fn an_image_of_the_tree_is_recognised(cx: &mut TestAppContext) {
+    let dir = TempDir::new("add-record-known");
+    let file = image_file(&dir, "register.png", 200);
+    let copy = dir.file("the same view.png");
+    std::fs::copy(&file, &copy).unwrap();
+    let mut source = String::new();
+    let (workspace, mut cx) = open(cx, &dir, |db| {
+        let cited = db.iter_sources().next().unwrap().unwrap();
+        source = cited.title;
+        let mut citation = Citation {
+            page: "page 12, record no. 4".into(),
+            source_handle: cited.handle,
+            ..Default::default()
+        };
+        edit::save_citation(db, &mut citation).unwrap();
+        add_citation_files(db, &citation.handle.unwrap(), &[file]).unwrap();
+    })
+    .await;
+    let [(one, birth), _] = with_db(&workspace, &cx, people);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.add_record(&one, &birth, window, cx)
+    });
+    let view = screen(&workspace, &cx);
+    view.update_in(&mut cx, |v, window, cx| {
+        v.choose_files(vec![copy.clone()], window, cx);
+        assert!(v.reused);
+        assert!(matches!(v.images, Images::Tree(_)));
+        let (title, place, number) = v.fields(cx);
+        assert_eq!(
+            (title, place.as_str(), number.as_str()),
+            (source, "page 12", "")
+        );
+    });
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("add-record-reused").is_some());
+}
+
+/// The link of a record gives its source, its page and its image; when the image does not come, the record can be added without it.
+#[gpui::test]
+async fn a_record_from_its_link(cx: &mut TestAppContext) {
+    const LINK: &str = "https://archives.aisne.fr/ark:/63271/vtsynthetic01/daogrp/0/3";
+    let dir = TempDir::new("add-record-link");
+    let file = image_file(&dir, "view.png", 220);
+    let bytes = std::fs::read(&file).unwrap();
+    let (workspace, mut cx) = open(cx, &dir, |_| {}).await;
+    let [(one, birth), _] = with_db(&workspace, &cx, people);
+    for comes in [false, true] {
+        workspace.update_in(&mut cx, |ws, window, cx| {
+            ws.add_record(&one, &birth, window, cx)
+        });
+        let view = screen(&workspace, &cx);
+        let bytes = bytes.clone();
+        view.update_in(&mut cx, |v, window, cx| {
+            v.fetch = Arc::new(move |_| {
+                if comes {
+                    Ok(RecordImage {
+                        bytes: bytes.clone(),
+                        file_name: "view 3.png".to_owned(),
+                    })
+                } else {
+                    Err(ImageError::Refused(403))
+                }
+            });
+            v.type_link("not a link", window, cx);
+            v.use_link(window, cx);
+            assert!(v.error.is_some());
+            v.type_link(LINK, window, cx);
+            v.use_link(window, cx);
+            assert!(v.error.is_none());
+        });
+        cx.run_until_parked();
+        view.read_with(&cx, |v, cx| {
+            assert_eq!(v.step, Step::Fields);
+            assert_eq!(v.link.as_deref(), Some(LINK));
+            assert!(!v.fields(cx).0.is_empty());
+            assert_eq!(v.notice.is_some(), !comes);
+            assert_eq!(matches!(v.images, Images::Downloaded { .. }), comes);
+        });
+    }
+    click("add-record-save", &mut cx);
+    with_db(&workspace, &cx, |db| {
+        let cited = citations(db, &birth).pop().expect("a source");
+        assert_eq!(cited.media_list.len(), 1);
+        assert_eq!(cited.note_list.len(), 1, "its link");
+    });
+}
+
+/// An image with two records of a source, whose people are framed on it.
+fn two_records(db: &mut DbGeneric, file: &Path) -> (String, [String; 2]) {
+    let source = db.iter_sources().next().unwrap().unwrap().handle;
+    let people = people(db);
+    let made = ["page 3, record no. 8", "page 3"].map(|page| {
+        let mut citation = Citation {
+            page: page.into(),
+            source_handle: source.clone(),
+            ..Default::default()
+        };
+        edit::save_citation(db, &mut citation).unwrap();
+        let citation = citation.handle.unwrap();
+        add_citation_files(db, &citation, &[file.to_owned()]).unwrap();
+        citation
+    });
+    let image = db.get_citation_from_handle(&made[0]).unwrap().media_list[0]
+        .r#ref
+        .clone()
+        .unwrap();
+    for ((person, birth), (citation, rect)) in people
+        .iter()
+        .zip(made.iter().zip([[50, 0, 100, 30], [50, 60, 100, 95]]))
+    {
+        db.with_txn("test", |db, trans| {
+            let mut event = db.get_event_from_handle(birth)?;
+            event.citation_list.push(citation.clone());
+            db.commit_event(&mut event, trans, None);
+            Ok::<_, saga_db::generic::DbError>(())
+        })
+        .unwrap();
+        saga_usecases::media::save_region(db, person, &image, None, Some(rect)).unwrap();
+    }
+    (image, made)
+}
+
+fn viewer(
+    workspace: &Entity<Workspace>,
+    image: &str,
+    cx: &mut VisualTestContext,
+) -> Entity<DocumentView> {
+    workspace.update_in(cx, |ws, window, cx| ws.view_media(image, window, cx));
+    cx.run_until_parked();
+    workspace.read_with(cx, |ws, _| ws.document().cloned().unwrap())
+}
+
+/// The panel of the viewer: each record with its frame, its page and number to correct in place, and its own transcription.
+#[gpui::test]
+async fn the_records_of_an_image(cx: &mut TestAppContext) {
+    let dir = TempDir::new("image-records");
+    let file = image_file(&dir, "register.png", 200);
+    let mut made = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| made = Some(two_records(db, &file))).await;
+    let (image, [first, second]) = made.unwrap();
+    let view = viewer(&workspace, &image, &mut cx);
+    view.read_with(&cx, |v, _| {
+        let records: Vec<_> = v.document.records().collect();
+        assert_eq!(records.len(), 2);
+        assert_eq!(records[0].1.handle, first);
+        assert_eq!(records[1].2.page.number, None);
+        let frames = [0, 1].map(|i| v.document.people[v.document.frame_of(i).unwrap()].rect);
+        assert_eq!(frames, [Some([50, 0, 100, 30]), Some([50, 60, 100, 95])]);
+    });
+
+    // A number is typed: leaving asks first, and saving goes on with what was asked.
+    view.update_in(&mut cx, |v, window, cx| {
+        assert!(!v.is_changed(cx));
+        v.type_record(1, "page 3", "10", window, cx);
+        assert!(v.is_changed(cx));
+        v.leave(DocumentEvent::Close, cx);
+    });
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.document().is_some()));
+    view.update(&mut cx, |v, cx| v.save_records(cx));
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.document().is_none()));
+    with_db(&workspace, &cx, |db| {
+        let page = |c: &str| db.get_citation_from_handle(c).unwrap().page;
+        assert_eq!(page(&second), "page 3, record no. 10");
+        assert_eq!(page(&first), "page 3, record no. 8");
+    });
+
+    // The frame of a record is drawn again on the same reference.
+    let view = viewer(&workspace, &image, &mut cx);
+    view.update(&mut cx, |v, cx| {
+        v.start_drawing(DrawTarget::Frame(1), cx);
+        v.drag_percent((10, 60), (45, 95), cx);
+    });
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.document.people.len(), 2);
+        let frame = v.document.frame_of(1).unwrap();
+        assert_eq!(v.document.people[frame].rect, Some([10, 60, 45, 95]));
+    });
+
+    // Each record is read in its frame, and keeps its own text.
+    for (citation, area, text) in [
+        (&first, [50, 0, 100, 30], "The first record"),
+        (&second, [10, 60, 45, 95], "The second record"),
+    ] {
+        view.update_in(&mut cx, |v, window, cx| {
+            // Several records: which one is said.
+            v.open_reading(None, window, cx);
+            assert!(v.reading.is_none());
+            v.open_reading(Some(citation), window, cx);
+            let reading = v.reading.clone().expect("the reading");
+            assert_eq!(reading.read(cx).area(0), Some(area));
+            cx.emit(ReadingEvent::Keep(vec![text.to_owned()]));
+        });
+        cx.run_until_parked();
+        with_db(&workspace, &cx, |db| {
+            assert_eq!(of_citation(db, citation).unwrap().get(), text);
+        });
+        view.update(&mut cx, |v, cx| {
+            v.reading = None;
+            cx.notify();
+        });
+    }
+    with_db(&workspace, &cx, |db| {
+        assert!(transcript(db, &image).is_none());
+        assert_eq!(of_citation(db, &first).unwrap().get(), "The first record");
+    });
+
+    // "Another record on this view" keeps the image, the source and the page.
+    view.update(&mut cx, |v, cx| v.leave(DocumentEvent::AnotherRecord, cx));
+    cx.run_until_parked();
+    screen(&workspace, &cx).read_with(&cx, |v, cx| {
+        assert_eq!(v.images, Images::Tree(vec![image.clone()]));
+        let (source, place, number) = v.fields(cx);
+        assert!(!source.is_empty());
+        assert_eq!((place.as_str(), number.as_str()), ("page 3", ""));
+    });
+}
+
+/// The old transcriptions: listed first, moved where the user says after a copy of the tree, and all back with Undo.
+#[gpui::test]
+async fn the_transcriptions_are_tidied(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tidy-transcriptions");
+    let file = image_file(&dir, "register.png", 200);
+    let mut made = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| {
+        let (image, records) = two_records(db, &file);
+        keep(db, &Holder::Media(image.clone()), "An old text").unwrap();
+        made = Some((image, records));
+    })
+    .await;
+    let (image, [first, second]) = made.unwrap();
+    // The viewer still shows it, and leads to the tool.
+    let view = viewer(&workspace, &image, &mut cx);
+    view.read_with(&cx, |v, _| {
+        assert_eq!(v.document.transcription.as_ref().unwrap().1, "An old text");
+    });
+    view.update(&mut cx, |v, cx| {
+        v.leave(DocumentEvent::TidyTranscriptions, cx)
+    });
+    cx.run_until_parked();
+    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.run_until_parked();
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    let model = tools.read_with(&cx, |v, _| v.transcriptions.clone().expect("the list"));
+    assert_eq!(model.lines.len(), 1);
+    assert_eq!(model.lines[0].names.len(), 2);
+    // Two records: the user says which.
+    assert!(model.moves().is_empty());
+    assert!(cx.debug_bounds("transcriptions-line-0").is_some());
+    tools.update(&mut cx, |v, cx| v.choose_transcription(0, 1, cx));
+    let moves = tools.read_with(&cx, |v, _| v.transcriptions.as_ref().unwrap().moves());
+    let copies = || {
+        let files = std::fs::read_dir(&dir.0).unwrap().flatten();
+        let names = files
+            .map(|f| f.path())
+            .filter(|p| p.extension().is_some_and(|e| e == "saga"));
+        names.collect::<Vec<_>>()
+    };
+    assert_eq!(copies().len(), 1);
+    workspace.update(&mut cx, |ws, cx| {
+        ws.run_tool_step(ToolRequest::TranscriptionsApply(moves), cx)
+    });
+    cx.run_until_parked();
+    tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty(), "{:?}", v.errors);
+        assert!(v.messages.contains_key(&ToolId::Transcriptions));
+        assert!(v.transcriptions.as_ref().unwrap().lines.is_empty());
+    });
+    with_db(&workspace, &cx, |db| {
+        assert_eq!(of_citation(db, &second).unwrap().get(), "An old text");
+        assert!(of_citation(db, &first).is_none());
+        assert!(transcript(db, &image).is_none());
+    });
+    let original = dir.file("example.saga");
+    let copy = copies()
+        .into_iter()
+        .find(|p| *p != original)
+        .expect("a copy");
+    let mut before = DbGeneric::load(&copy, true).unwrap();
+    assert_eq!(transcript(&before, &image).unwrap().get(), "An old text");
+    before.close().unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    with_db(&workspace, &cx, |db| {
+        assert_eq!(transcript(db, &image).unwrap().get(), "An old text");
+        assert!(of_citation(db, &second).is_none());
+    });
+}

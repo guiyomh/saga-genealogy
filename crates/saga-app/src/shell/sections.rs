@@ -54,6 +54,7 @@ impl Workspace {
                             | ToolRequest::GeneanetAdd(_)
                             | ToolRequest::ReceivedAdd
                             | ToolRequest::CompareAdd
+                            | ToolRequest::TranscriptionsApply(_)
                     )
                 });
                 if at_host && self.only_at_host(cx) {
