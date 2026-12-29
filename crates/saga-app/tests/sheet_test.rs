@@ -457,6 +457,94 @@ fn the_age_at_an_event() {
     assert_eq!(age("", "1900"), None);
 }
 
+/// The age beside the year of the timeline has the signs of the dates it comes from.
+#[test]
+fn the_age_has_the_signs_of_the_dates() {
+    saga_app::i18n::init_language("en_US");
+    let mark = |birth: &str, at: &str| {
+        life::age_mark(&date(birth), &date(at)).map(|age| age.replace('\u{a0}', " "))
+    };
+    let born = "1874-11-11";
+    assert_eq!(mark(born, "1898-11-06").as_deref(), Some("23 years"));
+    assert_eq!(mark(born, "1921").as_deref(), Some("46–47 years"));
+    assert_eq!(mark(born, "after 1921").as_deref(), Some("> 46 years"));
+    assert_eq!(mark(born, "before 1921").as_deref(), Some("< 47 years"));
+    assert_eq!(mark(born, "about 1921").as_deref(), Some("~ 46–47 years"));
+    assert_eq!(
+        mark(born, "between 1918 and 1921").as_deref(),
+        Some("43 / 47 years")
+    );
+    assert_eq!(
+        mark("before 1874", "1921-06-01").as_deref(),
+        Some("> 46 years")
+    );
+    assert_eq!(
+        mark("after 1874", "1921-06-01").as_deref(),
+        Some("< 48 years")
+    );
+    // Nothing can be said of an age open on both sides, nor before the birth.
+    assert_eq!(mark("after 1874", "after 1921"), None);
+    assert_eq!(mark("before 1874", "before 1921"), None);
+    assert_eq!(mark(born, "before 1850"), None);
+    assert_eq!(mark(born, "from 1900"), None);
+    assert_eq!(mark("", "after 1921"), None);
+}
+
+/// A father who died "after 1890" is not said to have died in 1890: the year has the sign, on the timeline and beside his name, and the date is written in words.
+#[test]
+fn a_death_after_a_year_says_so() {
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let fathers_death = |line: &life::LifeLine| matches!(&line.what, LifeWhat::Relative { text, .. } if text == "Father's death,");
+    let orphan = db
+        .iter_people()
+        .filter_map(Result::ok)
+        .filter_map(|person| person.handle)
+        .find(|handle| {
+            let s = PersonSheet::build(&db, handle).unwrap();
+            s.life.iter().any(fathers_death)
+        })
+        .unwrap();
+    let death = |db: &DbGeneric| {
+        let s = PersonSheet::build(db, &orphan).unwrap();
+        let line = s
+            .life
+            .iter()
+            .find(|line| fathers_death(line))
+            .cloned()
+            .unwrap();
+        let LifeWhat::Relative { person, when, .. } = line.what else {
+            unreachable!()
+        };
+        (line.year.replace('\u{a0}', " "), person, when)
+    };
+    let (known, father, _) = death(&db);
+    let father = db.get_person_from_handle(&father.handle).unwrap();
+    let event = father
+        .get_death_ref()
+        .and_then(|r| r.r#ref.clone())
+        .unwrap();
+    let mut set = |text: &str| {
+        db.with_txn("death", |db, trans| {
+            let mut event = db.get_event_from_handle(&event)?;
+            event.date = date(text);
+            db.commit_event(&mut event, trans, None);
+            Ok::<_, saga_db::DbError>(())
+        })
+        .unwrap();
+        death(&db)
+    };
+    let after = format!("after {known}");
+    let (year, person, when) = set(&after);
+    assert_eq!(year, format!("> {known}"));
+    assert_eq!(when.as_deref(), Some(after.as_str()));
+    let years = person.years.replace('\u{a0}', " ");
+    assert!(years.ends_with(&format!(" – > {known}")), "{years}");
+    assert!(person.dates.unwrap().ends_with(&format!(" – {after}")));
+    let (year, _, when) = set(&format!("{known}-05-02"));
+    assert_eq!((year, when), (known, None));
+}
+
 /// The life: every event of the sheet once, in its order, with the marriage's spouse and family; and among them those of the close family, during the person's life only.
 #[test]
 fn the_life_holds_every_event_once_and_the_close_family() {

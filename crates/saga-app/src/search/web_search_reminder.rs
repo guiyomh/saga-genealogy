@@ -17,7 +17,7 @@ use saga_usecases::comparetrees::of_name;
 use crate::i18n::tr;
 use crate::person::life::{birth_of, death_of, headline, spouse_of};
 use crate::records::lines::event_line;
-use crate::tools::compare::{relation_of, years_label};
+use crate::tools::compare::relation_of;
 
 /// What the tree knows of a subject of the panel.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -30,9 +30,7 @@ pub struct Reminder {
 
 /// The name and years of the person, "Élise Moreau, 1828–1899": the years the tree has, not those of the search.
 pub fn who(db: &dyn ReadDb, person: &Person) -> String {
-    let year = |event: Option<Event>| event.map_or(0, |event| year_of(&event.date));
-    let years = years_label((year(birth_of(db, person)), year(death_of(db, person))));
-    [full_name(person), years]
+    [full_name(person), saga_usecases::labels::years(db, person)]
         .into_iter()
         .filter(|part| !part.is_empty())
         .collect::<Vec<_>>()

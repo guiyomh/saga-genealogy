@@ -63,6 +63,18 @@ On the right, **On this page** shows what is sourced, what is still to be source
 4. Under the role, **+ Witness** adds the people present (witness, godfather, godmother, informant) and **+ Note** a note.
 5. If the event concerns someone else too (a declaration made by two people, a contract, a census), click **+ Person concerned** and search that person. The event shows on both sheets, with its source and its images.
 
+Where Saga writes the year alone, a sign says what is not known of the date:
+
+| Date recorded | On the timeline, in the tree and in the books |
+|---|---|
+| after 1921 | > 1921 |
+| before 1921 | < 1921 |
+| about 1921, estimated or calculated from an age | ~ 1921 |
+| between 1918 and 1921 | 1918 / 1921 |
+| from 1918 to 1921 | 1918–1921 |
+
+In **Their life**, the age follows the same rule: "> 46 years" means more than 46 years, "43 / 47 years" between 43 and 47 years. For a relative, the date in words is written after the name; in the tree, leave the pointer on the person to read it.
+
 This window and the page of the person offer the same fields for an event: what you do in one can be done in the other. **Undo** takes back the whole event at once, with its source, its witnesses and its note.
 
 An event that concerns several people stays one event: what you change from one sheet changes on the others. To take it off one sheet only, open it from that sheet, then choose **Delete…** and **Take off this sheet only**. A marriage record or another event of the couple goes rather on the page of the union, with **+ Add an event**: it is then on the sheets of both spouses.

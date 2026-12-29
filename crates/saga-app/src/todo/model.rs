@@ -210,18 +210,6 @@ fn name(person: &Person) -> String {
     }
 }
 
-/// "1875–?", empty when neither year is known.
-fn years(born: i64, died: i64) -> String {
-    let year = |year: i64| match year {
-        0 => "?".to_owned(),
-        year => year.to_string(),
-    };
-    match (born, died) {
-        (0, 0) => String::new(),
-        _ => format!("{}–{}", year(born), year(died)),
-    }
-}
-
 /// The name of a place, short: what the user reads first in its title.
 fn place(db: &dyn ReadDb, handle: &str) -> String {
     let title = db
@@ -315,10 +303,11 @@ fn record_item(
     wanted: Level,
 ) -> Item {
     let place = place(db, &record.place);
-    let year = match record.year {
-        0 => String::new(),
-        year => year.to_string(),
-    };
+    let year = record
+        .event
+        .as_ref()
+        .and_then(|event| db.get_event_from_handle(event).ok())
+        .map_or(String::new(), |event| saga_date::year_label(&event.date));
     let step = match (record.reached.level, &record.reached.citation) {
         (Some(level), Some(citation)) if level < wanted => level.next().map(|level| Step {
             level,
@@ -527,7 +516,7 @@ pub fn lists(db: &dyn ReadDb, root: &Person, board: &Board) -> Lists {
                 [
                     format!("Sosa {}", a.sosa),
                     kinship.word(a.sosa, a.person.gender),
-                    years(a.born, a.died),
+                    saga_usecases::labels::years(db, &a.person),
                 ],
                 " · ",
             ),

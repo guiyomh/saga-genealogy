@@ -44,7 +44,7 @@ pub mod dateparser;
 pub mod datestrings;
 pub mod gcalendar;
 
-pub use civil_year::civil_year;
+pub use civil_year::{civil_year, life_label, year_label};
 pub use date::{
     Calendar, Date, DateError, DateVal, Dmy, Modifier, NewYear, Quality, SetArgs, Span,
 };

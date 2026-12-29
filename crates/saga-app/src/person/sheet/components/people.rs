@@ -1,6 +1,7 @@
 //! A person or a family named on a page: links and cards.
 
 use gpui::{FontWeight, Role, SharedString, div, prelude::*, px, rgb};
+use gpui_component::tooltip::Tooltip;
 use saga_model::baseobj::Handle;
 use saga_model::person::Person;
 
@@ -66,7 +67,13 @@ pub(crate) fn person_row(
                 )
                 .child(
                     div()
+                        .id("years")
                         .text_color(rgb(colors::MUTED_2))
+                        .when_some(card.dates.clone(), |d, dates| {
+                            d.tooltip(move |window, cx| {
+                                Tooltip::new(dates.clone()).build(window, cx)
+                            })
+                        })
                         .child(card.years.clone()),
                 ),
         )
@@ -97,6 +104,9 @@ pub(crate) fn person_card(
         .cursor_pointer()
         .hover(|d| d.bg(rgb(theme::HOVER)))
         .on_click(nav(card.handle.clone()))
+        .when_some(card.dates.clone(), |d, dates| {
+            d.tooltip(move |window, cx| Tooltip::new(dates.clone()).build(window, cx))
+        })
         .child(
             div()
                 .text_size(px(13.))

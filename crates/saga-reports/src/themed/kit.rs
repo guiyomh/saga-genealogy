@@ -115,6 +115,11 @@ impl Type {
         }
     }
 
+    /// `content` in a cell of `room`, smaller when it is too long for one line.
+    pub(super) fn on_one_line(self, content: &str, room: f32) -> Node {
+        self.fitted(content, room, 1).t(content).width(room)
+    }
+
     pub(super) fn t(&self, content: &str) -> Node {
         self.linked(content, None)
     }

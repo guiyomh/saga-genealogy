@@ -11,7 +11,7 @@ use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
-use saga_usecases::labels::{gender_name, marriage_text, place_of, years};
+use saga_usecases::labels::{birth_and_death, gender_name, marriage_text, place_of};
 
 use crate::i18n::{gramps, tr};
 use crate::media::record_media::{RecordMedia, portrait, split_media};
@@ -241,7 +241,8 @@ pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
         return (String::new(), Sourcing::None);
     };
     let sourcing = saga_calc::sourcing::sourcing(db, &person);
-    (with_symbols(years(db, &person)), sourcing)
+    let (birth, death) = birth_and_death(db, &person);
+    (with_symbols((&birth, &death)), sourcing)
 }
 
 /// The age at death in words, at the precision of the preferences (`preferences.age-display-precision`), as `RelationshipView.write_person_event` writes it. In years alone, it is that of the timeline (`life::age`), which is not rounded up as `Span.format` does; a date that is open on one side keeps the words of `Span` ("more than").

@@ -1351,7 +1351,7 @@ fn place(cx: &Cx, place: &PlaceCard) -> Sheet {
     }
     for event in &place.events {
         let mut cells = vec![
-            TITLE.size(24.0).color(G).t(&event.year).width(84.0),
+            TITLE.size(24.0).color(G).on_one_line(&event.year, 84.0),
             column(vec![
                 STRONG.size(16.0).t(&event.kind),
                 SMALL.size(14.0).t(&joined(&[&event.who, &event.date])),

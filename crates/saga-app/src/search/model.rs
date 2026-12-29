@@ -89,11 +89,6 @@ pub struct SearchIndex {
     pub built_in: Duration,
 }
 
-fn year_of(date: &saga_date::date::Date) -> Option<i64> {
-    let year = saga_date::civil_year(date);
-    (!date.is_empty() && year != 0).then_some(year)
-}
-
 fn names_of(person: &saga_model::person::Person) -> Vec<String> {
     let mut words = vec![person.primary_name.get_first_name().to_owned()];
     for surname in saga_model::surnamebase::SurnameBase::get_surname_list(&person.primary_name) {
@@ -161,7 +156,7 @@ impl SearchIndex {
             } else {
                 saga_date::datehandler::display(date_obj)
             };
-            let year = year_of(date_obj).map(|y| y.to_string()).unwrap_or_default();
+            let year = saga_date::year_label(date_obj);
             let place = places
                 .get(event.get_place_handle())
                 .cloned()
@@ -176,7 +171,9 @@ impl SearchIndex {
             }
             let id = event.get_saga_id().cloned().unwrap_or_default();
             let text = fold(&format!(
-                "{kind} {year} {place} {}",
+                "{kind} {} {place} {}",
+                // The sign and the year are two words.
+                year.replace('\u{a0}', " "),
                 event.get_description()
             ));
             events.insert(
@@ -208,11 +205,7 @@ impl SearchIndex {
                     .unwrap_or_default()
             };
             let (birth, death) = (year(person.get_birth_ref()), year(person.get_death_ref()));
-            let detail = if birth.is_empty() && death.is_empty() {
-                String::new()
-            } else {
-                format!("{birth}–{death}")
-            };
+            let detail = saga_date::life_label(&birth, &death);
             let mut own = Vec::new();
             for event_ref in person.get_event_ref_list() {
                 let Some(info) = event_ref.r#ref.as_ref().and_then(|h| events.get_mut(h)) else {

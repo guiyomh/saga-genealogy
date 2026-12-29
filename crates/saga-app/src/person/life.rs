@@ -4,7 +4,7 @@ use std::collections::HashMap;
 
 use saga_calc::ReadDb;
 use saga_calc::utils_db::{get_birth_or_fallback, get_death_or_fallback};
-use saga_date::{Calendar, Date, Modifier, Quality};
+use saga_date::{Calendar, Date, Modifier, Quality, year_label};
 use saga_model::baseobj::Handle;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
@@ -13,8 +13,9 @@ use saga_model::person::{Gender, Person};
 use crate::i18n::tr;
 use crate::media::record_media::RecordMedia;
 use crate::person::card::{PersonCard, card};
-use crate::places::place_map::Kind;
+use crate::places::place_map::Kind as PlaceKind;
 use crate::records::lines::EventLine;
+use crate::ui::date_input::{Kind, written};
 
 /// What a line of the timeline is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -31,16 +32,20 @@ pub enum LifeWhat {
         /// The images of its records, by their place in `PersonSheet::records`.
         records: Vec<usize>,
     },
-    /// An event of a parent, a spouse or a child: "Father's death,", then who.
-    Relative { text: String, person: PersonCard },
+    /// An event of a parent, a spouse or a child: "Father's death,", then who, and the date in words when it is not exact ("after 1921").
+    Relative {
+        text: String,
+        person: PersonCard,
+        when: Option<String>,
+    },
 }
 
 /// A line of the timeline.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LifeLine {
-    /// The year alone; empty for an event without a date.
+    /// The year, with the sign of what is not known of it (`saga_date::year_label`); empty for an event without a date.
     pub year: String,
-    /// The person's age then ([`age`]); `None` at their birth, after their death, and when it is not known.
+    /// The person's age then ([`age_mark`]); `None` at their birth, after their death, and when it is not known.
     pub age: Option<String>,
     /// Where it stands in time (`Date::get_sort_value`); 0 without a date.
     pub sort: i64,
@@ -68,6 +73,12 @@ pub(crate) fn bounds(date: &Date) -> Option<(Ymd, Ymd, bool)> {
         _ if date.is_compound() => false,
         _ => return None,
     };
+    let (first, last) = extent(date)?;
+    Some((first, last, about))
+}
+
+/// The first and last days written in a date, whatever its modifier; `None` without a year.
+fn extent(date: &Date) -> Option<(Ymd, Ymd)> {
     let date = if date.get_calendar() == Calendar::Gregorian {
         date.clone()
     } else {
@@ -86,21 +97,69 @@ pub(crate) fn bounds(date: &Date) -> Option<(Ymd, Ymd, bool)> {
     Some((
         (start.year, or(start.month, 1), or(start.day, 1)),
         (stop.year, or(stop.month, 12), or(stop.day, 31)),
-        about,
     ))
 }
 
 /// The age at `at` of someone born at `birth`, in words: "33 years", or the two it can be when a date does not say the day, "28–29 years".
 pub fn age(birth: &Date, at: &Date) -> Option<String> {
+    let (least, most, about) = ages(birth, at)?;
+    Some(age_words(least, most, about))
+}
+
+/// The least and the most years someone born at `birth` can have at `at`, and whether they are only near.
+fn ages(birth: &Date, at: &Date) -> Option<(i64, i64, bool)> {
     let (birth_first, birth_last, birth_about) = bounds(birth)?;
     let (at_first, at_last, at_about) = bounds(at)?;
-    let years = |from: Ymd, to: Ymd| to.0 - from.0 - i64::from((to.1, to.2) < (from.1, from.2));
-    let most = years(birth_first, at_last);
+    let most = years_between(birth_first, at_last);
     if most < 0 {
         return None;
     }
-    let least = years(birth_last, at_first).max(0);
-    Some(age_words(least, most, birth_about || at_about))
+    let least = years_between(birth_last, at_first).max(0);
+    Some((least, most, birth_about || at_about))
+}
+
+/// The age at `at` as the timeline has it beside the year, with the same signs: "> 46 years" after a date, "< 47 years" before one, "~ 46 years" about one, "43 / 46 years" between two.
+pub fn age_mark(birth: &Date, at: &Date) -> Option<String> {
+    use Modifier::{After, Before, Range};
+    let (born, then) = (birth.get_modifier(), at.get_modifier());
+    let open = |modifier| matches!(modifier, Before | After);
+    if !open(born) && !open(then) {
+        let (least, most, about) = ages(birth, at)?;
+        let calculated = |date: &Date| date.get_quality() == Quality::Calculated;
+        let dash = if born == Range || then == Range {
+            "\u{a0}/\u{a0}"
+        } else {
+            "–"
+        };
+        let text = age_text(least, most, dash);
+        return Some(if about || calculated(birth) || calculated(at) {
+            format!("~\u{a0}{text}")
+        } else {
+            text
+        });
+    }
+    // Each date has its first and last days, or only the side it is open on.
+    if born == then
+        || [(born, birth), (then, at)]
+            .iter()
+            .any(|(modifier, date)| !open(*modifier) && bounds(date).is_none())
+    {
+        return None;
+    }
+    let (birth_first, birth_last) = extent(birth)?;
+    let (at_first, at_last) = extent(at)?;
+    let (sign, age) = if then == After || born == Before {
+        (">", years_between(birth_last, at_first))
+    } else {
+        let latest = if then == Before { at_first } else { at_last };
+        ("<", years_between(birth_first, latest) + 1)
+    };
+    (age > 0).then(|| format!("{sign}\u{a0}{}", age_text(age, age, "")))
+}
+
+/// The whole years from a day to another.
+fn years_between(from: Ymd, to: Ymd) -> i64 {
+    to.0 - from.0 - i64::from((to.1, to.2) < (from.1, from.2))
 }
 
 /// The ages someone born at `birth` had during what lasted from `from` to `to`: "22–26 years".
@@ -108,29 +167,33 @@ pub fn age_span(birth: &Date, from: &Date, to: &Date) -> Option<String> {
     let (birth_first, birth_last, birth_about) = bounds(birth)?;
     let (from_first, ..) = bounds(from)?;
     let (_, to_last, _) = bounds(to)?;
-    let years = |from: Ymd, to: Ymd| to.0 - from.0 - i64::from((to.1, to.2) < (from.1, from.2));
-    let most = years(birth_first, to_last);
+    let most = years_between(birth_first, to_last);
     if most < 0 {
         return None;
     }
-    let least = years(birth_last, from_first).clamp(0, most);
+    let least = years_between(birth_last, from_first).clamp(0, most);
     Some(age_words(least, most, birth_about))
 }
 
 fn age_words(least: i64, most: i64, about: bool) -> String {
-    let text = if most == 0 {
+    let text = age_text(least, most, "–");
+    if about {
+        tr("about %s").replace("%s", &text)
+    } else {
+        text
+    }
+}
+
+/// "33 years", or the two ages with `dash` between them.
+fn age_text(least: i64, most: i64, dash: &str) -> String {
+    if most == 0 {
         tr("under 1 year")
     } else if least == most && most == 1 {
         tr("1 year")
     } else if least == most {
         tr("%d years").replace("%d", &most.to_string())
     } else {
-        tr("%d years").replace("%d", &format!("{least}–{most}"))
-    };
-    if about {
-        tr("about %s").replace("%s", &text)
-    } else {
-        text
+        tr("%d years").replace("%d", &format!("{least}{dash}{most}"))
     }
 }
 
@@ -189,13 +252,6 @@ pub fn headline(
         .join(", ")
 }
 
-fn year(date: &Date) -> String {
-    match saga_date::civil_year(date) {
-        0 => String::new(),
-        year => year.to_string(),
-    }
-}
-
 /// The other spouse of a family.
 pub(crate) fn spouse_of<'a>(family: &'a Family, person: &str) -> Option<&'a Handle> {
     if family.get_father_handle().map(String::as_str) == Some(person) {
@@ -226,7 +282,9 @@ fn relatives(db: &dyn ReadDb, person: &Person, families: &[Family]) -> Vec<(Date
             && event.date.get_sort_value() != 0
         {
             let person = card(db, who);
-            found.push((event.date, LifeWhat::Relative { text, person }));
+            let exact = matches!(Kind::of(&event.date), Kind::Exact);
+            let when = (!exact).then(|| written(&event.date));
+            found.push((event.date, LifeWhat::Relative { text, person, when }));
         }
     };
     let parents = person
@@ -294,7 +352,7 @@ pub fn timeline(
     let age_at = |date: &Date| {
         let after_death = death_sort.is_some_and(|death| date.get_sort_value() > death);
         let birth = birth.as_ref().filter(|_| !after_death)?;
-        age(&birth.date, date)
+        age_mark(&birth.date, date)
     };
     let mut family_of: HashMap<Handle, &Family> = HashMap::new();
     for family in families {
@@ -315,7 +373,7 @@ pub fn timeline(
         let family = family_of.get(&line.handle);
         let what = LifeWhat::Own {
             event: index,
-            icon: Kind::of(event.get_type()).icon(),
+            icon: PlaceKind::of(event.get_type()).icon(),
             family: family.and_then(|f| f.handle.clone()),
             spouse: family.and_then(|f| crate::person::card::card_of(db, spouse_of(f, own))),
             records: (0..records.len())
@@ -326,7 +384,7 @@ pub fn timeline(
             line.sort_value == 0,
             line.sort_value,
             LifeLine {
-                year: year(&event.date),
+                year: year_label(&event.date),
                 age: (!is_birth).then(|| age_at(&event.date)).flatten(),
                 sort: line.sort_value,
                 what,
@@ -339,7 +397,7 @@ pub fn timeline(
             continue;
         }
         let line = LifeLine {
-            year: year(&date),
+            year: year_label(&date),
             age: age_at(&date),
             sort,
             what,

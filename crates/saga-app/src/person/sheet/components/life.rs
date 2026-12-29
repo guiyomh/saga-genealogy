@@ -136,7 +136,7 @@ pub(crate) fn render_life(
                     what @ LifeWhat::Own { .. } => own_event(sheet, what, nav, media, edit, search)
                         .pt_1()
                         .into_any_element(),
-                    LifeWhat::Relative { text, person } => div()
+                    LifeWhat::Relative { text, person, when } => div()
                         .flex()
                         .flex_wrap()
                         .gap_x_1()
@@ -149,6 +149,11 @@ pub(crate) fn render_life(
                             person,
                             nav,
                         ))
+                        .children(when.as_ref().map(|when| {
+                            div()
+                                .debug_selector(move || format!("life{index}-when"))
+                                .child(format!("· {when}"))
+                        }))
                         .into_any_element(),
                 };
                 (
