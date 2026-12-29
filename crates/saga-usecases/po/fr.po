@@ -8870,8 +8870,8 @@ msgid "Check for Updates…"
 msgstr "Rechercher les mises à jour…"
 
 #. Saga: new versions
-msgid "Check once a day, at the start"
-msgstr "Vérifier une fois par jour, au démarrage"
+msgid "Check at each start, then once a day"
+msgstr "Vérifier à chaque démarrage, puis une fois par jour"
 
 #. Saga: new versions
 msgid "Hide until the next version"
@@ -8886,8 +8886,8 @@ msgid "Be told of new versions?"
 msgstr "Être prévenu des nouvelles versions ?"
 
 #. Saga: new versions
-msgid "Saga asks GitHub once a day. Nothing of your tree is sent."
-msgstr "Saga interroge GitHub une fois par jour. Rien de votre arbre n'est envoyé."
+msgid "Saga asks GitHub at each start, then once a day. Nothing of your tree is sent."
+msgstr "Saga interroge GitHub à chaque démarrage, puis une fois par jour. Rien de votre arbre n'est envoyé."
 
 #. Saga: new versions
 msgid "No"

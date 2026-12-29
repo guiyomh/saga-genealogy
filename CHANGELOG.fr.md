@@ -6,6 +6,8 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **Saga cherche ses nouvelles versions à chaque démarrage**, dès son ouverture, puis une fois par jour tant qu'il reste ouvert. Jusqu'ici, il vérifiait au plus une fois par jour, et pouvait taire une version qui venait de sortir. Si vous aviez refusé, rien ne change : Saga ne demande rien à personne.
+- **L'écran de démarrage se ferme dès que Saga est prêt**, au lieu de rester trois secondes dans tous les cas. Il cherche d'abord une nouvelle version, si vous l'avez accepté, dit ce qu'il a trouvé, puis ouvre votre arbre. Sans connexion, Saga s'ouvre quand même.
 - Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
 - **Ranger les sources** range aussi les actes réunis sous le seul nom d'un site d'archives : chaque citation va dans la source de son registre, d'après le lien de ses notes. Un onglet donne les citations laissées à leur place, et pourquoi.
 - Saga reconnaît les liens du site actuel des Archives de Loire-Atlantique, ceux de presque toutes les Archives départementales et de Paris, les fiches d'actes des Archives de l'État en Belgique, et les adresses où « https:// » est écrit deux fois. Un lien de Loire-Atlantique que vous collez va directement dans la source de son registre.

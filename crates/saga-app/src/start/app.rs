@@ -1,6 +1,6 @@
 //! The application: start-up, what the actions of the menus (`crate::shell::menus`) do, and their shortcuts.
 //!
-//! Start-up shows the splash screen at once, reads the preferences and opens the tree given on the command line (or the last one, when `behavior.autoload` is set, as `ArgHandler.handle_args_gui` in gramps/cli/arghandler.py) on a background thread, then opens the main window and closes the splash screen, which stays at least [`splash::MIN_TIME`].
+//! Start-up shows the splash screen at once, reads the preferences, looks for a new version of Saga if the user agreed to it, and opens the tree given on the command line (or the last one, when `behavior.autoload` is set, as `ArgHandler.handle_args_gui` in gramps/cli/arghandler.py) on a background thread, then opens the main window and closes the splash screen, which stays no longer.
 
 use std::cell::RefCell;
 use std::path::PathBuf;
@@ -245,7 +245,10 @@ pub fn init(cx: &mut App) {
 /// What the start-up thread tells the interface.
 enum Startup {
     Status(String),
-    Done(Option<(PathBuf, Result<PreparedTree, OpenError>)>),
+    Done(
+        Option<(PathBuf, Result<PreparedTree, OpenError>)>,
+        Option<mpsc::Receiver<crate::shell::updates::Found>>,
+    ),
 }
 
 /// Show the splash screen, then the main window.
@@ -257,7 +260,18 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
         let _ = tx.send(Startup::Status(tr("Loading preferences…")));
+        let answer = crate::shell::updates::ask_at_start();
         drop(saga_calc::config::config());
+        let updates = answer.map(|answer| {
+            crate::shell::updates::wait_at_start(
+                answer,
+                splash::LONGEST_WAIT,
+                splash::PAUSE,
+                |text| {
+                    let _ = tx.send(Startup::Status(text));
+                },
+            )
+        });
         let result = session::tree_to_open_at_start(argument).map(|path| {
             let _ = tx.send(Startup::Status(
                 tr("Opening %s…").replace("%s", &path.display().to_string()),
@@ -271,7 +285,7 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
             );
             (path, result)
         });
-        let _ = tx.send(Startup::Done(result));
+        let _ = tx.send(Startup::Done(result, updates));
     });
     cx.spawn(async move |cx: &mut AsyncApp| {
         let splash = match splash.await {
@@ -281,7 +295,7 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
                 None
             }
         };
-        let result = loop {
+        let (result, updates) = loop {
             match rx.try_recv() {
                 Ok(Startup::Status(text)) => {
                     if let Some(splash) = splash {
@@ -289,13 +303,13 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
                             splash.update(cx, |view: &mut Splash, _, cx| view.set_status(text, cx));
                     }
                 }
-                Ok(Startup::Done(result)) => break result,
+                Ok(Startup::Done(result, updates)) => break (result, updates),
                 Err(mpsc::TryRecvError::Empty) => {
                     cx.background_executor()
                         .timer(Duration::from_millis(10))
                         .await;
                 }
-                Err(mpsc::TryRecvError::Disconnected) => break None,
+                Err(mpsc::TryRecvError::Disconnected) => break (None, None),
             }
         };
         let window = cx.update(|cx| {
@@ -311,20 +325,9 @@ fn start(argument: Option<PathBuf>, cx: &mut App) {
                     shown.elapsed().as_millis()
                 );
                 cx.update(open_asked_tree);
-                cx.update(|cx| with_workspace(cx, |ws, _, cx| ws.updates_at_start(cx)));
-                if let Some(splash) = splash {
-                    let _ = splash.update(cx, |view: &mut Splash, _, cx| {
-                        view.set_status(tr("Ready"), cx)
-                    });
-                }
+                cx.update(|cx| with_workspace(cx, |ws, _, cx| ws.updates_at_start(updates, cx)));
             }
             Err(error) => log::error!("cannot open the main window: {error:#}"),
-        }
-        let elapsed = shown.elapsed();
-        if elapsed < splash::MIN_TIME {
-            cx.background_executor()
-                .timer(splash::MIN_TIME - elapsed)
-                .await;
         }
         if let Some(splash) = splash {
             let _ = splash.update(cx, |_, window, _| window.remove_window());

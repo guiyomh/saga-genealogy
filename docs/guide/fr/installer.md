@@ -42,7 +42,7 @@ Saga apparaît ensuite dans le menu des applications.
 
 ## Mettre à jour Saga
 
-Saga peut vous prévenir d'une nouvelle version. Au premier démarrage, il vous demande en bas de la colonne de gauche s'il peut vérifier une fois par jour : tant que vous n'avez pas répondu **Oui**, il ne demande rien à personne. Il lit seulement la liste de ses versions sur GitHub ; rien de votre arbre n'est envoyé. Vous changez d'avis dans les Préférences, page **Général**.
+Saga peut vous prévenir d'une nouvelle version. Au premier démarrage, il vous demande en bas de la colonne de gauche s'il peut vérifier à chaque démarrage, puis une fois par jour tant qu'il reste ouvert : tant que vous n'avez pas répondu **Oui**, il ne demande rien à personne. Il lit seulement la liste de ses versions sur GitHub ; rien de votre arbre n'est envoyé. Vous changez d'avis dans les Préférences, page **Général**.
 
 Pour vérifier vous-même, choisissez **Rechercher les mises à jour…**, dans le menu Saga sur Mac ou dans le menu **•••** au pied de la colonne de gauche :
 
