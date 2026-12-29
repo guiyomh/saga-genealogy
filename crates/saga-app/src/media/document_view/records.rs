@@ -198,6 +198,26 @@ impl DocumentView {
             )
     }
 
+    /// "Take off this image", on a citation that has it.
+    pub(super) fn render_take_off(
+        &self,
+        i: usize,
+        citation: &DocCitation,
+        cx: &mut Context<Self>,
+    ) -> Option<AnyElement> {
+        let handle = citation.handle.clone();
+        let id = format!("document-take-off-{i}");
+        let shown = self.writable && citation.has_image;
+        shown.then(|| {
+            link(id.clone(), tr("Take off this image"))
+                .debug_selector(move || id)
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.leave(DocumentEvent::TakeOff(handle.clone()), cx)
+                }))
+                .into_any_element()
+        })
+    }
+
     fn render_record(
         &self,
         i: usize,
@@ -321,7 +341,8 @@ impl DocumentView {
                                 }),
                             ))
                         },
-                    ),
+                    )
+                    .children(self.render_take_off(i, citation, cx)),
             )
             .into_any_element()
     }

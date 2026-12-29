@@ -261,6 +261,18 @@ impl Workspace {
                     self.another_record(&media, window, cx);
                 }
             }
+            DocumentEvent::TakeOff(citation) => {
+                let media = self
+                    .document
+                    .as_ref()
+                    .map(|v| v.read(cx).document.handle.clone());
+                let tree = self.tree.as_mut().filter(|t| !t.readonly);
+                if let (Some(media), Some(tree)) = (media, tree) {
+                    let result =
+                        saga_usecases::media::take_off_citation(&mut tree.db, citation, &media);
+                    self.saved(result, window, cx);
+                }
+            }
             DocumentEvent::TidyTranscriptions => {
                 self.close_document(cx);
                 self.tidy_transcriptions(cx);

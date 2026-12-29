@@ -9279,3 +9279,11 @@ msgstr "La transcription actuelle de cet acte"
 #. Saga: tidying the transcriptions
 msgid "What it would become"
 msgstr "Ce qu'elle deviendrait"
+
+#. Saga: the records of an image
+msgid "Take off this image"
+msgstr "Retirer cette image"
+
+#. Saga: the records of an image
+msgid "Take an image off its source"
+msgstr "Retirer une image de sa source"

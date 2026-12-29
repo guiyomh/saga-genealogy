@@ -77,6 +77,8 @@ One screen is enough for the source, the image, the frame, the page and the numb
 
 **The same image is not added twice.** Saga compares what the files hold, even when they have another name or are in another folder. When the image is in the tree already, it uses it again and tells you. Two different scans of one record remain two images.
 
+**Is an image in the wrong place?** Open it and click **Take off this image**, under the record or the source that should not have it. The image and the source stay in your tree, and the other records of the image do not change.
+
 ## Download the image of a record
 
 When a citation holds the link to a record on the website of a supported archive, Saga can fetch its image and keep it in your tree.
