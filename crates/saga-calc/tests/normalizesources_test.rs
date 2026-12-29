@@ -627,6 +627,25 @@ fn parse_link_knows_the_archives_of_the_departments() {
         read("https://www.archives.yonne.fr/a/record").1,
         "ad89:records"
     );
+    // The host of today and the one before it are the same archives.
+    for host in ["portail-archives.doubs.fr", "recherche-archives.doubs.fr"] {
+        assert_eq!(
+            read(&format!("https://{host}/a/record")),
+            (
+                "Archives départementales du Doubs",
+                "ad25:records".to_owned(),
+                None
+            )
+        );
+    }
+    for (host, register) in [
+        ("archives.lamayenne.fr", "ad53:records"),
+        ("chercher-archives.lamayenne.fr", "ad53:records"),
+        ("www.archivesdepartementales.puy-de-dome.fr", "ad63:records"),
+        ("www.archivesdepartementales.puydedome.fr", "ad63:records"),
+    ] {
+        assert_eq!(read(&format!("https://{host}/a/record")).1, register);
+    }
     // One host for two departments, or for the archives of several: not guessed.
     assert!(parse_link("https://archives-deux-sevres-vienne.fr/a/record").is_none());
     assert!(parse_link("http://archinoe.net/v2/ad17/a/record").is_none());
