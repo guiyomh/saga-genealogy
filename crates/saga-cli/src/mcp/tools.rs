@@ -29,6 +29,7 @@ use saga_model::name::Name;
 use saga_model::person::Person;
 use saga_model::src::Source;
 use saga_usecases::assistant::Object;
+use saga_usecases::citation_links;
 use saga_usecases::labels::{gender_name, place_of, years};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::person::search_people;
@@ -172,7 +173,7 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[7],
             "Read a citation",
-            "A citation: its source, page, record number, date, confidence, media, notes, and the events and people it supports.",
+            "A citation: its source, page, record number, date, confidence, media, the web links that open its record, notes, and the events and people it supports.",
             json!({"id": id("The ID of the citation, such as C0012")}),
             &["id"],
         ),
@@ -813,6 +814,7 @@ impl Tree<'_> {
             ("supports", self.referrers(&handle)?),
             ("media", self.media_of(&citation.media_list)?),
             ("transcription", json!(transcription.map(|note| note.get()))),
+            ("links", json!(citation_links::of(self.db, &citation))),
             ("notes", self.notes(&notes)?),
             ("attributes", attributes(&citation.attribute_list)),
         ]))

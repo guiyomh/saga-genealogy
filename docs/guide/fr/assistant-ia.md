@@ -68,6 +68,7 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Dans Saga, quels sont les actes de naissance sans numéro ? »
 - « Lis l'image de l'acte de naissance de Jeanne Moreau et propose son numéro. »
 - « Ajoute la profession que donne cet acte. »
+- « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
 
 L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon : ils n'enregistrent rien.

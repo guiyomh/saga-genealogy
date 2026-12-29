@@ -682,7 +682,8 @@ impl Workspace {
                 (r, o.handle.clone().map(|h| (h, o.get_title().clone())))
             }
             Record::Citation(mut o) => {
-                let r = edit::save_citation_with_note(&mut tree.db, &mut o, &note_text);
+                let address = editor.read(cx).record_address(cx);
+                let r = edit::save_citation_with(&mut tree.db, &mut o, &note_text, &address);
                 (r, o.handle.clone().map(|h| (h, o.get_page().clone())))
             }
             Record::Place(mut o) => {

@@ -34,6 +34,7 @@ use saga_model::tableobj::TableObject;
 use saga_model::tag::Tag;
 use serde_json::Value;
 
+use crate::citation_links;
 use crate::i18n::{gramps, tr};
 use crate::media::MediaPaths;
 
@@ -882,15 +883,23 @@ pub fn save_source_with_note(db: &mut DbGeneric, source: &mut Source, note_text:
 
 /// `EditCitation.save`.
 pub fn save_citation(db: &mut DbGeneric, citation: &mut Citation) -> Saved {
-    save_citation_with_note(db, citation, "")
+    save_citation_with(db, citation, "", "")
 }
 
-/// [`save_citation`], with a new note of `note_text` on the citation, written with it ([`save_source_with_note`]).
-pub fn save_citation_with_note(
+/// [`save_citation`], with a new note of `note_text` on the citation, written with it ([`save_source_with_note`]), and the web address of its record, added to the links it has ([`citation_links::add`]); nothing for an empty text.
+pub fn save_citation_with(
     db: &mut DbGeneric,
     citation: &mut Citation,
     note_text: &str,
+    address: &str,
 ) -> Saved {
+    let address = address.trim();
+    if !address.is_empty() && !citation_links::is_address(address) {
+        return Err(dialog(
+            tr("Cannot save citation."),
+            tr("The link is not a web address."),
+        ));
+    }
     let note = new_note_for(citation, note_text);
     if citation.get_reference_handle().is_none_or(String::is_empty) {
         return Err(dialog(
@@ -909,14 +918,26 @@ pub fn save_citation_with_note(
     let original = original_of(db, citation);
     let changed = data_has_changed(db, citation, original.as_ref(), &Citation::new());
     let page = citation.get_page().clone();
-    add_or_commit_with_note(
-        db,
-        citation,
-        changed,
-        &tr("Add Citation (%s)").replace("%s", &page),
-        &tr("Edit Citation (%s)").replace("%s", &page),
-        note,
-    )
+    let add_msg = tr("Add Citation (%s)").replace("%s", &page);
+    let edit_msg = tr("Edit Citation (%s)").replace("%s", &page);
+    if address.is_empty() || citation_links::has(db, citation, address) {
+        return add_or_commit_with_note(db, citation, changed, &add_msg, &edit_msg, note);
+    }
+    let new = citation.get_handle().is_none_or(String::is_empty);
+    let msg = if new { add_msg } else { edit_msg };
+    // One transaction, around the one of the citation: one Undo takes both back.
+    db.with_txn(&msg, |db, trans| {
+        if let Some(mut note) = note {
+            db.add(&mut note, trans, true)?;
+        }
+        citation_links::add(db, citation, address, trans)?;
+        if new {
+            db.add(citation, trans, true)?;
+        } else {
+            db.commit(citation, trans, None);
+        }
+        Ok(Some(msg.clone()))
+    })
 }
 
 /// Give a citation the number of its record, or take it away when `number` is empty (a Saga addition, `saga_calc::recordnumber`): the rest of the page stays.

@@ -4,6 +4,11 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **Vous donnez son lien à un acte déjà enregistré.** La fenêtre d'une citation a une case **Lien de l'acte** : collez-y l'adresse de la page des archives, et **Ouvrir l'acte ↗** apparaît sur la fiche de la personne. Si l'adresse était déjà écrite dans une note de la citation, elle devient ce lien, sans être recopiée.
+- **L'assistant IA enregistre aussi le lien d'un acte**, quand il ajoute une citation ou en corrige une. L'adresse est écrite dans le texte que vous acceptez, et s'ajoute aux liens déjà présents.
+
 ## 0.3.3 (décembre 2026)
 
 - **L'année dit ce qu'on ne sait pas de la date.** Un décès « après 1921 » s'écrit **> 1921** dans la frise d'une personne, et non plus « 1921 » ; « avant » donne **< 1921**, « vers » **~ 1921**, « entre 1918 et 1921 » **1918 / 1921**. L'âge suit la même règle (« > 46 ans »), et la date en toutes lettres est écrite après le nom d'un proche. Les mêmes signes servent sur les fiches, dans l'arbre, la recherche, **À faire** et les livres.

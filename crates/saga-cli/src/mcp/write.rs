@@ -104,6 +104,7 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
         "record_number": text("The number of the record; Saga writes it in the page"),
         "date": date(),
         "confidence": {"type": "string", "enum": CONFIDENCE},
+        "address": text("The web address of the record on the site of the archives, whole, as the user gave it or as you opened it, never guessed. Saga opens the record with it; it is added to the links the citation has"),
     });
     let with = |first: Value, rest: Value| {
         let mut all = first;
@@ -204,9 +205,11 @@ fn description(name: &str) -> &'static str {
         "add_source" => {
             "Prepare a new source: a register, a census, a book. Search first whether the tree has it already."
         }
-        "add_citation" => "Prepare a new citation: a place in a source, and what it proves.",
+        "add_citation" => {
+            "Prepare a new citation: a place in a source, what it proves, and the web address of the record when it is known."
+        }
         "edit_citation" => {
-            "Prepare a change of the page, record number, date or confidence of a citation. What is not given stays."
+            "Prepare a change of the page, record number, date or confidence of a citation, or add the web address of its record. What is not given stays."
         }
         "edit_media" => "Prepare a change of the title or the date of a media object.",
         "save_transcription" => {
@@ -795,6 +798,7 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
             record_number: given("record_number")?,
             date: given("date")?,
             confidence,
+            address: given("address")?,
         })
     };
     Ok(match name {

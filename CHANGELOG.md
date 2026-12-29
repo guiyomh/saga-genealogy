@@ -4,6 +4,11 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **You give its link to a record already saved.** The window of a citation has a field **Link of the record**: paste the address of the archive's page there, and **Open the record ↗** appears on the person's sheet. If the address was already written in a note of the citation, it becomes that link, without being copied.
+- **The AI assistant saves the link of a record too**, when it adds a citation or corrects one. The address is written in the text you accept, and is added to the links already there.
+
 ## 0.3.3 (December 2026)
 
 - **The year says what is not known of the date.** A death "after 1921" is written **> 1921** on a person's timeline, and no longer "1921"; "before" gives **< 1921**, "about" **~ 1921**, "between 1918 and 1921" **1918 / 1921**. The age follows the same rule ("> 46 years"), and the date in words is written after the name of a relative. The same signs are used on the sheets, in the tree, the search, **To do** and the books.

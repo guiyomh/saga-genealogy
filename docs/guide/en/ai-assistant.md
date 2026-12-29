@@ -68,6 +68,7 @@ Type `claude` in the Terminal, then write as you would to a person:
 - "In Saga, which birth records have no number?"
 - "Read the image of Jeanne Moreau's birth record and propose its number."
 - "Add the occupation this record gives."
+- "Add the link of the record to the citation of the 1872 census:" followed by the address of the archive's page.
 - "Which children of this family have no baptism record?"
 
 The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all: they save nothing.

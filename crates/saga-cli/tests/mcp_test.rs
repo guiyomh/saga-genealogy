@@ -769,6 +769,64 @@ fn a_change_is_shown_then_saved() {
     assert_eq!(media["title"], json!("Naissance"));
 }
 
+/// The address of a record becomes a link of its citation, beside its other notes and links, and is shown before it is saved.
+#[test]
+fn the_address_of_a_record_is_added_to_its_citation() {
+    let s = Session::new("address");
+    let source = s.ask(ALL, "search_sources", json!({"limit": 1}))["items"][0]["id"].clone();
+    let first = "https://archives.example.org/ark:/1/abc/12?vue=(3)";
+    let second = "https://archives.example.org/ark:/1/abc/13";
+    let (prepared, result) = s.write(&[(
+        "add_citation",
+        json!({"source": source, "page": "vue 12", "address": first}),
+    )]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    assert!(text.contains(&format!("links “{first}”")), "{text}");
+    let id = said(&result)["saved"][0]["id"].clone();
+    let citation = |id: &Value| s.ask(ALL, "get_citation", json!({"id": id}));
+    let read = citation(&id);
+    assert_eq!(read["links"], json!([first]));
+    // One note, as for a link pasted in Saga.
+    assert_eq!(len(&read["notes"]), 1);
+    assert_eq!(read["notes"][0]["text"], json!(first));
+
+    // The link it has already is not written twice; the rest of the change is made.
+    let (_, result) = s.write(&[(
+        "edit_citation",
+        json!({"id": id, "page": "vue 13", "address": first}),
+    )]);
+    assert_eq!(result["isError"], json!(false), "{result}");
+    let read = citation(&id);
+    assert_eq!(read["page"], json!("vue 13"));
+    assert_eq!(len(&read["notes"]), 1);
+
+    let (prepared, _) = s.write(&[("edit_citation", json!({"id": id, "address": second}))]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    assert!(text.contains(&format!("links + “{second}”")), "{text}");
+    let read = citation(&id);
+    assert_eq!(read["links"], json!([first, second]));
+    assert_eq!(read["page"], json!("vue 13"));
+
+    let refused = |address: &str| {
+        let edit = call("edit_citation", json!({"id": id, "address": address}));
+        let result = &s.talk_as(ALL, true, &[edit])[0]["result"];
+        assert_eq!(result["isError"], json!(true), "{result}");
+        result["content"][0]["text"].as_str().unwrap().to_owned()
+    };
+    assert!(refused(second).contains("changes nothing"));
+    for address in [
+        "",
+        "vue 12",
+        "archives.example.org/12",
+        "https://",
+        "javascript:alert(1)",
+        "see https://archives.example.org/12",
+        "https://archives.example.org/1 https://archives.example.org/2",
+    ] {
+        assert!(refused(address).contains("not a web address"), "{address}");
+    }
+}
+
 /// What stands for the Saga that has the tree open: it writes each proposal as the window does, `refusal` in place of the changes after the first `accepted`.
 fn open_saga(
     path: &Path,
