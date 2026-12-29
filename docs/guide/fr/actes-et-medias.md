@@ -222,4 +222,4 @@ Quand une image montre plusieurs actes, chacun a sa transcription : cliquez sur 
 
 Les transcriptions faites avant étaient gardées avec les images. Elles restent visibles ; pour les rattacher à leurs actes, voyez [Ranger les transcriptions](ranger-apres-import.md#ranger-les-transcriptions).
 
-![L'image d'un acte et sa transcription](../images/fr/media-panel.webp)
+![Les actes d'une image, avec leur cadre et leur transcription](../images/fr/media-panel.webp)

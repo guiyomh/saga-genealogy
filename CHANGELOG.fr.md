@@ -4,7 +4,7 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
+## 0.3.3 (décembre 2026)
 
 - **Un évènement peut concerner plusieurs personnes.** Dans la fenêtre d'un évènement, **+ Personne concernée** le met aussi sur la fiche de quelqu'un d'autre, avec sa source et ses images. Il reste unique : ce que vous modifiez depuis une fiche change sur l'autre. **Supprimer…** nomme les fiches où il se trouve, et propose de le retirer de celle-ci seulement.
 - Une date du calendrier républicain donne maintenant l'année du nôtre partout où Saga écrit l'année seule : 1803 pour le 3 nivôse an 12, et non plus « 12 ».
@@ -27,7 +27,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
 - **Ranger les sources** range aussi les actes réunis sous le seul nom d'un site d'archives : chaque citation va dans la source de son registre, d'après le lien de ses notes. Un onglet donne les citations laissées à leur place, et pourquoi.
 - Saga reconnaît les liens du site actuel des Archives de Loire-Atlantique, ceux de presque toutes les Archives départementales et de Paris, les fiches d'actes des Archives de l'État en Belgique, et les adresses où « https:// » est écrit deux fois. Un lien de Loire-Atlantique que vous collez va directement dans la source de son registre.
-- **Chercher sur d'autres sites…** interroge mieux Geneanet : avec le premier prénom, le département et les années autour de l'événement, au lieu de tous les prénoms et de la commune sans année. Hors de France métropolitaine, la commune est toujours envoyée.
+- **Chercher sur d'autres sites…** interroge mieux l'un des sites d'arbres en ligne : avec le premier prénom, le département et les années autour de l'événement, au lieu de tous les prénoms et de la commune sans année. Hors de France métropolitaine, la commune est toujours envoyée.
 - **Envoyer à nouveau**, dans l'extension du navigateur, envoie la personne à Saga dès le premier clic, même quand votre arbre dit déjà tout. Jusqu'ici, le bouton revenait à l'écran précédent sans rien envoyer. Si l'envoi n'aboutit pas, l'extension le dit. Il faut la version 0.3.1 de l'extension ; Saga lui-même n'a pas à changer.
 - **Le titre d'une source se lit de nouveau dans la fenêtre d'un évènement.** Un titre un peu long s'y affichait sur une lettre par ligne ; les boutons **Ouvrir l'acte**, **Modifier** et **Retirer** passent maintenant sous le titre quand la place manque.
 

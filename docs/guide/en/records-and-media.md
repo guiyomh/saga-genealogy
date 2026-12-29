@@ -222,4 +222,4 @@ When an image shows several records, each has its own transcription: click **Rea
 
 The transcriptions made before were kept with the images. They still show; to put them with their records, see [Tidy the transcriptions](tidy-after-import.md#tidy-the-transcriptions).
 
-![The image of a record and its transcription](../images/en/media-panel.webp)
+![The records of an image, with their frame and their transcription](../images/en/media-panel.webp)
