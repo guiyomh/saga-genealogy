@@ -7402,6 +7402,9 @@ msgstr "Ce que vous veniez d'enregistrer est bien dans l'arbre."
 msgid "Saved, with what someone else had changed on this record."
 msgstr "Enregistré, avec ce que quelqu'un d'autre avait changé sur cette fiche."
 
+msgid "Your changes are not saved. Edit the same record again to find them and save them."
+msgstr "Vos modifications ne sont pas enregistrées. Modifiez de nouveau la même fiche pour les retrouver et les enregistrer."
+
 msgid "What you are typing is kept until the connection is back."
 msgstr "Votre saisie est gardée jusqu'au retour de la connexion."
 

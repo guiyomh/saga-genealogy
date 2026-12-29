@@ -78,7 +78,7 @@ impl Workspace {
             .is_some_and(|opened| *opened != editor.state(cx))
     }
 
-    /// `EditPrimary.close`: Cancel, or Escape in a nested editor, which keeps no draft, asks before losing changes (`SaveDialog`), unless the preferences say not to. Its "Do not ask again" is in the preferences only.
+    /// `EditPrimary.close`: Cancel, the link back or Escape on a page, or Escape in a nested editor, asks before leaving changes (`SaveDialog`), unless the preferences say not to. Its "Do not ask again" is in the preferences only. Escape in an editor that is a dialog keeps a draft, as its footer says; so does a page left when the preferences say not to ask.
     pub(super) fn leave_editor(
         &mut self,
         event: EditorEvent,
@@ -88,13 +88,16 @@ impl Workspace {
         let Some((_, editor, back)) = self.editors.last() else {
             return;
         };
+        let page = matches!(editor, OpenEditor::Person(_) | OpenEditor::Family(_));
         let keep = matches!(event, EditorEvent::Dismiss);
-        let draft = keep && matches!(back, Return::None);
-        if draft
-            || crate::settings::get_bool("interface.dont-ask")
-            || !self.data_has_changed(editor, cx)
-        {
-            self.close_editor(keep, cx);
+        let changed = self.data_has_changed(editor, cx);
+        let draft = keep && !page && matches!(back, Return::None);
+        if draft || !changed || crate::settings::get_bool("interface.dont-ask") {
+            if keep && page && changed {
+                self.tell_not_saved(cx);
+            }
+            // A page without changes is read again from the tree next time.
+            self.close_editor(keep && (changed || !page), cx);
             return self.focus_page(window, cx);
         }
         let editor = editor.clone();
@@ -132,6 +135,14 @@ impl Workspace {
             });
         })
         .detach();
+    }
+
+    /// A page with changes is left and kept as a draft: say that the tree does not have them.
+    pub(super) fn tell_not_saved(&mut self, cx: &mut Context<Self>) {
+        self.toast(
+            tr("Your changes are not saved. Edit the same record again to find them and save them."),
+            cx,
+        );
     }
 
     /// Close the editor shown: kept as a draft when it is not nested, or forgotten.

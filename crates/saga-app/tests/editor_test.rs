@@ -519,6 +519,10 @@ async fn the_page_and_the_sheet(cx: &mut TestAppContext) {
 
     workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
     cx.run_until_parked();
+    assert!(
+        cx.debug_bounds("collaboration-toast").is_some(),
+        "a message says that it is not saved"
+    );
     workspace.read_with(&cx, |ws, _| {
         assert!(ws.editor().is_none());
         assert_eq!(ws.section(), Section::Tree);
@@ -530,11 +534,16 @@ async fn the_page_and_the_sheet(cx: &mut TestAppContext) {
     assert_eq!(person_editor(&workspace, &cx), editor);
     assert!(editor.read_with(&cx, |e, cx| e.is_changed(cx)));
 
-    // Escape goes back to the sheet and keeps the draft too.
+    // Escape asks before it leaves the changes.
     cx.run_until_parked();
     cx.simulate_keystrokes("escape");
     cx.run_until_parked();
-    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+    cx.simulate_prompt_answer("Close without saving");
+    cx.run_until_parked();
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.editor().is_none());
+        assert_eq!(ws.draft_count(), 0);
+    });
 
     if let Some(other) = other {
         workspace.update_in(&mut cx, |ws, window, cx| {
@@ -951,6 +960,86 @@ async fn a_union_of_the_tree(cx: &mut TestAppContext) {
     assert_eq!(now.citation_list, base.citation_list);
     assert_eq!(now.media_list, base.media_list);
     assert_eq!(now.saga_id, base.saga_id);
+}
+
+/// A father added to a union that has none, from the family view: the link back asks before it leaves what is not saved; once saved, the family view and the sheet of a child show him at once.
+#[gpui::test]
+async fn a_father_added_to_a_union(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-union-father").await;
+    let (union, father, child) = workspace.update(&mut cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let union = db
+            .iter_families()
+            .filter_map(Result::ok)
+            .find(|f| {
+                f.get_father_handle().is_some_and(|h| *h != home)
+                    && f.get_mother_handle().is_some()
+                    && !f.get_child_ref_list().is_empty()
+            })
+            .expect("a couple with a child");
+        let father = union.get_father_handle().cloned().unwrap();
+        let child = union.get_child_ref_list()[0].r#ref.clone().unwrap();
+        (union.handle.unwrap(), father, child)
+    });
+    let edit = |cx: &mut VisualTestContext| {
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.edit_family(Some(union.clone()), window, cx)
+        });
+        cx.run_until_parked();
+        family_editor(&workspace, cx)
+    };
+    let set_father = |father: Option<&String>, cx: &mut VisualTestContext| {
+        let family = edit(cx);
+        let person = father.map(|h| (h.clone(), "the father".to_owned()));
+        family.update(cx, |e, cx| e.set_person(Slot::Father, person, cx));
+        cx.run_until_parked();
+    };
+    let shown = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let family = ws.family().expect("the family view");
+            family.father.as_ref().map(|p| p.card.handle.clone())
+        })
+    };
+    workspace.update(&mut cx, |ws, cx| {
+        ws.select(&child, cx);
+        ws.show_family(&union, cx);
+    });
+    set_father(None, &mut cx);
+    save(&family_editor(&workspace, &cx), &mut cx);
+    assert_eq!(shown(&cx), None);
+
+    // Nothing typed: the link back asks nothing and keeps nothing.
+    edit(&mut cx);
+    click("family-back", &mut cx);
+    assert!(!cx.has_pending_prompt());
+    workspace.read_with(&cx, |ws, _| {
+        assert!(ws.editor().is_none());
+        assert_eq!(ws.draft_count(), 0);
+    });
+
+    // The father chosen, then the link back: Cancel stays on the page, Save writes him.
+    set_father(Some(&father), &mut cx);
+    click("family-back", &mut cx);
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Cancel");
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_some()));
+    click("family-back", &mut cx);
+    cx.simulate_prompt_answer("Save");
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+    assert_eq!(shown(&cx), Some(father.clone()));
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Person, cx));
+    workspace.read_with(&cx, |ws, _| {
+        assert_eq!(ws.selected(), Some(child.as_str()));
+        let sheet = ws.sheet().expect("the sheet of the child");
+        assert!(
+            sheet
+                .parents
+                .iter()
+                .any(|parents| { parents.father.as_ref().map(|p| &p.handle) == Some(&father) })
+        );
+    });
 }
 
 fn record_editor(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entity<RecordEditor> {
