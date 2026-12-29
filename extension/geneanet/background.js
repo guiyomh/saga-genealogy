@@ -184,23 +184,26 @@ const imagesOf = async (person, from) => {
 };
 
 // Send the person of the tab to Saga, with their relatives and their images or not.
-const send = async ({ tab: from, family, images }) => {
+const send = async ({ tab: from, key, family, images }) => {
   if (sending) return;
   sent = null;
-  const page = await readTab(from);
-  if (!page || !SagaGeneanet.isShown(page)) return;
-  const person = SagaGeneanet.personOf(page);
-  if (!images) person.media = [];
-  sending = { key: person.key, done: 0, total: person.media.length };
+  // Before anything is waited for: the popup is told at once.
+  sending = { key, done: 0, total: 0 };
+  const became = (status, more) => (sent = { key, family, images, status, ...more });
   try {
+    const page = await readTab(from);
+    const person = page && SagaGeneanet.isShown(page) ? SagaGeneanet.personOf(page) : null;
+    // The page is gone, or shows someone else since.
+    if (person?.key !== key) return became("failed");
+    if (!images) person.media = [];
+    sending.total = person.media.length;
     await awake(async () => {
       const got = await imagesOf(person, from);
       const answer = await Link.send(SagaGeneanet.archive([person], got, new Date(), family));
-      const missing = got.filter((image) => image.state !== "done").length;
-      sent = { key: person.key, status: answer.status, missing };
+      became(answer.status, { missing: got.filter((image) => image.state !== "done").length });
     });
   } catch (error) {
-    sent = { key: person.key, status: "failed", error: String(error) };
+    became("failed", { error: String(error) });
   } finally {
     sending = null;
   }
