@@ -67,8 +67,8 @@ pub enum ListEvent {
     StopImages,
     /// Take off the summary of the batch.
     CloseImages,
-    /// Read the handwriting of this media object's image (`crate::media::reading`).
-    ReadImage(Handle),
+    /// Read the handwriting of this media object's image (`crate::media::reading`), for the record of this citation.
+    ReadImage(Handle, Handle),
     /// Give the citation this record number (`saga_usecases::edit::save_record_number`).
     SetRecordNumber(Handle, String),
     /// Open the tool "Tidy the places" (`crate::places::places_view`).

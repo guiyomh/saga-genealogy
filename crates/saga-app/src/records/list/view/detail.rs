@@ -417,12 +417,13 @@ impl ListView {
         }
         match detail.image.clone().filter(|_| self.writable) {
             Some((_, media)) => {
+                let citation = handle.to_owned();
                 panel = panel.child(div().flex().child(
-                    button("detail-read", tr("Read the handwriting"), false).on_click(
-                        cx.listener(move |_, _, _, cx| {
-                            cx.emit(ListEvent::ReadImage(media.clone()))
-                        }),
-                    ),
+                    button("detail-read", tr("Read the handwriting"), false).on_click(cx.listener(
+                        move |_, _, _, cx| {
+                            cx.emit(ListEvent::ReadImage(media.clone(), citation.clone()))
+                        },
+                    )),
                 ));
             }
             None if detail.image.is_none() => {

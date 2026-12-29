@@ -19,6 +19,7 @@ pub mod names;
 pub mod places;
 pub mod records;
 pub mod sources;
+pub mod transcriptions;
 pub mod unused;
 pub mod verify;
 
@@ -64,6 +65,8 @@ pub enum ToolId {
     NormalizeNames,
     /// "Tidy the sources", a Saga addition.
     NormalizeSources,
+    /// "Tidy the transcriptions", a Saga addition.
+    Transcriptions,
     /// "Tidy the places", a Saga addition.
     NormalizePlaces,
     /// "Preload the history of the places", a Saga addition.
@@ -92,7 +95,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 12] = [
+pub const TOOLS: [ToolInfo; 13] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -115,6 +118,12 @@ pub const TOOLS: [ToolInfo; 12] = [
         id: ToolId::NormalizeSources,
         name: "Tidy the sources",
         description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
+        category: Category::Tidy,
+    },
+    ToolInfo {
+        id: ToolId::Transcriptions,
+        name: "Tidy the transcriptions",
+        description: "Puts the transcriptions kept with the images with the records they are of, so that each record of a view has its own.",
         category: Category::Tidy,
     },
     ToolInfo {
@@ -193,6 +202,7 @@ impl ToolId {
             ToolId::DuplicateRecords => "tool-merge",
             ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
+            ToolId::Transcriptions => "notes",
             ToolId::Geneanet => "media",
             ToolId::Browser => "screen",
             ToolId::CompareTrees => "tool-duplicates",

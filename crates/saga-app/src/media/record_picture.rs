@@ -28,6 +28,9 @@ const STEP: f64 = 1.4;
 /// The largest zoom, in screen pixels for one pixel of the image.
 const MAX_SCALE: f32 = selection::MAX_SCALE as f32;
 
+/// The frames of the other records of an image: grey.
+const OTHER: u32 = 0x56627a;
+
 /// What the images ask of the editor that shows them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PictureEvent {
@@ -55,6 +58,8 @@ pub struct RecordPicture {
     pub black_and_white: bool,
     /// The parts framed, one for each image.
     areas: Vec<Option<Rect>>,
+    /// The frames of the other records of the image, in grey, each with its name; drawn on the first image.
+    others: Vec<(Rect, String)>,
     /// Whether the next drag frames a part.
     framing: bool,
     /// The frame being drawn, from one window position to another.
@@ -102,6 +107,7 @@ impl RecordPicture {
             expanded: false,
             black_and_white: false,
             areas: Vec::new(),
+            others: Vec::new(),
             framing: false,
             region: None,
             missing: String::new(),
@@ -144,6 +150,17 @@ impl RecordPicture {
     pub fn set_areas(&mut self, areas: Vec<Option<Rect>>, cx: &mut Context<Self>) {
         self.areas = areas;
         cx.notify();
+    }
+
+    /// The frames of the other records the image shows, each with its name.
+    pub fn set_others(&mut self, others: Vec<(Rect, String)>, cx: &mut Context<Self>) {
+        self.others = others;
+        cx.notify();
+    }
+
+    /// Whether the next drag frames a part.
+    pub fn is_framing(&self) -> bool {
+        self.framing
     }
 
     /// The next drag frames a part of the image at `index`.
@@ -389,6 +406,30 @@ impl RecordPicture {
                     .border_2()
                     .border_color(rgb(theme::ACCENT))
             });
+            let others = self.others.iter().filter(|_| self.index == 0);
+            let others = others.map(|(r, name)| {
+                let part = |percent: i32, of: Pixels| of * (percent as f32 / 100.);
+                div()
+                    .absolute()
+                    .left(part(r[0], drawn.width))
+                    .top(part(r[1], drawn.height))
+                    .w(part(r[2] - r[0], drawn.width))
+                    .h(part(r[3] - r[1], drawn.height))
+                    .border_2()
+                    .border_color(rgb(OTHER))
+                    .child(
+                        div()
+                            .absolute()
+                            .left_0()
+                            .top(px(-20.))
+                            .px_2()
+                            .rounded(px(5.))
+                            .text_size(px(11.))
+                            .bg(rgb(OTHER))
+                            .text_color(rgb(0xffffff))
+                            .child(name.clone()),
+                    )
+            });
             let region = self.region.map(|(start, end)| {
                 let origin = self.frame.get().origin;
                 let r = selection::order_coordinates(
@@ -446,6 +487,7 @@ impl RecordPicture {
                                 .size_full()
                                 .object_fit(ObjectFit::Fill),
                         )
+                        .children(others)
                         .children(area),
                 )
                 .children(region)

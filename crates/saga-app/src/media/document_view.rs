@@ -4,6 +4,7 @@
 
 mod aside;
 mod header;
+mod records;
 mod stage;
 mod viewport;
 
@@ -68,6 +69,12 @@ pub enum DocumentEvent {
     },
     /// Edit the transcription note.
     EditNote(Handle),
+    /// Give records of the image their page and number: `(citation, page, number)`.
+    SaveRecords(Vec<(Handle, String, String)>),
+    /// Add another record of this image.
+    AnotherRecord,
+    /// Put the transcriptions kept with the images with their records.
+    TidyTranscriptions,
 }
 
 /// Whose region is being drawn.
@@ -79,6 +86,8 @@ pub enum DrawTarget {
     New(Handle),
     /// The record to read.
     Record,
+    /// The record at this index of `Document::citations`.
+    Frame(usize),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -121,6 +130,10 @@ pub struct DocumentView {
     drag: Option<Drag>,
     /// The reading of the handwriting, in place of the information panel.
     pub reading: Option<Entity<Reading>>,
+    /// The citation of the record being read; the image itself when `None`.
+    pub reading_of: Option<Handle>,
+    /// The page and the number of each record, as typed.
+    fields: Vec<records::Fields>,
     /// What the tree knows of the record shown, for the reading.
     pub known: Known,
     /// What the user asked before the question about a text that is not kept.
@@ -211,6 +224,8 @@ impl DocumentView {
             drawing: None,
             drag: None,
             reading: None,
+            reading_of: None,
+            fields: Vec::new(),
             known: Known::default(),
             leaving: None,
             selected: None,
@@ -227,8 +242,25 @@ impl DocumentView {
         self.index = index;
         // The text asked to be kept is in the tree: the reading is over.
         let kept = self.reading.as_ref().is_some_and(|reading| {
-            document.transcription.as_ref().is_some_and(|(_, text)| {
-                reading.read(cx).texts(cx).iter().any(|t| t.trim() == text)
+            let (text, whole) = match &self.reading_of {
+                // The text of a record over several images has that of the others too.
+                Some(citation) => {
+                    let mut records = document.records();
+                    let record = records.find(|(_, c, _)| c.handle == *citation);
+                    (record.and_then(|(_, _, r)| r.transcription.clone()), false)
+                }
+                None => (document.transcription.clone(), true),
+            };
+            text.is_some_and(|(_, text)| {
+                reading.read(cx).texts(cx).iter().any(|read| {
+                    let read = read.trim();
+                    !read.is_empty()
+                        && if whole {
+                            text == read
+                        } else {
+                            text.contains(read)
+                        }
+                })
             })
         });
         if kept || !same {
@@ -250,6 +282,13 @@ impl DocumentView {
             self.selected = None;
             self.image = None;
             self.load(cx);
+        }
+        // What was asked before the question about pages and numbers, now saved.
+        if self.reading.is_none()
+            && !self.is_changed(cx)
+            && let Some(event) = self.leaving.take()
+        {
+            cx.emit(event);
         }
         cx.notify();
     }
@@ -331,16 +370,36 @@ impl DocumentView {
         }
     }
 
-    /// Open the reading of the handwriting.
-    pub fn open_reading(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    /// Open the reading of the handwriting, for the record of `citation`: its frame only is read. Without one, for the only record of the image, or for the image when it has none; an image with several records is not read as one.
+    pub fn open_reading(
+        &mut self,
+        citation: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(image) = self.document.image_path().map(PathBuf::from) else {
             return;
         };
         if !self.writable || self.reading.is_some() {
             return;
         }
-        let reading =
-            cx.new(|cx| Reading::new(vec![(image, String::new())], &self.known, window, cx));
+        let several = self.document.records().count() > 1;
+        let record = self
+            .document
+            .records()
+            .find(|(_, c, _)| citation.map_or(!several, |handle| c.handle == handle))
+            .map(|(i, c, r)| (i, c.handle.clone(), r.known.clone()));
+        if record.is_none() && several {
+            return;
+        }
+        let known = record.as_ref().map_or(&self.known, |(_, _, known)| known);
+        let reading = cx.new(|cx| Reading::new(vec![(image, String::new())], known, window, cx));
+        let area = record
+            .as_ref()
+            .and_then(|(i, _, _)| self.document.frame_of(*i))
+            .and_then(|i| self.document.people[i].rect);
+        reading.update(cx, |reading, cx| reading.set_area(0, area, cx));
+        self.reading_of = record.map(|(_, handle, _)| handle);
         cx.subscribe(&reading, |this, _, event: &ReadingEvent, cx| match event {
             ReadingEvent::Frame(_) => this.start_drawing(DrawTarget::Record, cx),
             ReadingEvent::Close => {
@@ -374,6 +433,10 @@ impl DocumentView {
                 reading
                     .clone()
                     .update(cx, |reading, cx| reading.ask_to_leave(cx));
+            }
+            _ if self.is_changed(cx) => {
+                self.leaving = Some(event);
+                cx.notify();
             }
             _ => cx.emit(event),
         }
@@ -417,6 +480,7 @@ impl DocumentView {
 impl Render for DocumentView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.viewport.set(window.viewport_size());
+        self.sync_fields(window, cx);
         div()
             .id("document-view")
             .role(Role::Dialog)

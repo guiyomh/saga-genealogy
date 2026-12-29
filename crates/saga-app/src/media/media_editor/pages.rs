@@ -6,7 +6,7 @@ use gpui::prelude::*;
 use gpui::{Context, PathPromptOptions, Role, SharedString, div, px, rgb};
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
-use saga_usecases::transcription::{Known, known, known_of_citation, transcript};
+use saga_usecases::transcription::{Known, known, known_of_citation, of_citation, transcript};
 
 use crate::i18n::tr;
 use crate::media::document_view::{GROUND, GROUND_LINE, GROUND_MUTED, GROUND_TEXT};
@@ -39,6 +39,14 @@ impl MediaEditor {
             Some(handle) => known(db, handle),
             None => Known::default(),
         });
+        self.record_texts = self
+            .records
+            .iter()
+            .map(|r| {
+                let note = of_citation(db, &r.citation)?;
+                Some((note.handle.clone()?, note.get()))
+            })
+            .collect();
         self.transcriptions = self
             .records
             .iter()

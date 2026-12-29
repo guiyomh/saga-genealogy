@@ -20,8 +20,10 @@ impl DocumentView {
         if !self.writable || self.document.image_path().is_none() {
             return;
         }
-        if let DrawTarget::Person(i) = &target {
-            self.selected = Some(*i);
+        match &target {
+            DrawTarget::Person(i) => self.selected = Some(*i),
+            DrawTarget::Frame(i) => self.selected = self.document.frame_of(*i),
+            DrawTarget::New(_) | DrawTarget::Record => {}
         }
         if self.turns != 0 {
             self.turn_to(0, cx);
@@ -55,6 +57,10 @@ impl DocumentView {
                         cx.notify();
                         return;
                     }
+                    DrawTarget::Frame(i) => match self.document.frame_target(i) {
+                        Some(target) => target,
+                        None => return,
+                    },
                     DrawTarget::Person(i) => {
                         let Some(p) = self.document.people.get(i) else {
                             return;
@@ -259,11 +265,16 @@ impl DocumentView {
                             .bg(rgb(theme::ACCENT))
                             .text_color(rgb(0xffffff))
                             .text_size(px(13.))
-                            .child(if self.drawing == Some(DrawTarget::Record) {
-                                tr("Drag over the picture to frame the record · Esc cancels")
-                            } else {
-                                tr("Drag over the picture to frame the person · Esc cancels")
-                            }),
+                            .child(
+                                if matches!(
+                                    self.drawing,
+                                    Some(DrawTarget::Record | DrawTarget::Frame(_))
+                                ) {
+                                    tr("Drag over the picture to frame the record · Esc cancels")
+                                } else {
+                                    tr("Drag over the picture to frame the person · Esc cancels")
+                                },
+                            ),
                     ),
             );
         }

@@ -284,6 +284,13 @@ impl Workspace {
                                 this.edit_person(Some(person.clone()), window, cx)
                             }))
                         };
+                        let add_record = |event: Handle| -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.close_sheet_menus();
+                                this.add_record(&person, &event, window, cx)
+                            }))
+                        };
                         let edit_family = |what: FamilyEdit| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
@@ -367,6 +374,7 @@ impl Workspace {
                         };
                         let edit = SheetEdit {
                             event: &edit_event,
+                            record: &add_record,
                             person: &edit_person,
                             family: &edit_family,
                             merge: &merge_person,

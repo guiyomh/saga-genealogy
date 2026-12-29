@@ -4,8 +4,10 @@
 //!
 //! The full path of a media file is `media_path_full` of gramps/gen/utils/file.py (`saga_db::file`), with the tree's media base path, the directory of the `.saga` file as the database directory (`db.get_save_path()`) and the environment of the process.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
+use saga_calc::recordnumber;
 use saga_calc::tool::duplicaterecords::subjects;
 use saga_db::file::UnknownVariable;
 use saga_db::generic::DbGeneric;
@@ -15,7 +17,9 @@ use saga_model::datebase::get_date;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::Rect;
 use saga_model::notebase::NoteBase;
+use saga_usecases::labels::record_title;
 use saga_usecases::media::{MediaPaths, valid_rectangle};
+use saga_usecases::transcription::{Known, known_of_citation, of_citation, records_on};
 use saga_usecases::union_record::spouse_on_record;
 
 use crate::i18n::tr;
@@ -84,6 +88,18 @@ pub fn make_thumbs(
     made
 }
 
+/// The thumbnails of images, made when they are missing, by media object; for a background thread.
+pub fn made_thumbs(
+    paths: &MediaPaths,
+    thumbs: &Thumbnails,
+    lines: &[MediaLine],
+) -> HashMap<Handle, PathBuf> {
+    make_thumbs(paths, thumbs, lines, SIZE_NORMAL);
+    let made = lines.iter();
+    made.filter_map(|line| Some((line.handle.clone(), thumb(paths, thumbs, line)?)))
+        .collect()
+}
+
 /// A person who refers to the document: one per media reference.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct DocPerson {
@@ -137,6 +153,44 @@ pub struct DocCitation {
     pub saga_id: String,
     pub line: CitationLine,
     pub subjects: Vec<RecordLink>,
+    /// The record it is, when the media is one of its images.
+    pub record: Option<DocRecord>,
+}
+
+/// A record on the image: a card of the panel (a Saga addition: Gramps shows the citation and its media apart).
+#[derive(Debug, Clone, PartialEq)]
+pub struct DocRecord {
+    /// "Birth of Jean Martin".
+    pub title: String,
+    /// The page as the citation has it, and what it says: the place and the number of the record.
+    pub written: String,
+    pub page: recordnumber::Page,
+    /// The people it names.
+    pub people: Vec<Handle>,
+    /// Its transcription: the note and its text.
+    pub transcription: Option<(Handle, String)>,
+    /// What the tree knows of it, for the reading of the handwriting.
+    pub known: Known,
+}
+
+fn record(db: &DbGeneric, handle: &str) -> Option<DocRecord> {
+    let citation = db.get_citation_from_handle(handle).ok()?;
+    let subjects = subjects(db, handle);
+    let mut people: Vec<Handle> = Vec::new();
+    for (person, _) in subjects.iter().flat_map(|s| &s.people) {
+        if !people.contains(person) {
+            people.push(person.clone());
+        }
+    }
+    Some(DocRecord {
+        title: record_title(&subjects).unwrap_or_else(|| tr("Record")),
+        page: recordnumber::split(&citation.page),
+        written: citation.page,
+        people,
+        transcription: of_citation(db, handle)
+            .and_then(|note| Some((note.handle.clone()?, note.get()))),
+        known: known_of_citation(db, handle),
+    })
 }
 
 /// Where the file of a document is.
@@ -174,6 +228,46 @@ pub struct Document {
 }
 
 impl Document {
+    /// The records on the image, with their place among the citations.
+    pub fn records(&self) -> impl Iterator<Item = (usize, &DocCitation, &DocRecord)> {
+        let citations = self.citations.iter().enumerate();
+        citations.filter_map(|(i, c)| Some((i, c, c.record.as_ref()?)))
+    }
+
+    /// Whose frame is the one of the record at `citation`: the place in [`Document::people`]. The people of a record tell its frames; someone named by two records of the image has a frame for each, in the order of the records.
+    pub fn frame_of(&self, citation: usize) -> Option<usize> {
+        let record = self.citations.get(citation)?.record.as_ref()?;
+        record.people.iter().find_map(|person| {
+            let rank = self
+                .records()
+                .take_while(|(i, _, _)| *i < citation)
+                .filter(|(_, _, r)| r.people.contains(person))
+                .count();
+            let framed =
+                self.people.iter().enumerate().filter(|(_, p)| {
+                    p.rect.is_some() && p.cards().any(|card| card.handle == *person)
+                });
+            framed.map(|(i, _)| i).nth(rank)
+        })
+    }
+
+    /// Whom a new frame for the record at `citation` is for: a person of the record, on their reference to the image that has no frame, when there is one.
+    pub fn frame_target(&self, citation: usize) -> Option<(Handle, Option<usize>)> {
+        if let Some(i) = self.frame_of(citation) {
+            let person = &self.people[i];
+            return Some((person.person.handle.clone(), Some(person.ref_index)));
+        }
+        let record = self.citations.get(citation)?.record.as_ref()?;
+        let free = self
+            .people
+            .iter()
+            .find(|p| p.rect.is_none() && record.people.contains(&p.person.handle));
+        match free {
+            Some(p) => Some((p.person.handle.clone(), Some(p.ref_index))),
+            None => Some((record.people.first()?.clone(), None)),
+        }
+    }
+
     /// The document of a media object, or `None` when the tree has no such media.
     pub fn build(db: &DbGeneric, paths: &MediaPaths, handle: &str) -> Option<Self> {
         let media = db.get_media_from_handle(handle).ok()?;
@@ -228,10 +322,17 @@ impl Document {
                 citation_handles.push(handle);
             }
         }
+        // The records in the order of their numbers, then the sources of the media itself.
+        let records = records_on(db, handle);
+        citation_handles.sort_by_key(|h| records.iter().position(|r| r == h).unwrap_or(usize::MAX));
         let citations = citation_handles
             .iter()
             .filter_map(|handle| {
                 Some(DocCitation {
+                    record: records
+                        .contains(handle)
+                        .then(|| record(db, handle))
+                        .flatten(),
                     handle: handle.clone(),
                     saga_id: db
                         .get_citation_from_handle(handle)
