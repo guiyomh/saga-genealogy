@@ -99,3 +99,66 @@ fn a_new_event_with_its_source_note_and_witness() {
     let owner = db.get_person_from_handle(&handle).unwrap();
     assert_eq!(owner.get_event_ref_list().len(), before.0);
 }
+
+/// An event of a person given to another, with the role Primary: one event on both sheets, taken off one of them, or deleted from both.
+#[test]
+fn an_event_of_two_people() {
+    use saga_db::dbconst::ObjKey;
+    use saga_usecases::delete::{DeleteQuestion, delete_question};
+    use saga_usecases::event_sheets::{can_leave, leave, on_sheets};
+
+    let mut db = example_db();
+    let id = |db: &saga_db::DbGeneric, id: &str| {
+        let person = db.get_person_from_saga_id(id).unwrap().unwrap();
+        person.handle.unwrap()
+    };
+    let (owner, other) = (id(&db, "I0044"), id(&db, "I0107"));
+    let primary = EventRoleType::from_value(EventRoleType::PRIMARY);
+    let target = EventTarget::Person(owner.clone());
+    let with = |event: saga_model::event::Event, role: i32| EventForm {
+        event,
+        participants: vec![NewParticipant {
+            who: Who::Tree(other.clone()),
+            role,
+        }],
+        ..Default::default()
+    };
+    let refs = |db: &saga_db::DbGeneric, person: &str, event: &str| -> Vec<i32> {
+        let person = db.get_person_from_handle(person).unwrap();
+        let refs = person.get_event_ref_list().iter();
+        refs.filter(|r| r.r#ref.as_deref() == Some(event))
+            .map(|r| r.get_role().value())
+            .collect()
+    };
+
+    let mut event = saga_model::event::Event::new();
+    event.set_type(EventType::from_value(EventType::CENSUS));
+    let form = with(event, EventRoleType::WITNESS);
+    save_for(&mut db, &target, primary.clone(), form, &Wording::default()).unwrap();
+    let person = db.get_person_from_handle(&owner).unwrap();
+    let event = person.get_event_ref_list().last().unwrap().r#ref.clone();
+    let event = event.unwrap();
+    assert_eq!(refs(&db, &other, &event), [EventRoleType::WITNESS]);
+    // A witness can leave, but not the only person whose event it is.
+    assert!(can_leave(&db, &event, &other));
+    assert!(!can_leave(&db, &event, &owner));
+    assert_eq!(leave(&mut db, &event, &owner).unwrap(), None);
+
+    // The witness becomes a person concerned: one reference, with the new role.
+    let object = db.get_event_from_handle(&event).unwrap();
+    let form = with(object, EventRoleType::PRIMARY);
+    save_for(&mut db, &target, primary, form, &Wording::default()).unwrap();
+    assert_eq!(refs(&db, &other, &event), [EventRoleType::PRIMARY]);
+    let sheets = on_sheets(&db, &event);
+    assert_eq!(sheets.len(), 2);
+    assert!(sheets.iter().all(|p| p.own));
+    let Some(DeleteQuestion::Ask { text, .. }) = delete_question(&db, ObjKey::Event, &event) else {
+        panic!("a question");
+    };
+    assert!(sheets.iter().all(|p| text.contains(&p.name)), "{text}");
+
+    assert!(leave(&mut db, &event, &owner).unwrap().is_some());
+    assert_eq!(refs(&db, &owner, &event), [0; 0]);
+    assert_eq!(refs(&db, &other, &event), [EventRoleType::PRIMARY]);
+    assert!(!can_leave(&db, &event, &other));
+}

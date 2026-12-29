@@ -143,7 +143,7 @@ pub fn subjects(db: &DbGeneric, citation: &str) -> Vec<Subject> {
                         event = Some((
                             RecordKind::of(e.r#type.value()),
                             e.r#type.to_string(),
-                            e.date().get_year(),
+                            saga_date::civil_year(e.date()),
                         ));
                     }
                     event_people(db, &handle)

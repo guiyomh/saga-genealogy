@@ -94,8 +94,12 @@ pub fn object_name(db: &DbGeneric, key: ObjKey, handle: &str) -> String {
             let owner = db
                 .find_backlink_handles(handle, Some(&["Person"]))
                 .first()
-                .and_then(|(_, person)| db.get_person_from_handle(person).ok())
-                .map(|person| crate::edit::person_name(&person))
+                .and_then(|(_, person)| {
+                    let sheets = crate::event_sheets::on_sheets(db, handle);
+                    let named = sheets.iter().find(|p| p.own);
+                    let named = named.or(sheets.iter().find(|p| p.person == *person));
+                    named.map(|p| p.name.clone())
+                })
                 .unwrap_or_default();
             match (owner.is_empty(), event.get_description().trim()) {
                 (false, _) => format!("{kind}, {owner}"),
@@ -202,7 +206,17 @@ pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<Dele
     };
     let users = used_by(db, handle);
     let mut text = vec![format!("{} {gid}.", class_label(key))];
-    text.push(if users.is_empty() {
+    let sheets: Vec<String> = match key {
+        ObjKey::Event => crate::event_sheets::on_sheets(db, handle),
+        _ => Vec::new(),
+    }
+    .into_iter()
+    .map(|p| p.name)
+    .collect();
+    text.push(if sheets.len() > 1 {
+        tr("It is on the sheets of several people: %s. Deleting it takes it off all of them.")
+            .replace("%s", &sheets.join("; "))
+    } else if users.is_empty() {
         tr("Nothing in the tree uses it.")
     } else {
         tr("It is used by: %s. Deleting it also takes it out of them.").replace("%s", &users)

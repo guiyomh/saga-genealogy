@@ -344,7 +344,7 @@ pub fn years(db: &dyn ReadDb, person: &Person) -> (i64, i64) {
     let birth = get_birth_or_fallback(db, person, None).ok().flatten();
     let death = get_death_or_fallback(db, person, None).ok().flatten();
     let year = |found: Option<crate::utils_db::FallbackEvent>| {
-        found.map_or(0, |f| f.event.date.get_year())
+        found.map_or(0, |f| saga_date::civil_year(&f.event.date))
     };
     (year(birth), year(death))
 }

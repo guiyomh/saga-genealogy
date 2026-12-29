@@ -61,8 +61,11 @@ On the right, **On this page** shows what is sourced, what is still to be source
 2. Choose the type, date and place. A date can be exact, or "about", "before", "after", "between".
 3. On the right, paste the link of the record with **Paste a link**, or type the title of the source: Saga offers those of the tree, and creates the one that does not exist yet. **+ Image** attaches the image of the record.
 4. Under the role, **+ Witness** adds the people present (witness, godfather, godmother, informant) and **+ Note** a note.
+5. If the event concerns someone else too (a declaration made by two people, a contract, a census), click **+ Person concerned** and search that person. The event shows on both sheets, with its source and its images.
 
 This window and the page of the person offer the same fields for an event: what you do in one can be done in the other. **Undo** takes back the whole event at once, with its source, its witnesses and its note.
+
+An event that concerns several people stays one event: what you change from one sheet changes on the others. To take it off one sheet only, open it from that sheet, then choose **Delete…** and **Take off this sheet only**. A marriage record or another event of the couple goes rather on the page of the union, with **+ Add an event**: it is then on the sheets of both spouses.
 
 Note the source from the start: two years from now, it will tell you where that date came from. In the list of people, a dot shows how far you are:
 

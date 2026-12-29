@@ -980,3 +980,42 @@ fn title_nickname_privacy_tags_and_attributes() {
     assert_eq!(lines, [("Tall, blue eyes", true), ("1432", false)]);
     assert!(!s.attributes[0].kind.is_empty());
 }
+
+/// A union recorded twice, the second time in the French Republican calendar: both spouses have the two marriages, and the year is that of our calendar.
+#[test]
+fn a_second_marriage_record_is_on_both_sheets() {
+    use saga_model::sagatype::SagaType;
+
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let husband = sheet(&db, "I0044");
+    let union = &husband.unions[0];
+    let wife = union.spouse.clone().unwrap().handle;
+    let mut family = db.get_family_from_handle(&union.handle).unwrap();
+    let mut date = saga_date::Date::from_ymd(12, 4, 3);
+    date.set_calendar(saga_date::Calendar::French);
+    let mut event = saga_model::event::Event::new();
+    event.r#type =
+        saga_model::eventtype::EventType::from_value(saga_model::eventtype::EventType::MARRIAGE);
+    event.date = date;
+    db.with_txn("test", |db, trans| {
+        let mut reference = saga_model::eventref::EventRef::new();
+        reference.r#ref = Some(db.add_event(&mut event, trans, true)?);
+        family.event_ref_list.push(reference);
+        db.commit_family(&mut family, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    for person in [&husband.card.handle, &wife] {
+        let sheet = PersonSheet::build(&db, person).unwrap();
+        let marriages = sheet.events.iter().filter(|e| e.type_name == "Marriage");
+        assert_eq!(marriages.count(), 2);
+        let line = sheet.life.iter().find(|line| match &line.what {
+            LifeWhat::Own { event: at, .. } => {
+                Some(&sheet.events[*at].handle) == event.handle.as_ref()
+            }
+            LifeWhat::Relative { .. } => false,
+        });
+        assert_eq!(line.unwrap().year, "1803");
+    }
+}

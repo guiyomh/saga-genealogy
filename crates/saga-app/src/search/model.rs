@@ -90,7 +90,7 @@ pub struct SearchIndex {
 }
 
 fn year_of(date: &saga_date::date::Date) -> Option<i64> {
-    let year = date.get_year();
+    let year = saga_date::civil_year(date);
     (!date.is_empty() && year != 0).then_some(year)
 }
 

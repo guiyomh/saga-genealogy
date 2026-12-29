@@ -190,7 +190,7 @@ pub fn headline(
 }
 
 fn year(date: &Date) -> String {
-    match date.get_year() {
+    match saga_date::civil_year(date) {
         0 => String::new(),
         year => year.to_string(),
     }

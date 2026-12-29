@@ -17,12 +17,13 @@ use saga_model::eventtype::EventType;
 use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_usecases::edit::EventTarget;
+use saga_usecases::person_form::{BAPTISM_TYPES, BIRTH_TYPES, BURIAL_TYPES, DEATH_TYPES};
 
 use crate::i18n::{gramps, tr};
 use crate::records::editor::choices::{matches, role_choices, type_choices};
 use crate::records::editor::frame::{EditorEvent, frame};
 use crate::records::event_block::{
-    AddBlockImages, Choices, EventBlock, EventPage, OpenEvent, OpenNote,
+    AddBlockImages, Choices, EventBlock, EventPage, OpenEvent, OpenNote, Presence,
 };
 use crate::records::event_sources::forget_media;
 use crate::records::form_page::{blocks, parts};
@@ -39,7 +40,7 @@ pub enum EventRequest {
     NewPlace,
     /// One of the event's citations, in the citation editor.
     Citation(Handle),
-    /// Delete the event, after Gramps' questions.
+    /// Delete the event, or take it off the sheet of the person the window is of, after the question.
     Delete(Handle),
 }
 
@@ -91,6 +92,12 @@ impl EventPage for EventEditor {
     }
     fn has_event(&self, person: &Handle) -> bool {
         matches!(&self.target, EventTarget::Person(owner) if owner == person)
+    }
+    fn can_concern_others(&self) -> bool {
+        // Each person has a birth, a baptism, a death and a burial of their own.
+        let own = [BIRTH_TYPES, BAPTISM_TYPES, DEATH_TYPES, BURIAL_TYPES];
+        matches!(self.target, EventTarget::Person(_))
+            && (self.custom || !own.concat().contains(&self.event_type.value()))
     }
     fn can_open_citation(&self) -> bool {
         true
@@ -213,6 +220,16 @@ impl EventEditor {
     pub fn set_type(&mut self, value: i32, cx: &mut Context<Self>) {
         self.custom = false;
         self.event_type = EventType::from_value(value);
+        if self.blocks[0].presence == Presence::Concerned && !self.can_concern_others() {
+            self.blocks[0].presence = Presence::Witness;
+        }
+        cx.notify();
+    }
+
+    /// Show the field that adds someone to the event, with a role chosen.
+    pub fn ask_people(&mut self, presence: Presence, cx: &mut Context<Self>) {
+        self.blocks[0].presence = presence;
+        self.blocks[0].show_people = true;
         cx.notify();
     }
 
@@ -409,6 +426,16 @@ impl EventEditor {
     fn render_more(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let block = &self.blocks[0];
         let key = block.key.clone();
+        let ask = |id: &str, text: String, presence: Presence, cx: &mut Context<Self>| {
+            parts::action(
+                format!("{key}-{id}"),
+                text,
+                cx,
+                move |this: &mut Self, _, cx| {
+                    this.ask_people(presence, cx);
+                },
+            )
+        };
         let mut more = div()
             .id("event-more")
             .debug_selector(|| "event-more".to_owned())
@@ -417,7 +444,7 @@ impl EventEditor {
             .gap_3();
         if block.show_people || !block.participants.is_empty() || !block.added.is_empty() {
             more = more
-                .child(label(tr("Witnesses")))
+                .child(label(tr("Other people")))
                 .child(blocks::render_people(self, 0, block, cx));
         }
         for (i, note) in block.notes.iter().enumerate().filter(|(_, n)| !n.off) {
@@ -432,16 +459,12 @@ impl EventEditor {
             div()
                 .flex()
                 .gap_4()
+                .when(!block.show_people && self.can_concern_others(), |d| {
+                    let text = tr("+ Person concerned");
+                    d.child(ask("concerned", text, Presence::Concerned, cx))
+                })
                 .when(!block.show_people, |d| {
-                    d.child(parts::action(
-                        format!("{key}-people"),
-                        tr("+ Witness"),
-                        cx,
-                        |this: &mut Self, _, cx| {
-                            this.blocks[0].show_people = true;
-                            cx.notify();
-                        },
-                    ))
+                    d.child(ask("people", tr("+ Witness"), Presence::Witness, cx))
                 })
                 .child(parts::action(
                     format!("{key}-note"),

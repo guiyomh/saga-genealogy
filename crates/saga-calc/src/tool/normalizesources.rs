@@ -470,7 +470,7 @@ fn contexts(db: &DbGeneric, plan: &NormalizePlan) -> BTreeMap<String, String> {
                         None => places.push((place, 1)),
                     }
                 }
-                let year = event.date.get_year();
+                let year = saga_date::civil_year(&event.date);
                 if year != 0 {
                     *years = Some(match *years {
                         Some((low, high)) => (low.min(year), high.max(year)),

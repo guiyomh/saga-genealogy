@@ -191,7 +191,7 @@ fn context(db: &DbGeneric, event: &Event) -> Option<String> {
         .display_event(db, Some(event), -1)
         .unwrap_or_default();
     let place = place.split(',').next().unwrap_or_default().trim();
-    let year = match event.get_date_object().get_year() {
+    let year = match saga_calc::civil_year(event.get_date_object()) {
         0 => String::new(),
         year => year.to_string(),
     };
@@ -384,7 +384,13 @@ pub(crate) fn write_event(
         match new.who {
             Who::Tree(other) => {
                 let mut other = db.get_person_from_handle(&other)?;
-                other.add_event_ref(event_ref);
+                // Someone who has the event already keeps their reference, with the new role.
+                let list = other.event_ref_list_mut();
+                match list.iter_mut().find(|r| r.r#ref.as_ref() == Some(&handle)) {
+                    Some(known) => known.set_role(EventRoleType::from_value(new.role)),
+                    None => list.push(event_ref),
+                }
+                db.set_birth_death_index(&mut other)?;
                 db.commit_person(&mut other, trans, None);
             }
             Who::New {

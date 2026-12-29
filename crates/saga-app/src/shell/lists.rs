@@ -129,7 +129,7 @@ impl Workspace {
             return;
         }
         match event {
-            ListEvent::Delete(ObjKey::Event, handle) => self.delete_event(handle, window, cx),
+            ListEvent::Delete(ObjKey::Event, handle) => self.delete_event(handle, None, window, cx),
             ListEvent::Delete(key, handle) => self.ask_delete(*key, handle, window, cx),
             ListEvent::AddFiles => {
                 let paths = cx.prompt_for_paths(PathPromptOptions {

@@ -6,6 +6,8 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **Un évènement peut concerner plusieurs personnes.** Dans la fenêtre d'un évènement, **+ Personne concernée** le met aussi sur la fiche de quelqu'un d'autre, avec sa source et ses images. Il reste unique : ce que vous modifiez depuis une fiche change sur l'autre. **Supprimer…** nomme les fiches où il se trouve, et propose de le retirer de celle-ci seulement.
+- Une date du calendrier républicain donne maintenant l'année du nôtre partout où Saga écrit l'année seule : 1803 pour le 3 nivôse an 12, et non plus « 12 ».
 - **Vous copiez ce que Saga affiche.** Sur la fiche d'une personne et dans le panneau de droite des listes, sélectionnez un nom, une date, un lieu ou une note avec la souris, puis faites ⌘C (Ctrl+C sous Windows et Linux). Un double clic prend un mot. Le nom d'un proche se sélectionne aussi, et s'ouvre toujours d'un clic.
 - Dans **Relier le navigateur**, le bouton **Copier** met le code dans le presse-papiers : il n'y a plus qu'à le coller dans l'extension.
 - **Vos modifications ne se perdent plus en silence.** Quand vous quittez la page d'une personne ou d'une famille par **‹ Retour** ou la touche Échap sans avoir enregistré, Saga vous demande s'il faut enregistrer. Si vous passez à une autre fiche ou à une autre rubrique, il vous dit que vos modifications ne sont pas enregistrées, et les garde pour votre retour.

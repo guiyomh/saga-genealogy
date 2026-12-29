@@ -6,6 +6,7 @@
 #![cfg_attr(not(test), deny(clippy::unwrap_used))]
 #![forbid(unsafe_code)]
 
+pub mod civil_year;
 pub mod config;
 pub mod date;
 pub mod date_ar;
@@ -43,6 +44,7 @@ pub mod dateparser;
 pub mod datestrings;
 pub mod gcalendar;
 
+pub use civil_year::civil_year;
 pub use date::{
     Calendar, Date, DateError, DateVal, Dmy, Modifier, NewYear, Quality, SetArgs, Span,
 };
