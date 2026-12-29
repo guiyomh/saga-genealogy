@@ -15,6 +15,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Chercher sur d'autres sites…** propose une source de plus à interroger par nom, pour une naissance, un mariage ou un décès. Elle reçoit le premier prénom, le département et les années autour de l'événement, qui trouvent mieux que tous les prénoms et la commune. Quand la page d'une personne sur un arbre en ligne ne peut pas s'ouvrir, faute d'identifiant, une ligne le dit.
 - Sur la fiche d'une personne, le bouton **+ Recherche** du panneau **À faire** s'appelle maintenant **+ Note de recherche** : il écrit une note, et ne lance aucune recherche.
 - **En fusionnant deux personnes, vous choisissez la naissance et le décès sur leur ligne**, comme le nom ; et le mariage, en fusionnant deux familles. Saga choisit d'avance la date la plus précise, réunit les sources, les notes et les médias des deux évènements, et prend à l'autre le lieu qui manque. **Garder les deux** reste possible. Chaque fiche garde sa colonne, des cases à cocher remplacent **+ Ajouter** et **Ignorer**, et le bas de la fenêtre montre toujours ce que donnera la fusion.
+- **Les personnes avec qui vous partagez votre arbre peuvent y ajouter des images**, si vous les laissez le modifier : des photos, des scans d'actes et des PDF, jusqu'à 100 Mo chacun. Les fichiers vont sur l'ordinateur qui partage, avec les autres images de l'arbre. Les deux ordinateurs doivent avoir cette version de Saga.
 
 ## 0.3.1 (décembre 2026)
 

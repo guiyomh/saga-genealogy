@@ -27,6 +27,7 @@ use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
 use saga_usecases::media::MediaPaths;
+use saga_usecases::media::RecordFile;
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
 use saga_usecases::record_image::Kept;
 use saga_usecases::tags::TagOwner;

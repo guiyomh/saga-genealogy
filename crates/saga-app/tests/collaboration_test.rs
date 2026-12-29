@@ -9,12 +9,14 @@ use std::time::Duration;
 
 use common::TempDir;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
+use saga_app::person::person_editor::BIRTH;
 use saga_app::records::editor::frame::EditorEvent;
+use saga_app::records::event_block::EventPage;
 use saga_app::session;
 use saga_app::sharing::collaboration::CollaborationDialog;
 use saga_app::sharing::conflicts;
-use saga_app::shell::Workspace;
 use saga_app::shell::open_editor::OpenEditor;
+use saga_app::shell::{TodoDialog, Workspace};
 use saga_db::DbGeneric;
 use saga_db::changes::{Change, ObjectChange};
 use saga_db::dbconst::ObjKey;
@@ -24,8 +26,8 @@ use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
 use saga_net::share::client::{Entry, GuestEvent, MediaCopy, Visit};
 use saga_net::share::server::{Guest, Host, HostEvent};
-use saga_net::share::{Refusal, ShareError};
-use saga_usecases::media::MediaPaths;
+use saga_net::share::{FileSent, Refusal, ShareError};
+use saga_usecases::media::{MediaPaths, keep_received};
 
 async fn window(cx: &mut TestAppContext) -> (Entity<Workspace>, VisualTestContext) {
     cx.update(|cx| {
@@ -136,6 +138,8 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     let photo = dir.file("henri.png");
     image::RgbImage::new(20, 10).save(&photo).unwrap();
     add_media(&mut open.db, &photo.to_string_lossy());
+    let folder = dir.file("media");
+    saga_usecases::settings::set_media_path(&mut open.db, Some(&folder.to_string_lossy()));
     open.close();
     let (ws, mut cx) = window(cx).await;
     let cx = &mut cx;
@@ -264,6 +268,42 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     };
     assert_eq!(ask_change(cx, &secret), Err(Refusal::Media));
 
+    // But she can send a file, kept in the media folder under a name of its own, and then add it.
+    let mut picture = std::io::Cursor::new(Vec::new());
+    let red = image::RgbImage::from_pixel(8, 8, image::Rgb([200, 0, 0]));
+    red.write_to(&mut picture, image::ImageFormat::Png).unwrap();
+    let mut picture = picture.into_inner();
+    let send = |name: &str, bytes: &[u8]| {
+        let name = name.to_owned();
+        media.send(&FileSent { name, record: None }, bytes)
+    };
+    let first = send("../../Louise.exe", &picture).unwrap();
+    assert_eq!(first, "Received images/Louise.png");
+    assert_eq!(send("Louise.png", &picture).unwrap(), first);
+    let same = picture.clone();
+    picture.push(0);
+    let second = send("Louise.png", &picture).unwrap();
+    assert_eq!(second, "Received images/Louise (2).png");
+    assert_eq!(std::fs::read(folder.join(&first)).unwrap(), same);
+    assert_eq!(send("Louise.png", b"#!/bin/sh"), Err(Refusal::Kind));
+    let before = theirs.get_media_handles();
+    add_media(&mut theirs, &first);
+    let handles = theirs.get_media_handles();
+    let added = handles.into_iter().find(|h| !before.contains(h)).unwrap();
+    let photo_added = Change {
+        objects: vec![ObjectChange {
+            key: ObjKey::Media,
+            new: theirs.get_raw_data(ObjKey::Media, &added),
+            handle: added,
+            old: None,
+        }],
+        ..Change::default()
+    };
+    assert!(ask_change(cx, &photo_added).is_ok());
+    next_change();
+    let back = media.copy(&first, u64::MAX, &dir.file("back.png")).unwrap();
+    assert_eq!(back, MediaCopy::Copied(same.len() as u64));
+
     // What is edited here is not hers, and what she edits is not ours.
     ws.update_in(cx, |ws, window, cx| {
         ws.edit_person(Some(henri.clone()), window, cx)
@@ -343,6 +383,8 @@ async fn share_the_open_tree(cx: &mut TestAppContext) {
     // Closing the tree ends the sharing; the next one knows the guest.
     ws.update(cx, |ws, cx| ws.close_tree(cx));
     assert!(ws.read_with(cx, |ws, _| ws.collaboration().sharing().is_none()));
+    // The file sent and never added is not left behind.
+    assert!(folder.join(&first).is_file() && !folder.join(&second).exists());
     loop {
         if let GuestEvent::Ended(error) = events.recv_timeout(Duration::from_secs(20)).unwrap() {
             assert_eq!(error, ShareError::Stopped);
@@ -403,6 +445,7 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
             port,
             Box::new(move || saga_usecases::tree::shared_bytes(&file.lock().unwrap())),
             Box::new(|_| None),
+            Box::new(|_, _| Err(Refusal::NotKept)),
             Box::new(|_| {}),
         )
         .unwrap()
@@ -524,6 +567,23 @@ fn serve_again(path: &Path, guests: Vec<Guest>, port: u16) -> Arc<Host> {
         Box::new(move |path| {
             let name = path.strip_prefix(r"C:\Photos\")?;
             Some(photos.join(name))
+        }),
+        Box::new({
+            let media = MediaPaths {
+                mediapath: Some(path.with_extension("media").to_string_lossy().into_owned()),
+                ..MediaPaths::of(&DbGeneric::new())
+            };
+            move |file, bytes| {
+                let extension = match bytes {
+                    [0x89, b'P', b'N', b'G', ..] => "png",
+                    [0xff, 0xd8, ..] => "jpg",
+                    _ => return Err(Refusal::Kind),
+                };
+                let stem = file.name.rsplit_once('.').unwrap().0;
+                keep_received(&media, file.record.as_deref(), stem, extension, bytes)
+                    .map(|kept| kept.path)
+                    .map_err(|_| Refusal::NotKept)
+            }
         }),
         Box::new(move |event| {
             let _ = tx.lock().unwrap().send(event);
@@ -731,6 +791,191 @@ async fn edit_the_tree_of_another_computer(cx: &mut TestAppContext) {
     // Nothing stays of the images.
     ws.update_in(cx, |ws, window, cx| ws.leave_shared(window, cx));
     wait_for(cx, |_| !copy.exists());
+    host.stop();
+}
+
+/// A guest adds images: to someone, to an event and to a record; the other guest gets them, and nothing is added when they cannot be sent.
+#[gpui::test]
+async fn a_guest_adds_images(cx: &mut TestAppContext) {
+    let dir = TempDir::new("share-images");
+    let theirs = dir.file("Moreau.saga");
+    tree(&theirs, "Henri");
+    let host = serve(&theirs);
+    let folder = theirs.with_extension("media");
+    let mut paul = visit(&host, &dir, "Paul");
+    let picture = |name: &str, red: u8| {
+        let file = dir.file(name);
+        let image = image::RgbImage::from_pixel(8, 8, image::Rgb([red, 0, 0]));
+        image.save(&file).unwrap();
+        file
+    };
+    let (ws, mut cx) = window(cx).await;
+    let cx = &mut cx;
+    join(&ws, cx, &host);
+    wait_for(cx, |cx| shown(&ws, cx).is_some());
+    let henri = ws.read_with(cx, |ws, _| ws.tree().unwrap().people[0].row.handle.clone());
+    let count = |cx: &mut VisualTestContext| {
+        ws.read_with(cx, |ws, _| ws.tree().unwrap().db.get_number_of_media())
+    };
+
+    // In the gallery of someone.
+    let photo = picture("henri.png", 10);
+    ws.update_in(cx, |ws, window, cx| {
+        ws.add_person_files(&henri, std::slice::from_ref(&photo), window, cx)
+    });
+    wait_for(cx, |cx| count(cx) == 1);
+    paul.write_next();
+    let person = paul.db.get_person_from_handle(&henri).unwrap();
+    let handle = person.media_list[0].r#ref.clone().unwrap();
+    let media = paul.db.get_media_from_handle(&handle).unwrap();
+    assert_eq!(media.path, "Received images/henri.png");
+    assert_eq!((media.desc.as_str(), &*media.mime), ("henri", "image/png"));
+    let bytes = std::fs::read(&photo).unwrap();
+    assert_eq!(std::fs::read(folder.join(&media.path)).unwrap(), bytes);
+    // It shows here at once.
+    let paths = ws.read_with(cx, |ws, _| MediaPaths::of(&ws.tree().unwrap().db));
+    let here = paths.full_path(&media.path).unwrap();
+    assert_eq!(std::fs::read(here).unwrap(), bytes);
+
+    // On an event: the page waits for the image before it is saved.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx)
+    });
+    let page = ws.read_with(cx, |ws, _| match ws.editor() {
+        Some(OpenEditor::Person(page)) => page.clone(),
+        _ => panic!("no person edited"),
+    });
+    // The PDF of an archive, whose scan goes in its place.
+    let scan = b"\xff\xd8 scan \xff\xd9";
+    let mut pdf = format!(
+        "%PDF-1.3\n5 0 obj\n<</Subtype /Image /Width 9 /Height 9 /Filter /DCTDecode /Length {}>>\nstream\n",
+        scan.len()
+    )
+    .into_bytes();
+    pdf.extend(scan);
+    pdf.extend(b"\nendstream\nendobj\n");
+    let certificate = dir.file("birth.pdf");
+    std::fs::write(&certificate, pdf).unwrap();
+    page.update_in(cx, |e, window, cx| {
+        e.set_date(BIRTH, "1893", window, cx);
+        e.set_block_field(BIRTH, "source", "A family book", window, cx);
+        e.set_gender(Gender::Male, cx);
+        e.add_images(BIRTH, vec![certificate], cx);
+        cx.emit(EditorEvent::Save { another: false });
+    });
+    wait_for(cx, |cx| {
+        page.read_with(cx, |e, _| e.blocks()[BIRTH].images.len() == 1)
+    });
+    assert_eq!(ws.read_with(cx, |ws, _| ws.editor_depth()), 1);
+    page.update(cx, |_, cx| cx.emit(EditorEvent::Save { another: false }));
+    wait_for(cx, |cx| count(cx) == 2);
+    paul.write_next();
+    let citation = paul.db.iter_citations().next().unwrap().unwrap();
+    assert_eq!(citation.media_list.len(), 1);
+    let handle = citation.media_list[0].r#ref.clone().unwrap();
+    let media = paul.db.get_media_from_handle(&handle).unwrap();
+    assert_eq!(
+        (media.path.as_str(), &*media.desc),
+        ("Records/birth.jpg", "A family book")
+    );
+    assert_eq!(media.tag_list.len(), 1);
+    assert_eq!(std::fs::read(folder.join(&media.path)).unwrap(), scan);
+
+    // The image of a record, downloaded: in the folder of its archive, titled after its source.
+    let image = saga_calc::tool::recordimage::RecordImage {
+        file_name: "view 3.png".to_owned(),
+        bytes: std::fs::read(picture("view.png", 30)).unwrap(),
+    };
+    let handle = citation.handle.clone().unwrap();
+    ws.update_in(cx, |ws, window, cx| {
+        ws.keep_record_image(&handle, "https://archives.example/3", Ok(image), window, cx)
+    });
+    wait_for(cx, |cx| count(cx) == 3);
+    paul.write_next();
+    let media: Vec<Media> = paul.db.iter_media().map(Result::unwrap).collect();
+    let view = media
+        .iter()
+        .find(|m| m.path.ends_with("view 3.png"))
+        .unwrap();
+    assert_eq!(
+        (view.path.as_str(), &*view.desc),
+        ("Records/view 3.png", "A family book")
+    );
+    assert_eq!(view.tag_list.len(), 1);
+
+    // One file of two is not an image: none is added, and the user is told.
+    let program = dir.file("program.png");
+    std::fs::write(&program, "#!/bin/sh").unwrap();
+    let files = [picture("last.png", 40), program];
+    ws.update_in(cx, |ws, window, cx| {
+        ws.add_person_files(&henri, &files, window, cx)
+    });
+    wait_for(cx, |cx| cx.debug_bounds("collaboration-toast").is_some());
+    wait_for(cx, |_| folder.join("Received images/last.png").is_file());
+    for _ in 0..20 {
+        cx.run_until_parked();
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    assert_eq!(count(cx), 3);
+
+    // The other computer stops while something is typed: the page stays, without the image.
+    ws.update_in(cx, |ws, window, cx| {
+        ws.edit_person(Some(henri.clone()), window, cx)
+    });
+    let page = ws.read_with(cx, |ws, _| match ws.editor() {
+        Some(OpenEditor::Person(page)) => page.clone(),
+        _ => panic!("no person edited"),
+    });
+    page.update_in(cx, |e, window, cx| {
+        e.set_field("given", "Henri Louis", window, cx)
+    });
+    host.stop();
+    wait_for(cx, |cx| ws.read_with(cx, |ws, _| ws.collaboration().cut()));
+    page.update_in(cx, |e, _, cx| {
+        e.add_images(BIRTH, vec![files[0].clone()], cx)
+    });
+    cx.run_until_parked();
+    page.read_with(cx, |e, _| {
+        let block = &e.blocks()[BIRTH];
+        assert_eq!((block.images.len(), block.coming), (0, 0));
+    });
+    assert_eq!(count(cx), 3);
+    paul.db.close().unwrap();
+}
+
+/// A research note a guest writes from the panel "To do" reaches the other guest.
+#[gpui::test]
+async fn a_guest_writes_a_research_note(cx: &mut TestAppContext) {
+    let dir = TempDir::new("share-search");
+    let theirs = dir.file("Moreau.saga");
+    tree(&theirs, "Henri");
+    let host = serve(&theirs);
+    let mut paul = visit(&host, &dir, "Paul");
+    let (ws, mut cx) = window(cx).await;
+    let cx = &mut cx;
+    join(&ws, cx, &host);
+    wait_for(cx, |cx| shown(&ws, cx).is_some());
+    click(cx, "sheet-todo-add");
+    let dialog = ws.read_with(cx, |ws, _| match ws.todo_dialog() {
+        Some(TodoDialog::Search(dialog)) => dialog.clone(),
+        _ => panic!("no dialog"),
+    });
+    dialog.update_in(cx, |dialog, window, cx| {
+        dialog.set_title("Marriage contract", window, cx);
+        dialog.set_draft("Notaries of Laon, 1850: nothing", window, cx);
+    });
+    click(cx, "todo-search-save");
+    wait_for(cx, |cx| {
+        ws.read_with(cx, |ws, _| ws.todo_dialog().is_none())
+    });
+    paul.write_next();
+    let notes: Vec<_> = paul.db.iter_notes().map(Result::unwrap).collect();
+    assert!(
+        notes
+            .iter()
+            .any(|n| n.get().contains("Notaries of Laon, 1850: nothing"))
+    );
+    paul.db.close().unwrap();
     host.stop();
 }
 

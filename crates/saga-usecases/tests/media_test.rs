@@ -7,7 +7,7 @@ use std::path::{Path, PathBuf};
 use common::example_db;
 use saga_db::generic::DbGeneric;
 use saga_model::primaryobj::BasicPrimaryObject;
-use saga_usecases::media;
+use saga_usecases::media::{self, MediaPaths};
 
 /// A database of Gramps' example with its media directory set to the example's pictures.
 fn example_with_media() -> DbGeneric {
@@ -190,4 +190,59 @@ fn save_a_region() {
     assert_eq!(list(&db)[count].rect, region);
     assert!(db.undo().unwrap());
     assert_eq!(list(&db).len(), count);
+}
+
+/// A file another computer sends: in the media folder whatever its name says, beside the ones there, never in their place.
+#[test]
+fn a_received_file_stays_in_the_media_folder() {
+    let dir = common::TempDir::new("received");
+    let base = dir.file("media");
+    let paths = MediaPaths {
+        mediapath: Some(base.to_string_lossy().into_owned()),
+        ..MediaPaths::of(&DbGeneric::new())
+    };
+    let keep = |record, stem: &str, bytes: &[u8]| {
+        let kept = media::keep_received(&paths, record, stem, "png", bytes).unwrap();
+        assert!(
+            kept.file.starts_with(&base) && kept.file.is_file(),
+            "{stem}"
+        );
+        assert_eq!(std::fs::read(&kept.file).unwrap(), bytes);
+        (kept.path, kept.new)
+    };
+    let received = |name: &str| format!("Received images/{name}.png");
+    assert_eq!(keep(None, "a", b"1"), (received("a"), true));
+    assert_eq!(keep(None, "a", b"1"), (received("a"), false));
+    assert_eq!(keep(None, "a", b"2"), (received("a (2)"), true));
+    assert_eq!(keep(None, "..", b"3"), (received("image"), true));
+    assert_eq!(keep(None, "../../b", b"4"), (received("_.._b"), true));
+    assert_eq!(keep(None, "/c", b"5"), (received("_c"), true));
+    keep(None, &"é".repeat(300), b"6");
+    let (path, _) = keep(Some("../../etc"), "view", b"7");
+    assert_eq!(path, "Records/view.png");
+    let outside: Vec<_> = std::fs::read_dir(&dir.0).unwrap().collect();
+    assert_eq!(outside.len(), 1);
+}
+
+/// Images written at the same time under the same name: each is kept, whole, and none twice.
+#[test]
+fn images_of_one_name_are_written_together() {
+    let dir = common::TempDir::new("together");
+    let base = dir.file("media");
+    let paths = MediaPaths {
+        mediapath: Some(base.to_string_lossy().into_owned()),
+        ..MediaPaths::of(&DbGeneric::new())
+    };
+    std::thread::scope(|scope| {
+        for n in 0..16u8 {
+            let paths = &paths;
+            scope.spawn(move || {
+                let bytes = vec![n / 2; 1 << 20];
+                let kept = media::keep_received(paths, None, "photo", "png", &bytes).unwrap();
+                assert!(std::fs::read(&kept.file).unwrap() == bytes);
+            });
+        }
+    });
+    let folder = std::fs::read_dir(base.join("Received images")).unwrap();
+    assert_eq!(folder.count(), 8);
 }

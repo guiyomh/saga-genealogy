@@ -145,6 +145,9 @@ impl Workspace {
         };
         match saga_usecases::shared::write_proposal(&mut tree.db, &change) {
             Ok(()) => {
+                if let Role::Host(sharing) = &self.collaboration.role {
+                    sharing.media.written(&change);
+                }
                 let number = host.end_change(by, Some(&told(&change)));
                 proposal.answer(Ok(number));
                 self.changed_by(&proposal.name, &[change], cx);

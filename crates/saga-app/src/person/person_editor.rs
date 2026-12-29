@@ -33,11 +33,11 @@ use saga_usecases::person_form::{self, PersonForm};
 use crate::i18n::{gramps, tr};
 use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
-    Choices, DeathState, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event,
-    note_rows, refresh_notes,
+    AddBlockImages, Choices, DeathState, EventBlock, EventPage, OpenEvent, OpenNote, blank_event,
 };
 use crate::records::event_sources::forget_media;
 use crate::records::form_page::{Entry, FormPage};
+use crate::records::note_rows::{NoteRow, note_rows, refresh_notes};
 use crate::ui::form::{text_input, value};
 
 /// One row of the attributes.
@@ -132,6 +132,7 @@ pub struct PersonEditor {
 
 impl EventEmitter<EditorEvent> for PersonEditor {}
 impl EventEmitter<OpenEvent> for PersonEditor {}
+impl EventEmitter<AddBlockImages> for PersonEditor {}
 impl EventEmitter<OpenNote> for PersonEditor {}
 
 impl FormPage for PersonEditor {

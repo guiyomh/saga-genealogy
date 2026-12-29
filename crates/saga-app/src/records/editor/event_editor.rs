@@ -22,10 +22,11 @@ use crate::i18n::{gramps, tr};
 use crate::records::editor::choices::{matches, role_choices, type_choices};
 use crate::records::editor::frame::{EditorEvent, frame};
 use crate::records::event_block::{
-    Choices, EventBlock, EventPage, OpenEvent, OpenNote, refresh_notes,
+    AddBlockImages, Choices, EventBlock, EventPage, OpenEvent, OpenNote,
 };
 use crate::records::event_sources::forget_media;
 use crate::records::form_page::{blocks, parts};
+use crate::records::note_rows::refresh_notes;
 use crate::ui::form::{chip, error_banner, label, link, text_input, value};
 use crate::ui::{date_input, theme};
 
@@ -75,6 +76,7 @@ pub struct EventEditor {
 impl EventEmitter<EditorEvent> for EventEditor {}
 impl EventEmitter<EventRequest> for EventEditor {}
 impl EventEmitter<OpenEvent> for EventEditor {}
+impl EventEmitter<AddBlockImages> for EventEditor {}
 impl EventEmitter<OpenNote> for EventEditor {}
 
 impl EventPage for EventEditor {

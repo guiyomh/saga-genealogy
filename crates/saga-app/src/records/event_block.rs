@@ -6,7 +6,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 
 use gpui::{AnyElement, App, AppContext, Context, Entity, EventEmitter, SharedString, Window};
-use gpui_component::input::{InputEvent, InputState, TextareaState};
+use gpui_component::input::{InputEvent, InputState};
 use saga_calc::tool::normalizesources::{self, LinkSource};
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -15,19 +15,18 @@ use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
-use saga_model::note::Note;
 use saga_model::person::{Gender, Person};
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
-use saga_usecases::event_form::{
-    self, EventForm, NewCitation, NewParticipant, NoteForm, Participant, Who,
-};
+use saga_usecases::event_form::{self, EventForm, NewCitation, NewParticipant, Participant, Who};
+use saga_usecases::media::RecordFile;
 use saga_usecases::person_form;
 
 use crate::i18n::{gramps, tr};
 use crate::records::event_sources::{
     CitationRow, MediaOff, MediaRow, citation_row, forget_media, media_rows,
 };
+use crate::records::note_rows::{NoteRow, note_rows};
 use crate::ui::date_input::{DateInput, Fields};
 use crate::ui::form::{text_input, value};
 
@@ -39,10 +38,23 @@ pub struct OpenEvent(pub Option<Handle>);
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct OpenNote(pub Handle);
 
+/// A page asks for the files chosen as images of one of its events: they may have to be sent to another computer first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AddBlockImages {
+    /// The key of the block.
+    pub block: SharedString,
+    pub files: Vec<PathBuf>,
+}
+
 /// A page with event blocks: it draws them with `crate::records::form_page`.
-pub trait EventPage: Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + 'static {
+pub trait EventPage:
+    Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + EventEmitter<AddBlockImages> + 'static
+{
     fn blocks(&self) -> &[EventBlock];
     fn blocks_mut(&mut self) -> &mut [EventBlock];
+    fn block_mut(&mut self, key: &str) -> Option<&mut EventBlock> {
+        self.blocks_mut().iter_mut().find(|b| *b.key == *key)
+    }
     fn choices(&self) -> &Choices;
     /// Whether someone cannot be added to the people present: they have the event already.
     fn has_event(&self, person: &Handle) -> bool;
@@ -161,14 +173,9 @@ pub trait EventPage: Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + 
     }
 
     /// Add images of the record to a block.
-    fn add_images(
-        &mut self,
-        block: usize,
-        images: Vec<std::path::PathBuf>,
-        cx: &mut Context<Self>,
-    ) {
-        self.blocks_mut()[block].images.extend(images);
-        cx.notify();
+    fn add_images(&mut self, block: usize, files: Vec<PathBuf>, cx: &mut Context<Self>) {
+        let block = self.blocks()[block].key.clone();
+        cx.emit(AddBlockImages { block, files });
     }
 
     /// Choose the images of a block's record.
@@ -211,9 +218,13 @@ pub trait EventPage: Sized + EventEmitter<OpenEvent> + EventEmitter<OpenNote> + 
         cx.notify();
     }
 
-    /// Why the page cannot be saved yet: a name typed among the people present, that is neither chosen nor made.
+    /// Why the page cannot be saved yet: a name typed among the people present, that is neither chosen nor made, or an image that is still being sent.
     fn unfinished_block(&self, cx: &App) -> Option<(usize, String, String)> {
         self.blocks().iter().enumerate().find_map(|(i, block)| {
+            if block.coming > 0 {
+                let title = tr("An image is still being sent");
+                return Some((i, title, tr("Save again in a moment.")));
+            }
             let name = value(&block.who, cx).trim().to_owned();
             (!name.is_empty()).then(|| {
                 let (title, text) = not_chosen(&name);
@@ -288,101 +299,6 @@ pub fn named<'a>(items: &'a [(Handle, String)], text: &str) -> Option<&'a (Handl
 pub fn is_link(text: &str) -> bool {
     let text = text.trim();
     !text.contains(char::is_whitespace) && normalizesources::host_of(text).is_some()
-}
-
-/// A note of the page.
-pub struct NoteRow {
-    pub handle: Option<Handle>,
-    pub original: String,
-    /// Edited here; a note with links or styles is edited in the note editor.
-    pub plain: bool,
-    pub text: Entity<TextareaState>,
-    /// Taken off: it leaves its object when the page is saved.
-    pub off: bool,
-}
-
-impl NoteRow {
-    /// A row for `note`, or for a new one.
-    pub fn new<P: 'static>(
-        note: Option<(Handle, Note)>,
-        placeholder: String,
-        window: &mut Window,
-        cx: &mut Context<P>,
-    ) -> Self {
-        let plain = note.as_ref().is_none_or(|(_, n)| event_form::is_plain(n));
-        let (handle, original) = match note {
-            Some((handle, note)) => (Some(handle), note.get()),
-            None => (None, String::new()),
-        };
-        let text = cx.new(|cx| {
-            TextareaState::new(window, cx)
-                .placeholder(placeholder)
-                .rows(3)
-                .default_value(original.clone())
-        });
-        cx.observe(&text, |_, _, cx| cx.notify()).detach();
-        NoteRow {
-            handle,
-            original,
-            plain,
-            text,
-            off: false,
-        }
-    }
-
-    pub fn value(&self, cx: &App) -> String {
-        if self.off {
-            return String::new();
-        }
-        self.text.read(cx).value().to_string()
-    }
-
-    /// What the row saves; `None` when it changes nothing.
-    pub fn form(&self, cx: &App) -> Option<NoteForm> {
-        let text = self.value(cx);
-        ((self.plain || self.off) && text != self.original).then(|| NoteForm {
-            handle: self.handle.clone(),
-            text,
-        })
-    }
-}
-
-/// The rows of the notes of an object.
-pub fn note_rows<P: 'static>(
-    db: &DbGeneric,
-    notes: &[Handle],
-    window: &mut Window,
-    cx: &mut Context<P>,
-) -> Vec<NoteRow> {
-    notes
-        .iter()
-        .filter_map(|h| Some((h.clone(), db.get_note_from_handle(h).ok()?)))
-        .map(|note| NoteRow::new(Some(note), String::new(), window, cx))
-        .collect()
-}
-
-/// Reload the rows the note editor saved: a text changed here stays.
-pub fn refresh_notes<'a, P: 'static>(
-    rows: impl Iterator<Item = &'a mut NoteRow>,
-    db: &DbGeneric,
-    window: &mut Window,
-    cx: &mut Context<P>,
-) {
-    for row in rows {
-        let Some(note) = row
-            .handle
-            .as_ref()
-            .and_then(|h| db.get_note_from_handle(h).ok())
-        else {
-            continue;
-        };
-        if row.value(cx) == row.original {
-            row.text
-                .update(cx, |s, cx| s.set_value(note.get(), window, cx));
-        }
-        row.original = note.get();
-        row.plain = event_form::is_plain(&note);
-    }
 }
 
 /// A source to add to the event.
@@ -504,7 +420,9 @@ pub struct EventBlock {
     pub source: Entity<InputState>,
     /// The source field shows although the event has a source.
     pub more_source: bool,
-    pub images: Vec<PathBuf>,
+    pub images: Vec<RecordFile>,
+    /// The choices of images on their way: they are being sent to the computer that shares the tree.
+    pub coming: usize,
     /// The media of the event itself, beside those of its sources.
     pub media: Vec<MediaRow>,
     pub media_off: MediaOff,
@@ -588,6 +506,7 @@ impl EventBlock {
             source,
             more_source: false,
             images: Vec::new(),
+            coming: 0,
             media: Vec::new(),
             media_off: MediaOff::default(),
             participants: Vec::new(),
@@ -752,6 +671,21 @@ impl EventBlock {
         self.custom
             .update(cx, |s, cx| s.set_value(name, window, cx));
         self.kind = kind;
+    }
+
+    /// The address of the record its images are of, as `saga_usecases::event_form` attaches them: the last new source, else the first one; empty when it has none.
+    pub fn record_link(&self, db: &DbGeneric) -> String {
+        match (self.new_sources.last(), self.citations.first()) {
+            (Some(new), _) => match &new.source {
+                NewSource::Link { url, .. } => url.clone(),
+                NewSource::Tree { .. } | NewSource::Title(_) => String::new(),
+            },
+            (None, Some(row)) => db
+                .get_citation_from_handle(&row.handle)
+                .map(|citation| saga_usecases::record_image::record_link(db, &citation))
+                .unwrap_or_default(),
+            (None, None) => String::new(),
+        }
     }
 
     /// Whether a field holds something.

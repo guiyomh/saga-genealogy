@@ -5,7 +5,7 @@ use std::io::{self, BufRead, Read, Write};
 use serde::Serialize;
 use serde_json::Value;
 
-use super::wire::Event;
+use super::wire::{Event, FileSent};
 
 use super::invalid;
 
@@ -14,11 +14,15 @@ const MAX_HEAD: u64 = 16 * 1024;
 const MAX_REQUEST: u64 = 16 * 1024 * 1024;
 /// The number of the last change a copy of the tree holds.
 const CHANGE_HEADER: &str = "saga-change";
+/// What a guest says of the file they send, in JSON.
+pub(super) const FILE_HEADER: &str = "saga-file";
 
 pub(super) struct Request {
     pub method: String,
     pub path: String,
-    pub body: Value,
+    /// The length of the body, which follows.
+    pub length: u64,
+    pub file: Option<FileSent>,
 }
 
 struct Head {
@@ -77,17 +81,26 @@ pub(crate) fn read_body(reader: &mut impl Read, length: u64, limit: u64) -> io::
 }
 
 pub(super) fn read_request(reader: &mut impl BufRead) -> io::Result<Request> {
-    let Head { first, length, .. } = read_head(reader)?;
+    let (first, headers) = read_lines(reader)?;
     let mut words = first.split(' ');
     let (Some(method), Some(path)) = (words.next(), words.next()) else {
         return Err(invalid("not a request"));
     };
-    let body = read_body(reader, length, MAX_REQUEST)?;
     Ok(Request {
         method: method.to_owned(),
         path: path.to_owned(),
-        body: serde_json::from_slice(&body).unwrap_or(Value::Null),
+        length: number(&headers, "content-length")?,
+        file: headers
+            .iter()
+            .find(|(name, _)| name == FILE_HEADER)
+            .and_then(|(_, file)| serde_json::from_str(file).ok()),
     })
+}
+
+/// The body of a request in JSON; one that is not is nothing.
+pub(super) fn read_request_json(reader: &mut impl Read, length: u64) -> io::Result<Value> {
+    let body = read_body(reader, length, MAX_REQUEST)?;
+    Ok(serde_json::from_slice(&body).unwrap_or(Value::Null))
 }
 
 /// A copy of the tree, which holds the changes up to the number `change`.
@@ -156,6 +169,18 @@ pub(super) fn ask(
         body.len()
     );
     stream.write_all((head + &body).as_bytes())
+}
+
+/// Send a file to `/files`.
+pub(super) fn send_file(stream: &mut impl Write, file: &FileSent, bytes: &[u8]) -> io::Result<()> {
+    // JSON escapes the ends of lines: the header is one line whatever the name.
+    let head = format!(
+        "POST /files HTTP/1.1\r\nHost: saga\r\n{FILE_HEADER}: {}\r\nContent-Type: application/octet-stream\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        serde_json::to_string(file)?,
+        bytes.len()
+    );
+    stream.write_all(head.as_bytes())?;
+    stream.write_all(bytes)
 }
 
 /// The head of an answer.

@@ -48,7 +48,9 @@ While someone edits a record, it is locked for the others: they can read it, and
 
 **Edit > Undo** takes back your own changes only.
 
-Some actions can only be done on the computer that shares: importing a file, adding photographs, downloading the images of records, taking records from another tree, repairing the tree, renaming it and changing the home person.
+**Everyone who can change the tree can add images to it**: photographs, scans of records or PDF files, up to 100 MB each. Saga sends them to the computer that shares, which keeps them with the other images of the tree. If the sending fails, nothing is added and Saga tells you why.
+
+Some actions can only be done on the computer that shares: importing a file, downloading the images of several records at once, taking records from another tree, repairing the tree, renaming it and changing the home person.
 
 ## If the connection is lost
 

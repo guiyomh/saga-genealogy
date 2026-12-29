@@ -5,6 +5,7 @@
 //! The region of a person on a picture is the rectangle of their media reference, as in gramps/gui/editors/editmediaref.py.
 
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use saga_calc::remotemedia::is_remote;
 use saga_db::file::{FileEnv, UnknownVariable, expand_media_path_full};
@@ -167,11 +168,40 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
     })
 }
 
+/// A file to attach to a record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum RecordFile {
+    /// As the user chose it: an image, or a PDF whose scans are to be taken.
+    Chosen(PathBuf),
+    /// A scan taken from a PDF, or the image downloaded from an archive, in the media folder already: on a guest's computer it was sent before the tree is changed.
+    Scan(PathBuf),
+}
+
+impl RecordFile {
+    pub fn path(&self) -> &Path {
+        match self {
+            RecordFile::Chosen(path) | RecordFile::Scan(path) => path,
+        }
+    }
+
+    pub fn into_path(self) -> PathBuf {
+        match self {
+            RecordFile::Chosen(path) | RecordFile::Scan(path) => path,
+        }
+    }
+}
+
+impl From<PathBuf> for RecordFile {
+    fn from(path: PathBuf) -> Self {
+        RecordFile::Chosen(path)
+    }
+}
+
 /// The files chosen as the images of a record, each a media object of the tree or a new one: a file the tree has already is not added twice, and a PDF gives its scans ([`record_image::pdf_media`]).
 pub(crate) struct RecordFiles {
     known: Vec<String>,
     new: Vec<Media>,
-    /// The paths of the scans taken from a PDF. They are images of records: they get the tag "Record".
+    /// The paths of the scans. They are images of records: they get the tag "Record".
     scans: Vec<String>,
 }
 
@@ -180,7 +210,7 @@ impl RecordFiles {
     pub(crate) fn of(
         db: &DbGeneric,
         citation: &Citation,
-        files: &[PathBuf],
+        files: &[RecordFile],
     ) -> Result<Self, SaveError> {
         let paths = MediaPaths::of(db);
         let mut found = Self {
@@ -190,18 +220,19 @@ impl RecordFiles {
         };
         let mut chosen: Vec<Media> = Vec::new();
         for file in files {
-            let is_pdf = file
-                .extension()
-                .is_some_and(|e| e.eq_ignore_ascii_case("pdf"));
-            if is_pdf {
-                let media = record_image::pdf_media(db, citation, file)?;
-                found
-                    .scans
-                    .extend(media.iter().map(|m| m.get_path().clone()));
-                chosen.extend(media);
-            } else {
-                chosen.extend(media_for_file(&paths, file));
-            }
+            let scans = match file {
+                RecordFile::Chosen(file) if !record_image::is_pdf(file) => {
+                    chosen.extend(media_for_file(&paths, file));
+                    continue;
+                }
+                RecordFile::Chosen(pdf) => record_image::pdf_media(db, citation, pdf)?,
+                RecordFile::Scan(file) => record_image::scan_media(db, &paths, citation, file)
+                    .into_iter()
+                    .collect(),
+            };
+            let paths = scans.iter().map(|m| m.get_path().clone());
+            found.scans.extend(paths);
+            chosen.extend(scans);
         }
         for media in chosen {
             let there = db
@@ -248,11 +279,16 @@ impl RecordFiles {
 }
 
 /// Add files to a citation's gallery, after its images: the other pages of a record (a Saga addition), as [`RecordFiles`] takes them. One transaction; `None` when the citation has them all.
-pub fn add_citation_files(db: &mut DbGeneric, citation: &str, files: &[PathBuf]) -> Saved {
+pub fn add_citation_files<F: Clone + Into<RecordFile>>(
+    db: &mut DbGeneric,
+    citation: &str,
+    files: &[F],
+) -> Saved {
     let Ok(mut owner) = db.get_citation_from_handle(citation) else {
         return Ok(None);
     };
-    let files = RecordFiles::of(db, &owner, files)?;
+    let files: Vec<RecordFile> = files.iter().cloned().map(Into::into).collect();
+    let files = RecordFiles::of(db, &owner, &files)?;
     let msg = match files.new.as_slice() {
         [] if files.known.is_empty() => return Ok(None),
         [] => tr("Edit Citation (%s)").replace("%s", owner.get_page()),
@@ -321,7 +357,7 @@ pub(crate) fn write_image(
     write_image_in(paths, &folder, title, extension, checksum, write)
 }
 
-/// Write an image into a folder of the media folder, named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number.
+/// Write an image into a folder of the media folder, named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number. One image at a time: a guest of a shared tree may send one while another is written here under the same name.
 pub(crate) fn write_image_in(
     paths: &MediaPaths,
     folder: &str,
@@ -338,6 +374,8 @@ pub(crate) fn write_image_in(
     // A file name holds 255 bytes at most.
     let title: String = title.chars().take(60).collect();
     let stem = record_image::safe_name(&title);
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _one = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
     let mut number = 1;
     loop {
         let name = match number {
@@ -359,6 +397,47 @@ pub(crate) fn write_image_in(
         }
         number += 1;
     }
+}
+
+/// A file kept in the media folder.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct KeptFile {
+    pub file: PathBuf,
+    /// The path of its media object.
+    pub path: String,
+    /// It was not there before.
+    pub new: bool,
+}
+
+/// Keep a file another computer sends to the tree (`port/notes.md`, M9): the image of a record in the folder of its archive, as the ones downloaded here, any other in "Received images". Neither its name nor the address of its record can lead out of the media folder, and a file that is there is never replaced ([`write_image_in`]).
+pub fn keep_received(
+    paths: &MediaPaths,
+    record: Option<&str>,
+    stem: &str,
+    extension: &str,
+    bytes: &[u8],
+) -> std::io::Result<KeptFile> {
+    use std::io::{Error, ErrorKind};
+    // Without its folder, `path_in` would choose another one.
+    let base = saga_db::file::expand_media_path(
+        paths.mediapath.as_deref(),
+        paths.save_path.as_deref(),
+        &paths.env,
+    );
+    base.map_err(|variable| Error::new(ErrorKind::NotFound, variable.0))?;
+    let folder = record.map_or_else(|| tr("Received images"), record_image::image_folder);
+    let checksum = saga_db::file::md5_hex(bytes);
+    let new = std::cell::Cell::new(false);
+    let file = write_image_in(paths, &folder, stem, extension, &checksum, |part| {
+        new.set(true);
+        std::fs::write(part, bytes)
+    })?;
+    let media = media_for_file(paths, &file).ok_or(ErrorKind::InvalidData)?;
+    Ok(KeptFile {
+        file,
+        path: media.path,
+        new: new.get(),
+    })
 }
 
 /// Copy the downloaded image `source` of a web media into the media folder ([`write_image`]). It reads no tree, so that it runs on a background thread.

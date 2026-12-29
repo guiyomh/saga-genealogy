@@ -9,5 +9,6 @@ pub mod lines;
 pub mod list;
 pub mod note_editor;
 pub mod note_list;
+pub mod note_rows;
 pub mod record_editor;
 pub mod source_list;
