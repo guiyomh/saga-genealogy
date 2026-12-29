@@ -4,6 +4,10 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.
+
 ## 0.3.2 (December 2026)
 
 - **A person's sheet shows their half-brothers and half-sisters.** Under the parents, **Other union of the father** or **Other union of the mother** lists the children that parent had with someone else, and names their other parent when known.

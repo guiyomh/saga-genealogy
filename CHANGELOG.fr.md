@@ -4,6 +4,10 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
+
 ## 0.3.2 (décembre 2026)
 
 - **La fiche d'une personne montre ses demi-frères et demi-sœurs.** Sous les parents, **Autre union du père** ou **Autre union de la mère** liste les enfants que ce parent a eus avec quelqu'un d'autre, et nomme leur autre parent quand il est connu.
