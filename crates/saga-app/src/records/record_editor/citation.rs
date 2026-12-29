@@ -174,6 +174,11 @@ impl RecordEditor {
         )
     }
 
+    /// The web address typed for the record, to add to the links of the citation.
+    pub fn record_address(&self, cx: &gpui::App) -> String {
+        self.field("address", cx).trim().to_owned()
+    }
+
     /// The page of the citation, from the place and the number typed.
     pub fn record_page(&self, cx: &gpui::App) -> String {
         let Record::Citation(citation) = &self.base else {

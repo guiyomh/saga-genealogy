@@ -130,7 +130,12 @@ impl OpenEditor {
             OpenEditor::Family(e) => e.read(cx).state(cx),
             OpenEditor::Record(e) => {
                 let e = e.read(cx);
-                format!("{:?} {:?}", e.result(cx), e.note_text(cx))
+                format!(
+                    "{:?} {:?} {:?}",
+                    e.result(cx),
+                    e.note_text(cx),
+                    e.record_address(cx)
+                )
             }
             OpenEditor::Reorder(e) => format!("{:?}", e.read(cx).reorder.result()),
             OpenEditor::Media(e) => {

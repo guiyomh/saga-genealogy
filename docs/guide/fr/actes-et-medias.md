@@ -79,6 +79,16 @@ Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
 
 **Une image est au mauvais endroit ?** Ouvrez-la et cliquez sur **Retirer cette image**, sous l'acte ou la source qui ne devrait pas l'avoir. L'image et la source restent dans votre arbre, et les autres actes de l'image ne changent pas.
 
+## Donner son lien à un acte
+
+Avec un lien, **Ouvrir l'acte ↗** apparaît à côté de la source, sur la fiche de la personne, et ouvre la page des archives dans votre navigateur. Pour l'ajouter à un acte déjà enregistré :
+
+1. Copiez l'adresse de la page de l'acte dans votre navigateur.
+2. Sur la fiche de la personne, cliquez sur le crayon de l'évènement. Dans **Source**, cliquez sur **Modifier** à côté de l'acte.
+3. Collez l'adresse dans **Lien de l'acte**, puis enregistrez.
+
+Si l'acte a déjà un lien, la case s'appelle **Autre lien de l'acte** : le nouveau s'ajoute, l'ancien reste.
+
 ## Télécharger l'image d'un acte
 
 Quand une citation contient le lien d'un acte sur le site d'un service d'archives pris en charge, Saga peut en récupérer l'image et la garder dans votre arbre.
@@ -97,7 +107,7 @@ Quand une citation contient le lien d'un acte sur le site d'un service d'archive
 | Loire-Atlantique | Oui, mais le site peut refuser |
 | Oise, Vendée | Non : enregistrez l'image depuis votre navigateur, puis ajoutez-la à la main |
 
-Si vous n'avez pas de liens dans vos citations, commencez par [ranger les sources](ranger-apres-import.md#ranger-les-sources).
+Si vos citations n'ont pas de liens, [donnez son lien à l'acte](#donner-son-lien-à-un-acte). Après un import, commencez par [ranger les sources](ranger-apres-import.md#ranger-les-sources).
 
 ## Télécharger plusieurs actes à la fois
 

@@ -9019,6 +9019,18 @@ msgstr "vue 122"
 msgid "Cannot save the record"
 msgstr "Impossible d'enregistrer l'acte"
 
+#. Saga: the web address of a citation's record
+msgid "Link of the record"
+msgstr "Lien de l'acte"
+
+#. Saga: the web address of a citation's record
+msgid "Other link of the record"
+msgstr "Autre lien de l'acte"
+
+#. Saga: the web address of a citation's record
+msgid "Cannot save citation."
+msgstr "Impossible d'enregistrer la citation."
+
 #. Saga: adding a record on one screen
 msgid "The link is not a web address."
 msgstr "Ce lien n'est pas une adresse web."

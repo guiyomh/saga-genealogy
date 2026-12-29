@@ -28,6 +28,7 @@ use saga_model::place::Place;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 
+use crate::citation_links;
 use crate::edit::{self, EventTarget, SaveError, gid};
 use crate::i18n::tr;
 use crate::labels::record_page;
@@ -70,6 +71,8 @@ pub struct CitationEdit {
     pub record_number: Option<String>,
     pub date: Option<String>,
     pub confidence: Option<i64>,
+    /// The web address of the record, added to the links it has ([`citation_links::add`]).
+    pub address: Option<String>,
 }
 
 /// Who is in a family, by their IDs: `None` and an empty list leave it as it is.
@@ -294,6 +297,13 @@ fn write_citation(citation: &mut Citation, edit: &CitationEdit) -> Result<(), Sa
     if let Some(confidence) = edit.confidence {
         citation.confidence = confidence;
     }
+    if let Some(address) = &edit.address
+        && !citation_links::is_address(address)
+    {
+        return Err(refused(format!(
+            "“{address}” is not a web address: give it whole, from https:// on, and nothing else. A link is not taken away here: the user does it in Saga."
+        )));
+    }
     Ok(())
 }
 
@@ -502,6 +512,9 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             }
             let msg = tr("Add Citation (%s)").replace("%s", &citation.page);
             db.with_txn(&msg, |db, trans| -> Result<(), DbError> {
+                if let Some(address) = &edit.address {
+                    citation_links::add(db, &mut citation, address, trans)?;
+                }
                 let handle = db.add(&mut citation, trans, true)?;
                 for (class, owner) in &holders {
                     refer(db, trans, *class, owner, ObjKey::Citation, &handle)?;
@@ -513,7 +526,8 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
         Change::EditCitation { citation: id, edit } => {
             let mut citation: Citation = find(db, id)?;
             write_citation(&mut citation, edit)?;
-            edit::save_citation(db, &mut citation)?;
+            let address = edit.address.as_deref().unwrap_or_default();
+            edit::save_citation_with(db, &mut citation, "", address)?;
             done(ObjKey::Citation, id.clone())
         }
         Change::EditMedia {

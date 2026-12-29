@@ -68,7 +68,7 @@ pub(crate) fn citation_row(db: &DbGeneric, handle: &Handle) -> Option<CitationRo
         .note_list
         .iter()
         .filter_map(|h| db.get_note_from_handle(h).ok())
-        .flat_map(|note| crate::records::lines::note_links(&note))
+        .flat_map(|note| saga_usecases::citation_links::note_links(&note))
         .next();
     Some(CitationRow {
         handle: handle.clone(),

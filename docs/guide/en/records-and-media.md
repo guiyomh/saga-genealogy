@@ -79,6 +79,16 @@ One screen is enough for the source, the image, the frame, the page and the numb
 
 **Is an image in the wrong place?** Open it and click **Take off this image**, under the record or the source that should not have it. The image and the source stay in your tree, and the other records of the image do not change.
 
+## Give a record its link
+
+With a link, **Open the record ↗** appears beside the source, on the person's sheet, and opens the archive's page in your browser. To add it to a record already saved:
+
+1. Copy the address of the record's page in your browser.
+2. On the person's sheet, click the pencil of the event. Under **Source**, click **Edit** beside the record.
+3. Paste the address in **Link of the record**, then save.
+
+If the record has a link already, the field is called **Other link of the record**: the new one is added, the old one stays.
+
 ## Download the image of a record
 
 When a citation holds the link to a record on the website of a supported archive, Saga can fetch its image and keep it in your tree.
@@ -97,7 +107,7 @@ When a citation holds the link to a record on the website of a supported archive
 | Loire-Atlantique | Yes, but the site may refuse |
 | Oise, Vendée | No: save the image from your browser, then add it by hand |
 
-If your citations have no links, start by [tidying the sources](tidy-after-import.md#tidy-the-sources).
+If your citations have no links, [give the record its link](#give-a-record-its-link). After an import, start by [tidying the sources](tidy-after-import.md#tidy-the-sources).
 
 ## Download several records at once
 

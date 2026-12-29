@@ -840,10 +840,10 @@ fn the_sheet_reads_the_link_notes() {
     use saga_calc::tool::normalizesources::link_note;
     let note = link_note(&format!("A record\n{ARK_A}"), ARK_A);
     assert_eq!(
-        saga_app::records::lines::note_links(&note),
+        saga_usecases::citation_links::note_links(&note),
         vec![ARK_A.to_owned()]
     );
-    assert!(saga_app::records::lines::note_links(&Note::new(ARK_A)).is_empty());
+    assert!(saga_usecases::citation_links::note_links(&Note::new(ARK_A)).is_empty());
 }
 
 /// "Verify the Data": the long labels wrap and every stepper stays inside the options card.

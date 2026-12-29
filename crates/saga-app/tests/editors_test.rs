@@ -1020,3 +1020,48 @@ async fn a_saved_image_is_taken_off_an_event(cx: &mut TestAppContext) {
         assert_eq!(total(&cx), before);
     }
 }
+
+/// The address of a record typed in the editor of its citation becomes a link, which the person's sheet opens; another text is refused, and one Undo takes the link and its note back.
+#[gpui::test]
+async fn the_link_of_a_record_is_added_to_its_citation(cx: &mut TestAppContext) {
+    const ADDRESS: &str = "https://archives.example.org/ark:/1/abc/12";
+    let (workspace, mut cx, _dir) = open(cx, "editors-citation-link").await;
+    let state = |cx: &VisualTestContext, handle: &str| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let citation = db.get_citation_from_handle(handle).unwrap();
+            let links = saga_usecases::citation_links::of(db, &citation);
+            (links, citation.page, db.get_number_of_notes())
+        })
+    };
+    let handle = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let mut citations = db.iter_citations().filter_map(Result::ok);
+        let bare = citations.find(|c| c.note_list.is_empty());
+        bare.and_then(|c| c.handle)
+            .expect("a citation without notes")
+    });
+    let (links, page, notes) = state(&cx, &handle);
+    assert!(links.is_empty());
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(ObjKey::Citation, &handle, window, cx)
+    });
+    let editor = record(&workspace, &cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("address", "vue 12", window, cx)
+    });
+    save(&editor, &mut cx);
+    assert!(editor.read_with(&cx, |e, _| e.error().is_some()));
+    assert_eq!(state(&cx, &handle), (Vec::new(), page.clone(), notes));
+
+    editor.update_in(&mut cx, |e, window, cx| {
+        e.set_field("address", &format!(" {ADDRESS} "), window, cx);
+        e.set_text("Lu en salle.", window, cx);
+    });
+    save(&editor, &mut cx);
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+    let linked = (vec![ADDRESS.to_owned()], page.clone(), notes + 2);
+    assert_eq!(state(&cx, &handle), linked);
+    undo(&workspace, &mut cx, &format!("Edit Citation ({page})"));
+    assert_eq!(state(&cx, &handle), (Vec::new(), page, notes));
+}

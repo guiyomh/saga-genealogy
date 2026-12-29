@@ -3,7 +3,7 @@
 //! - Place: `EditPlace` (gramps/gui/editors/editplace.py): name, language, "Suggest with Wikidata" (a Saga addition, `saga_calc::tool::normalizeplaces::suggest`: the places Wikidata suggests for the name, one click fills the name, language, type, code, coordinates, other names, the Wikidata link and the enclosing place when the tree has it), type (a custom type such as "Commune" kept), code, latitude and longitude checked as `_validate_coordinate` checks them, "Paste coordinates" (`set_latlongitude`), the title `display_place` gives (`update_title`), enclosed by with dates (`PlaceRefEmbedList`, editplaceref.py), the other names with language and date (`PlaceNameEmbedList`, editplacename.py), and the tabs citations, notes, media, internet links (`WebEmbedList`, editurl.py) and references (`PlaceBackRefList`), the places it encloses shown apart. "Choose on the map" is not built.
 //! - Source: `EditSource` (editsource.py): title, author, abbreviation, publication; the repositories with call number and media type (`RepoEmbedList`, editreporef.py); the tabs data (`SrcAttrEmbedList`), notes, media and the citations that use it (`CitedInTab`).
 //! - Repository: `EditRepository` (editrepository.py): name, type, addresses (`AddrEmbedList`, editaddress.py), internet links, notes, and the sources it holds (`SourceBackRefList`).
-//! - Citation: `EditCitation` (editcitation.py), its main fields and its source. The number of the record, which Gramps' page holds with the rest, has a field of its own (a Saga addition, `saga_calc::recordnumber`).
+//! - Citation: `EditCitation` (editcitation.py), its main fields and its source. The number of the record, which Gramps' page holds with the rest, has a field of its own (a Saga addition, `saga_calc::recordnumber`), and so has the web address of the record, which becomes a link of the citation (`saga_usecases::citation_links`).
 //!
 //! Every one has the tags (`MonitoredTagList`), Private and the Gramps ID. The save rules are those of `saga_usecases::edit`. The note of a source or citation is edited in `crate::records::note_editor`; `Record::Note` stays for the callers that open a note by record, and the workspace opens the note editor for it.
 
@@ -321,6 +321,12 @@ impl RecordEditor {
                     window,
                     cx,
                 );
+                let caption = if saga_usecases::citation_links::of(db, o).is_empty() {
+                    tr("Link of the record")
+                } else {
+                    tr("Other link of the record")
+                };
+                field("address", caption, "", window, cx);
                 let input = cx.new(|cx| {
                     crate::ui::date_input::DateInput::new(
                         o.get_date_object(),

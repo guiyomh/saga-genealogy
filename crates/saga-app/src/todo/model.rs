@@ -259,7 +259,7 @@ fn image_link(db: &dyn ReadDb, citation: &str) -> Option<String> {
         .note_list
         .iter()
         .filter_map(|note| db.get_note_from_handle(note).ok())
-        .flat_map(|note| crate::records::lines::note_links(&note))
+        .flat_map(|note| saga_usecases::citation_links::note_links(&note))
         .collect();
     crate::media::record_image::download_link(&links)
 }

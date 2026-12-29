@@ -133,7 +133,7 @@ fn a_refused_citation_leaves_no_note() {
     let mut db = DbGeneric::new();
     // No source is selected: the save is refused.
     let mut citation = Citation::new();
-    let refused = edit::save_citation_with_note(&mut db, &mut citation, "seen in the register");
+    let refused = edit::save_citation_with(&mut db, &mut citation, "seen in the register", "");
     assert!(matches!(refused, Err(edit::SaveError::Dialog { .. })));
     assert_eq!(db.get_number_of_notes(), 0);
 
@@ -143,7 +143,7 @@ fn a_refused_citation_leaves_no_note() {
     edit::save_source(&mut db, &mut source).unwrap();
     let mut citation = Citation::new();
     citation.set_reference_handle(source.handle.clone());
-    edit::save_citation_with_note(&mut db, &mut citation, "seen in the register").unwrap();
+    edit::save_citation_with(&mut db, &mut citation, "seen in the register", "").unwrap();
     assert_eq!(db.get_number_of_notes(), 1);
     let saved = db
         .get_citation_from_handle(citation.handle.as_ref().unwrap())
