@@ -1062,7 +1062,7 @@ impl<'a> GrampsParser<'a> {
             self.db.set_default_person_handle(person.handle.as_deref());
         }
         if !self.mediapath.is_empty() {
-            if self.db.get_mediapath().is_none_or(|m| m.is_empty()) {
+            if !self.db.has_media_folder() {
                 self.db.set_mediapath(Some(&self.mediapath));
             } else {
                 let env = &self.options.env;

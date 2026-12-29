@@ -20,6 +20,7 @@ pub mod i18n;
 pub mod labels;
 pub mod media;
 pub mod media_files;
+pub mod media_folder;
 pub mod merge;
 pub mod pdf_image;
 pub mod person;

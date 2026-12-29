@@ -223,7 +223,7 @@ impl Target {
     }
 }
 
-fn failed(file: &Path, error: &std::io::Error) -> SaveError {
+pub(crate) fn failed(file: &Path, error: &std::io::Error) -> SaveError {
     SaveError::Dialog {
         title: tr("Could not copy the file"),
         text: format!("{}: {error}", file.display()),
@@ -231,7 +231,7 @@ fn failed(file: &Path, error: &std::io::Error) -> SaveError {
 }
 
 /// Whether two files have the same content.
-fn same_content(one: &Path, other: &Path) -> bool {
+pub(crate) fn same_content(one: &Path, other: &Path) -> bool {
     let length = |file: &Path| std::fs::metadata(file).map(|m| m.len()).ok();
     length(one) == length(other)
         && matches!((std::fs::read(one), std::fs::read(other)), (Ok(a), Ok(b)) if a == b)
@@ -282,7 +282,7 @@ impl Copies {
     }
 
     /// Copy a file whole: nobody sees half of it under its name.
-    fn copy(&mut self, source: &Path, file: &Path) -> std::io::Result<()> {
+    pub(crate) fn copy(&mut self, source: &Path, file: &Path) -> std::io::Result<()> {
         if let Some(folder) = file.parent() {
             std::fs::create_dir_all(folder)?;
         }

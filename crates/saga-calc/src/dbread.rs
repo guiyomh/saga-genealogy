@@ -251,6 +251,9 @@ pub trait ReadDb {
     /// `get_mediapath`.
     fn get_mediapath(&self) -> Option<String>;
 
+    /// The media path the tree keeps, which an export writes: not the folder Saga gives to a tree without one.
+    fn own_mediapath(&self) -> Option<String>;
+
     /// `get_name_group_keys`: sorted by name.
     fn get_name_group_keys(&self) -> Vec<String>;
 
@@ -517,6 +520,10 @@ impl ReadDb for DbGeneric {
 
     fn get_mediapath(&self) -> Option<String> {
         DbGeneric::get_mediapath(self)
+    }
+
+    fn own_mediapath(&self) -> Option<String> {
+        DbGeneric::own_mediapath(self)
     }
 
     fn get_name_group_keys(&self) -> Vec<String> {

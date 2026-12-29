@@ -2,6 +2,7 @@
 //!
 //! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
+use super::media_folder::Reason;
 use super::*;
 
 impl Workspace {
@@ -49,6 +50,13 @@ impl Workspace {
                 .filter(|h| !h.is_empty())
                 .and_then(|h| Some((h.clone(), label(&h)?))),
             mediapath: tree.db.own_mediapath().filter(|p| !p.is_empty()),
+            media_folder: MediaPaths::of(&tree.db).base(),
+            media_elsewhere: {
+                let own = tree.db.own_mediapath();
+                let plan = saga_usecases::media_folder::plan(&tree.db, own.as_deref()).ok();
+                plan.filter(|plan| !plan.is_empty())
+                    .map(|plan| (plan.count(), plan.from))
+            },
             people: tree
                 .people
                 .iter()
@@ -128,17 +136,22 @@ impl Workspace {
                 return;
             }
             PreferencesEvent::MediaPath(path) => {
-                if self.only_at_host(cx) {
+                self.change_media_folder(path, Reason::Change, cx);
+                // The field keeps what was typed until the question is answered.
+                if self.media_move.is_some() {
                     return;
                 }
-                if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
-                    settings::set_media_path(&mut tree.db, path.as_deref());
-                    let photos = MediaPaths::of(&tree.db);
-                    let thumbs = self.thumbs.clone();
-                    self.tree_view
-                        .update(cx, |view, _| view.set_photo_source(photos, thumbs));
-                    self.changed(None, cx);
+            }
+            PreferencesEvent::MoveMedia => {
+                let path = self.tree.as_ref().and_then(|t| t.db.own_mediapath());
+                self.change_media_folder(path, Reason::Rest, cx);
+            }
+            PreferencesEvent::ShowMediaFolder => {
+                let folder = self.tree.as_ref().map(|t| MediaPaths::of(&t.db).base());
+                if let Some(folder) = folder.flatten().filter(|folder| folder.is_dir()) {
+                    cx.open_with_system(&folder);
                 }
+                return;
             }
             PreferencesEvent::ChooseMediaPath => {
                 return self.choose_folder(window, cx, |this, path, window, cx| {
@@ -153,6 +166,11 @@ impl Workspace {
                 });
             }
         }
+        self.refresh_preferences(window, cx);
+    }
+
+    /// Show the open tree as it is now in the Preferences, when they are open.
+    pub(super) fn refresh_preferences(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         let info = self.preferences_tree();
         if let Some(view) = &self.preferences {
             view.update(cx, |view, cx| view.set_tree(info, window, cx));

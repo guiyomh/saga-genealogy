@@ -197,7 +197,7 @@ fn replay(db: &mut DbGeneric, trans: &mut DbTxn, op: &Value) -> Value {
             db.set_mediapath(opt_str(&op["path"]));
             Value::Null
         }
-        "get_mediapath" => json!(db.get_mediapath()),
+        "get_mediapath" => json!(db.own_mediapath()),
         "set_researcher" => {
             let mut owner = Researcher::default();
             owner.set_object_state(&op["owner"]).expect("researcher");

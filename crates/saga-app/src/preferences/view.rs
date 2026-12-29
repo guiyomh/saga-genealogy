@@ -10,6 +10,7 @@ mod place_formats;
 pub mod records;
 mod switches;
 
+use std::path::PathBuf;
 use std::sync::atomic::Ordering;
 
 use gpui::prelude::*;
@@ -41,6 +42,10 @@ pub struct TreeInfo {
     pub size: u64,
     pub home: Option<(Handle, String)>,
     pub mediapath: Option<String>,
+    /// The media folder in use, whatever sets it; `None` when its path cannot be read.
+    pub media_folder: Option<PathBuf>,
+    /// How many files of the tree are not in it yet, and where they are.
+    pub media_elsewhere: Option<(usize, PathBuf)>,
     /// The tree's people, to change the home person.
     pub people: Vec<(Handle, String)>,
     pub readonly: bool,
@@ -64,6 +69,10 @@ pub enum PreferencesEvent {
     MediaPath(Option<String>),
     /// "Choose…" of the base media path.
     ChooseMediaPath,
+    /// Take the files that are still elsewhere to the media folder.
+    MoveMedia,
+    /// Open the media folder in the system's file manager.
+    ShowMediaFolder,
     /// "Choose…" of the backup folder.
     ChooseBackupPath,
     /// The custom name formats changed: the open tree keeps them (`db.name_formats`).
@@ -251,7 +260,7 @@ impl Preferences {
             tree.as_ref()
                 .and_then(|t| t.mediapath.as_deref())
                 .unwrap_or_default(),
-            String::new(),
+            tr("Beside the tree"),
         );
         let language_query = text_input(window, cx, "", tr("Search a language"));
         cx.subscribe(&language_query, |this, _, event: &InputEvent, cx| {

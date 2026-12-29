@@ -9,6 +9,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **You give its link to a record already saved.** The window of a citation has a field **Link of the record**: paste the address of the archive's page there, and **Open the record ↗** appears on the person's sheet. If the address was already written in a note of the citation, it becomes that link, without being copied.
 - **The AI assistant saves the link of a record too**, when it adds a citation or corrects one. The address is written in the text you accept, and is added to the links already there.
 - **Your files have a name that is easy to find.** Saga copies each image or document you add into the media folder of the tree, one folder for each surname, under a name such as "MOREAU Louis (I0123) - 1765 baptism - O0456.jpg". The images it downloads go the same way. Your own file does not move.
+- **The images are beside your tree**, in a folder named “Saga Media”, and no longer in your Pictures folder. The Preferences show where they are and open the folder. When you choose another one, Saga offers to move the files there. It also offers it when a tree opens whose images are still in the Pictures folder.
 - **Tidy the files**, a new tool, does the same for the files already in the tree, once it has shown you the list. Nothing is deleted: the former files Saga had made can be put aside in a folder, which you delete yourself.
 
 ## 0.3.3 (December 2026)

@@ -21,6 +21,7 @@ pub mod file;
 pub mod generic;
 pub mod id;
 pub mod libplaceimport;
+pub mod mediafolder;
 pub mod pyformat;
 pub mod recentfiles;
 pub mod sqlite;

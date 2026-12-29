@@ -452,6 +452,11 @@ pub trait ProxyDbBase {
         self.db().get_mediapath()
     }
 
+    /// The media path the tree keeps, that of the wrapped database.
+    fn own_mediapath(&self) -> Option<String> {
+        self.db().own_mediapath()
+    }
+
     /// `get_name_group_keys`.
     fn get_name_group_keys(&self) -> Vec<String> {
         self.db().get_name_group_keys()
@@ -707,6 +712,10 @@ impl<T: ProxyDbBase> ReadDb for T {
 
     fn get_mediapath(&self) -> Option<String> {
         ProxyDbBase::get_mediapath(self)
+    }
+
+    fn own_mediapath(&self) -> Option<String> {
+        ProxyDbBase::own_mediapath(self)
     }
 
     fn get_name_group_keys(&self) -> Vec<String> {

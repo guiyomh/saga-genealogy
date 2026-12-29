@@ -24,7 +24,10 @@ async fn main_window(cx: &mut TestAppContext, dir: &TempDir) -> VisualTestContex
         saga_app::i18n::init_language("en_US");
         app::init(cx);
     });
-    let path = example_saga(&dir.file("example.saga"));
+    let path = dir.0.join("example.saga");
+    if !path.exists() {
+        example_saga(&dir.file("example.saga"));
+    }
     let start = (path.clone(), session::read_tree(&path, false));
     let task = cx.update(|cx| app::open_main_window(Some(start), cx));
     let window = task.await.unwrap();
@@ -845,4 +848,70 @@ async fn the_languages(cx: &mut TestAppContext) {
     click(&mut cx, "pref-lang-uk");
     assert!(in_view(&mut cx, "pref-lang-uk"));
     prefs.update(&mut cx, |prefs, cx| prefs.set_language(None, cx));
+}
+
+/// This tree > Folder of the images and documents: a tree with files asks whether to move them; moved, left behind or cancelled.
+#[gpui::test]
+async fn the_media_folder_changes(cx: &mut TestAppContext) {
+    use saga_app::preferences::view::PreferencesEvent;
+    let _global = one_at_a_time();
+    let dir = TempDir::new("prefs-media");
+    let path = example_saga(&dir.file("example.saga"));
+    let mut db = saga_db::DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(None);
+    db.with_txn::<_, saga_db::DbError>("media", |db, trans| {
+        let mut media = saga_model::media::Media::new();
+        media.path = "invented.txt".to_owned();
+        db.add_media(&mut media, trans, true)
+    })
+    .unwrap();
+    db.close().unwrap();
+    let beside = dir.0.join("Saga Media");
+    std::fs::create_dir_all(&beside).unwrap();
+    std::fs::write(beside.join("invented.txt"), "invented").unwrap();
+    let mut cx = main_window(cx, &dir).await;
+    let ws = workspace(&mut cx);
+    ws.update_in(&mut cx, |ws, window, cx| ws.open_preferences(window, cx));
+    cx.run_until_parked();
+    click(&mut cx, "pref-page-tree");
+    let prefs = ws.read_with(&cx, |ws, _| ws.preferences().unwrap().clone());
+    let folder = prefs.read_with(&cx, |p, _| p.tree.as_ref().unwrap().media_folder.clone());
+    assert_eq!(folder.as_ref(), Some(&beside));
+    let kept =
+        |cx: &VisualTestContext| ws.read_with(cx, |ws, _| ws.tree().unwrap().db.own_mediapath());
+    let ask = |cx: &mut VisualTestContext, folder: &std::path::Path| {
+        let path = folder.display().to_string();
+        prefs.update(cx, |_, cx| cx.emit(PreferencesEvent::MediaPath(Some(path))));
+        cx.run_until_parked();
+    };
+
+    // Cancelled, nothing changes.
+    let new = dir.0.join("new");
+    ask(&mut cx, &new);
+    click(&mut cx, "media-move-later");
+    assert!(cx.debug_bounds("media-move").is_none());
+    assert_eq!(kept(&cx), None);
+    assert!(beside.join("invented.txt").is_file());
+
+    ask(&mut cx, &new);
+    click(&mut cx, "media-move-yes");
+    for _ in 0..100 {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(60));
+        cx.run_until_parked();
+        if cx.debug_bounds("media-move-close").is_some() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(10));
+    }
+    click(&mut cx, "media-move-close");
+    assert_eq!(kept(&cx), Some(new.display().to_string()));
+    assert!(new.join("invented.txt").is_file() && !beside.join("invented.txt").exists());
+
+    // Left behind: the folder changes alone.
+    let other = dir.0.join("other");
+    ask(&mut cx, &other);
+    click(&mut cx, "media-move-leave");
+    assert_eq!(kept(&cx), Some(other.display().to_string()));
+    assert!(new.join("invented.txt").is_file() && !other.exists());
 }
