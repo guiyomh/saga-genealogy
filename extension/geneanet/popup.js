@@ -23,8 +23,6 @@ let tab = null;
 // What background.js says of the page and of Saga: null while it looks.
 let visited = null;
 let wrong = "";
-// The user wants to send again someone already sent.
-let resending = false;
 const wanted = { family: true, images: true };
 let drawn = null;
 
@@ -95,6 +93,9 @@ const presence = ({ person }) => {
   ];
 };
 
+// The answer of background.js says at once that the person is being sent.
+const send = (choice) => async () => draw(await message("send", { tab, key: visited.person.key, ...choice }), true);
+
 const personParts = (state) => {
   const { person, saga } = visited;
   const parts = presence(visited);
@@ -103,31 +104,25 @@ const personParts = (state) => {
     const { done, total } = state.sending;
     return [...parts, box("", text("sending"), total > 0 ? text("sendingImages", done, total) : "")];
   }
-  if (mine(state.sent) && state.sent.status === "ok" && !resending) {
-    // They may have said no in Saga, or changed their tree since: it is asked anew.
-    const again = button("sendAgain", async () => {
-      resending = true;
-      visited = null;
-      draw(await message("state"), true);
-      await visit();
-      draw(await message("state"), true);
-    });
-    return [...parts, box("done", text("sentTitle"), [text("sentHow"), state.sent.missing > 0 ? text("sentMissing", state.sent.missing) : ""].join(" ")), again];
+  const sent = mine(state.sent) ? state.sent : null;
+  const failed = sent && sent.status !== "ok";
+  // They may have said no in Saga, or changed their tree since: sent at once, as the first time, even when the tree says it all.
+  const again = () => button("sendAgain", send({ family: sent.family, images: sent.images }));
+  if (sent && !failed) {
+    return [...parts, box("done", text("sentTitle"), [text("sentHow"), sent.missing > 0 ? text("sentMissing", sent.missing) : ""].join(" ")), again()];
   }
-  if (hasNothingNew(visited)) return [...parts, box("done", ...answerOf(visited))];
-  const send = button({ yes: saga.more.length > 0 ? "enrich" : "compareImages", no: "create" }[saga.known] ?? "sendIt", async () => {
-    resending = false;
-    draw(await message("send", { tab, ...wanted }), true);
-  }, true);
-  send.disabled = Boolean(state.sending);
+  const warning = make("p", "warning", failed ? text("notSent") : "");
+  if (hasNothingNew(visited)) return [...parts, box("done", ...answerOf(visited)), ...(failed ? [warning, again()] : [])];
+  const first = button({ yes: saga.more.length > 0 ? "enrich" : "compareImages", no: "create" }[saga.known] ?? "sendIt", send(wanted), true);
+  first.disabled = Boolean(state.sending);
   const ticks = make("div", "ticks", tick("family", text("withFamily")));
   if (person.images > 0) ticks.append(tick("images", person.images === 1 ? text("withImage") : text("withImages", person.images)));
   return [
     ...parts,
     box("", ...answerOf(visited)),
     ticks,
-    make("p", "warning", mine(state.sent) && state.sent.status !== "ok" ? text("notSent") : ""),
-    send,
+    warning,
+    first,
     make("p", "small", text("sagaShows")),
   ];
 };
