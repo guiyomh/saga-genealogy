@@ -1,11 +1,13 @@
 //! The sources of a page: how well something is sourced, the citations, the links to the records.
 
 use gpui::{AnyElement, App, Role, SharedString, div, prelude::*, px, rgb};
+use saga_calc::records::Act;
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
 use crate::person::sheet::model::Sourcing;
 use crate::records::lines::{CitationLine, EventLine};
+use crate::ui::checkbox::checkbox;
 use crate::ui::click::Navigate;
 use crate::ui::picture::icon;
 use crate::ui::text::{linked_text, text_action};
@@ -109,12 +111,26 @@ fn record_links(id: SharedString, links: &[String]) -> Vec<AnyElement> {
         .collect()
 }
 
-/// The sources of an event of the timeline, each with its confidence and the links to its record; without one, the search for the record on other sites.
+/// Whether an event has no record yet: no source, or none that is the record.
+pub(crate) fn lacks_record(event: &EventLine) -> bool {
+    let other = |line: &CitationLine| line.record.is_some_and(|(_, is)| !is);
+    event.citations.iter().all(other)
+}
+
+/// The sources of an event of the timeline, each with its confidence and the links to its record, and whether it is the record, which `mark` changes; without a record, the search for it on other sites.
 pub(crate) fn event_sources(
     key: &str,
     event: &EventLine,
     search: Option<&dyn Fn(Option<Handle>) -> Navigate>,
+    mark: Option<&dyn Fn(Handle, Act, bool) -> Navigate>,
 ) -> Vec<AnyElement> {
+    let search_link = search.map(|search| {
+        text_action(
+            format!("{key}-search"),
+            format!("{} ›", tr("Search for this record")),
+            search(Some(event.handle.clone())),
+        )
+    });
     if event.citations.is_empty() {
         return vec![
             div()
@@ -126,16 +142,23 @@ pub(crate) fn event_sources(
                 .text_color(rgb(colors::NONE_TEXT))
                 .child(icon("search", 13., colors::NONE_TEXT))
                 .child(tr("No source: to be researched"))
-                .children(search.map(|search| {
-                    text_action(
-                        format!("{key}-search"),
-                        format!("{} ›", tr("Search for this record")),
-                        search(Some(event.handle.clone())),
-                    )
-                }))
+                .children(search_link)
                 .into_any_element(),
         ];
     }
+    let missing = (event.role.is_none() && lacks_record(event)).then(|| {
+        div()
+            .flex()
+            .flex_wrap()
+            .items_center()
+            .gap_1p5()
+            .text_size(px(13.))
+            .text_color(rgb(colors::NONE_TEXT))
+            .child(icon("search", 13., colors::NONE_TEXT))
+            .child(tr("Record to be found"))
+            .children(search_link)
+            .into_any_element()
+    });
     event
         .citations
         .iter()
@@ -166,9 +189,24 @@ pub(crate) fn event_sources(
                         .child(confidence_bars(
                             SharedString::from(format!("{key}-conf{k}")),
                             Some(citation.confidence),
-                        )),
+                        ))
+                        .children(citation.record.zip(mark).map(|((act, is), mark)| {
+                            checkbox(
+                                format!("{key}-is-record{k}"),
+                                tr("This is not the record"),
+                                !is,
+                            )
+                            .gap_1p5()
+                            .text_size(px(13.))
+                            .on_click(mark(
+                                citation.handle.clone(),
+                                act,
+                                !is,
+                            ))
+                        })),
                 )
                 .into_any_element()
         })
+        .chain(missing)
         .collect()
 }

@@ -1,9 +1,10 @@
-//! A record to find or to finish: its dot, its words and its actions.
+//! A record to find or to finish, or a task: its dot, its words and its actions.
 
 use gpui::{FontWeight, Role, SharedString, Stateful, div, prelude::*, px, rgb};
 
 use crate::i18n::tr;
 use crate::todo::model::{Dot, Item, Status};
+use crate::ui::checkbox::checkbox;
 use crate::ui::click::Navigate;
 use crate::ui::text::text_action;
 use crate::ui::{colors, theme};
@@ -18,20 +19,22 @@ const AMBER_TEXT: u32 = 0x6b4708;
 pub enum Do {
     /// Look for the record on other sites.
     Search,
-    /// Write where they have looked.
+    /// Write where they have looked, or change the task.
     Note,
     /// Reach the next level.
     Step,
     /// Do without the next level.
     Skip,
     Delete,
+    /// The task is done, or is not.
+    Done,
 }
 
 fn dot_color(dot: Dot) -> u32 {
     match dot {
         Dot::Absent => ABSENT,
         Dot::Unsourced => colors::NONE,
-        Dot::Sourced => colors::PARTIAL,
+        Dot::Sourced | Dot::Task => colors::PARTIAL,
     }
 }
 
@@ -101,8 +104,14 @@ pub(crate) fn item_text(
                 .mt(px(6.))
                 .size(px(10.))
                 .flex_none()
-                .rounded_full()
-                .bg(rgb(dot_color(dot)))
+                .map(|d| match dot {
+                    // A task is a square, a record is a disc.
+                    Dot::Task => d
+                        .rounded(px(3.))
+                        .border_2()
+                        .border_color(rgb(dot_color(dot))),
+                    _ => d.rounded_full().bg(rgb(dot_color(dot))),
+                })
         }))
         .child(
             div()
@@ -155,17 +164,27 @@ pub(crate) fn item_actions(
             format!("{} ›", tr("Search for it")),
         ));
     }
-    if item.subject.act.is_none() {
+    let task = item.is_task();
+    if task {
         line = line.children(link(Do::Delete, "delete", tr("Delete")));
     }
     let fill = match item.status {
-        Status::Nothing => (theme::PANEL, theme::INK),
+        Status::Nothing | Status::Done => (theme::PANEL, theme::INK),
         Status::Notes(_) => (AMBER_TINT, AMBER_TEXT),
         Status::NotFound => (0xeceeec, theme::INK),
         Status::Found => (theme::ACCENT_TINT, colors::CHIP_TEXT),
     };
-    line.children(
-        on(Do::Note)
-            .map(|click| line_button(format!("{key}-note"), item.status.label(), fill, click)),
-    )
+    let text = match item.status {
+        Status::Nothing | Status::Done if task => tr("Modify"),
+        status => status.label(),
+    };
+    line.children(on(Do::Note).map(|click| line_button(format!("{key}-note"), text, fill, click)))
+        .children(on(Do::Done).filter(|_| task).map(|click| {
+            checkbox(
+                format!("{key}-done"),
+                tr("Done"),
+                item.status == Status::Done,
+            )
+            .on_click(click)
+        }))
 }

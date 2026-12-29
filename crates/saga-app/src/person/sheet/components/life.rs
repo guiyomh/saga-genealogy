@@ -11,7 +11,7 @@ use crate::person::sheet::components::history::{HISTORY_INK, history_content, hi
 use crate::person::sheet::components::layout::{edit_button, part};
 use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::people::{participants_line, person_link};
-use crate::person::sheet::components::sources::event_sources;
+use crate::person::sheet::components::sources::{event_sources, lacks_record};
 use crate::person::sheet::model::PersonSheet;
 use crate::ui::checkbox::checkbox;
 use crate::ui::click::Navigate;
@@ -364,10 +364,12 @@ fn own_event(
                     &key,
                     event,
                     search.filter(|_| event.role.is_none()),
+                    edit.filter(|_| event.role.is_none())
+                        .map(|edit| edit.is_record),
                 )),
         )
         .children(images)
-        .when(event.citations.is_empty(), |d| {
+        .when(lacks_record(event), |d| {
             d.children(edit.map(|edit| {
                 let on_click = (edit.record)(event.handle.clone());
                 let selector = format!("{key}-add-source");

@@ -12,9 +12,9 @@ At the top, the score is the share of complete records among those of your direc
 
 Below:
 
-- **To find** lists the records without a source, the nearest generations first. **Search for it ›** opens [the search for that record on other sites](#search-for-a-record-on-other-sites);
+- **Records and tasks** lists the records still to be found and [your tasks](#give-yourself-a-task), the nearest generations first; the people who are not ancestors come last. **Search for it ›** opens [the search for that record on other sites](#search-for-a-record-on-other-sites);
 - **To finish** lists the sourced records that lack the image, the transcription or the people. This tab only appears if you ask for more than a source. **Not needed** exempts a record from that step;
-- **My searches** gathers what you have noted;
+- **My notes** gathers what you have noted, with the tasks that are done;
 - **Lines that stop** names the ancestors with an unknown parent.
 
 ### Note where you have looked
@@ -24,9 +24,24 @@ Below:
 3. If you no longer expect to find it, tick **Not found**: the record goes to the bottom of the list.
 4. Click **Save**.
 
-To look for something else, such as a marriage contract, open the person's sheet and click **+ Research note** in the panel **To do**. When the search is over, delete the note.
+### Say that a source is not the record
 
-Your searches are "To Do" notes attached to the person, or to the couple for a marriage. They stay in the tree, and Gramps reads them after an export.
+An online tree, an index or a census can tell a date without being the record. On the person's sheet, under **Their life**, tick **This is not the record** beside the source. The source stays, and the record comes back in **To do**, with the words "source found, record to be found". When the source is the record after all, untick the box.
+
+The window of the citation has the same box, for each kind of record it is cited for: a marriage record that also tells a birth is still the record of the marriage.
+
+Someone else's online tree ("Family tree of…") is never counted as the record: the box is ticked from the start, and you can untick it.
+
+### Give yourself a task
+
+1. On the person's sheet, in the panel **To do**, click **+ Task**.
+2. Write what is to be done, such as "Ask the town hall for the death record", and choose the event concerned if there is one.
+3. Click **Save**. The task is on the sheet and in **To do**, even when the person is not one of your ancestors.
+4. When it is over, tick **Done**. The task leaves the lists without being deleted: **Show the task done**, at the bottom of the panel, brings it back.
+
+**Modify** adds what has been done since, with the day.
+
+Your searches and your tasks are "To Do" notes attached to the person, or to the couple for a marriage; a task is attached to its event too. They stay in the tree, and Gramps reads them after an export.
 
 ### Choose when a record is complete
 

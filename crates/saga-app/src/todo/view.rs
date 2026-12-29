@@ -1,4 +1,4 @@
-//! The "To do" screen, drawn: the score of the ancestors with its branches, then what is to be found, to be finished, noted, and where the lines stop. It asks the window for everything it does not do itself ([`TodoEvent`]).
+//! The "To do" screen, drawn: the score of the ancestors with its branches, then the records to be found and the tasks, to be finished, noted, and where the lines stop. It asks the window for everything it does not do itself ([`TodoEvent`]).
 
 use std::collections::HashMap;
 
@@ -96,13 +96,12 @@ impl TodoView {
         match &root {
             Some(root) => {
                 self.board = board(db, root.handle.as_deref().unwrap_or_default());
-                self.lists = model::lists(db, root, &self.board);
             }
             None => {
                 self.board = Board::default();
-                self.lists = Lists::default();
             }
         }
+        self.lists = model::lists(db, root.as_ref(), &self.board);
         self.root = root.map(|root| crate::person::card::card(db, &root).name);
         if self.tab == Tab::Finish && self.board.wanted == Level::Sourced {
             self.tab = Tab::Find;
@@ -151,10 +150,20 @@ impl TodoView {
         self.arrange(cx);
     }
 
-    /// The first two groups are open until the user says otherwise.
+    /// How many lines of a group are tasks.
+    fn tasks(&self, group: &Group) -> usize {
+        let rows = self.lists.rows(self.tab);
+        let of_task = |i: &&usize| rows[**i].item.as_ref().is_some_and(Item::is_task);
+        group.rows.iter().filter(of_task).count()
+    }
+
+    /// The first two groups are open until the user says otherwise, and those with a task: the user looks for what they wrote.
     fn is_open(&self, at: usize) -> bool {
         let key = (self.grouping, self.groups[at].key);
-        self.opened.get(&key).copied().unwrap_or(at < 2)
+        self.opened
+            .get(&key)
+            .copied()
+            .unwrap_or_else(|| at < 2 || self.tasks(&self.groups[at]) > 0)
     }
 
     fn toggle(&mut self, at: usize, cx: &mut Context<Self>) {
@@ -200,9 +209,9 @@ impl TodoView {
                 .px_4()
                 .py_6()
                 .child(muted(match self.tab {
-                    Tab::Find => tr("Every record has a source."),
+                    Tab::Find => tr("Every record has a source, and no task is left."),
                     Tab::Finish => tr("Nothing is left to finish."),
-                    Tab::Searches => tr("You have not noted any search yet."),
+                    Tab::Searches => tr("You have not noted anything yet."),
                     Tab::Ends => tr("Every line goes on."),
                 }))
                 .into_any_element(),
@@ -216,7 +225,29 @@ impl TodoView {
             .into_any_element()
     }
 
+    /// Why there is no score.
+    fn nobody(&self) -> Option<String> {
+        match &self.root {
+            None => Some(tr(
+                "The tree has no home person yet: choose one, and Saga lists the records of their ancestors.",
+            )),
+            Some(root) if self.board.ancestors.is_empty() => {
+                Some(tr("The tree has no ancestor of %s yet.").replace("%s", root))
+            }
+            Some(_) => None,
+        }
+    }
+
     fn render_score(&self, cx: &mut Context<Self>) -> impl IntoElement {
+        if let Some(text) = self.nobody() {
+            return div()
+                .pt_6()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .child(page_title())
+                .child(muted(text));
+        }
         let total = self.board.records.len();
         let wanted = self.board.wanted;
         let done = self.board.count(wanted);
@@ -318,13 +349,7 @@ impl TodoView {
         }
         div()
             .pt_6()
-            .child(
-                div()
-                    .font_family(fonts::TITLE)
-                    .text_size(px(26.))
-                    .font_weight(FontWeight::SEMIBOLD)
-                    .child(tr("To do")),
-            )
+            .child(page_title())
             .children(
                 self.root
                     .as_ref()
@@ -488,6 +513,7 @@ impl TodoView {
         let group = &self.groups[at];
         let open = self.is_open(at);
         let selector = format!("todo-group{}", group.key);
+        let tasks = self.tasks(group);
         div()
             .id(SharedString::from(selector.clone()))
             .debug_selector(move || selector.clone())
@@ -516,7 +542,7 @@ impl TodoView {
                     .font_weight(FontWeight::SEMIBOLD)
                     .child(group.title.clone()),
             )
-            .child(muted(count_label(self.tab, group.rows.len())))
+            .child(muted(count_label(self.tab, group.rows.len(), tasks)))
     }
 
     fn render_row(&self, at: usize, cx: &mut Context<Self>) -> impl IntoElement {
@@ -592,6 +618,14 @@ impl TodoView {
     }
 }
 
+fn page_title() -> gpui::Div {
+    div()
+        .font_family(fonts::TITLE)
+        .text_size(px(26.))
+        .font_weight(FontWeight::SEMIBOLD)
+        .child(tr("To do"))
+}
+
 fn percent_text(done: usize, total: usize) -> String {
     tr("%s%").replace("%s", &percent(done, total).to_string())
 }
@@ -627,29 +661,15 @@ impl Render for TodoView {
             .font_family(fonts::TEXT)
             .text_size(px(14.))
             .text_color(rgb(theme::INK));
-        let nobody = match &self.root {
-            None => Some(tr(
-                "The tree has no home person yet: choose one, and Saga lists the records of their ancestors.",
-            )),
-            Some(root) if self.board.ancestors.is_empty() => {
-                Some(tr("The tree has no ancestor of %s yet.").replace("%s", root))
-            }
-            Some(_) => None,
-        };
-        if let Some(text) = nobody {
+        let nothing = self.lists.rows(Tab::Searches).is_empty();
+        if let Some(text) = self.nobody().filter(|_| nothing) {
             return page.child(
                 div()
                     .p_7()
                     .flex()
                     .flex_col()
                     .gap_2()
-                    .child(
-                        div()
-                            .font_family(fonts::TITLE)
-                            .text_size(px(26.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(tr("To do")),
-                    )
+                    .child(page_title())
                     .child(muted(text)),
             );
         }

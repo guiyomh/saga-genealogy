@@ -7,7 +7,7 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
 use crate::dbread::ReadDb;
-use crate::records::{self, Level};
+use crate::records::{self, Level, Reached};
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
 
 /// How well the vital events are sourced.
@@ -15,7 +15,7 @@ use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage
 pub enum Sourcing {
     /// Every record expected of the person has reached the level the tree wants ([`records::wanted`]).
     Complete,
-    /// At least one has a source.
+    /// At least one has a source, be it another than the record.
     Partial,
     /// None has one.
     None,
@@ -23,10 +23,10 @@ pub enum Sourcing {
 
 impl Sourcing {
     /// The light of records that have reached these levels.
-    pub fn of_levels(levels: &[Option<Level>], wanted: Level) -> Sourcing {
-        if levels.iter().all(Option::is_none) {
+    pub fn of(records: &[Reached], wanted: Level) -> Sourcing {
+        if records.iter().all(|r| r.level.is_none() && !r.other) {
             Sourcing::None
-        } else if levels.iter().all(|level| *level >= Some(wanted)) {
+        } else if records.iter().all(|r| r.level >= Some(wanted)) {
             Sourcing::Complete
         } else {
             Sourcing::Partial
@@ -91,11 +91,11 @@ pub fn vital_events(db: &dyn ReadDb, person: &Person) -> Vec<(Vital, Event)> {
 /// The civil status sourcing of a person.
 pub fn sourcing(db: &dyn ReadDb, person: &Person) -> Sourcing {
     let wanted = records::wanted(db);
-    let levels: Vec<Option<Level>> = records::expected(db, person)
+    let reached: Vec<Reached> = records::expected(db, person)
         .iter()
-        .map(|record| record.reached(db, wanted).level)
+        .map(|record| record.reached(db, wanted))
         .collect();
-    Sourcing::of_levels(&levels, wanted)
+    Sourcing::of(&reached, wanted)
 }
 
 #[cfg(test)]
@@ -105,7 +105,16 @@ mod tests {
     #[test]
     fn the_lights_follow_the_wanted_level() {
         use Level::{Image, Sourced};
-        let light = Sourcing::of_levels;
+        let light = |levels: &[Option<Level>], wanted| {
+            let records: Vec<Reached> = levels
+                .iter()
+                .map(|level| Reached {
+                    level: *level,
+                    ..Reached::default()
+                })
+                .collect();
+            Sourcing::of(&records, wanted)
+        };
         assert_eq!(light(&[], Sourced), Sourcing::None);
         assert_eq!(light(&[None, None], Sourced), Sourcing::None);
         assert_eq!(light(&[Some(Sourced), None], Sourced), Sourcing::Partial);
@@ -117,5 +126,10 @@ mod tests {
             light(&[Some(Sourced), Some(Image)], Image),
             Sourcing::Partial
         );
+        let other = Reached {
+            other: true,
+            ..Reached::default()
+        };
+        assert_eq!(Sourcing::of(&[other], Sourced), Sourcing::Partial);
     }
 }

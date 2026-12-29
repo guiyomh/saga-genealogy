@@ -12,9 +12,9 @@ En haut, le score est la part des actes complets parmi ceux de vos ancêtres dir
 
 En dessous :
 
-- **À chercher** liste les actes sans source, les générations les plus proches d'abord. **Chercher ›** ouvre [la recherche de cet acte sur d'autres sites](#chercher-un-acte-sur-dautres-sites) ;
+- **Actes et tâches** liste les actes à trouver et [vos tâches](#noter-une-tâche), les générations les plus proches d'abord ; les personnes qui ne sont pas des ancêtres viennent à la fin. **Chercher ›** ouvre [la recherche de cet acte sur d'autres sites](#chercher-un-acte-sur-dautres-sites) ;
 - **À compléter** liste les actes sourcés auxquels il manque l'image, la transcription ou les personnes. Cet onglet n'apparaît que si vous demandez plus qu'une source. **Pas nécessaire** dispense un acte de cette étape ;
-- **Mes recherches** rassemble ce que vous avez noté ;
+- **Mes notes** rassemble ce que vous avez noté, avec les tâches faites ;
 - **Lignées qui s'arrêtent** nomme les ancêtres dont un parent est inconnu.
 
 ### Noter où vous avez cherché
@@ -24,9 +24,24 @@ En dessous :
 3. Si vous ne pensez plus le trouver, cochez **Introuvable** : l'acte passe en bas de la liste.
 4. Cliquez sur **Enregistrer**.
 
-Pour chercher autre chose, comme un contrat de mariage, ouvrez la fiche de la personne et cliquez sur **+ Note de recherche** dans le panneau **À faire**. Une fois la recherche finie, supprimez la note.
+### Dire qu'une source n'est pas l'acte
 
-Vos recherches sont des notes « À faire » attachées à la personne, ou au couple pour un mariage. Elles restent dans l'arbre, et Gramps les lit après un export.
+Un arbre en ligne, un relevé ou un recensement peut donner une date sans être l'acte. Sur la fiche de la personne, dans **Sa vie**, cochez **Ce n'est pas l'acte** à côté de la source. La source reste, et l'acte revient dans **À faire**, avec la mention « source trouvée, acte à chercher ». Si la source est finalement l'acte, décochez la case.
+
+La fenêtre de la citation a la même case, pour chaque sorte d'acte où elle est citée : un acte de mariage qui donne aussi une naissance reste l'acte du mariage.
+
+L'arbre en ligne de quelqu'un d'autre (« Arbre de… ») n'est jamais compté comme l'acte : la case est cochée d'avance, et vous pouvez la décocher.
+
+### Noter une tâche
+
+1. Sur la fiche de la personne, dans le panneau **À faire**, cliquez sur **+ Tâche**.
+2. Écrivez ce qui est à faire, par exemple « Demander l'acte de décès à la mairie », et choisissez l'événement concerné s'il y en a un.
+3. Cliquez sur **Enregistrer**. La tâche est sur la fiche et dans **À faire**, même si la personne n'est pas un de vos ancêtres.
+4. Quand c'est fini, cochez **Fait**. La tâche quitte les listes sans être supprimée : **Montrer la tâche faite**, en bas du panneau, la ramène.
+
+**Modifier** ajoute ce qui a été fait depuis, avec le jour.
+
+Vos recherches et vos tâches sont des notes « À faire » attachées à la personne, ou au couple pour un mariage ; une tâche est aussi attachée à son événement. Elles restent dans l'arbre, et Gramps les lit après un export.
 
 ### Choisir quand un acte est complet
 

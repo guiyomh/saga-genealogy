@@ -7,7 +7,7 @@ mod common;
 use common::TempDir;
 use saga_calc::records::score::{self, Board};
 use saga_calc::records::search::{self, Look, Owner};
-use saga_calc::records::{Act, Level, expected, wanted};
+use saga_calc::records::{Act, Level, expected, is_record, wanted};
 use saga_calc::sourcing::{Sourcing, sourcing};
 use saga_date::Date;
 use saga_db::DbGeneric;
@@ -359,6 +359,8 @@ fn the_searches_are_kept_and_taken_back() {
         title: String::new(),
         looks: vec![],
         not_found: false,
+        event: None,
+        done: false,
     };
     assert_eq!(usecase::save_search(&mut t.db, None, &entry).unwrap(), None);
 
@@ -408,6 +410,8 @@ fn the_searches_are_kept_and_taken_back() {
         title: String::new(),
         looks: vec![look("2026-12-04", "Geneanet")],
         not_found: false,
+        event: None,
+        done: false,
     };
     usecase::save_search(&mut t.db, None, &marriage)
         .unwrap()
@@ -416,13 +420,15 @@ fn the_searches_are_kept_and_taken_back() {
     assert_eq!(searches(&t.db, &t.paul).len(), 2);
     assert!(score::board(&t.db, &t.claire).others.is_empty());
 
-    // Something else to find needs a name, and is deleted by the user, who may undo.
+    // A task needs a name; when it is deleted, the user may undo.
     let mut free = Entry {
         owner,
         act: None,
         title: " ".into(),
         looks: vec![],
         not_found: false,
+        event: None,
+        done: false,
     };
     assert!(usecase::save_search(&mut t.db, None, &free).is_err());
     free.title = "Contrat de\nmariage".into();
@@ -439,6 +445,160 @@ fn the_searches_are_kept_and_taken_back() {
     assert_eq!(searches(&t.db, &t.paul).len(), 3);
 }
 
+/// A source that is not the record stays, and the record is to be found again; the same source can be the record of another event. Nothing is written for what Saga thinks by itself.
+#[test]
+fn a_source_may_not_be_the_record() {
+    let mut t = tree();
+    let reached = |t: &Tree, act: Act| {
+        let paul = t.db.get_person_from_handle(&t.paul).unwrap();
+        expected(&t.db, &paul)
+            .into_iter()
+            .find(|e| e.act == act)
+            .unwrap()
+            .reached(&t.db, Level::People)
+    };
+    let attributes = |t: &Tree| {
+        t.db.get_citation_from_handle(&t.birth)
+            .unwrap()
+            .attribute_list
+            .len()
+    };
+    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, false)
+        .unwrap()
+        .unwrap();
+    let birth = reached(&t, Act::Birth);
+    assert_eq!((birth.level, birth.other), (None, true));
+    assert_eq!(attributes(&t), 1);
+    assert_eq!(score::board(&t.db, &t.claire).missing().len(), 8);
+    // A source is there all the same: with a marriage or without, the light is not the one of "no source".
+    assert_eq!(light(&t.db, &t.paul), Sourcing::Partial);
+    assert_eq!(
+        usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, false).unwrap(),
+        None
+    );
+
+    // The same citation, on the death: it is that record.
+    let death = t.db.get_person_from_handle(&t.paul).unwrap();
+    let death = death.get_death_ref().unwrap().r#ref.clone().unwrap();
+    let mut event = t.db.get_event_from_handle(&death).unwrap();
+    event.citation_list.push(t.birth.clone());
+    saga_usecases::edit::save_event(&mut t.db, &mut event).unwrap();
+    assert_eq!(reached(&t, Act::Death).level, Some(Level::Sourced));
+    assert_eq!(reached(&t, Act::Birth).level, None);
+
+    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, true).unwrap();
+    assert_eq!(reached(&t, Act::Birth).level, Some(Level::Sourced));
+    assert_eq!(attributes(&t), 0);
+}
+
+/// Someone else's tree is not a record, without anything written; the user may say that it is.
+#[test]
+fn a_tree_of_someone_else_is_not_a_record() {
+    let mut t = tree();
+    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    let source = citation.source_handle.clone().unwrap();
+    let mut source = t.db.get_source_from_handle(&source).unwrap();
+    source.title = "Arbre de Paul Girard".into();
+    source.author = "Paul Girard".into();
+    saga_usecases::edit::save_source(&mut t.db, &mut source).unwrap();
+    let missing = |t: &Tree| score::board(&t.db, &t.claire).missing().len();
+    assert_eq!(missing(&t), 8);
+    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, true).unwrap();
+    assert_eq!(missing(&t), 7);
+    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, false).unwrap();
+    assert_eq!(missing(&t), 8);
+    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    assert!(citation.attribute_list.is_empty());
+}
+
+/// A task is on its person and on its event; it moves to another one, is done, is taken up again, and outlives its event.
+#[test]
+fn a_task_is_kept_when_it_is_done() {
+    let mut t = tree();
+    let paul = t.db.get_person_from_handle(&t.paul).unwrap();
+    let birth = paul.get_birth_ref().unwrap().r#ref.clone();
+    let death = paul.get_death_ref().unwrap().r#ref.clone();
+    let mut entry = Entry {
+        owner: Owner::Person(t.paul.clone()),
+        act: None,
+        title: "Demander l'acte à la mairie".into(),
+        looks: vec![],
+        not_found: false,
+        event: birth.clone(),
+        done: false,
+    };
+    usecase::save_search(&mut t.db, None, &entry)
+        .unwrap()
+        .unwrap();
+    let task = searches(&t.db, &t.paul).remove(0);
+    assert_eq!((task.event.clone(), task.done), (birth.clone(), false));
+
+    entry.event = death.clone();
+    usecase::save_search(&mut t.db, Some(&task), &entry)
+        .unwrap()
+        .unwrap();
+    let task = searches(&t.db, &t.paul).remove(0);
+    assert_eq!(task.event, death);
+    let notes = |t: &Tree, event: &Option<Handle>| {
+        let event = event.as_deref().unwrap();
+        t.db.get_event_from_handle(event).unwrap().note_list
+    };
+    assert!(notes(&t, &birth).is_empty());
+    assert_eq!(notes(&t, &death), std::slice::from_ref(&task.note));
+
+    usecase::set_done(&mut t.db, &task, true).unwrap().unwrap();
+    let done = searches(&t.db, &t.paul).remove(0);
+    assert!(done.done);
+    assert_eq!((&done.title, &done.event), (&task.title, &death));
+    usecase::set_done(&mut t.db, &done, false).unwrap();
+    assert_eq!(searches(&t.db, &t.paul), [task]);
+
+    let event = death.unwrap();
+    saga_usecases::delete::delete_object(&mut t.db, saga_db::dbconst::ObjKey::Event, &event)
+        .unwrap();
+    let left = searches(&t.db, &t.paul);
+    assert_eq!((left.len(), &left[0].event), (1, &None));
+}
+
+/// What is noted about someone who is not an ancestor is found too: the person the tree starts from, a cousin; a note of a couple once.
+#[test]
+fn the_tasks_of_the_others_are_found() {
+    let mut t = tree();
+    let cousin = person(&mut t.db, "Jules", "Aubry", Person::MALE, vec![]);
+    let wife = person(&mut t.db, "Rose", "Petit", Person::FEMALE, vec![]);
+    let child = person(&mut t.db, "Luc", "Aubry", Person::MALE, vec![]);
+    let couple = family(&mut t.db, &cousin, &wife, &child, None);
+    let mut entry = Entry {
+        owner: Owner::Person(t.claire.clone()),
+        act: None,
+        title: "Une tâche".into(),
+        looks: vec![],
+        not_found: false,
+        event: None,
+        done: false,
+    };
+    for owner in [
+        Owner::Person(t.claire.clone()),
+        Owner::Person(t.paul.clone()),
+        Owner::Person(wife.clone()),
+        Owner::Family(couple),
+    ] {
+        entry.owner = owner;
+        usecase::save_search(&mut t.db, None, &entry).unwrap();
+    }
+    entry.owner = Owner::Person(cousin.clone());
+    entry.act = Some(Act::Birth);
+    entry.looks = vec![look("2026-12-03", "Laon : rien")];
+    usecase::save_search(&mut t.db, None, &entry).unwrap();
+    let board = score::board(&t.db, &t.claire);
+    assert_eq!(board.others.len(), 1);
+    let found: Vec<_> = score::elsewhere(&t.db, &board)
+        .into_iter()
+        .map(|e| (e.person.handle.unwrap(), e.records.len(), e.tasks.len()))
+        .collect();
+    assert_eq!(found, [(cousin, 1, 1), (t.claire, 0, 1), (wife, 0, 1)]);
+}
+
 /// An export to Gramps and back keeps the searches, "not found" and what a record does without.
 #[test]
 fn an_export_to_gramps_keeps_them() {
@@ -449,10 +609,24 @@ fn an_export_to_gramps_keeps_them() {
         title: String::new(),
         looks: vec![look("2026-12-03", "Vervins : rien")],
         not_found: true,
+        event: None,
+        done: false,
     };
     usecase::save_search(&mut t.db, None, &entry).unwrap();
     usecase::set_not_needed(&mut t.db, &t.birth, Level::Image, true).unwrap();
     let before = searches(&t.db, &t.paul);
+    usecase::set_is_record(&mut t.db, &t.birth, Act::Marriage, false).unwrap();
+    let death = t.db.get_person_from_handle(&t.paul).unwrap();
+    let task = Entry {
+        act: None,
+        title: "Relancer la mairie".into(),
+        looks: vec![],
+        not_found: false,
+        event: death.get_death_ref().unwrap().r#ref.clone(),
+        done: true,
+        ..entry
+    };
+    usecase::save_search(&mut t.db, None, &task).unwrap();
 
     let dir = TempDir::new("records");
     let file = dir.file("tree.gramps");
@@ -471,7 +645,10 @@ fn an_export_to_gramps_keeps_them() {
             .unwrap();
     let paul = back.get_person_from_saga_id(&id).unwrap().unwrap();
     let after = search::of_person(&back, &paul);
-    assert_eq!(after.len(), 1);
+    assert_eq!(after.len(), 2);
+    assert!(after[1].done);
+    assert_eq!(after[1].title, "Relancer la mairie");
+    assert_eq!(after[1].event, paul.get_death_ref().unwrap().r#ref);
     assert_eq!(after[0].looks, before[0].looks);
     assert_eq!(after[0].act, Some(Act::Death));
     assert!(after[0].not_found);
@@ -481,4 +658,10 @@ fn an_export_to_gramps_keeps_them() {
             .level,
         Some(Level::Image)
     );
+    let birth = back.get_event_from_handle(paul.get_birth_ref().unwrap().r#ref.as_ref().unwrap());
+    let citation = back
+        .get_citation_from_handle(&birth.unwrap().citation_list[0])
+        .unwrap();
+    assert!(!is_record(&back, &citation, Act::Marriage));
+    assert!(is_record(&back, &citation, Act::Birth));
 }
