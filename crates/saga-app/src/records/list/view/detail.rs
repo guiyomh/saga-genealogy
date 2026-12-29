@@ -12,6 +12,7 @@ use crate::records::list::components::record_card::record_card;
 use crate::records::list::model::{Detail, RecordCard};
 use crate::records::list::view::{ListEvent, ListView};
 use crate::ui::form::button;
+use crate::ui::selectable::selectable;
 use crate::ui::{fonts, theme};
 
 impl ListView {
@@ -60,18 +61,18 @@ impl ListView {
                             .text_size(px(18.))
                             .font_weight(FontWeight::SEMIBOLD)
                             .text_color(rgb(theme::INK))
-                            .child(detail.title.clone()),
+                            .child(selectable("detail-title", detail.title.clone())),
                     )
                     .when(!detail.subtitle.is_empty(), |d| {
                         d.child(
                             div()
                                 .text_size(px(13.))
                                 .text_color(rgb(theme::MUTED))
-                                .child(detail.subtitle.clone()),
+                                .child(selectable("detail-subtitle", detail.subtitle.clone())),
                         )
                     }),
             );
-        for (label, value) in &detail.fields {
+        for (f, (label, value)) in detail.fields.iter().enumerate() {
             panel = panel.child(
                 div()
                     .flex()
@@ -86,7 +87,7 @@ impl ListView {
                         div()
                             .text_size(px(13.))
                             .text_color(rgb(theme::INK))
-                            .child(value.clone()),
+                            .child(selectable(format!("detail-field-{f}"), value.clone())),
                     ),
             );
         }
@@ -382,7 +383,7 @@ impl ListView {
                     .text_size(px(18.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::INK))
-                    .child(detail.title.clone()),
+                    .child(selectable("detail-title", detail.title.clone())),
             )
             .child(tags);
         if self.number_open {

@@ -20,6 +20,7 @@ use saga_model::sagatype::SagaType;
 
 use crate::i18n::{gramps, tr};
 use crate::places::osm_map::{self, TILE, TileId};
+use crate::ui::selectable::no_selection;
 use crate::ui::theme;
 
 /// The kinds of event a marker tells apart.
@@ -836,7 +837,8 @@ impl Render for PlaceMap {
             }))
             .on_mouse_down(
                 MouseButton::Left,
-                cx.listener(|this, event: &MouseDownEvent, _, _| {
+                cx.listener(|this, event: &MouseDownEvent, _, cx| {
+                    no_selection(cx);
                     this.drag = Some((event.position, this.centre, false));
                     this.dragged = false;
                 }),

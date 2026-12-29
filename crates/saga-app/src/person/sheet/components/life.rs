@@ -16,6 +16,7 @@ use crate::person::sheet::model::PersonSheet;
 use crate::ui::checkbox::checkbox;
 use crate::ui::click::Navigate;
 use crate::ui::picture::icon;
+use crate::ui::selectable::selectable;
 use crate::ui::text::{small_text, text_action};
 use crate::ui::{colors, theme};
 
@@ -254,7 +255,7 @@ fn own_event(
         .text_size(px(16.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(theme::INK))
-        .child(event.type_name.clone());
+        .child(selectable(format!("{key}-type"), event.type_name.clone()));
     if let Some(spouse) = spouse {
         let selector = format!("{key}-spouse");
         title =
@@ -300,11 +301,11 @@ fn own_event(
             None => (edit.event)(Some(event.handle.clone())),
         })
     };
-    let text = |text: String| {
+    let text = |id: &str, text: String| {
         div()
             .text_size(px(14.))
             .text_color(rgb(colors::TEXT_2))
-            .child(text)
+            .child(selectable(format!("{key}-{id}"), text))
     };
     let images = records
         .iter()
@@ -348,9 +349,9 @@ fn own_event(
                 .flex_col()
                 .gap_0p5()
                 .child(title)
-                .when(!when.is_empty(), |d| d.child(text(when)))
+                .when(!when.is_empty(), |d| d.child(text("when", when)))
                 .when(!event.description.is_empty(), |d| {
-                    d.child(text(event.description.clone()))
+                    d.child(text("description", event.description.clone()))
                 })
                 .children(participants_line(event, &key, nav))
                 // The record of an event they only witnessed is not theirs.

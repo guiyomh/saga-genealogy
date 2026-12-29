@@ -3,6 +3,7 @@
 use gpui::{AnyElement, FontWeight, Role, SharedString, Stateful, div, prelude::*, px, rgb};
 
 use crate::ui::click::Navigate;
+use crate::ui::selectable::{selectable, selectable_styled, unless_selecting};
 use crate::ui::{colors, fonts, theme};
 
 pub(crate) fn title_of_size(text: String, size: f32, actions: Vec<AnyElement>) -> gpui::Div {
@@ -39,7 +40,7 @@ pub(crate) fn caption(text: String) -> impl IntoElement {
 }
 
 /// A text of the page's second line: muted and small.
-pub(crate) fn small_text(text: String) -> gpui::Div {
+pub(crate) fn small_text(text: impl IntoElement) -> gpui::Div {
     div()
         .min_w_0()
         .max_w_full()
@@ -96,11 +97,11 @@ pub fn url_ranges(text: &str) -> Vec<std::ops::Range<usize>> {
     ranges
 }
 
-/// A text whose web addresses are links, opened in the browser (a Saga addition: Gramps shows a citation's page as plain text).
+/// A text that can be selected, and whose web addresses are links, opened in the browser (a Saga addition: Gramps shows a citation's page as plain text).
 pub(crate) fn linked_text(id: SharedString, text: String) -> AnyElement {
     let ranges = url_ranges(&text);
     if ranges.is_empty() {
-        return div().child(text).into_any_element();
+        return selectable(id, text).into_any_element();
     }
     let urls: Vec<String> = ranges.iter().map(|r| text[r.clone()].to_owned()).collect();
     let style = gpui::HighlightStyle {
@@ -112,8 +113,31 @@ pub(crate) fn linked_text(id: SharedString, text: String) -> AnyElement {
         ..Default::default()
     };
     let highlights: Vec<_> = ranges.iter().map(|r| (r.clone(), style)).collect();
-    gpui::InteractiveText::new(id, gpui::StyledText::new(text).with_highlights(highlights))
-        .on_click(ranges, move |index, _, cx| cx.open_url(&urls[index]))
+    // GPUI's text with links cannot be selected: it lies over the one that can, without a colour, and gives the links their pointer; its layout says which one a click is on.
+    let over = gpui::StyledText::new(text.clone());
+    let layout = over.layout().clone();
+    let links_id = SharedString::from(format!("{id}-links"));
+    let links = gpui::InteractiveText::new("text", over).on_click(ranges.clone(), |_, _, _| {});
+    let open: Navigate = Box::new(move |event, _, cx| {
+        let Ok(at) = layout.index_for_position(event.position()) else {
+            return;
+        };
+        if let Some(index) = ranges.iter().position(|range| range.contains(&at)) {
+            cx.open_url(&urls[index]);
+        }
+    });
+    selectable_styled(id, text, highlights)
+        .relative()
+        .child(
+            div()
+                .id(links_id.clone())
+                .debug_selector(move || links_id.to_string())
+                .absolute()
+                .inset_0()
+                .text_color(gpui::transparent_black())
+                .on_click(unless_selecting(open))
+                .child(links),
+        )
         .into_any_element()
 }
 

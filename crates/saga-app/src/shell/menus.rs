@@ -4,6 +4,7 @@ use gpui::{
     Action, App, Global, Menu, MenuItem, SystemMenuType, WeakEntity, WindowHandle, actions,
 };
 use gpui_component::Root;
+use gpui_component::input::Copy;
 
 use crate::i18n::{menu_label, tr};
 use crate::session;
@@ -135,6 +136,8 @@ pub fn set_menus(cx: &mut App) {
                 .disabled(undo.is_none()),
             MenuItem::action(redo.clone().unwrap_or_else(|| tr("Redo")), Redo)
                 .disabled(redo.is_none()),
+            MenuItem::separator(),
+            MenuItem::action(tr("Copy"), Copy),
             MenuItem::separator(),
             MenuItem::action(tr("Add Person…"), AddPerson).disabled(!can_add),
             MenuItem::action(tr("Edit Person…"), EditPerson).disabled(!can_delete),

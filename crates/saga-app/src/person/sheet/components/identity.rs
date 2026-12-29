@@ -8,21 +8,22 @@ use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::sources::sourcing_color;
 use crate::person::sheet::model::{PersonSheet, Sourcing};
 use crate::ui::picture::icon;
+use crate::ui::selectable::selectable;
 use crate::ui::tags::TagMarks;
 use crate::ui::{colors, fonts, theme};
 
 /// Who the person is: their names, the surname in capitals on its line, their chips, their birth, their death and their occupations.
 pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
-    let name = |text: String| {
+    let name = |id: &'static str, text: String| {
         div()
             .font_family(fonts::TITLE)
             .text_size(px(32.))
             .line_height(px(40.))
             .font_weight(FontWeight::SEMIBOLD)
             .text_color(rgb(theme::INK))
-            .child(text)
+            .child(selectable(id, text))
     };
-    let fact = |name: &str, text: String| {
+    let fact = |id: &'static str, name: &str, text: String| {
         div()
             .flex()
             .items_start()
@@ -31,7 +32,7 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
             .line_height(px(22.))
             .text_color(rgb(colors::TEXT_2))
             .child(div().mt(px(3.)).child(icon(name, 16., theme::ACCENT)))
-            .child(div().flex_1().min_w_0().child(text))
+            .child(div().flex_1().min_w_0().child(selectable(id, text)))
     };
     let surname = [sheet.surnames.to_uppercase(), sheet.suffix.clone()]
         .into_iter()
@@ -50,7 +51,7 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
                     .debug_selector(|| "sheet-title".to_owned())
                     .text_size(px(15.))
                     .text_color(rgb(theme::MUTED))
-                    .child(sheet.title.clone()),
+                    .child(selectable("title", sheet.title.clone())),
             )
         })
         .child(
@@ -59,10 +60,12 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
                 .debug_selector(|| "sheet-name".to_owned())
                 .role(Role::Heading)
                 .when(!sheet.given.is_empty(), |d| {
-                    d.child(name(sheet.given.clone()))
+                    d.child(name("given", sheet.given.clone()))
                 })
-                .when(!surname.is_empty(), |d| d.child(name(surname)))
-                .when(nameless, |d| d.child(name(sheet.card.name.clone()))),
+                .when(!surname.is_empty(), |d| d.child(name("surname", surname)))
+                .when(nameless, |d| {
+                    d.child(name("nameless", sheet.card.name.clone()))
+                }),
         )
         .when(!sheet.nick.is_empty(), |d| {
             d.child(
@@ -71,7 +74,10 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
                     .debug_selector(|| "sheet-nick".to_owned())
                     .text_size(px(16.))
                     .text_color(rgb(colors::TEXT_2))
-                    .child(tr("known as “%s”").replace("%s", &sheet.nick)),
+                    .child(selectable(
+                        "nick",
+                        tr("known as “%s”").replace("%s", &sheet.nick),
+                    )),
             )
         })
         .child(div().my_1().child(render_badges(sheet)))
@@ -79,10 +85,20 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
             sheet.private || !sheet.tags.is_empty() || tags.add.is_some(),
             |d| d.child(render_marks(sheet, tags)),
         )
-        .children(sheet.birth_text.clone().map(|text| fact("birth", text)))
-        .children(sheet.death_text.clone().map(|text| fact("death", text)))
+        .children(
+            sheet
+                .birth_text
+                .clone()
+                .map(|text| fact("birth-text", "birth", text)),
+        )
+        .children(
+            sheet
+                .death_text
+                .clone()
+                .map(|text| fact("death-text", "death", text)),
+        )
         .when(!sheet.occupations.is_empty(), |d| {
-            d.child(fact("person", sheet.occupations.join(", ")))
+            d.child(fact("occupations", "person", sheet.occupations.join(", ")))
         })
 }
 
@@ -208,21 +224,23 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
         )
         .child(chip(false).child(sheet.gender_name.clone()))
         .child(
-            chip(false).child(sheet.saga_id.clone()).child(
-                div()
-                    .id("sheet-copy-id")
-                    .debug_selector(|| "sheet-copy-id".to_owned())
-                    .role(Role::Button)
-                    .aria_label(tr("Copy the ID"))
-                    .p_0p5()
-                    .rounded(px(5.))
-                    .cursor_pointer()
-                    .hover(|d| d.bg(rgb(theme::PANEL)))
-                    .on_click(move |_, _, cx| {
-                        cx.write_to_clipboard(gpui::ClipboardItem::new_string(id.clone()))
-                    })
-                    .child(icon("copy", 13., colors::MUTED_2)),
-            ),
+            chip(false)
+                .child(selectable("saga-id", sheet.saga_id.clone()))
+                .child(
+                    div()
+                        .id("sheet-copy-id")
+                        .debug_selector(|| "sheet-copy-id".to_owned())
+                        .role(Role::Button)
+                        .aria_label(tr("Copy the ID"))
+                        .p_0p5()
+                        .rounded(px(5.))
+                        .cursor_pointer()
+                        .hover(|d| d.bg(rgb(theme::PANEL)))
+                        .on_click(move |_, _, cx| {
+                            cx.write_to_clipboard(gpui::ClipboardItem::new_string(id.clone()))
+                        })
+                        .child(icon("copy", 13., colors::MUTED_2)),
+                ),
         )
 }
 
@@ -278,7 +296,7 @@ pub(crate) fn render_attributes(sheet: &PersonSheet) -> Option<Stateful<gpui::Di
         return None;
     }
     let mut attributes = part("sheet-attributes", gramps("Attributes"), Vec::new());
-    for line in &sheet.attributes {
+    for (i, line) in sheet.attributes.iter().enumerate() {
         attributes = attributes.child(
             div()
                 .flex()
@@ -294,7 +312,12 @@ pub(crate) fn render_attributes(sheet: &PersonSheet) -> Option<Stateful<gpui::Di
                         .text_color(rgb(theme::MUTED))
                         .child(line.kind.clone()),
                 )
-                .child(div().flex_1().min_w_0().child(line.value.clone()))
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .child(selectable(format!("attribute-{i}"), line.value.clone())),
+                )
                 .when(line.sourced, |d| {
                     d.child(
                         div()

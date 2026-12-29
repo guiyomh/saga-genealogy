@@ -93,6 +93,17 @@ fn post(port: u16, path: &str, key: &str, body: &[u8]) -> (u16, Value) {
     (status, serde_json::from_str(body).unwrap())
 }
 
+/// "Copy" puts the six digits in the clipboard, without the space between them.
+#[gpui::test]
+async fn the_code_is_copied(cx: &mut TestAppContext) {
+    let dir = TempDir::new("browser-copy");
+    let (workspace, mut cx) = open(cx, &dir).await;
+    let door = tools(&workspace, &cx).read_with(&cx, |t, _| t.browser.door.clone().unwrap());
+    click(&mut cx, "browser-copy");
+    let copied = cx.read_from_clipboard().and_then(|item| item.text());
+    assert_eq!(copied, door.code());
+}
+
 /// Link the browser with the code shown: the port and the key.
 fn link(workspace: &Entity<Workspace>, cx: &mut VisualTestContext) -> (u16, String) {
     assert!(cx.debug_bounds("browser-digits").is_some());

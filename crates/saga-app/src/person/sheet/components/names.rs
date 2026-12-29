@@ -9,6 +9,7 @@ use crate::person::sheet::components::layout::{edit_button, part};
 use crate::person::sheet::components::people::person_link;
 use crate::person::sheet::model::PersonSheet;
 use crate::ui::click::Navigate;
+use crate::ui::selectable::selectable;
 use crate::ui::text::{caption, linked_text, small_text, text_action};
 use crate::ui::{colors, theme};
 
@@ -64,7 +65,7 @@ pub(crate) fn render_names(
                             div()
                                 .text_color(rgb(theme::INK))
                                 .when(name.primary, |d| d.font_weight(FontWeight::SEMIBOLD))
-                                .child(name.name.clone()),
+                                .child(selectable(format!("name-{i}"), name.name.clone())),
                         )
                         .when(!detail.is_empty(), |d| {
                             d.child(

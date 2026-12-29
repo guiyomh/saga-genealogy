@@ -124,7 +124,7 @@ L'export GEDCOM de Geneanet ne donne qu'une petite image par personne, et aucun 
 **Relier l'extension à Saga, une seule fois**
 
 1. Dans Saga, ouvrez **Outils**, puis **Relier le navigateur** : un code à six chiffres s'affiche.
-2. Dans le navigateur, cliquez sur l'icône de Saga, recopiez le code et cliquez sur **Relier**.
+2. Dans le navigateur, cliquez sur l'icône de Saga, écrivez le code et cliquez sur **Relier**. **Copier**, à côté du code, vous évite de le recopier : collez-le.
 
 Tout se passe sur votre ordinateur, rien ne passe par Internet. **Ne plus relier**, au même endroit, retire un navigateur.
 

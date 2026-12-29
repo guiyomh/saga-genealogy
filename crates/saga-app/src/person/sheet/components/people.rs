@@ -8,9 +8,10 @@ use crate::i18n::tr;
 use crate::person::card::PersonCard;
 use crate::records::lines::EventLine;
 use crate::ui::click::Navigate;
+use crate::ui::selectable::{selectable, unless_selecting};
 use crate::ui::{colors, theme};
 
-/// A link to a person: their name, in the accent colour.
+/// A link to a person: their name, in the accent colour, which can be selected too.
 pub(crate) fn person_link(
     id: SharedString,
     card: &PersonCard,
@@ -24,8 +25,8 @@ pub(crate) fn person_link(
         .font_weight(FontWeight::MEDIUM)
         .cursor_pointer()
         .hover(|d| d.underline())
-        .on_click(nav(card.handle.clone()))
-        .child(card.name.clone())
+        .on_click(unless_selecting(nav(card.handle.clone())))
+        .child(selectable("name", card.name.clone()).cursor_pointer())
 }
 
 /// A link to a person with the mark of their gender before it and their years after it.
