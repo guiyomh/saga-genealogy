@@ -382,11 +382,9 @@ impl<'a> GrampsXmlWriter<'a> {
         self.g.push_str(text);
     }
 
-    /// `write_metadata`.
+    /// `write_metadata`: the media path the tree keeps. Neither the folder Saga gives to a tree without one nor that of the copies of another computer's files says anything of the tree.
     fn write_metadata(&mut self) {
-        // The folder of the copies says nothing of the tree, when it is another computer's.
-        let mediapath = self.db.get_mediapath();
-        if let Some(mediapath) = mediapath.filter(|m| !m.starts_with(saga_db::file::SHARED_MEDIA)) {
+        if let Some(mediapath) = self.db.own_mediapath() {
             self.write_line("mediapath", &mediapath, 2);
         }
     }

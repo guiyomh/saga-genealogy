@@ -240,7 +240,18 @@ The name says the person and their ID, the year, the kind of record and the ID o
 - **If you correct a name or a date**, the file keeps its name. [Tidy the files](tidy-after-import.md#tidy-the-files) brings it up to date.
 - **The files added before**, or that came with an import, stay where they are. The same tool tidies them. It also tidies the files added by someone who [works on your tree from another computer](working-together.md) or by an [AI assistant](ai-assistant.md).
 
-To choose the media folder, open the Preferences, page **This tree**, **Base media path**. Without this setting, it is your Pictures folder.
+### The media folder
+
+**Without a setting, it is the folder `Saga Media`, beside the `.saga` file of your tree.** If you copy your tree to another computer, copy this folder with it.
+
+To see it or choose another one, open the Preferences, page **This tree**, **Folder of the images and documents**. Saga writes there where your files are, and **Open the folder** shows them.
+
+When you change the folder, Saga offers to move the files there:
+
+- **Move the files** copies everything, checks the copies, then removes the files from the former folder. No file is replaced, and if a copy fails, nothing changes.
+- **Change without moving** is only for files you have already put in the new folder.
+
+**Was your tree made with Saga 0.3.3 or an older version?** Its images are in your Pictures folder. Saga still finds them, and offers to put them beside the tree when it opens. Only the files Saga made leave the Pictures folder: your own are copied, and stay there.
 
 **Do not move or rename these files yourself**: Saga would not find them any more. In **Media**, the filter **File not found** shows those that are missing.
 

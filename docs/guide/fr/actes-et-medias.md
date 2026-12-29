@@ -240,7 +240,18 @@ Le nom dit la personne et son identifiant, l'année, le type d'acte et l'identif
 - **Si vous corrigez un nom ou une date**, le fichier garde son nom. [Ranger les fichiers](ranger-apres-import.md#ranger-les-fichiers) le met à jour.
 - **Les fichiers ajoutés avant**, ou venus d'un import, restent où ils sont. Le même outil les range. Il range aussi les fichiers ajoutés par une personne qui [travaille à distance sur votre arbre](a-plusieurs.md) ou par un [assistant IA](assistant-ia.md).
 
-Pour choisir le dossier des médias, ouvrez les Préférences, page **Cet arbre**, **Chemin relatif vers les médias**. Sans ce réglage, c'est votre dossier Images.
+### Le dossier des médias
+
+**Sans réglage, c'est le dossier `Saga Media`, à côté du fichier `.saga` de votre arbre.** Si vous copiez votre arbre sur un autre ordinateur, copiez ce dossier avec lui.
+
+Pour le voir ou en choisir un autre, ouvrez les Préférences, page **Cet arbre**, **Dossier des images et documents**. Saga y écrit où sont vos fichiers, et **Ouvrir le dossier** les montre.
+
+Quand vous changez de dossier, Saga vous propose d'y déplacer les fichiers :
+
+- **Déplacer les fichiers** copie tout, vérifie les copies, puis enlève les fichiers de l'ancien dossier. Aucun fichier n'est remplacé, et si une copie échoue, rien ne change.
+- **Changer sans déplacer** convient seulement si vous avez déjà mis les fichiers dans le nouveau dossier.
+
+**Votre arbre a été créé avec Saga 0.3.3 ou une version plus ancienne ?** Ses images sont dans votre dossier Images. Saga les trouve toujours, et vous propose à l'ouverture de les mettre à côté de l'arbre. Seuls les fichiers créés par Saga quittent le dossier Images : les vôtres sont copiés, et y restent.
 
 **Ne déplacez pas et ne renommez pas ces fichiers vous-même** : Saga ne les trouverait plus. Dans **Media**, le filtre **Fichier introuvable** montre ceux qui manquent.
 

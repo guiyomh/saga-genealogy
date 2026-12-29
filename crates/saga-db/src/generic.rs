@@ -255,7 +255,7 @@ pub struct DbGeneric {
     pub(crate) since: Option<crate::combine::Since>,
     pub(crate) combined: bool,
     /// Where the media files are copied, for a tree that is on another computer.
-    media_copies: Option<String>,
+    pub(crate) media_copies: Option<String>,
     /// `self.transaction is not None`: a transaction is open.
     in_transaction: bool,
     /// The first storage error met by an operation that cannot return one (see [`note`]).
@@ -688,6 +688,7 @@ impl DbGeneric {
             |of| serde_json::json!({"of": of.to_string_lossy(), "at": crate::clock::time()}),
         );
         copy.set_metadata(AUTOBACKUP_KEY, &mark)?;
+        self.mark_copy(&mut copy)?;
         Ok(copy.close()?)
     }
 
@@ -1736,28 +1737,6 @@ impl DbGeneric {
             Some(handle) if !handle.is_empty() => self.get_from_handle::<Person>(&handle).map(Some),
             _ => Ok(None),
         }
-    }
-
-    /// `get_mediapath`; for a tree that is on another computer, where its files are copied ([`crate::file::SHARED_MEDIA`]).
-    pub fn get_mediapath(&self) -> Option<String> {
-        self.media_copies.clone().or_else(|| self.own_mediapath())
-    }
-
-    /// The tree is on another computer: its media files are copied in `dir`.
-    pub fn copy_media_to(&mut self, dir: &Path) {
-        let dir = saga_model::path::text(dir);
-        self.media_copies = Some(format!("{}{dir}", crate::file::SHARED_MEDIA));
-    }
-
-    /// The media path the tree keeps.
-    pub fn own_mediapath(&self) -> Option<String> {
-        note(&self.fault, self.storage.get_metadata("media-path"))
-            .and_then(|v| v.as_str().map(str::to_owned))
-    }
-
-    /// `set_mediapath`.
-    pub fn set_mediapath(&mut self, mediapath: Option<&str>) {
-        self.set_metadata("media-path", mediapath.map_or(Value::Null, Value::from));
     }
 
     /// `get_researcher`.

@@ -97,23 +97,26 @@ pub fn apply(db: &mut DbGeneric, media: &[Handle]) -> Result<Option<(String, usi
     if count == 0 {
         return Ok(None);
     }
-    if let Some(base) = paths.base() {
-        let mut listed = listed(db);
-        for file in sources {
-            if by_saga(&base, &file, &ids) && !listed.contains(&file) {
-                listed.push(file);
-            }
+    let roots = roots(&paths);
+    let mut listed = listed(db);
+    for file in sources {
+        let mut relative = roots.iter().filter_map(|root| file.strip_prefix(root).ok());
+        if relative.any(|relative| by_saga(relative, &ids)) && !listed.contains(&file) {
+            listed.push(file);
         }
-        list(db, &listed);
     }
+    list(db, &listed);
     Ok(Some((msg, count)))
 }
 
-/// Whether Saga wrote this file of the media folder: it is in the folder of a site, of images received or of someone's tree, or it has the name Saga gave to one of these media. Any other is the user's.
-fn by_saga(base: &Path, file: &Path, ids: &[String]) -> bool {
-    let Ok(relative) = file.strip_prefix(base) else {
-        return false;
-    };
+/// The media folder and those Saga kept the files in before, whose files a tree may still use.
+fn roots(paths: &MediaPaths) -> Vec<PathBuf> {
+    let former = paths.env.former_media().map(PathBuf::from);
+    paths.base().into_iter().chain(former).collect()
+}
+
+/// Whether Saga wrote this file, named from its media folder: it is in the folder of a site, of images received or of someone's tree, or it has the name Saga gave to one of these media. Any other is the user's.
+pub(crate) fn by_saga(relative: &Path, ids: &[String]) -> bool {
     let mut parts = relative.components();
     let (Some(Component::Normal(folder)), Some(_)) = (parts.next(), parts.next()) else {
         return false;
@@ -127,7 +130,7 @@ fn by_saga(base: &Path, file: &Path, ids: &[String]) -> bool {
         return true;
     }
     let ours = ["Records", "Photos", "Other files"];
-    let stem = file.file_stem().unwrap_or_default().to_string_lossy();
+    let stem = relative.file_stem().unwrap_or_default().to_string_lossy();
     // "… - O0456", or "… - O0456 (2)".
     let stem = match stem.rsplit_once(" (") {
         Some((before, number)) if number.trim_end_matches(')').parse::<u32>().is_ok() => before,
@@ -139,7 +142,7 @@ fn by_saga(base: &Path, file: &Path, ids: &[String]) -> bool {
             .is_some_and(|(_, id)| ids.iter().any(|own| safe_name(own) == id))
 }
 
-fn listed(db: &DbGeneric) -> Vec<PathBuf> {
+pub(crate) fn listed(db: &DbGeneric) -> Vec<PathBuf> {
     let listed = db.get_metadata(FORMER_KEY, Value::Null);
     let listed = listed.as_array().into_iter().flatten();
     listed
@@ -148,7 +151,7 @@ fn listed(db: &DbGeneric) -> Vec<PathBuf> {
         .collect()
 }
 
-fn list(db: &mut DbGeneric, files: &[PathBuf]) {
+pub(crate) fn list(db: &mut DbGeneric, files: &[PathBuf]) {
     let files: Vec<String> = files.iter().map(|file| path::text(file)).collect();
     db.set_metadata(FORMER_KEY, Value::from(files));
 }
@@ -183,12 +186,14 @@ pub fn former_folder(db: &DbGeneric) -> Option<PathBuf> {
 
 /// Put the former files in [`former_folder`], each in the folder it had: how many. None is deleted, and none takes the place of another.
 pub fn put_aside(db: &mut DbGeneric) -> Result<usize, SaveError> {
-    let (Some(base), Some(folder)) = (MediaPaths::of(db).base(), former_folder(db)) else {
+    let Some(folder) = former_folder(db) else {
         return Ok(0);
     };
+    let roots = roots(&MediaPaths::of(db));
     let mut moved = 0;
     for file in former(db) {
-        let Ok(relative) = file.strip_prefix(&base) else {
+        let place = |root: &PathBuf| Some((root.clone(), file.strip_prefix(root).ok()?));
+        let Some((base, relative)) = roots.iter().find_map(place) else {
             continue;
         };
         move_aside(&file, &folder.join(relative)).map_err(|error| SaveError::Dialog {

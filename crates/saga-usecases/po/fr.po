@@ -9490,3 +9490,119 @@ msgstr "Anciens fichiers mis de côté : %d"
 #. Saga: tidying the files
 msgid "They are in %s. Nothing was deleted."
 msgstr "Ils sont dans %s. Rien n'a été supprimé."
+
+#. Saga: the media folder
+msgid "Could not move the files"
+msgstr "Impossible de déplacer les fichiers"
+
+#. Saga: the media folder
+msgid "Another file has this name in the new folder: %s"
+msgstr "Un autre fichier porte ce nom dans le nouveau dossier : %s"
+
+#. Saga: the media folder
+msgid "The copy of this file is not whole: %s"
+msgstr "La copie de ce fichier n'est pas complète : %s"
+
+#. Saga: the media folder
+msgid "Change the media folder"
+msgstr "Changer le dossier des médias"
+
+#. Saga: the media folder
+msgid "Folder of the images and documents"
+msgstr "Dossier des images et documents"
+
+#. Saga: the media folder
+msgid "Beside the tree"
+msgstr "À côté de l'arbre"
+
+#. Saga: the media folder
+msgid "Your files are in %s"
+msgstr "Vos fichiers sont dans %s"
+
+#. Saga: the media folder
+msgid "%(count)d files are still in %(folder)s."
+msgstr "%(count)d fichiers sont encore dans %(folder)s."
+
+#. Saga: the media folder
+msgid "Move them…"
+msgstr "Les déplacer…"
+
+#. Saga: the media folder
+msgid "Open the folder"
+msgstr "Ouvrir le dossier"
+
+#. Saga: the media folder
+msgid "Leave it empty for the folder “Saga Media”, beside the file of the tree."
+msgstr "Laissez vide pour le dossier « Saga Media », à côté du fichier de l'arbre."
+
+#. Saga: the media folder
+msgid "Move the images and documents of the tree?"
+msgstr "Déplacer les images et documents de l'arbre ?"
+
+#. Saga: the media folder
+msgid "Moving the files…"
+msgstr "Déplacement des fichiers…"
+
+#. Saga: the media folder
+msgid "The files are in the new folder"
+msgstr "Les fichiers sont dans le nouveau dossier"
+
+#. Saga: the media folder
+msgid "The files were not moved"
+msgstr "Les fichiers n'ont pas été déplacés"
+
+#. Saga: the media folder
+msgid "Saga now keeps the files of a tree in a folder beside it. Those of this tree are still in the folder where it kept them before."
+msgstr "Saga range maintenant les fichiers d'un arbre dans un dossier à côté de lui. Ceux de cet arbre sont encore dans l'ancien dossier."
+
+#. Saga: the media folder
+msgid "The files of this tree are in another folder."
+msgstr "Les fichiers de cet arbre sont dans un autre dossier."
+
+#. Saga: the media folder
+msgid "Your tree changes once all the files are copied."
+msgstr "Votre arbre change quand tous les fichiers sont copiés."
+
+#. Saga: the media folder
+msgid "Files in the new folder: %d."
+msgstr "Fichiers dans le nouveau dossier : %d."
+
+#. Saga: the media folder
+msgid "%d of these files are your own originals: they are copied, and stay where they are."
+msgstr "Originaux à vous parmi ces fichiers : %d. Ils sont copiés, et restent où ils sont."
+
+#. Saga: the media folder
+msgid "Another tree that uses the same files will not find those that are moved."
+msgstr "Un autre arbre qui se sert des mêmes fichiers ne retrouvera pas ceux qui sont déplacés."
+
+#. Saga: the media folder
+msgid "Change without moving only if you have put the files in the new folder yourself."
+msgstr "Changez sans déplacer seulement si vous avez mis vous-même les fichiers dans le nouveau dossier."
+
+#. Saga: the media folder
+msgid "Nothing was changed. %s"
+msgstr "Rien n'a été changé. %s"
+
+#. Saga: the media folder
+msgid "Leave them there"
+msgstr "Les laisser là"
+
+#. Saga: the media folder
+msgid "Change without moving"
+msgstr "Changer sans déplacer"
+
+#. Saga: the media folder
+msgid "Move the files"
+msgstr "Déplacer les fichiers"
+
+#. Saga: the media folder
+msgid "Files"
+msgstr "Fichiers"
+
+#. Saga: the media folder
+msgid "Present folder"
+msgstr "Dossier actuel"
+
+#. Saga: the media folder
+msgid "New folder"
+msgstr "Nouveau dossier"

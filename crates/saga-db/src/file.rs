@@ -173,6 +173,17 @@ impl FileEnv {
     }
 }
 
+impl FileEnv {
+    /// Where Saga kept the files of the trees without a media path before [`MEDIA_FOLDER`], the latest first.
+    pub fn former_media(&self) -> impl Iterator<Item = String> {
+        let pictures = Some(&self.user_pictures).filter(|dir| !dir.is_empty());
+        pictures
+            .into_iter()
+            .chain(&self.former_data)
+            .map(|dir| abspath(dir))
+    }
+}
+
 /// The pictures directory the system names, if it does.
 #[cfg(not(windows))]
 fn system_pictures(vars: &BTreeMap<String, String>) -> Option<String> {
@@ -391,6 +402,9 @@ pub fn shared_media_file(filename: &str) -> String {
     extension.map_or_else(|| stem.clone(), |extension| format!("{stem}.{extension}"))
 }
 
+/// The media folder of a tree without a media path: this one, beside its `.saga` file. Its name does not follow the language, so that it is found again after a change.
+pub const MEDIA_FOLDER: &str = "Saga Media";
+
 /// `media_path`: the database's media directory, expanded (`save_path` is `db.get_save_path()`).
 pub fn media_path(
     db: &DbGeneric,
@@ -436,7 +450,7 @@ pub fn media_path_full(
 
 /// [`media_path_full`] for a database that is not a `DbGeneric`, with its `get_mediapath`.
 ///
-/// A deviation: Saga first kept the files of a tree without a media path in the `USER_DATA` of Gramps ([`FileEnv::former_data`]). A file missing where Gramps looks, but there, is read there, whatever the tree's media path is now.
+/// A deviation: Saga first kept the files of a tree without a media path in the `USER_DATA` of Gramps ([`FileEnv::former_data`]), then in the pictures directory, where Gramps looks for them, before it had a folder beside the tree ([`MEDIA_FOLDER`]). A file missing from the media folder, but in one of these, is read there, whatever the tree's media path is now.
 pub fn expand_media_path_full(
     mpath: Option<&str>,
     filename: &str,
@@ -454,15 +468,11 @@ pub fn expand_media_path_full(
         return Ok(filename.to_owned());
     }
     let full = join(&[&expand_media_path(mpath, save_path, env)?, filename]);
-    if !Path::new(&full).exists()
-        && let Some(former_data) = &env.former_data
-    {
-        let former = join(&[former_data, filename]);
-        if Path::new(&former).is_file() {
-            return Ok(former);
-        }
+    if Path::new(&full).exists() {
+        return Ok(full);
     }
-    Ok(full)
+    let mut former = env.former_media().map(|dir| join(&[&dir, filename]));
+    Ok(former.find(|f| Path::new(f).is_file()).unwrap_or(full))
 }
 
 fn is_executable(path: &str) -> bool {

@@ -51,6 +51,6 @@ fn settings_are_kept_in_the_tree() {
     assert_eq!(db.get_mediapath().as_deref(), Some("/pictures"));
     assert_eq!(db.name_formats, [json!([-1, "Short", "Given", true])]);
     settings::set_media_path(&mut db, None);
-    assert_eq!(db.get_mediapath(), None);
+    assert_eq!(db.own_mediapath(), None);
     db.close().unwrap();
 }

@@ -103,6 +103,7 @@ mod events;
 mod import_export;
 mod lists;
 mod media;
+mod media_folder;
 pub mod menus;
 mod merging;
 pub mod open_editor;
@@ -276,6 +277,7 @@ pub struct Workspace {
     image_batch: Option<ImageBatch>,
     /// The download of the web images (`crate::media::web_media`), and how many there were.
     pub web_batch: Option<crate::media::web_media::WebBatch>,
+    pub(crate) media_move: Option<media_folder::MediaMove>,
     pub(crate) web_batches: usize,
     /// What downloads its images; a test gives its own answers. Its pace is `image_pace`.
     pub web_request: crate::media::web_media::FetchWeb,
@@ -539,6 +541,7 @@ impl Workspace {
             exchange,
             image_batch: None,
             web_batch: None,
+            media_move: None,
             web_batches: 0,
             web_request: Arc::new(saga_net::remote_media::download),
             image_batches: 0,
@@ -709,6 +712,7 @@ impl Render for Workspace {
             .children(self.render_record_toast(cx))
             .children(self.web_search.clone())
             .children(self.preferences.clone())
+            .children(self.render_media_move(cx))
             .children(self.render_collaboration_overlay(cx))
     }
 }

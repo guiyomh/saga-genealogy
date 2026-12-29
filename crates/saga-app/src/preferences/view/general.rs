@@ -286,7 +286,7 @@ impl Preferences {
                     ))),
             ))
             .child(row(
-                tr("Base media path"),
+                tr("Folder of the images and documents"),
                 div()
                     .flex()
                     .flex_col()
@@ -317,8 +317,28 @@ impl Preferences {
                                 )
                             }),
                     )
+                    .children(tree.media_folder.as_ref().map(|folder| self.media_folder(folder, cx)))
+                    .children(tree.media_elsewhere.as_ref().map(|(count, from)| {
+                        let text = tr("%(count)d files are still in %(folder)s.")
+                            .replace("%(count)d", &count.to_string())
+                            .replace("%(folder)s", &from.display().to_string());
+                        div()
+                            .flex()
+                            .items_center()
+                            .gap_3()
+                            .child(div().flex_1().min_w_0().child(hint(text)))
+                            .when(!tree.readonly, |d| {
+                                d.child(
+                                    crate::ui::form::button("pref-media-move", tr("Move them…"), false)
+                                        .flex_none()
+                                        .on_click(cx.listener(|_, _, _, cx| {
+                                            cx.emit(PreferencesEvent::MoveMedia)
+                                        })),
+                                )
+                            })
+                    }))
                     .child(hint(tr(
-                        "Documents saved with a relative path start from this folder.",
+                        "Leave it empty for the folder “Saga Media”, beside the file of the tree.",
                     ))),
             ))
             .child(row(
@@ -328,6 +348,35 @@ impl Preferences {
                     .text_color(rgb(0x3d474f))
                     .child(format!("SQLite · {} · {size}", tree.path)),
             ))
+            .into_any_element()
+    }
+
+    /// The folder in use, which opens when it is there: the setting may be empty, or a path with variables.
+    fn media_folder(&self, folder: &std::path::Path, cx: &mut Context<Self>) -> AnyElement {
+        let path = folder.display().to_string();
+        div()
+            .id("pref-media-folder")
+            .debug_selector(|| "pref-media-folder".to_owned())
+            .flex()
+            .items_center()
+            .gap_3()
+            .child(
+                div()
+                    .flex_1()
+                    .min_w_0()
+                    .text_size(px(14.))
+                    .text_color(rgb(0x3d474f))
+                    .child(tr("Your files are in %s").replace("%s", &path)),
+            )
+            .when(folder.is_dir(), |d| {
+                d.child(
+                    crate::ui::form::button("pref-media-show", tr("Open the folder"), false)
+                        .flex_none()
+                        .on_click(
+                            cx.listener(|_, _, _, cx| cx.emit(PreferencesEvent::ShowMediaFolder)),
+                        ),
+                )
+            })
             .into_any_element()
     }
 

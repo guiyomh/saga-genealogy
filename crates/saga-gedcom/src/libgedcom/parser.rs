@@ -641,15 +641,15 @@ impl<'db> GedcomParser<'db> {
             return (true, other);
         }
         // An invalid variable in the media path raises in Gramps; Saga looks no further.
-        let Ok(mpath) =
-            saga_db::file::media_path(self.dbase, None, &saga_db::file::FileEnv::from_process())
-        else {
-            return (false, fullname);
+        let env = saga_db::file::FileEnv::from_process();
+        let kept = |name: &str| {
+            let full = saga_db::file::media_path_full(self.dbase, name, None, &env);
+            full.is_ok_and(|full| Path::new(&full).is_file())
         };
-        if Path::new(&join(&mpath, &fullname)).is_file() {
+        if kept(&fullname) {
             return (true, fullname);
         }
-        if Path::new(&join(&mpath, &base)).is_file() {
+        if kept(&base) {
             return (true, base);
         }
         (false, fullname)

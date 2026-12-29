@@ -358,6 +358,7 @@ impl Workspace {
         self.opened.clear();
         self.backed_up = (Instant::now(), tree.db.has_changed);
         self.tree = Some(tree);
+        self.offer_media_folder();
         self.share_again();
         self.open_assistant_door(cx);
         let text = self.filter.read(cx).value().to_lowercase();
