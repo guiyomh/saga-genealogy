@@ -49,6 +49,8 @@ pub enum ToolRequest {
     ReceivedRead,
     /// Compare them again, with whom the user says they are.
     ReceivedPlan(Whom),
+    /// The same, once the user said who this relative is.
+    ReceivedRelative(Handle, Whom),
     /// Add what is ticked.
     ReceivedAdd,
     /// "Compare with another tree": read it and compare it with the user's.
@@ -80,9 +82,10 @@ impl ToolRequest {
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
             ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
             ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
-            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
-                ToolId::Browser
-            }
+            ToolRequest::ReceivedRead
+            | ToolRequest::ReceivedPlan(_)
+            | ToolRequest::ReceivedRelative(..)
+            | ToolRequest::ReceivedAdd => ToolId::Browser,
             ToolRequest::CompareRead(_) | ToolRequest::CompareAgain | ToolRequest::CompareAdd => {
                 ToolId::CompareTrees
             }
@@ -110,9 +113,9 @@ impl ToolRequest {
             ToolRequest::NamesApply(..) => tr(crate::tools::model::names::NAMES_TRANSACTION),
             ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
             ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
-            ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) => {
-                tr("Looking for this person in your tree")
-            }
+            ToolRequest::ReceivedRead
+            | ToolRequest::ReceivedPlan(_)
+            | ToolRequest::ReceivedRelative(..) => tr("Looking for this person in your tree"),
             ToolRequest::ReceivedAdd => tr("Adding to your tree"),
             ToolRequest::CompareRead(_) => tr("Reading the other tree"),
             ToolRequest::CompareAgain => tr("Comparing the two trees"),

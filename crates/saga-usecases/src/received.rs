@@ -33,7 +33,7 @@ pub struct Received {
     pub with_family: bool,
 }
 
-/// Who the person sent is in the user's tree.
+/// Who the person sent, or one of their relatives, is in the user's tree.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub enum Whom {
     /// The one Saga finds, or nobody.
@@ -75,6 +75,10 @@ pub enum Does {
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Relative {
+    /// The relative, in the tree sent.
+    pub theirs: Handle,
+    /// Someone of the user's tree: who they are, who they may be, or who has their place.
+    pub mine: Option<Handle>,
     pub row: Row,
     pub does: Does,
 }
@@ -131,12 +135,35 @@ impl Received {
 
     /// Compare the person with the user's tree.
     pub fn plan(&self, mine: &DbGeneric, whom: &Whom) -> Plan {
+        self.plan_with(mine, whom, &HashMap::new())
+    }
+
+    /// The same, with whom the user says the relatives are.
+    pub fn plan_with(
+        &self,
+        mine: &DbGeneric,
+        whom: &Whom,
+        relatives: &HashMap<Handle, Whom>,
+    ) -> Plan {
         let answers = |same: Option<&Handle>, new: bool| Answers {
             same: same
                 .map(|h| (self.person.clone(), h.clone()))
                 .into_iter()
+                .chain(relatives.iter().filter_map(|(theirs, whom)| match whom {
+                    Whom::Mine(mine) => Some((theirs.clone(), mine.clone())),
+                    _ => None,
+                }))
                 .collect(),
-            new: new.then(|| self.person.clone()).into_iter().collect(),
+            new: new
+                .then(|| self.person.clone())
+                .into_iter()
+                .chain(
+                    relatives
+                        .iter()
+                        .filter(|(_, whom)| **whom == Whom::New)
+                        .map(|(theirs, _)| theirs.clone()),
+                )
+                .collect(),
             about: Some(self.person.clone()),
             ..Answers::default()
         };
@@ -177,6 +204,12 @@ impl Received {
         let family = relatives
             .into_iter()
             .map(|row| Relative {
+                theirs: row
+                    .relative
+                    .as_ref()
+                    .map(|r| r.theirs.clone())
+                    .unwrap_or_default(),
+                mine: row.relative.as_ref().and_then(|r| r.mine.clone()),
                 does: match &row.offer {
                     Offer::Take(id) => Does::Link(id.clone()),
                     Offer::Person(handle) => Does::Create(handle.clone()),
@@ -333,6 +366,55 @@ impl Plan {
     pub fn adds(&self, ticks: &Ticks) -> bool {
         self.known.is_none() || !ticks.rows.is_empty() || !ticks.people.is_empty()
     }
+}
+
+/// The people of the user's tree who cannot be a relative of `person`: themselves, and those with whom the tree would go round in a circle, as a brother taken for the father.
+pub fn cannot_be(db: &DbGeneric, person: &Handle, link: Link) -> HashSet<Handle> {
+    let read = |h: &Handle| db.get_from_handle::<Person>(h).ok();
+    let family = |h: &Handle| db.get_from_handle::<Family>(h).ok();
+    let children = |families: Vec<Handle>| -> Vec<Handle> {
+        let families = families.iter().filter_map(family);
+        families
+            .flat_map(|f| f.child_ref_list)
+            .filter_map(|r| r.r#ref)
+            .collect()
+    };
+    let mut out = HashSet::from([person.clone()]);
+    let mut queue = vec![person.clone()];
+    match link {
+        Link::Spouse => return out,
+        // The children of the family the parent would join, and all who descend from them.
+        Link::Father | Link::Mother => {
+            let main = read(person).and_then(|p| p.get_main_parents_family_handle().cloned());
+            for child in children(main.into_iter().collect()) {
+                if out.insert(child.clone()) {
+                    queue.push(child);
+                }
+            }
+            while let Some(one) = queue.pop() {
+                let families = read(&one).map(|p| p.family_list).unwrap_or_default();
+                for child in children(families) {
+                    if out.insert(child.clone()) {
+                        queue.push(child);
+                    }
+                }
+            }
+        }
+        Link::Child | Link::Sibling => {
+            while let Some(one) = queue.pop() {
+                let families = read(&one).map(|p| p.parent_family_list).unwrap_or_default();
+                for family in families.iter().filter_map(family) {
+                    let parents = [family.father_handle, family.mother_handle];
+                    for parent in parents.into_iter().flatten().filter(|h| !h.is_empty()) {
+                        if out.insert(parent.clone()) {
+                            queue.push(parent);
+                        }
+                    }
+                }
+            }
+        }
+    }
+    out
 }
 
 /// What [`keep`] did.

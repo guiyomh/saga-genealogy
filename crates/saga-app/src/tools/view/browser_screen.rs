@@ -1,24 +1,31 @@
 //! The screens of "Link the browser", a Saga addition (`port/notes.md`, M9), in the Tools section (`crate::tools::view`): the code to type in the extension, then the person it sends, beside the user's tree. `crate::tools::browser` holds what is shown.
 
 use std::path::PathBuf;
+use std::rc::Rc;
 
 use gpui::{AnyElement, Context, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb};
 use gpui_component::input::Input;
+use gpui_component::tooltip::Tooltip;
 use saga_calc::tool::comparetrees::{Offer, Row};
+use saga_db::storage::PersonListRow;
 use saga_usecases::comparetrees::source_title;
 use saga_usecases::received::{Does, Known, Relative, Whom, image};
 
 use crate::i18n::tr;
 use crate::media::thumbnails::{SIZE_NORMAL, Thumbnails};
-use crate::tools::browser::{Done, ReceivedModel, does_text, is_ticked, origin_text};
-use crate::tools::compare::{added_label, alike_text, field_label, hints, years_label};
+use crate::person::identity::Identity;
+use crate::tools::browser::{
+    Done, ReceivedModel, Say, does_text, gender_fits, is_ticked, origin_text, sayings,
+};
+use crate::tools::compare::{added_label, alike_text, field_label, hints};
 use crate::tools::components::parts::{banner, card, small};
 use crate::tools::model::ToolId;
 use crate::tools::steps::ToolRequest;
+use crate::tools::view::browser_state::Picking;
 use crate::tools::view::compare_screen::{RULE, WARNING, cell, footer, table_header, title};
 use crate::tools::view::{ToolsEvent, ToolsView, TreeInfo};
 use crate::ui::checkbox::checkbox;
-use crate::ui::form::{button, value};
+use crate::ui::form::{button, link, value};
 use crate::ui::picture::thumbnail;
 use crate::ui::text::muted;
 use crate::ui::theme;
@@ -27,14 +34,25 @@ use crate::ui::theme;
 const LISTED: usize = 50;
 
 /// One of the two answers to "What to do with this person?".
-fn choice(id: &'static str, text: String, under: String, on: bool) -> gpui::Stateful<gpui::Div> {
+fn choice(
+    id: &'static str,
+    text: String,
+    under: Vec<String>,
+    on: bool,
+) -> gpui::Stateful<gpui::Div> {
     let ring = if on { theme::ACCENT } else { 0xb9c2bd };
     div()
         .id(id)
         .debug_selector(move || id.to_owned())
         .role(Role::RadioButton)
         .aria_selected(on)
-        .aria_label(text.clone())
+        .aria_label(
+            std::iter::once(&text)
+                .chain(&under)
+                .cloned()
+                .collect::<Vec<_>>()
+                .join(". "),
+        )
         .flex()
         .items_start()
         .gap_3()
@@ -59,7 +77,7 @@ fn choice(id: &'static str, text: String, under: String, on: bool) -> gpui::Stat
             div()
                 .min_w_0()
                 .child(div().text_size(px(15.)).child(text))
-                .when(!under.is_empty(), |d| d.child(muted(under))),
+                .children(under.into_iter().map(muted)),
         )
 }
 
@@ -89,9 +107,58 @@ fn text_or_nothing(text: &str) -> gpui::Div {
     }
 }
 
-/// Why this record: the years, then what is alike.
+/// The details of a person of the user's tree, shown while the pointer is on them.
+fn details(identity: &Identity) -> gpui::Div {
+    let mut column = div()
+        .debug_selector(|| "identity-details".to_owned())
+        .flex()
+        .flex_col()
+        .gap_2()
+        .max_w(px(460.))
+        .py_1()
+        .text_size(px(13.))
+        .child(
+            div()
+                .child(
+                    div()
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(identity.name.clone()),
+                )
+                .child(muted(identity.summary())),
+        );
+    for (title, lines) in &identity.details {
+        column = column.child(
+            div()
+                .flex()
+                .gap_3()
+                .child(muted(title.clone()).w(px(90.)).flex_none())
+                .child(
+                    div()
+                        .flex_1()
+                        .min_w_0()
+                        .children(lines.iter().map(|line| div().child(line.clone()))),
+                ),
+        );
+    }
+    column
+}
+
+/// Give an element the details of a person as its tooltip.
+fn with_details(
+    element: gpui::Stateful<gpui::Div>,
+    identity: Option<Rc<Identity>>,
+) -> gpui::Stateful<gpui::Div> {
+    element.when_some(identity, |d, identity| {
+        d.tooltip(move |window, cx| {
+            let identity = Rc::clone(&identity);
+            Tooltip::element(move |_, _| details(&identity)).build(window, cx)
+        })
+    })
+}
+
+/// Why this record: what is alike.
 fn why(known: &Known) -> String {
-    let mut parts = vec![years_label(known.years), alike_text(&known.alike)];
+    let mut parts = vec![alike_text(&known.alike)];
     if !known.sure {
         parts.push(tr("Saga is not sure: check that it is the same person"));
     }
@@ -306,11 +373,23 @@ impl ToolsView {
         let mut family = div().flex().flex_col().child(table_header([
             String::new(),
             tr("Relationship"),
+            tr("In your tree"),
             tr("In the online tree"),
-            tr("What Saga will do"),
         ]));
         for (index, relative) in model.plan.family.iter().enumerate() {
             family = family.child(self.render_received_relative(model, index, relative, cx));
+            if matches!(&self.browser.picking, Some(Picking::Relative(h, _)) if *h == relative.theirs)
+            {
+                let records = self.render_received_records(Some(relative), cx);
+                family = family.child(
+                    div()
+                        .px_5()
+                        .py_3()
+                        .border_b_1()
+                        .border_color(rgb(RULE))
+                        .child(records),
+                );
+            }
         }
         let table = |id: &'static str, name: String, rows: gpui::Div| {
             card(id)
@@ -436,12 +515,22 @@ impl ToolsView {
             .gap_y_3();
         if let Some(known) = &model.offered {
             let whom = Whom::Mine(known.person.clone());
+            let identity = self.identity(&known.person, cx);
+            let mut under: Vec<String> = identity
+                .iter()
+                .flat_map(|identity| [identity.summary(), identity.parents_text()])
+                .collect();
+            under.push(why(known));
+            under.retain(|text| !text.is_empty());
             answers = answers.child(
-                choice(
-                    "received-enrich",
-                    tr("Enrich the record of %s").replace("%s", &known.name),
-                    why(known),
-                    !create,
+                with_details(
+                    choice(
+                        "received-enrich",
+                        tr("Enrich the record of %s").replace("%s", &known.name),
+                        under,
+                        !create,
+                    ),
+                    identity,
                 )
                 .on_click(cx.listener(move |this, _, _, cx| {
                     this.request(vec![ToolRequest::ReceivedPlan(whom.clone())], cx)
@@ -454,13 +543,17 @@ impl ToolsView {
             tr("Saga found nobody like them in your tree")
         };
         answers = answers.child(
-            choice("received-create", tr("Create a new person"), under, create).on_click(
-                cx.listener(|this, _, _, cx| {
-                    this.request(vec![ToolRequest::ReceivedPlan(Whom::New)], cx)
-                }),
-            ),
+            choice(
+                "received-create",
+                tr("Create a new person"),
+                vec![under],
+                create,
+            )
+            .on_click(cx.listener(|this, _, _, cx| {
+                this.request(vec![ToolRequest::ReceivedPlan(Whom::New)], cx)
+            })),
         );
-        let picking = self.browser.picking;
+        let picking = self.browser.picking == Some(Picking::Person);
         card("received-whom")
             .child(title(tr("What to do with this person?"), 18.))
             .child(
@@ -468,33 +561,46 @@ impl ToolsView {
                     button("received-pick", tr("Choose another record…"), false)
                         .debug_selector(|| "received-pick".to_owned())
                         .flex_none()
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.browser.picking = !this.browser.picking;
-                            if this.browser.picking {
+                        .on_click(cx.listener(move |this, _, window, cx| {
+                            if picking {
+                                this.browser.picking = None;
+                            } else {
+                                this.browser.picking = Some(Picking::Person);
                                 let filter = this.browser.filter.clone();
-                                filter.update(cx, |state, cx| state.focus(window, cx));
+                                filter.update(cx, |state, cx| {
+                                    state.set_value(String::new(), window, cx);
+                                    state.focus(window, cx);
+                                });
                             }
                             cx.notify();
                         })),
                 ),
             )
-            .when(picking, |d| d.child(self.render_received_records(cx)))
+            .when(picking, |d| d.child(self.render_received_records(None, cx)))
     }
 
-    /// The records of the tree, to say which one the person is.
-    fn render_received_records(&self, cx: &mut Context<Self>) -> gpui::Div {
+    /// The records of the tree, to say which one the person is, or this relative.
+    fn render_received_records(
+        &self,
+        relative: Option<&Relative>,
+        cx: &mut Context<Self>,
+    ) -> gpui::Div {
+        let may_be = |row: &PersonListRow| {
+            let fits = relative.is_none_or(|relative| gender_fits(relative, row.gender));
+            match &self.browser.picking {
+                Some(Picking::Relative(_, excluded)) => fits && !excluded.contains(&row.handle),
+                _ => fits,
+            }
+        };
         let filter = value(&self.browser.filter, cx).to_lowercase();
         let people: Vec<(String, String)> = self
             .tree
             .tree(cx)
             .into_iter()
             .flat_map(|tree| &tree.people)
-            .filter(|row| row.matches(&filter))
+            .filter(|row| row.matches(&filter) && may_be(&row.row))
             .take(LISTED)
-            .map(|row| {
-                let text = format!("{} · {}", row.label, row.row.saga_id);
-                (row.row.handle.clone(), text)
-            })
+            .map(|row| (row.row.handle.clone(), row.label.clone()))
             .collect();
         let mut list = div()
             .id("received-records")
@@ -502,24 +608,43 @@ impl ToolsView {
             .flex_col()
             .max_h(px(260.))
             .overflow_y_scroll();
-        for (index, (handle, text)) in people.into_iter().enumerate() {
-            list = list.child(
+        if people.is_empty() {
+            list = list.child(muted(tr("Nobody in your tree matches.")));
+        }
+        for (index, (handle, label)) in people.into_iter().enumerate() {
+            let whom = Whom::Mine(handle.clone());
+            let request = match relative {
+                Some(relative) => ToolRequest::ReceivedRelative(relative.theirs.clone(), whom),
+                None => ToolRequest::ReceivedPlan(whom),
+            };
+            let identity = self.identity(&handle, cx);
+            let (text, parents) = identity.as_ref().map_or_else(
+                || (label.clone(), String::new()),
+                |identity| {
+                    let text = format!("{label} · {}", identity.summary());
+                    (text, identity.parents_text())
+                },
+            );
+            let row = with_details(
                 div()
                     .id(SharedString::from(format!("received-record-{index}")))
-                    .debug_selector(move || format!("received-record-{index}"))
-                    .role(Role::Button)
-                    .aria_label(text.clone())
+                    .debug_selector(move || format!("received-record-{index}")),
+                identity,
+            );
+            list = list.child(
+                row.role(Role::Button)
+                    .aria_label(format!("{text}. {parents}"))
                     .px_2()
                     .py_1()
                     .rounded(px(6.))
                     .text_size(px(14.))
                     .cursor_pointer()
                     .hover(|d| d.bg(rgb(theme::HOVER)))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        let whom = Whom::Mine(handle.clone());
-                        this.request(vec![ToolRequest::ReceivedPlan(whom)], cx)
-                    }))
-                    .child(text),
+                    .on_click(
+                        cx.listener(move |this, _, _, cx| this.request(vec![request.clone()], cx)),
+                    )
+                    .child(text)
+                    .child(muted(parents)),
             );
         }
         div()
@@ -600,6 +725,21 @@ impl ToolsView {
             Does::Create(person) => model.ticks.people.contains(person),
             _ => false,
         };
+        let mine = match relative
+            .mine
+            .as_ref()
+            .and_then(|handle| self.identity(handle, cx))
+        {
+            Some(identity) => cell(2).child(with_details(
+                div()
+                    .id(SharedString::from(format!("received-mine-{index}")))
+                    .debug_selector(move || format!("received-mine-{index}"))
+                    .child(identity.name.clone())
+                    .child(muted(identity.summary())),
+                Some(identity),
+            )),
+            None => text_or_nothing(""),
+        };
         let tick = matches!(relative.does, Does::Link(_) | Does::Create(_)).then(|| {
             let does = relative.does.clone();
             checkbox(format!("received-relative-{index}"), String::new(), on)
@@ -616,13 +756,43 @@ impl ToolsView {
                     )
                 }))
         });
+        let mut says = div().flex().flex_wrap().gap_x_4().gap_y_1().pt_1();
+        for say in sayings(&relative.does) {
+            let theirs = relative.theirs.clone();
+            let is = |whom: Whom| ToolRequest::ReceivedRelative(theirs.clone(), whom);
+            let (id, text, request) = match say {
+                Say::Same => match &relative.mine {
+                    Some(mine) => (
+                        "same",
+                        tr("They are the same person"),
+                        Some(is(Whom::Mine(mine.clone()))),
+                    ),
+                    None => continue,
+                },
+                Say::New => ("new", tr("Create their record"), Some(is(Whom::New))),
+                Say::Choose => ("choose", tr("Choose in your tree…"), None),
+            };
+            let id = format!("received-{id}-{index}");
+            let selector = id.clone();
+            says = says.child(
+                link(id, text)
+                    .debug_selector(move || selector.clone())
+                    .on_click(cx.listener(move |this, _, window, cx| match &request {
+                        Some(request) => this.request(vec![request.clone()], cx),
+                        None => this.pick_relative(&theirs, window, cx),
+                    })),
+            );
+        }
         line([
             cell(0).pt(px(2.)).flex().justify_center().children(tick),
             cell(1)
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(field_label(&relative.row.field)),
-            text_or_nothing(&relative.row.theirs),
-            cell(3).child(does_text(&relative.does, on)),
+            mine,
+            cell(3)
+                .child(relative.row.theirs.clone())
+                .child(muted(does_text(&relative.does, on)))
+                .child(says),
         ])
     }
 }

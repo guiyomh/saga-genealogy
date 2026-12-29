@@ -2,17 +2,20 @@
 //!
 //! The door is open from the start only when a browser has a key, and otherwise once the user opens the screen. It answers the extension on threads of its own, from a copy of the tree in memory: the window does not wait. The people sent wait in a queue, and are shown one at a time.
 
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
-use saga_calc::tool::comparetrees::{Category, Offer, Row, RowId};
+use saga_calc::tool::comparetrees::{Category, Field, Link, Offer, Row, RowId};
 use saga_model::baseobj::Handle;
-use saga_model::person::Person;
+use saga_model::person::{Gender, Person};
 use saga_net::browser::{Browser, Call};
 use saga_net::secret_file;
 use saga_usecases::comparetrees::{Added, of_name};
-use saga_usecases::received::{Does, Known, Plan, Received, Ticks, Whom, images_there};
+use saga_usecases::received::{
+    Does, Known, Plan, Received, Relative, Ticks, Whom, cannot_be, images_there,
+};
 use serde_json::{Value, json};
 
 use crate::failure::Failure;
@@ -37,6 +40,8 @@ pub struct ReceivedModel {
     /// The person of the tree the user may enrich, kept while "Create" is chosen.
     pub offered: Option<Known>,
     pub(crate) whom: Whom,
+    /// Whom the user says the relatives are.
+    relatives: HashMap<Handle, Whom>,
     pub(crate) stale: bool,
 }
 
@@ -161,6 +166,7 @@ impl ReceivedModel {
             ticks: plan.ticks(received.with_family),
             offered: plan.known.clone(),
             whom: Whom::Guess,
+            relatives: HashMap::new(),
             stale: false,
             received,
             plan,
@@ -169,8 +175,21 @@ impl ReceivedModel {
 
     /// The user says who the person is.
     pub(crate) fn compared(&mut self, tree: &Tree, whom: Whom) {
-        let same = whom == self.whom;
-        let plan = self.received.plan(&tree.db, &whom);
+        let known = self.plan.known.as_ref();
+        let same = match &whom {
+            Whom::Mine(person) => known.is_some_and(|k| k.person == *person),
+            Whom::New => known.is_none(),
+            Whom::Guess => self.whom == Whom::Guess,
+        };
+        if !same {
+            self.relatives.clear();
+        }
+        // Someone chosen may have been deleted since.
+        self.relatives.retain(|_, whom| match whom {
+            Whom::Mine(person) => tree.db.get_person_from_handle(person).is_ok(),
+            _ => true,
+        });
+        let plan = self.received.plan_with(&tree.db, &whom, &self.relatives);
         let mut ticks = plan.ticks(self.received.with_family);
         if same {
             // The tree changed: what the user ticked and unticked stays so, if it is still offered.
@@ -188,12 +207,84 @@ impl ReceivedModel {
         (self.plan, self.ticks, self.whom, self.stale) = (plan, ticks, whom, false);
     }
 
+    /// The user says who a relative is; what Saga then offers for them is ticked.
+    pub(crate) fn relative_is(&mut self, tree: &Tree, theirs: Handle, whom: Whom) {
+        self.relatives.insert(theirs.clone(), whom);
+        // Who the relatives are must not change who the person is.
+        let person = match &self.plan.known {
+            Some(known) => Whom::Mine(known.person.clone()),
+            None => Whom::New,
+        };
+        self.compared(tree, person);
+        let relative = self.plan.family.iter().find(|r| r.theirs == theirs);
+        match relative.map(|r| &r.does) {
+            Some(Does::Link(id)) => {
+                self.ticks.rows.insert(id.clone());
+            }
+            Some(Does::Create(person)) => {
+                self.ticks.people.insert(person.clone());
+            }
+            _ => {}
+        }
+    }
+
+    /// The people of the tree who cannot be this relative: those with whom the tree would go round in a circle, and those who have another place in the family.
+    pub(crate) fn excluded(&self, tree: &Tree, relative: &Relative) -> HashSet<Handle> {
+        let mut out = match (&self.plan.known, &relative.row.field) {
+            (Some(known), Field::Relative(link, _)) => cannot_be(&tree.db, &known.person, *link),
+            _ => HashSet::new(),
+        };
+        let others = self
+            .plan
+            .family
+            .iter()
+            .filter(|r| r.theirs != relative.theirs);
+        out.extend(
+            others
+                .filter(|r| matches!(r.does, Does::Linked | Does::Link(_) | Does::LinkNew))
+                .filter_map(|r| r.mine.clone()),
+        );
+        out
+    }
+
     pub fn toggle_row(&mut self, id: RowId) {
         flip(&mut self.ticks.rows, id);
     }
 
     pub fn toggle_person(&mut self, person: Handle) {
         flip(&mut self.ticks.people, person);
+    }
+}
+
+/// What the user may say of a relative, beside the tick.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Say {
+    /// They are the person shown.
+    Same,
+    /// They are to be created.
+    New,
+    /// They are someone else of the tree, to choose.
+    Choose,
+}
+
+pub(crate) fn sayings(does: &Does) -> &'static [Say] {
+    match does {
+        Does::Unsure => &[Say::Same, Say::New, Say::Choose],
+        Does::Create(_) => &[Say::Choose],
+        Does::Link(_) | Does::LinkNew => &[Say::New, Say::Choose],
+        // Their place is taken: it is changed on the sheet.
+        Does::Linked | Does::Other => &[],
+    }
+}
+
+/// Whether someone of this gender may be the relative.
+pub(crate) fn gender_fits(relative: &Relative, gender: Gender) -> bool {
+    let known = |gender| gender == Person::MALE || gender == Person::FEMALE;
+    match relative.row.field {
+        Field::Relative(Link::Father, _) => gender != Person::FEMALE,
+        Field::Relative(Link::Mother, _) => gender != Person::MALE,
+        Field::Relative(_, theirs) => !known(theirs) || !known(gender) || theirs == gender,
+        _ => true,
     }
 }
 
@@ -206,9 +297,7 @@ pub(crate) fn does_text(does: &Does, ticked: bool) -> String {
         Does::Create(_) if ticked => "Create their record and link it",
         Does::Link(_) | Does::Create(_) => "Nothing: not ticked",
         Does::Other => "Nothing: someone else is there in your tree",
-        Does::Unsure => {
-            "Nothing yet: someone like them is in your tree. Send their own page to decide."
-        }
+        Does::Unsure => "Nothing yet: someone like them is in your tree. Say who they are.",
     })
 }
 

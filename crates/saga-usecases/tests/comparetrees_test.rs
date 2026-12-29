@@ -380,3 +380,45 @@ fn compares_a_large_tree_quickly() {
         println!("{side:#?}");
     }
 }
+
+/// Two authors write the wife's name each their way: beside the same husband, with the same years, she is one person; without years, the user is asked.
+#[test]
+fn a_relative_written_another_way_is_recognised() {
+    let dir = TempDir::new("compare-spelling");
+    let tree = |name: &str, wife: &str, years: (&str, &str)| {
+        let event = |tag: &str, year: &str| match year {
+            "" => String::new(),
+            year => format!("1 {tag}\n2 DATE {year}\n"),
+        };
+        let text = format!(
+            "0 HEAD\n1 SOUR SAGA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 SUBM @S@\n0 @S@ SUBM\n1 NAME Saga\n\
+             0 @I1@ INDI\n1 NAME Luc /Durand/\n1 SEX M\n1 BIRT\n2 DATE 1765\n1 DEAT\n2 DATE 1834\n1 FAMS @F1@\n\
+             0 @I2@ INDI\n1 NAME {wife}\n1 SEX F\n{}{}1 FAMS @F1@\n\
+             0 @F1@ FAM\n1 HUSB @I1@\n1 WIFE @I2@\n0 TRLR\n",
+            event("BIRT", years.0),
+            event("DEAT", years.1),
+        );
+        let path = dir.file(name);
+        std::fs::write(&path, text).unwrap();
+        read(&path, None, Box::new(NoUser)).unwrap()
+    };
+    let found = |theirs: &OtherTree, mine: &OtherTree| {
+        let found = theirs.compare(&mine.db, &Answers::default());
+        (found.pairs.len(), found.absent.len(), found.doubts.len())
+    };
+    let years = ("1773", "1809");
+    let mine = tree("mine.ged", "Rose-Marie /Lambert/", years);
+    // A hyphen and a letter less.
+    let theirs = tree("letter.ged", "Rose Marie /Lamber/", years);
+    assert_eq!(found(&theirs, &mine), (2, 0, 0));
+    let theirs = tree("undated.ged", "Rose Marie /Lamber/", ("", ""));
+    assert_eq!(found(&theirs, &mine), (1, 0, 1));
+    // One sound, more letters apart.
+    let theirs = tree("sound.ged", "Rose Marie /Lambertaud/", years);
+    assert_eq!(found(&theirs, &mine), (2, 0, 0));
+    // Another name, or other years: another wife.
+    let theirs = tree("name.ged", "Rose Marie /Lanvin/", years);
+    assert_eq!(found(&theirs, &mine), (1, 1, 0));
+    let theirs = tree("years.ged", "Rose Marie /Lamber/", ("1790", "1850"));
+    assert_eq!(found(&theirs, &mine), (1, 1, 0));
+}

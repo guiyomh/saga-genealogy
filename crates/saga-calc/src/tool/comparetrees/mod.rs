@@ -188,8 +188,18 @@ pub struct Row {
     /// A link to an image, not a file.
     pub is_link: bool,
     pub offer: Offer,
+    /// For a relative, who they are.
+    pub relative: Option<Relative>,
     /// Whether it is ticked at first.
     pub default: bool,
+}
+
+/// The person of theirs a line about a relative names.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Relative {
+    pub theirs: Handle,
+    /// Someone of the user's tree: who they are, who they may be, or who has their place.
+    pub mine: Option<Handle>,
 }
 
 /// What tells that a person of theirs is one of the user's.
@@ -386,16 +396,22 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
     found
         .pairs
         .sort_by_cached_key(|theirs, _| their_people.get_index_of(theirs));
-    let waiting: HashSet<Handle> = found
-        .doubts
+    // The people to ask about, with the one of the user's tree they may be.
+    let waiting: HashMap<Handle, Option<Handle>> = answers
+        .unknown
         .iter()
-        .map(|(theirs, _)| theirs.clone())
-        .chain(answers.unknown.iter().cloned())
+        .map(|theirs| (theirs.clone(), None))
+        .chain(
+            found
+                .doubts
+                .iter()
+                .map(|(theirs, mine)| (theirs.clone(), Some(mine.clone()))),
+        )
         .collect();
     // The people around those of both trees, step by step.
     let mut order: IndexMap<Handle, Option<(Link, Handle)>> = IndexMap::new();
     let about = answers.about.as_ref();
-    let alone = about.filter(|h| !found.pairs.contains_key(*h) && !waiting.contains(*h));
+    let alone = about.filter(|h| !found.pairs.contains_key(*h) && !waiting.contains_key(*h));
     let mut queue: VecDeque<Handle> = found.pairs.keys().chain(alone).cloned().collect();
     while let Some(base) = queue.pop_front() {
         if alone == Some(&base) && !order.contains_key(&base) {
@@ -413,7 +429,7 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
             });
             if taken
                 || found.pairs.contains_key(handle)
-                || waiting.contains(handle)
+                || waiting.contains_key(handle)
                 || order.contains_key(handle)
                 || !their_people.contains_key(handle)
             {

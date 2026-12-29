@@ -16,6 +16,7 @@ use saga_app::tools::view::ToolsView;
 use saga_db::DbGeneric;
 use saga_db::user::NoUser;
 use saga_usecases::exchange;
+use saga_usecases::received::Does;
 use serde_json::{Value, json};
 
 fn data(name: &str) -> PathBuf {
@@ -160,6 +161,85 @@ async fn someone_of_the_tree_is_enriched_and_taken_back(cx: &mut TestAppContext)
     click(&mut cx, "browser-undo");
     assert_eq!(people(&workspace, &cx), before);
     assert!(tools.read_with(&cx, |t, _| t.browser.done.is_none()));
+}
+
+/// Two people of the tree are named Jean Durand: what is written of them, and their details under the pointer, tell which one is meant.
+#[gpui::test]
+async fn a_namesake_is_told_from_the_person(cx: &mut TestAppContext) {
+    let dir = TempDir::new("browser-namesake");
+    let (workspace, mut cx) = open(cx, &dir).await;
+    let (port, key) = link(&workspace, &mut cx);
+    let jean = std::fs::read(data("geneanet-jean.tar")).unwrap();
+    assert_eq!(post(port, "/person", &key, &jean).0, 200);
+    wait(&mut cx);
+    let tools = tools(&workspace, &cx);
+    let offered = tools.read_with(&cx, |t, _| {
+        let model = t.browser.model.as_ref().unwrap();
+        model.offered.clone().unwrap().person
+    });
+    let told = |handle: &str, cx: &VisualTestContext| {
+        tools.read_with(cx, |t, cx| {
+            let identity = t.identity(handle, cx).unwrap();
+            (identity.summary(), identity.parents_text())
+        })
+    };
+    let paul = "Parents: Paul Durand".to_owned();
+    assert_eq!(
+        told(&offered, &cx),
+        ("I0001 · 1872–?".to_owned(), paul.clone())
+    );
+    let other = workspace.read_with(&cx, |ws, _| {
+        let people = &ws.tree().unwrap().people;
+        let other = people.iter().find(|p| p.row.saga_id == "I0002");
+        other.unwrap().row.handle.clone()
+    });
+    assert_eq!(
+        told(&other, &cx),
+        ("I0002 · 1920–?".to_owned(), "Parents unknown".to_owned())
+    );
+
+    let point = |name: &'static str, cx: &mut VisualTestContext| {
+        let at = cx.debug_bounds(name).unwrap().center();
+        cx.simulate_mouse_move(at, None, Modifiers::none());
+        wait(cx);
+        cx.debug_bounds("identity-details").is_some()
+    };
+    assert!(!point("received-create", &mut cx));
+    assert!(point("received-enrich", &mut cx));
+    // His father, whom the tree has, is told beside the father of the online tree; it has no mother.
+    assert!(point("received-mine-0", &mut cx));
+    assert!(cx.debug_bounds("received-mine-1").is_none());
+    let mother = |cx: &VisualTestContext| {
+        tools.read_with(cx, |t, _| {
+            let model = t.browser.model.as_ref().unwrap();
+            let mother = &model.plan.family[1];
+            let ticked = matches!(&mother.does, Does::Link(id) if model.ticks.rows.contains(id));
+            (mother.mine.clone(), mother.does.clone(), ticked)
+        })
+    };
+    assert!(matches!(mother(&cx), (None, Does::Create(_), _)));
+    // His mother is in the tree under another name: the user finds her there.
+    click(&mut cx, "received-choose-1");
+    assert!(cx.debug_bounds("received-record-0").is_some());
+    click(&mut cx, "received-record-0");
+    let (chosen, _, ticked) = mother(&cx);
+    let chosen = tools.read_with(&cx, |t, cx| t.identity(&chosen.unwrap(), cx).unwrap());
+    assert!(ticked);
+    // A woman, and not his wife, who has her place already.
+    assert_eq!(chosen.name, "Zoé Durand");
+    // Then changes their mind.
+    click(&mut cx, "received-new-1");
+    assert!(matches!(mother(&cx), (None, Does::Create(_), _)));
+    click(&mut cx, "received-pick");
+    assert!(point("received-record-0", &mut cx));
+
+    // The Sosa number comes with the home person.
+    workspace.update_in(&mut cx, |ws, _, cx| ws.set_home_person(&offered, cx));
+    cx.run_until_parked();
+    assert_eq!(
+        told(&offered, &cx),
+        ("I0001 · Sosa 1 · 1872–?".to_owned(), paul)
+    );
 }
 
 #[gpui::test]

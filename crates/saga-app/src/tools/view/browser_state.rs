@@ -1,13 +1,17 @@
 //! The Tools section: the state of "Link the browser", which looks at what the browser sent and runs the steps of the tool. `crate::tools::browser` holds the people sent.
 
-use std::collections::VecDeque;
+use std::cell::RefCell;
+use std::collections::{HashSet, VecDeque};
 use std::path::PathBuf;
+use std::rc::Rc;
 use std::sync::mpsc::{Receiver, channel};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use gpui::{Context, Entity, Window};
+use gpui::{App, Context, Entity, Window};
 use gpui_component::input::InputState;
+use saga_model::baseobj::Handle;
+use saga_model::surnamebase::SurnameBase;
 use saga_net::browser;
 use saga_net::browser::{Browser, Door};
 use saga_usecases::edit::SaveError;
@@ -15,6 +19,7 @@ use saga_usecases::received::{Kept, Received, Whom, keep};
 
 use crate::failure::Failure;
 use crate::i18n::tr;
+use crate::person::identity::{Identities, Identity};
 use crate::session::Tree;
 use crate::tools::browser::{Done, Event, OpenTree, ReceivedModel, answer, load, save, store};
 use crate::tools::model::ToolId;
@@ -24,6 +29,15 @@ use crate::ui::form::text_input;
 
 /// Between two looks at what the browser sent.
 pub(crate) const POLL: Duration = Duration::from_millis(200);
+
+/// Whom the user looks for in their tree.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) enum Picking {
+    /// The record to enrich.
+    Person,
+    /// This relative, who cannot be one of these people.
+    Relative(Handle, HashSet<Handle>),
+}
 
 /// The state of the tool.
 pub struct BrowserState {
@@ -41,9 +55,11 @@ pub struct BrowserState {
     pub done: Option<Done>,
     /// The next change of the tree is that of `done`.
     just_added: bool,
-    /// The user looks for the record to enrich.
-    pub picking: bool,
+    /// Whom the user looks for in their tree.
+    pub(crate) picking: Option<Picking>,
     pub filter: Entity<InputState>,
+    /// The people of the tree shown, with what tells them from others of the same name.
+    identities: RefCell<Identities>,
 }
 
 impl Drop for BrowserState {
@@ -67,8 +83,9 @@ impl BrowserState {
             model: None,
             done: None,
             just_added: false,
-            picking: false,
+            picking: None,
             filter: text_input(window, cx, "", tr("Filter by name or ID")),
+            identities: RefCell::default(),
         };
         let browsers = load(&state.store);
         if !browsers.is_empty() {
@@ -116,13 +133,15 @@ impl BrowserState {
 
     /// Another tree is open. The people sent and not looked at yet wait for it.
     pub fn reset(&mut self) {
+        self.identities.get_mut().clear();
         self.model = None;
         self.done = None;
-        self.picking = false;
+        self.picking = None;
     }
 
     /// Whether there is a person to compare again.
     pub fn tree_changed(&mut self) -> bool {
+        self.identities.get_mut().clear();
         if !std::mem::take(&mut self.just_added) {
             self.done = None;
         }
@@ -141,6 +160,12 @@ impl BrowserState {
 }
 
 impl ToolsView {
+    /// What tells a person of the user's tree from others of the same name.
+    pub fn identity(&self, handle: &str, cx: &App) -> Option<Rc<Identity>> {
+        let tree = self.tree.tree(cx)?;
+        self.browser.identities.borrow_mut().get(&tree.db, handle)
+    }
+
     /// Look at what the browser sent, and show the next person when nobody is shown.
     fn follow_browser(&mut self, cx: &mut Context<Self>) {
         let open = self.tree.tree(cx);
@@ -197,6 +222,51 @@ impl ToolsView {
         cx.notify();
     }
 
+    /// Look for a relative in the tree, among the people of their name when it has some.
+    pub(crate) fn pick_relative(
+        &mut self,
+        theirs: &Handle,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if matches!(&self.browser.picking, Some(Picking::Relative(h, _)) if h == theirs) {
+            self.browser.picking = None;
+            return cx.notify();
+        }
+        let Some(tree) = self.tree.tree(cx) else {
+            return;
+        };
+        let Some(model) = &self.browser.model else {
+            return;
+        };
+        let Some(relative) = model.plan.family.iter().find(|r| r.theirs == *theirs) else {
+            return;
+        };
+        let excluded = model.excluded(tree, relative);
+        let person = model
+            .received
+            .theirs
+            .db
+            .get_person_from_handle(theirs)
+            .unwrap_or_default();
+        let name = person.get_primary_name();
+        let given = name.get_first_name().split([' ', '-']).next();
+        let surname = name.get_surname();
+        let text = [format!("{} {surname}", given.unwrap_or_default()), surname]
+            .into_iter()
+            .find(|text| {
+                let mut people = tree.people.iter();
+                people.any(|row| !excluded.contains(&row.row.handle) && row.matches(text))
+            })
+            .unwrap_or_default();
+        self.browser.picking = Some(Picking::Relative(theirs.clone(), excluded));
+        self.browser.filter.clone().update(cx, |state, cx| {
+            state.set_value(text, window, cx);
+            state.focus(window, cx);
+        });
+        cx.notify();
+    }
+
     /// "Do not keep anything": the next person, if one waits.
     pub(crate) fn drop_received(&mut self, cx: &mut Context<Self>) {
         self.browser.reset();
@@ -220,14 +290,21 @@ impl ToolsView {
                 let received = Received::read(bytes);
                 let received = received.map_err(|e| Failure(crate::tools::compare::failure(&e)))?;
                 state.model = Some(ReceivedModel::new(received, tree));
-                state.picking = false;
+                state.picking = None;
+                Ok(None)
+            }
+            ToolRequest::ReceivedRelative(theirs, whom) => {
+                if let Some(model) = &mut state.model {
+                    model.relative_is(tree, theirs.clone(), whom.clone());
+                }
+                state.picking = None;
                 Ok(None)
             }
             ToolRequest::ReceivedPlan(whom) => {
                 if let Some(model) = &mut state.model {
                     model.compared(tree, whom.clone());
                 }
-                state.picking = false;
+                state.picking = None;
                 Ok(None)
             }
             _ => {

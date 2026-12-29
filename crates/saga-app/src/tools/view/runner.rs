@@ -282,7 +282,10 @@ pub(crate) fn run(
                 Err(error) => fail(view, format!("{error:?}"), cx),
             }
         }
-        ToolRequest::ReceivedRead | ToolRequest::ReceivedPlan(_) | ToolRequest::ReceivedAdd => {
+        ToolRequest::ReceivedRead
+        | ToolRequest::ReceivedPlan(_)
+        | ToolRequest::ReceivedRelative(..)
+        | ToolRequest::ReceivedAdd => {
             match view.update(cx, |v, cx| v.run_received(tree, &request, cx)) {
                 Ok(changed) => outcome.changed = changed,
                 Err(Failure(error)) => fail(view, error, cx),

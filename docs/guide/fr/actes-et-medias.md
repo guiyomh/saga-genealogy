@@ -115,7 +115,7 @@ Tout se passe sur votre ordinateur, rien ne passe par Internet. **Ne plus relier
 1. Ouvrez votre arbre dans Saga. Dans l'arbre en ligne, ouvrez la fiche d'une personne, ou cliquez sur elle dans la vue **Arbre**.
 2. Cliquez sur l'icône de Saga. L'extension dit si la personne est déjà dans votre arbre, et ce que cette source en dit de plus. Quand votre arbre dit déjà tout, elle vous le dit et ne propose rien.
 3. Cliquez sur **Enrichir sa fiche dans Saga** ou **Créer sa fiche dans Saga**.
-4. Dans Saga, vérifiez de qui il s'agit : **Choisir une autre fiche…** corrige une erreur. Cochez ce que vous reprenez, et parmi sa famille les personnes à créer.
+4. Dans Saga, vérifiez de qui il s'agit : sous le nom, Saga écrit l'identifiant de la fiche, son numéro Sosa, ses années et ses parents. Laissez le pointeur dessus pour voir aussi ses dates et lieux, son métier, ses conjoints et ses enfants. **Choisir une autre fiche…** corrige une erreur, et donne les mêmes détails pour chaque personne. Cochez ce que vous reprenez, et parmi sa famille les personnes à créer. En face de chaque proche, **Chez vous** montre qui il est dans votre arbre ; si Saga hésite ou se trompe, cliquez sur **C'est la même personne**, **Créer sa fiche** ou **Choisir dans votre arbre…**.
 5. Cliquez sur **Enrichir la fiche** ou **Créer la personne**. Rien n'est écrit avant. **Annuler l'ajout** reprend tout. Si vous avez refusé et changez d'avis, cliquez sur **Envoyer à nouveau** dans l'extension.
 
 Saga lit les fiches écrites en français et en anglais. Dans une autre langue, une fiche ne donne que les dates de naissance et de décès : passez par la vue **Arbre**.

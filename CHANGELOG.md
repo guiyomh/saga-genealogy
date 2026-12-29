@@ -6,6 +6,10 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **You know who is meant before you enrich a record.** When your browser sends a person, Saga writes the ID, the Sosa number, the years and the parents of the record it proposes. Leave the pointer on it to see the dates and places, the occupation, the spouses and the children. **Choose another record…** gives the same details, to tell apart two people of the same name.
+- In the same window, **Their family** follows the order of the table above: **In your tree**, then **In the online tree**. You see which person of your tree matches each parent, spouse or child; what Saga will do is written underneath.
+- **You say who each relative is.** When Saga hesitates, you answer on the line itself: **They are the same person**, **Create their record** or **Choose in your tree…**, without having to send their page.
+- Saga recognises a relative whose name is written a little differently: "Rose Marie Lamber" and "Rose-Marie Lambert", married to the same person and born the same year, no longer make two records. Without years to be sure, it asks you.
 - **The search of the departmental archives opens already filled in for 23 departments**, in place of the Loire-Atlantique alone: the commune, the kind of record and the years are there, written as each site expects them. The outdated addresses of the Doubs, the Jura, the Marne, the Mayenne, the Meuse and the Hauts-de-Seine are corrected. The addresses you changed in the Preferences stay yours.
 - **Saga looks for its new versions at each start**, as soon as it opens, then once a day while it stays open. Until now it asked once a day at most, and could stay silent about a version just out. If you had refused, nothing changes: Saga asks nothing of anyone.
 - **The window of the start closes as soon as Saga is ready**, in place of staying three seconds in every case. It looks for a new version first, if you agreed to it, says what it found, then opens your tree. Without a connection, Saga opens all the same.

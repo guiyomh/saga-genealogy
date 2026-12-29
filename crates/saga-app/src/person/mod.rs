@@ -4,6 +4,7 @@ pub mod association_form;
 pub mod card;
 pub mod history;
 pub mod home_link;
+pub mod identity;
 pub mod libformatting;
 pub mod life;
 pub mod name_form;

@@ -1,6 +1,6 @@
 //! "Link with the home person" on the person sheet: how the person is related to the home person of the tree, and everyone from one to the other (a Saga addition, the user's design of 2026-12-25; `port/notes.md`, M9). The words are those of Gramps' relationship calculator (gramps/gen/relationship.py). For someone who is not a direct ancestor, the list goes up to the common ancestor, then down to the home person.
 
-use std::collections::{HashSet, VecDeque};
+use std::collections::{HashMap, VecDeque};
 
 use saga_calc::ReadDb;
 use saga_calc::relationship::{
@@ -259,16 +259,22 @@ pub fn link(
     }
 }
 
-/// The Sosa number of `target` among the ancestors of `home` (1 for `home`, 2n for the father and 2n + 1 for the mother of n, through the main parents' family), the smallest when it occurs several times; `None` when `target` is not an ancestor, or beyond 120 generations.
-pub fn sosa_number(db: &dyn ReadDb, home: &Person, target: &str) -> Option<u128> {
+/// The Sosa numbers of the ancestors of `home`, from the closest to the farthest, until `found` says to stop: 1 for `home`, 2n for the father and 2n + 1 for the mother of n, through the main parents' family; the smallest when someone occurs several times. Nothing beyond 120 generations.
+fn walk(db: &dyn ReadDb, home: &Person, found: &dyn Fn(&str) -> bool) -> HashMap<Handle, u128> {
+    let mut numbers = HashMap::new();
     let mut queue = VecDeque::from([(home.clone(), 1u128)]);
-    let mut seen = HashSet::new();
     while let Some((person, number)) = queue.pop_front() {
         let handle = person.handle.clone().unwrap_or_default();
-        if handle == target {
-            return Some(number);
+        // The numbers grow along the queue: those of a second occurrence, and of the ancestors above it, are larger.
+        if numbers.contains_key(&handle) {
+            continue;
         }
-        if !seen.insert((handle, number)) || number >= 1u128 << 120 {
+        let stop = found(&handle);
+        numbers.insert(handle, number);
+        if stop {
+            break;
+        }
+        if number >= 1u128 << 120 {
             continue;
         }
         let Some(family) = person
@@ -286,5 +292,17 @@ pub fn sosa_number(db: &dyn ReadDb, home: &Person, target: &str) -> Option<u128>
             }
         }
     }
-    None
+    numbers
+}
+
+/// The Sosa number of every ancestor of `home`, and of `home`.
+pub fn sosa_numbers(db: &dyn ReadDb, home: &Person) -> HashMap<Handle, u128> {
+    walk(db, home, &|_| false)
+}
+
+/// The Sosa number of `target` among the ancestors of `home`; `None` when `target` is not one of them.
+pub fn sosa_number(db: &dyn ReadDb, home: &Person, target: &str) -> Option<u128> {
+    walk(db, home, &|handle| handle == target)
+        .get(target)
+        .copied()
 }

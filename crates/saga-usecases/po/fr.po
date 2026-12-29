@@ -8206,8 +8206,8 @@ msgid "Nothing: someone else is there in your tree"
 msgstr "Rien : quelqu'un d'autre a cette place dans votre arbre"
 
 #. Saga: link the browser
-msgid "Nothing yet: someone like them is in your tree. Send their own page to decide."
-msgstr "Rien pour l'instant : une personne semblable est dans votre arbre. Envoyez sa propre page pour décider."
+msgid "Nothing yet: someone like them is in your tree. Say who they are."
+msgstr "Rien pour l'instant : une personne semblable est dans votre arbre. Dites de qui il s'agit."
 
 #. Saga: link the browser
 msgid "Received from the browser, family tree of %s"
@@ -8292,10 +8292,6 @@ msgstr "Dans l'arbre en ligne, écrit à votre façon"
 #. Saga: link the browser
 msgid "In the online tree"
 msgstr "Dans l'arbre en ligne"
-
-#. Saga: link the browser
-msgid "What Saga will do"
-msgstr "Ce que Saga fera"
 
 #. Saga: link the browser
 msgid "The online tree says nothing more than yours."
@@ -8960,3 +8956,23 @@ msgstr "Une image est encore en cours d'envoi"
 #. Saga: images added by a guest of a shared tree
 msgid "Save again in a moment."
 msgstr "Enregistrez de nouveau dans un instant."
+
+#. Saga: link the browser. The names of the parents.
+msgid "Parents: %s"
+msgstr "Parents : %s"
+
+#. Saga: link the browser
+msgid "They are the same person"
+msgstr "C'est la même personne"
+
+#. Saga: link the browser
+msgid "Create their record"
+msgstr "Créer sa fiche"
+
+#. Saga: link the browser
+msgid "Choose in your tree…"
+msgstr "Choisir dans votre arbre…"
+
+#. Saga: link the browser
+msgid "Nobody in your tree matches."
+msgstr "Personne ne correspond dans votre arbre."

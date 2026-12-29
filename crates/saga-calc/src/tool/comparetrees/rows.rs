@@ -17,8 +17,8 @@ use saga_model::sagatype::SagaType;
 use super::people::{People, alike, is_loose};
 use super::places::{PlaceMatch, Places, text_of};
 use super::{
-    Category, Change, Doubt, EventPlan, Field, Link, Offer, Part, Row, Side, Surnames, Theirs,
-    family_of, name_of,
+    Category, Change, Doubt, EventPlan, Field, Link, Offer, Part, Relative, Row, Side, Surnames,
+    Theirs, family_of, name_of,
 };
 use crate::dbread::ReadDb;
 use crate::remotemedia::is_remote;
@@ -193,7 +193,7 @@ pub(super) struct Rows<'a> {
     my_people: &'a People,
     their_people: &'a People,
     pairs: &'a IndexMap<Handle, Handle>,
-    waiting: &'a HashSet<Handle>,
+    waiting: &'a HashMap<Handle, Option<Handle>>,
     absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
     known: Places,
     places: HashMap<Handle, PlaceMatch>,
@@ -209,7 +209,7 @@ impl<'a> Rows<'a> {
         my_people: &'a People,
         their_people: &'a People,
         pairs: &'a IndexMap<Handle, Handle>,
-        waiting: &'a HashSet<Handle>,
+        waiting: &'a HashMap<Handle, Option<Handle>>,
         absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
     ) -> Self {
         Rows {
@@ -377,6 +377,7 @@ impl<'a> Rows<'a> {
             change,
             new_place: None,
             is_link: false,
+            relative: None,
             offer: Offer::Take((handle.clone(), part)),
             default: change != Change::Differ,
         };
@@ -499,6 +500,7 @@ impl<'a> Rows<'a> {
             change: Change::Fill,
             new_place: None,
             is_link,
+            relative: None,
             offer: if offered {
                 Offer::Take((owner.clone(), Part::Media(media.clone())))
             } else {
@@ -550,7 +552,8 @@ impl<'a> Rows<'a> {
                 .or(known.filter(|_| linked))
                 .map(|h| self.label(false, h).0)
                 .unwrap_or_default();
-            let offer = if self.waiting.contains(relative) {
+            let doubt = self.waiting.get(relative);
+            let offer = if doubt.is_some() {
                 Offer::ToConfirm
             } else if linked {
                 Offer::Same
@@ -587,6 +590,13 @@ impl<'a> Rows<'a> {
                 change: Change::Fill,
                 new_place: None,
                 is_link: false,
+                relative: Some(Relative {
+                    theirs: relative.clone(),
+                    mine: match doubt {
+                        Some(maybe) => maybe.clone(),
+                        None => slot.or(known).cloned(),
+                    },
+                }),
                 offer,
                 default: false,
             });
@@ -633,6 +643,7 @@ impl<'a> Rows<'a> {
             change: Change::Fill,
             new_place: None,
             is_link: false,
+            relative: None,
             offer: Offer::Take((person.handle.clone().unwrap_or_default(), part)),
             default,
         };
