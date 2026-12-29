@@ -121,7 +121,7 @@ pub(crate) fn table_header(texts: [String; 4]) -> gpui::Div {
     row
 }
 
-pub(crate) fn title(text: String, size: f32) -> gpui::Div {
+pub(crate) fn title(text: impl IntoElement, size: f32) -> gpui::Div {
     div()
         .font_family(fonts::TITLE)
         .text_size(px(size))

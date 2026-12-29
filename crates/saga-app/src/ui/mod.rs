@@ -11,6 +11,7 @@ pub mod fonts;
 pub mod form;
 pub(crate) mod menu;
 pub(crate) mod picture;
+pub(crate) mod selectable;
 pub mod tags;
 pub mod text;
 pub mod theme;

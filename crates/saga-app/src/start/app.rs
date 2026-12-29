@@ -13,6 +13,7 @@ use gpui::{
     WindowOptions, prelude::*, px, size,
 };
 use gpui_component::Root;
+use gpui_component::input::Copy;
 use saga_usecases::tree::OpenError;
 
 use crate::i18n::tr;
@@ -26,6 +27,7 @@ use crate::shell::menus::{
 };
 use crate::start::APP_ID;
 use crate::start::splash::{self, Splash};
+use crate::ui::selectable::copy_selection;
 use crate::ui::{fonts, theme};
 
 /// A shortcut with the platform's command modifier: ⌘ on macOS, Ctrl elsewhere. GPUI's `secondary-` alias is not accepted by `KeyBinding::new` (it panics), only by `Keystroke::parse_with_os`.
@@ -213,6 +215,7 @@ pub fn init(cx: &mut App) {
         })
     });
     cx.on_action(|_: &GoHome, cx| with_workspace(cx, |ws, _, cx| ws.go_home(cx)));
+    cx.on_action(|_: &Copy, cx| with_workspace(cx, |_, window, cx| copy_selection(window, cx)));
     cx.on_action(|_: &ClearRecent, cx| {
         session::clear_recent_trees();
         set_menus(cx);
@@ -223,6 +226,7 @@ pub fn init(cx: &mut App) {
         KeyBinding::new(shortcut!("shift-i"), ImportFile, None),
         KeyBinding::new(shortcut!("w"), CloseTree, None),
         KeyBinding::new(shortcut!("q"), Quit, None),
+        KeyBinding::new(shortcut!("c"), Copy, None),
         KeyBinding::new(shortcut!("z"), Undo, None),
         KeyBinding::new(shortcut!("shift-z"), Redo, None),
         KeyBinding::new(shortcut!("shift-n"), AddPerson, None),

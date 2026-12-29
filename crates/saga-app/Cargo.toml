@@ -20,6 +20,8 @@ env_logger = { version = "0.11", default-features = false, features = ["auto-col
 gpui = "=0.3.0"
 gpui_platform = { version = "=0.3.0", features = ["font-kit"] }
 gpui-component = "=1.1.0"
+# The selectable texts (`ui/selectable.rs`): gpui-component is built on this crate and does not re-export them, so this adds no crate; pinned to its version so that both share one selection.
+gpui-base = "=1.1.0"
 # The media of batch 7 (gramps/gen/utils/image.py and thumbnails.py): GPUI already depends on this version with these formats, so this adds no crate; pinned to GPUI's version so that its `Frame` is the one `gpui::RenderImage` takes.
 image = { version = "=0.25.9", default-features = false, features = ["bmp", "gif", "jpeg", "png", "tiff", "webp"] }
 log = "0.4"

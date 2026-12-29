@@ -126,7 +126,7 @@ Geneanet's GEDCOM export gives one small image per person, and no record. Saga's
 **Link the extension to Saga, once**
 
 1. In Saga, open **Tools**, then **Link the browser**: a six-digit code is shown.
-2. In the browser, click Saga's icon, type the code and click **Link**.
+2. In the browser, click Saga's icon, type the code and click **Link**. **Copy**, beside the code, saves you the typing: paste it.
 
 Everything happens on your computer, nothing goes through the Internet. **Unlink**, in the same place, removes a browser.
 

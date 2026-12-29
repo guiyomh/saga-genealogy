@@ -3,7 +3,10 @@
 use std::path::PathBuf;
 use std::rc::Rc;
 
-use gpui::{AnyElement, Context, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb};
+use gpui::{
+    AnyElement, ClipboardItem, Context, FontWeight, Role, SharedString, Window, div, prelude::*,
+    px, rgb,
+};
 use gpui_component::input::Input;
 use gpui_component::tooltip::Tooltip;
 use saga_calc::tool::comparetrees::{Offer, Row};
@@ -27,6 +30,7 @@ use crate::tools::view::{ToolsEvent, ToolsView, TreeInfo};
 use crate::ui::checkbox::checkbox;
 use crate::ui::form::{button, link, value};
 use crate::ui::picture::thumbnail;
+use crate::ui::selectable::selectable;
 use crate::ui::text::muted;
 use crate::ui::theme;
 
@@ -97,13 +101,13 @@ fn line(cells: [gpui::Div; 4]) -> gpui::Div {
     row
 }
 
-fn text_or_nothing(text: &str) -> gpui::Div {
+fn text_or_nothing(id: String, text: &str) -> gpui::Div {
     if text.is_empty() {
         cell(2)
             .text_color(rgb(theme::MUTED))
             .child(tr("No information"))
     } else {
-        cell(2).child(text.to_owned())
+        cell(2).child(selectable(id, text.to_owned()))
     }
 }
 
@@ -245,11 +249,37 @@ impl ToolsView {
                 .child(title(tr("The code to type in the extension"), 18.))
                 .child(
                     div()
-                        .debug_selector(|| "browser-digits".to_owned())
-                        .py_2()
-                        .text_size(px(38.))
-                        .font_weight(FontWeight::SEMIBOLD)
-                        .child(format!("{} {}", &code[..3], &code[3..])),
+                        .flex()
+                        .items_center()
+                        .gap_4()
+                        .child(
+                            div()
+                                .debug_selector(|| "browser-digits".to_owned())
+                                .py_2()
+                                .text_size(px(38.))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child(selectable(
+                                    "digits",
+                                    format!("{} {}", &code[..3], &code[3..]),
+                                )),
+                        )
+                        .child(
+                            small(
+                                "browser-copy",
+                                if self.browser.copied.as_ref() == Some(&code) {
+                                    tr("Copied")
+                                } else {
+                                    tr("Copy")
+                                },
+                            )
+                            .on_click(cx.listener(
+                                move |this, _, _, cx| {
+                                    cx.write_to_clipboard(ClipboardItem::new_string(code.clone()));
+                                    this.browser.copied = Some(code.clone());
+                                    cx.notify();
+                                },
+                            )),
+                        ),
                 )
                 .child(div().text_size(px(14.)).child(tr(
                     "In the browser, click the icon of the Saga extension, and type these six digits. Once for each browser.",
@@ -432,11 +462,10 @@ impl ToolsView {
             .flex()
             .flex_col()
             .gap_4()
-            .child(
-                div()
-                    .child(muted(origin))
-                    .child(title(model.plan.name.clone(), 26.)),
-            )
+            .child(div().child(muted(origin)).child(title(
+                selectable("received-name", model.plan.name.clone()),
+                26.,
+            )))
             .child(self.render_received_whom(model, cx))
             .child(table(
                 "received-facts",
@@ -691,7 +720,7 @@ impl ToolsView {
         line([
             cell(0).pt(px(2.)).flex().justify_center().children(tick),
             cell(1).font_weight(FontWeight::SEMIBOLD).child(name),
-            text_or_nothing(&row.mine),
+            text_or_nothing(format!("received-mine-text-{index}"), &row.mine),
             cell(3)
                 .flex()
                 .gap_3()
@@ -700,11 +729,9 @@ impl ToolsView {
                     div()
                         .flex_1()
                         .min_w_0()
-                        .child(
-                            div()
-                                .when(!on, |d| d.text_color(rgb(theme::MUTED)))
-                                .child(row.theirs.clone()),
-                        )
+                        .child(div().when(!on, |d| d.text_color(rgb(theme::MUTED))).child(
+                            selectable(format!("received-theirs-{index}"), row.theirs.clone()),
+                        ))
                         .when(!said.note.is_empty(), |d| d.child(muted(said.note)))
                         .when(!said.warning.is_empty(), |d| {
                             d.child(muted(said.warning).text_color(rgb(WARNING)))
@@ -738,7 +765,7 @@ impl ToolsView {
                     .child(muted(identity.summary())),
                 Some(identity),
             )),
-            None => text_or_nothing(""),
+            None => text_or_nothing(String::new(), ""),
         };
         let tick = matches!(relative.does, Does::Link(_) | Does::Create(_)).then(|| {
             let does = relative.does.clone();
