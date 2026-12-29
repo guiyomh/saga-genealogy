@@ -4,6 +4,10 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **The year says what is not known of the date.** A death "after 1921" is written **> 1921** on a person's timeline, and no longer "1921"; "before" gives **< 1921**, "about" **~ 1921**, "between 1918 and 1921" **1918 / 1921**. The age follows the same rule ("> 46 years"), and the date in words is written after the name of a relative. The same signs are used on the sheets, in the tree, the search, **To do** and the books.
+
 ## 0.3.3 (December 2026)
 
 - **An event can concern several people.** In the window of an event, **+ Person concerned** puts it on someone else's sheet too, with its source and its images. It stays one event: what you change from one sheet changes on the other. **Delete…** names the sheets it is on, and offers to take it off this one only.

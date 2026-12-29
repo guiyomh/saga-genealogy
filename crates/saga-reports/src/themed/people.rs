@@ -9,7 +9,7 @@ use saga_calc::display_name::NameDisplay;
 use saga_calc::sagalocale::SagaLocale;
 use saga_calc::utils_db::get_participant_from_event;
 use saga_chart::scene::Image;
-use saga_date::date::{Date, Modifier, Quality};
+use saga_date::date::{Date, Modifier};
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
 use saga_model::family::Family;
@@ -56,7 +56,7 @@ impl Photo {
 /// An event as a page shows it.
 #[derive(Debug, Clone, Default)]
 pub struct Fact {
-    /// "1926", "~1926" when the year is not sure, empty without one.
+    /// "1926", "~ 1926" or "> 1926" when the year is not sure, empty without one.
     pub year: String,
     /// The date in the report's language.
     pub date: String,
@@ -152,17 +152,12 @@ impl Photos {
     }
 }
 
-/// The year of a date, marked when it is not sure.
+/// The year of a date, with the sign of what is not known of it (`saga_date::year_label`).
 pub fn year_of(date: &Date) -> String {
-    let year = saga_date::civil_year(date);
-    if year == 0 || !date.get_year_valid() {
-        return String::new();
-    }
-    let sure = date.get_modifier() == Modifier::None && date.get_quality() == Quality::None;
-    if sure {
-        year.to_string()
+    if date.get_year_valid() {
+        saga_date::year_label(date)
     } else {
-        format!("~{year}")
+        String::new()
     }
 }
 

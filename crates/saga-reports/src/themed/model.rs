@@ -1658,13 +1658,19 @@ pub fn wedding(words: &Words, fact: &Fact) -> String {
 pub fn dates(words: &Words, person: &Person) -> String {
     let birth = person.birth.as_ref().map_or("", |b| b.year.as_str());
     if person.death.is_none() && !birth.is_empty() {
-        if let Some(year) = birth.strip_prefix('~') {
+        if let Some(year) = birth.strip_prefix("~\u{a0}") {
             let texts = [
                 "Born about %s|male",
                 "Born about %s|female",
                 "Born about %s",
             ];
             return words.of(person.gender, texts).replacen("%s", year, 1);
+        }
+        // "Né après 1921", "Née entre 1918 et 1921".
+        if birth.parse::<i64>().is_err() {
+            let date = person.birth.as_ref().map_or("", |b| b.date.as_str());
+            let texts = ["Born %s|male", "Born %s|female", "Born %s"];
+            return words.of(person.gender, texts).replacen("%s", date, 1);
         }
         let text = match person.gender {
             Gender::Male => "Born in %s|male",

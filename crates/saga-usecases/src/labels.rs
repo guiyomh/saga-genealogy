@@ -11,31 +11,25 @@ use saga_model::family::Family;
 use saga_model::person::Gender;
 use saga_model::person::Person;
 
-/// The years of a person, "1842–1911", "1842–?" or "?–1911", from their birth and death or the events standing for them; empty when neither is known.
-pub fn years(db: &dyn ReadDb, person: &Person) -> String {
+/// The years of the birth and the death of a person, or of the events standing for them, each with the sign of what is not known of it (`saga_calc::year_label`); empty when they are not known.
+pub fn birth_and_death(db: &dyn ReadDb, person: &Person) -> (String, String) {
     let year = |event: Option<Event>| {
-        event
-            .map(|event| saga_calc::civil_year(event.get_date_object()))
-            .filter(|year| *year != 0)
+        event.map_or(String::new(), |event| {
+            saga_calc::year_label(event.get_date_object())
+        })
     };
-    let birth = year(
-        get_birth_or_fallback(db, person, None)
-            .ok()
-            .flatten()
-            .map(|found| found.event),
-    );
-    let death = year(
-        get_death_or_fallback(db, person, None)
-            .ok()
-            .flatten()
-            .map(|found| found.event),
-    );
-    match (birth, death) {
-        (None, None) => String::new(),
-        (Some(b), None) => format!("{b}–?"),
-        (None, Some(d)) => format!("?–{d}"),
-        (Some(b), Some(d)) => format!("{b}–{d}"),
-    }
+    let birth = get_birth_or_fallback(db, person, None).ok().flatten();
+    let death = get_death_or_fallback(db, person, None).ok().flatten();
+    (
+        year(birth.map(|found| found.event)),
+        year(death.map(|found| found.event)),
+    )
+}
+
+/// The years of a person, "1842–1911", "1842–?", "?–1911" or "1842 – > 1921", from their birth and death or the events standing for them; empty when neither is known.
+pub fn years(db: &dyn ReadDb, person: &Person) -> String {
+    let (birth, death) = birth_and_death(db, person);
+    saga_calc::life_label(&birth, &death)
 }
 
 /// The place of an event, as the place displayer gives it at the event's date.

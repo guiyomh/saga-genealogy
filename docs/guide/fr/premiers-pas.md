@@ -63,6 +63,18 @@ Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« �
 4. Sous le rôle, **+ Témoin** ajoute les personnes présentes (témoin, parrain, marraine, déclarant) et **+ Note** une note.
 5. Si l'évènement concerne aussi quelqu'un d'autre (une déclaration faite à deux, un contrat, un recensement), cliquez sur **+ Personne concernée** et cherchez cette personne. L'évènement apparaît sur les deux fiches, avec sa source et ses images.
 
+Là où Saga n'écrit que l'année, un signe dit ce qu'on ne sait pas de la date :
+
+| Date enregistrée | Dans la frise, l'arbre et les livres |
+|---|---|
+| après 1921 | > 1921 |
+| avant 1921 | < 1921 |
+| vers 1921, estimée ou calculée d'après un âge | ~ 1921 |
+| entre 1918 et 1921 | 1918 / 1921 |
+| de 1918 à 1921 | 1918–1921 |
+
+Dans **Sa vie**, l'âge suit la même règle : « > 46 ans » veut dire plus de 46 ans, « 43 / 47 ans » entre 43 et 47 ans. Pour un proche, la date en toutes lettres est écrite après son nom ; dans l'arbre, laissez le pointeur sur la personne pour la lire.
+
 Cette fenêtre et la page de la personne offrent les mêmes champs pour un évènement : ce que vous faites dans l'une se fait aussi dans l'autre. **Annuler** reprend tout l'évènement d'un coup, avec sa source, ses témoins et sa note.
 
 Un évènement qui concerne plusieurs personnes reste unique : ce que vous modifiez depuis une fiche change sur les autres. Pour l'enlever d'une seule fiche, ouvrez-le depuis celle-ci, puis choisissez **Supprimer…** et **Retirer de cette fiche seulement**. Un acte de mariage ou un autre évènement du couple se met plutôt sur la page de l'union, avec **+ Ajouter un évènement** : il est alors sur la fiche des deux époux.

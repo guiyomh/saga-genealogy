@@ -5,6 +5,7 @@ use gpui::{
     AnyElement, ClickEvent, Context, FontWeight, MouseButton, MouseDownEvent, Role, SharedString,
     div, px, rgb,
 };
+use gpui_component::tooltip::Tooltip;
 
 use crate::i18n::{gramps, tr};
 use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
@@ -40,11 +41,19 @@ impl TreeView {
             2 => 14.,
             _ => 13.,
         };
+        // The narrow boxes of a vertical tree write smaller the years that have signs, "1840 / 1845 – > 1921", and cut what is still too long: the tooltip has the dates.
+        let letters = item.card.years.chars().count() as f32;
+        let years_size = if vertical {
+            ((slot.w - 30.) / letters.max(1.) / 0.53).clamp(9., 12.)
+        } else {
+            12.
+        };
         let years = div()
+            .max_w_full()
             .flex()
             .items_center()
             .gap(px(5. * z))
-            .text_size(px(12. * z))
+            .text_size(px(years_size * z))
             .text_color(rgb(colors::MUTED_2))
             .whitespace_nowrap()
             .children(theme::gender_icon(item.card.gender).map(|icon| {
@@ -54,7 +63,12 @@ impl TreeView {
                     .flex_none()
                     .text_color(rgb(theme::gender_color(item.card.gender)))
             }))
-            .child(item.card.years.clone());
+            .child(
+                div()
+                    .min_w_0()
+                    .text_ellipsis()
+                    .child(item.card.years.clone()),
+            );
         // One line of the name, cut when it is too long.
         let name_line = |text: String, size: f32| {
             div()
@@ -106,6 +120,9 @@ impl TreeView {
                     item.card.years,
                     sourcing_label(item.sourcing)
                 ))
+                .when_some(item.card.dates.clone(), |d, dates| {
+                    d.tooltip(move |window, cx| Tooltip::new(dates.clone()).build(window, cx))
+                })
                 .absolute()
                 .left(px(slot.x * z))
                 .top(px(slot.y * z))

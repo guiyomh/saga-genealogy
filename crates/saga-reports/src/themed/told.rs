@@ -243,10 +243,11 @@ pub(super) fn life(cx: &Cx, life: &Life) -> Vec<Told> {
             (None, 1) => w.with("One child is born to %s", &person.first),
             (None, _) => w.fill("%s children are born to %s", &[&number, &person.first]),
         };
-        let years: Vec<&str> = births.iter().map(|b| b.year.as_str()).collect();
-        let year = match (years.iter().min(), years.iter().max()) {
+        let first = births.iter().min_by_key(|b| b.sort);
+        let last = births.iter().max_by_key(|b| b.sort);
+        let year = match (first.map(|b| &b.year), last.map(|b| &b.year)) {
             (Some(a), Some(b)) if a != b => format!("{a} – {b}"),
-            (Some(a), _) => (*a).to_owned(),
+            (Some(a), _) => a.clone(),
             _ => String::new(),
         };
         out.push(Told {

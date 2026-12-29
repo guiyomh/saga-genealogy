@@ -135,7 +135,7 @@ fn the_reminder_follows_the_record() {
         ("1921", "1971")
     );
     assert_eq!(of(&db, &paul, Scope::Death).year, "1920");
-    assert_eq!(who(&db, &paul), "Paul Roy, 1837–1920");
+    assert_eq!(who(&db, &paul), "Paul Roy, 1837 – >\u{a0}1920");
 
     // A father alone in the tree, with nothing known of him.
     let father = db

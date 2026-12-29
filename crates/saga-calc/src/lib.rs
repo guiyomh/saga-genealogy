@@ -47,4 +47,4 @@ pub mod utils_place;
 pub mod websearch;
 
 pub use dbread::ReadDb;
-pub use saga_date::civil_year;
+pub use saga_date::{civil_year, life_label, year_label};
