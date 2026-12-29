@@ -42,7 +42,7 @@ Saga then appears in the applications menu.
 
 ## Update Saga
 
-Saga can tell you about a new version. At the first start, it asks at the bottom of the left column whether it may check once a day: until you answer **Yes**, it asks nothing of anyone. It only reads the list of its versions on GitHub; nothing of your tree is sent. You can change your mind in the Preferences, on the **General** page.
+Saga can tell you about a new version. At the first start, it asks at the bottom of the left column whether it may check at each start, then once a day while it stays open: until you answer **Yes**, it asks nothing of anyone. It only reads the list of its versions on GitHub; nothing of your tree is sent. You can change your mind in the Preferences, on the **General** page.
 
 To check yourself, choose **Check for Updates…**, in the Saga menu on a Mac or in the menu **•••** at the foot of the left column:
 

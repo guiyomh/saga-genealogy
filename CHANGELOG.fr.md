@@ -4,6 +4,11 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **Saga cherche ses nouvelles versions à chaque démarrage**, dès son ouverture, puis une fois par jour tant qu'il reste ouvert. Jusqu'ici, il vérifiait au plus une fois par jour, et pouvait taire une version qui venait de sortir. Si vous aviez refusé, rien ne change : Saga ne demande rien à personne.
+- **L'écran de démarrage se ferme dès que Saga est prêt**, au lieu de rester trois secondes dans tous les cas. Il cherche d'abord une nouvelle version, si vous l'avez accepté, dit ce qu'il a trouvé, puis ouvre votre arbre. Sans connexion, Saga s'ouvre quand même.
+
 ## 0.3.2 (décembre 2026)
 
 - **La fiche d'une personne montre ses demi-frères et demi-sœurs.** Sous les parents, **Autre union du père** ou **Autre union de la mère** liste les enfants que ce parent a eus avec quelqu'un d'autre, et nomme leur autre parent quand il est connu.

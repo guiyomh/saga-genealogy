@@ -4,6 +4,11 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **Saga looks for its new versions at each start**, as soon as it opens, then once a day while it stays open. Until now it asked once a day at most, and could stay silent about a version just out. If you had refused, nothing changes: Saga asks nothing of anyone.
+- **The window of the start closes as soon as Saga is ready**, in place of staying three seconds in every case. It looks for a new version first, if you agreed to it, says what it found, then opens your tree. Without a connection, Saga opens all the same.
+
 ## 0.3.2 (December 2026)
 
 - **A person's sheet shows their half-brothers and half-sisters.** Under the parents, **Other union of the father** or **Other union of the mother** lists the children that parent had with someone else, and names their other parent when known.
