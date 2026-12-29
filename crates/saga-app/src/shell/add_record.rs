@@ -2,9 +2,8 @@
 
 use saga_model::eventtype::EventType;
 use saga_model::sagatype::SagaType;
-use saga_usecases::media::known_file;
 use saga_usecases::record_form::{self, RecordForm, RecordImages};
-use saga_usecases::record_image::image_path;
+use saga_usecases::record_image::take_download;
 
 use super::*;
 use crate::media::add_record::model::{Images, Start};
@@ -116,12 +115,15 @@ impl Workspace {
                 bytes: bytes.clone(),
             }],
             Images::Downloaded { name, bytes } => {
-                match self.keep_download(record.as_deref().unwrap_or_default(), name, bytes) {
+                let Some(tree) = &self.tree else {
+                    return;
+                };
+                match take_download(&tree.db, name, bytes) {
                     Ok(images) => {
                         return self.write_record(&view, &request, images, window, cx);
                     }
-                    Err(Failure(text)) => {
-                        let error = (tr("Cannot save the record"), text);
+                    Err(error) => {
+                        let error = (tr("Cannot save the record"), error.to_string());
                         return view.update(cx, |view, cx| view.failed(Some(error), cx));
                     }
                 }
@@ -140,24 +142,6 @@ impl Workspace {
                 this.write_record(&view, &request, RecordImages::Files(files), window, cx)
             },
         );
-    }
-
-    /// Put an image downloaded in the media folder, as `record_image::keep` does: an image the tree has is not written again.
-    fn keep_download(&self, link: &str, name: &str, bytes: &[u8]) -> Result<RecordImages, Failure> {
-        let Some(tree) = &self.tree else {
-            return Ok(RecordImages::Files(Vec::new()));
-        };
-        let file = image_path(&MediaPaths::of(&tree.db), link, name);
-        if !file.exists() {
-            if let Some(folder) = file.parent() {
-                std::fs::create_dir_all(folder)?;
-            }
-            std::fs::write(&file, bytes)?;
-        }
-        Ok(match known_file(&tree.db, &file) {
-            Some(media) => RecordImages::Tree(vec![media]),
-            None => RecordImages::Files(vec![RecordFile::Scan(file)]),
-        })
     }
 
     fn write_record(

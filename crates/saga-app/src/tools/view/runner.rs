@@ -14,6 +14,7 @@ use saga_calc::tool::{
     duplicaterecords, geneanet, normalizenames as names, normalizeplaces as places,
 };
 use saga_usecases::edit::SaveError;
+use saga_usecases::tidy_media_files;
 use saga_usecases::tidy_transcriptions;
 
 use crate::failure::Failure;
@@ -410,6 +411,72 @@ pub(crate) fn run(
                     view.update(cx, |v, cx| {
                         v.messages.insert(tool, (tr("Transcriptions tidied"), text));
                         v.show_transcriptions(model, cx);
+                    });
+                }
+                Err(SaveError::Dialog { title, text }) => {
+                    fail(view, format!("{title}: {text}"), cx)
+                }
+                Err(error) => fail(view, format!("{error:?}"), cx),
+            }
+        }
+        ToolRequest::FilesPreview => {
+            let plan = tidy_media_files::plan(&tree.db);
+            view.update(cx, |v, cx| {
+                v.messages.remove(&tool);
+                v.files = Some(plan);
+                cx.notify();
+            });
+        }
+        ToolRequest::FilesApply(media) => {
+            if tree.readonly || media.is_empty() {
+                return outcome;
+            }
+            let copy = match backup::backup(&mut tree.db, &tree.path, &tree.title) {
+                Ok(copy) => copy,
+                Err(error) => {
+                    let text =
+                        tr("The copy of the tree could not be made, so nothing was changed: %s");
+                    fail(view, text.replace("%s", &error.to_string()), cx);
+                    outcome.go_on = false;
+                    return outcome;
+                }
+            };
+            match tidy_media_files::apply(&mut tree.db, &media) {
+                Ok(done) => {
+                    let (changed, count) = done.unzip();
+                    outcome.changed = changed;
+                    let plan = tidy_media_files::plan(&tree.db);
+                    let title = tr("Files copied under their new name: %d")
+                        .replace("%d", &count.unwrap_or_default().to_string());
+                    let text = tr("Undo takes it all back. A copy of the tree as it was is in %s.")
+                        .replace("%s", &copy.display().to_string());
+                    view.update(cx, |v, cx| {
+                        v.messages.insert(tool, (title, text));
+                        v.files = Some(plan);
+                        cx.notify();
+                    });
+                }
+                Err(SaveError::Dialog { title, text }) => {
+                    fail(view, format!("{title}: {text}"), cx)
+                }
+                Err(error) => fail(view, format!("{error:?}"), cx),
+            }
+        }
+        ToolRequest::FilesPutAside => {
+            if tree.readonly {
+                return outcome;
+            }
+            match tidy_media_files::put_aside(&mut tree.db) {
+                Ok(count) => {
+                    let plan = tidy_media_files::plan(&tree.db);
+                    let folder = tidy_media_files::former_folder(&tree.db).unwrap_or_default();
+                    let title = tr("Former files put aside: %d").replace("%d", &count.to_string());
+                    let text = tr("They are in %s. Nothing was deleted.")
+                        .replace("%s", &folder.display().to_string());
+                    view.update(cx, |v, cx| {
+                        v.messages.insert(tool, (title, text));
+                        v.files = Some(plan);
+                        cx.notify();
                     });
                 }
                 Err(SaveError::Dialog { title, text }) => {

@@ -68,6 +68,7 @@ pub(crate) mod browser_screen;
 mod browser_state;
 mod check_screen;
 pub(crate) mod compare_screen;
+mod files_screen;
 mod geneanet_screen;
 mod history_screen;
 mod names_screen;
@@ -204,6 +205,9 @@ pub struct ToolsView {
     names_scroll: UniformListScrollHandle,
     /// The preview of "Tidy the transcriptions".
     pub transcriptions: Option<TranscriptionsModel>,
+    /// The list of "Tidy the files".
+    pub files: Option<saga_usecases::tidy_media_files::Plan>,
+    files_scroll: UniformListScrollHandle,
     /// The preview of "Normalise places".
     pub places: Option<PlacesModel>,
     pub places_tab: PlacesTab,
@@ -269,6 +273,8 @@ impl ToolsView {
             names_part: Part::Surname,
             names_scroll: UniformListScrollHandle::new(),
             transcriptions: None,
+            files: None,
+            files_scroll: UniformListScrollHandle::new(),
             places: None,
             places_tab: PlacesTab::Preview,
             places_scroll: UniformListScrollHandle::new(),
@@ -303,6 +309,7 @@ impl ToolsView {
         self.normalize = None;
         self.names = None;
         self.transcriptions = None;
+        self.files = None;
         self.places = None;
         self.history = None;
         self.history_outcome = None;
@@ -602,6 +609,7 @@ impl Render for ToolsView {
                 ToolId::Geneanet => self.render_geneanet(info, cx),
                 ToolId::History => self.render_history(cx),
                 ToolId::Transcriptions => self.render_transcriptions(info, cx),
+                ToolId::Files => self.render_files(info, cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
                 ToolId::Browser => self.render_browser(info, window, cx),

@@ -44,6 +44,16 @@ Saga used to keep the transcription with the image. When a view shows several re
 
 Saga first makes a copy of the tree, beside it. No text takes the place of another: if the record has a transcription already, that of the image comes after it. **Undo** puts everything back.
 
+## Tidy the files
+
+Saga gives the files you add [a name that is easy to find](records-and-media.md#where-the-images-are). The tool does the same for those already in the tree, and brings the names up to date after your corrections.
+
+1. Open **Tools**, then **Tidy the files**, and click **Preview**. Each line shows where the file is, then where it goes. Nothing changes yet.
+2. Click **Tidy the files**. Saga first makes a copy of the tree, then copies the files: you need room to have them twice for a while. **Undo** gives the media their former files back.
+3. Check your images. If all is well, click **Put them aside**: the files Saga had made itself, such as its former downloads, go to the folder **Former files**. Delete that folder yourself when you like.
+
+The files you had put somewhere yourself are neither moved nor deleted. Once the former files are put aside, **Undo**, a copy of the tree made before or another tree that uses them does not find them any more.
+
 ## Tidy the places
 
 "Laon, 02408, Aisne, Picardie, France" is one piece of text. The tool turns it into nested places (Laon, in the Aisne, in France), finds the communes on Wikidata with their official name and coordinates, and joins duplicate places.

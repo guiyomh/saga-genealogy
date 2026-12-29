@@ -118,7 +118,7 @@ pub(crate) fn fetch(
     }
 }
 
-/// Copy the images fetched into the media folder; those that cannot be are problems.
+/// The images fetched, to be copied into the media folder; those that cannot be read are problems.
 pub(crate) fn save_all(
     paths: &MediaPaths,
     fetched: Vec<(WebMedia, PathBuf)>,
@@ -134,7 +134,7 @@ pub(crate) fn save_all(
             });
             continue;
         }
-        match media::save_web_image(paths, &web, &file) {
+        match media::web_image(paths, &web, &file) {
             Ok(image) => images.push(image),
             Err(error) => problems.push(problem(&web, error.to_string())),
         }

@@ -9,23 +9,21 @@ use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
 use saga_calc::remotemedia::is_remote;
-use saga_db::file::{FileEnv, UnknownVariable, expand_media_path_full};
+use saga_db::file::{FileEnv, UnknownVariable, expand_media_path, expand_media_path_full};
 use saga_db::generic::DbGeneric;
 use saga_db::txn::DbTxn;
 use saga_model::attrbase::AttributeRootBase;
-use saga_model::attribute::Attribute;
-use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::path;
-use saga_model::sagatype::SagaType;
 use saga_model::tagbase::TagBase;
 
 use crate::edit::{self, SaveError, Saved};
 use crate::i18n::tr;
+use crate::media_files::with_files;
 use crate::record_image::{self, PdfScan};
 
 /// What the full path of a media file depends on: the tree's media base path, its directory, and the environment.
@@ -54,6 +52,16 @@ impl MediaPaths {
             self.save_path.as_deref(),
             &self.env,
         )
+    }
+
+    /// The media folder, whole and without `..`; `None` when its path names a variable that is not set.
+    pub fn base(&self) -> Option<PathBuf> {
+        let base = expand_media_path(
+            self.mediapath.as_deref(),
+            self.save_path.as_deref(),
+            &self.env,
+        );
+        Some(PathBuf::from(path::normpath(&base.ok()?)))
     }
 
     /// Whether the file is there. On the computer of a guest, one that has not come yet is.
@@ -231,7 +239,7 @@ pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
     } else {
         tr("Add %d media objects").replace("%d", &media.len().to_string())
     };
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         for m in &mut media {
             db.add_media(m, trans, true)?;
         }
@@ -255,7 +263,7 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
         [one] => tr("Add Media Object (%s)").replace("%s", &one.desc),
         new => tr("Add %d media objects").replace("%d", &new.len().to_string()),
     };
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         for m in &mut media {
             known.push(db.add_media(m, trans, true)?);
         }
@@ -279,7 +287,7 @@ pub(crate) fn refer(media: Handle) -> MediaRef {
 pub enum RecordFile {
     /// As the user chose it: an image, or a PDF whose scans are to be taken.
     Chosen(PathBuf),
-    /// A scan taken from a PDF, or the image downloaded from an archive, in the media folder already: on a guest's computer it was sent before the tree is changed.
+    /// A scan taken from a PDF, or the image downloaded from an archive: written aside, or on a guest's computer sent before the tree is changed.
     Scan(PathBuf),
 }
 
@@ -464,7 +472,7 @@ pub fn add_citation_files<F: Clone + Into<RecordFile>>(
         [one] => tr("Add Media Object (%s)").replace("%s", &one.desc),
         new => tr("Add %d media objects").replace("%d", &new.len().to_string()),
     };
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         let media = files.write(db, trans)?;
         refer_all(&mut owner, media);
         db.commit_citation(&mut owner, trans, None);
@@ -517,32 +525,18 @@ pub fn web_media(db: &DbGeneric) -> Vec<WebMedia> {
         .collect()
 }
 
-/// The image of a web media, in the media folder: the file, and what the media object takes from it.
+/// The image of a web media, downloaded: what the media object takes from its file.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct WebImage {
     pub handle: String,
     pub url: String,
-    pub file: PathBuf,
     pub path: String,
     pub mime: String,
     pub checksum: String,
 }
 
-/// [`write_image_in`] the folder of the image's site, as the images of records ([`record_image::image_folder`]).
-pub(crate) fn write_image(
-    paths: &MediaPaths,
-    url: &str,
-    title: &str,
-    extension: &str,
-    checksum: &str,
-    write: impl Fn(&Path) -> std::io::Result<()>,
-) -> std::io::Result<PathBuf> {
-    let folder = record_image::image_folder(url);
-    write_image_in(paths, &folder, title, extension, checksum, write)
-}
-
 /// Write an image into a folder of the media folder, named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number. One image at a time: a guest of a shared tree may send one while another is written here under the same name.
-pub(crate) fn write_image_in(
+fn write_image_in(
     paths: &MediaPaths,
     folder: &str,
     title: &str,
@@ -624,22 +618,15 @@ pub fn keep_received(
     })
 }
 
-/// Copy the downloaded image `source` of a web media into the media folder ([`write_image`]). It reads no tree, so that it runs on a background thread.
-pub fn save_web_image(
-    paths: &MediaPaths,
-    web: &WebMedia,
-    source: &Path,
-) -> std::io::Result<WebImage> {
-    let extension = source.extension().unwrap_or_default().to_string_lossy();
-    let checksum = saga_db::file::create_checksum(&path::text(source));
-    let file = write_image(paths, &web.url, &web.title, &extension, &checksum, |part| {
-        std::fs::copy(source, part).map(drop)
-    })?;
-    let media = media_for_file(paths, &file).ok_or(std::io::ErrorKind::InvalidData)?;
+/// The downloaded image `source` of a web media, for [`keep_web_images`] to copy. It reads no tree, so that it runs on a background thread.
+pub fn web_image(paths: &MediaPaths, web: &WebMedia, source: &Path) -> std::io::Result<WebImage> {
+    let media = media_for_file(paths, source).ok_or(std::io::ErrorKind::InvalidData)?;
+    if media.checksum.is_empty() {
+        return Err(std::io::ErrorKind::NotFound.into());
+    }
     Ok(WebImage {
         handle: web.handle.clone(),
         url: web.url.clone(),
-        file,
         path: media.path,
         mime: media.mime,
         checksum: media.checksum,
@@ -658,9 +645,7 @@ pub fn keep_web_images(db: &mut DbGeneric, images: &[WebImage]) -> Saved {
             media.path = image.path.clone();
             media.mime = image.mime.clone();
             media.checksum = image.checksum.clone();
-            let mut address = Attribute::new();
-            address.r#type = AttributeType::from_string(&tr("Web address"));
-            address.value = image.url.clone();
+            let address = record_image::web_address(&image.url);
             media.attribute_list_mut().push(address);
             Some(media)
         })
@@ -669,7 +654,7 @@ pub fn keep_web_images(db: &mut DbGeneric, images: &[WebImage]) -> Saved {
         return Ok(None);
     }
     let msg = tr("Download the web images (%d)").replace("%d", &changed.len().to_string());
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         for mut media in changed {
             db.commit_media(&mut media, trans, None);
         }

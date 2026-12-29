@@ -1097,7 +1097,14 @@ async fn the_tree_settings(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn the_sheet_adds_documents(cx: &mut TestAppContext) {
     use saga_model::mediabase::MediaBase;
-    let (workspace, mut cx, dir, home) = open(cx, "overlay-sheet-add-media").await;
+    // The file is copied into the media folder of the tree, which is not to be the user's here.
+    let media = TempDir::new("overlay-sheet-media");
+    let base = media.0.to_string_lossy().into_owned();
+    let (workspace, mut cx, dir, home) =
+        open_edited(cx, "overlay-sheet-add-media", None, |db, _| {
+            db.set_mediapath(Some(&base))
+        })
+        .await;
     cx.run_until_parked();
     assert!(cx.debug_bounds("sheet-add-media").is_some());
     let file = dir.file("register.txt");

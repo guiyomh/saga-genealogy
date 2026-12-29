@@ -134,16 +134,19 @@ fn adds_the_images_in_one_change() {
     assert_eq!(count, 6);
     assert_eq!(db.get_number_of_media(), before + 3);
 
-    let files = std::fs::read_dir(dir.0.join("Geneanet")).unwrap();
-    assert_eq!(files.count(), 4);
-
     let jean = person(&db, "I0001");
     assert_eq!(titles(&db, &jean.media_list), ["Portrait", "IMAG1"]);
     let lea = person(&db, "I0003");
     assert_eq!(titles(&db, &lea.media_list), ["IMAG1"]);
     // The file took the place of the small image on the web, whose address is kept.
     let portrait = &media(&db, &jean.media_list)[0];
-    assert_eq!(portrait.path, "Geneanet/Jean en 1900.jpg");
+    assert!(
+        portrait
+            .path
+            .starts_with("Photos/DURAND/DURAND Jean (I0001) - 1900 photo - O"),
+        "{}",
+        portrait.path
+    );
     assert_eq!(
         std::fs::read(dir.0.join(&portrait.path)).unwrap(),
         b"JPEG of 12-200"
@@ -174,6 +177,12 @@ fn adds_the_images_in_one_change() {
     let act = media(&db, &marriage.media_list);
     assert_eq!(act.len(), 1);
     assert_eq!(act[0].desc, "Acte de mariage, Jean DURAND");
+    assert!(
+        act[0].path.starts_with("Records/DURAND/"),
+        "{}",
+        act[0].path
+    );
+    assert!(act[0].path.contains(" x "), "{}", act[0].path);
     let tag = db.get_tag_from_handle(&act[0].get_tag_list()[0]).unwrap();
     assert_eq!(tag.get_name(), "Record");
 

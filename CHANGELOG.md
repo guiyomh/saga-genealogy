@@ -4,6 +4,11 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **Your files have a name that is easy to find.** Saga copies each image or document you add into the media folder of the tree, one folder for each surname, under a name such as "MOREAU Louis (I0123) - 1765 baptism - O0456.jpg". The images it downloads go the same way. Your own file does not move.
+- **Tidy the files**, a new tool, does the same for the files already in the tree, once it has shown you the list. Nothing is deleted: the former files Saga had made can be put aside in a folder, which you delete yourself.
+
 ## 0.3.3 (December 2026)
 
 - **The year says what is not known of the date.** A death "after 1921" is written **> 1921** on a person's timeline, and no longer "1921"; "before" gives **< 1921**, "about" **~ 1921**, "between 1918 and 1921" **1918 / 1921**. The age follows the same rule ("> 46 years"), and the date in words is written after the name of a relative. The same signs are used on the sheets, in the tree, the search, **To do** and the books.

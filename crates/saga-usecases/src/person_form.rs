@@ -18,6 +18,7 @@ use crate::event_form::{
     EventForm, NoteForm, differs, event_changes, notes_change, write_event, write_notes,
 };
 use crate::i18n::tr;
+use crate::media_files::with_files;
 
 /// The types of a vital event of the form: the first is that of a new one, the others stand for it.
 pub const BIRTH_TYPES: &[i32] = &[EventType::BIRTH];
@@ -95,7 +96,7 @@ pub fn save(db: &mut DbGeneric, form: PersonForm) -> (Option<Handle>, Saved) {
         tr("Add Person (%s)")
     }
     .replace("%s", &name_of(&person));
-    let result = db.with_txn(&msg, |db, trans| -> Result<(), SaveError> {
+    let result = with_files(db, &msg, |db, trans| -> Result<(), SaveError> {
         for form in events {
             write_event(
                 db,

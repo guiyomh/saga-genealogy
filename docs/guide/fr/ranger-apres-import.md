@@ -44,6 +44,16 @@ Avant, Saga gardait la transcription avec l'image. Quand une vue montre plusieur
 
 Saga fait d'abord une copie de l'arbre, à côté de lui. Aucun texte n'en remplace un autre : si l'acte a déjà une transcription, celle de l'image vient à la suite. **Annuler** remet tout en place.
 
+## Ranger les fichiers
+
+Saga donne aux fichiers que vous ajoutez [un nom facile à retrouver](actes-et-medias.md#où-sont-les-images). L'outil fait de même pour ceux qui sont déjà dans l'arbre, et met les noms à jour après vos corrections.
+
+1. Ouvrez **Outils**, puis **Ranger les fichiers**, et cliquez sur **Aperçu**. Chaque ligne montre l'emplacement actuel, puis le nouveau. Rien ne change encore.
+2. Cliquez sur **Ranger les fichiers**. Saga fait d'abord une copie de l'arbre, puis copie les fichiers : il faut la place de les avoir en double un moment. **Annuler** rend aux médias leurs anciens fichiers.
+3. Vérifiez vos images. Si tout va bien, cliquez sur **Les mettre de côté** : les fichiers que Saga avait lui-même créés, comme ses anciens téléchargements, vont dans le dossier **Anciens fichiers**. Supprimez ce dossier vous-même quand vous voulez.
+
+Les fichiers que vous aviez rangés vous-même ne sont ni déplacés ni supprimés. Une fois les anciens fichiers mis de côté, **Annuler**, une copie de l'arbre faite avant ou un autre arbre qui s'en sert ne les retrouvent plus.
+
 ## Ranger les lieux
 
 « Laon, 02408, Aisne, Picardie, France » est un seul texte. L'outil en fait des lieux emboîtés (Laon, dans l'Aisne, en France), retrouve les communes sur Wikidata avec leur nom officiel et leurs coordonnées, et réunit les lieux en double.
