@@ -13,6 +13,7 @@ use crate::person::sheet::components::people::{family_link, person_link, person_
 use crate::person::sheet::model::{PersonSheet, SpouseSummary};
 use crate::ui::click::Navigate;
 use crate::ui::colors;
+use crate::ui::selectable::selectable;
 use crate::ui::text::{small_text, text_action};
 
 /// The family: the parents with the siblings, then the half-siblings, and the unions with the children, then the grandparents with the uncles and aunts, in two columns when the page is wide.
@@ -274,7 +275,11 @@ fn render_family(
     if !block.marriage.is_empty() {
         let selector = format!("{key}-marriage");
         under = under.child(
-            small_text(format!("⚭ {}", block.marriage)).debug_selector(move || selector.clone()),
+            small_text(selectable(
+                format!("{key}-marriage-text"),
+                format!("⚭ {}", block.marriage),
+            ))
+            .debug_selector(move || selector.clone()),
         );
     }
     if !block.children.is_empty() {
@@ -344,10 +349,9 @@ fn spouse_summary(
                 d.child(line)
             })
             .children(
-                spouse
-                    .death
-                    .as_ref()
-                    .map(|death| small_text(format!("† {death}"))),
+                spouse.death.as_ref().map(|death| {
+                    small_text(selectable(format!("{key}-death"), format!("† {death}")))
+                }),
             )
             .into_any_element(),
     )

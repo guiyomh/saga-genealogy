@@ -6,6 +6,7 @@ use crate::i18n::tr;
 use crate::person::sheet::components::layout::part;
 use crate::person::sheet::model::PersonSheet;
 use crate::ui::picture::icon;
+use crate::ui::selectable::selectable;
 use crate::ui::{colors, theme};
 
 /// "Their places": the map of the person's places, after Gramps' Geography view of one person (gramps/plugins/view/geoperson.py), with the list of the places and what took place there.
@@ -54,7 +55,7 @@ pub(crate) fn render_places(
                         .text_size(px(14.))
                         .font_weight(FontWeight::SEMIBOLD)
                         .text_color(rgb(theme::ACCENT))
-                        .child(place.title.clone()),
+                        .child(selectable(format!("place-{p}"), place.title.clone())),
                 )
                 .children(place.events.iter().map(|(name, kind, year)| {
                     div()

@@ -17,6 +17,7 @@ use crate::person::sheet::components::places::render_places;
 use crate::person::sheet::components::todo::render_todo;
 use crate::person::sheet::model::PersonSheet;
 use crate::ui::click::Navigate;
+use crate::ui::selectable::selection_page;
 use crate::ui::{colors, theme};
 
 /// The content width from which the sheet has two columns: the families side by side, the places beside their map, the light at the right of the name; under it, they go one below the other.
@@ -67,7 +68,7 @@ pub fn render(
                 .when(wide, |d| d.w(px(280.)).flex_none())
                 .child(actions),
         );
-    div()
+    let page = div()
         .id("sheet")
         .role(Role::Main)
         .aria_label(sheet.card.name.clone())
@@ -120,6 +121,6 @@ pub fn render(
                     }),
                 )
                 .children(render_notes(sheet, edit)),
-        )
-        .into_any_element()
+        );
+    selection_page("sheet-selection", page).into_any_element()
 }

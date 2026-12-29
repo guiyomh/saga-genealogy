@@ -74,6 +74,8 @@ A baptism stands for the birth record, a burial for the death record. You can as
 
 On the sheet, a tag beside the Sosa number says how many records are complete, and the panel **To do** names those that are missing. A click on its title folds or unfolds it. Further down, **Their life** sorts the events by date, and **+ Record** appears beside those without a source. Untick **With their family** to hide the births and deaths of the close family; tick **With history** to see [the wars and epidemics the person lived through](tidy-after-import.md#see-the-history-a-person-lived-through).
 
+To copy a name, a date, a place or a note of the sheet, select it with the mouse, then press ⌘C (Ctrl+C on Windows and Linux). A double click takes a word, a triple click the whole line.
+
 ## Find your way around
 
 The menu on the left leads to each part of the tree.

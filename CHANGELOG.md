@@ -6,6 +6,8 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **You copy what Saga shows.** On a person's sheet and in the panel at the right of the lists, select a name, a date, a place or a note with the mouse, then press ⌘C (Ctrl+C on Windows and Linux). A double click takes a word. The name of a relative can be selected too, and still opens with a click.
+- In **Link the browser**, the button **Copy** puts the code in the clipboard: all that is left is to paste it in the extension.
 - **Your changes no longer go missing in silence.** When you leave the page of a person or a family with **‹ Back** or the Escape key without saving, Saga asks whether to save. If you go to another sheet or another section, it tells you that your changes are not saved, and keeps them for when you come back.
 - **You know who is meant before you enrich a record.** When your browser sends a person, Saga writes the ID, the Sosa number, the years and the parents of the record it proposes. Leave the pointer on it to see the dates and places, the occupation, the spouses and the children. **Choose another record…** gives the same details, to tell apart two people of the same name.
 - In the same window, **Their family** follows the order of the table above: **In your tree**, then **In the online tree**. You see which person of your tree matches each parent, spouse or child; what Saga will do is written underneath.

@@ -46,6 +46,8 @@ pub struct BrowserState {
     pub port: u16,
     /// Where the browsers that have a key are kept: the user's data, another file in tests.
     pub store: PathBuf,
+    /// The code last put in the clipboard, while its button says so.
+    pub(crate) copied: Option<String>,
     /// Why the door did not open.
     pub error: Option<String>,
     events: Option<Receiver<Event>>,
@@ -76,6 +78,7 @@ impl BrowserState {
             door: None,
             port: browser::PORT,
             store: store(),
+            copied: None,
             error: None,
             events: None,
             tree: OpenTree::default(),
