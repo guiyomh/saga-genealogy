@@ -77,6 +77,23 @@ pub(super) struct MediaAsked {
     pub path: String,
 }
 
+/// What a guest says of the file sent to `/files`, in the header [`super::http::FILE_HEADER`]: the body is the file itself.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct FileSent {
+    /// Its name on the guest's computer.
+    #[serde(default)]
+    pub name: String,
+    /// The image of a record: the address of the record, or nothing when it has none.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub record: Option<String>,
+}
+
+/// The answer to a file sent: the path its media object is to have.
+#[derive(Debug, Serialize, Deserialize)]
+pub(super) struct FileKept {
+    pub path: String,
+}
+
 /// The body of `/locks`: the records the guest is editing.
 #[derive(Debug, Serialize, Deserialize)]
 pub(super) struct Held {
@@ -112,6 +129,9 @@ enum Refused {
     Changed,
     ReadOnly,
     Media,
+    Kind,
+    TooLong,
+    NotKept,
     #[serde(other)]
     Busy,
 }
@@ -123,8 +143,11 @@ impl Serialize for Refusal {
             Refusal::Changed => Refused::Changed,
             Refusal::ReadOnly => Refused::ReadOnly,
             Refusal::Media => Refused::Media,
+            Refusal::Kind => Refused::Kind,
+            Refusal::TooLong => Refused::TooLong,
+            Refusal::NotKept => Refused::NotKept,
             // What the guest's side says by itself is never sent.
-            Refusal::Busy | Refusal::Cut | Refusal::Revoked => Refused::Busy,
+            Refusal::Busy | Refusal::Cut | Refusal::Earlier | Refusal::Revoked => Refused::Busy,
         };
         refused.serialize(serializer)
     }
@@ -138,6 +161,9 @@ impl Refusal {
             Refused::Changed => Refusal::Changed,
             Refused::ReadOnly => Refusal::ReadOnly,
             Refused::Media => Refusal::Media,
+            Refused::Kind => Refusal::Kind,
+            Refused::TooLong => Refusal::TooLong,
+            Refused::NotKept => Refusal::NotKept,
             Refused::Busy => Refusal::Busy,
         }
     }
@@ -255,13 +281,16 @@ mod tests {
             (Refusal::Changed, json!({"refused": "changed"})),
             (Refusal::ReadOnly, json!({"refused": "read-only"})),
             (Refusal::Media, json!({"refused": "media"})),
+            (Refusal::Kind, json!({"refused": "kind"})),
+            (Refusal::TooLong, json!({"refused": "too-long"})),
+            (Refusal::NotKept, json!({"refused": "not-kept"})),
             (Refusal::Busy, json!({"refused": "busy"})),
         ];
         for (refusal, json) in cases {
             assert_eq!(serde_json::to_value(&refusal).unwrap(), json);
             assert_eq!(Refusal::of(json), refusal);
         }
-        for unsent in [Refusal::Cut, Refusal::Revoked] {
+        for unsent in [Refusal::Cut, Refusal::Earlier, Refusal::Revoked] {
             assert_eq!(
                 serde_json::to_value(&unsent).unwrap(),
                 json!({"refused": "busy"})

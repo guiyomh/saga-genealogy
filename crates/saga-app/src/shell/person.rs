@@ -179,6 +179,7 @@ impl Workspace {
             },
         )
         .detach();
+        self.follow_images(&entity, window, cx);
         cx.subscribe_in(
             &entity,
             window,
@@ -597,9 +598,6 @@ impl Workspace {
 
     /// "+ Document" of the sheet: the platform's file dialog, then the files in the person's gallery.
     pub fn add_person_media(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
-        if self.only_at_host(cx) {
-            return;
-        }
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
@@ -625,19 +623,26 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.only_at_host(cx) {
+        if self.tree.as_ref().is_none_or(|t| t.readonly) {
             return;
         }
-        let Some(tree) = &mut self.tree else {
-            return;
-        };
-        if tree.readonly {
-            return;
-        }
-        let result = saga_usecases::media::add_person_files(&mut tree.db, person, files);
-        if self.saved(result, window, cx) {
-            self.show(person, cx);
-        }
+        let person = person.to_owned();
+        self.with_files(
+            files.to_vec(),
+            None,
+            window,
+            cx,
+            move |this, files, window, cx| {
+                let Some(tree) = &mut this.tree else {
+                    return;
+                };
+                let files: Vec<PathBuf> = files.into_iter().map(RecordFile::into_path).collect();
+                let result = saga_usecases::media::add_person_files(&mut tree.db, &person, &files);
+                if this.saved(result, window, cx) {
+                    this.show(&person, cx);
+                }
+            },
+        );
     }
 
     /// Open the tag form on the person shown, or on the family shown.

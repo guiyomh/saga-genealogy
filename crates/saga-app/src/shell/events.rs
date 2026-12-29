@@ -127,6 +127,7 @@ impl Workspace {
             },
         )
         .detach();
+        self.follow_images(&entity, window, cx);
         cx.subscribe_in(
             &entity,
             window,

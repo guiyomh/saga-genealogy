@@ -7468,8 +7468,8 @@ msgstr "L'ordinateur qui partage l'arbre n'a pas ce fichier."
 msgid "file on its way"
 msgstr "fichier en route"
 
-msgid "For now, media files can only be added on the computer that shares the tree."
-msgstr "Pour l'instant, les fichiers de média ne s'ajoutent que sur l'ordinateur qui partage l'arbre."
+msgid "The computer that shares the tree does not have one of these media files. Take it off, then add it again."
+msgstr "L'ordinateur qui partage l'arbre n'a pas l'un de ces fichiers. Retirez-le, puis ajoutez-le de nouveau."
 
 msgid "Migrations"
 msgstr "Migrations"
@@ -8909,3 +8909,39 @@ msgstr "L'assistant IA a modifié l'arbre : %s"
 #. Saga: AI assistant
 msgid "The AI assistant has made %d changes in the tree."
 msgstr "L'assistant IA a fait %d changements dans l'arbre."
+
+#. Saga: images added by a guest of a shared tree
+msgid "Received images"
+msgstr "Images reçues"
+
+#. Saga: images added by a guest of a shared tree
+msgid "Saga takes PDF files, and JPEG, PNG, TIFF, WebP, GIF and BMP images."
+msgstr "Saga accepte les PDF et les images JPEG, PNG, TIFF, WebP, GIF et BMP."
+
+#. Saga: images added by a guest of a shared tree
+msgid "The file is too long: %d MB at most."
+msgstr "Le fichier est trop gros : %d Mo au maximum."
+
+#. Saga: images added by a guest of a shared tree
+msgid "The file could not be written. The disk may be full."
+msgstr "Le fichier n'a pas pu être enregistré. Le disque est peut-être plein."
+
+#. Saga: images added by a guest of a shared tree
+msgid "The computer that shares the tree has an earlier version of Saga, which takes no image from the others."
+msgstr "L'ordinateur qui partage l'arbre a une version plus ancienne de Saga, qui ne reçoit pas les images des autres."
+
+#. Saga: images added by a guest of a shared tree
+msgid "Sending to the computer of %s: file %1$d of %2$d…"
+msgstr "Envoi vers l'ordinateur de %s : fichier %1$d sur %2$d…"
+
+#. Saga: images added by a guest of a shared tree
+msgid "Nothing was added. “%(name)s”: %(why)s"
+msgstr "Rien n'a été ajouté. « %(name)s » : %(why)s"
+
+#. Saga: images added by a guest of a shared tree
+msgid "An image is still being sent"
+msgstr "Une image est encore en cours d'envoi"
+
+#. Saga: images added by a guest of a shared tree
+msgid "Save again in a moment."
+msgstr "Enregistrez de nouveau dans un instant."

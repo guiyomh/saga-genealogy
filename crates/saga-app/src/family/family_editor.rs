@@ -30,11 +30,11 @@ use crate::i18n::{gramps, tr};
 use crate::person::card::PersonCard;
 use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
-    Choices, EventBlock, EventPage, NoteRow, OpenEvent, OpenNote, blank_event, not_chosen,
-    note_rows, refresh_notes,
+    AddBlockImages, Choices, EventBlock, EventPage, OpenEvent, OpenNote, blank_event, not_chosen,
 };
 use crate::records::event_sources::forget_media;
 use crate::records::form_page::{Entry, FormPage};
+use crate::records::note_rows::{NoteRow, note_rows, refresh_notes};
 use crate::ui::form::{text_input, value};
 
 /// A slot of the family.
@@ -179,6 +179,7 @@ pub struct FamilyEditor {
 impl EventEmitter<EditorEvent> for FamilyEditor {}
 impl EventEmitter<FamilyRequest> for FamilyEditor {}
 impl EventEmitter<OpenEvent> for FamilyEditor {}
+impl EventEmitter<AddBlockImages> for FamilyEditor {}
 impl EventEmitter<OpenNote> for FamilyEditor {}
 
 impl EventPage for FamilyEditor {

@@ -241,19 +241,8 @@ impl Workspace {
             &entity,
             window,
             |this, editor, request: &AddImages, window, cx| {
-                if this.only_at_host(cx) {
-                    return;
-                }
-                let citation = editor.read(cx).citation().cloned();
-                let (Some(citation), Some(tree)) =
-                    (citation, this.tree.as_mut().filter(|t| !t.readonly))
-                else {
-                    return;
-                };
-                let result =
-                    saga_usecases::media::add_citation_files(&mut tree.db, &citation, &request.0);
-                if this.saved(result, window, cx) {
-                    this.refresh_citation_editors(&citation, cx);
+                if let Some(citation) = editor.read(cx).citation().cloned() {
+                    this.add_record_images(citation, request.0.clone(), window, cx);
                 }
             },
         )
@@ -420,6 +409,51 @@ impl Workspace {
         self.push_editor(key, OpenEditor::Media(entity), back, cx);
     }
 
+    /// Add images to the record of a citation, once they are chosen.
+    fn add_record_images(
+        &mut self,
+        citation: Handle,
+        files: Vec<PathBuf>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
+            return;
+        };
+        let Ok(object) = tree.db.get_citation_from_handle(&citation) else {
+            return;
+        };
+        let record = saga_usecases::record_image::record_link(&tree.db, &object);
+        self.with_files(
+            files,
+            Some(record),
+            window,
+            cx,
+            move |this, files, window, cx| {
+                this.attach_record_images(&citation, &files, window, cx);
+            },
+        );
+    }
+
+    /// Attach images to a citation; `false` when nothing was.
+    pub(super) fn attach_record_images(
+        &mut self,
+        citation: &Handle,
+        files: &[RecordFile],
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) -> bool {
+        let Some(tree) = &mut self.tree else {
+            return false;
+        };
+        let result = saga_usecases::media::add_citation_files(&mut tree.db, citation, files);
+        let added = self.saved(result, window, cx);
+        if added {
+            self.refresh_citation_editors(citation, cx);
+        }
+        added
+    }
+
     /// What the media editor asks: keep the transcriptions, add images to the record, or install the model that reads.
     fn media_request(
         &mut self,
@@ -428,9 +462,6 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if matches!(request, MediaRequest::AddImages(..)) && self.only_at_host(cx) {
-            return;
-        }
         let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
             return;
         };
@@ -443,11 +474,16 @@ impl Workspace {
                 }
             }
             MediaRequest::AddImages(citation, files) => {
-                let result =
-                    saga_usecases::media::add_citation_files(&mut tree.db, citation, files);
-                if self.saved(result, window, cx) {
-                    self.refresh_citation_editors(citation, cx);
-                }
+                self.add_record_images(citation.clone(), files.clone(), window, cx)
+            }
+            MediaRequest::ChooseFile(file) => {
+                let editor = editor.clone();
+                let file = vec![file.clone()];
+                self.with_files(file, None, window, cx, move |_, files, window, cx| {
+                    if let Some(file) = files.first() {
+                        editor.update(cx, |e, cx| e.choose_file(file.path(), window, cx));
+                    }
+                });
             }
             // Over the editor, which stays as it is.
             MediaRequest::Preferences => {

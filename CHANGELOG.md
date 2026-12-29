@@ -15,6 +15,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Search on other sites…** proposes one more source to search by name, for a birth, a marriage or a death. It receives the first given name, the department and the years around the event, which find more than every given name and the commune. When the page of a person in an online tree cannot be opened, for want of an identifier, a line says so.
 - On a person's sheet, the button **+ Search** of the panel **To do** is now **+ Research note**: it writes a note, and searches nothing by itself.
 - **When you merge two people, you choose the birth and the death on their line**, as you do the name; and the marriage, when you merge two families. Saga chooses the most precise date beforehand, combines the sources, notes and media of the two events, and takes from the other the place that is missing. **Keep both** remains possible. Each record keeps its column, boxes to tick replace **+ Add** and **Ignore**, and the foot of the window always shows what the merge will give.
+- **The people you share your tree with can add images to it**, when you let them change it: photographs, scans of records and PDF files, up to 100 MB each. The files go to the computer that shares, with the other images of the tree. Both computers must have this version of Saga.
 
 ## 0.3.1 (December 2026)
 

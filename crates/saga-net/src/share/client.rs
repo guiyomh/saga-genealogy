@@ -11,8 +11,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::secure::{Key, SecureStream};
-use super::wire::{self, Event, Held, MediaAsked, Named, Numbered};
-use super::{Lock, Refusal, SILENCE, ShareError, WRITE, http, invalid, lock};
+use super::wire::{self, Event, FileKept, FileSent, Held, MediaAsked, Named, Numbered};
+use super::{Lock, MAX_FILE, Refusal, SILENCE, ShareError, WRITE, http, invalid, lock};
 
 /// Between two tries.
 const RETRY: Duration = Duration::from_secs(2);
@@ -111,15 +111,15 @@ struct Shared {
     member: Option<Membership>,
 }
 
-/// Copies the media files of the tree visited; for another thread than the visit's.
+/// Copies the media files of the tree visited, and sends it new ones; for another thread than the visit's.
 #[derive(Clone)]
-pub struct MediaReader {
+pub struct MediaLink {
     shared: Arc<(Mutex<Shared>, Condvar)>,
 }
 
-impl std::fmt::Debug for MediaReader {
+impl std::fmt::Debug for MediaLink {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        f.debug_struct("MediaReader").finish_non_exhaustive()
+        f.debug_struct("MediaLink").finish_non_exhaustive()
     }
 }
 
@@ -134,7 +134,39 @@ pub enum MediaCopy {
     TooLong,
 }
 
-impl MediaReader {
+impl MediaLink {
+    /// Have the owner's Saga keep a file: the path its media object is to have. The change that adds the object follows.
+    pub fn send(&self, file: &FileSent, bytes: &[u8]) -> Result<String, Refusal> {
+        if bytes.len() as u64 > MAX_FILE {
+            return Err(Refusal::TooLong);
+        }
+        let member = lock(&self.shared.0).member.clone().ok_or(Refusal::Cut)?;
+        let answer = || -> io::Result<Result<String, Refusal>> {
+            let stream = dial(&member.address, SILENCE)?;
+            let secure = match SecureStream::with_key(stream, &member.id, member.key) {
+                Ok(secure) => secure,
+                Err(ShareError::Revoked) => return Ok(Err(Refusal::Revoked)),
+                Err(_) => return Err(invalid("not a member")),
+            };
+            let mut reader = BufReader::new(secure);
+            http::send_file(reader.get_mut(), file, bytes)?;
+            let head = http::read_answer(&mut reader)?;
+            let answer = http::read_json(&mut reader, head.length)?;
+            Ok(match head.status {
+                200 => {
+                    let kept: FileKept = serde_json::from_value(answer)?;
+                    Ok(kept.path)
+                }
+                404 => Err(Refusal::Earlier),
+                _ => Err(Refusal::of(answer)),
+            })
+        };
+        answer().unwrap_or_else(|error| {
+            log::info!("shared tree: a file sent: {error}");
+            Err(Refusal::Cut)
+        })
+    }
+
     /// The visit is over: nothing more to copy.
     pub fn left(&self) -> bool {
         lock(&self.shared.0).left
@@ -204,8 +236,8 @@ impl Visit {
     }
 
     /// To copy the media files of the tree.
-    pub fn media(&self) -> MediaReader {
-        MediaReader {
+    pub fn media(&self) -> MediaLink {
+        MediaLink {
             shared: Arc::clone(&self.shared),
         }
     }

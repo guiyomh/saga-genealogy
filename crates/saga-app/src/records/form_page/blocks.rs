@@ -14,13 +14,13 @@ use saga_usecases::person_form::BAPTISM_TYPES;
 use crate::i18n::{gramps, tr};
 use crate::records::editor::choices::matches;
 use crate::records::event_block::{
-    DeathState, EventBlock, EventPage, Light, NewSource, NoteRow, OpenEvent, OpenNote, Presence,
-    is_link,
+    DeathState, EventBlock, EventPage, Light, NewSource, OpenEvent, OpenNote, Presence, is_link,
 };
 use crate::records::form_page::parts::{
     action, column, field, folded_title, hint, open_link, presence, row, source_card, suggestion,
     suggestion_list, will_be_created, wrap,
 };
+use crate::records::note_rows::NoteRow;
 use crate::ui::form::{button, chip, value};
 use crate::ui::{colors, theme};
 
@@ -351,6 +351,7 @@ pub(crate) fn render_sources<P: EventPage>(
     }
     for (i, image) in block.images.iter().enumerate() {
         let name = image
+            .path()
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();

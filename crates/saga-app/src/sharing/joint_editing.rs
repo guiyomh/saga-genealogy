@@ -28,9 +28,18 @@ pub(crate) fn refusal_text(refusal: &Refusal) -> String {
             tr("Someone has just changed this record. Close it, then open it again.")
         }
         Refusal::ReadOnly => tr("You can read this tree, not change it."),
-        Refusal::Media => {
-            tr("For now, media files can only be added on the computer that shares the tree.")
-        }
+        Refusal::Media => tr(
+            "The computer that shares the tree does not have one of these media files. Take it off, then add it again.",
+        ),
+        Refusal::Kind => tr("Saga takes PDF files, and JPEG, PNG, TIFF, WebP, GIF and BMP images."),
+        Refusal::TooLong => tr("The file is too long: %d MB at most.").replace(
+            "%d",
+            &(saga_net::share::MAX_FILE / (1024 * 1024)).to_string(),
+        ),
+        Refusal::NotKept => tr("The file could not be written. The disk may be full."),
+        Refusal::Earlier => tr(
+            "The computer that shares the tree has an earlier version of Saga, which takes no image from the others.",
+        ),
         Refusal::Busy => tr("The computer that shares the tree is busy. Try again in a moment."),
         Refusal::Cut => tr(
             "The connection is lost. What you typed stays here: save it when the connection is back.",

@@ -13,5 +13,4 @@ Each step is tried by the user between two computers; nothing is merged without 
 
 ## Later
 
-- A guest sees the media files, but cannot add any yet.
 - Imports and the tools that change the whole tree are for the computer that shares it.

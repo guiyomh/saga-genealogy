@@ -48,7 +48,9 @@ Pendant que quelqu'un modifie une fiche, elle est verrouillée pour les autres :
 
 **Édition > Annuler** ne défait que vos propres changements.
 
-Certaines actions ne sont possibles que sur l'ordinateur qui partage : importer un fichier, ajouter des photos, télécharger les images des actes, reprendre des fiches d'un autre arbre, réparer l'arbre, le renommer et changer la personne souche.
+**Tous ceux qui peuvent modifier l'arbre peuvent y ajouter des images** : des photos, des scans d'actes ou des PDF, jusqu'à 100 Mo chacun. Saga les envoie à l'ordinateur qui partage, qui les range avec les autres images de l'arbre. Si l'envoi échoue, rien n'est ajouté et Saga vous dit pourquoi.
+
+Certaines actions ne sont possibles que sur l'ordinateur qui partage : importer un fichier, télécharger d'un coup les images de plusieurs actes, reprendre des fiches d'un autre arbre, réparer l'arbre, le renommer et changer la personne souche.
 
 ## Si la connexion est coupée
 

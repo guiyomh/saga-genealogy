@@ -55,6 +55,8 @@ pub enum MediaRequest {
     Preferences,
     /// Add images to the record of this citation.
     AddImages(Handle, Vec<PathBuf>),
+    /// Take this file as the media's ([`MediaEditor::choose_file`]), once the computer that has the tree has it.
+    ChooseFile(PathBuf),
     /// Delete the media, after a question.
     Delete(Handle),
 }
@@ -371,18 +373,18 @@ impl MediaEditor {
         media
     }
 
-    fn pick_file(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+    fn pick_file(&mut self, cx: &mut Context<Self>) {
         let paths = cx.prompt_for_paths(PathPromptOptions {
             files: true,
             directories: false,
             multiple: false,
             prompt: Some(SharedString::from(tr("Choose another file…"))),
         });
-        cx.spawn_in(window, async move |this, cx| {
+        cx.spawn(async move |this, cx| {
             if let Ok(Ok(Some(paths))) = paths.await
                 && let Some(path) = paths.into_iter().next()
             {
-                let _ = this.update_in(cx, |this, window, cx| this.choose_file(&path, window, cx));
+                let _ = this.update(cx, |_, cx| cx.emit(MediaRequest::ChooseFile(path)));
             }
         })
         .detach();
@@ -496,9 +498,10 @@ impl Render for MediaEditor {
                         .flex_wrap()
                         .gap_x_4()
                         .gap_y_1()
-                        .child(link("media-choose", tr("Choose another file…")).on_click(
-                            cx.listener(|this, _, window, cx| this.pick_file(window, cx)),
-                        ))
+                        .child(
+                            link("media-choose", tr("Choose another file…"))
+                                .on_click(cx.listener(|this, _, _, cx| this.pick_file(cx))),
+                        )
                         .when(info.found, |d| {
                             let full = full.clone();
                             d.child(link("media-reveal", tr("Show in Finder")).on_click(
