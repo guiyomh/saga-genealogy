@@ -148,11 +148,10 @@ impl Store {
 
     /// The registers with the address of the user, when they gave one.
     pub fn registers_of(&self, registers: &Registers) -> Registers {
-        let mut registers = registers.clone();
-        if let Some(url) = self.addresses.get(&registers.code) {
-            registers.url.clone_from(url);
+        match self.addresses.get(&registers.code) {
+            Some(url) => registers.at(url),
+            None => registers.clone(),
         }
-        registers
     }
 
     /// Keep an address of the user for the registers of `code`, or go back to Saga's. Saga's own address is not kept: its updates must still correct it.
