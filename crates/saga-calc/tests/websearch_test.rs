@@ -158,7 +158,7 @@ fn test_familysearch_is_searched_by_name() {
     assert_eq!(of(&q), page);
 }
 
-/// The parameters of a search the user made on the site: the department and the years of the birth, and not the empty ones (2026-12-29).
+/// The parameters of a search the user made on the site: the department and the years of the event, and not the empty ones (2026-12-29).
 #[test]
 fn test_geneanet_is_searched_by_department_and_period() {
     let sites = saga_sites();
@@ -190,12 +190,16 @@ fn test_geneanet_is_searched_by_department_and_period() {
             Field::AroundTo
         ]
     );
-    // The other events are looked for among all the dates.
-    for scope in [Scope::Marriage, Scope::Death, Scope::Other] {
+    // Another event is looked for among all the dates.
+    for (scope, period) in [
+        (Scope::Marriage, "wedding_between"),
+        (Scope::Death, "death_between"),
+        (Scope::Other, "between"),
+    ] {
         q.scope = scope;
         assert_eq!(
             of(&q),
-            format!("{page}{zone}&type_periode=between&from=1763&to=1822")
+            format!("{page}{zone}&type_periode={period}&from=1763&to=1822")
         );
     }
     // No years: no period.

@@ -1,6 +1,6 @@
 //! What the search of Geneanet asks for in its own way: a place in several parameters, and the event the years are about.
 //!
-//! The parameters are those of a search the user made on the site (2026-12-29): `zonegeo__0__=Loire-Atlantique, France`, `country__0__=FRA`, `subregion__0__=F44`, `type_periode=birth_between`.
+//! The parameters are those of searches the user made on the site (2026-12-29): `zonegeo__0__=Loire-Atlantique, France`, `country__0__=FRA`, `subregion__0__=F44`, `type_periode=birth_between`, `wedding_between` or `death_between`.
 
 use super::registers;
 use super::{Field, Query, Scope};
@@ -51,8 +51,10 @@ impl Part {
             Part::Place if code.is_none() => query.field(Field::Place).into_owned(),
             Part::Period if has_years(query) => match query.scope {
                 Scope::Life | Scope::Birth => "birth_between",
-                // Any date of the person: the word of the site for a marriage or a death is not known.
-                Scope::Marriage | Scope::Death | Scope::Other => "between",
+                Scope::Marriage => "wedding_between",
+                Scope::Death => "death_between",
+                // Any date of the person: the site has no other event.
+                Scope::Other => "between",
             }
             .to_owned(),
             _ => String::new(),
