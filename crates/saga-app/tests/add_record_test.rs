@@ -24,6 +24,7 @@ use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;
 use saga_model::eventtype::EventType;
 use saga_model::mediabase::MediaBase;
+use saga_model::src::Source;
 use saga_usecases::edit;
 use saga_usecases::media::{MediaPaths, RecordFile, add_citation_files, save_region};
 use saga_usecases::record_form::{RecordEvent, RecordForm, RecordImages, RecordSource, add};
@@ -471,6 +472,64 @@ fn two_records_of_one_person() {
     save_region(&mut db, &person, &image, Some(index), Some(wider), None).unwrap();
     assert_eq!(frame(&db, &second.citation), (index, wider));
     assert_eq!(frame(&db, &first.citation).1, [50, 0, 100, 30]);
+}
+
+/// An image put by mistake on the source that names someone else's tree: that source is not a record of the image, does not take the frame, and the image is taken off it in one click.
+#[gpui::test]
+async fn the_tree_of_someone_is_not_a_record(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tree-not-record");
+    let file = image_file(&dir, "register.png", 200);
+    let mut made = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| {
+        let (image, [first, second]) = two_records(db, &file);
+        let source = db.get_citation_from_handle(&first).unwrap().source_handle;
+        // The first one, whose person is framed, is of the tree of Paul.
+        let mut source = Source {
+            handle: None,
+            saga_id: None,
+            title: "Arbre de Paul".into(),
+            author: "Paul".into(),
+            ..db.get_source_from_handle(&source.unwrap()).unwrap()
+        };
+        edit::save_source(db, &mut source).unwrap();
+        let mut citation = db.get_citation_from_handle(&first).unwrap();
+        citation.source_handle = source.handle;
+        citation.page = "Louis Moreau".into();
+        edit::save_citation(db, &mut citation).unwrap();
+        made = Some((image, first, second));
+    })
+    .await;
+    let (image, tree, record) = made.unwrap();
+    let view = viewer(&workspace, &image, &mut cx);
+    let at = view.read_with(&cx, |v, _| {
+        let records: Vec<_> = v.document.records().collect();
+        assert_eq!(records.len(), 1);
+        assert_eq!(records[0].1.handle, record);
+        let mut citations = v.document.citations.iter();
+        citations
+            .position(|c| c.handle == tree)
+            .expect("it is shown")
+    });
+    assert!(cx.debug_bounds("document-take-off-0").is_some());
+    assert_eq!(at, 1);
+    click("document-take-off-1", &mut cx);
+    with_db(&workspace, &cx, |db| {
+        assert!(
+            db.get_citation_from_handle(&tree)
+                .unwrap()
+                .media_list
+                .is_empty()
+        );
+        assert_eq!(records_on(db, &image), std::slice::from_ref(&record));
+    });
+    assert!(cx.debug_bounds("document-take-off-1").is_none());
+    workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    with_db(&workspace, &cx, |db| {
+        assert_eq!(
+            db.get_citation_from_handle(&tree).unwrap().media_list.len(),
+            1
+        );
+    });
 }
 
 /// The old transcriptions: listed first, moved where the user says after a copy of the tree, and all back with Undo.

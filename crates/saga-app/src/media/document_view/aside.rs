@@ -170,7 +170,8 @@ impl DocumentView {
                                 citation.saga_id,
                                 gramps("Confidence")
                             )),
-                    ),
+                    )
+                    .children(self.render_take_off(i, citation, cx)),
             );
             for (j, card) in citation.subjects.iter().enumerate() {
                 let (key, handle) = card.target.clone();

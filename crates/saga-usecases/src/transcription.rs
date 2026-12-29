@@ -4,6 +4,7 @@ use saga_calc::ReadDb;
 use saga_calc::display_name;
 use saga_calc::display_place;
 use saga_calc::recordnumber;
+use saga_calc::tool::comparetrees::cites_a_tree;
 use saga_calc::tool::duplicaterecords::{Subject, subjects};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::{DbError, DbGeneric};
@@ -173,7 +174,7 @@ pub fn kept(db: &dyn ReadDb, holder: &Holder) -> Option<Note> {
     }
 }
 
-/// The records an image shows: the citations that have it among their media, in the order of their pages.
+/// The records an image shows: the citations that have it among their media, in the order of their pages. The citation of someone else's tree is not of a record.
 pub fn records_on(db: &dyn ReadDb, media: &str) -> Vec<Handle> {
     let mut records: Vec<_> = db
         .find_backlink_handles(media, Some(&["Citation"]))
@@ -190,7 +191,7 @@ pub fn records_on(db: &dyn ReadDb, media: &str) -> Vec<Handle> {
                 .take_while(char::is_ascii_digit)
                 .collect();
             let order = digits.parse::<u64>().unwrap_or(u64::MAX);
-            has.then_some((order, citation.page, handle))
+            (has && !cites_a_tree(db, &citation)).then_some((order, citation.page, handle))
         })
         .collect();
     records.sort();

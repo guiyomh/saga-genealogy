@@ -1,5 +1,6 @@
 //! The events of the forms that edit a person ([`crate::person_form`]) or a union ([`crate::family_form`]) on one page: each as it is to be ([`EventForm`]), with its new sources, the people present and its notes, written in the transaction of the form.
 
+use saga_calc::tool::comparetrees::first_record;
 use saga_calc::tool::normalizesources::{self, Wording};
 use saga_db::generic::{DbError, DbGeneric, DbObject};
 use saga_db::txn::DbTxn;
@@ -278,7 +279,7 @@ fn detach_media(
     Ok(())
 }
 
-/// Attach the image files to the record, as [`RecordFiles`] takes them: the last new citation, else the event's first one, else the event.
+/// Attach the image files to the record, as [`RecordFiles`] takes them: the last new citation, else the event's first one that is of a record, else the event. The citation of someone else's tree is not of a record: others may have the same.
 fn write_images(
     db: &mut DbGeneric,
     event: &mut Event,
@@ -289,9 +290,9 @@ fn write_images(
     if images.is_empty() {
         return Ok(());
     }
-    let citation = match (new, event.get_citation_list().first()) {
+    let citation = match (new, first_record(db, event.get_citation_list())) {
         (Some(citation), _) => Some(citation),
-        (None, Some(handle)) => Some(db.get_citation_from_handle(handle)?),
+        (None, Some(handle)) => Some(db.get_citation_from_handle(&handle)?),
         (None, None) => None,
     };
     match citation {
