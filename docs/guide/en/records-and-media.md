@@ -133,7 +133,7 @@ Everything happens on your computer, nothing goes through the Internet. **Unlink
 1. Open your tree in Saga. In the online tree, open the page of a person, or click them in the **Tree** view.
 2. Click Saga's icon. The extension says whether the person is already in your tree, and what that source says more. When your tree says it all already, it tells you so and offers nothing.
 3. Click **Enrich their record in Saga** or **Create their record in Saga**.
-4. In Saga, check who the person is: **Choose another record…** corrects a mistake. Tick what you take, and the people to create in their family.
+4. In Saga, check who the person is: under the name, Saga writes the ID of the record, its Sosa number, the years and the parents. Leave the pointer on it to see the dates and places, the occupation, the spouses and the children too. **Choose another record…** corrects a mistake, and gives the same details for each person. Tick what you take, and the people to create in their family. Beside each relative, **In your tree** shows who they are in your tree; if Saga hesitates or is wrong, click **They are the same person**, **Create their record** or **Choose in your tree…**.
 5. Click **Enrich the record** or **Create the person**. Nothing is written before. **Undo what was added** takes it all back. If you refused and change your mind, click **Send again** in the extension.
 
 Saga reads the pages written in French and in English. In another language, a person's page gives only the dates of birth and death: use the **Tree** view.

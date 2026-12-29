@@ -6,6 +6,10 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **You know who is meant before you enrich a record.** When your browser sends a person, Saga writes the ID, the Sosa number, the years and the parents of the record it proposes. Leave the pointer on it to see the dates and places, the occupation, the spouses and the children. **Choose another record…** gives the same details, to tell apart two people of the same name.
+- In the same window, **Their family** follows the order of the table above: **In your tree**, then **In the online tree**. You see which person of your tree matches each parent, spouse or child; what Saga will do is written underneath.
+- **You say who each relative is.** When Saga hesitates, you answer on the line itself: **They are the same person**, **Create their record** or **Choose in your tree…**, without having to send their page.
+- Saga recognises a relative whose name is written a little differently: "Rose Marie Lamber" and "Rose-Marie Lambert", married to the same person and born the same year, no longer make two records. Without years to be sure, it asks you.
 - **A record is added on one screen.** **+ Record**, on a person's sheet, asks for the image (a file, the address of the record at the archives or an image of the tree), its frame, the source, the page and the number, and saves it all at once. **Another record on this view** keeps the image, the source and the page for the next person.
 - **The same image is no longer added twice.** Saga recognises it by what it holds, even under another name or in another folder, uses it again and tells you.
 - **An image shows the records it holds.** When you open it, you see each record with its person, and you correct its page, its number and its frame without going through the citation.

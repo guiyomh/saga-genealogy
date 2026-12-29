@@ -2,6 +2,7 @@
 
 mod common;
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
 use common::TempDir;
@@ -17,7 +18,7 @@ use saga_model::mediaref::MediaRef;
 use saga_model::person::Person;
 use saga_model::src::Source;
 use saga_usecases::exchange;
-use saga_usecases::received::{Does, Plan, Received, Ticks, Whom, images_there, keep};
+use saga_usecases::received::{Does, Plan, Received, Ticks, Whom, cannot_be, images_there, keep};
 
 fn data(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -81,6 +82,10 @@ fn someone_of_the_tree_is_enriched() {
             (Link::Child, "create"),
         ]
     );
+    // Those the tree has are told, to compare them.
+    let there: Vec<_> = plan.family.iter().map(|r| r.mine.clone()).collect();
+    let handle = |id| person(&db, id).handle;
+    assert_eq!(there, [handle("I0004"), None, handle("I0003"), None]);
     // The date of birth is the same: only its place is offered. That of the marriage too.
     let has = |field: &dyn Fn(&Field) -> bool| plan.facts.iter().any(|r| field(&r.field));
     assert!(!has(&|f| matches!(f, Field::Date(EventType::BIRTH, _))));
@@ -220,6 +225,88 @@ fn the_user_says_who_the_person_is() {
         .unwrap();
     assert_ne!(Some(&kept.person), person(&db, "I0001").handle.as_ref());
     assert_eq!(db.get_number_of_people(), people + 1);
+}
+
+/// The father sent has the name of a brother of the user's Jean, and his wife's name is written with a letter more: the user says who they are.
+#[test]
+fn the_user_says_who_the_relatives_are() {
+    let dir = TempDir::new("received-relatives");
+    let ged = dir.file("tree.ged");
+    let text = "0 HEAD\n1 SOUR SAGA\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n1 CHAR UTF-8\n1 SUBM @S@\n0 @S@ SUBM\n1 NAME Saga\n\
+        0 @I1@ INDI\n1 NAME Jean /Durand/\n1 SEX M\n1 BIRT\n2 DATE 5 APR 1872\n1 FAMC @F1@\n1 FAMS @F2@\n\
+        0 @I2@ INDI\n1 NAME Paul /Durand/\n1 SEX M\n1 FAMC @F1@\n\
+        0 @I3@ INDI\n1 NAME Léa /Petitt/\n1 SEX F\n1 FAMS @F2@\n\
+        0 @F1@ FAM\n1 CHIL @I1@\n1 CHIL @I2@\n\
+        0 @F2@ FAM\n1 HUSB @I1@\n1 WIFE @I3@\n0 TRLR\n";
+    std::fs::write(&ged, text).unwrap();
+    let path = dir.file("tree.saga");
+    DbGeneric::create(&path, "tree").unwrap().close().unwrap();
+    exchange::import_into_tree(&path, &ged, Box::new(NoUser)).unwrap();
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    let handle = |db: &DbGeneric, id: &str| person(db, id).handle.unwrap();
+    let (me, brother, wife) = (
+        handle(&db, "I0001"),
+        handle(&db, "I0002"),
+        handle(&db, "I0003"),
+    );
+
+    let jean = received("geneanet-jean.tar");
+    let plan = jean.plan(&db, &Whom::Guess);
+    assert_eq!(
+        family(&plan),
+        [
+            (Link::Father, "unsure"),
+            (Link::Mother, "create"),
+            (Link::Spouse, "unsure"),
+            (Link::Child, "create"),
+        ]
+    );
+    let (father, spouse) = (&plan.family[0], &plan.family[2]);
+    assert_eq!(father.mine.as_ref(), Some(&brother));
+    assert_eq!(spouse.mine.as_ref(), Some(&wife));
+    // A brother cannot be the father, nor a person their own relative.
+    let not_father = cannot_be(&db, &me, Link::Father);
+    assert!(not_father.contains(&brother) && not_father.contains(&me));
+    assert!(!not_father.contains(&wife));
+
+    let said = HashMap::from([
+        (father.theirs.clone(), Whom::New),
+        (spouse.theirs.clone(), Whom::Mine(wife.clone())),
+    ]);
+    let plan = jean.plan_with(&db, &Whom::Mine(me), &said);
+    assert_eq!(
+        family(&plan),
+        [
+            (Link::Father, "create"),
+            (Link::Mother, "create"),
+            (Link::Spouse, "linked"),
+            (Link::Child, "create"),
+        ]
+    );
+    let people = db.get_number_of_people();
+    keep(&mut db, &jean, &plan, &plan.ticks(true))
+        .unwrap()
+        .unwrap();
+    assert_eq!(db.get_number_of_people(), people + 3);
+    let main = person(&db, "I0001");
+    assert_eq!(
+        (main.parent_family_list.len(), main.family_list.len()),
+        (1, 1)
+    );
+    let parents: Family = db.get_from_handle(&main.parent_family_list[0]).unwrap();
+    let father = parents.father_handle.unwrap();
+    assert_ne!(father, brother);
+    // The brother is a child of the same family still.
+    assert_eq!(
+        person(&db, "I0002").parent_family_list,
+        main.parent_family_list
+    );
+
+    // Someone of the tree, not linked yet, is linked.
+    let other = Whom::Mine(handle(&db, "I0002"));
+    let child = plan.family[3].theirs.clone();
+    let plan = jean.plan_with(&db, &Whom::Guess, &HashMap::from([(child, other)]));
+    assert_eq!(family(&plan)[3], (Link::Child, "link"));
 }
 
 #[test]

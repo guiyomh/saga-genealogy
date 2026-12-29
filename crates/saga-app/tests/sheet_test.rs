@@ -3,7 +3,8 @@
 mod common;
 
 use common::example_db;
-use saga_app::person::home_link::{HomeLink, Side};
+use saga_app::person::home_link::{HomeLink, Side, sosa_number, sosa_numbers};
+use saga_app::person::identity::{Identities, Identity};
 use saga_app::person::life::{self, LifeWhat};
 use saga_app::person::sheet::model::{PersonSheet, Sourcing};
 use saga_db::DbGeneric;
@@ -232,6 +233,60 @@ fn sosa_and_relationship() {
     let (relationship, of) = child.relationship().unwrap();
     assert_eq!(relationship, "son");
     assert_eq!(of.handle, home.card.handle);
+}
+
+/// What tells a person from their namesakes: ID, Sosa number, dates with places, parents, spouse with the marriage, children, the last ones counted.
+#[test]
+fn what_tells_a_person_from_a_namesake() {
+    saga_app::i18n::init_language("en_US");
+    let db = example_db();
+    let mut people = Identities::default();
+    let home = sheet(&db, "I0044");
+    let me = people.get(&db, &home.card.handle).unwrap();
+    assert_eq!(me.summary(), "I0044 · Sosa 1 · 1855–1911");
+    assert_eq!(
+        me.parents_text(),
+        "Parents: Robert W. Garner, Phoebe Emily Zieliński"
+    );
+    let lines = |of: &Identity, title: &str| {
+        let found = of.details.iter().find(|(t, _)| t == title);
+        found.map(|(_, lines)| lines.clone()).unwrap_or_default()
+    };
+    assert_eq!(lines(&me, "Birth"), ["1855-06-21, Great Falls, MT, USA"]);
+    assert_eq!(
+        lines(&me, "Death"),
+        ["1911-06-28, Twin Falls, Twin Falls, ID, USA"]
+    );
+    assert_eq!(lines(&me, "Parents").len(), 2);
+    let spouses = lines(&me, "Spouses");
+    assert_eq!(spouses.len(), 1);
+    assert!(spouses[0].starts_with("Luella Jacques Martel"));
+    assert!(spouses[0].ends_with(" · 1875-04-01, Paragould, Greene, AR, USA"));
+    assert_eq!(
+        lines(&me, "Children").len(),
+        home.unions[0].children.len().min(13)
+    );
+
+    // Their father has twelve children, all named; a child is no ancestor.
+    let father = &home.parents[0].father.as_ref().unwrap().handle;
+    let father = people.get(&db, father).unwrap();
+    assert_eq!(father.sosa, Some(2));
+    assert_eq!(lines(&father, "Children").len(), 12);
+    let child = &home.unions[0].children[0].handle;
+    assert_eq!(people.get(&db, child).unwrap().sosa, None);
+    assert!(people.get(&db, "nobody").is_none());
+}
+
+/// The numbers of all the ancestors, read at once, are those that each one is given alone.
+#[test]
+fn every_sosa_number_at_once() {
+    let db = example_db();
+    let home = db.get_person_from_saga_id("I0044").unwrap().unwrap();
+    let all = sosa_numbers(&db, &home);
+    assert!(all.len() > 3);
+    for handle in db.get_person_handles() {
+        assert_eq!(sosa_number(&db, &home, &handle), all.get(&handle).copied());
+    }
 }
 
 /// Every person of example.gramps has a sheet; an event names its other participants with their role, never the person.

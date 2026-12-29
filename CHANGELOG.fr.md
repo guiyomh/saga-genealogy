@@ -6,6 +6,10 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **Vous savez de qui il s'agit avant d'enrichir une fiche.** Quand votre navigateur envoie une personne, Saga écrit l'identifiant, le numéro Sosa, les années et les parents de la fiche qu'il propose. En laissant le pointeur dessus, vous voyez ses dates et lieux, son métier, ses conjoints et ses enfants. **Choisir une autre fiche…** donne les mêmes détails, pour distinguer deux personnes du même nom.
+- Dans la même fenêtre, **Sa famille** suit l'ordre du tableau du dessus : **Chez vous**, puis **Dans l'arbre en ligne**. Vous voyez quelle personne de votre arbre correspond à chaque parent, conjoint ou enfant ; ce que Saga fera est écrit dessous.
+- **Vous dites qui est chaque proche.** Quand Saga hésite, vous répondez sur la ligne même : **C'est la même personne**, **Créer sa fiche** ou **Choisir dans votre arbre…**, sans avoir à envoyer sa page.
+- Saga reconnaît un proche dont le nom est écrit un peu autrement : « Rose Marie Lamber » et « Rose-Marie Lambert », mariées à la même personne et nées la même année, ne font plus deux fiches. Sans années pour en être sûr, il vous pose la question.
 - **Un acte s'ajoute en un seul écran.** **+ Acte**, sur la fiche d'une personne, demande l'image (un fichier, l'adresse de l'acte aux archives ou une image de l'arbre), son cadre, la source, la page et le numéro, et enregistre le tout en une fois. **Autre acte sur cette vue** garde l'image, la source et la page pour la personne suivante.
 - **La même image n'est plus ajoutée deux fois.** Saga la reconnaît à son contenu, même sous un autre nom ou dans un autre dossier, la réutilise et vous le dit.
 - **Une image montre les actes qu'elle contient.** En l'ouvrant, vous voyez chaque acte avec sa personne, et vous corrigez sa page, son numéro et son cadre sans passer par la citation.

@@ -10,8 +10,9 @@ use saga_model::person::Person;
 
 use super::Answers;
 use crate::dbread::ReadDb;
+use crate::soundex::soundex;
 use crate::tool::geneanet::{name_key, names};
-use crate::tool::normalizeplaces::key;
+use crate::tool::normalizeplaces::{distance, key};
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback};
 
 /// The score from which two people are the same, unless another is nearly as close.
@@ -21,10 +22,15 @@ const DOUBT: i32 = 3;
 /// How much closer than the next one a person must be.
 const MARGIN: i32 = 2;
 
+/// How much the dates of two people agree when they have a year in common.
+const SAME_YEAR: i32 = 2;
+
 /// How close two names are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
 enum Names {
     Other,
+    /// The same first given name, and surnames written nearly the same: "Lamber" and "Lambert". It tells nothing alone, only of two people who have the same place beside someone known.
+    Alike,
     /// The same surname and first given name: "Jean Moreau" and "Jean Baptiste Moreau".
     Near,
     Same,
@@ -48,6 +54,8 @@ pub(super) struct Facts {
     whole: HashSet<String>,
     /// The surname and the first given name.
     short: HashSet<String>,
+    /// The first given name, and the surname.
+    spelled: Vec<(String, String)>,
     gender: Gender,
     birth: Option<Day>,
     death: Option<Day>,
@@ -84,8 +92,8 @@ fn facts(db: &dyn ReadDb, person: &Person) -> Facts {
     for name in names(person) {
         let given = name
             .first_name
-            .split_whitespace()
-            .next()
+            .split(|c: char| c.is_whitespace() || c == '-')
+            .find(|given| !given.is_empty())
             .unwrap_or_default();
         let surname = key(&crate::tool::finddupes::get_surnames(name));
         // Half a name tells nobody.
@@ -94,6 +102,7 @@ fn facts(db: &dyn ReadDb, person: &Person) -> Facts {
         }
         facts.whole.insert(name_key(name));
         facts.short.insert(format!("{} {surname}", key(given)));
+        facts.spelled.push((key(given), surname));
     }
     let day = |found: Option<crate::utils_db::FallbackEvent>, own: Option<&Handle>| {
         let event = found?.event;
@@ -153,9 +162,27 @@ fn names_agree(one: &Facts, other: &Facts) -> Names {
         Names::Same
     } else if !one.short.is_disjoint(&other.short) {
         Names::Near
+    } else if one.spelled.iter().any(|(given, surname)| {
+        let mut others = other.spelled.iter();
+        others.any(|(g, s)| given == g && spelled_alike(surname, s))
+    }) {
+        Names::Alike
     } else {
         Names::Other
     }
+}
+
+/// Whether two surnames may be one, written by two people: a letter apart, two for a long one, or with one soundex value ("Renaudin" and "Renaudineau").
+fn spelled_alike(one: &str, other: &str) -> bool {
+    let short = one.chars().count().min(other.chars().count());
+    let apart = match short {
+        0..4 => 0,
+        4..8 => 1,
+        _ => 2,
+    };
+    // A name in another alphabet has no soundex value.
+    let sound = soundex(one);
+    distance(one, other) <= apart || (sound != "Z000" && sound == soundex(other))
 }
 
 /// How much two dates agree; `None` when they are of two people.
@@ -239,7 +266,7 @@ impl Matcher<'_> {
         let mut score = match names_agree(one, other) {
             Names::Same => 2,
             Names::Near => 1,
-            Names::Other => return None,
+            Names::Alike | Names::Other => return None,
         };
         score += compatible(one, other)?;
         let near = |one: &Handle, other: &Handle| match (self.theirs.get(one), self.mine.get(other))
@@ -252,6 +279,7 @@ impl Matcher<'_> {
                 score += match near(one, other) {
                     Names::Same => 2,
                     Names::Near => 1,
+                    Names::Alike => 0,
                     Names::Other => -2,
                 };
             }
@@ -263,13 +291,13 @@ impl Matcher<'_> {
         score += match best(&one.spouses, &other.spouses) {
             Names::Same => 3,
             Names::Near => 2,
-            Names::Other => 0,
+            Names::Alike | Names::Other => 0,
         };
         score += i32::from(best(&one.children, &other.children) == Names::Same);
         Some(score)
     }
 
-    /// The relatives of two people who are the same are the same too, when their names agree and nothing excludes it.
+    /// The relatives of two people who are the same are the same too, when their names agree and nothing excludes it. When the names are only written nearly the same, their years must agree; without them, the user is asked.
     fn spread(&self, found: &mut Found, taken: &mut HashSet<Handle>, answers: &Answers) {
         let mut queue: VecDeque<(Handle, Handle)> = found
             .pairs
@@ -312,8 +340,16 @@ impl Matcher<'_> {
                         [_] => true,
                         [a, b, ..] => (a.0, a.1) > (b.0, b.1),
                     };
-                    if clear {
-                        let mine = near[0].2.clone();
+                    if !clear {
+                        continue;
+                    }
+                    let (names, days, mine) = near[0];
+                    if names == Names::Alike && days < SAME_YEAR {
+                        if !found.doubts.iter().any(|(asked, _)| asked == theirs) {
+                            found.doubts.push((theirs.clone(), mine.clone()));
+                        }
+                    } else {
+                        let mine = mine.clone();
                         taken.insert(mine.clone());
                         found.pairs.insert(theirs.clone(), mine.clone());
                         queue.push_back((theirs.clone(), mine));
@@ -381,6 +417,10 @@ impl Matcher<'_> {
             }
         }
         self.spread(&mut found, &mut taken, answers);
+        let known = &found.pairs;
+        found
+            .doubts
+            .retain(|(theirs, mine)| !known.contains_key(theirs) && !taken.contains(mine));
         // A relative of someone found, who has the name of someone of mine, is asked about even when nothing else is known.
         let near: HashSet<&Handle> = found
             .pairs
@@ -388,14 +428,14 @@ impl Matcher<'_> {
             .filter_map(|h| self.theirs.get(h))
             .flat_map(|facts| facts.around().map(|(_, h)| h))
             .collect();
-        let mut asked: HashSet<&Handle> = HashSet::new();
+        let mut asked: HashSet<Handle> = found.doubts.iter().map(|(h, _)| h.clone()).collect();
         for (score, theirs, mine) in scores {
             let enough = if near.contains(theirs) { 2 } else { DOUBT };
             if score >= enough
                 && !found.pairs.contains_key(theirs)
                 && !taken.contains(mine)
                 && !answers.unknown.contains(theirs)
-                && asked.insert(theirs)
+                && asked.insert(theirs.clone())
             {
                 found.doubts.push((theirs.clone(), mine.clone()));
             }
