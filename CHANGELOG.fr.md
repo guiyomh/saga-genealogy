@@ -4,12 +4,9 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
-
-- **L'année dit ce qu'on ne sait pas de la date.** Un décès « après 1921 » s'écrit **> 1921** dans la frise d'une personne, et non plus « 1921 » ; « avant » donne **< 1921**, « vers » **~ 1921**, « entre 1918 et 1921 » **1918 / 1921**. L'âge suit la même règle (« > 46 ans »), et la date en toutes lettres est écrite après le nom d'un proche. Les mêmes signes servent sur les fiches, dans l'arbre, la recherche, **À faire** et les livres.
-
 ## 0.3.3 (décembre 2026)
 
+- **L'année dit ce qu'on ne sait pas de la date.** Un décès « après 1921 » s'écrit **> 1921** dans la frise d'une personne, et non plus « 1921 » ; « avant » donne **< 1921**, « vers » **~ 1921**, « entre 1918 et 1921 » **1918 / 1921**. L'âge suit la même règle (« > 46 ans »), et la date en toutes lettres est écrite après le nom d'un proche. Les mêmes signes servent sur les fiches, dans l'arbre, la recherche, **À faire** et les livres.
 - **Un évènement peut concerner plusieurs personnes.** Dans la fenêtre d'un évènement, **+ Personne concernée** le met aussi sur la fiche de quelqu'un d'autre, avec sa source et ses images. Il reste unique : ce que vous modifiez depuis une fiche change sur l'autre. **Supprimer…** nomme les fiches où il se trouve, et propose de le retirer de celle-ci seulement.
 - Une date du calendrier républicain donne maintenant l'année du nôtre partout où Saga écrit l'année seule : 1803 pour le 3 nivôse an 12, et non plus « 12 ».
 - **Vous copiez ce que Saga affiche.** Sur la fiche d'une personne et dans le panneau de droite des listes, sélectionnez un nom, une date, un lieu ou une note avec la souris, puis faites ⌘C (Ctrl+C sous Windows et Linux). Un double clic prend un mot. Le nom d'un proche se sélectionne aussi, et s'ouvre toujours d'un clic.
