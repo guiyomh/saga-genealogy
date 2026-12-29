@@ -158,6 +158,67 @@ fn test_familysearch_is_searched_by_name() {
     assert_eq!(of(&q), page);
 }
 
+/// The parameters of a search the user made on the site: the department and the years of the event, and not the empty ones (2026-12-29).
+#[test]
+fn test_geneanet_is_searched_by_department_and_period() {
+    let sites = saga_sites();
+    let site = sites.iter().find(|s| s.name == "Geneanet").unwrap();
+    let mut q = Query {
+        surname: "Moreau".into(),
+        given: "Louis Marie".into(),
+        place: "Varades".into(),
+        department: "Loire-Atlantique, France".into(),
+        from: "1765".into(),
+        to: "1820".into(),
+        ..Query::default()
+    };
+    let of = |q: &Query| site.link(q).unwrap().url;
+    let page = "https://www.geneanet.org/fonds/individus/?go=1&nom=Moreau&prenom=Louis";
+    let zone = "&zonegeo__0__=Loire-Atlantique%2C%20France&country__0__=FRA&subregion__0__=F44";
+    // The whole life is searched by the birth, not up to the death.
+    assert_eq!(
+        of(&q),
+        format!("{page}{zone}&type_periode=birth_between&from=1763&to=1767")
+    );
+    assert_eq!(
+        site.link(&q).unwrap().sent,
+        [
+            Field::Surname,
+            Field::FirstGiven,
+            Field::Department,
+            Field::AroundFrom,
+            Field::AroundTo
+        ]
+    );
+    // Another event is looked for among all the dates.
+    for (scope, period) in [
+        (Scope::Marriage, "wedding_between"),
+        (Scope::Death, "death_between"),
+        (Scope::Other, "between"),
+    ] {
+        q.scope = scope;
+        assert_eq!(
+            of(&q),
+            format!("{page}{zone}&type_periode={period}&from=1763&to=1822")
+        );
+    }
+    // No years: no period.
+    q.from.clear();
+    q.to.clear();
+    assert_eq!(of(&q), format!("{page}{zone}"));
+    // A department whose number on the site is not known, and a place outside France: the commune.
+    for department in ["Corse-du-Sud, France", "Martinique, France", ""] {
+        q.department = department.into();
+        assert_eq!(of(&q), format!("{page}&place__0__=Varades"), "{department}");
+        assert_eq!(
+            site.link(&q).unwrap().sent,
+            [Field::Surname, Field::Place, Field::FirstGiven]
+        );
+    }
+    // The period alone is not a search.
+    assert_eq!(site.link(&Query::default()), None);
+}
+
 /// What the tree tells of a place or of a birth is not sent for the one typed instead.
 #[test]
 fn test_an_edited_search_forgets_what_it_replaces() {

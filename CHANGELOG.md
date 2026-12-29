@@ -16,6 +16,7 @@ What changes for you from one version to the next, the latest first. The files t
 - The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.
 - **Tidy the sources** also tidies the records gathered under the mere name of an archive's website: each citation goes to the source of its register, from the link in its notes. A tab lists the citations left where they are, and why.
 - Saga recognises the links of the present website of the Loire-Atlantique archives, those of nearly all the departmental archives and of Paris, the record pages of the State Archives of Belgium, and the addresses where "https://" is written twice. A Loire-Atlantique link you paste goes straight to the source of its register.
+- **Search on other sites…** asks Geneanet a better question: the first given name, the department and the years around the event, in place of every given name and the commune without a year. Outside mainland France, the commune is still sent.
 
 ## 0.3.2 (December 2026)
 
