@@ -1637,3 +1637,56 @@ async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
     assert!(!cx.has_pending_prompt());
     assert!(closed(&cx));
 }
+
+/// The actions of a source leave its title a width to be read in, however long it is: beside it when the card is wide, under it in the narrow column of the event's window.
+#[gpui::test]
+async fn a_source_keeps_a_readable_title(cx: &mut TestAppContext) {
+    use saga_app::records::event_sources::CitationRow;
+    const TITLE: &str = "source-title-Archives départementales de Synthétie-Maritime, registres paroissiaux et d'état civil de Synthville";
+    let row = CitationRow {
+        handle: "synthetic".into(),
+        title: TITLE.trim_start_matches("source-title-").to_owned(),
+        page: "vue 122, acte n° 3".into(),
+        link: Some("https://archives.example/ark:/1/2".into()),
+        media: Vec::new(),
+    };
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-source-title").await;
+
+    // The window of an event, wide then narrow.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_event(EventTarget::Person(home.clone()), None, window, cx)
+    });
+    let event = event_editor(&workspace, &cx);
+    event.update(&mut cx, |e, cx| {
+        e.blocks[0].citations.push(row.clone());
+        cx.notify();
+    });
+    for width in [1500., 800.] {
+        cx.simulate_resize(gpui::size(gpui::px(width), gpui::px(900.)));
+        cx.run_until_parked();
+        let panel = cx.debug_bounds("event-sources").unwrap();
+        let title = cx.debug_bounds(TITLE).unwrap();
+        assert!(title.size.width >= gpui::px(150.), "{width}: {title:?}");
+        for button in ["event-open-0", "event-source-edit-0", "event-source-off-0"] {
+            let button = cx.debug_bounds(button).unwrap();
+            assert!(button.right() <= panel.right(), "{width}: {button:?}");
+            assert!(button.top() >= title.bottom(), "{width}: {button:?}");
+        }
+    }
+    event.update(&mut cx, |_, cx| cx.emit(EditorEvent::Cancel));
+    cx.run_until_parked();
+
+    // The page of a person has the room for one line.
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(1400.)));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+    let page = person_editor(&workspace, &cx);
+    page.update(&mut cx, |e, cx| {
+        e.blocks_mut()[0].citations.push(row);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    let title = cx.debug_bounds(TITLE).unwrap();
+    let button = cx.debug_bounds("person-birth-source-off-0").unwrap();
+    assert!(button.left() >= title.right(), "{title:?} {button:?}");
+    assert!(button.top() < title.bottom(), "{title:?} {button:?}");
+}
