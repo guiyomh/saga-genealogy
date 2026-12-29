@@ -28,6 +28,7 @@ use saga_usecases::edit::{
     self, Parent, SaveError, check_for_existing_family, guess_gender, latin_american,
     latin_american_child, north_american, north_american_child,
 };
+use saga_usecases::person::{self, PersonEdit};
 use serde_json::{Value, json};
 
 /// `compact` of the fixture.
@@ -180,6 +181,100 @@ fn named(first: &str, surname: &str) -> Person {
         .set_surname_list(vec![s, Surname::new()]);
     person.gender = Person::FEMALE;
     person
+}
+
+/// The white space typed around a name is not saved: Gramps' entries strip it when the field is left (`MonitoredEntry._on_quit`). A name made of spaces only is no data.
+#[test]
+fn save_person_strips_the_names() {
+    let mut db = example_db();
+    let mut spaces = edit::empty_person();
+    spaces.primary_name.set_first_name("  ");
+    spaces.primary_name.set_nick_name(" ");
+    assert_eq!(
+        dialog_title(edit::save_person(&mut db, &mut spaces)),
+        "Cannot save person"
+    );
+
+    let mut ada = named(" Ada\u{a0}", "\tLovelace ");
+    {
+        let name = &mut ada.primary_name;
+        name.set_title(" Countess ");
+        name.set_suffix(" Jr ");
+        name.set_call_name(" Ada ");
+        name.set_nick_name(" Enchantress  ");
+        name.set_family_nick_name(" Byrons ");
+        name.set_group_as(" Byron ");
+        let mut surnames = name.get_surname_list().clone();
+        surnames[0].set_prefix(" de ");
+        surnames[0].set_connector(" y ");
+        surnames[1].set_surname("   ");
+        name.set_surname_list(surnames);
+    }
+    let mut other = Name::new();
+    other.set_first_name(" Augusta ");
+    let mut surname = Surname::new();
+    surname.set_surname(" King ");
+    other.set_surname_list(vec![surname]);
+    ada.alternate_names.push(other);
+
+    edit::save_person(&mut db, &mut ada).expect("save");
+    let stored: Person = db
+        .get_from_handle(ada.handle.as_ref().expect("handle"))
+        .expect("stored");
+    let name = &stored.primary_name;
+    assert_eq!(
+        [
+            name.get_first_name(),
+            name.get_title(),
+            name.get_suffix(),
+            name.get_call_name(),
+            name.get_nick_name(),
+            name.get_family_nick_name(),
+            name.get_group_as(),
+        ],
+        [
+            "Ada",
+            "Countess",
+            "Jr",
+            "Ada",
+            "Enchantress",
+            "Byrons",
+            "Byron"
+        ]
+    );
+    let surnames = name.get_surname_list();
+    assert_eq!(surnames.len(), 1, "a surname of spaces is an empty one");
+    assert_eq!(
+        [
+            surnames[0].get_surname(),
+            surnames[0].get_prefix(),
+            surnames[0].get_connector()
+        ],
+        ["Lovelace", "de", "y"]
+    );
+    let other = &stored.alternate_names[0];
+    assert_eq!(other.get_first_name(), "Augusta");
+    assert_eq!(other.get_surname_list()[0].get_surname(), "King");
+}
+
+/// What a command gives is stripped too, and the change it announces is the one saved.
+#[test]
+fn a_command_strips_the_names() {
+    let mut db = example_db();
+    let edit = PersonEdit {
+        given: Some(" Ada ".into()),
+        surname: Some(" Lovelace ".into()),
+        ..Default::default()
+    };
+    let prepared = person::prepare(&db, None, &edit).expect("prepare");
+    let after: Vec<&str> = prepared.changes.iter().map(|c| c.after.as_str()).collect();
+    assert_eq!(after, ["Ada", "Lovelace"]);
+    let saved = person::save(&mut db, prepared).expect("save");
+    assert_eq!(saved.primary_name.get_first_name(), "Ada");
+    assert_eq!(
+        saved.primary_name.get_surname_list()[0].get_surname(),
+        "Lovelace"
+    );
 }
 
 /// `EditPerson.save`: an empty person and a used ID are refused; a new person is added with the next ID and its surnames fixed, an unchanged one commits nothing, an edited one is committed; each is one transaction.

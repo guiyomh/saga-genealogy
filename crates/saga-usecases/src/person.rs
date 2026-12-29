@@ -15,7 +15,7 @@ use saga_model::person::Gender;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::placebase::PlaceBase;
-use saga_model::sagatype::SagaType;
+use saga_model::sagatype::{SagaType, py_strip};
 use saga_model::surnamebase::SurnameBase;
 
 use crate::edit::{SaveError, check_person, empty_person, gid};
@@ -100,12 +100,14 @@ pub fn prepare(
         changed
     };
     let mut person_changed = false;
-    if let Some(given) = &edit.given {
+    if let Some(given) = edit.given.as_deref().map(py_strip) {
+        let given = given.to_owned();
         let before = person.primary_name.first_name.clone();
         person_changed |= change(tr("Given name"), before, given.clone());
         person.primary_name.set_first_name(given.clone());
     }
-    if let Some(surname) = &edit.surname {
+    if let Some(surname) = edit.surname.as_deref().map(py_strip) {
+        let surname = surname.to_owned();
         if person.primary_name.get_surname_list().is_empty() {
             let empty = empty_person().primary_name.get_surname_list().clone();
             person.primary_name.set_surname_list(empty);

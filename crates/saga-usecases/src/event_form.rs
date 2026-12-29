@@ -398,6 +398,7 @@ pub(crate) fn write_event(
                     first.set_surname(surname);
                 }
                 other.primary_name.set_surname_list(surnames);
+                crate::edit::strip_name(&mut other.primary_name);
                 other.gender = gender;
                 other.add_event_ref(event_ref);
                 db.add_person(&mut other, trans, true)?;
