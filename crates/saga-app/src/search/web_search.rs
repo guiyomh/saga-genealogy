@@ -65,8 +65,8 @@ pub fn site_name(site: &Site) -> String {
 }
 
 /// The years of a search: "1899", "1828 to 1899", or nothing.
-fn years(query: &Query) -> String {
-    match (query.field(Field::From), query.field(Field::To)) {
+fn years(from: &str, to: &str) -> String {
+    match (from, to) {
         (from, to) if from == to || to.is_empty() => from.to_owned(),
         ("", to) => to.to_owned(),
         (from, to) => tr("%(from)s to %(to)s")
@@ -77,24 +77,24 @@ fn years(query: &Query) -> String {
 
 /// What a link sends, as the user reads it: "Receives: Moreau, Élise, 1828 to 1899".
 fn receives(link: &Link, query: &Query) -> String {
-    let has = |field| link.sent.contains(&field);
-    let dates = Query {
-        from: if has(Field::From) { &query.from } else { "" }.to_owned(),
-        to: if has(Field::To) { &query.to } else { "" }.to_owned(),
-        ..Query::default()
+    let sent = |field| {
+        if link.sent.contains(&field) {
+            query.field(field).into_owned()
+        } else {
+            String::new()
+        }
     };
-    let mut parts: Vec<String> = [Field::Surname, Field::Given, Field::Place]
-        .into_iter()
-        .filter(|field| has(*field))
-        .map(|field| query.field(field).to_owned())
-        .collect();
-    if has(Field::RegisterKind) {
-        parts.push(query.field(Field::RegisterKind).to_owned());
-    }
-    parts.push(years(&dates));
-    if has(Field::FamilySearch) {
-        parts.push(query.familysearch.clone());
-    }
+    let mut parts = vec![
+        sent(Field::Surname),
+        sent(Field::Given),
+        sent(Field::FirstGiven),
+        sent(Field::Place),
+        sent(Field::Department),
+        sent(Field::RegisterKind),
+        years(&sent(Field::From), &sent(Field::To)),
+        years(&sent(Field::AroundFrom), &sent(Field::AroundTo)),
+        sent(Field::FamilySearch),
+    ];
     parts.retain(|part| !part.is_empty());
     match parts.is_empty() {
         true => tr("Receives nothing."),
@@ -160,7 +160,12 @@ impl WebSearch {
             Field::Place => Some(&self.place),
             Field::From => Some(&self.from),
             Field::To => Some(&self.to),
-            Field::FamilySearch | Field::RegisterKind => None,
+            Field::FamilySearch
+            | Field::RegisterKind
+            | Field::FirstGiven
+            | Field::Department
+            | Field::AroundFrom
+            | Field::AroundTo => None,
         }
     }
 
@@ -181,14 +186,14 @@ impl WebSearch {
     /// The search as the fields have it: what the sites receive.
     pub fn query(&self, cx: &gpui::App) -> Query {
         let text = |state| value(state, cx).trim().to_owned();
-        Query {
-            surname: text(&self.surname),
-            given: text(&self.given),
-            place: text(&self.place),
-            from: text(&self.from),
-            to: text(&self.to),
-            ..self.subject().map(|s| s.query.clone()).unwrap_or_default()
-        }
+        let known = self.subject().map(|s| s.query.clone()).unwrap_or_default();
+        known.edited(
+            text(&self.surname),
+            text(&self.given),
+            text(&self.place),
+            text(&self.from),
+            text(&self.to),
+        )
     }
 
     /// Search another event: its place and years, with the names as they were typed.
@@ -403,7 +408,8 @@ impl WebSearch {
         let subject = self.subject()?;
         let registers = store.registers_of(subject.registers.filter(|_| store.registers)?);
         let place = subject.query.place.clone();
-        let heading = match (query.field(Field::From), query.field(Field::To)) {
+        let (from, to) = (query.field(Field::From), query.field(Field::To));
+        let heading = match (from.as_ref(), to.as_ref()) {
             ("", "") => tr("For %(place)s"),
             (from, to) if from == to || from.is_empty() || to.is_empty() => {
                 tr("For %(place)s, in %(year)s")
@@ -513,6 +519,21 @@ impl WebSearch {
                 buttons,
             ));
         }
+        // The page of a person is not left out without a word.
+        let unidentified = store.sites.iter().filter(|site| {
+            site.enabled
+                && query.field(Field::FamilySearch).is_empty()
+                && site.takes() == [Field::FamilySearch]
+        });
+        let missing = unidentified.map(|site| {
+            div()
+                .debug_selector(|| "web-search-missing".to_owned())
+                .py_1()
+                .child(hint(
+                    tr("%s: to open it, give the person the attribute _FSFTID, their FamilySearch identifier.")
+                        .replace("%s", &site_name(site)),
+                ))
+        });
         let none = usable.is_empty();
         div()
             .flex()
@@ -524,6 +545,7 @@ impl WebSearch {
                 )))
             })
             .children(lines)
+            .children(missing)
             .child(
                 div().mt_2().flex().justify_end().child(
                     link("web-search-choose", tr("Choose the sites…"))

@@ -52,6 +52,7 @@ fn sample() -> Query {
         surname: "Moreau".to_owned(),
         given: "Jean Baptiste".to_owned(),
         place: "Laon".to_owned(),
+        department: "Aisne, France".to_owned(),
         from: "1828".to_owned(),
         to: "1899".to_owned(),
         familysearch: "ABCD-123".to_owned(),
@@ -66,14 +67,17 @@ pub(super) fn received(fields: &[Field]) -> String {
     for (field, word) in [
         (Field::Surname, "surname"),
         (Field::Given, "given names"),
+        (Field::FirstGiven, "first given name"),
         (Field::Place, "place"),
+        (Field::Department, "department"),
         (Field::RegisterKind, "kind of record"),
     ] {
         if fields.contains(&field) {
             words.push(tr(word));
         }
     }
-    if fields.contains(&Field::From) || fields.contains(&Field::To) {
+    let years = [Field::From, Field::To, Field::AroundFrom, Field::AroundTo];
+    if years.iter().any(|field| fields.contains(field)) {
         words.push(tr("years"));
     }
     if fields.contains(&Field::FamilySearch) {

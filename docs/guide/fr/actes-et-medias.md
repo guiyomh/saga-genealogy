@@ -45,13 +45,15 @@ Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Fi
 
 ![La recherche d'un acte de décès](../images/fr/web-search.webp)
 
+La ligne **Reçoit** de chaque site dit exactement ce qui lui est envoyé. Certains trouvent mieux avec moins de précision : ils reçoivent le premier prénom seul, le département au lieu de la commune, et deux ans de plus de chaque côté de l'événement. Si vous changez la commune, le département n'est plus envoyé.
+
 La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place. La recherche de la Loire-Atlantique s'ouvre déjà remplie, avec la commune, le type d'acte et les années.
 
 Gallica refuse les recherches préparées ailleurs. Cliquez sur **Copier le nom**, puis sur **Ouvrir ↗**, et collez le nom dans le champ de recherche de Gallica.
 
 Saga ne lit pas les réponses des sites. Quand vous avez trouvé l'acte, copiez son adresse et collez-la dans l'événement. Saga se souvient du jour où vous avez ouvert un site pour quelqu'un, sur cet ordinateur seulement.
 
-Si la personne a un identifiant FamilySearch dans votre arbre (l'attribut `_FSFTID`), sa page sur FamilySearch est proposée aussi.
+Un arbre en ligne peut avoir une page pour la personne. Saga l'ouvre quand elle a son identifiant dans votre arbre (l'attribut `_FSFTID`, celui de FamilySearch) ; sinon, une ligne sous les sites le rappelle.
 
 La recherche n'est pas proposée pour une personne peut-être encore en vie. Pour choisir les sites ou en ajouter, voyez les [réglages](reglages-et-sauvegardes.md#choisir-les-sites-de-recherche).
 

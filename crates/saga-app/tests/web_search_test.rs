@@ -86,8 +86,9 @@ async fn a_person_is_searched_from_the_menu(cx: &mut TestAppContext) {
     assert_eq!((query.from.as_str(), query.to.as_str()), ("1855", "1911"));
     assert_eq!(cx.opened_url(), None);
 
-    // Filae comes after the page of FamilySearch, which needs an identifier the person has not.
+    // Filae comes after the page of FamilySearch, which needs an identifier the person has not: a line says so.
     assert!(bounds(&mut cx, "web-search-site0").is_none());
+    assert!(bounds(&mut cx, "web-search-missing").is_some());
     type_in(&mut cx, &ws, Field::Given, "");
     type_in(&mut cx, &ws, Field::Surname, "Moreau");
     type_in(&mut cx, &ws, Field::To, "");
@@ -99,16 +100,28 @@ async fn a_person_is_searched_from_the_menu(cx: &mut TestAppContext) {
     let store = Store::open(&dir.file("web-search")).unwrap();
     assert!(store.opened(&person, "Filae").is_some());
 
-    // Each of Saga's sites that can be searched by name is there: Filae, Geneanet, Retronews and Gallica.
-    for i in 1..=4 {
+    // Each of Saga's sites that can be searched by name is there: Filae, Geneanet, FamilySearch, Retronews and Gallica.
+    for i in 1..=5 {
         assert!(bounds(&mut cx, &format!("web-search-site{i}")).is_some());
     }
+    // The years are those around the birth.
+    click(&mut cx, "web-search-open3");
+    let opened = cx.opened_url().unwrap();
+    assert!(
+        opened
+            .starts_with("https://www.familysearch.org/en/search/record/results?q.surname=Moreau&"),
+        "{opened}"
+    );
+    assert!(
+        opened.ends_with("q.birthLikeDate.from=1853&q.birthLikeDate.to=1857"),
+        "{opened}"
+    );
     // Gallica takes no search from elsewhere: the name is copied for it alone.
-    assert!(bounds(&mut cx, "web-search-copy3").is_none());
-    click(&mut cx, "web-search-copy4");
+    assert!(bounds(&mut cx, "web-search-copy4").is_none());
+    click(&mut cx, "web-search-copy5");
     let copied = cx.read_from_clipboard().and_then(|item| item.text());
     assert_eq!(copied.as_deref(), Some("Moreau"));
-    click(&mut cx, "web-search-open4");
+    click(&mut cx, "web-search-open5");
     assert_eq!(cx.opened_url().as_deref(), Some("https://gallica.bnf.fr/"));
 
     click(&mut cx, "web-search-close");
