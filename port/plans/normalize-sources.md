@@ -18,6 +18,9 @@ A built-in table in `saga-calc`, each entry giving the institution, its Reposito
 
 - ARK permalinks of French departmental archives: `…/ark:/<NAAN>/<register>[/daogrp/0/<view>|/dao/0/<view>|/<n>/<base64 image name>]`. The register is `ark:/<NAAN>/<register>`. The table starts with the NAANs met so far and is easy to extend; an unknown NAAN is reported, not guessed.
 - Archinoe viewer links without ARK (Loire-Atlantique's former site): the register key is the `id` parameter.
+- Arkothèque pages (Loire-Atlantique's present site): the register is the `detail` parameter, the view the last number of the fragment, counted from 0.
+- The archives of the other departments: the hosts of `websearch/registers.csv`, but those several departments share.
+- Links that name a record and no register (the Côtes-d'Armor, Agatha's `/data/acts/`): one Source per site, the record's identifier as the page.
 - Geneanet registers: `geneanet.org/registres/view/<register>/<view>`.
 - Agatha (Belgian State Archives): the register is the image path's directory.
 - Geneanet trees of other users: `gw.geneanet.org/<user>?n=…&p=…`. Repository "Geneanet" (type `Website`), one Source per user tree (`<user>`), the person page as the citation's link.

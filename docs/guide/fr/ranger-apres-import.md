@@ -20,13 +20,17 @@ Avec **Capitale + minuscules**, « DE LA TOUR » devient « de La Tour », et «
 
 Après un import, chaque acte peut être devenu une source à part, dont le titre contient un lien vers le site des archives. L'outil en fait une bibliothèque rangée : un dépôt par service d'archives, une source par registre, une citation par acte.
 
+Il range aussi les sources qui n'ont que le nom d'un site pour titre, comme « archives-numerisees.loire-atlantique.fr » : chaque citation va dans la source de son registre, d'après le lien gardé dans ses notes, et garde sa page, son numéro d'acte, ses notes et ses images.
+
 1. Ouvrez **Outils**, puis **Ranger les sources**.
 2. Cliquez sur **Aperçu**.
 3. Décochez ce que vous voulez laisser tel quel, puis cliquez sur **Appliquer**.
 
 ![L'aperçu des sources rangées](../images/fr/normalise-sources.webp)
 
-Saga reconnaît les liens des Archives départementales de l'Aisne, de Loire-Atlantique, du Morbihan, du Nord, de l'Oise, de la Seine-Maritime et de la Vendée, des Archives de l'État en Belgique et de Geneanet. Les autres liens sont laissés tels quels.
+Saga reconnaît les liens des Archives départementales, sauf ceux de la Corse, des Deux-Sèvres, de la Vienne, de la Charente-Maritime, du Lot-et-Garonne, de la Guyane, de La Réunion et de Mayotte, dont le site est partagé, des Archives de l'État en Belgique et de Geneanet. Les autres liens sont laissés tels quels. Quand un lien ne dit pas de quel registre vient l'acte (dans les Côtes-d'Armor, par exemple, ou pour les fiches d'actes de Belgique), l'acte va dans une source « actes sans registre » du dépôt.
+
+L'onglet **Citations laissées à leur place** donne celles que l'outil ne déplace pas, et pourquoi.
 
 Faites ce rangement **avant** de [télécharger les images des actes](actes-et-medias.md) : c'est lui qui donne à chaque citation le lien de son acte.
 

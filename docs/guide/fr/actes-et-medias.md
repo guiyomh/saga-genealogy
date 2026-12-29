@@ -47,7 +47,9 @@ Saga ouvre pour vous, dans votre navigateur, une recherche déjà remplie sur Fi
 
 La ligne **Reçoit** de chaque site dit exactement ce qui lui est envoyé. Certains trouvent mieux avec moins de précision : ils reçoivent le premier prénom seul, le département au lieu de la commune, et deux ans de plus de chaque côté de l'événement. Si vous changez la commune, le département n'est plus envoyé.
 
-La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place. La recherche de la Loire-Atlantique s'ouvre déjà remplie, avec la commune, le type d'acte et les années.
+La première ligne est celle des archives du lieu, quand Saga reconnaît le département, ou celle des Archives de l'État pour un lieu de Belgique. Ces sites ne cherchent pas par nom : **Copier la commune** vous évite de la retaper sur place. Dans 23 départements, la recherche s'ouvre déjà remplie, avec la commune, et le type d'acte et les années quand le site les demande : Aisne, Calvados, Corrèze, Dordogne, Doubs, Drôme, Eure, Indre-et-Loire, Loire-Atlantique, Marne, Martinique, Meuse, Morbihan, Nièvre, Nord, Puy-de-Dôme, Haut-Rhin, Rhône, Haute-Saône, Savoie, Somme, Territoire de Belfort et Essonne. Ailleurs, Saga ouvre la page des registres, ou à défaut l'accueil du site.
+
+Ces sites cherchent la commune sous le nom exact de leur propre liste. Si la recherche ne trouve rien, la commune y a peut-être un autre nom, par exemple celui d'avant une fusion : revenez au formulaire du site pour la choisir.
 
 Gallica refuse les recherches préparées ailleurs. Cliquez sur **Copier le nom**, puis sur **Ouvrir ↗**, et collez le nom dans le champ de recherche de Gallica.
 

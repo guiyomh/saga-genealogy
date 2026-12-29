@@ -20,13 +20,17 @@ With **Capital + lowercase**, "DE LA TOUR" becomes "de La Tour", and "McDonald" 
 
 After an import, each record may have become a source of its own, whose title holds a link to the archive's website. The tool turns them into an orderly library: one repository per archive, one source per register, one citation per record.
 
+It also tidies the sources that have only the name of a website for a title, such as "archives-numerisees.loire-atlantique.fr": each citation goes to the source of its register, from the link kept in its notes, and keeps its page, its record number, its notes and its images.
+
 1. Open **Tools**, then **Tidy the sources**.
 2. Click **Preview**.
 3. Untick what you want to leave as it is, then click **Apply**.
 
 ![The preview of the tidied sources](../images/en/normalise-sources.webp)
 
-Saga recognises the links of the French departmental archives of the Aisne, Loire-Atlantique, the Morbihan, the Nord, the Oise, the Seine-Maritime and the Vendée, of the State Archives of Belgium and of Geneanet. Other links are left as they are.
+Saga recognises the links of the French departmental archives, except those of Corsica, the Deux-Sèvres, the Vienne, the Charente-Maritime, the Lot-et-Garonne, French Guiana, Réunion and Mayotte, whose website is shared, of the State Archives of Belgium and of Geneanet. Other links are left as they are. When a link does not say which register the record comes from (in the Côtes-d'Armor, for example, or for the record pages of Belgium), the record goes to a source "records without a register" of the repository.
+
+The **Citations left where they are** tab lists those the tool does not move, and why.
 
 Do this **before** you [download the images of records](records-and-media.md): it is what gives each citation the link to its record.
 

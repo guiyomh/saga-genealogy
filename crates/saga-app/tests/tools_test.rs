@@ -1458,3 +1458,39 @@ async fn another_tree_is_compared_and_what_is_ticked_is_added(cx: &mut TestAppCo
     workspace.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     assert_eq!(people(&cx), before);
 }
+
+/// The citations that "Normalise sources" leaves where they are have a list of their own, with the reason, and one moved by its own link follows its register's tick.
+#[test]
+fn normalize_sources_lists_the_citations_left() {
+    use saga_app::tools::model::sources::{NormalizeModel, NormalizeRow, NormalizeTab};
+    use saga_calc::tool::normalizesources::{Wording, build_plan, link_note};
+    use saga_model::citation::Citation;
+    use saga_model::src::Source;
+    let mut db = DbGeneric::new();
+    let mut trans = db.transaction_begin("add", false);
+    let mut source = Source::new();
+    source.title = "archives.aisne.fr".to_owned();
+    let source = db.add_source(&mut source, &mut trans, true).unwrap();
+    for link in [Some(ARK_A), None] {
+        let mut citation = Citation::new();
+        citation.source_handle = Some(source.clone());
+        if let Some(link) = link {
+            let note = db
+                .add_note(&mut link_note(link, link), &mut trans, true)
+                .unwrap();
+            citation.note_list.push(note);
+        }
+        db.add_citation(&mut citation, &mut trans, true).unwrap();
+    }
+    db.transaction_commit(&mut trans).unwrap();
+    let mut model = NormalizeModel::new(build_plan(&db, Wording::default()).unwrap());
+    let left = model.lines(NormalizeTab::Left);
+    assert_eq!(left.len(), 1);
+    assert!(left[0].1.ends_with("no link in its notes"), "{}", left[0].1);
+    assert_eq!(model.lines(NormalizeTab::Kept).len(), 1);
+    let moved = NormalizeRow::Citation(0, 0, 0);
+    assert!(model.applied(moved));
+    model.toggle(NormalizeRow::Register(0, 0));
+    assert!(!model.applied(moved));
+    assert!(model.current().is_empty());
+}

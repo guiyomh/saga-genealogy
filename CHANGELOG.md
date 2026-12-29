@@ -10,9 +10,12 @@ What changes for you from one version to the next, the latest first. The files t
 - **The same image is no longer added twice.** Saga recognises it by what it holds, even under another name or in another folder, uses it again and tells you.
 - **An image shows the records it holds.** When you open it, you see each record with its person, and you correct its page, its number and its frame without going through the citation.
 - **Each record has its own transcription**, even when a view shows several. Those made already still show on their image; the new tool **Tidy the transcriptions** puts them with their records, once it has shown you the list and made a copy of the tree.
+- **The search of the departmental archives opens already filled in for 23 departments**, in place of the Loire-Atlantique alone: the commune, the kind of record and the years are there, written as each site expects them. The outdated addresses of the Doubs, the Jura, the Marne, the Mayenne, the Meuse and the Hauts-de-Seine are corrected. The addresses you changed in the Preferences stay yours.
 - **Saga looks for its new versions at each start**, as soon as it opens, then once a day while it stays open. Until now it asked once a day at most, and could stay silent about a version just out. If you had refused, nothing changes: Saga asks nothing of anyone.
 - **The window of the start closes as soon as Saga is ready**, in place of staying three seconds in every case. It looks for a new version first, if you agreed to it, says what it found, then opens your tree. Without a connection, Saga opens all the same.
 - The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.
+- **Tidy the sources** also tidies the records gathered under the mere name of an archive's website: each citation goes to the source of its register, from the link in its notes. A tab lists the citations left where they are, and why.
+- Saga recognises the links of the present website of the Loire-Atlantique archives, those of nearly all the departmental archives and of Paris, the record pages of the State Archives of Belgium, and the addresses where "https://" is written twice. A Loire-Atlantique link you paste goes straight to the source of its register.
 
 ## 0.3.2 (December 2026)
 

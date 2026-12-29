@@ -2,7 +2,7 @@
 
 use std::collections::HashSet;
 
-use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, Wording};
+use saga_calc::tool::normalizesources::{NormalizePlan, RepositoryView, Summary, WhyLeft, Wording};
 use saga_model::baseobj::Handle;
 
 use crate::i18n::tr;
@@ -13,6 +13,7 @@ pub fn normalize_wording() -> Wording {
         view: tr("view {n}"),
         register_title: tr("{repository}, register {key}"),
         tree_title: tr("Geneanet, tree of {user}"),
+        unnamed_title: tr("{repository}, records without a register"),
     }
 }
 
@@ -24,7 +25,7 @@ pub enum NormalizeRow {
     Citation(usize, usize, usize),
 }
 
-/// What the preview's panel lists: the repositories, registers and citations, or the original sources removed, kept, or with links not recognised.
+/// What the preview's panel lists: the repositories, registers and citations, or the original sources removed, kept, with links not recognised, or the citations left where they are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub enum NormalizeTab {
     #[default]
@@ -32,6 +33,8 @@ pub enum NormalizeTab {
     Removed,
     Kept,
     Unrecognised,
+    /// The citations of the sources named after a site that stay where they are.
+    Left,
 }
 
 /// The preview of "Normalise sources from web links": the plan, and the repositories and registers unticked.
@@ -42,7 +45,7 @@ pub struct NormalizeModel {
     pub tree: Vec<RepositoryView>,
     /// The keys unticked: a site's key or a register's.
     pub excluded: HashSet<String>,
-    /// The plan less what is unticked, and the original sources it still rewrites.
+    /// The plan less what is unticked, the original sources it still rewrites and the citations it moves by their own links.
     current: NormalizePlan,
     moved: HashSet<Handle>,
 }
@@ -69,6 +72,7 @@ impl NormalizeModel {
             .moves
             .iter()
             .map(|m| m.source.handle.clone())
+            .chain(self.current.cited.iter().map(|c| c.citation.handle.clone()))
             .collect();
     }
 
@@ -110,39 +114,58 @@ impl NormalizeModel {
     /// Whether a citation is in the plan Apply writes: its register is ticked, and so is every other register its original source has a link to.
     pub fn applied(&self, row: NormalizeRow) -> bool {
         match row {
-            NormalizeRow::Citation(r, g, c) => self
-                .moved
-                .contains(&self.tree[r].registers[g].citations[c].from.handle),
+            NormalizeRow::Citation(r, g, c) => {
+                let citation = &self.tree[r].registers[g].citations[c];
+                self.moved.contains(&citation.from.handle)
+                    || self.moved.contains(&citation.citation.handle)
+            }
             _ => self.ticked(row),
         }
     }
 
-    /// The lines of a list tab: the original source (to open it) and its text. The preview tab has none: it lists [`Self::rows`].
+    /// The lines of a list tab: the original source, or the citation left (to open it), and its text. The preview tab has none: it lists [`Self::rows`].
     pub fn lines(&self, tab: NormalizeTab) -> Vec<(Handle, String)> {
         let plan = &self.current;
         match tab {
             NormalizeTab::Preview => Vec::new(),
             NormalizeTab::Removed => plan
-                .moves
-                .iter()
-                .filter(|m| m.kept_because.is_none())
-                .map(|m| {
+                .sources_removed()
+                .into_iter()
+                .map(|(source, title)| {
                     (
-                        m.source.handle.clone(),
-                        format!("{} · {}", m.source.saga_id, m.title),
+                        source.handle.clone(),
+                        format!("{} · {title}", source.saga_id),
                     )
                 })
                 .collect(),
             NormalizeTab::Kept => plan
-                .moves
+                .sources_kept()
+                .into_iter()
+                .map(|(source, title, why)| {
+                    (
+                        source.handle.clone(),
+                        format!("{} · {title} ({why})", source.saga_id),
+                    )
+                })
+                .collect(),
+            NormalizeTab::Left => plan
+                .left
                 .iter()
-                .filter_map(|m| {
-                    m.kept_because.as_ref().map(|why| {
-                        (
-                            m.source.handle.clone(),
-                            format!("{} · {} ({why})", m.source.saga_id, m.title),
-                        )
-                    })
+                .map(|left| {
+                    let why = match &left.why {
+                        WhyLeft::NoLink => tr("no link in its notes"),
+                        WhyLeft::NotRecognised(url) => {
+                            tr("link not recognised: %s").replace("%s", url)
+                        }
+                        WhyLeft::SeveralRegisters => tr("links to several registers"),
+                    };
+                    (
+                        left.citation.handle.clone(),
+                        format!(
+                            "{} · {} · {why}",
+                            left.citation.saga_id, left.source.saga_id
+                        ),
+                    )
                 })
                 .collect(),
             NormalizeTab::Unrecognised => {

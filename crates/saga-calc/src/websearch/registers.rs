@@ -2,7 +2,7 @@
 //!
 //! The pages of the departments come from the map "Etat civil en ligne" of FranceArchives (https://francearchives.gouv.fr/map/223682/), read on 2026-12-27. The table also has the former names of departments, since records and trees have them.
 //!
-//! An address may have the keys of [`super::fill`]: the search of the Loire-Atlantique is filled in with the commune, the kind of record and the years. It asks for the commune among today's or the former ones, as the site keeps Varades under Loireauxence.
+//! An address may have the keys of [`super::fill`]: the search of the site is then filled in with the commune, the kind of record and the years, as far as its form asks for them. That of the Loire-Atlantique asks for the commune among today's or the former ones, as the site keeps Varades under Loireauxence. The two last columns of the table go with such an address: the words of the site for the kinds of record ([`Kinds`]), and the page of its empty form.
 
 use std::sync::OnceLock;
 
@@ -11,7 +11,8 @@ use saga_model::place::Place;
 use saga_model::placetype::PlaceType;
 use saga_model::sagatype::SagaType;
 
-use super::{Link, Query, fill};
+use super::spelling::Kinds;
+use super::{Link, Query, fill_with};
 use crate::ReadDb;
 use crate::tool::normalizeplaces::{Parsed, key, split_title};
 
@@ -29,9 +30,22 @@ pub struct Registers {
     pub archives: String,
     /// The page of the registers, or the address of a search with keys.
     pub url: String,
+    /// The words of the site for the kinds of record.
+    kinds: Kinds,
+    /// The page of the empty form, when it is not `url` without its parameters.
+    page: String,
 }
 
 impl Registers {
+    /// The same registers at an address of the user, which has its own page. The words of the site stay: they are those of its form.
+    pub fn at(&self, url: &str) -> Registers {
+        Registers {
+            url: url.to_owned(),
+            page: String::new(),
+            ..self.clone()
+        }
+    }
+
     /// "Aisne, France", as a site asks for a place; nothing for a country.
     pub fn department(&self) -> Option<String> {
         (self.code != BELGIUM).then(|| format!("{}, France", self.name))
@@ -49,8 +63,17 @@ impl Registers {
 
     /// The page to open for a search, and what it receives: the page without criteria when the search has none.
     pub fn link(&self, query: &Query) -> Link {
-        fill(&self.url, query).unwrap_or_else(|| Link {
-            url: self.url.split('?').next().unwrap_or_default().to_owned(),
+        // The lists of the sites have the straight apostrophe: "L'Arbresle".
+        let query = &Query {
+            place: query.place.replace('’', "'"),
+            ..query.clone()
+        };
+        fill_with(&self.url, query, &self.kinds).unwrap_or_else(|| Link {
+            url: match self.page.as_str() {
+                "" => self.url.split('?').next().unwrap_or_default(),
+                page => page,
+            }
+            .to_owned(),
             sent: Vec::new(),
         })
     }
@@ -64,13 +87,16 @@ pub fn table() -> &'static [Registers] {
             .into_iter()
             .skip(1)
             .filter_map(|row| {
-                let [code, name, former, archives, url] = <[String; 5]>::try_from(row).ok()?;
+                let [code, name, former, archives, url, kinds, page] =
+                    <[String; 7]>::try_from(row).ok()?;
                 Some(Registers {
                     code,
                     name,
                     former,
                     archives,
                     url,
+                    kinds: Kinds::read(&kinds),
+                    page,
                 })
             })
             .collect()
@@ -89,6 +115,8 @@ fn belgium() -> &'static Registers {
         former: String::new(),
         archives: "Archives de l'État en Belgique".to_owned(),
         url: "https://agatha.arch.be/".to_owned(),
+        kinds: Kinds::default(),
+        page: String::new(),
     })
 }
 

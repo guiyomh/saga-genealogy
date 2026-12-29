@@ -10,9 +10,12 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **La même image n'est plus ajoutée deux fois.** Saga la reconnaît à son contenu, même sous un autre nom ou dans un autre dossier, la réutilise et vous le dit.
 - **Une image montre les actes qu'elle contient.** En l'ouvrant, vous voyez chaque acte avec sa personne, et vous corrigez sa page, son numéro et son cadre sans passer par la citation.
 - **Chaque acte a sa propre transcription**, même quand une vue en montre plusieurs. Celles déjà faites restent visibles sur leur image ; le nouvel outil **Ranger les transcriptions** les rattache à leurs actes, après vous avoir montré la liste et fait une copie de l'arbre.
+- **La recherche aux archives départementales s'ouvre déjà remplie dans 23 départements**, au lieu de la seule Loire-Atlantique : la commune, le type d'acte et les années y sont, écrits comme chaque site les attend. Les adresses périmées du Doubs, du Jura, de la Marne, de la Mayenne, de la Meuse et des Hauts-de-Seine sont corrigées. Les adresses que vous avez changées dans les Préférences restent les vôtres.
 - **Saga cherche ses nouvelles versions à chaque démarrage**, dès son ouverture, puis une fois par jour tant qu'il reste ouvert. Jusqu'ici, il vérifiait au plus une fois par jour, et pouvait taire une version qui venait de sortir. Si vous aviez refusé, rien ne change : Saga ne demande rien à personne.
 - **L'écran de démarrage se ferme dès que Saga est prêt**, au lieu de rester trois secondes dans tous les cas. Il cherche d'abord une nouvelle version, si vous l'avez accepté, dit ce qu'il a trouvé, puis ouvre votre arbre. Sans connexion, Saga s'ouvre quand même.
 - Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
+- **Ranger les sources** range aussi les actes réunis sous le seul nom d'un site d'archives : chaque citation va dans la source de son registre, d'après le lien de ses notes. Un onglet donne les citations laissées à leur place, et pourquoi.
+- Saga reconnaît les liens du site actuel des Archives de Loire-Atlantique, ceux de presque toutes les Archives départementales et de Paris, les fiches d'actes des Archives de l'État en Belgique, et les adresses où « https:// » est écrit deux fois. Un lien de Loire-Atlantique que vous collez va directement dans la source de son registre.
 
 ## 0.3.2 (décembre 2026)
 
