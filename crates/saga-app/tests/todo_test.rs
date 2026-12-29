@@ -7,7 +7,7 @@ use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::section::Section;
 use saga_app::shell::{TodoDialog, Workspace};
-use saga_app::todo::model::{Grouping, Status, Tab};
+use saga_app::todo::model::{Grouping, OTHERS, Status, Tab};
 use saga_calc::records::score::board;
 use saga_calc::records::{Level, wanted};
 use saga_db::DbGeneric;
@@ -270,7 +270,7 @@ async fn the_sheet_has_its_own_tasks(cx: &mut TestAppContext) {
         (&Some(event.0), &event.1)
     );
 
-    // Someone who is not an ancestor of the home person: the task is in the main list all the same.
+    // The task is in the main list, not in a tab apart.
     ws.update(&mut cx, |ws, cx| ws.set_section(Section::Todo, cx));
     let shown = |cx: &VisualTestContext| {
         ws.read_with(cx, |ws, cx| {
@@ -285,19 +285,7 @@ async fn the_sheet_has_its_own_tasks(cx: &mut TestAppContext) {
         })
     };
     assert_eq!(shown(&cx), 1);
-    // Its group is open, though it is the last; the note is not told twice on the sheet.
-    cx.run_until_parked();
-    let (row, first) = ws.read_with(&cx, |ws, cx| {
-        let groups = ws.todo_view().read(cx).groups();
-        assert!(groups.len() > 2);
-        let first = [&groups[0], &groups[1]].map(|g| format!("todo-group{}", g.key));
-        (groups.last().unwrap().rows[0], first)
-    });
-    // The long groups before it are folded, to have it in the window.
-    for group in first {
-        click(&mut cx, &group);
-    }
-    assert!(bounds(&mut cx, &format!("todo{row}")).is_some());
+    // The note is not told twice on the sheet.
     ws.read_with(&cx, |ws, _| {
         let notes = &ws.sheet().unwrap().notes;
         assert!(!notes.iter().any(|note| note.contains("Marriage contract")));
@@ -333,6 +321,44 @@ async fn the_sheet_has_its_own_tasks(cx: &mut TestAppContext) {
     assert!(bounds(&mut cx, "sheet-todo0").is_none());
     click(&mut cx, "sheet-todo-toggle");
     assert!(bounds(&mut cx, "sheet-todo0").is_some());
+}
+
+/// The task of someone who is not an ancestor is in the main list, in a last group which is open.
+#[gpui::test]
+async fn the_task_of_someone_else_is_shown(cx: &mut TestAppContext) {
+    let (ws, mut cx, _dir) = open(cx, "todo-others").await;
+    let other = ws.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let board = board(db, &db.get_default_handle().unwrap());
+        let handles = db.get_person_handles();
+        let is_ancestor = |h: &str| {
+            let mut people = board.ancestors.iter();
+            people.any(|a| a.person.handle.as_deref() == Some(h))
+        };
+        handles.into_iter().find(|h| !is_ancestor(h)).unwrap()
+    });
+    ws.update(&mut cx, |ws, cx| ws.select(&other, cx));
+    cx.run_until_parked();
+    click(&mut cx, "sheet-todo-add");
+    let dialog = ws.read_with(&cx, |ws, _| match ws.todo_dialog() {
+        Some(TodoDialog::Search(dialog)) => dialog.clone(),
+        _ => panic!("no dialog"),
+    });
+    dialog.update_in(&mut cx, |dialog, window, cx| {
+        dialog.set_title("Marriage contract", window, cx);
+    });
+    click(&mut cx, "todo-search-save");
+    click(&mut cx, "rail-Todo");
+    let (groups, title) = ws.read_with(&cx, |ws, cx| {
+        let view = ws.todo_view().read(cx);
+        let last = view.rows().last().unwrap().item.clone().unwrap();
+        (view.groups().to_vec(), last.title)
+    });
+    assert!(groups.len() > 2);
+    assert_eq!(groups.last().unwrap().key, OTHERS);
+    assert_eq!(title, "Marriage contract");
+    let row = groups.last().unwrap().rows[0];
+    assert!(bounds(&mut cx, &format!("todo{row}")).is_some());
 }
 
 /// A source is said not to be the record, on the timeline of the sheet, then to be it in the window of the citation; the count of the records follows.
