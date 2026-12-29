@@ -179,10 +179,18 @@ fn the_pages_of_several_records() {
         both.map(|(h, n)| (h.clone(), "view 12".to_owned(), n.to_owned()))
             .collect::<Vec<_>>()
     };
-    assert!(save_record_pages(&mut db, &asked(["3", ""])).unwrap().is_some());
+    assert!(
+        save_record_pages(&mut db, &asked(["3", ""]))
+            .unwrap()
+            .is_some()
+    );
     assert_eq!(page(&db, 0), "view 12, record no. 3");
     assert_eq!(page(&db, 1), "view 12");
-    assert!(save_record_pages(&mut db, &asked(["3", ""])).unwrap().is_none());
+    assert!(
+        save_record_pages(&mut db, &asked(["3", ""]))
+            .unwrap()
+            .is_none()
+    );
     db.undo().unwrap();
     assert_eq!(page(&db, 1), before);
 }

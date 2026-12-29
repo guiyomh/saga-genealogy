@@ -7,11 +7,11 @@ use saga_calc::pyvalue::PyValue;
 use saga_calc::relationship::get_relationship_calculator;
 use saga_model::eventtype::EventType;
 use saga_model::mediaref::MediaRef;
-use saga_model::notetype::NoteType;
 use saga_model::sagatype::SagaType;
 
 use super::people::{Fact, Gender, People, Person, Photo, joined};
 use super::record::{Block, Cell, Para, Piece, Table, paras};
+use super::transcript;
 use super::words::{Words, capital};
 use crate::menu::Menu;
 
@@ -784,7 +784,7 @@ impl Reader<'_> {
                     };
                     seen.push(handle.clone());
                     let object = db.get_media_from_handle(&handle).ok();
-                    let said = transcript::of_record(&self.people.db, notes, object.as_ref());
+                    let said = transcript::of_record(self.people.db, notes, object.as_ref());
                     acts.push(Act {
                         title: title.to_owned(),
                         when: when.to_owned(),

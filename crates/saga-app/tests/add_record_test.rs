@@ -449,7 +449,8 @@ async fn the_transcriptions_are_tidied(cx: &mut TestAppContext) {
         v.leave(DocumentEvent::TidyTranscriptions, cx)
     });
     cx.run_until_parked();
-    cx.executor().advance_clock(std::time::Duration::from_millis(100));
+    cx.executor()
+        .advance_clock(std::time::Duration::from_millis(100));
     cx.run_until_parked();
     let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
     let model = tools.read_with(&cx, |v, _| v.transcriptions.clone().expect("the list"));

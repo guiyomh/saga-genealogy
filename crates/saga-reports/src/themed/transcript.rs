@@ -1,12 +1,12 @@
 //! The text of a record shown in a themed book: the one of its citation, else the one kept with its image.
 
-use saga_db::generic::DbGeneric;
+use saga_calc::dbread::ReadDb;
 use saga_model::media::Media;
 use saga_model::notetype::NoteType;
 use saga_model::sagatype::SagaType;
 
 /// The text of a record, from the notes of its citation and its image. A transcription of the citation comes first: that of the image may be of another record it shows.
-pub(crate) fn of_record(db: &DbGeneric, notes: &[String], image: Option<&Media>) -> String {
+pub(crate) fn of_record(db: &dyn ReadDb, notes: &[String], image: Option<&Media>) -> String {
     let any = [
         NoteType::TRANSCRIPT,
         NoteType::SOURCE_TEXT,
@@ -21,7 +21,7 @@ pub(crate) fn of_record(db: &DbGeneric, notes: &[String], image: Option<&Media>)
 }
 
 /// The text of the first note of one of these types.
-fn first_text(db: &DbGeneric, notes: &[String], kinds: &[i32]) -> String {
+fn first_text(db: &dyn ReadDb, notes: &[String], kinds: &[i32]) -> String {
     notes
         .iter()
         .filter_map(|h| db.get_note_from_handle(h).ok())

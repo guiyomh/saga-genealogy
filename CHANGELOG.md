@@ -6,6 +6,10 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **A record is added on one screen.** **+ Record**, on a person's sheet, asks for the image (a file, the address of the record at the archives or an image of the tree), its frame, the source, the page and the number, and saves it all at once. **Another record on this view** keeps the image, the source and the page for the next person.
+- **The same image is no longer added twice.** Saga recognises it by what it holds, even under another name or in another folder, uses it again and tells you.
+- **An image shows the records it holds.** When you open it, you see each record with its person, and you correct its page, its number and its frame without going through the citation.
+- **Each record has its own transcription**, even when a view shows several. Those made already still show on their image; the new tool **Tidy the transcriptions** puts them with their records, once it has shown you the list and made a copy of the tree.
 - **Saga looks for its new versions at each start**, as soon as it opens, then once a day while it stays open. Until now it asked once a day at most, and could stay silent about a version just out. If you had refused, nothing changes: Saga asks nothing of anyone.
 - **The window of the start closes as soon as Saga is ready**, in place of staying three seconds in every case. It looks for a new version first, if you agreed to it, says what it found, then opens your tree. Without a connection, Saga opens all the same.
 - The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.

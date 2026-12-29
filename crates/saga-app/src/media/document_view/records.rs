@@ -295,7 +295,7 @@ impl DocumentView {
                     .gap_y_1()
                     .when(can_read && !record.people.is_empty(), |d| {
                         let text = if frame.is_some() {
-                            tr("Frame again")
+                            tr("Redraw region")
                         } else {
                             tr("Frame the record")
                         };
