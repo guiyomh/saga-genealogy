@@ -280,7 +280,7 @@ impl Workspace {
         let result = match event {
             DialogEvent::Close => None,
             DialogEvent::Save(known, entry) => self.writable_tree().map(|tree| {
-                saga_usecases::records::save_search(&mut tree.db, known.as_ref(), entry)
+                saga_usecases::records::save_search(&mut tree.db, known.as_deref(), entry)
             }),
             DialogEvent::People(citation, all) => self.writable_tree().map(|tree| {
                 saga_usecases::records::set_people_identified(&mut tree.db, citation, *all)

@@ -21,7 +21,7 @@ use crate::ui::{colors, fonts, theme};
 pub enum DialogEvent {
     Close,
     /// Keep what is written, in the note there was or in a new one.
-    Save(Option<Search>, Entry),
+    Save(Option<Box<Search>>, Entry),
     /// Everyone a citation's record names is identified, or not.
     People(Handle, bool),
     /// Add someone to the event.
@@ -175,7 +175,10 @@ impl SearchDialog {
             event: self.event.clone(),
             done: self.done,
         };
-        cx.emit(DialogEvent::Save(self.subject.known.clone(), entry));
+        cx.emit(DialogEvent::Save(
+            self.subject.known.clone().map(Box::new),
+            entry,
+        ));
     }
 }
 

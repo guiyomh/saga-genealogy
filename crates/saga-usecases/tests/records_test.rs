@@ -544,7 +544,7 @@ fn a_task_is_kept_when_it_is_done() {
         t.db.get_event_from_handle(event).unwrap().note_list
     };
     assert!(notes(&t, &birth).is_empty());
-    assert_eq!(notes(&t, &death), [task.note.clone()]);
+    assert_eq!(notes(&t, &death), std::slice::from_ref(&task.note));
 
     usecase::set_done(&mut t.db, &task, true).unwrap().unwrap();
     let done = searches(&t.db, &t.paul).remove(0);
