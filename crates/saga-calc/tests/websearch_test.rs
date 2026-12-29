@@ -327,7 +327,7 @@ fn test_the_user_replaces_the_address_of_registers() {
     );
     assert_eq!(
         registers.link(&query(Scope::Birth)).url,
-        "https://mine.org/?c=Laon&k=Bapt%C3%AAmes%20et%20naissances&y=1828"
+        "https://mine.org/?c=Laon&k=Bapteme&k=Naissance&y=1828"
     );
     let allier = all().find(|r| r.code == "03").unwrap();
     assert_eq!(&again.registers_of(allier), allier);
@@ -420,10 +420,144 @@ fn test_the_registers_of_loire_atlantique_are_searched() {
     // Without criteria, the page of the search.
     let bare = registers.link(&Query::default());
     assert_eq!((bare.url.as_str(), bare.sent.len()), (page, 0));
-    // The other archives receive nothing.
-    let aisne = table().iter().find(|r| r.code == "02").unwrap();
-    let link = aisne.link(&q);
-    assert_eq!((link.url, link.sent), (aisne.url.clone(), Vec::new()));
+    // The archives whose search is not known receive nothing.
+    let ain = table().iter().find(|r| r.code == "01").unwrap();
+    let link = ain.link(&q);
+    assert_eq!((link.url, link.sent), (ain.url.clone(), Vec::new()));
+}
+
+/// The link of the archives of a department for a birth of 1850, decoded.
+fn birth_at(code: &str, place: &str) -> String {
+    let registers = table().iter().find(|r| r.code == code).unwrap();
+    let query = Query {
+        place: place.into(),
+        from: "1850".into(),
+        to: "1850".into(),
+        ..query(Scope::Birth)
+    };
+    percent_decoded(&registers.link(&query).url)
+}
+
+fn percent_decoded(url: &str) -> String {
+    let mut bytes = Vec::new();
+    let mut rest = url.as_bytes();
+    while let [first, tail @ ..] = rest {
+        if *first == b'%' {
+            let code = std::str::from_utf8(&tail[..2]).unwrap();
+            bytes.push(u8::from_str_radix(code, 16).unwrap());
+            rest = &tail[2..];
+        } else {
+            bytes.push(*first);
+            rest = tail;
+        }
+    }
+    String::from_utf8(bytes).unwrap()
+}
+
+/// Each site found the register with these values, in a browser (2026-12-29). Their lists are compared letter by letter.
+#[test]
+fn test_the_registers_are_searched_in_the_words_of_each_site() {
+    let both = ["Baptêmes", "Naissances"].as_slice();
+    let one = ["Baptême", "Naissance"].as_slice();
+    for (code, place, commune, kinds) in [
+        (
+            "14",
+            "Amayé-sur-Orne",
+            "Amayé-sur-Orne (Calvados, France)",
+            both,
+        ),
+        ("19", "Allassac", "Allassac (Corrèze, France)", both),
+        ("25", "Le Bélieu", "Bélieu (Le)", &[]),
+        (
+            "26",
+            "Barbières",
+            "Barbières (Drôme, France)",
+            &["BAPTEME", "NAISSANCE"],
+        ),
+        ("27", "Amécourt", "Amécourt (Eure, France)", both),
+        (
+            "37",
+            "Athée-sur-Cher",
+            "Athée-sur-Cher (Indre-et-Loire, France)",
+            both,
+        ),
+        (
+            "51",
+            "Le Baizil",
+            "Baizil (Le) (Marne, France)",
+            &["baptêmes - naissances"],
+        ),
+        ("55", "Les Éparges", "EPARGES (LES)", both),
+        ("58", "Avrée", "AVRÉE", &[]),
+        ("59", "Saint-Amand-les-Eaux", "SAINT-AMAND-LES-EAUX", both),
+        (
+            "68",
+            "Algolsheim",
+            "Algolsheim",
+            &["Registre de baptêmes", "Registre de naissances"],
+        ),
+        ("69", "L’Arbresle", "L'ARBRESLE", one),
+        (
+            "73",
+            "Aiguebelette-le-Lac",
+            "Aiguebelette-le-Lac (Savoie, France)",
+            one,
+        ),
+        (
+            "80",
+            "Acheux-en-Amiénois",
+            "Acheux-en-Amiénois (Somme, France)",
+            &["Baptêmes, naissances"],
+        ),
+        (
+            "90",
+            "Argiésans",
+            "Argiésans (Territoire de Belfort, France)",
+            &["Naissance"],
+        ),
+        ("91", "Abbeville-la-Rivière", "ABBEVILLE-LA-RIVIERE", &[]),
+        ("972", "Basse-Pointe", "Basse-Pointe", &[]),
+    ] {
+        let url = birth_at(code, place);
+        let values = |end: &str| -> Vec<String> {
+            url.split(['?', '&'])
+                .filter_map(|parameter| parameter.split_once('='))
+                .filter(|(name, _)| name.ends_with(end))
+                .map(|(_, value)| value.to_owned())
+                .collect()
+        };
+        assert_eq!(values("GeographicName[]"), [commune], "{code}");
+        let asked = [values("PhysicalCharacteristic[]"), values("Subject[]")].concat();
+        assert_eq!(asked, kinds, "{code}");
+        // The archives of the Doubs do not ask for the years.
+        assert_eq!(url.contains("=1850"), code != "25", "{code}");
+    }
+    // The user gave the search of the Aisne; the site takes the commune without its number.
+    assert_eq!(
+        birth_at("02", "Achery"),
+        "https://archives.aisne.fr/archive/resultats/etatcivil/n:11?type=etatcivil&RECH_commune=Achery&RECH_dates_debut=1850&RECH_dates_fin=1850&RECH_acte[]=Bapteme&RECH_acte[]=Naissance"
+    );
+    let dordogne = birth_at("24", "Abjat-sur-Bandiat");
+    assert!(dordogne.contains("[q][]=Abjat-sur-Bandiat&"));
+    assert!(dordogne.contains("[q][]=1850|1850&"));
+}
+
+/// A search without criteria opens the empty form: the page of results needs some.
+#[test]
+fn test_the_registers_open_on_their_form_without_criteria() {
+    let nord = table().iter().find(|r| r.code == "59").unwrap();
+    let form = "https://archivesdepartementales.lenord.fr/search/form/dc4e871d-0b62-41fb-9921-5ded573781b8";
+    assert_eq!(nord.link(&Query::default()).url, form);
+    // The whole life has no kind of record.
+    let link = nord.link(&query(Scope::Life));
+    assert_eq!(link.sent, [Field::Place, Field::From, Field::To]);
+    // An address of the user keeps the words of the site, and has its own page.
+    let mine = nord.at("https://mine.org/r?c=%(place_capitals)s&k=%(register_kind)s");
+    assert_eq!(
+        mine.link(&query(Scope::Death)).url,
+        "https://mine.org/r?c=LAON&k=S%C3%A9pultures&k=D%C3%A9c%C3%A8s"
+    );
+    assert_eq!(mine.link(&Query::default()).url, "https://mine.org/r");
 }
 
 #[test]
