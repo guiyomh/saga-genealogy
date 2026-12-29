@@ -4,6 +4,8 @@
 
 use super::*;
 
+use saga_calc::records::Act;
+
 impl Workspace {
     /// The width left to the view at the right of the rail and of the people list: what the sheet and the family view lay themselves out in.
     pub fn content_width(&self) -> f32 {
@@ -372,9 +374,15 @@ impl Workspace {
                                 cx.notify();
                             }))
                         };
+                        let is_record = |citation: Handle, act: Act, is: bool| -> Navigate {
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.set_is_record(&citation, act, is, window, cx)
+                            }))
+                        };
                         let edit = SheetEdit {
                             event: &edit_event,
                             record: &add_record,
+                            is_record: &is_record,
                             person: &edit_person,
                             family: &edit_family,
                             merge: &merge_person,
@@ -448,12 +456,16 @@ impl Workspace {
                         let todo_add = writable.then(|| -> Navigate {
                             let person = person.clone();
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.new_search(&person, window, cx)
+                                this.new_task(&person, window, cx)
                             }))
                         });
                         let toggle_todo: Navigate = Box::new(
                             cx.listener(|this: &mut Self, _, _, cx| this.toggle_sheet_todo(cx)),
                         );
+                        let toggle_tasks_done: Navigate =
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.toggle_sheet_tasks_done(cx)
+                            }));
                         let toggle_family: Navigate =
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.sheet_with_family = !this.sheet_with_family;
@@ -518,6 +530,8 @@ impl Workspace {
                                     toggle: toggle_todo,
                                     act: &todo_act,
                                     add: todo_add,
+                                    done_shown: self.sheet_tasks_done,
+                                    toggle_done: toggle_tasks_done,
                                 },
                                 with_family: self.sheet_with_family,
                                 toggle_family,

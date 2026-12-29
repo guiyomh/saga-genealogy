@@ -1,7 +1,10 @@
-//! What the user says of the records to find (`saga_calc::records`): from which level one is complete, where they have looked, what cannot be found, what a record does without. A Saga addition (`port/notes.md`, "Records to find").
+//! What the user says of the records to find (`saga_calc::records`): from which level one is complete, where they have looked, what cannot be found, what a record does without, which source is not the record, and the tasks they gave themselves. A Saga addition (`port/notes.md`, "Records to find").
 
-use saga_calc::records::search::{self, Look, NOT_FOUND, Owner, Search};
-use saga_calc::records::{Act, Level, NOT_NEEDED, PEOPLE_IDENTIFIED, Word, grants, level_word};
+use saga_calc::records::search::{self, DONE, Look, NOT_FOUND, Owner, Search};
+use saga_calc::records::{
+    Act, Level, NOT_NEEDED, NOT_THE_RECORD, PEOPLE_IDENTIFIED, THE_RECORD, Word, grants, is_record,
+    level_word, says_record,
+};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbError;
@@ -34,34 +37,73 @@ pub fn act_name(act: Act) -> String {
     tr(search::title_word(act).en)
 }
 
-/// What the user writes about something to find.
+/// What the user writes about a record to find, or a task.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Entry {
     pub owner: Owner,
-    /// The record it is about; `None` for something else, that `title` names.
+    /// The record it is about; `None` for a task, that `title` names.
     pub act: Option<Act>,
     pub title: String,
     pub looks: Vec<Look>,
     pub not_found: bool,
+    /// The event a task is about.
+    pub event: Option<Handle>,
+    /// The task is done.
+    pub done: bool,
 }
 
-/// The tag of what cannot be found: the one of the tree, or a new one.
-fn not_found_tag(db: &mut DbGeneric, trans: &mut DbTxn) -> Result<Handle, DbError> {
-    let known = db
+/// Put the tag `word` on a note, the one of the tree or a new one, or take it off.
+fn set_tag(
+    db: &mut DbGeneric,
+    note: &mut Note,
+    word: &Word,
+    on: bool,
+    trans: &mut DbTxn,
+) -> Result<(), DbError> {
+    let known: Vec<Handle> = db
         .iter_tags()
         .filter_map(Result::ok)
-        .find(|tag| NOT_FOUND.is(tag.get_name()))
-        .and_then(|tag| tag.handle);
-    match known {
-        Some(handle) => Ok(handle),
-        None => {
-            let mut tag = edit::new_tag(db, &tr(NOT_FOUND.en));
-            db.add(&mut tag, trans, true)
+        .filter(|tag| word.is(tag.get_name()))
+        .filter_map(|tag| tag.handle)
+        .collect();
+    if !on {
+        for tag in &known {
+            note.remove_tag(tag);
         }
+        return Ok(());
     }
+    let tag = match known.into_iter().next() {
+        Some(tag) => tag,
+        None => db.add(&mut edit::new_tag(db, &tr(word.en)), trans, true)?,
+    };
+    note.add_tag(tag);
+    Ok(())
 }
 
-/// Keep `entry` in a note of type To Do of its person or family: `known` when there is one, else a new one, in one transaction. A search about a record that says nothing leaves no note; one about something else needs a title.
+/// Move a task from an event to another; the person keeps it.
+fn set_event(
+    db: &mut DbGeneric,
+    note: &Handle,
+    [from, to]: [Option<&Handle>; 2],
+    trans: &mut DbTxn,
+) -> Result<(), DbError> {
+    if from == to {
+        return Ok(());
+    }
+    if let Some(from) = from {
+        let mut event = db.get_event_from_handle(from)?;
+        event.note_list.retain(|n| n != note);
+        db.commit(&mut event, trans, None);
+    }
+    if let Some(to) = to {
+        let mut event = db.get_event_from_handle(to)?;
+        event.add_note(note.clone());
+        db.commit(&mut event, trans, None);
+    }
+    Ok(())
+}
+
+/// Keep `entry` in a note of type To Do of its person or family: `known` when there is one, else a new one, in one transaction. A search about a record that says nothing leaves no note; a task needs a title.
 pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) -> Saved {
     let looks: Vec<Look> = entry
         .looks
@@ -78,8 +120,8 @@ pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) ->
     };
     if title.is_empty() {
         return Err(edit::dialog(
-            tr("Cannot save the search"),
-            tr("Say what is to be found."),
+            tr("Cannot save the task"),
+            tr("Say what is to be done."),
         ));
     }
     if entry.act.is_some() && looks.is_empty() && !entry.not_found {
@@ -95,37 +137,36 @@ pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) ->
         }
     };
     let was_lost = known.is_some_and(|known| known.not_found);
+    let was_done = known.is_some_and(|known| known.done);
+    let was_on = known.and_then(|known| known.event.as_ref());
     let same_text = search::parse(&note.get()) == search::parse(&text);
-    if known.is_some() && same_text && was_lost == entry.not_found {
+    let same_state =
+        was_lost == entry.not_found && was_done == entry.done && was_on == entry.event.as_ref();
+    if known.is_some() && same_text && same_state {
         return Ok(None);
     }
     if !same_text {
         note.set(&text);
     }
-    let msg = tr("Note a search (%s)").replace("%s", &title);
+    let msg = match entry.act {
+        Some(_) => tr("Note a search (%s)"),
+        None => tr("Task (%s)"),
+    }
+    .replace("%s", &title);
     db.with_txn(&msg, |db, trans| {
-        if entry.not_found && !was_lost {
-            let tag = not_found_tag(db, trans)?;
-            note.add_tag(tag);
-        } else if !entry.not_found && was_lost {
-            let tags: Vec<Handle> = note
-                .tag_list
-                .iter()
-                .filter(|tag| {
-                    db.get_tag_from_handle(tag)
-                        .is_ok_and(|tag| NOT_FOUND.is(tag.get_name()))
-                })
-                .cloned()
-                .collect();
-            for tag in &tags {
-                note.remove_tag(tag);
-            }
+        if entry.not_found != was_lost {
+            set_tag(db, &mut note, &NOT_FOUND, entry.not_found, trans)?;
         }
-        if known.is_some() {
+        if entry.done != was_done {
+            set_tag(db, &mut note, &DONE, entry.done, trans)?;
+        }
+        if let Some(known) = known {
             db.commit_note(&mut note, trans, None);
+            set_event(db, &known.note, [was_on, entry.event.as_ref()], trans)?;
             return Ok(Some(msg.clone()));
         }
         let handle = db.add_note(&mut note, trans, true)?;
+        set_event(db, &handle, [None, entry.event.as_ref()], trans)?;
         match &entry.owner {
             Owner::Person(owner) => {
                 let mut person = db.get_person_from_handle(owner)?;
@@ -142,7 +183,21 @@ pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) ->
     })
 }
 
-/// Delete a search with what it says; undoing brings it back.
+/// Say that a task is done, or that it is not: it is kept either way.
+pub fn set_done(db: &mut DbGeneric, task: &Search, done: bool) -> Saved {
+    let entry = Entry {
+        owner: task.owner.clone(),
+        act: task.act,
+        title: task.title.clone(),
+        looks: task.looks.clone(),
+        not_found: task.not_found,
+        event: task.event.clone(),
+        done,
+    };
+    save_search(db, Some(task), &entry)
+}
+
+/// Delete a search or a task with what it says; undoing brings it back.
 pub fn delete_search(db: &mut DbGeneric, note: &str) -> Saved {
     crate::delete::delete_object(db, ObjKey::Note, note)
 }
@@ -164,6 +219,27 @@ pub fn set_people_identified(db: &mut DbGeneric, citation: &str, identified: boo
 pub fn set_not_needed(db: &mut DbGeneric, citation: &str, level: Level, not_needed: bool) -> Saved {
     let new = attribute(&NOT_NEEDED, tr(level_word(level).en));
     set_attribute(db, citation, level, not_needed, new)
+}
+
+/// Say on `citation`, not saved yet, whether it is the record of `act` or another source about it. Nothing is written when Saga thinks the same without it.
+pub fn mark_record(db: &DbGeneric, citation: &mut Citation, act: Act, is: bool) {
+    citation
+        .attribute_list
+        .retain(|a| says_record(a, act).is_none());
+    if is_record(db, citation, act) != is {
+        let kind = if is { &THE_RECORD } else { &NOT_THE_RECORD };
+        citation.attribute_list.push(attribute(kind, act_name(act)));
+    }
+}
+
+/// Say whether a citation is the record of `act`: the source stays, and the record is still to be found.
+pub fn set_is_record(db: &mut DbGeneric, citation: &str, act: Act, is: bool) -> Saved {
+    let mut citation = db.get_citation_from_handle(citation)?;
+    if is_record(db, &citation, act) == is {
+        return Ok(None);
+    }
+    mark_record(db, &mut citation, act, is);
+    edit::save_citation(db, &mut citation)
 }
 
 fn set_attribute(

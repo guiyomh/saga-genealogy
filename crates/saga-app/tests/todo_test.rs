@@ -237,9 +237,9 @@ async fn a_search_is_noted(cx: &mut TestAppContext) {
     });
 }
 
-/// Something else is looked for from the sheet, needs a name, and is deleted when it is done; the panel folds.
+/// A task is added from the sheet, needs a name, takes an event, is done and kept, or is deleted; the panel folds.
 #[gpui::test]
-async fn the_sheet_has_its_own_searches(cx: &mut TestAppContext) {
+async fn the_sheet_has_its_own_tasks(cx: &mut TestAppContext) {
     let (ws, mut cx, _dir) = open(cx, "todo-sheet").await;
     let items =
         |cx: &VisualTestContext| ws.read_with(cx, |ws, _| ws.sheet().unwrap().todo.items.clone());
@@ -258,10 +258,66 @@ async fn the_sheet_has_its_own_searches(cx: &mut TestAppContext) {
     dialog.update_in(&mut cx, |dialog, window, cx| {
         dialog.set_title("Marriage contract", window, cx);
     });
+    cx.run_until_parked();
+    let event = dialog.read_with(&cx, |d, _| d.subject.events[0].clone());
+    click(&mut cx, "todo-task-event1");
     click(&mut cx, "todo-search-save");
     let now = items(&cx);
     assert_eq!(now.len(), before + 1);
     assert_eq!(now[before].title, "Marriage contract");
+    assert_eq!(
+        (&now[before].event, &now[before].known),
+        (&Some(event.0), &event.1)
+    );
+
+    // Someone who is not an ancestor of the home person: the task is in the main list all the same.
+    ws.update(&mut cx, |ws, cx| ws.set_section(Section::Todo, cx));
+    let shown = |cx: &VisualTestContext| {
+        ws.read_with(cx, |ws, cx| {
+            let view = ws.todo_view().read(cx);
+            let rows = view.rows().into_iter();
+            rows.filter(|r| {
+                r.item
+                    .as_ref()
+                    .is_some_and(|i| i.title == "Marriage contract")
+            })
+            .count()
+        })
+    };
+    assert_eq!(shown(&cx), 1);
+    // Its group is open, though it is the last; the note is not told twice on the sheet.
+    cx.run_until_parked();
+    let (row, first) = ws.read_with(&cx, |ws, cx| {
+        let groups = ws.todo_view().read(cx).groups();
+        assert!(groups.len() > 2);
+        let first = [&groups[0], &groups[1]].map(|g| format!("todo-group{}", g.key));
+        (groups.last().unwrap().rows[0], first)
+    });
+    // The long groups before it are folded, to have it in the window.
+    for group in first {
+        click(&mut cx, &group);
+    }
+    assert!(bounds(&mut cx, &format!("todo{row}")).is_some());
+    ws.read_with(&cx, |ws, _| {
+        let notes = &ws.sheet().unwrap().notes;
+        assert!(!notes.iter().any(|note| note.contains("Marriage contract")));
+    });
+    ws.update(&mut cx, |ws, cx| ws.set_section(Section::Person, cx));
+    cx.run_until_parked();
+
+    // Done, it leaves both lists and is kept; taken up again, it comes back.
+    click(&mut cx, &format!("sheet-todo{before}-done"));
+    assert_eq!(items(&cx).len(), before);
+    assert!(bounds(&mut cx, &format!("sheet-todo{before}")).is_none());
+    ws.update(&mut cx, |ws, cx| ws.set_section(Section::Todo, cx));
+    assert_eq!(shown(&cx), 0);
+    click(&mut cx, "todo-tab-Searches");
+    assert_eq!(statuses(&cx, &ws), [Status::Done]);
+    ws.update(&mut cx, |ws, cx| ws.set_section(Section::Person, cx));
+    cx.run_until_parked();
+    click(&mut cx, "sheet-todo-finished");
+    click(&mut cx, &format!("sheet-todo{before}-done"));
+    assert_eq!(items(&cx).len(), before + 1);
     click(&mut cx, &format!("sheet-todo{before}-delete"));
     assert_eq!(items(&cx).len(), before);
 
@@ -277,6 +333,59 @@ async fn the_sheet_has_its_own_searches(cx: &mut TestAppContext) {
     assert!(bounds(&mut cx, "sheet-todo0").is_none());
     click(&mut cx, "sheet-todo-toggle");
     assert!(bounds(&mut cx, "sheet-todo0").is_some());
+}
+
+/// A source is said not to be the record, on the timeline of the sheet, then to be it in the window of the citation; the count of the records follows.
+#[gpui::test]
+async fn a_source_is_not_the_record(cx: &mut TestAppContext) {
+    let (ws, mut cx, _dir) = open(cx, "todo-not-record").await;
+    let person = ws.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let board = board(db, &db.get_default_handle().unwrap());
+        let record = board
+            .records
+            .iter()
+            .find(|r| r.reached.level.is_some())
+            .unwrap();
+        board.ancestor(record).person.handle.clone().unwrap()
+    });
+    ws.update(&mut cx, |ws, cx| {
+        ws.select(&person, cx);
+        ws.set_section(Section::Person, cx);
+    });
+    cx.run_until_parked();
+    let state = |cx: &VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let sheet = ws.sheet().unwrap();
+            let lines = sheet.events.iter().enumerate();
+            let (at, record, citation) = lines
+                .flat_map(|(i, e)| e.citations.iter().map(move |c| (i, c)))
+                .find_map(|(i, c)| Some((i, c.record?.1, c.handle.clone())))
+                .unwrap();
+            (sheet.todo.done, at, record, citation)
+        })
+    };
+    let (done, _, is, citation) = state(&cx);
+    assert!(is && done > 0);
+    let link = (0..60)
+        .map(|i| format!("ev{i}-is-record0"))
+        .find(|id| bounds(&mut cx, id).is_some())
+        .unwrap();
+    click(&mut cx, &link);
+    let (now, _, is, _) = state(&cx);
+    assert!(!is);
+    assert_eq!(now, done - 1);
+
+    ws.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(saga_db::dbconst::ObjKey::Citation, &citation, window, cx);
+    });
+    cx.run_until_parked();
+    click(&mut cx, "record-not-act0");
+    click(&mut cx, "editor-save");
+    cx.run_until_parked();
+    let (now, _, is, _) = state(&cx);
+    assert!(is);
+    assert_eq!(now, done);
 }
 
 /// The preferences choose the level, and say how many records have reached each one.

@@ -1,9 +1,11 @@
-//! What the "To do" screen and the panel of the person sheet list, without GPUI: a line per record to find or to finish, with its words, and the groups of the lines. The records and their score are those of `saga_calc::records`. A Saga addition, from the mock-up the user approved on 2026-12-28 (`port/notes.md`, "Records to find").
+//! What the "To do" screen and the panel of the person sheet list, without GPUI: a line per record to find or to finish and per task, with its words, and the groups of the lines. The records and their score are those of `saga_calc::records`. A Saga addition, from the mock-up the user approved on 2026-12-28 (`port/notes.md`, "Records to find").
 
 use saga_calc::ReadDb;
-use saga_calc::records::score::{Ancestor, Board, Branch, Record, branch, generation, of_person};
+use saga_calc::records::score::{
+    Ancestor, Board, Branch, Record, branch, elsewhere, generation, of_person,
+};
 use saga_calc::records::search::{Look, Owner, Search};
-use saga_calc::records::{Act, Level, wanted};
+use saga_calc::records::{Act, Level, Reached, wanted};
 use saga_calc::relationship::{
     REL_FATHER, REL_MOTHER, RelationshipCalculator, get_relationship_calculator,
 };
@@ -18,7 +20,7 @@ use crate::i18n::{gramps, tr};
 /// The lists of the screen.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Default)]
 pub enum Tab {
-    /// The records without a source.
+    /// The records without a source, and the tasks.
     #[default]
     Find,
     /// Those that have a source, and not yet the level the tree wants.
@@ -32,12 +34,12 @@ pub enum Tab {
 impl Tab {
     pub const ALL: [Tab; 4] = [Tab::Find, Tab::Finish, Tab::Searches, Tab::Ends];
 
-    /// "To find (12)".
+    /// "Records and tasks (12)".
     pub fn label(self, count: usize) -> String {
         tr(match self {
-            Tab::Find => "To find (%d)",
+            Tab::Find => "Records and tasks (%d)",
             Tab::Finish => "To finish (%d)",
-            Tab::Searches => "My searches (%d)",
+            Tab::Searches => "My notes (%d)",
             Tab::Ends => "Lines that stop (%d)",
         })
         .replace("%d", &count.to_string())
@@ -59,8 +61,10 @@ pub enum Dot {
     Absent,
     /// The tree has the event, and no source.
     Unsourced,
-    /// It has a source.
+    /// It has a source, be it another than the record.
     Sourced,
+    /// It is a task.
+    Task,
 }
 
 /// What the user has written about a record.
@@ -72,6 +76,8 @@ pub enum Status {
     NotFound,
     /// It has a source since.
     Found,
+    /// The task is done.
+    Done,
 }
 
 impl Status {
@@ -82,30 +88,33 @@ impl Status {
             Status::Notes(n) => tr("%d notes so far").replace("%d", &n.to_string()),
             Status::NotFound => tr("Not found"),
             Status::Found => tr("Found"),
+            Status::Done => tr("Done"),
         }
     }
 
-    /// The order of the user's searches: those going on first.
+    /// The order of the user's notes: those going on first.
     fn rank(self) -> u8 {
         match self {
             Status::Nothing | Status::Notes(_) => 0,
             Status::NotFound => 1,
-            Status::Found => 2,
+            Status::Found | Status::Done => 2,
         }
     }
 }
 
-/// What a dialog of a search is about.
+/// What the dialog of a search or of a task is about.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Subject {
     pub owner: Owner,
     pub act: Option<Act>,
-    /// "Death record"; empty for a new search about something else.
+    /// "Death record"; empty for a new task.
     pub title: String,
     /// "Louise GARNIER · not in the tree".
     pub who: String,
     /// Whether it can still be marked as not found.
     pub missing: bool,
+    /// The events a task can be about, with their name.
+    pub events: Vec<(Handle, String)>,
     pub known: Option<Search>,
 }
 
@@ -131,7 +140,7 @@ impl Step {
     }
 }
 
-/// A record to find or to finish, or something else the user looks for.
+/// A record to find or to finish, or a task.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Item {
     pub title: String,
@@ -149,9 +158,16 @@ pub struct Item {
     pub subject: Subject,
 }
 
+impl Item {
+    pub fn is_task(&self) -> bool {
+        self.subject.act.is_none()
+    }
+}
+
 /// A line of the screen.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Row {
+    /// 1 for the person the tree starts from; 0 for someone who is not an ancestor.
     pub sosa: u128,
     pub person: Handle,
     pub name: String,
@@ -166,12 +182,15 @@ pub struct Row {
 /// Lines under one title.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Group {
-    /// The generation, or the grandparent of the branch; 0 for the parents, who are in none.
+    /// The generation, or the grandparent of the branch; 0 for the parents, who are in none, and [`OTHERS`].
     pub key: u32,
     pub title: String,
     /// The lines, by their place in the list.
     pub rows: Vec<usize>,
 }
+
+/// The key of the group of the people who are not ancestors: after all the others.
+pub const OTHERS: u32 = u32::MAX;
 
 /// The four lists of the screen.
 #[derive(Debug, Clone, Default)]
@@ -328,6 +347,7 @@ fn record_item(
             },
             Act::Birth | Act::Marriage => tr("not in the tree"),
         },
+        (Some(_), _) if missing && record.reached.other => tr("source found, record to be found"),
         (Some(_), _) if missing => tr("without a source"),
         (_, Some(step)) => tr(match step.level {
             Level::Sourced | Level::Image => "sourced, image to add",
@@ -360,6 +380,7 @@ fn record_item(
         last: last_look(search),
         dot: match (missing, &record.event) {
             (false, _) => Dot::Sourced,
+            (true, _) if record.reached.other => Dot::Sourced,
             (true, Some(_)) => Dot::Unsourced,
             (true, None) => Dot::Absent,
         },
@@ -376,47 +397,89 @@ fn record_item(
             title: act_name(record.act),
             who: format!("{} · {known}", name(person)),
             missing,
+            events: Vec::new(),
             known: record.search.clone(),
         },
         known,
     }
 }
 
-/// Something the user looks for that is no record of birth, marriage or death.
-fn other_item(person: &Person, search: &Search) -> Item {
-    let last = last_look(Some(search));
+/// "Death · 1927", or "Occupation": how a task names its event.
+fn event_name(db: &dyn ReadDb, handle: &str) -> Option<String> {
+    let event = db.get_event_from_handle(handle).ok()?;
+    Some(joined(
+        [
+            event.get_type().to_string(),
+            saga_date::year_label(&event.date),
+        ],
+        " · ",
+    ))
+}
+
+/// The events of a person that a task can be about: their own, then those of their families.
+fn events_of(db: &dyn ReadDb, person: &Person) -> Vec<(Handle, String)> {
+    let own = person.event_ref_list.iter().filter(|r| r.role.is_primary());
+    let families: Vec<_> = person
+        .family_list
+        .iter()
+        .filter_map(|h| db.get_family_from_handle(h).ok())
+        .flat_map(|family| family.event_ref_list)
+        .collect();
+    own.chain(&families)
+        .filter_map(|r| r.r#ref.clone())
+        .filter_map(|event| event_name(db, &event).map(|name| (event, name)))
+        .collect()
+}
+
+fn task_item(db: &dyn ReadDb, person: &Person, task: &Search) -> Item {
+    let mut events = events_of(db, person);
+    let event = task.event.as_ref().and_then(|event| {
+        let known = events.iter().find(|(h, _)| h == event);
+        let name = match known {
+            Some((_, name)) => name.clone(),
+            None => {
+                let name = event_name(db, event)?;
+                events.push((event.clone(), name.clone()));
+                name
+            }
+        };
+        Some(name)
+    });
     Item {
-        title: search.title.clone(),
-        known: last.clone().unwrap_or_default(),
+        title: task.title.clone(),
+        known: joined(event.into_iter().chain(last_look(Some(task))), " · "),
         last: None,
-        dot: Dot::Absent,
-        status: match (search.not_found, search.looks.len()) {
-            (true, _) => Status::NotFound,
-            (false, 0) => Status::Nothing,
-            (false, n) => Status::Notes(n),
+        dot: Dot::Task,
+        status: match (task.done, task.not_found, task.looks.len()) {
+            (true, ..) => Status::Done,
+            (_, true, _) => Status::NotFound,
+            (_, _, 0) => Status::Nothing,
+            (_, _, n) => Status::Notes(n),
         },
-        event: None,
+        event: task.event.clone(),
         searchable: false,
         step: None,
         subject: Subject {
-            owner: search.owner.clone(),
+            owner: task.owner.clone(),
             act: None,
-            title: search.title.clone(),
+            title: task.title.clone(),
             who: name(person),
-            missing: true,
-            known: Some(search.clone()),
+            missing: task.not_found,
+            events,
+            known: Some(task.clone()),
         },
     }
 }
 
-/// A new search about something else, on a person.
-pub fn new_subject(person: &Person) -> Subject {
+/// A new task about a person.
+pub fn new_task(db: &dyn ReadDb, person: &Person) -> Subject {
     Subject {
         owner: Owner::Person(person.handle.clone().unwrap_or_default()),
         act: None,
         title: String::new(),
         who: name(person),
-        missing: true,
+        missing: false,
+        events: events_of(db, person),
         known: None,
     }
 }
@@ -428,11 +491,22 @@ pub struct PersonTodo {
     pub done: usize,
     pub total: usize,
     pub sourcing: Sourcing,
-    /// The records that are not complete, then the other searches.
+    /// The records that are not complete, then the tasks.
     pub items: Vec<Item>,
+    /// The tasks that are done.
+    pub finished: Vec<Item>,
 }
 
 impl PersonTodo {
+    /// Whether a note is one of the tasks.
+    pub fn has_task(&self, note: &str) -> bool {
+        self.items
+            .iter()
+            .chain(&self.finished)
+            .filter(|item| item.is_task())
+            .any(|item| item.subject.known.as_ref().is_some_and(|s| s.note == note))
+    }
+
     /// "Records in progress · 1 of 3".
     pub fn label(&self) -> String {
         let state = tr(match self.sourcing {
@@ -450,19 +524,24 @@ impl PersonTodo {
 pub fn person_todo(db: &dyn ReadDb, person: &Person) -> PersonTodo {
     let wanted = wanted(db);
     let (records, others) = of_person(db, person);
-    let levels: Vec<Option<Level>> = records.iter().map(|r| r.reached.level).collect();
+    let reached: Vec<Reached> = records.iter().map(|r| r.reached.clone()).collect();
     let searchable = saga_calc::websearch::searchable(db, person);
+    let (finished, tasks): (Vec<Item>, Vec<Item>) = others
+        .iter()
+        .map(|task| task_item(db, person, task))
+        .partition(|item| item.status == Status::Done);
     let items = records
         .iter()
         .filter(|record| record.reached.level < Some(wanted))
         .map(|record| record_item(db, person, searchable, record, wanted))
-        .chain(others.iter().map(|search| other_item(person, search)))
+        .chain(tasks)
         .collect();
     PersonTodo {
-        done: levels.iter().filter(|l| **l >= Some(wanted)).count(),
-        total: levels.len(),
-        sourcing: Sourcing::of_levels(&levels, wanted),
+        done: reached.iter().filter(|r| r.level >= Some(wanted)).count(),
+        total: reached.len(),
+        sourcing: Sourcing::of(&reached, wanted),
         items,
+        finished,
     }
 }
 
@@ -499,11 +578,11 @@ impl Kinship {
     }
 }
 
-/// The lists of the ancestors of `root`.
-pub fn lists(db: &dyn ReadDb, root: &Person, board: &Board) -> Lists {
+/// The lists of the ancestors of `root`, and what the user noted about anyone else.
+pub fn lists(db: &dyn ReadDb, root: Option<&Person>, board: &Board) -> Lists {
     let kinship = Kinship {
         calculator: get_relationship_calculator(false, None),
-        root: root.gender,
+        root: root.map_or(Person::UNKNOWN, |root| root.gender),
     };
     let heads: Vec<Row> = board
         .ancestors
@@ -537,15 +616,39 @@ pub fn lists(db: &dyn ReadDb, root: &Person, board: &Board) -> Lists {
             ..heads[record.ancestor].clone()
         }
     };
+    let tasks: Vec<Row> = board
+        .others
+        .iter()
+        .map(|(at, task)| Row {
+            item: Some(task_item(db, &board.ancestors[*at].person, task)),
+            ..heads[*at].clone()
+        })
+        .collect();
+    let elsewhere = elsewhere_rows(db, root, board);
+    let mut find: Vec<Row> = board.missing().into_iter().map(row).collect();
+    find.extend(
+        tasks
+            .iter()
+            .chain(&elsewhere)
+            .filter(|row| row.item.as_ref().is_some_and(is_left))
+            .cloned(),
+    );
+    // Each person's tasks after their records, what cannot be found last.
+    find.sort_by_key(|row| {
+        let lost = |item: &Item| item.status == Status::NotFound;
+        let place = match row.sosa {
+            0 => u128::MAX,
+            sosa => sosa,
+        };
+        (row.item.as_ref().is_some_and(lost), place)
+    });
     let mut searches: Vec<Row> = board
         .records
         .iter()
         .filter(|record| record.search.is_some())
         .map(row)
-        .chain(board.others.iter().map(|(at, search)| Row {
-            item: Some(other_item(&board.ancestors[*at].person, search)),
-            ..heads[*at].clone()
-        }))
+        .chain(tasks)
+        .chain(elsewhere)
         .collect();
     searches.sort_by_key(|row| row.item.as_ref().map(|item| item.status.rank()));
     let ends = board
@@ -559,11 +662,53 @@ pub fn lists(db: &dyn ReadDb, root: &Person, board: &Board) -> Lists {
         })
         .collect();
     Lists {
-        find: board.missing().into_iter().map(row).collect(),
+        find,
         finish: board.unfinished().into_iter().map(row).collect(),
         searches,
         ends,
     }
+}
+
+/// Whether what the user noted is still to be done: a task that is not over, a record without a source.
+fn is_left(item: &Item) -> bool {
+    !matches!(item.status, Status::Done | Status::Found)
+}
+
+/// What the user noted about the people who are not ancestors.
+fn elsewhere_rows(db: &dyn ReadDb, root: Option<&Person>, board: &Board) -> Vec<Row> {
+    let mut rows = Vec::new();
+    for found in elsewhere(db, board) {
+        let person = &found.person;
+        let is_root = root.is_some_and(|root| root.handle == person.handle);
+        let head = Row {
+            sosa: u128::from(is_root),
+            person: person.handle.clone().unwrap_or_default(),
+            name: name(person),
+            who: joined(
+                [
+                    if is_root {
+                        tr("Home person")
+                    } else {
+                        String::new()
+                    },
+                    saga_usecases::labels::years(db, person),
+                ],
+                " · ",
+            ),
+            item: None,
+            stop: None,
+        };
+        let records = found
+            .records
+            .iter()
+            .map(|record| record_item(db, person, found.searchable, record, board.wanted));
+        let tasks = found.tasks.iter().map(|task| task_item(db, person, task));
+        rows.extend(records.chain(tasks).map(|item| Row {
+            item: Some(item),
+            ..head.clone()
+        }));
+    }
+    rows
 }
 
 fn stop(ancestor: &Ancestor) -> (String, String) {
@@ -586,6 +731,8 @@ fn stop(ancestor: &Ancestor) -> (String, String) {
 /// The name of a generation: "Grandparents", "Generation 6".
 fn generation_name(generation: u32) -> String {
     match generation {
+        OTHERS => tr("Other people"),
+        1 => tr("Home person"),
         2 => gramps("Parents"),
         3 => tr("Grandparents"),
         4 => tr("Great-grandparents"),
@@ -621,7 +768,10 @@ pub fn groups(
             continue;
         }
         let key = match grouping {
+            _ if row.sosa == 0 => OTHERS,
             Grouping::Generation => generation(row.sosa),
+            // The person the tree starts from is of every branch.
+            Grouping::Branch if row.sosa == 1 => OTHERS,
             Grouping::Branch => branch(row.sosa).map_or(0, u32::from),
         };
         match groups.binary_search_by_key(&key, |g| g.key) {
@@ -631,6 +781,7 @@ pub fn groups(
                 Group {
                     key,
                     title: match grouping {
+                        Grouping::Branch if key == OTHERS => tr("Other people"),
                         Grouping::Generation => generation_name(key),
                         Grouping::Branch => branches
                             .iter()
@@ -645,13 +796,22 @@ pub fn groups(
     groups
 }
 
-/// "3 records", "1 line".
-pub fn count_label(tab: Tab, count: usize) -> String {
+/// "3 records", "1 line"; "2 records · 1 task" when `tasks` of the `count` lines to find are tasks.
+pub fn count_label(tab: Tab, count: usize, tasks: usize) -> String {
+    if tab == Tab::Find && tasks > 0 {
+        let records = match count - tasks {
+            0 => String::new(),
+            records => count_label(tab, records, 0),
+        };
+        let tasks =
+            tr(if tasks == 1 { "%d task" } else { "%d tasks" }).replace("%d", &tasks.to_string());
+        return joined([records, tasks], " · ");
+    }
     tr(match (tab, count) {
         (Tab::Ends, 1) => "%d line",
         (Tab::Ends, _) => "%d lines",
-        (Tab::Searches, 1) => "%d search",
-        (Tab::Searches, _) => "%d searches",
+        (Tab::Searches, 1) => "%d note",
+        (Tab::Searches, _) => "%d notes",
         (_, 1) => "%d record",
         (_, _) => "%d records",
     })

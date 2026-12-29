@@ -131,10 +131,11 @@ impl OpenEditor {
             OpenEditor::Record(e) => {
                 let e = e.read(cx);
                 format!(
-                    "{:?} {:?} {:?}",
+                    "{:?} {:?} {:?} {:?}",
                     e.result(cx),
                     e.note_text(cx),
-                    e.record_address(cx)
+                    e.record_address(cx),
+                    e.changed_acts()
                 )
             }
             OpenEditor::Reorder(e) => format!("{:?}", e.read(cx).reorder.result()),

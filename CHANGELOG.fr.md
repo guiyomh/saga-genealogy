@@ -6,6 +6,10 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **Vous notez des tâches à faire sur une personne.** Sur sa fiche, dans le panneau **À faire**, **+ Tâche** remplace **+ Note de recherche** : écrivez ce qui est à faire, choisissez l'événement concerné si vous le voulez, et cochez **Fait** quand c'est fini. Une tâche faite est rangée, pas supprimée. Les notes que vous y aviez écrites deviennent des tâches.
+- **Les tâches sont dans la liste principale de À faire**, à la génération de la personne, sous **Actes et tâches** (l'ancien **À chercher**). Celles de quelqu'un qui n'est pas un ancêtre y sont aussi, sous **Autres personnes**. **Mes recherches** s'appelle maintenant **Mes notes**.
+- **Une source n'est pas toujours l'acte.** À côté de chaque source d'une naissance, d'un mariage ou d'un décès, la case **Ce n'est pas l'acte** garde la source et remet l'acte parmi ceux à chercher, avec la mention « source trouvée, acte à chercher ». La fenêtre de la citation a la même case.
+- L'arbre en ligne de quelqu'un d'autre (« Arbre de… ») ne compte plus comme un acte : votre score peut baisser, et les actes concernés reviennent dans **À faire**. Décochez **Ce n'est pas l'acte** si c'en est un quand même.
 - **Vous donnez son lien à un acte déjà enregistré.** La fenêtre d'une citation a une case **Lien de l'acte** : collez-y l'adresse de la page des archives, et **Ouvrir l'acte ↗** apparaît sur la fiche de la personne. Si l'adresse était déjà écrite dans une note de la citation, elle devient ce lien, sans être recopiée.
 - **L'assistant IA enregistre aussi le lien d'un acte**, quand il ajoute une citation ou en corrige une. L'adresse est écrite dans le texte que vous acceptez, et s'ajoute aux liens déjà présents.
 - **Vos fichiers ont un nom facile à retrouver.** Saga copie chaque image ou document que vous ajoutez dans le dossier des médias de l'arbre, un dossier par nom de famille, sous un nom comme « MOREAU Louis (I0123) - 1765 baptême - O0456.jpg ». Les images téléchargées suivent le même rangement. Votre fichier d'origine ne bouge pas.

@@ -3,10 +3,10 @@
 use super::*;
 
 use crate::todo::dialog_view::{DialogEvent, PeopleDialog, SearchDialog};
-use crate::todo::model::{Step as LevelStep, Subject, new_subject};
+use crate::todo::model::{Step as LevelStep, Subject, new_task};
 use crate::todo::view::TodoEvent;
-use saga_calc::records::Level;
 use saga_calc::records::search::Owner;
+use saga_calc::records::{Act, Level};
 use saga_model::eventbase::EventBase;
 
 /// The dialog of a record to find, over the window.
@@ -95,6 +95,12 @@ impl Workspace {
                     self.saved(result, window, cx);
                 }
             }
+            (Do::Done, _) => {
+                if let (Some(task), Some(tree)) = (&item.subject.known, self.writable_tree()) {
+                    let result = saga_usecases::records::set_done(&mut tree.db, task, !task.done);
+                    self.saved(result, window, cx);
+                }
+            }
             (Do::Skip, Some(step)) => {
                 if let Some(tree) = self.writable_tree() {
                     let result = saga_usecases::records::set_not_needed(
@@ -108,6 +114,27 @@ impl Workspace {
             }
             (Do::Step, Some(step)) => self.reach(step, &item.subject, window, cx),
             (Do::Skip | Do::Step, None) => {}
+        }
+    }
+
+    /// Show or hide the tasks that are done, on the sheet.
+    pub fn toggle_sheet_tasks_done(&mut self, cx: &mut Context<Self>) {
+        self.sheet_tasks_done = !self.sheet_tasks_done;
+        cx.notify();
+    }
+
+    /// Say on the sheet whether a source is the record of `act`.
+    pub fn set_is_record(
+        &mut self,
+        citation: &str,
+        act: Act,
+        is: bool,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        if let Some(tree) = self.writable_tree() {
+            let result = saga_usecases::records::set_is_record(&mut tree.db, citation, act, is);
+            self.saved(result, window, cx);
         }
     }
 
@@ -149,13 +176,12 @@ impl Workspace {
         event.media_list.into_iter().find_map(|r| r.r#ref)
     }
 
-    /// "+ Research note" of the sheet: something else to look for about the person.
-    pub fn new_search(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
-        let subject = self
-            .tree
-            .as_ref()
-            .and_then(|tree| tree.db.get_person_from_handle(person).ok())
-            .map(|person| new_subject(&person));
+    /// "+ Task" of the sheet: something to do about the person.
+    pub fn new_task(&mut self, person: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let subject = self.tree.as_ref().and_then(|tree| {
+            let person = tree.db.get_person_from_handle(person).ok()?;
+            Some(new_task(&tree.db, &person))
+        });
         if let Some(subject) = subject {
             self.open_search_dialog(subject, window, cx);
         }

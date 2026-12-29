@@ -8408,28 +8408,100 @@ msgid "People named"
 msgstr "Personnes citées"
 
 #. Saga: records to find
-msgid "Cannot save the search"
-msgstr "La recherche ne peut pas être enregistrée"
+msgid "Cannot save the task"
+msgstr "La tâche ne peut pas être enregistrée"
 
 #. Saga: records to find
-msgid "Say what is to be found."
-msgstr "Dites ce qui est à trouver."
+msgid "Say what is to be done."
+msgstr "Dites ce qui est à faire."
 
 #. Saga: records to find
 msgid "Note a search (%s)"
 msgstr "Noter une recherche (%s)"
 
+#. Saga: records to find. Written in the tree.
+msgid "Done"
+msgstr "Fait"
+
+#. Saga: records to find. Written in the tree.
+msgid "Not the record"
+msgstr "Pas l'acte"
+
+#. Saga: records to find. Written in the tree.
+msgid "Is the record"
+msgstr "C'est l'acte"
+
 #. Saga: records to find
-msgid "To find (%d)"
-msgstr "À chercher (%d)"
+msgid "Task (%s)"
+msgstr "Tâche (%s)"
+
+#. Saga: records to find
+msgid "%d task"
+msgstr "%d tâche"
+
+#. Saga: records to find
+msgid "%d tasks"
+msgstr "%d tâches"
+
+#. Saga: records to find
+msgid "source found, record to be found"
+msgstr "source trouvée, acte à chercher"
+
+#. Saga: records to find
+msgid "Record to be found"
+msgstr "Acte à chercher"
+
+#. Saga: records to find
+msgid "This is not the record"
+msgstr "Ce n'est pas l'acte"
+
+#. Saga: records to find
+msgid "This is not the birth or baptism record"
+msgstr "Ce n'est pas l'acte de naissance ou de baptême"
+
+#. Saga: records to find
+msgid "This is not the marriage record"
+msgstr "Ce n'est pas l'acte de mariage"
+
+#. Saga: records to find
+msgid "This is not the death or burial record"
+msgstr "Ce n'est pas l'acte de décès ou d'inhumation"
+
+#. Saga: records to find
+msgid "Letter sent, answer awaited"
+msgstr "Lettre envoyée, réponse attendue"
+
+#. Saga: records to find
+msgid "What has been done"
+msgstr "Ce qui a été fait"
+
+#. Saga: records to find
+msgid "Event concerned (optional)"
+msgstr "Événement concerné (facultatif)"
+
+#. Saga: records to find
+msgid "Hide the tasks done"
+msgstr "Masquer les tâches faites"
+
+#. Saga: records to find
+msgid "Show the task done"
+msgstr "Montrer la tâche faite"
+
+#. Saga: records to find
+msgid "Show the %d tasks done"
+msgstr "Montrer les %d tâches faites"
+
+#. Saga: records to find
+msgid "Records and tasks (%d)"
+msgstr "Actes et tâches (%d)"
 
 #. Saga: records to find
 msgid "To finish (%d)"
 msgstr "À compléter (%d)"
 
 #. Saga: records to find
-msgid "My searches (%d)"
-msgstr "Mes recherches (%d)"
+msgid "My notes (%d)"
+msgstr "Mes notes (%d)"
 
 #. Saga: records to find
 msgid "Lines that stop (%d)"
@@ -8556,12 +8628,8 @@ msgid "%d lines"
 msgstr "%d lignées"
 
 #. Saga: records to find
-msgid "%d search"
-msgstr "%d recherche"
-
-#. Saga: records to find
-msgid "%d searches"
-msgstr "%d recherches"
+msgid "%d note"
+msgstr "%d note"
 
 #. Saga: records to find
 msgid "%d record"
@@ -8616,24 +8684,24 @@ msgid "To do"
 msgstr "À faire"
 
 #. Saga: records to find
-msgid "+ Research note"
-msgstr "+ Note de recherche"
+msgid "+ Task"
+msgstr "+ Tâche"
 
 #. Saga: records to find
 msgid "Every record of this person is complete."
 msgstr "Tous les actes de cette personne sont complets."
 
 #. Saga: records to find
-msgid "Marriage contract at the notary's"
-msgstr "Contrat de mariage chez le notaire"
+msgid "Ask the town hall for the death record"
+msgstr "Demander l'acte de décès à la mairie"
 
 #. Saga: records to find
 msgid "Deaths of Laon, 1910–1920: nothing"
 msgstr "Décès de Laon, 1910–1920 : rien"
 
 #. Saga: records to find
-msgid "What is to be found"
-msgstr "Ce qui est à trouver"
+msgid "What is to be done"
+msgstr "Ce qui est à faire"
 
 #. Saga: records to find
 msgid "Where I have looked"
@@ -8648,8 +8716,8 @@ msgid "Not found: goes to the bottom of the list"
 msgstr "Introuvable : passe en bas de la liste"
 
 #. Saga: records to find
-msgid "New research note"
-msgstr "Nouvelle note de recherche"
+msgid "New task"
+msgstr "Nouvelle tâche"
 
 #. Saga: records to find
 msgid "+ Person"
@@ -8664,16 +8732,16 @@ msgid "People named in the record"
 msgstr "Personnes citées dans l'acte"
 
 #. Saga: records to find
-msgid "Every record has a source."
-msgstr "Tous les actes ont une source."
+msgid "Every record has a source, and no task is left."
+msgstr "Tous les actes ont une source, et il ne reste aucune tâche."
 
 #. Saga: records to find
 msgid "Nothing is left to finish."
 msgstr "Il ne reste rien à compléter."
 
 #. Saga: records to find
-msgid "You have not noted any search yet."
-msgstr "Vous n'avez encore noté aucune recherche."
+msgid "You have not noted anything yet."
+msgstr "Vous n'avez encore rien noté."
 
 #. Saga: records to find
 msgid "Every line goes on."

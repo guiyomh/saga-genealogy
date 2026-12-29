@@ -9,6 +9,7 @@ use saga_model::attribute::AttributeRoot;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
+use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
 use saga_model::mediaref::MediaRef;
@@ -20,6 +21,7 @@ use saga_model::srcattribute::SrcAttribute;
 use crate::ReadDb;
 use crate::remotemedia::is_remote;
 use crate::sourcing::{Vital, vital_events};
+use crate::tool::comparetrees::cites_a_tree;
 use crate::utils_db::get_marriage_or_fallback;
 use crate::websearch::searchable;
 
@@ -29,7 +31,7 @@ pub const LEVEL_KEY: &str = saga_db::changes::RECORD_LEVEL_KEY;
 /// How far a record has got; each level holds the ones before it.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Default)]
 pub enum Level {
-    /// The event has a citation.
+    /// The event has a citation of its record ([`is_record`]).
     #[default]
     Sourced,
     /// And an image of it is kept on this computer, not only at a web address.
@@ -111,6 +113,53 @@ pub const NOT_NEEDED: Word = Word {
     fr: "Pas nécessaire",
 };
 
+/// The attribute of a citation that is a source, and not the record; its value says which record ([`search::title_word`]): the marriage record that tells a birth is still the record of the marriage.
+pub const NOT_THE_RECORD: Word = Word {
+    en: "Not the record",
+    fr: "Pas l'acte",
+};
+
+/// The attribute of a citation that is the record, where Saga would think it is not; same value.
+pub const THE_RECORD: Word = Word {
+    en: "Is the record",
+    fr: "C'est l'acte",
+};
+
+/// Whether an attribute says that a citation is, or is not, the record of `act`.
+pub fn says_record(attribute: &SrcAttribute, act: Act) -> Option<bool> {
+    if !search::title_word(act).is(attribute.get_value()) {
+        return None;
+    }
+    let kind = attribute.get_type().xml_str();
+    match () {
+        () if NOT_THE_RECORD.is(&kind) => Some(false),
+        () if THE_RECORD.is(&kind) => Some(true),
+        () => None,
+    }
+}
+
+/// Whether a citation is the record of `act`, and not another source about it: as the user says, else unless it is of someone else's tree.
+pub fn is_record(db: &dyn ReadDb, citation: &Citation, act: Act) -> bool {
+    citation
+        .attribute_list
+        .iter()
+        .find_map(|a| says_record(a, act))
+        .unwrap_or_else(|| !cites_a_tree(db, citation))
+}
+
+/// The record an event of this type is about.
+pub fn act_of(kind: &EventType) -> Option<Act> {
+    match kind.value() {
+        EventType::BIRTH => Some(Act::Birth),
+        EventType::MARRIAGE => Some(Act::Marriage),
+        EventType::DEATH => Some(Act::Death),
+        _ if kind.is_birth_fallback() => Some(Act::Birth),
+        _ if kind.is_death_fallback() => Some(Act::Death),
+        _ if kind.is_marriage_fallback() => Some(Act::Marriage),
+        _ => None,
+    }
+}
+
 /// The value of [`NOT_NEEDED`] for a level.
 pub fn level_word(level: Level) -> Word {
     match level {
@@ -153,8 +202,10 @@ pub struct Expected {
 /// How far a record has got, and by which citation.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct Reached {
-    /// `None` without a source.
+    /// `None` without its record.
     pub level: Option<Level>,
+    /// It has a source that is not the record.
+    pub other: bool,
     /// The event and the citation that got the furthest.
     pub event: Option<Handle>,
     pub citation: Option<Handle>,
@@ -169,13 +220,24 @@ impl Expected {
         };
         for event in &self.events {
             for handle in &event.citation_list {
-                let level = citation_level(db, event, handle, most);
+                if best.level.is_some_and(|known| known >= most) {
+                    return best;
+                }
+                // What cannot be read counts as a source, as before.
+                let citation = db.get_citation_from_handle(handle).ok();
+                if let Some(citation) = &citation
+                    && !is_record(db, citation, self.act)
+                {
+                    best.other = true;
+                    continue;
+                }
+                let level = citation.map_or(Level::Sourced, |citation| {
+                    citation_level(db, event, &citation, most)
+                });
                 if best.level.is_none_or(|known| level > known) {
-                    best = Reached {
-                        level: Some(level),
-                        event: event.handle.clone(),
-                        citation: Some(handle.clone()),
-                    };
+                    best.level = Some(level);
+                    best.event = event.handle.clone();
+                    best.citation = Some(handle.clone());
                 }
             }
         }
@@ -183,19 +245,13 @@ impl Expected {
     }
 }
 
-fn citation_level(db: &dyn ReadDb, event: &Event, handle: &str, most: Level) -> Level {
+fn citation_level(db: &dyn ReadDb, event: &Event, citation: &Citation, most: Level) -> Level {
     let mut level = Level::Sourced;
-    if most == level {
-        return level;
-    }
-    let Ok(citation) = db.get_citation_from_handle(handle) else {
-        return level;
-    };
     while let Some(next) = level.next().filter(|next| *next <= most) {
         let has = citation.attribute_list.iter().any(|a| grants(a, next))
             || match next {
-                Level::Image => has_image(db, event, &citation),
-                Level::Transcribed => has_transcription(db, event, &citation),
+                Level::Image => has_image(db, event, citation),
+                Level::Transcribed => has_transcription(db, event, citation),
                 Level::Sourced | Level::People => false,
             };
         if !has {

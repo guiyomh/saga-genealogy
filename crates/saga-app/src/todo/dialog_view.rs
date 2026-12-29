@@ -1,4 +1,4 @@
-//! The dialogs of the records to find: where the user has looked for one, and whether everyone a record names is identified.
+//! The dialogs of the records to find: where the user has looked for one, a task, and whether everyone a record names is identified.
 
 use gpui::{
     AnyElement, Context, Entity, EventEmitter, FontWeight, Role, Window, div, prelude::*, px, rgb,
@@ -12,7 +12,7 @@ use crate::i18n::tr;
 use crate::todo::model::Subject;
 use crate::ui::checkbox::checkbox;
 use crate::ui::date_input::{today, written_day};
-use crate::ui::form::{button, text_input, value};
+use crate::ui::form::{button, chip, text_input, value};
 use crate::ui::text::text_action;
 use crate::ui::{colors, fonts, theme};
 
@@ -81,14 +81,18 @@ fn dialog(
         )
 }
 
-/// "Where I have looked".
+/// "Where I have looked", or a task.
 pub struct SearchDialog {
     pub subject: Subject,
-    /// What is to be found, when it is no record of birth, marriage or death.
+    /// What is to be done, for a task.
     title: Option<Entity<InputState>>,
     pub looks: Vec<Look>,
     draft: Entity<TextareaState>,
     pub not_found: bool,
+    /// The event the task is about.
+    pub event: Option<Handle>,
+    /// The task is done.
+    pub done: bool,
 }
 
 impl EventEmitter<DialogEvent> for SearchDialog {}
@@ -100,13 +104,17 @@ impl SearchDialog {
                 window,
                 cx,
                 &subject.title,
-                tr("Marriage contract at the notary's"),
+                tr("Ask the town hall for the death record"),
             )
         });
         let draft = cx.new(|cx| {
             TextareaState::new(window, cx)
-                .placeholder(tr("Deaths of Laon, 1910–1920: nothing"))
-                .rows(4)
+                .placeholder(if subject.act.is_some() {
+                    tr("Deaths of Laon, 1910–1920: nothing")
+                } else {
+                    tr("Letter sent, answer awaited")
+                })
+                .rows(if subject.act.is_some() { 4 } else { 3 })
         });
         match &title {
             Some(title) if subject.title.is_empty() => {
@@ -118,6 +126,8 @@ impl SearchDialog {
         SearchDialog {
             looks: known.map(|s| s.looks.clone()).unwrap_or_default(),
             not_found: known.is_some_and(|s| s.not_found),
+            event: known.and_then(|s| s.event.clone()),
+            done: known.is_some_and(|s| s.done),
             title,
             draft,
             subject,
@@ -162,6 +172,8 @@ impl SearchDialog {
             },
             looks: self.looks.clone(),
             not_found: self.not_found,
+            event: self.event.clone(),
+            done: self.done,
         };
         cx.emit(DialogEvent::Save(self.subject.known.clone(), entry));
     }
@@ -194,6 +206,29 @@ impl Render for SearchDialog {
                     })),
                 ))
         });
+        let task = self.subject.act.is_none();
+        let events = (!self.subject.events.is_empty()).then(|| {
+            let none = (None, tr("None"));
+            let events = self.subject.events.iter();
+            let choices = events.map(|(event, name)| (Some(event.clone()), name.clone()));
+            let chips = [none].into_iter().chain(choices).enumerate();
+            div()
+                .flex()
+                .flex_col()
+                .gap_1()
+                .child(caption(tr("Event concerned (optional)")))
+                .child(div().flex().flex_wrap().gap_1p5().children(chips.map(
+                    |(i, (event, name))| {
+                        let id = format!("todo-task-event{i}");
+                        chip(id.clone(), name, self.event == event)
+                            .debug_selector(move || id.clone())
+                            .on_click(cx.listener(move |this, _, _, cx| {
+                                this.event = event.clone();
+                                cx.notify();
+                            }))
+                    },
+                )))
+        });
         let body = div()
             .id("todo-search-body")
             .flex_1()
@@ -207,12 +242,17 @@ impl Render for SearchDialog {
                     .flex()
                     .flex_col()
                     .gap_1()
-                    .child(caption(tr("What is to be found")))
+                    .child(caption(tr("What is to be done")))
                     .child(Input::new(title))
             }))
+            .children(events)
             .child(
                 div()
-                    .child(caption(tr("Where I have looked")))
+                    .child(caption(if task {
+                        tr("What has been done")
+                    } else {
+                        tr("Where I have looked")
+                    }))
                     .children(looks),
             )
             .child(
@@ -220,12 +260,14 @@ impl Render for SearchDialog {
                     .flex()
                     .flex_col()
                     .gap_1()
-                    .child(
-                        div()
-                            .text_size(px(13.))
-                            .text_color(rgb(colors::MUTED_2))
-                            .child(tr("The register or site consulted, and what it gave")),
-                    )
+                    .when(!task, |d| {
+                        d.child(
+                            div()
+                                .text_size(px(13.))
+                                .text_color(rgb(colors::MUTED_2))
+                                .child(tr("The register or site consulted, and what it gave")),
+                        )
+                    })
                     .child(Textarea::new(&self.draft))
                     .child(
                         div().flex().justify_end().pt_1().child(
@@ -246,9 +288,19 @@ impl Render for SearchDialog {
                         cx.notify();
                     })),
                 )
+            })
+            .when(task, |d| {
+                d.child(
+                    checkbox("todo-task-done", tr("Done"), self.done).on_click(cx.listener(
+                        |this, _, _, cx| {
+                            this.done = !this.done;
+                            cx.notify();
+                        },
+                    )),
+                )
             });
         let title = match self.subject.title.as_str() {
-            "" => tr("New research note"),
+            "" => tr("New task"),
             title => title.to_owned(),
         };
         dialog(
