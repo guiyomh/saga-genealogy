@@ -3,7 +3,9 @@
 use std::collections::{HashSet, VecDeque};
 
 use saga_model::baseobj::Handle;
+use saga_model::notetype::NoteType;
 use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use super::search::{self, Search};
@@ -79,7 +81,7 @@ pub struct Board {
     pub ancestors: Vec<Ancestor>,
     /// By ancestor, then in the order of a life; a marriage once, with the first of the couple.
     pub records: Vec<Record>,
-    /// The searches that are about no record, with their ancestor.
+    /// The tasks, with their ancestor.
     pub others: Vec<(usize, Search)>,
     pub branches: Vec<Branch>,
 }
@@ -128,6 +130,76 @@ impl Board {
             .filter(|a| a.no_father || a.no_mother)
             .collect()
     }
+}
+
+/// What the user noted about someone who is not an ancestor of the board: the person the tree starts from, or anyone else.
+#[derive(Debug, Clone)]
+pub struct Elsewhere {
+    pub person: Person,
+    /// As [`Ancestor::searchable`].
+    pub searchable: bool,
+    /// The records they have looked for.
+    pub records: Vec<Record>,
+    pub tasks: Vec<Search>,
+}
+
+/// The notes about the people who are not on the board, in the order of their names; a note of a couple once.
+pub fn elsewhere(db: &dyn ReadDb, board: &Board) -> Vec<Elsewhere> {
+    let shown: HashSet<&Handle> = board
+        .ancestors
+        .iter()
+        .filter_map(|a| a.person.handle.as_ref())
+        .collect();
+    let mut people: Vec<Handle> = Vec::new();
+    let notes = db
+        .iter_notes()
+        .filter_map(Result::ok)
+        .filter(|note| note.get_type().value() == NoteType::TODO)
+        .filter_map(|note| note.handle);
+    for note in notes {
+        for (class, owner) in db.find_backlink_handles(&note, Some(&["Person", "Family"])) {
+            if class == "Person" {
+                people.push(owner);
+            } else if let Ok(family) = db.get_family_from_handle(&owner) {
+                let couple = [family.father_handle, family.mother_handle];
+                let couple: Vec<Handle> = couple.into_iter().flatten().collect();
+                if !couple.iter().any(|h| shown.contains(h)) {
+                    people.extend(couple.into_iter().next());
+                }
+            }
+        }
+    }
+    people.sort();
+    people.dedup();
+    let mut people: Vec<Person> = people
+        .iter()
+        .filter(|h| !shown.contains(h))
+        .filter_map(|h| db.get_person_from_handle(h).ok())
+        .collect();
+    people.sort_by_cached_key(|person| {
+        let name = person.get_primary_name();
+        (name.get_surname(), name.get_first_name().to_owned())
+    });
+    let mut seen: HashSet<Handle> = HashSet::new();
+    people
+        .into_iter()
+        .map(|person| {
+            let (mut records, mut tasks) = of_person(db, &person);
+            records.retain(|r| {
+                r.search
+                    .as_ref()
+                    .is_some_and(|s| seen.insert(s.note.clone()))
+            });
+            tasks.retain(|task| seen.insert(task.note.clone()));
+            Elsewhere {
+                searchable: searchable(db, &person),
+                person,
+                records,
+                tasks,
+            }
+        })
+        .filter(|e| !e.records.is_empty() || !e.tasks.is_empty())
+        .collect()
 }
 
 /// A whole percentage: 100 only when nothing is missing, 0 only when nothing is done.
@@ -186,7 +258,7 @@ pub fn board(db: &dyn ReadDb, root: &str) -> Board {
     board
 }
 
-/// The records expected of one person, in the order of a life, with where the user has looked for them; then the searches that are about no record.
+/// The records expected of one person, in the order of a life, with where the user has looked for them; then the tasks.
 pub fn of_person(db: &dyn ReadDb, person: &Person) -> (Vec<Record>, Vec<Search>) {
     let mut searches = search::of_person(db, person);
     let records: Vec<Record> = expected(db, person)

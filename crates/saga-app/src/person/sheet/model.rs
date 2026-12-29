@@ -468,9 +468,12 @@ impl PersonSheet {
             .collect();
         let (media, records) = split_media(db, handle, &events, &families, media);
         let portrait = portrait(db, &person);
+        let todo = crate::todo::model::person_todo(db, &person);
+        // The tasks are in their own panel.
         let notes = person
             .note_list
             .iter()
+            .filter(|h| !todo.has_task(h))
             .filter_map(|h| db.get_note_from_handle(h).ok())
             .map(|note| note.get())
             .collect();
@@ -555,7 +558,7 @@ impl PersonSheet {
             sosa,
             names,
             vitals,
-            todo: crate::todo::model::person_todo(db, &person),
+            todo,
             events,
             associations,
             portrait,

@@ -187,6 +187,8 @@ pub struct Workspace {
     sheet_with_family: bool,
     /// Whether its panel "To do" is unfolded.
     sheet_todo_open: bool,
+    /// Whether that panel shows the tasks that are done.
+    sheet_tasks_done: bool,
     /// Whether it shows the history of the person's places (`crate::person::history`), what the tables have of it for the sheet shown, and the line whose panel is open.
     sheet_with_history: bool,
     sheet_history: Option<crate::person::history::SheetHistory>,
@@ -480,6 +482,7 @@ impl Workspace {
             rail_menu_open: false,
             sheet_with_family: true,
             sheet_todo_open: crate::settings::sheet_todo_open(),
+            sheet_tasks_done: false,
             sheet_with_history: crate::settings::sheet_with_history(),
             sheet_history: None,
             history_open: None,

@@ -6,6 +6,10 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **You give yourself tasks about a person.** On their sheet, in the panel **To do**, **+ Task** replaces **+ Research note**: write what is to be done, choose the event concerned if you like, and tick **Done** when it is over. A task that is done is put away, not deleted. The notes you had written there become tasks.
+- **The tasks are in the main list of To do**, at the generation of their person, under **Records and tasks** (formerly **To find**). Those about someone who is not an ancestor are there too, under **Other people**. **My searches** is now **My notes**.
+- **A source is not always the record.** Beside each source of a birth, a marriage or a death, the box **This is not the record** keeps the source and puts the record back among those to be found, with the words "source found, record to be found". The window of the citation has the same box.
+- Someone else's online tree ("Family tree of…") no longer counts as a record: your score may go down, and the records concerned come back in **To do**. Untick **This is not the record** if it is one all the same.
 - **You give its link to a record already saved.** The window of a citation has a field **Link of the record**: paste the address of the archive's page there, and **Open the record ↗** appears on the person's sheet. If the address was already written in a note of the citation, it becomes that link, without being copied.
 - **The AI assistant saves the link of a record too**, when it adds a citation or corrects one. The address is written in the text you accept, and is added to the links already there.
 - **Your files have a name that is easy to find.** Saga copies each image or document you add into the media folder of the tree, one folder for each surname, under a name such as "MOREAU Louis (I0123) - 1765 baptism - O0456.jpg". The images it downloads go the same way. Your own file does not move.

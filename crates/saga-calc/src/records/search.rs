@@ -1,6 +1,6 @@
-//! Where the user has looked for a record. It is kept in a note of type "To Do", so that Gramps shows it and an export to Gramps keeps it whole: on the person, or on the family for a marriage.
+//! Where the user has looked for a record, and the tasks they gave themselves about someone. Each is kept in a note of type "To Do", so that Gramps shows it and an export to Gramps keeps it whole: on the person, or on the family for a marriage.
 //!
-//! The first line names the record ("Death record", "Acte de décès"), or is the user's own words for something else to find; each search follows on its line, with its date: "2026-12-03: Deaths of Vervins, 1903–1912: nothing". A record that cannot be found bears the tag [`NOT_FOUND`]. A To Do note written in Gramps is read the same way.
+//! The first line names the record ("Death record", "Acte de décès"), or is the user's own words for a task; each search follows on its line, with its date: "2026-12-03: Deaths of Vervins, 1903–1912: nothing". A record that cannot be found bears the tag [`NOT_FOUND`]. A task that is done bears the tag [`DONE`]; one about an event is on this event too, so that it stays with the person when the event goes. A To Do note written in Gramps is read the same way.
 
 use saga_model::baseobj::Handle;
 use saga_model::note::Note;
@@ -15,6 +15,12 @@ use crate::ReadDb;
 pub const NOT_FOUND: Word = Word {
     en: "Not found",
     fr: "Introuvable",
+};
+
+/// The tag of a task that is done.
+pub const DONE: Word = Word {
+    en: "Done",
+    fr: "Fait",
 };
 
 /// The first line of the note about a record.
@@ -55,11 +61,15 @@ pub struct Look {
 pub struct Search {
     pub note: Handle,
     pub owner: Owner,
-    /// The record it is about; `None` for something else, that [`Self::title`] names.
+    /// The record it is about; `None` for a task, that [`Self::title`] names.
     pub act: Option<Act>,
     pub title: String,
     pub looks: Vec<Look>,
     pub not_found: bool,
+    /// The event a task is about.
+    pub event: Option<Handle>,
+    /// The task is done.
+    pub done: bool,
 }
 
 /// "2026-12-03: text", cut in two.
@@ -125,16 +135,30 @@ fn read(db: &dyn ReadDb, owner: &Owner, handle: &Handle) -> Option<Search> {
         Owner::Person(_) => &[Act::Birth, Act::Death],
         Owner::Family(_) => &[Act::Marriage],
     };
+    let act = acts.iter().copied().find(|act| title_word(*act).is(&title));
+    let tagged = |word: &Word| {
+        note.tag_list.iter().any(|tag| {
+            db.get_tag_from_handle(tag)
+                .is_ok_and(|tag| word.is(tag.get_name()))
+        })
+    };
+    let event = match act {
+        Some(_) => None,
+        None => db
+            .find_backlink_handles(handle, Some(&["Event"]))
+            .into_iter()
+            .map(|(_, event)| event)
+            .next(),
+    };
     Some(Search {
         note: handle.clone(),
         owner: owner.clone(),
-        act: acts.iter().copied().find(|act| title_word(*act).is(&title)),
+        act,
         title,
         looks,
-        not_found: note.tag_list.iter().any(|tag| {
-            db.get_tag_from_handle(tag)
-                .is_ok_and(|tag| NOT_FOUND.is(tag.get_name()))
-        }),
+        not_found: tagged(&NOT_FOUND),
+        event,
+        done: act.is_none() && tagged(&DONE),
     })
 }
 

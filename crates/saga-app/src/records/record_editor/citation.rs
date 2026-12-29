@@ -3,12 +3,14 @@
 use gpui::prelude::*;
 use gpui::{Context, Entity, Role, div, px, rgb};
 use gpui_component::input::{Input, Textarea};
+use saga_calc::records::{Act, act_of, is_record};
 use saga_db::generic::DbGeneric;
 
 use crate::i18n::{gramps, tr};
 use crate::media::record_picture::RecordPicture;
 use crate::records::editor::choices::{confidence_labels, matches};
 use crate::records::record_editor::{AddImages, DownloadImage, Record, RecordEditor};
+use crate::ui::checkbox::checkbox;
 use crate::ui::form::{button, chip, label, value};
 use crate::ui::theme;
 
@@ -32,7 +34,49 @@ pub(super) fn picture_of(
     })
 }
 
+/// The records that the events of a citation are about, each once, with whether the citation is that record, twice: as it was, and as it is.
+pub(super) fn acts_of(db: &DbGeneric, record: &Record) -> Vec<(Act, bool, bool)> {
+    let Record::Citation(citation) = record else {
+        return Vec::new();
+    };
+    let Some(handle) = &citation.handle else {
+        return Vec::new();
+    };
+    let mut acts: Vec<Act> = db
+        .find_backlink_handles(handle, Some(&["Event"]))
+        .into_iter()
+        .filter_map(|(_, event)| db.get_event_from_handle(&event).ok())
+        .filter_map(|event| act_of(&event.r#type))
+        .collect();
+    acts.sort();
+    acts.dedup();
+    acts.into_iter()
+        .map(|act| {
+            let is = is_record(db, citation, act);
+            (act, is, is)
+        })
+        .collect()
+}
+
+/// The box that says that a source is not the record.
+fn not_record_label(act: Act) -> String {
+    match act {
+        Act::Birth => tr("This is not the birth or baptism record"),
+        Act::Marriage => tr("This is not the marriage record"),
+        Act::Death => tr("This is not the death or burial record"),
+    }
+}
+
 impl RecordEditor {
+    /// What the user changed of the records the citation is.
+    pub fn changed_acts(&self) -> Vec<(Act, bool)> {
+        self.acts
+            .iter()
+            .filter(|(_, was, is)| was != is)
+            .map(|(act, _, is)| (*act, *is))
+            .collect()
+    }
+
     pub(super) fn render_citation(&mut self, cx: &mut Context<Self>) -> gpui::AnyElement {
         let mut row = div().flex().flex_wrap().gap_1();
         for (level, text) in confidence_labels().into_iter().enumerate() {
@@ -80,6 +124,15 @@ impl RecordEditor {
             .when(self.picture.is_none(), |d| {
                 d.child(div().flex().children(self.render_add_image(cx)))
             })
+            .children(self.acts.iter().enumerate().map(|(i, (act, _, is))| {
+                checkbox(format!("record-not-act{i}"), not_record_label(*act), !is).on_click(
+                    cx.listener(move |this, _, _, cx| {
+                        let is = &mut this.acts[i].2;
+                        *is = !*is;
+                        cx.notify();
+                    }),
+                )
+            }))
             .child(label(gramps("Confidence")))
             .child(row)
             .child(label(gramps("Source")))

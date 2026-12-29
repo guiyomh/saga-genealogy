@@ -1,6 +1,7 @@
 //! What the pages say of an event, a citation or a media object, one line each, without GPUI.
 
 use saga_calc::ReadDb;
+use saga_calc::records::{Act, act_of, is_record};
 use saga_model::baseobj::Handle;
 use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
@@ -15,6 +16,9 @@ use crate::person::card::{PersonCard, card};
 /// A citation of an event: the source title and page, and Gramps' confidence level (0, very low, to 4, very high).
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CitationLine {
+    pub handle: Handle,
+    /// The record its event is about, and whether it is that one (`saga_calc::records::is_record`); `None` for what is no birth, marriage or death.
+    pub record: Option<(Act, bool)>,
     pub text: String,
     pub confidence: i64,
     /// The web links of its notes (their `LINK` tags), which open the record (a Saga addition, for the links "Normalise sources from web links" puts there).
@@ -69,12 +73,27 @@ pub(crate) fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine
             };
             let links = citation_links::of(db, &citation);
             CitationLine {
+                handle: citation.handle.clone().unwrap_or_default(),
+                record: None,
                 text,
                 confidence: citation.get_confidence_level(),
                 links,
             }
         })
         .collect()
+}
+
+/// The citations of an event, each saying whether it is its record.
+fn event_citations(db: &dyn ReadDb, event: &Event) -> Vec<CitationLine> {
+    let mut lines = citations(db, &event.citation_list);
+    if let Some(act) = act_of(event.get_type()) {
+        for line in &mut lines {
+            if let Ok(citation) = db.get_citation_from_handle(&line.handle) {
+                line.record = Some((act, is_record(db, &citation, act)));
+            }
+        }
+    }
+    lines
 }
 
 /// An event as the sheet shows it, for `person` with `role`.
@@ -114,7 +133,7 @@ pub(crate) fn event_line(
         description: event.get_description().to_owned(),
         role,
         participants,
-        citations: citations(db, &event.citation_list),
+        citations: event_citations(db, event),
     }
 }
 

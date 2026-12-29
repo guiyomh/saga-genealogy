@@ -108,7 +108,7 @@ The sources of `saga-app` are arranged by subject, not by kind: what is changed 
 | `records/` | The lists of the rail, and the editors of events, sources, repositories, citations and notes |
 | `places/` | The list of places, the maps, the migrations |
 | `media/` | The media, the document view, the images of the records and the reading of their handwriting |
-| `todo/` | The records to find: the score, the lists, the notes of the searches |
+| `todo/` | The records to find and the tasks: the score, the lists, the notes |
 | `tools/` | The Tools section, the duplicates, the merges, the comparison of two trees, the link with the browser |
 | `reports/` | The reports, the books, printing |
 | `search/` | The search in the tree, and on other sites |
