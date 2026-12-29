@@ -159,6 +159,7 @@ fn sorted(value: &Value) -> Value {
 
 #[test]
 fn argparser_matches_gramps() {
+    config_home();
     let mut failures = Vec::new();
     for (ix, case) in record()["parse"]
         .as_array()
@@ -229,6 +230,7 @@ fn files(dir: &Path, paths: &Paths) -> Value {
 
 /// A whole session of `cli_fixture.py`, run by Saga, recorded as the fixture records Gramps'.
 fn run_cli_case(case: &Value, kind: &str, ix: usize) -> Value {
+    config_home();
     let dir = fresh_dir(kind, ix);
     let paths = Paths::new(&dir);
     // Gramps runs with an empty database path; Saga with an empty list of recent trees, outside the case's directory.
@@ -375,7 +377,7 @@ fn tool_actions_match_gramps() {
     });
 }
 
-/// The user directories of this test process: a fresh home as `SAGAHOME`, where the oracle's GLib directories are too.
+/// The user directories of this test process: a fresh home as `SAGAHOME`, where the oracle's GLib directories are too. Every test that reads the preferences asks for it first: the tests run together, and the directories can only be chosen before the first read.
 fn config_home() -> &'static PathBuf {
     static HOME: std::sync::OnceLock<PathBuf> = std::sync::OnceLock::new();
     HOME.get_or_init(|| {
