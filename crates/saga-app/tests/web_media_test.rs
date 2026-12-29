@@ -124,10 +124,10 @@ async fn web_images_become_files(cx: &mut TestAppContext) {
             assert!(media.attribute_list[0].value.starts_with("http://"));
             files.push(media.path.clone());
         }
-        // The media of one address share a file; another image of the same title has its own.
+        // Each media has its own file, whose name ends with its ID.
         files.sort();
         files.dedup();
-        assert_eq!(files.len(), 2);
+        assert_eq!(files.len(), 3);
         // What failed keeps its address.
         assert_eq!(by_title(db, "Gone")[0].path, gone);
         assert_eq!(web_media(db).len(), 1);

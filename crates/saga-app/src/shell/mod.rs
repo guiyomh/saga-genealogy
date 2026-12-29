@@ -34,7 +34,6 @@ use saga_usecases::transcription::Holder;
 use saga_usecases::tree::OpenError;
 use saga_usecases::{settings, transcription};
 
-use crate::failure::Failure;
 use crate::family::family_editor::{FamilyEditor, FamilyRequest, Slot, UNION};
 use crate::family::model::{self as family, FamilySheet, family_of};
 use crate::family::reorder_editor::ReorderEditor;

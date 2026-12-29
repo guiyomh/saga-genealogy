@@ -1,4 +1,4 @@
-//! Keeping the image of a citation's record (`saga_usecases::record_image`, a Saga addition): the image fetched is kept under the media base path, in the archive's folder, as a media object the citation refers to, in one undoable transaction; a second time changes nothing. No request is made: the image is synthetic.
+//! Keeping the image of a citation's record (`saga_usecases::record_image`, a Saga addition): the image fetched is kept under the media base path, as a media object the citation refers to, in one undoable transaction; a second time changes nothing. No request is made: the image is synthetic.
 
 mod common;
 
@@ -24,19 +24,13 @@ fn attach_a_record_image() {
     };
     let message = record_image::attach(&mut db, &handle, LINK, &image).unwrap();
     assert!(message.unwrap().starts_with("Add Media Object ("));
-    let file = dir
-        .0
-        .join("Archives départementales de l'Aisne")
-        .join("FRAD002_SYNTH_0012.jpg");
-    assert_eq!(std::fs::read(&file).unwrap(), image.bytes);
     assert_eq!(db.get_number_of_media(), media_before + 1);
     let owner = db.get_citation_from_handle(&handle).unwrap();
     let media_handle = owner.media_list.last().unwrap().r#ref.clone().unwrap();
     let media = db.get_media_from_handle(&media_handle).unwrap();
-    assert_eq!(
-        media.path,
-        "Archives départementales de l'Aisne/FRAD002_SYNTH_0012.jpg"
-    );
+    assert!(media.path.starts_with("Records/"), "{}", media.path);
+    assert_eq!(std::fs::read(dir.0.join(&media.path)).unwrap(), image.bytes);
+    assert_eq!(media.attribute_list[0].value, LINK);
     assert_eq!(media.mime, "image/jpeg");
     assert!(db.has_handle(ObjKey::Media, &media_handle));
 
@@ -56,7 +50,7 @@ fn attach_a_record_image() {
     );
 }
 
-/// The image goes to its archive's folder, also when only the host of the link names the archive.
+/// The image was kept in its archive's folder, also when only the host of the link names the archive.
 #[test]
 fn the_folder_of_a_viewer_link_is_its_archives() {
     let db = example_db();
@@ -149,7 +143,7 @@ fn a_kept_image_has_the_tag_of_records() {
 
     let mut own = saga_usecases::edit::new_tag(&db, "record");
     saga_usecases::edit::save_new_tag(&mut db, &mut own).unwrap();
-    record_image::keep(&mut db, &citations[0], LINK, "a.jpg", None).unwrap();
+    record_image::keep(&mut db, &citations[0], LINK, "a.jpg", Some(b"a.jpg")).unwrap();
     assert_eq!(db.get_number_of_tags(), before + 1);
 }
 

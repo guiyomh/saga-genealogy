@@ -22,6 +22,7 @@ use crate::edit::SaveError;
 use crate::event_form::{NewCitation, write_citation};
 use crate::i18n::tr;
 use crate::media::{RecordFile, RecordFiles, frame_record, refer, refer_all, valid_rectangle};
+use crate::media_files::with_files;
 
 /// The event a record proves.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,7 +132,7 @@ pub fn add(
         return Ok(None);
     }
     let msg = tr("Add a record");
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         let mut event = match &form.event {
             RecordEvent::Known(handle) => db.get_event_from_handle(handle)?,
             RecordEvent::New(kind) => new_event(db, &form.person, *kind, trans)?,

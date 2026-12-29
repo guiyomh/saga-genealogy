@@ -4,6 +4,11 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **Vos fichiers ont un nom facile à retrouver.** Saga copie chaque image ou document que vous ajoutez dans le dossier des médias de l'arbre, un dossier par nom de famille, sous un nom comme « MOREAU Louis (I0123) - 1765 baptême - O0456.jpg ». Les images téléchargées suivent le même rangement. Votre fichier d'origine ne bouge pas.
+- **Ranger les fichiers**, un nouvel outil, fait de même pour les fichiers déjà dans l'arbre, après vous avoir montré la liste. Rien n'est supprimé : les anciens fichiers créés par Saga peuvent être mis de côté dans un dossier, que vous supprimez vous-même.
+
 ## 0.3.3 (décembre 2026)
 
 - **L'année dit ce qu'on ne sait pas de la date.** Un décès « après 1921 » s'écrit **> 1921** dans la frise d'une personne, et non plus « 1921 » ; « avant » donne **< 1921**, « vers » **~ 1921**, « entre 1918 et 1921 » **1918 / 1921**. L'âge suit la même règle (« > 46 ans »), et la date en toutes lettres est écrite après le nom d'un proche. Les mêmes signes servent sur les fiches, dans l'arbre, la recherche, **À faire** et les livres.

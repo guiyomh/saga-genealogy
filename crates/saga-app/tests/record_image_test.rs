@@ -46,12 +46,12 @@ fn detail_of_a_citation_with_a_record_image() {
         file_name: "FRAD002_SYNTH_0012.jpg".into(),
     };
     attach(&mut db, &handle, LINK, &image).unwrap();
-    let file = dir
-        .0
-        .join("Archives départementales de l'Aisne")
-        .join("FRAD002_SYNTH_0012.jpg");
     let owner = db.get_citation_from_handle(&handle).unwrap();
     let media_handle = owner.media_list.last().unwrap().r#ref.clone().unwrap();
+    // The image is under the name Saga gives it, in the folder of the tree's images.
+    let media = db.get_media_from_handle(&media_handle).unwrap();
+    let file = dir.0.join(&media.path);
+    assert!(media.path.starts_with("Records/") && file.is_file());
     // The citation's detail lists its media.
     let detail = model.detail(&db, &handle).unwrap();
     let section = detail.sections.iter().find(|s| s.title == "Media").unwrap();

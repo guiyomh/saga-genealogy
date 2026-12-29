@@ -280,7 +280,8 @@ fn adds_what_is_ticked_in_one_change() {
             ("Occupation".into(), "1870".into(), String::new()),
         ]
     );
-    assert_eq!((jean.note_list.len(), jean.media_list.len()), (1, 2));
+    // His two images are one file: it is added once.
+    assert_eq!((jean.note_list.len(), jean.media_list.len()), (1, 1));
     // The new mother and the new brother are in the family the user had.
     let family: Family = db.get_from_handle(&jean.parent_family_list[0]).unwrap();
     let jeanne = person(&db, "Jeanne", 1815);
@@ -333,10 +334,10 @@ fn adds_what_is_ticked_in_one_change() {
             ),
         ]
     );
-    assert!(
-        dir.file("Family tree of Paul Girard/Jean Moreau.jpg")
-            .is_file()
-    );
+    let photos = dir.file("Photos/MOREAU");
+    let photo = std::fs::read_dir(photos).unwrap().next().unwrap().unwrap();
+    let photo = photo.file_name().into_string().unwrap();
+    assert!(photo.starts_with("MOREAU Jean ("), "{photo}");
     // Compared again, what was taken is not offered twice.
     let again = theirs.compare(&db, &Answers::default());
     let jean_again = side(&again.common, "Jean Moreau");

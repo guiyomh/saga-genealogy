@@ -35,7 +35,9 @@ fn tree(dir: &TempDir) -> DbGeneric {
     let path = dir.file("tree.saga");
     DbGeneric::create(&path, "tree").unwrap().close().unwrap();
     exchange::import_into_tree(&path, &data("geneanet.ged"), Box::new(NoUser)).unwrap();
-    DbGeneric::load(&path, false).unwrap()
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.file("media").to_string_lossy()));
+    db
 }
 
 fn person(db: &DbGeneric, id: &str) -> Person {
@@ -243,6 +245,7 @@ fn the_user_says_who_the_relatives_are() {
     DbGeneric::create(&path, "tree").unwrap().close().unwrap();
     exchange::import_into_tree(&path, &ged, Box::new(NoUser)).unwrap();
     let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.file("media").to_string_lossy()));
     let handle = |db: &DbGeneric, id: &str| person(db, id).handle.unwrap();
     let (me, brother, wife) = (
         handle(&db, "I0001"),

@@ -195,14 +195,29 @@ To take a media out of the whole tree, open it with **Edit the media** and click
 
 ## Where the images are
 
-Saga does not copy the files you add: it remembers where they are. **If you move or rename a file, Saga no longer finds it.** In **Media**, the filter **File not found** shows those that are missing.
+Saga copies each file you add into the media folder of the tree, with the images it downloads. **Your own file does not move**, and the copy gets a name that is easy to find:
 
-The simplest is to keep everything in one folder:
+```
+Records/
+  MOREAU/
+    MOREAU Louis (I0123) - 1765 baptism - O0456.jpg
+    MOREAU Louis (I0123) x ALBRAN Anne (I0124) - 1792 marriage - O0457.jpg
+Photos/
+  MOREAU/
+    MOREAU Louis (I0123) - 1830 photo - O0460.jpg
+Other files/
+  register without a person - O0470.jpg
+```
 
-1. Put your photographs and documents in a folder, for example `Genealogy`.
-2. In the Preferences, on the **This tree** page, choose it as the **Base media path**.
+The name says the person and their ID, the year, the kind of record and the ID of the media. A search of your computer for a name, a year or an ID finds it.
 
-The images Saga downloads go to that folder too, in one subfolder per archive. Without this setting, they go to your Pictures folder.
+- **An image of several people** has one file, under the name of the first one, or of both spouses for the record of their union. Saga still shows it on every sheet.
+- **If you correct a name or a date**, the file keeps its name. [Tidy the files](tidy-after-import.md#tidy-the-files) brings it up to date.
+- **The files added before**, or that came with an import, stay where they are. The same tool tidies them. It also tidies the files added by someone who [works on your tree from another computer](working-together.md) or by an [AI assistant](ai-assistant.md).
+
+To choose the media folder, open the Preferences, page **This tree**, **Base media path**. Without this setting, it is your Pictures folder.
+
+**Do not move or rename these files yourself**: Saga would not find them any more. In **Media**, the filter **File not found** shows those that are missing.
 
 ## Read old handwriting
 

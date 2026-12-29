@@ -9302,3 +9302,111 @@ msgstr "Retirer cette image"
 #. Saga: the records of an image
 msgid "Take an image off its source"
 msgstr "Retirer une image de sa source"
+
+#. Saga: where the files of the media go
+msgid "Photos"
+msgstr "Photos"
+
+#. Saga: where the files of the media go
+msgid "Other files"
+msgstr "Autres"
+
+#. Saga: where the files of the media go
+msgid "Unknown surname"
+msgstr "Nom inconnu"
+
+#. Saga: where the files of the media go
+msgid "record (in a file name)"
+msgstr "acte"
+
+#. Saga: where the files of the media go
+msgid "photo (in a file name)"
+msgstr "photo"
+
+#. Saga: where the files of the media go
+msgid "document (in a file name)"
+msgstr "document"
+
+#. Saga: where the files of the media go
+msgid "Could not copy the file"
+msgstr "Impossible de copier le fichier"
+
+#. Saga: tidying the files
+msgid "Tidy the files"
+msgstr "Ranger les fichiers"
+
+#. Saga: tidying the files
+msgid "Copies the files of your media into one folder for each surname, under names that say the person, the year, the kind of record and the ID of the media."
+msgstr "Copie les fichiers de vos médias dans un dossier par nom de famille, sous un nom qui dit la personne, l'année, le type d'acte et l'identifiant du média."
+
+#. Saga: tidying the files
+msgid "Nothing changes until you agree. The files are copied, never moved nor replaced, and Undo gives the media their former files back."
+msgstr "Rien ne change sans votre accord. Les fichiers sont copiés, jamais déplacés ni remplacés, et Annuler rend aux médias leurs anciens fichiers."
+
+#. Saga: tidying the files
+msgid "In %s."
+msgstr "Dans %s."
+
+#. Saga: tidying the files
+msgid "Already in their place: %d."
+msgstr "Déjà à leur place : %d."
+
+#. Saga: tidying the files
+msgid "Files not found: %d."
+msgstr "Fichiers introuvables : %d."
+
+#. Saga: tidying the files
+msgid "There is no file to tidy."
+msgstr "Il n'y a aucun fichier à ranger."
+
+#. Saga: tidying the files
+msgid "Files to copy under a new name: %d."
+msgstr "Fichiers à copier sous un nouveau nom : %d."
+
+#. Saga: tidying the files
+msgid "Former files Saga had made: %d"
+msgstr "Anciens fichiers créés par Saga : %d"
+
+#. Saga: tidying the files
+msgid "Your tree does not use them any more. Put them in the folder “Former files”, then delete it yourself when all is well. After that, Undo and the copies of the tree made before do not find these images, nor does another tree that uses the same files."
+msgstr "Votre arbre ne s'en sert plus. Mettez-les dans le dossier « Anciens fichiers », puis supprimez-le vous-même quand tout vous convient. Ensuite, Annuler et les copies de l'arbre faites avant ne retrouvent plus ces images, ni un autre arbre qui se sert des mêmes fichiers."
+
+#. Saga: tidying the files
+msgid "Put them aside"
+msgstr "Les mettre de côté"
+
+#. Saga: tidying the files
+msgid "Former files"
+msgstr "Anciens fichiers"
+
+#. Saga: tidying the files
+msgid "Could not move the file"
+msgstr "Impossible de déplacer le fichier"
+
+#. Saga: tidying the files
+msgid "Reading the files of the media"
+msgstr "Lecture des fichiers des médias"
+
+#. Saga: tidying the files
+msgid "Copying the files"
+msgstr "Copie des fichiers"
+
+#. Saga: tidying the files
+msgid "Moving the former files"
+msgstr "Déplacement des anciens fichiers"
+
+#. Saga: tidying the files
+msgid "The copy of the tree could not be made, so nothing was changed: %s"
+msgstr "La copie de l'arbre n'a pas pu être faite, donc rien n'a changé : %s"
+
+#. Saga: tidying the files
+msgid "Files copied under their new name: %d"
+msgstr "Fichiers copiés sous leur nouveau nom : %d"
+
+#. Saga: tidying the files
+msgid "Former files put aside: %d"
+msgstr "Anciens fichiers mis de côté : %d"
+
+#. Saga: tidying the files
+msgid "They are in %s. Nothing was deleted."
+msgstr "Ils sont dans %s. Rien n'a été supprimé."

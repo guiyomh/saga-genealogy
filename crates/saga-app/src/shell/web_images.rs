@@ -1,6 +1,5 @@
 //! "Download the web images", run by the main window on the open tree; `crate::media::web_media` says what it did.
 
-use std::path::Path;
 use std::time::Duration;
 
 use gpui::{Context, Window};
@@ -131,14 +130,11 @@ impl Workspace {
                 let Some(tree) = ws.tree.as_mut() else {
                     return false;
                 };
+                let folder = MediaPaths::of(&tree.db).base();
+                let folder = folder.map(|p| p.display().to_string()).unwrap_or_default();
                 let result = media::keep_web_images(&mut tree.db, &images);
                 let changed = matches!(result, Ok(Some(_)));
                 let saved = ws.saved(result, window, cx);
-                let folder = images
-                    .first()
-                    .and_then(|i| i.file.parent())
-                    .map(|p: &Path| p.to_string_lossy().into_owned())
-                    .unwrap_or_default();
                 ws.update_web_batch(id, cx, |b| {
                     b.kept = if changed { images.len() } else { 0 };
                     b.folder = folder;

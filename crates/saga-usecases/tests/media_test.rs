@@ -8,19 +8,28 @@ use common::example_db;
 use saga_db::generic::DbGeneric;
 use saga_usecases::media::{self, MediaPaths};
 
-/// A database of Gramps' example with its media directory set to the example's pictures.
-fn example_with_media() -> DbGeneric {
+/// A database of Gramps' example with its media directory set to a copy of the example's pictures: what is added is written there.
+fn example_with_media(tag: &str) -> (common::TempDir, DbGeneric) {
     let mut db = example_db();
+    let dir = common::TempDir::new(tag);
     let pictures = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../upstream/example/gramps");
-    let pictures = std::fs::canonicalize(pictures).unwrap();
-    db.set_mediapath(Some(&pictures.to_string_lossy()));
-    db
+    for file in std::fs::read_dir(pictures).unwrap().map(Result::unwrap) {
+        if file
+            .path()
+            .extension()
+            .is_some_and(|e| e == "jpg" || e == "png")
+        {
+            std::fs::copy(file.path(), dir.file("").join(file.file_name())).unwrap();
+        }
+    }
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    (dir, db)
 }
 
-/// "+ Add files": one media object per file, the path relative to the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
+/// "+ Add files": one media object per file, its copy in the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
 #[test]
 fn add_media_files() {
-    let mut db = example_with_media();
+    let (_dir, mut db) = example_with_media("add-media");
     let base = PathBuf::from(db.get_mediapath().unwrap());
     let before = db.get_number_of_media();
     let files = [base.join("O0.jpg"), base.join("O1.jpg")];
@@ -30,10 +39,15 @@ fn add_media_files() {
     let added: Vec<_> = db
         .iter_media()
         .filter_map(Result::ok)
-        .filter(|m| m.path == "O0.jpg" || (m.path == "O1.jpg" && m.desc == "O1"))
+        .filter(|m| m.path.starts_with("Other files/"))
         .collect();
     assert_eq!(added.len(), 2);
-    let o0 = added.iter().find(|m| m.path == "O0.jpg").unwrap();
+    let o0 = added.iter().find(|m| m.desc == "O0").unwrap();
+    assert_eq!(
+        o0.path,
+        format!("Other files/O0 - {}.jpg", o0.saga_id.as_deref().unwrap())
+    );
+    assert!(base.join(&o0.path).is_file());
     assert_eq!((o0.desc.as_str(), o0.mime.as_str()), ("O0", "image/jpeg"));
     assert_eq!(o0.checksum.len(), 32);
     assert!(db.undo().unwrap());
@@ -47,7 +61,7 @@ fn add_media_files() {
 #[test]
 fn a_file_the_tree_has_is_used_again() {
     use saga_model::mediabase::MediaBase;
-    let mut db = example_with_media();
+    let (_dir, mut db) = example_with_media("again");
     let base = PathBuf::from(db.get_mediapath().unwrap());
     let known = db
         .iter_media()
@@ -111,7 +125,7 @@ fn a_file_the_tree_has_is_used_again() {
 #[test]
 fn add_the_images_of_a_record() {
     use saga_model::mediabase::MediaBase;
-    let mut db = example_with_media();
+    let (_dir, mut db) = example_with_media("record-pages");
     let base = PathBuf::from(db.get_mediapath().unwrap());
     let citation = db
         .iter_citations()
@@ -191,11 +205,7 @@ fn the_scan_of_a_pdf_is_an_image_of_the_record() {
     assert_eq!(again.unwrap(), None);
     media::add_citation_files(&mut db, &citation, &[print(second)]).unwrap();
     let found = media_of(&db);
-    let names: Vec<_> = found
-        .iter()
-        .map(|m| Path::new(&m.path).file_name().unwrap().to_str().unwrap())
-        .collect();
-    assert_eq!(names, ["print.jpg", "print-2.jpg"]);
+    assert_eq!(found.len(), 2);
     for (media, scan) in found.iter().zip([&first[..], &second[..]]) {
         assert_eq!(std::fs::read(base.join(&media.path)).unwrap(), scan);
         assert_eq!(media.mime, "image/jpeg");

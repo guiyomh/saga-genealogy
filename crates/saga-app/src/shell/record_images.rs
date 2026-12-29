@@ -211,10 +211,9 @@ impl Workspace {
 
     /// Whether the image of this name, of the record of `link`, is on the disk.
     fn record_image_exists(&self, link: &str, file_name: &str) -> bool {
-        self.tree.as_ref().is_some_and(|tree| {
-            saga_usecases::record_image::image_path(&MediaPaths::of(&tree.db), link, file_name)
-                .is_file()
-        })
+        self.tree
+            .as_ref()
+            .is_some_and(|tree| saga_usecases::record_image::on_disk(&tree.db, link, file_name))
     }
 
     /// Keep an image of the batch `id`, given by its name and its bytes (`None` when it is on the disk; `asked` when its manifest was asked for to know it): what the batch does next, and what its summary says.

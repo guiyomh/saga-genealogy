@@ -1,6 +1,6 @@
 //! Keeping the image of a citation's record: a Saga addition (`port/plans/record-image.md`, `port/notes.md`, M7).
 //!
-//! [`attach`] and [`keep`] keep an image already fetched, or already on the disk, (`saga_calc::tool::recordimage`) under the media base path, in a folder named after the archive, as a media object referenced by the citation (`GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py, as the person's gallery does), in one transaction. The media object gets the tag "Record" ([`record_tag`]); [`tag_records`] gives it to those already in the tree.
+//! [`attach`] and [`keep`] keep an image already fetched, or already on the disk, (`saga_calc::tool::recordimage`) under the media base path, where `crate::media_files` puts it, as a media object referenced by the citation (`GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py, as the person's gallery does), in one transaction. The media object gets the tag "Record" ([`record_tag`]); [`tag_records`] gives it to those already in the tree.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
@@ -9,17 +9,23 @@ use saga_calc::ReadDb;
 use saga_calc::tool::normalizesources::site_of;
 use saga_calc::tool::recordimage::RecordImage;
 use saga_db::generic::DbGeneric;
+use saga_model::attrbase::AttributeRootBase;
+use saga_model::attribute::Attribute;
+use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::datebase::DateBase;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
+use saga_model::sagatype::SagaType;
 use saga_model::tagbase::TagBase;
 
 use crate::edit::{SaveError, Saved, new_tag};
 use crate::i18n::tr;
-use crate::media::{MediaPaths, TreeFiles, refer};
+use crate::media::{MediaPaths, RecordFile, TreeFiles, refer};
+use crate::media_files::{with_files, write_aside};
 use crate::pdf_image::Scan;
+use crate::record_form::RecordImages;
 
 /// A file or folder name without the characters file systems refuse.
 pub(crate) fn safe_name(name: &str) -> String {
@@ -38,12 +44,26 @@ pub(crate) fn safe_name(name: &str) -> String {
         // Windows drops them from a name, which is then another.
         cleaned = cleaned.trim_end_matches(['.', ' ']);
     }
-    let cleaned = cleaned.to_owned();
+    let mut cleaned = cleaned.to_owned();
+    if cfg!(windows) && is_device(&cleaned) {
+        cleaned.push('_');
+    }
     if cleaned.is_empty() {
         "image".to_owned()
     } else {
         cleaned
     }
+}
+
+/// Whether Windows keeps this name for a device: nothing can be called "Aux" there.
+fn is_device(name: &str) -> bool {
+    let stem = name.split('.').next().unwrap_or_default();
+    let stem = stem.trim_end().to_ascii_lowercase();
+    let port = |start: &str| {
+        let number = stem.strip_prefix(start);
+        number.is_some_and(|n| n.len() == 1 && n.bytes().all(|b| b.is_ascii_digit()))
+    };
+    matches!(&*stem, "con" | "prn" | "aux" | "nul") || port("com") || port("lpt")
 }
 
 /// The folder of the images of `link`, in the media folder: the name of its archive.
@@ -53,7 +73,7 @@ pub(crate) fn image_folder(link: &str) -> String {
         .unwrap_or_else(|| tr("Records"))
 }
 
-/// Where the image of `link` is kept: `<media base>/<archive>/<file name>`; the folder of the tree when the base path cannot be expanded.
+/// Where the image of `link` was kept before the files had the names of `crate::media_files`: `<media base>/<archive>/<file name>`; the folder of the tree when the base path cannot be expanded.
 pub fn image_path(paths: &MediaPaths, link: &str, file_name: &str) -> PathBuf {
     path_in(paths, &image_folder(link), file_name)
 }
@@ -213,7 +233,7 @@ pub(crate) enum PdfScan {
     New(Box<Media>, PathBuf),
 }
 
-/// Write the scans of a PDF printed from an archive's site as image files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one. A scan the tree has already is not written again.
+/// Write aside the scans of a PDF printed from an archive's site as image files ([`write_aside`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A scan the tree has already is not written.
 pub(crate) fn pdf_media(
     db: &DbGeneric,
     tree: &TreeFiles,
@@ -222,32 +242,19 @@ pub(crate) fn pdf_media(
 ) -> Result<Vec<PdfScan>, SaveError> {
     let scans = pdf_scans(pdf)?;
     let paths = MediaPaths::of(db);
-    let link = record_link(db, citation);
     let stem = pdf.file_stem().unwrap_or_default().to_string_lossy();
     let mut found = Vec::new();
-    let mut number = 1;
-    for scan in scans {
+    for (i, scan) in scans.into_iter().enumerate() {
         if let Some(handle) = in_tree(tree, &scan.bytes) {
             found.push(PdfScan::Known(handle));
             continue;
         }
-        let file = loop {
-            let name = match number {
-                1 => format!("{stem}.{}", scan.extension),
-                n => format!("{stem}-{n}.{}", scan.extension),
-            };
-            number += 1;
-            let file = image_path(&paths, &link, &name);
-            match std::fs::read(&file) {
-                Ok(there) if there == scan.bytes => break file,
-                Ok(_) => continue,
-                Err(_) if file.exists() => continue,
-                Err(_) => {}
-            }
-            write_file(&file, &scan.bytes)
-                .map_err(|error| pdf_failed(pdf, &format!("{}: {error}", file.display())))?;
-            break file;
+        let name = match i {
+            0 => format!("{stem}.{}", scan.extension),
+            n => format!("{stem}-{}.{}", n + 1, scan.extension),
         };
+        let file =
+            write_aside(&name, &scan.bytes).map_err(|error| pdf_failed(pdf, &error.to_string()))?;
         if let Some(media) = scan_media(db, &paths, citation, &file) {
             found.push(PdfScan::New(Box::new(media), file));
         }
@@ -261,14 +268,50 @@ fn in_tree(tree: &TreeFiles, bytes: &[u8]) -> Option<Handle> {
     tree.with_content(&saga_db::file::md5_hex(bytes), length)
 }
 
-/// Write a file whole: nobody sees half of it under its name.
-fn write_file(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
-    if let Some(dir) = file.parent() {
-        std::fs::create_dir_all(dir)?;
+/// The attribute that keeps the address a media was downloaded from.
+pub(crate) fn web_address(url: &str) -> Attribute {
+    let mut address = Attribute::new();
+    address.r#type = AttributeType::from_string(&tr("Web address"));
+    address.value = url.to_owned();
+    address
+}
+
+/// The media object of the image downloaded for the record of `link`, when its file is there: several records of one view are asked for once.
+fn downloaded(db: &DbGeneric, link: &str) -> Option<Handle> {
+    if link.is_empty() {
+        return None;
     }
-    let part = file.with_extension("part");
-    std::fs::write(&part, bytes)?;
-    std::fs::rename(&part, file)
+    let address = web_address(link);
+    let paths = MediaPaths::of(db);
+    let mut media = db.iter_media().filter_map(Result::ok);
+    let is_it = |m: &Media| {
+        let mut own = m.attribute_list.iter();
+        own.any(|a| a.value == address.value && a.r#type == address.r#type)
+            && paths
+                .full_path(&m.path)
+                .is_ok_and(|full| Path::new(&full).is_file())
+    };
+    media.find(is_it)?.handle
+}
+
+/// Whether the image of this name, of the record of `link`, need not be downloaded: a media has it, or it is where Saga used to keep it.
+pub fn on_disk(db: &DbGeneric, link: &str, file_name: &str) -> bool {
+    downloaded(db, link).is_some() || image_path(&MediaPaths::of(db), link, file_name).is_file()
+}
+
+/// An image downloaded for a record: the media object the tree has of it, or a file written aside for [`crate::record_form::add`] to add.
+pub fn take_download(
+    db: &DbGeneric,
+    file_name: &str,
+    bytes: &[u8],
+) -> std::io::Result<RecordImages> {
+    Ok(match in_tree(&TreeFiles::of(db), bytes) {
+        Some(media) => RecordImages::Tree(vec![media]),
+        None => {
+            let file = write_aside(file_name, bytes)?;
+            RecordImages::Files(vec![RecordFile::Scan(file)])
+        }
+    })
 }
 
 /// What keeping an image did.
@@ -296,7 +339,7 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
     }
 }
 
-/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there; `bytes` may be `None` then), a media object titled after the source and the page, with the citation's date and the tag "Record", and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the tree has the image already, under any name: the citation refers to it ([`Kept::Reused`]), or did so before ([`Kept::Already`]).
+/// Keep the image of the citation `citation`'s record: its file where `crate::media_files` puts it (`bytes` may be `None` when it is [`on_disk`]), a media object titled after the source and the page, with the citation's date, the address `link` and the tag "Record", and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the tree has the image already, under any name: the citation refers to it ([`Kept::Reused`]), or did so before ([`Kept::Already`]).
 pub fn keep(
     db: &mut DbGeneric,
     citation: &str,
@@ -309,17 +352,23 @@ pub fn keep(
         return reuse(db, citation, known);
     }
     let paths = MediaPaths::of(db);
-    let file = image_path(&paths, link, file_name);
-    if !file.exists() {
-        let write = || -> std::io::Result<()> {
-            let bytes = bytes.ok_or(std::io::ErrorKind::NotFound)?;
-            write_file(&file, bytes)
-        };
-        write().map_err(|error| SaveError::Dialog {
-            title: tr("Could not download the record's image"),
-            text: format!("{}: {error}", file.display()),
-        })?;
-    }
+    let file = match bytes {
+        Some(bytes) => write_aside(file_name, bytes),
+        None => {
+            if let Some(known) = downloaded(db, link) {
+                return reuse(db, citation, known);
+            }
+            let file = image_path(&paths, link, file_name);
+            let there = file.is_file();
+            there
+                .then_some(file)
+                .ok_or_else(|| std::io::ErrorKind::NotFound.into())
+        }
+    };
+    let file = file.map_err(|error| SaveError::Dialog {
+        title: tr("Could not download the record's image"),
+        text: format!("{file_name}: {error}"),
+    })?;
     let Ok(mut owner) = db.get_citation_from_handle(citation) else {
         return Ok(Kept::Gone);
     };
@@ -331,8 +380,11 @@ pub fn keep(
     }
     media.desc = record_title(db, &owner).unwrap_or_else(|| file_name.to_owned());
     media.set_date_object(owner.get_date_object().clone());
+    if !link.is_empty() {
+        media.attribute_list_mut().push(web_address(link));
+    }
     let msg = tr("Add Media Object (%s)").replace("%s", &media.desc);
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         if let Some(tag) = ensure_record_tag(db, trans)? {
             media.add_tag(tag);
         }

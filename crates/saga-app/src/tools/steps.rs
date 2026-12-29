@@ -68,6 +68,12 @@ pub enum ToolRequest {
     TranscriptionsPreview,
     /// Copy the tree, then move these.
     TranscriptionsApply(Vec<Move>),
+    /// "Tidy the files": list those that would get another name.
+    FilesPreview,
+    /// Copy the tree, then the files of these media under their names.
+    FilesApply(Vec<Handle>),
+    /// Put the former files in a folder of their own.
+    FilesPutAside,
     /// "Normalise places": read the tree, then look the communes up on a thread of their own.
     PlacesPreview,
     /// Write this plan.
@@ -99,6 +105,9 @@ impl ToolRequest {
             }
             ToolRequest::TranscriptionsPreview | ToolRequest::TranscriptionsApply(_) => {
                 ToolId::Transcriptions
+            }
+            ToolRequest::FilesPreview | ToolRequest::FilesApply(_) | ToolRequest::FilesPutAside => {
+                ToolId::Files
             }
             ToolRequest::PlacesPreview | ToolRequest::PlacesApply(_) => ToolId::NormalizePlaces,
         }
@@ -132,6 +141,9 @@ impl ToolRequest {
             ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
             ToolRequest::TranscriptionsPreview => tr("Looking for the transcriptions"),
             ToolRequest::TranscriptionsApply(_) => tr("Tidy the transcriptions"),
+            ToolRequest::FilesPreview => tr("Reading the files of the media"),
+            ToolRequest::FilesApply(_) => tr("Copying the files"),
+            ToolRequest::FilesPutAside => tr("Moving the former files"),
             ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
             ToolRequest::PlacesApply(_) => tr(places::TRANSACTION),
         }
