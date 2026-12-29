@@ -59,6 +59,24 @@ An online tree may have a page for the person. Saga opens it when they have its 
 
 The search is not proposed for someone who may still be alive. To choose the sites or add some, see the [settings](settings-and-backups.md#choose-the-search-sites).
 
+## Add a record
+
+One screen is enough for the source, the image, the frame, the page and the number.
+
+1. On a person's sheet, click **+ Record**, on the line of the event.
+2. Give the image of the record:
+   - drop it, or click to choose it: an image, or the PDF of an archive;
+   - or paste **the address of the record at the archives**: Saga recognises the register and downloads the image, if the site allows it;
+   - or **Choose in the tree** an image you have already;
+   - or go on **Without an image**, with the source only.
+3. Draw a frame around the record on the image. You can also do it later.
+4. Check the source Saga proposes, then the page or view and the number of the record. **More details** opens the other fields.
+5. Click **Save**. **Undo**, in the message that appears, takes it all back.
+
+**Several records on the same view?** Click **Save, then another record of this view**, or later **Another record on this view** when you open the image. The image, the source and the page stay: you say whom the record is for, its event, its number and its frame. The records already framed are in grey.
+
+**The same image is not added twice.** Saga compares what the files hold, even when they have another name or are in another folder. When the image is in the tree already, it uses it again and tells you. Two different scans of one record remain two images.
+
 ## Download the image of a record
 
 When a citation holds the link to a record on the website of a supported archive, Saga can fetch its image and keep it in your tree.
@@ -152,7 +170,9 @@ Open **Tools**, then **Compare with another tree**, and choose the same file. Sa
 
 The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
 
-An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the source, the people framed, the transcription with **Read the handwriting**, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
+An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the records or the source, the people framed, the transcription, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
+
+Under **Records on this image**, each record has its person, its page, its number, its frame and its transcription. Correct the page or the number in place, then click **Save**; **Redraw region** draws the frame again. Saga points out the records whose number is missing.
 
 ![The records on a person's sheet](../images/en/person-records.webp)
 
@@ -194,6 +214,10 @@ Saga can offer a first reading of a handwritten record, which you then correct. 
 2. Frame one record only: on a double page, the model may leave a side out.
 3. Fill in what you already know of the record (names, place, year): this helps the model.
 4. After about half a minute, correct the text. Check the names, dates and ages above all: the model misreads them most.
-5. Click **Keep the transcription**. It is saved with the image.
+5. Click **Keep the transcription**. It is saved with the record.
+
+When an image shows several records, each has its own transcription: click **Read the handwriting** beside the right record, and Saga reads its frame. A record over several images has one text. An image that no record uses keeps its transcription with it.
+
+The transcriptions made before were kept with the images. They still show; to put them with their records, see [Tidy the transcriptions](tidy-after-import.md#tidy-the-transcriptions).
 
 ![The image of a record and its transcription](../images/en/media-panel.webp)

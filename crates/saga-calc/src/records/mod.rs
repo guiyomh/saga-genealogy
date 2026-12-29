@@ -221,7 +221,7 @@ fn has_image(db: &dyn ReadDb, event: &Event, citation: &Citation) -> bool {
         .any(|media| !media.path.is_empty() && !is_remote(&media.path))
 }
 
-/// A note of type Transcript on an image of the record, or on its citation.
+/// A note of type Transcript on the citation, or on an image that shows no other record: the text of an image with several records may be another's.
 fn has_transcription(db: &dyn ReadDb, event: &Event, citation: &Citation) -> bool {
     let transcript = |notes: &[Handle]| {
         notes
@@ -231,8 +231,16 @@ fn has_transcription(db: &dyn ReadDb, event: &Event, citation: &Citation) -> boo
     };
     transcript(&citation.note_list)
         || media(event, citation)
-            .filter_map(|handle| db.get_media_from_handle(handle).ok())
-            .any(|media| transcript(&media.note_list))
+            .filter(|handle| {
+                db.get_media_from_handle(handle)
+                    .is_ok_and(|media| transcript(&media.note_list))
+            })
+            .any(|handle| {
+                let mut records = db.find_backlink_handles(handle, Some(&["Citation"]));
+                records.sort();
+                records.dedup();
+                records.len() <= 1
+            })
 }
 
 /// Whether a record of marriage is expected of a couple: not of one the tree says unmarried, unless it has a marriage all the same.

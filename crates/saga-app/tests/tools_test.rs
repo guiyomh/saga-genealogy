@@ -46,7 +46,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: twelve tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: thirteen tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -69,6 +69,7 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
                 &[
                     "Correct the names",
                     "Tidy the sources",
+                    "Tidy the transcriptions",
                     "Tidy the places",
                     "Preload the history of the places",
                     "Add the images from Geneanet",

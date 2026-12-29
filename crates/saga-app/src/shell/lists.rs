@@ -68,7 +68,9 @@ impl Workspace {
             ListEvent::Import => self.import_dialog(window, cx),
             ListEvent::Reload => self.refresh_section(cx),
             ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
-            ListEvent::ReadImage(media) => self.read_image(media, window, cx),
+            ListEvent::ReadImage(media, citation) => {
+                self.read_image(media, Some(citation), window, cx)
+            }
             ListEvent::SetRecordNumber(citation, number) => {
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
                     let result = edit::save_record_number(&mut tree.db, citation, number);
@@ -159,8 +161,10 @@ impl Workspace {
         self.with_files(files, None, window, cx, |this, files, window, cx| {
             if let Some(tree) = &mut this.tree {
                 let files: Vec<PathBuf> = files.into_iter().map(RecordFile::into_path).collect();
+                let known = known_files(&tree.db, files.iter().map(PathBuf::as_path));
                 let result = saga_usecases::media::add_files(&mut tree.db, &files);
                 this.saved(result, window, cx);
+                this.say_reused(known, cx);
             }
         });
     }

@@ -34,6 +34,16 @@ The **Citations left where they are** tab lists those the tool does not move, an
 
 Do this **before** you [download the images of records](records-and-media.md): it is what gives each citation the link to its record.
 
+## Tidy the transcriptions
+
+Saga used to keep the transcription with the image. When a view shows several records, nothing said which one the text was of. The tool puts it with its record. There is no hurry: a transcription not tidied still shows when you open the image, with the words "Not yet with a record".
+
+1. Open **Tools**, then **Tidy the transcriptions**, and click **Preview**. The list appears, and nothing changes yet.
+2. When the image has one record only, it is chosen already. When it has several, choose the one the text is of.
+3. Click **Tidy those chosen**.
+
+Saga first makes a copy of the tree, beside it. No text takes the place of another: if the record has a transcription already, that of the image comes after it. **Undo** puts everything back.
+
 ## Tidy the places
 
 "Laon, 02408, Aisne, Picardie, France" is one piece of text. The tool turns it into nested places (Laon, in the Aisne, in France), finds the communes on Wikidata with their official name and coordinates, and joins duplicate places.

@@ -14,6 +14,7 @@ use saga_calc::tool::{
     duplicaterecords, geneanet, normalizenames as names, normalizeplaces as places,
 };
 use saga_usecases::edit::SaveError;
+use saga_usecases::tidy_transcriptions;
 
 use crate::failure::Failure;
 use crate::i18n::{gramps, tr};
@@ -23,6 +24,7 @@ use crate::tools::model::geneanet::GeneanetModel;
 use crate::tools::model::names::NamesModel;
 use crate::tools::model::records::RecordsModel;
 use crate::tools::model::sources::{NormalizeModel, NormalizeTab, normalize_wording};
+use crate::tools::model::transcriptions::TranscriptionsModel;
 use crate::tools::model::unused::UnusedModel;
 use crate::tools::model::verify::VerifyModel;
 use crate::tools::model::{backup, records};
@@ -374,6 +376,46 @@ pub(crate) fn run(
                     });
                 }
                 Err(error) => fail(view, error.to_string(), cx),
+            }
+        }
+        ToolRequest::TranscriptionsPreview => {
+            let model = TranscriptionsModel::new(&tree.db, tidy_transcriptions::plan(&tree.db));
+            view.update(cx, |v, cx| {
+                v.messages.remove(&tool);
+                v.show_transcriptions(model, cx);
+            });
+        }
+        ToolRequest::TranscriptionsApply(moves) => {
+            if tree.readonly || moves.is_empty() {
+                return outcome;
+            }
+            // Without its copy, the tree is left as it is.
+            let copy = match backup::backup(&mut tree.db, &tree.path, &tree.title) {
+                Ok(copy) => copy,
+                Err(error) => {
+                    let text =
+                        tr("The copy of the tree could not be made, so nothing was moved: %s");
+                    fail(view, text.replace("%s", &error.to_string()), cx);
+                    outcome.go_on = false;
+                    return outcome;
+                }
+            };
+            match tidy_transcriptions::apply(&mut tree.db, &moves) {
+                Ok(changed) => {
+                    outcome.changed = changed;
+                    let model =
+                        TranscriptionsModel::new(&tree.db, tidy_transcriptions::plan(&tree.db));
+                    let text = tr("Undo takes it all back. A copy of the tree as it was is in %s.")
+                        .replace("%s", &copy.display().to_string());
+                    view.update(cx, |v, cx| {
+                        v.messages.insert(tool, (tr("Transcriptions tidied"), text));
+                        v.show_transcriptions(model, cx);
+                    });
+                }
+                Err(SaveError::Dialog { title, text }) => {
+                    fail(view, format!("{title}: {text}"), cx)
+                }
+                Err(error) => fail(view, format!("{error:?}"), cx),
             }
         }
         ToolRequest::PlacesPreview => match places::collect(&tree.db) {

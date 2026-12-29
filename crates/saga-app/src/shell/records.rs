@@ -446,10 +446,12 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return false;
         };
+        let known = known_files(&tree.db, files.iter().map(RecordFile::path));
         let result = saga_usecases::media::add_citation_files(&mut tree.db, citation, files);
         let added = self.saved(result, window, cx);
         if added {
             self.refresh_citation_editors(citation, cx);
+            self.say_reused(known, cx);
         }
         added
     }
@@ -467,8 +469,15 @@ impl Workspace {
         };
         match request {
             MediaRequest::Delete(handle) => self.ask_delete(ObjKey::Media, handle, window, cx),
-            MediaRequest::Keep(texts) => {
-                let result = transcription::keep_all(&mut tree.db, texts);
+            MediaRequest::Keep(citation, texts) => {
+                let result = match (citation, editor.read(cx).media_handle()) {
+                    (Some(citation), _) => transcription::keep_read(&mut tree.db, citation, texts),
+                    (None, Some(media)) => {
+                        let media = Holder::Media(media.clone());
+                        transcription::keep(&mut tree.db, &media, &texts.concat())
+                    }
+                    (None, None) => return,
+                };
                 if self.saved(result, window, cx) {
                     editor.update(cx, |e, cx| e.close_reading(cx));
                 }

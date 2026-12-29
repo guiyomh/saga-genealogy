@@ -26,19 +26,21 @@ use saga_model::person::Gender;
 use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{self, EventTarget};
 use saga_usecases::exchange::{self, ExportChoice, ExportFormat, Progress, ProgressUser};
-use saga_usecases::media::MediaPaths;
-use saga_usecases::media::RecordFile;
+use saga_usecases::media::{MediaPaths, RecordFile, known_files};
 use saga_usecases::merge::{self, FamilyMerge, PersonMerge};
 use saga_usecases::record_image::Kept;
 use saga_usecases::tags::TagOwner;
+use saga_usecases::transcription::Holder;
 use saga_usecases::tree::OpenError;
 use saga_usecases::{settings, transcription};
 
+use crate::failure::Failure;
 use crate::family::family_editor::{FamilyEditor, FamilyRequest, Slot, UNION};
 use crate::family::model::{self as family, FamilySheet, family_of};
 use crate::family::reorder_editor::ReorderEditor;
 use crate::family::view as family_view;
 use crate::i18n::{gramps, menu_label, tr};
+use crate::media::add_record::view::AddRecord;
 use crate::media::document::{self, Document};
 use crate::media::document_view::{DocumentEvent, DocumentView};
 use crate::media::image_batch::{self, ImageBatch, Problem, Report, Wanted};
@@ -82,6 +84,7 @@ use crate::tools::dupes_view::{DupesEvent, DupesView};
 use crate::tools::merge_view::{
     MergeEvent, MergeModel, MergePicker, MergeView, Merges, PairPos, PickerEvent, PickerKind,
 };
+use crate::tools::model::ToolId;
 use crate::tools::steps::ToolRequest;
 use crate::tools::view::{HistoryTables, ToolsEvent, ToolsView};
 use crate::tree::pedigree::Pedigree;
@@ -91,6 +94,7 @@ use crate::ui::click::{MouseDownOut, Navigate};
 use crate::ui::tags::TagMarks;
 use crate::ui::{fonts, theme};
 
+mod add_record;
 mod alert;
 mod assistant;
 pub(crate) mod editor_key;
@@ -307,6 +311,10 @@ pub struct Workspace {
     /// The "To do" screen, and the dialog of one of its records or of one of the sheet's.
     todo: Entity<TodoView>,
     todo_dialog: Option<TodoDialog>,
+    /// "Add a record", over the window, and what is said once one is added.
+    add_record: Option<Entity<AddRecord>>,
+    record_toast: Option<add_record::RecordToast>,
+    record_toasts: usize,
     /// The new versions of Saga (`crate::shell::updates`).
     pub updates: updates::Updates,
 }
@@ -547,6 +555,9 @@ impl Workspace {
             alike_places: None,
             todo,
             todo_dialog: None,
+            add_record: None,
+            record_toast: None,
+            record_toasts: 0,
             updates: updates::Updates::default(),
         }
     }
@@ -692,6 +703,8 @@ impl Render for Workspace {
             .children(self.merges.picker.clone())
             .children(self.places_dialog.clone())
             .children(self.todo_dialog.as_ref().map(|dialog| dialog.view()))
+            .children(self.add_record.clone())
+            .children(self.render_record_toast(cx))
             .children(self.web_search.clone())
             .children(self.preferences.clone())
             .children(self.render_collaboration_overlay(cx))

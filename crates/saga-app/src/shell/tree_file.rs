@@ -12,6 +12,8 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
+        // Its "Undo" is about the change before this one.
+        self.record_toast = None;
         let combined = tree.db.take_combined();
         tree.reload_people();
         self.tools

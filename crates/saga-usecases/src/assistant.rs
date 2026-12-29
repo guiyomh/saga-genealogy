@@ -33,7 +33,7 @@ use crate::i18n::tr;
 use crate::labels::record_page;
 use crate::media::{MediaPaths, media_for_file};
 use crate::person::{self, PersonEdit};
-use crate::transcription;
+use crate::transcription::{self, Holder};
 
 /// An object of the tree: its class and its ID.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -131,8 +131,9 @@ pub enum Change {
         title: Option<String>,
         date: Option<String>,
     },
+    /// The text of a record, by its citation, or of an image: of its record then, or of the image itself when it has none.
     SaveTranscription {
-        media: String,
+        of: Object,
         text: String,
     },
     /// A file of this computer, added to a person, a family, an event or a citation.
@@ -158,9 +159,8 @@ impl Change {
                 Object::new(ObjKey::Event, event)
             }
             Change::EditCitation { citation, .. } => Object::new(ObjKey::Citation, citation),
-            Change::EditMedia { media, .. } | Change::SaveTranscription { media, .. } => {
-                Object::new(ObjKey::Media, media)
-            }
+            Change::EditMedia { media, .. } => Object::new(ObjKey::Media, media),
+            Change::SaveTranscription { of, .. } => of.clone(),
             Change::Attach { to, .. } => to.clone(),
             _ => return None,
         })
@@ -536,10 +536,20 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             })?;
             done(ObjKey::Media, id.clone())
         }
-        Change::SaveTranscription { media, text } => {
-            let handle = handle_of::<Media>(db, media)?;
-            transcription::keep(db, &handle, text)?;
-            done(ObjKey::Media, media.clone())
+        Change::SaveTranscription { of, text } => {
+            let holder = if of.class == ObjKey::Citation {
+                Holder::Citation(handle_of::<Citation>(db, &of.id)?)
+            } else {
+                let media = handle_of::<Media>(db, &of.id)?;
+                transcription::holder_of(db, &media).ok_or_else(|| {
+                    refused(
+                        "This image shows several records: give the citation of the one the text is of."
+                            .to_owned(),
+                    )
+                })?
+            };
+            transcription::keep(db, &holder, text)?;
+            done(of.class, of.id.clone())
         }
         Change::AddMedia { file, title, to } => {
             let mut media = new_media(db, file)?;

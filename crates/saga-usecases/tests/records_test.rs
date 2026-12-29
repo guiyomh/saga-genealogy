@@ -25,7 +25,7 @@ use saga_model::person::{Gender, Person};
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_usecases::records::{self as usecase, Entry};
-use saga_usecases::transcription;
+use saga_usecases::transcription::{self, Holder};
 
 /// Claire, her parents Paul and Hélène, and Paul's parents Henri and Marguerite: all invented.
 struct Tree {
@@ -263,7 +263,8 @@ fn a_record_goes_up_level_by_level() {
             Ok::<_, saga_db::DbError>(handle)
         })
         .unwrap();
-    transcription::keep(&mut t.db, &handle, "L'an mil huit cent soixante").unwrap();
+    let image = Holder::Media(handle.clone());
+    transcription::keep(&mut t.db, &image, "L'an mil huit cent soixante").unwrap();
     assert_eq!(level(&t), Some(Level::Sourced));
 
     let mut media = t.db.get_media_from_handle(&handle).unwrap();
@@ -297,6 +298,42 @@ fn a_record_goes_up_level_by_level() {
     let board = score::board(&t.db, &t.claire);
     assert_eq!(board.count(board.wanted), 1);
     assert_eq!(board.unfinished().len(), 2);
+}
+
+/// The text on an image that shows two records may be of the other one: neither is transcribed until its citation has its own.
+#[test]
+fn a_record_is_not_transcribed_because_another_on_its_image_is() {
+    let mut t = tree();
+    let mut media = Media::default();
+    media.path = "actes/vue122.jpg".into();
+    let mut other = Citation::new();
+    t.db.with_txn("media", |db, trans| {
+        let handle = db.add(&mut media, trans, true)?;
+        let mut media_ref = MediaRef::default();
+        media_ref.r#ref = Some(handle);
+        let mut citation = db.get_citation_from_handle(&t.birth)?;
+        other.source_handle = citation.source_handle.clone();
+        other.media_list.push(media_ref.clone());
+        citation.media_list.push(media_ref);
+        db.commit(&mut citation, trans, None);
+        db.add(&mut other, trans, true)
+    })
+    .unwrap();
+    let level = |t: &Tree| {
+        let paul = t.db.get_person_from_handle(&t.paul).unwrap();
+        expected(&t.db, &paul)[0]
+            .reached(&t.db, Level::People)
+            .level
+    };
+    let image = Holder::Media(media.handle.unwrap());
+    transcription::keep(&mut t.db, &image, "Un acte").unwrap();
+    assert_eq!(level(&t), Some(Level::Image));
+    let other = Holder::Citation(other.handle.unwrap());
+    transcription::keep(&mut t.db, &other, "L'autre").unwrap();
+    assert_eq!(level(&t), Some(Level::Image));
+    let own = Holder::Citation(t.birth.clone());
+    transcription::keep(&mut t.db, &own, "Le sien").unwrap();
+    assert_eq!(level(&t), Some(Level::Transcribed));
 }
 
 /// "Not needed" lets a record go up without what it cannot have.

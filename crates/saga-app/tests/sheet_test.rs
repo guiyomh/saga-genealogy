@@ -849,8 +849,15 @@ fn the_record_of_a_union_is_on_both_sheets() {
 
     // Her own frame is hers.
     let media = record.handle.clone().unwrap();
-    saga_usecases::media::save_region(&mut db, &wife.handle, &media, None, Some([1, 2, 30, 40]))
-        .unwrap();
+    saga_usecases::media::save_region(
+        &mut db,
+        &wife.handle,
+        &media,
+        None,
+        Some([1, 2, 30, 40]),
+        None,
+    )
+    .unwrap();
     assert_eq!(
         find(&sheet(&db, &wife_id), &record).line.rect,
         Some([1, 2, 30, 40])

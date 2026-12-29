@@ -34,6 +34,16 @@ L'onglet **Citations laissées à leur place** donne celles que l'outil ne dépl
 
 Faites ce rangement **avant** de [télécharger les images des actes](actes-et-medias.md) : c'est lui qui donne à chaque citation le lien de son acte.
 
+## Ranger les transcriptions
+
+Avant, Saga gardait la transcription avec l'image. Quand une vue montre plusieurs actes, on ne savait pas duquel était le texte. L'outil le rattache à son acte. Rien ne presse : une transcription non rangée reste visible en ouvrant l'image, avec la mention « Pas encore rattachée à un acte ».
+
+1. Ouvrez **Outils**, puis **Ranger les transcriptions**, et cliquez sur **Aperçu**. La liste s'affiche, et rien ne change encore.
+2. Quand l'image n'a qu'un acte, il est déjà choisi. Quand elle en a plusieurs, choisissez celui que le texte transcrit.
+3. Cliquez sur **Ranger celles choisies**.
+
+Saga fait d'abord une copie de l'arbre, à côté de lui. Aucun texte n'en remplace un autre : si l'acte a déjà une transcription, celle de l'image vient à la suite. **Annuler** remet tout en place.
+
 ## Ranger les lieux
 
 « Laon, 02408, Aisne, Picardie, France » est un seul texte. L'outil en fait des lieux emboîtés (Laon, dans l'Aisne, en France), retrouve les communes sur Wikidata avec leur nom officiel et leurs coordonnées, et réunit les lieux en double.

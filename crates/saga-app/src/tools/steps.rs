@@ -9,6 +9,7 @@ use saga_calc::tool::{normalizenames as names, normalizeplaces as places};
 use saga_model::baseobj::Handle;
 use saga_usecases::geneanet::Choice;
 use saga_usecases::received::Whom;
+use saga_usecases::tidy_transcriptions::Move;
 
 use crate::i18n::{gramps, tr};
 use crate::tools::compare::CompareSource;
@@ -63,6 +64,10 @@ pub enum ToolRequest {
     NormalizePreview,
     /// Write this plan.
     NormalizeApply(NormalizePlan),
+    /// "Tidy the transcriptions": look for those kept with the images.
+    TranscriptionsPreview,
+    /// Copy the tree, then move these.
+    TranscriptionsApply(Vec<Move>),
     /// "Normalise places": read the tree, then look the communes up on a thread of their own.
     PlacesPreview,
     /// Write this plan.
@@ -91,6 +96,9 @@ impl ToolRequest {
             }
             ToolRequest::NormalizePreview | ToolRequest::NormalizeApply(_) => {
                 ToolId::NormalizeSources
+            }
+            ToolRequest::TranscriptionsPreview | ToolRequest::TranscriptionsApply(_) => {
+                ToolId::Transcriptions
             }
             ToolRequest::PlacesPreview | ToolRequest::PlacesApply(_) => ToolId::NormalizePlaces,
         }
@@ -122,6 +130,8 @@ impl ToolRequest {
             ToolRequest::CompareAdd => tr("Adding to your tree"),
             ToolRequest::NormalizePreview => tr("Looking for web links in the sources"),
             ToolRequest::NormalizeApply(_) => tr(TRANSACTION),
+            ToolRequest::TranscriptionsPreview => tr("Looking for the transcriptions"),
+            ToolRequest::TranscriptionsApply(_) => tr("Tidy the transcriptions"),
             ToolRequest::PlacesPreview => tr("Reading the places of the tree"),
             ToolRequest::PlacesApply(_) => tr(places::TRANSACTION),
         }

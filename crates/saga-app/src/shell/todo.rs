@@ -128,7 +128,7 @@ impl Workspace {
                 self.download_record_image(step.citation.clone(), link.clone(), window, cx)
             }
             (Level::Transcribed, _) => match self.record_media(step) {
-                Some(media) => self.read_image(&media, window, cx),
+                Some(media) => self.read_image(&media, Some(&step.citation), window, cx),
                 None => self.open_object(ObjKey::Citation, &step.citation, window, cx),
             },
             (Level::Image | Level::Sourced, _) => {
