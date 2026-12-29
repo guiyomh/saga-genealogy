@@ -7,6 +7,7 @@ use std::time::Duration;
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::settings::{self, UpdateCheck};
 use saga_app::shell::Workspace;
+use saga_app::shell::updates::{Found, wait_at_start};
 use saga_app::shell::welcome::Dialog;
 use saga_app::start::updates::model::{UpdateDialog, changelog, system};
 use saga_calc::releases::{PAGE, ReadError, Release, System, Version, read};
@@ -14,6 +15,12 @@ use saga_net::releases::ReleasesError;
 
 /// The settings are those of the process: these tests take turns.
 static SETTINGS: Mutex<()> = Mutex::new(());
+
+/// Seconds since 1970.
+fn now() -> i64 {
+    let since = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+    since.unwrap().as_secs() as i64
+}
 
 fn version(text: &str) -> Version {
     Version::parse(text).unwrap()
@@ -116,8 +123,15 @@ impl Test {
 
     fn start(&mut self) {
         self.ws
-            .update(&mut self.cx, |ws, cx| ws.updates_at_start(cx));
+            .update(&mut self.cx, |ws, cx| ws.updates_at_start(None, cx));
         self.cx.run_until_parked();
+    }
+
+    /// From now on, `number` is the newest version out.
+    fn out(&mut self, number: &'static str) {
+        self.ws.update(&mut self.cx, |ws, _| {
+            ws.updates.fetch = Arc::new(move || Ok(vec![release(number)]));
+        });
     }
 
     fn dialog(&self) -> Option<UpdateDialog> {
@@ -160,17 +174,123 @@ async fn nothing_is_asked_before_the_user_agrees(cx: &mut TestAppContext) {
     assert_eq!(t.asked(), 0);
     t.click("update-yes");
     assert!(!t.shown("update-question"));
-    assert_eq!(settings::update_check(), UpdateCheck::Daily);
+    assert_eq!(settings::update_check(), UpdateCheck::Automatic);
     t.wait(|t| t.shown("update-notice"));
     assert_eq!(t.asked(), 1);
     // The search of the start opens no window by itself.
     assert_eq!(t.dialog(), None);
     assert_eq!(settings::update_known(), "0.5.0");
 
-    // Another start the same day announces it without asking again.
+    // Another start announces it at once, and asks again.
     t.start();
-    assert_eq!(t.asked(), 1);
     assert!(t.shown("update-notice"));
+    t.wait(|t| t.asked() == 2);
+}
+
+/// A version that came out a moment after the last search.
+#[gpui::test]
+async fn each_start_looks_for_a_new_version(cx: &mut TestAppContext) {
+    let mut t = open(cx, 1000., Some(vec!["0.5.0"])).await;
+    settings::set_update_check(UpdateCheck::Automatic);
+    settings::set_update_found("0.4.0", now());
+    t.start();
+    t.wait(|t| t.shown("update-notice"));
+    assert_eq!(t.asked(), 1);
+}
+
+/// The search begun under the splash screen is not made twice.
+#[gpui::test]
+async fn the_answer_of_the_splash_screen_is_taken(cx: &mut TestAppContext) {
+    let mut t = open(cx, 1000., None).await;
+    settings::set_update_check(UpdateCheck::Automatic);
+    let (tx, answer) = std::sync::mpsc::channel();
+    t.ws.update(&mut t.cx, |ws, cx| ws.updates_at_start(Some(answer), cx));
+    t.cx.run_until_parked();
+    assert!(!t.shown("update-notice"));
+    tx.send(Ok(vec![release("0.5.0")])).unwrap();
+    t.wait(|t| t.shown("update-notice"));
+    assert_eq!(t.asked(), 0);
+}
+
+/// A slow answer that arrives after that of a later search does not take its place.
+#[gpui::test]
+async fn an_earlier_search_does_not_undo_a_later_one(cx: &mut TestAppContext) {
+    let mut t = open(cx, 1000., None).await;
+    settings::set_update_check(UpdateCheck::Automatic);
+    let mut search = || {
+        let (tx, answer) = std::sync::mpsc::channel();
+        t.ws.update(&mut t.cx, |ws, cx| ws.updates_at_start(Some(answer), cx));
+        tx
+    };
+    let (earlier, later) = (search(), search());
+    later.send(Ok(vec![release("0.6.0")])).unwrap();
+    t.wait(|t| t.shown("update-notice"));
+    earlier.send(Ok(vec![release("0.5.0")])).unwrap();
+    for _ in 0..3 {
+        t.cx.background_executor
+            .advance_clock(Duration::from_millis(50));
+        t.cx.run_until_parked();
+    }
+    assert_eq!(settings::update_known(), "0.6.0");
+}
+
+/// Before the tree opens, the splash screen says what GitHub answered, and does not wait for ever.
+#[gpui::test]
+async fn the_splash_screen_says_what_was_found(cx: &mut TestAppContext) {
+    let _t = open(cx, 1000., None).await;
+    let step = |found: Option<Found>| {
+        let (tx, answer) = std::sync::mpsc::channel();
+        if let Some(found) = found {
+            tx.send(found).unwrap();
+        }
+        let said = std::cell::RefCell::new(Vec::new());
+        let short = Duration::from_millis(20);
+        let answer = wait_at_start(answer, short, short, |text| said.borrow_mut().push(text));
+        (said.into_inner(), answer, tx)
+    };
+    let looking = "Looking for a new version…";
+
+    let (said, answer, _) = step(Some(Ok(vec![release("99.0.0"), release("0.1.0")])));
+    assert_eq!(said, [looking, "Saga 99.0.0 is available"]);
+    assert_eq!(answer.try_recv().unwrap().unwrap().len(), 2);
+
+    let (said, _, _) = step(Some(Ok(vec![release("0.1.0")])));
+    assert_eq!(said, [looking, "Saga is up to date"]);
+
+    // A failure is not shown.
+    let (said, _, _) = step(Some(Err(ReleasesError::Unreadable(ReadError::NotAList))));
+    assert_eq!(said, [looking]);
+
+    // The answer that comes after the tree is not lost.
+    let (said, answer, tx) = step(None);
+    assert_eq!(said, [looking]);
+    tx.send(Ok(vec![release("99.0.0")])).unwrap();
+    assert!(answer.try_recv().unwrap().is_ok());
+}
+
+#[gpui::test]
+async fn a_window_that_stays_open_looks_once_a_day(cx: &mut TestAppContext) {
+    const HOUR: Duration = Duration::from_secs(3600);
+    let mut t = open(cx, 1000., Some(vec!["0.4.0"])).await;
+    settings::set_update_check(UpdateCheck::Automatic);
+    t.start();
+    t.wait(|_| settings::update_last_check() != 0);
+    assert_eq!(t.asked(), 1);
+    // The clock of the settings does not move here: the last search is put back instead.
+    t.cx.background_executor.advance_clock(HOUR);
+    t.cx.run_until_parked();
+    assert_eq!(t.asked(), 1);
+    settings::set_update_found("", now() - 21 * 3600);
+    t.cx.background_executor.advance_clock(HOUR);
+    t.wait(|t| t.asked() == 2);
+    // Not after a no.
+    t.wait(|_| settings::update_last_check() > now() - 3600);
+    settings::set_update_found("", now() - 21 * 3600);
+    settings::set_update_check(UpdateCheck::Never);
+    t.cx.background_executor.advance_clock(HOUR);
+    t.cx.run_until_parked();
+    std::thread::sleep(Duration::from_millis(50));
+    assert_eq!(t.asked(), 2);
 }
 
 #[gpui::test]
@@ -188,7 +308,7 @@ async fn a_no_is_kept(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn a_closed_notice_comes_back_with_the_next_version(cx: &mut TestAppContext) {
     let mut t = open(cx, 1000., Some(vec!["0.5.0"])).await;
-    settings::set_update_check(UpdateCheck::Daily);
+    settings::set_update_check(UpdateCheck::Automatic);
     t.start();
     t.wait(|t| t.shown("update-notice"));
     t.click("update-hide");
@@ -197,9 +317,9 @@ async fn a_closed_notice_comes_back_with_the_next_version(cx: &mut TestAppContex
     assert_eq!(t.dialog(), None);
     t.start();
     assert!(!t.shown("update-notice"));
-    settings::set_update_found("0.6.0", settings::update_last_check());
+    t.out("0.6.0");
     t.start();
-    assert!(t.shown("update-notice"));
+    t.wait(|t| t.shown("update-notice"));
 }
 
 #[gpui::test]
@@ -213,9 +333,9 @@ async fn a_version_already_installed_is_not_announced(cx: &mut TestAppContext) {
     t.ws.update(&mut t.cx, |ws, cx| ws.look_for_updates(cx));
     assert_eq!(t.dialog(), Some(UpdateDialog::Searching));
     assert_eq!(t.wait_dialog(), UpdateDialog::UpToDate);
-    // The window of "up to date" also turns the daily search on.
-    t.click("update-daily");
-    assert_eq!(settings::update_check(), UpdateCheck::Daily);
+    // The window of "up to date" also turns the searches of the start on.
+    t.click("update-automatic");
+    assert_eq!(settings::update_check(), UpdateCheck::Automatic);
     t.click("update-changelog");
     assert_eq!(t.cx.opened_url().as_deref(), Some(changelog()));
     t.click("update-close");
@@ -262,7 +382,7 @@ async fn the_news_lead_to_the_file_and_to_the_steps(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn a_failure_is_said_only_to_who_asked(cx: &mut TestAppContext) {
     let mut t = open(cx, 1000., None).await;
-    settings::set_update_check(UpdateCheck::Daily);
+    settings::set_update_check(UpdateCheck::Automatic);
     t.start();
     t.wait(|t| t.asked() == 1);
     t.cx.background_executor
@@ -302,7 +422,7 @@ async fn the_menu_and_the_preferences_look_for_updates(cx: &mut TestAppContext) 
     t.ws.update_in(&mut t.cx, |ws, window, cx| ws.open_preferences(window, cx));
     t.cx.run_until_parked();
     t.click("pref-updates");
-    assert_eq!(settings::update_check(), UpdateCheck::Daily);
+    assert_eq!(settings::update_check(), UpdateCheck::Automatic);
     t.click("pref-updates");
     assert_eq!(settings::update_check(), UpdateCheck::Never);
     t.click("pref-updates-now");
@@ -315,13 +435,13 @@ async fn the_menu_and_the_preferences_look_for_updates(cx: &mut TestAppContext) 
 #[gpui::test]
 async fn a_trial_is_announced(cx: &mut TestAppContext) {
     let mut t = open(cx, 1000., Some(vec!["0.5.0-rc2"])).await;
-    settings::set_update_check(UpdateCheck::Daily);
+    settings::set_update_check(UpdateCheck::Automatic);
     t.start();
     t.wait(|t| t.shown("update-notice"));
     t.click("update-hide");
-    settings::set_update_found("0.5.0", settings::update_last_check());
+    t.out("0.5.0");
     t.start();
-    assert!(t.shown("update-notice"));
+    t.wait(|t| t.shown("update-notice"));
 }
 
 /// In a low window, the foot of the rail stays in sight under the question.

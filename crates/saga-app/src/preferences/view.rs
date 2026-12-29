@@ -68,7 +68,7 @@ pub enum PreferencesEvent {
     ChooseBackupPath,
     /// The custom name formats changed: the open tree keeps them (`db.name_formats`).
     NameFormats(Vec<saga_calc::display_name::NameFormat>),
-    /// Whether to look for a new version of Saga once a day.
+    /// Whether to look for new versions of Saga without being asked.
     CheckUpdates(bool),
     /// "Check now" of the new versions: the window closes for the answer.
     SearchUpdates,

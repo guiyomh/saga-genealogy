@@ -26,7 +26,7 @@ use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::repo::Repository;
-use saga_model::sagatype::SagaType;
+use saga_model::sagatype::{SagaType, py_strip};
 use saga_model::src::Source;
 use saga_model::surname::Surname;
 use saga_model::surnamebase::SurnameBase;
@@ -209,6 +209,36 @@ pub fn guess_gender(db: &DbGeneric, given: &str) -> Gender {
     db.gender_stats.guess_gender(given)
 }
 
+/// The white space around each text of a name, taken away: Gramps' entries strip theirs when the field is left (`MonitoredEntry._on_quit`, gramps/gui/widgets/monitoredwidgets.py), so a name never reaches `EditPerson.save` with it. Saga's fields and its command line give the text as typed.
+pub fn strip_name(name: &mut Name) {
+    fn strip(text: &mut String) {
+        let stripped = py_strip(text);
+        if stripped.len() != text.len() {
+            *text = stripped.to_owned();
+        }
+    }
+    for text in [
+        &mut name.first_name,
+        &mut name.suffix,
+        &mut name.title,
+        &mut name.group_as,
+        &mut name.call,
+        &mut name.nick,
+        &mut name.famnick,
+    ] {
+        strip(text);
+    }
+    let mut surnames = name.get_surname_list().clone();
+    for surname in &mut surnames {
+        strip(&mut surname.surname);
+        strip(&mut surname.prefix);
+        strip(&mut surname.connector);
+    }
+    if &surnames != name.get_surname_list() {
+        name.set_surname_list(surnames);
+    }
+}
+
 /// The surname fix of `EditPerson.save`: no empty surname in a list of several, at least one surname, and a primary one.
 fn fix_surnames(name: &mut Name) {
     if name.get_surname_list().len() > 1 {
@@ -233,8 +263,12 @@ fn fix_surnames(name: &mut Name) {
     name.set_primary_surname(primind);
 }
 
-/// The refusals of `EditPerson.save` that come before `_check_for_unknown_gender`: no data, or a Gramps ID already used. The surnames are fixed on the way, as in Gramps.
+/// The refusals of `EditPerson.save` that come before `_check_for_unknown_gender`: no data, or a Gramps ID already used. The names are stripped first ([`strip_name`]) and the surnames fixed on the way, as in Gramps.
 pub fn check_person(db: &DbGeneric, person: &mut Person) -> Result<(), SaveError> {
+    strip_name(&mut person.primary_name);
+    for name in &mut person.alternate_names {
+        strip_name(name);
+    }
     if object_is_empty(person, &empty_person()) {
         return Err(dialog(
             tr("Cannot save person"),

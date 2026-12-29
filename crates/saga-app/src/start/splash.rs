@@ -16,8 +16,11 @@ use crate::start::build_label;
 use crate::start::checkout::Checkout;
 use crate::ui::{fonts, theme};
 
-/// The shortest time the splash screen stays, so that it does not flash on a fast start and can be seen (three seconds, at the user's request).
-pub const MIN_TIME: Duration = Duration::from_millis(3000);
+/// How long GitHub has to give the versions of Saga before the tree opens. Past it, without a connection for example, the tree opens and the answer comes when it can.
+pub const LONGEST_WAIT: Duration = Duration::from_millis(3000);
+
+/// How long what GitHub answered stays before the tree opens, to be read (the user's request).
+pub const PAUSE: Duration = Duration::from_secs(1);
 
 /// The period of the indeterminate bar.
 pub const BAR_PERIOD: Duration = Duration::from_millis(1300);

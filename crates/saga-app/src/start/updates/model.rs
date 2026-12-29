@@ -27,10 +27,10 @@ pub fn system() -> Option<System> {
     System::of(std::env::consts::OS, std::env::consts::ARCH)
 }
 
-/// The least time between two searches at the start, in seconds. A little less than a day: someone who opens Saga each morning is not always exactly a day later.
+/// The least time between two searches of a window that stays open, in seconds. A start does not wait for it.
 const DAILY: i64 = 20 * 3600;
 
-/// Whether a search at the start is due at `now`, the last one having been at `last` (seconds since 1970, 0 for never). A last one in the future is a clock that was wrong.
+/// Whether a search is due in a window that stays open at `now`, the last one having been at `last` (seconds since 1970, 0 for never). A last one in the future is a clock that was wrong.
 pub fn is_due(last: i64, now: i64) -> bool {
     last > now || now - last >= DAILY
 }
