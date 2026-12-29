@@ -27,7 +27,7 @@ use saga_model::citation::Citation;
 use saga_transcribe::install::{InstallError, Offer};
 use saga_usecases::edit;
 use saga_usecases::media::add_citation_files;
-use saga_usecases::transcription::{Known, transcript};
+use saga_usecases::transcription::{Known, of_citation, transcript};
 
 /// The script answers with the last line of its instructions, and with the size of the image in `sizes`.
 fn install(dir: &TempDir, body: &str, cx: &mut TestAppContext) {
@@ -113,7 +113,9 @@ fn open(
         .detach();
     });
     cx.run_until_parked();
-    view.update_in(&mut cx, |view, window, cx| view.open_reading(window, cx));
+    view.update_in(&mut cx, |view, window, cx| {
+        view.open_reading(None, window, cx)
+    });
     cx.run_until_parked();
     let reading = view.read_with(&cx, |view, _| view.reading.clone().unwrap());
     (view, reading, asked, cx)
@@ -222,7 +224,7 @@ fn a_failure_and_a_missing_model_say_so(cx: &mut TestAppContext) {
     assert_eq!(text, "The model that reads records is not installed.");
 }
 
-/// The media editor on a record over two images: both are shown and read, each text goes to the note of its own image, and the editor, which had a change of its own, keeps both when it is saved.
+/// The media editor on a record over two images: both are shown and read, their texts become the one transcription of the record, and the editor, which had a change of its own, keeps both when it is saved.
 #[gpui::test]
 async fn a_record_over_two_images_is_read_in_the_media_editor(cx: &mut TestAppContext) {
     let dir = TempDir::new("reading-two-images");
@@ -352,8 +354,9 @@ async fn a_record_over_two_images_is_read_in_the_media_editor(cx: &mut TestAppCo
         let db = &ws.tree().unwrap().db;
         let media = db.get_media_from_handle(&first).unwrap();
         assert_eq!(media.get_description(), "Register, view 12, corrected");
-        for (handle, text) in handles.iter().zip(&texts) {
-            assert_eq!(&transcript(db, handle).unwrap().get(), text);
-        }
+        // One text for the record, over its two images; none with the images.
+        let text = of_citation(db, &citation).unwrap().get();
+        assert_eq!(text, texts.join("\n\n"));
+        assert!(handles.iter().all(|h| transcript(db, h).is_none()));
     });
 }

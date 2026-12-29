@@ -226,6 +226,7 @@ impl Workspace {
                 person,
                 ref_index,
                 rect,
+                record,
             } => {
                 let Some(tree) = &mut self.tree else {
                     return;
@@ -243,8 +244,26 @@ impl Workspace {
                     &media,
                     *ref_index,
                     Some(*rect),
+                    record.as_deref(),
                 );
                 self.saved(result, window, cx);
+            }
+            DocumentEvent::SaveRecords(pages) => {
+                let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+                    return;
+                };
+                let result = saga_usecases::edit::save_record_pages(&mut tree.db, pages);
+                self.saved(result, window, cx);
+            }
+            DocumentEvent::AnotherRecord => {
+                if let Some(view) = &self.document {
+                    let media = view.read(cx).document.handle.clone();
+                    self.another_record(&media, window, cx);
+                }
+            }
+            DocumentEvent::TidyTranscriptions => {
+                self.close_document(cx);
+                self.tidy_transcriptions(cx);
             }
             DocumentEvent::EditNote(handle) => {
                 let Some(tree) = &self.tree else {
@@ -257,8 +276,14 @@ impl Workspace {
         }
     }
 
-    /// Open the document view on a media object, to read its handwriting: from a citation's panel.
-    pub fn read_image(&mut self, media: &str, window: &mut Window, cx: &mut Context<Self>) {
+    /// Open the document view on a media object, to read its handwriting: the record of `citation`, from its panel, when it is given.
+    pub fn read_image(
+        &mut self,
+        media: &str,
+        citation: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(tree) = &self.tree else {
             return;
         };
@@ -269,7 +294,7 @@ impl Workspace {
         };
         self.open_document(vec![line], 0, None, window, cx);
         if let Some(view) = self.document.clone() {
-            view.update(cx, |view, cx| view.open_reading(window, cx));
+            view.update(cx, |view, cx| view.open_reading(citation, window, cx));
         }
     }
 
@@ -302,8 +327,14 @@ impl Workspace {
                 if tree.readonly {
                     return;
                 }
-                let media = view.read(cx).document.handle.clone();
-                let result = transcription::keep(&mut tree.db, &media, &texts.concat());
+                let view = view.read(cx);
+                let result = match &view.reading_of {
+                    Some(citation) => transcription::keep_read(&mut tree.db, citation, texts),
+                    None => {
+                        let media = Holder::Media(view.document.handle.clone());
+                        transcription::keep(&mut tree.db, &media, &texts.concat())
+                    }
+                };
                 self.saved(result, window, cx);
             }
             ReadingEvent::Preferences => {

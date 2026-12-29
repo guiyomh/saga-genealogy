@@ -7,11 +7,11 @@ use saga_calc::pyvalue::PyValue;
 use saga_calc::relationship::get_relationship_calculator;
 use saga_model::eventtype::EventType;
 use saga_model::mediaref::MediaRef;
-use saga_model::notetype::NoteType;
 use saga_model::sagatype::SagaType;
 
 use super::people::{Fact, Gender, People, Person, Photo, joined};
 use super::record::{Block, Cell, Para, Piece, Table, paras};
+use super::transcript;
 use super::words::{Words, capital};
 use crate::menu::Menu;
 
@@ -784,12 +784,7 @@ impl Reader<'_> {
                     };
                     seen.push(handle.clone());
                     let object = db.get_media_from_handle(&handle).ok();
-                    let mut said = object
-                        .map(|m| self.transcript(&m.note_list))
-                        .unwrap_or_default();
-                    if said.is_empty() {
-                        said = self.transcript(notes);
-                    }
+                    let said = transcript::of_record(self.people.db, notes, object.as_ref());
                     acts.push(Act {
                         title: title.to_owned(),
                         when: when.to_owned(),
@@ -843,21 +838,6 @@ impl Reader<'_> {
             }
         }
         acts
-    }
-
-    /// The text of a record, when a note holds it.
-    fn transcript(&self, notes: &[String]) -> String {
-        let kinds = [
-            NoteType::TRANSCRIPT,
-            NoteType::SOURCE_TEXT,
-            NoteType::CITATION,
-        ];
-        notes
-            .iter()
-            .filter_map(|h| self.people.db.get_note_from_handle(h).ok())
-            .find(|n| kinds.contains(&n.r#type.value()))
-            .map(|n| n.text.string.trim().to_owned())
-            .unwrap_or_default()
     }
 
     // The sheet of a family.

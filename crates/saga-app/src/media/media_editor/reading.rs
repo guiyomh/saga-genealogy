@@ -27,7 +27,7 @@ impl MediaEditor {
             .map(|p| (p.file.clone(), p.name.clone()))
             .collect();
         let known = self.known.get(self.record).cloned().unwrap_or_default();
-        let media = self.page_handles();
+        let citation = self.records.get(self.record).map(|r| r.citation.clone());
         let reading = cx.new(|cx| Reading::new(files, &known, window, cx));
         cx.subscribe(&reading, move |this, _, event: &ReadingEvent, cx| {
             match event {
@@ -36,12 +36,7 @@ impl MediaEditor {
                 }
                 ReadingEvent::Close => this.close_reading(cx),
                 ReadingEvent::Keep(texts) => {
-                    let texts = media
-                        .iter()
-                        .zip(texts)
-                        .filter_map(|(media, text)| Some((media.clone()?, text.clone())))
-                        .collect();
-                    cx.emit(MediaRequest::Keep(texts));
+                    cx.emit(MediaRequest::Keep(citation.clone(), texts.clone()));
                 }
                 ReadingEvent::Preferences => cx.emit(MediaRequest::Preferences),
             }
@@ -75,16 +70,22 @@ impl MediaEditor {
             return None;
         }
         let several = self.pages.len() > 1;
+        let record = self.record_texts.get(self.record).and_then(Option::as_ref);
         let own = self
             .pages
             .iter()
             .find(|p| p.media == self.base.handle)
-            .and_then(|p| p.transcription.as_ref())
-            .map(|(note, _)| note.clone());
-        let texts: Vec<(&str, &str)> = self
+            .and_then(|p| p.transcription.as_ref());
+        let own = record.or(own).map(|(note, _)| note.clone());
+        // The record's text over all its images, then those still with an image.
+        let images = self
             .pages
             .iter()
-            .filter_map(|p| Some((p.name.as_str(), p.transcription.as_ref()?.1.as_str())))
+            .filter_map(|p| Some((p.name.as_str(), p.transcription.as_ref()?.1.as_str())));
+        let texts: Vec<(&str, &str)> = record
+            .map(|(_, text)| ("", text.as_str()))
+            .into_iter()
+            .chain(images)
             .collect();
         let lines: usize = texts.iter().map(|(_, t)| t.lines().count()).sum();
         let long = lines > TRANSCRIPTION_LINES || texts.len() > 1;
@@ -104,7 +105,7 @@ impl MediaEditor {
                 div()
                     .flex()
                     .flex_col()
-                    .when(several, |d| {
+                    .when(several && !name.is_empty(), |d| {
                         d.child(
                             div()
                                 .text_size(px(12.))

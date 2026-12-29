@@ -927,6 +927,29 @@ pub fn save_record_number(db: &mut DbGeneric, handle: &str, number: &str) -> Sav
     save_citation(db, &mut citation)
 }
 
+/// Give citations the page and the number of their record typed apart, `(citation, place, number)`, in one transaction (a Saga addition: the records of one image, in the viewer).
+pub fn save_record_pages(db: &mut DbGeneric, pages: &[(Handle, String, String)]) -> Saved {
+    let mut changed = Vec::new();
+    for (handle, place, number) in pages {
+        let mut citation = db.get_citation_from_handle(handle)?;
+        let page = crate::labels::record_page(&citation.page, place, number);
+        if page != citation.page {
+            citation.page = page;
+            changed.push(citation);
+        }
+    }
+    if changed.is_empty() {
+        return Ok(None);
+    }
+    let msg = tr("Edit the records of an image");
+    db.with_txn(&msg, |db, trans| {
+        for citation in &mut changed {
+            db.commit_citation(citation, trans, None);
+        }
+        Ok(Some(msg.clone()))
+    })
+}
+
 fn place_title(db: &DbGeneric, place: &Place) -> String {
     display_place::displayer()
         .display(db, Some(place), None, 0)

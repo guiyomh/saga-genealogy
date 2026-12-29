@@ -59,6 +59,24 @@ Un arbre en ligne peut avoir une page pour la personne. Saga l'ouvre quand elle 
 
 La recherche n'est pas proposée pour une personne peut-être encore en vie. Pour choisir les sites ou en ajouter, voyez les [réglages](reglages-et-sauvegardes.md#choisir-les-sites-de-recherche).
 
+## Ajouter un acte
+
+Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
+
+1. Sur la fiche d'une personne, cliquez sur **+ Acte**, sur la ligne de l'évènement.
+2. Donnez l'image de l'acte :
+   - déposez-la, ou cliquez pour la choisir : une image, ou le PDF d'un service d'archives ;
+   - ou collez **l'adresse de l'acte aux archives** : Saga reconnaît le registre et télécharge l'image, si le site le permet ;
+   - ou **Choisir dans l'arbre** une image que vous avez déjà ;
+   - ou continuez **Sans image**, avec la source seulement.
+3. Tracez un cadre autour de l'acte sur l'image. Vous pouvez aussi le faire plus tard.
+4. Vérifiez la source que Saga propose, puis la page ou la vue et le numéro de l'acte. **Plus de détails** ouvre les autres champs.
+5. Cliquez sur **Enregistrer**. **Annuler**, dans le message qui s'affiche, défait le tout.
+
+**Plusieurs actes sur la même vue ?** Cliquez sur **Enregistrer, puis un autre acte de cette vue**, ou plus tard sur **Autre acte sur cette vue** en ouvrant l'image. L'image, la source et la page restent : vous indiquez pour qui est l'acte, son évènement, son numéro et son cadre. Les actes déjà encadrés sont en gris.
+
+**La même image n'est pas ajoutée deux fois.** Saga compare le contenu des fichiers, même s'ils ont un autre nom ou sont dans un autre dossier. Quand l'image est déjà dans l'arbre, il la réutilise et vous le dit. Deux scans différents du même acte restent deux images.
+
 ## Télécharger l'image d'un acte
 
 Quand une citation contient le lien d'un acte sur le site d'un service d'archives pris en charge, Saga peut en récupérer l'image et la garder dans votre arbre.
@@ -145,14 +163,16 @@ Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même
 
 - **À une personne** : sur sa fiche, sous **Photos et actes**, cliquez sur **+ Document**.
 - **À un acte** : ouvrez la citation avec **Édition**, puis **+ Ajouter une image**. Vous pouvez en mettre plusieurs, et choisir le PDF fourni par un service d'archives : Saga en extrait l'image, et vous prévient s'il n'en trouve pas. **+ Image**, dans la fenêtre d'un événement, fait de même.
-- **À un mariage ou à une autre union** : sur la fiche de l'un des conjoints, sur la ligne de l'union, cliquez sur **+ Acte**, ou sur le crayon si elle a déjà une source, puis sur **+ Image**. L'image apparaît sur les deux fiches.
+- **À un mariage ou à une autre union** : sur la fiche de l'un des conjoints, sur la ligne de l'union, cliquez sur **+ Acte**, ou, si elle a déjà une source, sur le crayon puis sur **+ Image**. L'image apparaît sur les deux fiches.
 - **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.
 
 ![Les médias de l'arbre](../images/fr/media.webp)
 
 Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
 
-Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : la source, les personnes encadrées, la transcription avec **Lire l'écriture**, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
+Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : les actes ou la source, les personnes encadrées, la transcription, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
+
+Sous **Actes sur cette image**, chaque acte a sa personne, sa page, son numéro, son cadre et sa transcription. Corrigez la page ou le numéro sur place, puis cliquez sur **Enregistrer** ; **Réencadrer** refait le cadre. Saga signale les actes dont le numéro manque.
 
 ![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
 
@@ -194,6 +214,10 @@ Saga peut proposer une première lecture d'un acte manuscrit, que vous corrigez 
 2. Encadrez un seul acte : sur une double page, le modèle peut oublier un côté.
 3. Complétez ce que vous savez déjà de l'acte (noms, lieu, année) : cela aide le modèle.
 4. Après environ une demi-minute, corrigez le texte. Vérifiez surtout les noms, les dates et les âges : c'est là que le modèle se trompe le plus.
-5. Cliquez sur **Garder la transcription**. Elle est enregistrée avec l'image.
+5. Cliquez sur **Garder la transcription**. Elle est enregistrée avec l'acte.
+
+Quand une image montre plusieurs actes, chacun a sa transcription : cliquez sur **Lire l'écriture** à côté du bon acte, et Saga lit son cadre. Un acte sur plusieurs images a un seul texte. Une image qui n'est liée à aucun acte garde sa transcription avec elle.
+
+Les transcriptions faites avant étaient gardées avec les images. Elles restent visibles ; pour les rattacher à leurs actes, voyez [Ranger les transcriptions](ranger-apres-import.md#ranger-les-transcriptions).
 
 ![L'image d'un acte et sa transcription](../images/fr/media-panel.webp)

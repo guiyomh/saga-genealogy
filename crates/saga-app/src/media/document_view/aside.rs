@@ -11,6 +11,21 @@ use crate::records::list::components::record_card::record_card;
 use crate::ui::picture::thumbnail;
 use crate::ui::{fonts, theme};
 
+/// The text of a transcription.
+pub(super) fn text_box(text: String) -> gpui::Div {
+    div()
+        .text_size(px(13.))
+        .line_height(px(21.))
+        .text_color(rgb(0x3d474f))
+        .bg(rgb(theme::PANEL))
+        .rounded(px(10.))
+        .px_3()
+        .py_3()
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .child(text)
+}
+
 impl DocumentView {
     pub(super) fn render_strip(&self, cx: &mut Context<Self>) -> impl IntoElement {
         let mut strip = div()
@@ -55,7 +70,7 @@ impl DocumentView {
     }
 
     /// The name of an object, which a click opens. An object that only has an editor is plain text in a tree that cannot be written.
-    fn object_link(
+    pub(super) fn object_link(
         &self,
         id: String,
         text: String,
@@ -113,7 +128,9 @@ impl DocumentView {
             .flex_col()
             .gap_5();
 
-        // Sources and citations.
+        body = body.children(self.render_records(cx));
+
+        // Sources and citations: those of the image itself, the records are above.
         let mut sources = div()
             .flex()
             .flex_col()
@@ -128,7 +145,8 @@ impl DocumentView {
             );
         }
         let levels = crate::records::editor::choices::confidence_labels();
-        for (i, citation) in doc.citations.iter().enumerate() {
+        let own = doc.citations.iter().enumerate();
+        for (i, citation) in own.filter(|(_, c)| c.record.is_none()) {
             let level = usize::try_from(citation.line.confidence)
                 .ok()
                 .and_then(|l| levels.get(l).cloned())
@@ -163,7 +181,9 @@ impl DocumentView {
                 );
             }
         }
-        body = body.child(sources);
+        if doc.citations.is_empty() || doc.citations.iter().any(|c| c.record.is_none()) {
+            body = body.child(sources);
+        }
 
         // The people on the document.
         let frame_person = self.context_person.clone().filter(|(h, _)| {
@@ -282,57 +302,69 @@ impl DocumentView {
         }
         body = body.child(people);
 
-        // The transcription.
+        // The transcription of the image: with a record, each has its own.
+        let records = doc.records().count();
         let note = doc.transcription.clone();
-        body = body.child(
-            div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .child(
-                    div()
-                        .flex()
-                        .gap_3()
-                        .items_baseline()
-                        .child(cap(tr("Transcription")))
-                        .child(div().flex_1())
-                        .when(self.writable && doc.image_path().is_some(), |d| {
+        if records == 0 || note.is_some() {
+            let read = self.writable && records == 0 && doc.image_path().is_some();
+            body = body.child(
+                div()
+                    .id("document-transcription")
+                    .flex()
+                    .flex_col()
+                    .gap_2()
+                    .child(
+                        div()
+                            .flex()
+                            .gap_3()
+                            .items_baseline()
+                            .child(cap(tr("Transcription")))
+                            .child(div().flex_1())
+                            .when(read, |d| {
+                                d.child(
+                                    small_link("document-read".into(), tr("Read the handwriting"))
+                                        .debug_selector(|| "document-read".to_owned())
+                                        .on_click(cx.listener(|this, _, window, cx| {
+                                            this.open_reading(None, window, cx)
+                                        })),
+                                )
+                            })
+                            .when_some(note.clone().filter(|_| self.writable), |d, (handle, _)| {
+                                d.child(
+                                    small_link("document-edit-note".into(), tr("Edit")).on_click(
+                                        cx.listener(move |_, _, _, cx| {
+                                            cx.emit(DocumentEvent::EditNote(handle.clone()))
+                                        }),
+                                    ),
+                                )
+                            }),
+                    )
+                    // Kept with the image before the transcriptions were with the records.
+                    .when(records > 0, |d| {
+                        d.child(
+                            div()
+                                .text_size(px(12.))
+                                .text_color(rgb(theme::MUTED))
+                                .child(tr("Not yet with a record.")),
+                        )
+                        .when(self.writable, |d| {
                             d.child(
-                                small_link("document-read".into(), tr("Read the handwriting"))
-                                    .debug_selector(|| "document-read".to_owned())
-                                    .on_click(cx.listener(|this, _, window, cx| {
-                                        this.open_reading(window, cx)
+                                small_link("document-tidy".into(), tr("Tidy the transcriptions…"))
+                                    .on_click(cx.listener(|this, _, _, cx| {
+                                        this.leave(DocumentEvent::TidyTranscriptions, cx)
                                     })),
                             )
                         })
-                        .when_some(note.clone().filter(|_| self.writable), |d, (handle, _)| {
-                            d.child(
-                                small_link("document-edit-note".into(), tr("Edit")).on_click(
-                                    cx.listener(move |_, _, _, cx| {
-                                        cx.emit(DocumentEvent::EditNote(handle.clone()))
-                                    }),
-                                ),
-                            )
-                        }),
-                )
-                .child(match note {
-                    Some((_, text)) => div()
-                        .text_size(px(13.))
-                        .line_height(px(21.))
-                        .text_color(rgb(0x3d474f))
-                        .bg(rgb(theme::PANEL))
-                        .rounded(px(10.))
-                        .px_3()
-                        .py_3()
-                        .border_1()
-                        .border_color(rgb(theme::LINE))
-                        .child(text),
-                    None => div()
-                        .text_size(px(13.))
-                        .text_color(rgb(theme::MUTED))
-                        .child(tr("No transcription.")),
-                }),
-        );
+                    })
+                    .child(match note {
+                        Some((_, text)) => text_box(text),
+                        None => div()
+                            .text_size(px(13.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(tr("No transcription.")),
+                    }),
+            );
+        }
 
         if !doc.used_by.is_empty() {
             let mut uses = div().flex().flex_col().gap_2().child(cap(tr("Used by")));
@@ -416,8 +448,11 @@ impl DocumentView {
                             )
                             .debug_selector(|| "document-edit-media".to_owned())
                             .on_click(cx.listener(
-                                move |_, _, _, cx| {
-                                    cx.emit(DocumentEvent::Open(ObjKey::Media, media.clone()))
+                                move |this, _, _, cx| {
+                                    this.leave(
+                                        DocumentEvent::Open(ObjKey::Media, media.clone()),
+                                        cx,
+                                    )
                                 },
                             )),
                         )
@@ -426,7 +461,9 @@ impl DocumentView {
                         crate::ui::form::button("document-back", self.back_label.clone(), true)
                             .flex_1()
                             .text_center()
-                            .on_click(cx.listener(|_, _, _, cx| cx.emit(DocumentEvent::Close))),
+                            .on_click(
+                                cx.listener(|this, _, _, cx| this.leave(DocumentEvent::Close, cx)),
+                            ),
                     ),
             )
     }

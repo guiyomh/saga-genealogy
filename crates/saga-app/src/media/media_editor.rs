@@ -49,8 +49,8 @@ const TRANSCRIPTION_LINES: usize = 5;
 /// What the media editor asks of the workspace, beside what every editor does.
 #[derive(Debug, Clone, PartialEq)]
 pub enum MediaRequest {
-    /// Keep the transcription of each media object.
-    Keep(Vec<(Handle, String)>),
+    /// Keep the texts read on the images as the transcription of the record of this citation; of the media itself when it has no record.
+    Keep(Option<Handle>, Vec<String>),
     /// Open the Preferences, to install the model that reads.
     Preferences,
     /// Add images to the record of this citation.
@@ -110,7 +110,9 @@ pub struct MediaEditor {
     record: usize,
     pages: Vec<Page>,
     thumbs: Vec<Option<PathBuf>>,
-    /// The texts of the transcriptions, by media object.
+    /// The transcription of each record: its note and its text.
+    record_texts: Vec<Option<(Handle, String)>>,
+    /// The texts still with the images, by media object.
     transcriptions: Vec<(Handle, (Handle, String))>,
     /// What the tree knows of each record, then of the media alone.
     known: Vec<Known>,
@@ -234,6 +236,7 @@ impl MediaEditor {
             record: 0,
             pages: Vec::new(),
             thumbs: Vec::new(),
+            record_texts: Vec::new(),
             transcriptions: Vec::new(),
             known: Vec::new(),
             whole_text: false,

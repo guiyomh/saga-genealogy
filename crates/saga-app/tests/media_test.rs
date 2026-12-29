@@ -447,22 +447,22 @@ fn a_frame_on_the_record_of_a_union_is_of_both_spouses() {
     let handles = |p: &DocPerson| -> Vec<String> { p.cards().map(|c| c.handle.clone()).collect() };
 
     // Drawn from the sheet of either.
-    save_region(db, &wife, &record, None, Some([40, 30, 95, 90])).unwrap();
+    save_region(db, &wife, &record, None, Some([40, 30, 95, 90]), None).unwrap();
     let on_record = people(db, &record);
     assert_eq!(on_record.len(), 1);
     assert_eq!(handles(&on_record[0]), [wife.clone(), GARNER.to_owned()]);
     let names: Vec<&str> = on_record[0].cards().map(|c| c.name.as_str()).collect();
     assert_eq!(on_record[0].label(), names.join(" and "));
     // The other refers to it without a region: still one line.
-    save_region(db, GARNER, &record, None, None).unwrap();
+    save_region(db, GARNER, &record, None, None, None).unwrap();
     assert_eq!(people(db, &record), on_record);
     // With a region of their own, each has their line.
-    save_region(db, GARNER, &record, None, Some([1, 2, 30, 40])).unwrap();
+    save_region(db, GARNER, &record, None, Some([1, 2, 30, 40]), None).unwrap();
     let apart = people(db, &record);
     assert_eq!(apart.iter().filter(|p| p.rect.is_some()).count(), 2);
     assert!(apart.iter().all(|p| p.spouse.is_none()));
 
-    save_region(db, &wife, &photo, None, Some([40, 30, 95, 90])).unwrap();
+    save_region(db, &wife, &photo, None, Some([40, 30, 95, 90]), None).unwrap();
     assert_eq!(handles(&people(db, &photo)[0]), std::slice::from_ref(&wife));
     let mut tag = saga_model::tag::Tag::new();
     tag.set_name("Record");
@@ -709,7 +709,9 @@ async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
     let path = example_tree(&dir, true);
     let (workspace, mut cx) = workspace(cx, &path, dir.file("thumb")).await;
     let media = workspace.read_with(&cx, |ws, _| ws.sheet().unwrap().media[0].handle.clone());
-    workspace.update_in(&mut cx, |ws, window, cx| ws.read_image(&media, window, cx));
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.read_image(&media, None, window, cx)
+    });
     cx.run_until_parked();
     let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
     view.read_with(&cx, |v, _| {

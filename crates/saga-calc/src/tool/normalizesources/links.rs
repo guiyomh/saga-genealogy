@@ -103,6 +103,13 @@ pub const SITES: &[Site] = &[
 /// The hosts that serve several archives, whose links do not say which.
 const SHARED_HOSTS: &[&str] = &["archinoe.net", "archinoe.fr"];
 
+/// The hosts the archives of a department had before the one of the table, by its key, without `www.`: the links of a tree may still have them.
+const FORMER_HOSTS: &[(&str, &str)] = &[
+    ("ad25", "recherche-archives.doubs.fr"),
+    ("ad53", "chercher-archives.lamayenne.fr"),
+    ("ad63", "archivesdepartementales.puydedome.fr"),
+];
+
 /// A host without its `www.`: the archives of the departments answer with and without it.
 fn bare(host: &str) -> &str {
     host.strip_prefix("www.").unwrap_or(host)
@@ -130,13 +137,19 @@ fn departments() -> &'static [Site] {
                 let scheme = registers.url.split("://").next()?;
                 let home = format!("{scheme}://{}/", host_of(&registers.url)?);
                 // Read once and kept for the life of the program, as the built-in table is.
-                let hosts: &'static [&'static str] = vec![&*host.to_owned().leak()].leak();
+                let former = FORMER_HOSTS
+                    .iter()
+                    .filter(|(of, _)| *of == key)
+                    .map(|(_, host)| *host);
+                let hosts: Vec<&'static str> = std::iter::once(&*host.to_owned().leak())
+                    .chain(former)
+                    .collect();
                 Some(Site {
                     key: key.leak(),
                     name: &registers.archives,
                     home: home.leak(),
                     website: false,
-                    hosts,
+                    hosts: hosts.leak(),
                     naan: "",
                 })
             })

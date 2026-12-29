@@ -51,6 +51,7 @@ use crate::tools::model::places::{
 };
 use crate::tools::model::records::{RecordsModel, RecordsRow};
 use crate::tools::model::sources::{NormalizeModel, NormalizeRow, NormalizeTab};
+use crate::tools::model::transcriptions::TranscriptionsModel;
 use crate::tools::model::unused::{UNUSED_DEFAULTS, UNUSED_LABELS, UnusedModel, unused_key};
 use crate::tools::model::verify::{VerifyModel, verify_key};
 use crate::tools::model::{self as tools, ToolId};
@@ -75,6 +76,7 @@ mod places_screen;
 mod records_screen;
 pub(crate) mod runner;
 mod sources_screen;
+mod transcriptions_screen;
 mod unused_screen;
 mod verify_screen;
 
@@ -87,6 +89,8 @@ pub enum ToolsEvent {
     Open(ObjKey, Handle),
     /// See what this citation cites: its images, else its web page, else the citation itself.
     ViewCitation(Handle),
+    /// See this media object's image.
+    ViewMedia(Handle),
     /// Open the backup made before the repair, in place of the tree.
     OpenBackup(PathBuf),
     /// Open the family with this Gramps ID (`FindLoop.rowactivated_cb`).
@@ -198,6 +202,8 @@ pub struct ToolsView {
     pub names: Option<NamesModel>,
     pub names_part: Part,
     names_scroll: UniformListScrollHandle,
+    /// The preview of "Tidy the transcriptions".
+    pub transcriptions: Option<TranscriptionsModel>,
     /// The preview of "Normalise places".
     pub places: Option<PlacesModel>,
     pub places_tab: PlacesTab,
@@ -262,6 +268,7 @@ impl ToolsView {
             names: None,
             names_part: Part::Surname,
             names_scroll: UniformListScrollHandle::new(),
+            transcriptions: None,
             places: None,
             places_tab: PlacesTab::Preview,
             places_scroll: UniformListScrollHandle::new(),
@@ -295,6 +302,7 @@ impl ToolsView {
         self.compare.reset();
         self.normalize = None;
         self.names = None;
+        self.transcriptions = None;
         self.places = None;
         self.history = None;
         self.history_outcome = None;
@@ -593,6 +601,7 @@ impl Render for ToolsView {
                 ToolId::NormalizeSources => self.render_normalize(info, cx),
                 ToolId::Geneanet => self.render_geneanet(info, cx),
                 ToolId::History => self.render_history(cx),
+                ToolId::Transcriptions => self.render_transcriptions(info, cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
                 ToolId::Browser => self.render_browser(info, window, cx),
