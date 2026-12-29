@@ -5,6 +5,7 @@
 //! The region of a person on a picture is the rectangle of their media reference, as in gramps/gui/editors/editmediaref.py.
 
 use std::path::{Path, PathBuf};
+use std::sync::{Mutex, PoisonError};
 
 use saga_calc::remotemedia::is_remote;
 use saga_db::file::{FileEnv, UnknownVariable, expand_media_path_full};
@@ -356,7 +357,7 @@ pub(crate) fn write_image(
     write_image_in(paths, &folder, title, extension, checksum, write)
 }
 
-/// Write an image into a folder of the media folder, named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number.
+/// Write an image into a folder of the media folder, named after its title. A file of that name is used when it is the same image (`checksum`); another image gets a number. One image at a time: a guest of a shared tree may send one while another is written here under the same name.
 pub(crate) fn write_image_in(
     paths: &MediaPaths,
     folder: &str,
@@ -373,6 +374,8 @@ pub(crate) fn write_image_in(
     // A file name holds 255 bytes at most.
     let title: String = title.chars().take(60).collect();
     let stem = record_image::safe_name(&title);
+    static WRITING: Mutex<()> = Mutex::new(());
+    let _one = WRITING.lock().unwrap_or_else(PoisonError::into_inner);
     let mut number = 1;
     loop {
         let name = match number {
