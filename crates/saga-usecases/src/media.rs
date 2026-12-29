@@ -671,16 +671,28 @@ pub fn valid_rectangle(coord: Option<[i32; 4]>) -> Option<[i32; 4]> {
     }
 }
 
-/// Save the region of a person's reference to a media (`ref_index` in their media list), or add a reference with that region when `ref_index` is `None`: one transaction "Edit Person (…)". A rectangle that is no region (`valid_rectangle`) clears it, as `EditMediaRef.save` does.
+/// Give the reference of a citation to a media the frame of its record, a Saga addition: the same as on the person's reference, it tells which of the frames of a person on the image is the one of this record.
+pub(crate) fn frame_record(citation: &mut Citation, media: &str, rect: Option<Rect>) {
+    let refs = citation.media_list_mut().iter_mut();
+    for media_ref in refs.filter(|r| r.r#ref.as_deref() == Some(media)) {
+        media_ref.set_rectangle(rect);
+    }
+}
+
+/// Save the region of a person's reference to a media (`ref_index` in their media list), or add a reference with that region when `ref_index` is `None`: one transaction "Edit Person (…)". A rectangle that is no region (`valid_rectangle`) clears it, as `EditMediaRef.save` does. `record` is the citation the frame is the one of; it takes the same region ([`frame_record`]), as those that had the former one do.
 pub fn save_region(
     db: &mut DbGeneric,
     person: &str,
     media: &str,
     ref_index: Option<usize>,
     rect: Option<Rect>,
+    record: Option<&str>,
 ) -> Saved {
     let mut person = db.get_person_from_handle(person).map_err(SaveError::Db)?;
     let rect = valid_rectangle(rect);
+    let former = ref_index
+        .and_then(|i| person.get_media_list().get(i))
+        .and_then(|r| valid_rectangle(r.get_rectangle()));
     match ref_index {
         Some(index) => {
             let Some(media_ref) = person
@@ -699,5 +711,30 @@ pub fn save_region(
             person.add_media_reference(media_ref);
         }
     }
-    edit::save_person(db, &mut person)
+    let mut framed: Vec<Citation> = db
+        .find_backlink_handles(media, Some(&["Citation"]))
+        .into_iter()
+        .filter_map(|(_, h)| db.get_citation_from_handle(&h).ok())
+        .filter(|c| {
+            let mut frames = c.media_list.iter();
+            c.handle.as_deref() == record
+                || former.is_some()
+                    && frames.any(|r| {
+                        r.r#ref.as_deref() == Some(media)
+                            && valid_rectangle(r.get_rectangle()) == former
+                    })
+        })
+        .collect();
+    if framed.is_empty() {
+        return edit::save_person(db, &mut person);
+    }
+    let msg = tr("Edit Person (%s)").replace("%s", &edit::person_name(&person));
+    db.with_txn(&msg, |db, trans| {
+        db.commit_person(&mut person, trans, None);
+        for citation in &mut framed {
+            frame_record(citation, media, rect);
+            db.commit_citation(citation, trans, None);
+        }
+        Ok(Some(msg.clone()))
+    })
 }

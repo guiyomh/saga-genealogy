@@ -34,7 +34,7 @@ Do this **before** you [download the images of records](records-and-media.md): i
 
 Saga used to keep the transcription with the image. When a view shows several records, nothing said which one the text was of. The tool puts it with its record. There is no hurry: a transcription not tidied still shows when you open the image, with the words "Not yet with a record".
 
-1. Open **Tools**, then **Tidy the transcriptions**. The list appears, and nothing changes yet.
+1. Open **Tools**, then **Tidy the transcriptions**, and click **Preview**. The list appears, and nothing changes yet.
 2. When the image has one record only, it is chosen already. When it has several, choose the one the text is of.
 3. Click **Tidy those chosen**.
 

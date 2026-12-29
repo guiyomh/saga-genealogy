@@ -66,7 +66,7 @@ impl ToolsView {
                     .child(
                         button(
                             "transcriptions-search",
-                            tr("Search"),
+                            tr("Preview"),
                             self.transcriptions.is_none(),
                         )
                         .flex_none()

@@ -49,6 +49,11 @@ impl DocumentView {
         );
         match (region, self.drawing.take()) {
             (Some(rect), Some(target)) => {
+                let record = match target {
+                    DrawTarget::Frame(i) => self.document.citations.get(i),
+                    _ => None,
+                };
+                let record = record.map(|c| c.handle.clone());
                 let (person, ref_index) = match target {
                     DrawTarget::Record => {
                         if let Some(reading) = &self.reading {
@@ -73,6 +78,7 @@ impl DocumentView {
                     person,
                     ref_index,
                     rect,
+                    record,
                 });
             }
             (None, drawing) => {

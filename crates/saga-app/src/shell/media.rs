@@ -226,6 +226,7 @@ impl Workspace {
                 person,
                 ref_index,
                 rect,
+                record,
             } => {
                 let Some(tree) = &mut self.tree else {
                     return;
@@ -243,6 +244,7 @@ impl Workspace {
                     &media,
                     *ref_index,
                     Some(*rect),
+                    record.as_deref(),
                 );
                 self.saved(result, window, cx);
             }

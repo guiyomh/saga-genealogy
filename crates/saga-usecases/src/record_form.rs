@@ -20,7 +20,7 @@ use saga_model::sagatype::SagaType;
 use crate::edit::SaveError;
 use crate::event_form::{NewCitation, write_citation};
 use crate::i18n::tr;
-use crate::media::{RecordFile, RecordFiles, refer, refer_all, valid_rectangle};
+use crate::media::{RecordFile, RecordFiles, frame_record, refer, refer_all, valid_rectangle};
 
 /// The event a record proves.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -148,6 +148,11 @@ pub fn add(
             RecordImages::Tree(media) => media.clone(),
         };
         refer_all(&mut citation, media.clone());
+        if let Some((index, rect)) = form.frame
+            && let Some(media) = media.get(index)
+        {
+            frame_record(&mut citation, media, valid_rectangle(Some(rect)));
+        }
         if !form.note.trim().is_empty() {
             let note = db.add_note(&mut Note::new(form.note.trim()), trans, true)?;
             citation.note_list.push(note);

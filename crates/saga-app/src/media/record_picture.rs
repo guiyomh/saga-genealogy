@@ -425,6 +425,7 @@ impl RecordPicture {
                             .px_2()
                             .rounded(px(5.))
                             .text_size(px(11.))
+                            .whitespace_nowrap()
                             .bg(rgb(OTHER))
                             .text_color(rgb(0xffffff))
                             .child(name.clone()),

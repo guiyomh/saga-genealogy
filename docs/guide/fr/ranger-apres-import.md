@@ -34,7 +34,7 @@ Faites ce rangement **avant** de [télécharger les images des actes](actes-et-m
 
 Avant, Saga gardait la transcription avec l'image. Quand une vue montre plusieurs actes, on ne savait pas duquel était le texte. L'outil le rattache à son acte. Rien ne presse : une transcription non rangée reste visible en ouvrant l'image, avec la mention « Pas encore rattachée à un acte ».
 
-1. Ouvrez **Outils**, puis **Ranger les transcriptions**. La liste s'affiche, et rien ne change encore.
+1. Ouvrez **Outils**, puis **Ranger les transcriptions**, et cliquez sur **Aperçu**. La liste s'affiche, et rien ne change encore.
 2. Quand l'image n'a qu'un acte, il est déjà choisi. Quand elle en a plusieurs, choisissez celui que le texte transcrit.
 3. Cliquez sur **Ranger celles choisies**.
 

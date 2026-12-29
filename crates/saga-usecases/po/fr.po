@@ -9135,8 +9135,8 @@ msgid "The person or the event is not in the tree any more."
 msgstr "La personne ou l'évènement n'est plus dans l'arbre."
 
 #. Saga: adding a record on one screen
-msgid "Record saved: %(event)s, %(person)s."
-msgstr "Enregistré : %(event)s, %(person)s."
+msgid "Record saved: %(event)s, %(person)s"
+msgstr "Enregistré : %(event)s, %(person)s"
 
 #. Saga: adding a record on one screen
 msgid "This image is in the tree already. Saga uses it again: it was not added a second time."

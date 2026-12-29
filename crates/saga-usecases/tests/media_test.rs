@@ -95,7 +95,7 @@ fn a_file_the_tree_has_is_used_again() {
                 .map(|r| r.r#ref.clone().unwrap())
                 .collect()
         };
-        assert_eq!(of_person(&db), [handle.clone()]);
+        assert_eq!(of_person(&db), std::slice::from_ref(&handle));
         assert_eq!(
             media::add_person_files(&mut db, &person, &files).unwrap(),
             None
@@ -234,16 +234,24 @@ fn save_a_region() {
     let list = |db: &DbGeneric| db.get_person_from_handle(&handle).unwrap().media_list;
 
     let region = Some([10, 20, 30, 40]);
-    let message = media::save_region(&mut db, &handle, &media, Some(0), region).unwrap();
+    let message = media::save_region(&mut db, &handle, &media, Some(0), region, None).unwrap();
     assert!(message.unwrap().starts_with("Edit Person"));
     assert_eq!(list(&db)[0].rect, region);
-    media::save_region(&mut db, &handle, &media, Some(0), Some([0, 0, 100, 100])).unwrap();
+    media::save_region(
+        &mut db,
+        &handle,
+        &media,
+        Some(0),
+        Some([0, 0, 100, 100]),
+        None,
+    )
+    .unwrap();
     assert_eq!(list(&db)[0].rect, None);
     // Another media at that index: nothing is saved.
-    let other = media::save_region(&mut db, &handle, "other", Some(0), region).unwrap();
+    let other = media::save_region(&mut db, &handle, "other", Some(0), region, None).unwrap();
     assert_eq!(other, None);
 
-    media::save_region(&mut db, &handle, &media, None, region).unwrap();
+    media::save_region(&mut db, &handle, &media, None, region, None).unwrap();
     assert_eq!(list(&db).len(), count + 1);
     assert_eq!(list(&db)[count].rect, region);
     assert!(db.undo().unwrap());

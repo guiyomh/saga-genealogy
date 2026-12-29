@@ -788,7 +788,9 @@ async fn a_citation_shows_the_images_of_its_record(cx: &mut TestAppContext) {
     });
     let keep = |cx: &mut VisualTestContext, name: &str| {
         let mut bytes = std::io::Cursor::new(Vec::new());
-        image::DynamicImage::new_rgb8(40, 20)
+        // Two different images: the same one would be used again.
+        let width = 40 + u32::try_from(name.len()).unwrap();
+        image::DynamicImage::new_rgb8(width, 20)
             .write_to(&mut bytes, image::ImageFormat::Png)
             .unwrap();
         let image = RecordImage {

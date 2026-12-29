@@ -10,6 +10,7 @@ use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use image::{Rgb, RgbImage};
 use saga_app::media::add_record::model::Images;
 use saga_app::media::add_record::view::{AddRecord, Step};
+use saga_app::media::document::Document;
 use saga_app::media::document_view::{DocumentEvent, DocumentView, DrawTarget};
 use saga_app::media::reading::ReadingEvent;
 use saga_app::media::record_picture::PictureEvent;
@@ -17,12 +18,15 @@ use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_app::tools::model::ToolId;
 use saga_app::tools::steps::ToolRequest;
+use saga_calc::tool::normalizesources::Wording;
 use saga_calc::tool::recordimage::{ImageError, RecordImage};
 use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;
+use saga_model::eventtype::EventType;
 use saga_model::mediabase::MediaBase;
 use saga_usecases::edit;
-use saga_usecases::media::add_citation_files;
+use saga_usecases::media::{MediaPaths, RecordFile, add_citation_files, save_region};
+use saga_usecases::record_form::{RecordEvent, RecordForm, RecordImages, RecordSource, add};
 use saga_usecases::transcription::{Holder, keep, of_citation, records_on, transcript};
 
 fn image_file(dir: &TempDir, name: &str, width: u32) -> PathBuf {
@@ -324,7 +328,7 @@ fn two_records(db: &mut DbGeneric, file: &Path) -> (String, [String; 2]) {
             Ok::<_, saga_db::generic::DbError>(())
         })
         .unwrap();
-        saga_usecases::media::save_region(db, person, &image, None, Some(rect)).unwrap();
+        save_region(db, person, &image, None, Some(rect), None).unwrap();
     }
     (image, made)
 }
@@ -425,6 +429,48 @@ async fn the_records_of_an_image(cx: &mut TestAppContext) {
         assert!(!source.is_empty());
         assert_eq!((place.as_str(), number.as_str()), ("page 3", ""));
     });
+}
+
+/// Someone with two records on one view, the second with the smaller number: each keeps its own frame, on the image and on the sheet, and a frame drawn again stays with its record.
+#[test]
+fn two_records_of_one_person() {
+    let dir = TempDir::new("one-person");
+    let file = image_file(&dir, "register.png", 200);
+    let mut db = common::example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let [(person, birth), _] = people(&db);
+    let mut form = RecordForm {
+        person: person.clone(),
+        event: RecordEvent::Known(birth.clone()),
+        source: RecordSource::Title("Register of Valbrune".to_owned()),
+        link: None,
+        page: "page 3, record no. 8".to_owned(),
+        confidence: Citation::CONF_NORMAL,
+        note: String::new(),
+        images: RecordImages::Files(vec![RecordFile::Chosen(file)]),
+        frame: Some((0, [50, 0, 100, 30])),
+    };
+    let first = add(&mut db, &form, &Wording::default()).unwrap().unwrap();
+    let image = first.media[0].clone();
+    form.images = RecordImages::Tree(first.media);
+    form.event = RecordEvent::New(EventType::BAPTISM);
+    form.page = "page 3, record no. 3".to_owned();
+    form.frame = Some((0, [0, 40, 50, 60]));
+    let second = add(&mut db, &form, &Wording::default()).unwrap().unwrap();
+    let frame = |db: &DbGeneric, record: &str| {
+        let document = Document::build(db, &MediaPaths::of(db), &image).unwrap();
+        let at = document.records().find(|(_, c, _)| c.handle == record);
+        let framed = &document.people[document.frame_of(at.unwrap().0).unwrap()];
+        (framed.ref_index, framed.rect.unwrap())
+    };
+    assert_eq!(frame(&db, &first.citation).1, [50, 0, 100, 30]);
+    let (index, rect) = frame(&db, &second.citation);
+    assert_eq!(rect, [0, 40, 50, 60]);
+    // The frame is drawn again from the list of the people.
+    let wider = [0, 40, 50, 70];
+    save_region(&mut db, &person, &image, Some(index), Some(wider), None).unwrap();
+    assert_eq!(frame(&db, &second.citation), (index, wider));
+    assert_eq!(frame(&db, &first.citation).1, [50, 0, 100, 30]);
 }
 
 /// The old transcriptions: listed first, moved where the user says after a copy of the tree, and all back with Undo.

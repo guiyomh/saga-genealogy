@@ -374,7 +374,6 @@ impl AddRecord {
             self.place
                 .update(cx, |s, cx| s.set_value(place, window, cx));
         }
-        self.reused = true;
         let preview = Preview::of(known.file.into_iter().collect());
         self.show(Images::Tree(vec![media]), preview, known.frames, window, cx);
     }
@@ -428,6 +427,7 @@ impl AddRecord {
             Some([media]) => {
                 let media = media.clone();
                 self.choose_tree_image(&media, window, cx);
+                self.reused = true;
             }
             Some(media @ [_, ..]) => {
                 self.reused = true;

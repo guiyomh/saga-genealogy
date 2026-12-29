@@ -61,11 +61,12 @@ pub enum DocumentEvent {
     OpenPerson(Handle),
     /// Open an object of the panel: a citation, what it proves, or another object that uses the document.
     Open(ObjKey, Handle),
-    /// Save a person's region: on their reference at `ref_index`, or on a new reference.
+    /// Save a person's region: on their reference at `ref_index`, or on a new reference; and on the citation `record`, when it is the frame of that record.
     SaveRegion {
         person: Handle,
         ref_index: Option<usize>,
         rect: Rect,
+        record: Option<Handle>,
     },
     /// Edit the transcription note.
     EditNote(Handle),
@@ -266,15 +267,15 @@ impl DocumentView {
         if kept || !same {
             self.reading = None;
         }
+        // The frame selected stays so: a change may put its person in another place of the list.
+        let selected = self.selected.and_then(|i| self.document.people.get(i));
+        self.selected = selected.and_then(|p| {
+            let mut people = document.people.iter();
+            people.position(|q| q.person.handle == p.person.handle && q.ref_index == p.ref_index)
+        });
         self.document = document;
         self.drawing = None;
         self.drag = None;
-        if self
-            .selected
-            .is_some_and(|i| i >= self.document.people.len())
-        {
-            self.selected = None;
-        }
         if !same {
             self.scale = None;
             self.pan = Point::default();

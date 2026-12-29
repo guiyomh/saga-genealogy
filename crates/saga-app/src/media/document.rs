@@ -167,13 +167,15 @@ pub struct DocRecord {
     pub page: recordnumber::Page,
     /// The people it names.
     pub people: Vec<Handle>,
+    /// Its frame, on the reference of its citation to the image.
+    pub frame: Option<Rect>,
     /// Its transcription: the note and its text.
     pub transcription: Option<(Handle, String)>,
     /// What the tree knows of it, for the reading of the handwriting.
     pub known: Known,
 }
 
-fn record(db: &DbGeneric, handle: &str) -> Option<DocRecord> {
+fn record(db: &DbGeneric, handle: &str, media: &str) -> Option<DocRecord> {
     let citation = db.get_citation_from_handle(handle).ok()?;
     let subjects = subjects(db, handle);
     let mut people: Vec<Handle> = Vec::new();
@@ -185,6 +187,12 @@ fn record(db: &DbGeneric, handle: &str) -> Option<DocRecord> {
     Some(DocRecord {
         title: record_title(&subjects).unwrap_or_else(|| tr("Record")),
         page: recordnumber::split(&citation.page),
+        frame: {
+            let mut on_media = citation.media_list.iter();
+            on_media
+                .find(|r| r.r#ref.as_deref() == Some(media))
+                .and_then(|r| valid_rectangle(r.get_rectangle()))
+        },
         written: citation.page,
         people,
         transcription: of_citation(db, handle)
@@ -234,19 +242,30 @@ impl Document {
         citations.filter_map(|(i, c)| Some((i, c, c.record.as_ref()?)))
     }
 
-    /// Whose frame is the one of the record at `citation`: the place in [`Document::people`]. The people of a record tell its frames; someone named by two records of the image has a frame for each, in the order of the records.
+    /// Whose frame is the one of the record at `citation`: the place in [`Document::people`]. The citation says it (`saga_usecases::media::save_region`); without that, it is one of the frames of its people that no record has, someone named by two such records having a frame for each, in the order of the records.
     pub fn frame_of(&self, citation: usize) -> Option<usize> {
         let record = self.citations.get(citation)?.record.as_ref()?;
+        let of = |record: &DocRecord| {
+            let frame = record.frame?;
+            self.people.iter().position(|p| {
+                p.rect == Some(frame) && p.cards().any(|c| record.people.contains(&c.handle))
+            })
+        };
+        if let Some(own) = of(record) {
+            return Some(own);
+        }
+        let taken: Vec<usize> = self.records().filter_map(|(_, _, r)| of(r)).collect();
         record.people.iter().find_map(|person| {
             let rank = self
                 .records()
                 .take_while(|(i, _, _)| *i < citation)
-                .filter(|(_, _, r)| r.people.contains(person))
+                .filter(|(_, _, r)| r.people.contains(person) && of(r).is_none())
                 .count();
-            let framed =
-                self.people.iter().enumerate().filter(|(_, p)| {
-                    p.rect.is_some() && p.cards().any(|card| card.handle == *person)
-                });
+            let framed = self.people.iter().enumerate().filter(|(i, p)| {
+                p.rect.is_some()
+                    && !taken.contains(i)
+                    && p.cards().any(|card| card.handle == *person)
+            });
             framed.map(|(i, _)| i).nth(rank)
         })
     }
@@ -327,20 +346,20 @@ impl Document {
         citation_handles.sort_by_key(|h| records.iter().position(|r| r == h).unwrap_or(usize::MAX));
         let citations = citation_handles
             .iter()
-            .filter_map(|handle| {
+            .filter_map(|cited| {
                 Some(DocCitation {
                     record: records
-                        .contains(handle)
-                        .then(|| record(db, handle))
+                        .contains(cited)
+                        .then(|| record(db, cited, handle))
                         .flatten(),
-                    handle: handle.clone(),
+                    handle: cited.clone(),
                     saga_id: db
-                        .get_citation_from_handle(handle)
+                        .get_citation_from_handle(cited)
                         .ok()?
                         .saga_id
                         .unwrap_or_default(),
-                    line: citations(db, std::slice::from_ref(handle)).pop()?,
-                    subjects: subjects(db, handle)
+                    line: citations(db, std::slice::from_ref(cited)).pop()?,
+                    subjects: subjects(db, cited)
                         .iter()
                         .filter_map(subject_card)
                         .collect(),

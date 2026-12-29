@@ -218,7 +218,7 @@ impl Workspace {
         match next {
             Some(next) if request.again => self.open_add_record(next, window, cx),
             next => {
-                let text = tr("Record saved: %(event)s, %(person)s.")
+                let text = tr("Record saved: %(event)s, %(person)s")
                     .replace("%(event)s", &event)
                     .replace("%(person)s", &who);
                 self.show_record_toast(text, next, cx);
@@ -288,7 +288,7 @@ impl Workspace {
                     )
                 }))
                 .child(
-                    act("record-toast-undo", gramps("Undo"))
+                    act("record-toast-undo", tr("Undo"))
                         .on_click(cx.listener(|this, _, window, cx| this.undo(window, cx))),
                 )
                 .into_any_element(),
