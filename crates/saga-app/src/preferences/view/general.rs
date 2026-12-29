@@ -150,7 +150,7 @@ impl Preferences {
 
     /// The new versions of Saga (`crate::shell::updates`): a Saga addition.
     fn render_updates(&self, cx: &mut Context<Self>) -> impl IntoElement {
-        let daily = update_check() == UpdateCheck::Daily;
+        let automatic = update_check() == UpdateCheck::Automatic;
         let last = match update_last_check() {
             0 => tr("Never checked"),
             time => tr("Last check: %s").replace("%s", &saga_date::datehandler::format_time(time)),
@@ -162,11 +162,11 @@ impl Preferences {
             .child(
                 check(
                     "pref-updates".into(),
-                    tr("Check once a day, at the start"),
-                    daily,
+                    tr("Check at each start, then once a day"),
+                    automatic,
                 )
                 .on_click(cx.listener(move |_, _, _, cx| {
-                    cx.emit(PreferencesEvent::CheckUpdates(!daily));
+                    cx.emit(PreferencesEvent::CheckUpdates(!automatic));
                     cx.notify();
                 })),
             )

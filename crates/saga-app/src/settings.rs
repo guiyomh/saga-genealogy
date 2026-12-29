@@ -246,18 +246,19 @@ pub fn set_sheet_todo_open(open: bool) {
     }
 }
 
-/// Whether Saga looks for a new version at the start (`crate::shell::updates`).
+/// Whether Saga looks for new versions by itself (`crate::shell::updates`).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum UpdateCheck {
     /// The user was not asked yet: it does not.
     NotAsked,
-    Daily,
+    /// At each start, then once a day while Saga stays open.
+    Automatic,
     Never,
 }
 
 pub fn update_check() -> UpdateCheck {
     match own_text("updates.check").as_str() {
-        "daily" => UpdateCheck::Daily,
+        "daily" => UpdateCheck::Automatic,
         "never" => UpdateCheck::Never,
         _ => UpdateCheck::NotAsked,
     }
@@ -268,7 +269,8 @@ pub fn set_update_check(check: UpdateCheck) {
         "updates.check",
         match check {
             UpdateCheck::NotAsked => "",
-            UpdateCheck::Daily => "daily",
+            // The word of the first versions that looked, once a day only.
+            UpdateCheck::Automatic => "daily",
             UpdateCheck::Never => "never",
         }
         .into(),
@@ -290,7 +292,7 @@ pub fn update_known() -> String {
     own_text("updates.known")
 }
 
-/// What a search found, at `time`: a start the same day announces it without asking again.
+/// What a search found, at `time`: the next start announces it at once, before GitHub answers.
 pub fn set_update_found(version: &str, time: i64) {
     set_own(&[
         ("updates.known", version.into()),

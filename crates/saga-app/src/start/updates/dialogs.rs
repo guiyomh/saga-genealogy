@@ -28,18 +28,18 @@ pub(crate) struct Actions {
 /// The text of the windows, a little lighter than the titles.
 const TEXT: u32 = 0x3d474f;
 
-/// Draw `dialog`; `daily` is the box "once a day" with what it says, `height` the height of the window.
+/// Draw `dialog`; `automatic` is the box of the searches Saga makes by itself, `height` the height of the window.
 pub(crate) fn render(
     dialog: &UpdateDialog,
     current: &Version,
     system: Option<System>,
-    daily: AnyElement,
+    automatic: AnyElement,
     height: f32,
     actions: Actions,
 ) -> AnyElement {
     match dialog {
         UpdateDialog::Searching => searching(actions),
-        UpdateDialog::UpToDate => up_to_date(current, daily, actions),
+        UpdateDialog::UpToDate => up_to_date(current, automatic, actions),
         UpdateDialog::News(releases) => news(releases, current, system, height, actions),
         UpdateDialog::Install(package, system) => install(package, *system, actions),
         UpdateDialog::Failed(error) => failed(error, actions),
@@ -117,12 +117,12 @@ fn searching(actions: Actions) -> AnyElement {
     frame("update-searching", text, Role::Dialog, 420., content).into_any_element()
 }
 
-fn up_to_date(current: &Version, daily: AnyElement, actions: Actions) -> AnyElement {
+fn up_to_date(current: &Version, automatic: AnyElement, actions: Actions) -> AnyElement {
     let text = tr("Saga is up to date");
     let under = tr("Version %s is the latest.").replace("%s", &current.to_string());
     let content = body()
         .child(with_logo(text.clone(), under))
-        .child(daily)
+        .child(automatic)
         .child(foot(
             link("update-changelog", tr("What each version changes ↗"))
                 .debug_selector(|| "update-changelog".to_owned())

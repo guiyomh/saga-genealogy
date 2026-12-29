@@ -101,8 +101,8 @@ impl Workspace {
                 cx.notify();
                 return;
             }
-            PreferencesEvent::CheckUpdates(daily) => {
-                self.check_updates_daily(daily, cx);
+            PreferencesEvent::CheckUpdates(automatic) => {
+                self.check_updates_automatically(automatic, cx);
                 return;
             }
             PreferencesEvent::SearchUpdates => {

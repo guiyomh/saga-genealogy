@@ -1,7 +1,10 @@
 //! The new versions of Saga in the main window: when it looks for them, the notice above the foot of the rail, and its windows (`crate::start::updates`).
 //!
+//! Once agreed to, GitHub is asked at each start, while the splash screen is shown, then once a day while Saga stays open.
+//!
 //! Nothing is asked of GitHub before the user says so: by the menu, or by answering yes, once, to the question of the rail.
 
+use std::sync::mpsc::{Receiver, channel};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use gpui::ClipboardItem;
@@ -17,7 +20,44 @@ use crate::start::updates::model::{self, UpdateDialog};
 use crate::ui::picture::icon;
 
 /// What gives the versions that are out: GitHub, or a test's own.
-pub type Fetch = Arc<dyn Fn() -> Result<Vec<Release>, ReleasesError> + Send + Sync>;
+pub type Fetch = Arc<dyn Fn() -> Found + Send + Sync>;
+
+/// The versions that are out, or why they are not known.
+pub type Found = Result<Vec<Release>, ReleasesError>;
+
+/// Ask for the versions as soon as Saga starts, on a background thread, if the user agreed to it. The main window takes the answer ([`Workspace::updates_at_start`]).
+pub fn ask_at_start() -> Option<Receiver<Found>> {
+    (stored::update_check() == UpdateCheck::Automatic)
+        .then(|| crate::background::thread(saga_net::releases::fetch))
+}
+
+/// The step of the splash screen before the tree opens: wait for `answer`, `longest` at most, show with `status` what it says and leave it `pause` to be read. The receiver given back has the answer, or still waits for it; a failure is not shown and holds nothing. Blocking: run it on a background thread.
+pub fn wait_at_start(
+    answer: Receiver<Found>,
+    longest: Duration,
+    pause: Duration,
+    status: impl Fn(String),
+) -> Receiver<Found> {
+    status(tr("Looking for a new version…"));
+    let Ok(found) = answer.recv_timeout(longest) else {
+        return answer;
+    };
+    if let Ok(releases) = &found {
+        let current = model::current();
+        let news = releases.iter().find(|release| release.version > current);
+        status(match news {
+            Some(news) => tr("Saga %s is available").replace("%s", &news.version.to_string()),
+            None => tr("Saga is up to date"),
+        });
+        std::thread::sleep(pause);
+    }
+    let (tx, answer) = channel();
+    let _ = tx.send(found);
+    answer
+}
+
+/// How often a window that stays open looks whether a search is due. Shorter than the time between two searches: a computer asleep does not count its hours, and a search that failed is tried again.
+const LOOK: Duration = Duration::from_secs(3600);
 
 /// What the window knows of the new versions.
 pub struct Updates {
@@ -31,8 +71,10 @@ pub struct Updates {
     hidden: Option<Version>,
     /// The question of the first start is in the rail.
     asking: bool,
-    /// The number of the last search started: only its answer goes into the window that waits.
+    /// The number of the last search started: only its answer counts.
     search: usize,
+    /// The searches of a window that stays open.
+    later: Option<gpui::Task<()>>,
 }
 
 impl Default for Updates {
@@ -44,6 +86,7 @@ impl Default for Updates {
             hidden: None,
             asking: false,
             search: 0,
+            later: None,
         }
     }
 }
@@ -77,32 +120,53 @@ fn now() -> i64 {
 const TALL: f32 = 900.;
 
 impl Workspace {
-    /// At the start: announce the version found earlier, then look for a new one if the user agreed to it, or ask them.
-    pub fn updates_at_start(&mut self, cx: &mut Context<Self>) {
+    /// At the start: announce the version found earlier, then look for a new one if the user agreed to it, or ask them. `started` is the search that [`ask_at_start`] began.
+    pub fn updates_at_start(&mut self, started: Option<Receiver<Found>>, cx: &mut Context<Self>) {
         let version = |text: String| Version::parse(&text);
         self.updates.known =
             version(stored::update_known()).filter(|known| *known > self.updates.current);
         self.updates.hidden = version(stored::update_hidden());
         match stored::update_check() {
             UpdateCheck::NotAsked => self.updates.asking = true,
-            UpdateCheck::Daily if model::is_due(stored::update_last_check(), now()) => {
-                self.search_updates(cx)
-            }
-            UpdateCheck::Daily | UpdateCheck::Never => {}
+            UpdateCheck::Automatic => match started {
+                Some(answer) => self.wait_for_updates(answer, cx),
+                None => self.search_updates(cx),
+            },
+            UpdateCheck::Never => {}
         }
+        self.updates.later = Some(cx.spawn(async move |this, cx| {
+            loop {
+                cx.background_executor().timer(LOOK).await;
+                if this.update(cx, |this, cx| this.updates_later(cx)).is_err() {
+                    return;
+                }
+            }
+        }));
         cx.notify();
     }
 
+    /// Look for a new version once a day while Saga stays open.
+    fn updates_later(&mut self, cx: &mut Context<Self>) {
+        // The user's own search, whose window waits for its answer, is not replaced.
+        let searching = self.dialog(cx) == Some(Dialog::Update(UpdateDialog::Searching));
+        if stored::update_check() == UpdateCheck::Automatic
+            && model::is_due(stored::update_last_check(), now())
+            && !searching
+        {
+            self.search_updates(cx);
+        }
+    }
+
     /// The answer to the question of the rail, or the box of the preferences. A yes looks for a new version at once.
-    pub fn check_updates_daily(&mut self, daily: bool, cx: &mut Context<Self>) {
+    pub fn check_updates_automatically(&mut self, automatic: bool, cx: &mut Context<Self>) {
         let first = self.updates.asking;
         self.updates.asking = false;
-        stored::set_update_check(if daily {
-            UpdateCheck::Daily
+        stored::set_update_check(if automatic {
+            UpdateCheck::Automatic
         } else {
             UpdateCheck::Never
         });
-        if daily && first {
+        if automatic && first {
             self.search_updates(cx);
         }
         cx.notify();
@@ -116,10 +180,13 @@ impl Workspace {
 
     /// Ask for the versions on a background thread. The answer goes into the window that waits for it, if there is one; a search of the start says nothing when it fails.
     fn search_updates(&mut self, cx: &mut Context<Self>) {
+        let fetch = self.updates.fetch.clone();
+        self.wait_for_updates(crate::background::thread(move || fetch()), cx);
+    }
+
+    fn wait_for_updates(&mut self, rx: Receiver<Found>, cx: &mut Context<Self>) {
         self.updates.search += 1;
         let search = self.updates.search;
-        let fetch = self.updates.fetch.clone();
-        let rx = crate::background::thread(move || fetch());
         cx.spawn(async move |this, cx| {
             let every = Duration::from_millis(50);
             let Some(answer) = crate::background::answer(&rx, every, cx, |_| {}).await else {
@@ -130,14 +197,12 @@ impl Workspace {
         .detach();
     }
 
-    fn updates_found(
-        &mut self,
-        search: usize,
-        answer: Result<Vec<Release>, ReleasesError>,
-        cx: &mut Context<Self>,
-    ) {
-        let waiting = search == self.updates.search
-            && self.dialog(cx) == Some(Dialog::Update(UpdateDialog::Searching));
+    fn updates_found(&mut self, search: usize, answer: Found, cx: &mut Context<Self>) {
+        // A later search was started: its answer is the one that counts.
+        if search != self.updates.search {
+            return;
+        }
+        let waiting = self.dialog(cx) == Some(Dialog::Update(UpdateDialog::Searching));
         let found = match answer {
             Ok(releases) => {
                 let news = newer(releases, &self.updates.current);
@@ -196,13 +261,15 @@ impl Workspace {
         dialog: &UpdateDialog,
         cx: &mut Context<Self>,
     ) -> AnyElement {
-        let daily = stored::update_check() == UpdateCheck::Daily;
-        let once_a_day = check(
-            "update-daily".to_owned(),
-            tr("Check once a day, at the start"),
-            daily,
+        let automatic = stored::update_check() == UpdateCheck::Automatic;
+        let at_start = check(
+            "update-automatic".to_owned(),
+            tr("Check at each start, then once a day"),
+            automatic,
         )
-        .on_click(cx.listener(move |this, _, _, cx| this.check_updates_daily(!daily, cx)))
+        .on_click(
+            cx.listener(move |this, _, _, cx| this.check_updates_automatically(!automatic, cx)),
+        )
         .into_any_element();
         let command = match dialog {
             UpdateDialog::Install(package, system) => model::steps(*system, &package.name)
@@ -227,7 +294,7 @@ impl Workspace {
             dialog,
             &self.updates.current,
             model::system(),
-            once_a_day,
+            at_start,
             self.viewport_height,
             actions,
         )
@@ -382,7 +449,7 @@ impl Workspace {
                     .line_height(px(16.))
                     .text_color(rgb(theme::MUTED))
                     .child(tr(
-                        "Saga asks GitHub once a day. Nothing of your tree is sent.",
+                        "Saga asks GitHub at each start, then once a day. Nothing of your tree is sent.",
                     )),
             )
             .child(
@@ -393,14 +460,14 @@ impl Workspace {
                         notice_button("update-yes", tr("Yes"), true)
                             .flex_1()
                             .on_click(
-                                cx.listener(|this, _, _, cx| this.check_updates_daily(true, cx)),
+                                cx.listener(|this, _, _, cx| this.check_updates_automatically(true, cx)),
                             ),
                     )
                     .child(
                         notice_button("update-no", tr("No"), false)
                             .flex_1()
                             .on_click(
-                                cx.listener(|this, _, _, cx| this.check_updates_daily(false, cx)),
+                                cx.listener(|this, _, _, cx| this.check_updates_automatically(false, cx)),
                             ),
                     ),
             )
