@@ -53,7 +53,7 @@ Under the name, **+ Tag** files the person under a word of your choice ("To chec
 - **Take off**, beside an occupation, another name, a source, a note or an attribute, removes the line; **Delete** erases a birth, a baptism or a burial. For a death, choose **No known death**.
 - **Public** or **Private**, at the bottom of the page: a private record is left out of an export without private data.
 
-On the right, **On this page** shows what is sourced, what is still to be sourced and what is empty; a click leads to that part. Nothing enters the tree before **Save**. **Back to the sheet** keeps what you wrote as long as the tree stays open: click **Edit** again to find it.
+On the right, **On this page** shows what is sourced, what is still to be sourced and what is empty; a click leads to that part. Nothing enters the tree before **Save**. If you leave the page with **Back to the sheet** or **Cancel** and have made changes, Saga asks whether to save them. If you go elsewhere, to another sheet or another section, it tells you that they are not saved and keeps them as long as the tree stays open: click **Edit** again to find them. The page of a family does the same.
 
 ## Add another event
 
