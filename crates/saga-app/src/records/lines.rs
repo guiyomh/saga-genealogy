@@ -1,12 +1,12 @@
 //! What the pages say of an event, a citation or a media object, one line each, without GPUI.
 
 use saga_calc::ReadDb;
-use saga_model::SagaType;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
 use saga_model::eventbase::EventBase;
 use saga_model::mediaref::MediaRef;
+use saga_usecases::citation_links;
 use saga_usecases::labels::place_of;
 use saga_usecases::media::valid_rectangle;
 
@@ -67,12 +67,7 @@ pub(crate) fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine
                 (false, true) => source,
                 (true, _) => page.clone(),
             };
-            let links = citation
-                .note_list
-                .iter()
-                .filter_map(|h| db.get_note_from_handle(h).ok())
-                .flat_map(|note| note_links(&note))
-                .collect();
+            let links = citation_links::of(db, &citation);
             CitationLine {
                 text,
                 confidence: citation.get_confidence_level(),
@@ -80,33 +75,6 @@ pub(crate) fn citations(db: &dyn ReadDb, handles: &[Handle]) -> Vec<CitationLine
             }
         })
         .collect()
-}
-
-/// The web addresses a note's `LINK` tags point to: their value, or else the text they cover.
-pub fn note_links(note: &saga_model::note::Note) -> Vec<String> {
-    use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
-    let chars: Vec<char> = note.text.string.chars().collect();
-    let mut links = Vec::new();
-    for tag in &note.text.tags {
-        if tag.name.value() != StyledTextTagType::LINK {
-            continue;
-        }
-        for &(start, end) in &tag.ranges {
-            let link = match &tag.value {
-                Some(StyleValue::Str(value)) if !value.is_empty() => value.clone(),
-                _ => chars
-                    .get(start.max(0) as usize..(end.max(0) as usize).min(chars.len()))
-                    .map(|c| c.iter().collect())
-                    .unwrap_or_default(),
-            };
-            if (link.starts_with("http://") || link.starts_with("https://"))
-                && !links.contains(&link)
-            {
-                links.push(link);
-            }
-        }
-    }
-    links
 }
 
 /// An event as the sheet shows it, for `person` with `role`.

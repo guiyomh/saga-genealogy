@@ -23,7 +23,7 @@ pub fn links(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<S
         .note_list
         .iter()
         .filter_map(|h| db.get_note_from_handle(h).ok())
-        .flat_map(|note| crate::records::lines::note_links(&note))
+        .flat_map(|note| saga_usecases::citation_links::note_links(&note))
         .collect()
 }
 
