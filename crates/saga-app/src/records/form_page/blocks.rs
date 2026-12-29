@@ -283,33 +283,37 @@ pub(crate) fn render_sources<P: EventPage>(
                 move |this, _, cx| this.open_citation(edited.clone(), cx),
             )
         });
-        list = list.child(
-            source_card(citation.title.clone(), citation.page.clone())
-                .children(
-                    citation
-                        .link
-                        .as_ref()
-                        .map(|url| open_link(format!("{key}-open-{i}"), url)),
-                )
-                .children(edit)
-                .child(action(
-                    format!("{key}-source-off-{i}"),
-                    tr("Take off"),
-                    cx,
-                    move |this, _, cx| {
-                        this.blocks_mut()[index]
-                            .citations
-                            .retain(|c| c.handle != handle);
-                        cx.notify();
-                    },
-                )),
+        let open = citation
+            .link
+            .as_ref()
+            .map(|url| open_link(format!("{key}-open-{i}"), url).into_any_element());
+        let off = action(
+            format!("{key}-source-off-{i}"),
+            tr("Take off"),
+            cx,
+            move |this, _, cx| {
+                this.blocks_mut()[index]
+                    .citations
+                    .retain(|c| c.handle != handle);
+                cx.notify();
+            },
         );
+        let actions = open
+            .into_iter()
+            .chain(edit.map(IntoElement::into_any_element))
+            .chain([off.into_any_element()])
+            .collect();
+        list = list.child(source_card(
+            citation.title.clone(),
+            citation.page.clone(),
+            actions,
+        ));
         let id = format!("{key}-source-{i}");
         list = list.children(render_media(&id, index, Some(&citation.handle), block, cx));
     }
     list = list.children(render_media(&key, index, None, block, cx));
     for (i, new) in block.new_sources.iter().enumerate() {
-        let card = match &new.source {
+        let (title, under, first) = match &new.source {
             NewSource::Link { url, shown } => {
                 // The register the tree already has is named as it is there.
                 let register = shown
@@ -329,17 +333,19 @@ pub(crate) fn render_sources<P: EventPage>(
                 } else {
                     under.join(" · ")
                 };
-                source_card(shown.site.clone(), under)
-                    .child(open_link(format!("{key}-new-open-{i}"), url))
+                let open = open_link(format!("{key}-new-open-{i}"), url).into_any_element();
+                (shown.site.clone(), under, open)
             }
             NewSource::Tree { title, .. } => {
-                source_card(title.clone(), String::new()).child(field(&new.page, 200.))
+                let page = field(&new.page, 200.).into_any_element();
+                (title.clone(), String::new(), page)
             }
             NewSource::Title(title) => {
-                source_card(title.clone(), tr("New source")).child(field(&new.page, 200.))
+                let page = field(&new.page, 200.).into_any_element();
+                (title.clone(), tr("New source"), page)
             }
         };
-        list = list.child(card.child(action(
+        let off = action(
             format!("{key}-new-source-off-{i}"),
             tr("Take off"),
             cx,
@@ -347,7 +353,12 @@ pub(crate) fn render_sources<P: EventPage>(
                 this.blocks_mut()[index].new_sources.remove(i);
                 cx.notify();
             },
-        )));
+        );
+        list = list.child(source_card(
+            title,
+            under,
+            vec![first, off.into_any_element()],
+        ));
     }
     for (i, image) in block.images.iter().enumerate() {
         let name = image
@@ -355,7 +366,7 @@ pub(crate) fn render_sources<P: EventPage>(
             .file_name()
             .map(|n| n.to_string_lossy().into_owned())
             .unwrap_or_default();
-        list = list.child(source_card(name, tr("Image of the record")).child(action(
+        let off = action(
             format!("{key}-image-off-{i}"),
             tr("Take off"),
             cx,
@@ -363,7 +374,12 @@ pub(crate) fn render_sources<P: EventPage>(
                 this.blocks_mut()[index].images.remove(i);
                 cx.notify();
             },
-        )));
+        );
+        list = list.child(source_card(
+            name,
+            tr("Image of the record"),
+            vec![off.into_any_element()],
+        ));
     }
     let none = block.citations.is_empty() && block.new_sources.is_empty();
     let image = move |this: &mut P, window: &mut Window, cx: &mut Context<P>| {
@@ -445,19 +461,20 @@ fn render_media<P: EventPage>(
         .filter(|(_, row)| !block.media_off.has(citation, &row.handle))
         .map(|(i, row)| {
             let (citation, media) = (citation.cloned(), row.handle.clone());
-            source_card(row.title.clone(), row.kind())
-                .when(citation.is_some(), |d| d.ml(px(28.)))
-                .child(action(
-                    format!("{id}-media-off-{i}"),
-                    tr("Take off"),
-                    cx,
-                    move |this: &mut P, _, cx| {
-                        this.blocks_mut()[index]
-                            .media_off
-                            .take_off(citation.as_ref(), &media);
-                        cx.notify();
-                    },
-                ))
+            let under_source = citation.is_some();
+            let off = action(
+                format!("{id}-media-off-{i}"),
+                tr("Take off"),
+                cx,
+                move |this: &mut P, _, cx| {
+                    this.blocks_mut()[index]
+                        .media_off
+                        .take_off(citation.as_ref(), &media);
+                    cx.notify();
+                },
+            );
+            source_card(row.title.clone(), row.kind(), vec![off.into_any_element()])
+                .when(under_source, |d| d.ml(px(28.)))
         })
         .collect()
 }

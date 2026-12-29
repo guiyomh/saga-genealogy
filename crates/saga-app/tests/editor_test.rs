@@ -32,6 +32,9 @@ use saga_usecases::edit::EventTarget;
 use saga_usecases::event_form::Who;
 use saga_usecases::family_form::UnionKind;
 
+/// The preference "interface.dont-ask" is of the whole process: the test that changes it and those that wait for a question on leaving take turns.
+static DONT_ASK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
 fn init(cx: &mut TestAppContext) {
     cx.update(|cx| {
         gpui_component::init(cx);
@@ -244,6 +247,7 @@ fn person_editor(workspace: &Entity<Workspace>, cx: &VisualTestContext) -> Entit
 async fn opening_another_tree_asks_before_losing_input(cx: &mut TestAppContext) {
     cx.executor().allow_parking();
     let (workspace, mut cx, dir, home) = open(cx, "editor-replace").await;
+    let _turn = DONT_ASK.lock().unwrap_or_else(|e| e.into_inner());
     let first = workspace.read_with(&cx, |ws, _| ws.tree().unwrap().path.clone());
     let second = dir.file("second.saga");
     std::fs::copy(&first, &second).unwrap();
@@ -1577,6 +1581,7 @@ async fn sheet_map_opens_larger_over_the_sheet(cx: &mut TestAppContext) {
 #[gpui::test]
 async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open(cx, "editor-cancel").await;
+    let _turn = DONT_ASK.lock().unwrap_or_else(|e| e.into_inner());
     let start = |cx: &mut VisualTestContext| {
         workspace.update_in(cx, |ws, window, cx| {
             ws.edit_event(EventTarget::Person(home.clone()), None, window, cx)
@@ -1711,4 +1716,57 @@ async fn an_event_concerns_someone_else(cx: &mut TestAppContext) {
     assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
     assert_eq!(shown(&other, &cx), None);
     assert_eq!(shown(&home, &cx), Some((None, 0)));
+}
+
+/// The actions of a source leave its title a width to be read in, however long it is: beside it when the card is wide, under it in the narrow column of the event's window.
+#[gpui::test]
+async fn a_source_keeps_a_readable_title(cx: &mut TestAppContext) {
+    use saga_app::records::event_sources::CitationRow;
+    const TITLE: &str = "source-title-Archives départementales de Synthétie-Maritime, registres paroissiaux et d'état civil de Synthville";
+    let row = CitationRow {
+        handle: "synthetic".into(),
+        title: TITLE.trim_start_matches("source-title-").to_owned(),
+        page: "vue 122, acte n° 3".into(),
+        link: Some("https://archives.example/ark:/1/2".into()),
+        media: Vec::new(),
+    };
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-source-title").await;
+
+    // The window of an event, wide then narrow.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_event(EventTarget::Person(home.clone()), None, window, cx)
+    });
+    let event = event_editor(&workspace, &cx);
+    event.update(&mut cx, |e, cx| {
+        e.blocks[0].citations.push(row.clone());
+        cx.notify();
+    });
+    for width in [1500., 800.] {
+        cx.simulate_resize(gpui::size(gpui::px(width), gpui::px(900.)));
+        cx.run_until_parked();
+        let panel = cx.debug_bounds("event-sources").unwrap();
+        let title = cx.debug_bounds(TITLE).unwrap();
+        assert!(title.size.width >= gpui::px(150.), "{width}: {title:?}");
+        for button in ["event-open-0", "event-source-edit-0", "event-source-off-0"] {
+            let button = cx.debug_bounds(button).unwrap();
+            assert!(button.right() <= panel.right(), "{width}: {button:?}");
+            assert!(button.top() >= title.bottom(), "{width}: {button:?}");
+        }
+    }
+    event.update(&mut cx, |_, cx| cx.emit(EditorEvent::Cancel));
+    cx.run_until_parked();
+
+    // The page of a person has the room for one line.
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(1400.)));
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+    let page = person_editor(&workspace, &cx);
+    page.update(&mut cx, |e, cx| {
+        e.blocks_mut()[0].citations.push(row);
+        cx.notify();
+    });
+    cx.run_until_parked();
+    let title = cx.debug_bounds(TITLE).unwrap();
+    let button = cx.debug_bounds("person-birth-source-off-0").unwrap();
+    assert!(button.left() >= title.right(), "{title:?} {button:?}");
+    assert!(button.top() < title.bottom(), "{title:?} {button:?}");
 }
