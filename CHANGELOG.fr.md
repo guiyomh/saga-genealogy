@@ -12,6 +12,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
 - **Ranger les sources** range aussi les actes réunis sous le seul nom d'un site d'archives : chaque citation va dans la source de son registre, d'après le lien de ses notes. Un onglet donne les citations laissées à leur place, et pourquoi.
 - Saga reconnaît les liens du site actuel des Archives de Loire-Atlantique, ceux de presque toutes les Archives départementales et de Paris, les fiches d'actes des Archives de l'État en Belgique, et les adresses où « https:// » est écrit deux fois. Un lien de Loire-Atlantique que vous collez va directement dans la source de son registre.
+- **Chercher sur d'autres sites…** interroge mieux Geneanet : avec le premier prénom, le département et les années autour de l'événement, au lieu de tous les prénoms et de la commune sans année. Hors de France métropolitaine, la commune est toujours envoyée.
 
 ## 0.3.2 (décembre 2026)
 

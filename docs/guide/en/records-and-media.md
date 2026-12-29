@@ -45,7 +45,7 @@ Saga opens in your browser a search already filled in on Filae, Geneanet or Retr
 
 ![The search for a death record](../images/en/web-search.webp)
 
-The line **Receives** of each site says exactly what is sent to it. Some find more with less detail: they receive the first given name alone, the department instead of the commune, and two more years on each side of the event. If you change the commune, the department is no longer sent.
+The line **Receives** of each site says exactly what is sent to it. Some find more with less detail: they receive the first given name alone, the department instead of the commune, and two more years on each side of the event. If you change the commune, the department is no longer sent. Geneanet then receives the commune you typed.
 
 The first line is the archives of the place, when Saga recognises the French department, or the State Archives for a place in Belgium. These sites do not search by name: **Copy the commune** saves you typing it there. In 23 departments the search opens already filled in, with the commune, and the kind of record and the years when the site asks for them: Aisne, Calvados, Corrèze, Dordogne, Doubs, Drôme, Eure, Indre-et-Loire, Loire-Atlantique, Marne, Martinique, Meuse, Morbihan, Nièvre, Nord, Puy-de-Dôme, Haut-Rhin, Rhône, Haute-Saône, Savoie, Somme, Territoire de Belfort and Essonne. Elsewhere Saga opens the page of the registers, or failing that the front page of the site.
 
