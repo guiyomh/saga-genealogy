@@ -149,24 +149,51 @@ pub(crate) fn suggestion(id: String, text: String) -> gpui::Stateful<gpui::Div> 
         .child(text)
 }
 
-/// A source of the event: its title, and under it the place in the source.
-pub(crate) fn source_card(title: String, under: String) -> gpui::Div {
+/// The width a source keeps for its title: its actions go under it before they take more.
+const SOURCE_TITLE_MIN: f32 = 180.;
+
+/// A source of the event: its title, under it the place in the source, and its actions, beside them or on the next line when the card is narrow.
+pub(crate) fn source_card(title: String, under: String, actions: Vec<AnyElement>) -> gpui::Div {
+    let selector = format!("source-title-{title}");
     div()
         .flex()
+        .flex_wrap()
         .items_center()
-        .gap_3()
+        .gap_x_3()
+        .gap_y_1()
         .px_3()
         .py_2()
         .rounded(px(8.))
         .bg(rgb(0xeaf3f1))
-        .child(icon("source", 18., theme::ACCENT))
         .child(
             div()
                 .flex_1()
-                .min_w_0()
-                .text_size(px(14.))
-                .child(div().font_weight(FontWeight::MEDIUM).child(title))
-                .when(!under.is_empty(), |d| d.child(hint(under))),
+                .min_w(px(SOURCE_TITLE_MIN))
+                .flex()
+                .items_center()
+                .gap_3()
+                .child(icon("source", 18., theme::ACCENT))
+                .child(
+                    div()
+                        .debug_selector(move || selector.clone())
+                        .flex_1()
+                        .min_w_0()
+                        .text_size(px(14.))
+                        .child(div().font_weight(FontWeight::MEDIUM).child(title))
+                        .when(!under.is_empty(), |d| d.child(hint(under))),
+                ),
+        )
+        .child(
+            div()
+                .max_w_full()
+                .ml_auto()
+                .flex()
+                .flex_wrap()
+                .items_center()
+                .justify_end()
+                .gap_x_3()
+                .gap_y_1()
+                .children(actions),
         )
 }
 

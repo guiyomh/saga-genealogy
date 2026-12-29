@@ -23,6 +23,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - Saga reconnaît les liens du site actuel des Archives de Loire-Atlantique, ceux de presque toutes les Archives départementales et de Paris, les fiches d'actes des Archives de l'État en Belgique, et les adresses où « https:// » est écrit deux fois. Un lien de Loire-Atlantique que vous collez va directement dans la source de son registre.
 - **Chercher sur d'autres sites…** interroge mieux Geneanet : avec le premier prénom, le département et les années autour de l'événement, au lieu de tous les prénoms et de la commune sans année. Hors de France métropolitaine, la commune est toujours envoyée.
 - **Envoyer à nouveau**, dans l'extension du navigateur, envoie la personne à Saga dès le premier clic, même quand votre arbre dit déjà tout. Jusqu'ici, le bouton revenait à l'écran précédent sans rien envoyer. Si l'envoi n'aboutit pas, l'extension le dit. Il faut la version 0.3.1 de l'extension ; Saga lui-même n'a pas à changer.
+- **Le titre d'une source se lit de nouveau dans la fenêtre d'un évènement.** Un titre un peu long s'y affichait sur une lettre par ligne ; les boutons **Ouvrir l'acte**, **Modifier** et **Retirer** passent maintenant sous le titre quand la place manque.
 
 ## 0.3.2 (décembre 2026)
 
