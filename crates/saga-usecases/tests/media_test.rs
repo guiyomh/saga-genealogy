@@ -6,7 +6,6 @@ use std::path::{Path, PathBuf};
 
 use common::example_db;
 use saga_db::generic::DbGeneric;
-use saga_model::primaryobj::BasicPrimaryObject;
 use saga_usecases::media::{self, MediaPaths};
 
 /// A database of Gramps' example with its media directory set to the example's pictures.
@@ -24,19 +23,14 @@ fn add_media_files() {
     let mut db = example_with_media();
     let base = PathBuf::from(db.get_mediapath().unwrap());
     let before = db.get_number_of_media();
-    let files = [base.join("O0.jpg"), base.join("AntoineClaudet.png")];
+    let files = [base.join("O0.jpg"), base.join("O1.jpg")];
     let message = media::add_files(&mut db, &files).unwrap();
     assert_eq!(message.as_deref(), Some("Add 2 media objects"));
     assert_eq!(db.get_number_of_media(), before + 2);
     let added: Vec<_> = db
         .iter_media()
         .filter_map(Result::ok)
-        .filter(|m| {
-            m.path == "O0.jpg"
-                || (m.path == "AntoineClaudet.png"
-                    && m.desc == "AntoineClaudet"
-                    && m.get_saga_id().is_some_and(|id| id != "O0011"))
-        })
+        .filter(|m| m.path == "O0.jpg" || (m.path == "O1.jpg" && m.desc == "O1"))
         .collect();
     assert_eq!(added.len(), 2);
     let o0 = added.iter().find(|m| m.path == "O0.jpg").unwrap();
@@ -47,6 +41,53 @@ fn add_media_files() {
 
     let message = media::add_files(&mut db, &files[..1]).unwrap();
     assert_eq!(message.as_deref(), Some("Add Media Object (O0)"));
+}
+
+/// A file the tree has already is not added a second time, under its name or another, whether the tree has its checksum or not; the person refers to the media object that is there.
+#[test]
+fn a_file_the_tree_has_is_used_again() {
+    use saga_model::mediabase::MediaBase;
+    let mut db = example_with_media();
+    let base = PathBuf::from(db.get_mediapath().unwrap());
+    let known = db
+        .iter_media()
+        .filter_map(Result::ok)
+        .find(|m| m.path == "AntoineClaudet.png")
+        .unwrap();
+    let handle = known.handle.clone().unwrap();
+    let copy = std::env::temp_dir().join(format!("saga-again-{}.png", std::process::id()));
+    std::fs::copy(base.join(&known.path), &copy).unwrap();
+    let person = db
+        .iter_people()
+        .filter_map(Result::ok)
+        .find(|p| p.get_media_list().is_empty())
+        .and_then(|p| p.handle)
+        .unwrap();
+    let before = db.get_number_of_media();
+    for checksum in [saga_db::file::create_checksum(&copy.to_string_lossy()), String::new()] {
+        let mut media = known.clone();
+        media.checksum = checksum;
+        db.with_txn::<_, saga_db::DbError>("checksum", |db, trans| {
+            db.commit_media(&mut media, trans, None);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(media::known_file(&db, &copy), Some(handle.clone()));
+        assert_eq!(media::known_files(&db, [copy.as_path()].into_iter()), 1);
+        assert_eq!(media::add_files(&mut db, std::slice::from_ref(&copy)).unwrap(), None);
+        let files = [copy.clone(), copy.clone()];
+        assert!(media::add_person_files(&mut db, &person, &files).unwrap().is_some());
+        let of_person = |db: &DbGeneric| -> Vec<_> {
+            let person = db.get_person_from_handle(&person).unwrap();
+            person.get_media_list().iter().map(|r| r.r#ref.clone().unwrap()).collect()
+        };
+        assert_eq!(of_person(&db), [handle.clone()]);
+        assert_eq!(media::add_person_files(&mut db, &person, &files).unwrap(), None);
+        assert_eq!(db.get_number_of_media(), before);
+        db.undo().unwrap();
+        assert!(of_person(&db).is_empty());
+    }
+    std::fs::remove_file(copy).unwrap();
 }
 
 /// The other pages of a record: after the images of the citation, in one transaction; a file the tree has is not added twice.
@@ -67,7 +108,7 @@ fn add_the_images_of_a_record() {
     };
     let (_, before) = count(&db);
     let copy = std::env::temp_dir().join(format!("saga-record-{}.png", std::process::id()));
-    std::fs::copy(base.join("AntoineClaudet.png"), &copy).unwrap();
+    std::fs::write(&copy, "a view the tree does not have").unwrap();
     let message = media::add_citation_files(&mut db, &citation, &[copy.clone(), copy.clone()]);
     assert!(message.unwrap().unwrap().starts_with("Add Media Object ("));
     assert_eq!(count(&db), (1, before + 1));

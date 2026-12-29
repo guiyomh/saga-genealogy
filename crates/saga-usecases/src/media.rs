@@ -4,6 +4,7 @@
 //!
 //! The region of a person on a picture is the rectangle of their media reference, as in gramps/gui/editors/editmediaref.py.
 
+use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
@@ -14,6 +15,7 @@ use saga_db::txn::DbTxn;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
+use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
@@ -115,13 +117,112 @@ pub fn media_for_file(paths: &MediaPaths, file: &Path) -> Option<Media> {
     Some(media)
 }
 
-/// "+ Add files": one media object per file, all in one transaction; "Add Media Object (title)" for one file. Files of a type Gramps does not take are skipped.
-pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
+/// The media objects of the tree by their files, to recognise a file it has already under any name: the same path first, else the same content. A Saga addition (`port/notes.md`): Gramps makes a new media object each time.
+pub(crate) struct TreeFiles {
+    paths: HashMap<String, Handle>,
+    checksums: HashMap<String, Handle>,
+    /// Those whose checksum the tree does not have, as after some imports: their files are read when their length is the one looked for.
+    unread: Vec<(Handle, PathBuf)>,
+}
+
+impl TreeFiles {
+    pub(crate) fn of(db: &DbGeneric) -> Self {
+        let places = MediaPaths::of(db);
+        let mut found = Self {
+            paths: HashMap::new(),
+            checksums: HashMap::new(),
+            unread: Vec::new(),
+        };
+        for media in db.iter_media().filter_map(Result::ok) {
+            let Some(handle) = media.handle else {
+                continue;
+            };
+            if media.checksum.is_empty() {
+                if !is_remote(&media.path)
+                    && let Ok(full) = places.full_path(&media.path)
+                {
+                    found.unread.push((handle.clone(), PathBuf::from(full)));
+                }
+            } else {
+                let sums = &mut found.checksums;
+                sums.entry(media.checksum).or_insert_with(|| handle.clone());
+            }
+            found.paths.entry(media.path).or_insert(handle);
+        }
+        found
+    }
+
+    /// The media object of a file, given as [`media_for_file`] makes it.
+    pub(crate) fn find(&self, media: &Media, file: &Path) -> Option<Handle> {
+        if let Some(handle) = self.paths.get(&media.path) {
+            return Some(handle.clone());
+        }
+        let length = std::fs::metadata(file).ok()?.len();
+        self.with_content(&media.checksum, length)
+    }
+
+    /// The media object of the content of this checksum and this length.
+    pub(crate) fn with_content(&self, checksum: &str, length: u64) -> Option<Handle> {
+        // Two empty files, or two that cannot be read, are not the same image.
+        if checksum.is_empty() || length == 0 {
+            return None;
+        }
+        if let Some(handle) = self.checksums.get(checksum) {
+            return Some(handle.clone());
+        }
+        let same = |file: &Path| {
+            std::fs::metadata(file).is_ok_and(|m| m.len() == length)
+                && saga_db::file::create_checksum(&path::text(file)) == checksum
+        };
+        let mut unread = self.unread.iter();
+        unread
+            .find(|(_, file)| same(file))
+            .map(|(handle, _)| handle.clone())
+    }
+}
+
+/// The media object that has the file already, under any name.
+pub fn known_file(db: &DbGeneric, file: &Path) -> Option<Handle> {
+    let media = media_for_file(&MediaPaths::of(db), file)?;
+    TreeFiles::of(db).find(&media, file)
+}
+
+/// How many of these files the tree has already: they are used again instead of being added twice, and the user is told.
+pub fn known_files<'a>(db: &DbGeneric, files: impl Iterator<Item = &'a Path>) -> usize {
     let paths = MediaPaths::of(db);
-    let mut media: Vec<Media> = files
-        .iter()
-        .filter_map(|f| media_for_file(&paths, f))
-        .collect();
+    let tree = TreeFiles::of(db);
+    files
+        .filter(|file| media_for_file(&paths, file).is_some_and(|m| tree.find(&m, file).is_some()))
+        .count()
+}
+
+/// The files as media objects: those the tree has, and the new ones, each content once.
+fn sorted(db: &DbGeneric, files: &[PathBuf]) -> (Vec<Handle>, Vec<Media>) {
+    let paths = MediaPaths::of(db);
+    let tree = TreeFiles::of(db);
+    let (mut known, mut new) = (Vec::new(), Vec::new());
+    for file in files {
+        let Some(media) = media_for_file(&paths, file) else {
+            continue;
+        };
+        match tree.find(&media, file) {
+            Some(handle) if known.contains(&handle) => {}
+            Some(handle) => known.push(handle),
+            None if new.iter().any(|m| same_file(m, &media)) => {}
+            None => new.push(media),
+        }
+    }
+    (known, new)
+}
+
+/// Whether two media objects are of the same file, or of files with the same content.
+fn same_file(one: &Media, other: &Media) -> bool {
+    one.path == other.path || (!one.checksum.is_empty() && one.checksum == other.checksum)
+}
+
+/// "+ Add files": one media object per file, all in one transaction; "Add Media Object (title)" for one file. Files of a type Gramps does not take are skipped, and so are those the tree has already ([`TreeFiles`]).
+pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
+    let (_, mut media) = sorted(db, files);
     if media.is_empty() {
         return Ok(None);
     }
@@ -138,34 +239,42 @@ pub fn add_files(db: &mut DbGeneric, files: &[PathBuf]) -> Saved {
     })
 }
 
-/// Add files to a person's gallery: one media object per file, as `AddMedia` makes it, and a reference to each on the person (the person editor's gallery tab, `GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py), all in one transaction, "Add Media Object (title)" for one file.
+/// Add files to a person's gallery: the media object the tree has of the file ([`TreeFiles`]), else a new one per file, as `AddMedia` makes it, and a reference to each on the person (the person editor's gallery tab, `GalleryTab.add_button_clicked` of gramps/gui/editors/displaytabs/gallerytab.py), all in one transaction, "Add Media Object (title)" for one file.
 pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> Saved {
-    let paths = MediaPaths::of(db);
-    let mut media: Vec<Media> = files
-        .iter()
-        .filter_map(|f| media_for_file(&paths, f))
-        .collect();
-    if media.is_empty() {
-        return Ok(None);
-    }
+    let (mut known, mut media) = sorted(db, files);
     let Ok(mut owner) = db.get_person_from_handle(person) else {
         return Ok(None);
     };
-    let msg = if media.len() == 1 {
-        tr("Add Media Object (%s)").replace("%s", &media[0].desc)
-    } else {
-        tr("Add %d media objects").replace("%d", &media.len().to_string())
+    known.retain(|handle| {
+        let mut own = owner.get_media_list().iter();
+        !own.any(|r| r.r#ref.as_ref() == Some(handle))
+    });
+    let msg = match media.as_slice() {
+        [] if known.is_empty() => return Ok(None),
+        [] => {
+            let name = saga_calc::display_name::displayer().display(&owner);
+            tr("Edit Person (%s)").replace("%s", &name.unwrap_or_default())
+        }
+        [one] => tr("Add Media Object (%s)").replace("%s", &one.desc),
+        new => tr("Add %d media objects").replace("%d", &new.len().to_string()),
     };
     db.with_txn(&msg, |db, trans| {
         for m in &mut media {
-            db.add_media(m, trans, true)?;
-            let mut media_ref = MediaRef::new();
-            media_ref.r#ref = m.handle.clone();
-            owner.add_media_reference(media_ref);
+            known.push(db.add_media(m, trans, true)?);
+        }
+        for handle in known {
+            owner.add_media_reference(refer(handle));
         }
         db.commit_person(&mut owner, trans, None);
         Ok(Some(msg.clone()))
     })
+}
+
+/// A reference to a whole media object.
+pub(crate) fn refer(media: Handle) -> MediaRef {
+    let mut media_ref = MediaRef::new();
+    media_ref.r#ref = Some(media);
+    media_ref
 }
 
 /// A file to attach to a record.
@@ -197,7 +306,7 @@ impl From<PathBuf> for RecordFile {
     }
 }
 
-/// The files chosen as the images of a record, each a media object of the tree or a new one: a file the tree has already is not added twice, and a PDF gives its scans ([`record_image::pdf_media`]).
+/// The files chosen as the images of a record, each a media object of the tree or a new one: a file the tree has already, under any name, is not added twice ([`TreeFiles`]), and a PDF gives its scans ([`record_image::pdf_media`]).
 pub(crate) struct RecordFiles {
     known: Vec<String>,
     new: Vec<Media>,
@@ -218,41 +327,46 @@ impl RecordFiles {
             new: Vec::new(),
             scans: Vec::new(),
         };
-        let mut chosen: Vec<Media> = Vec::new();
+        let tree = TreeFiles::of(db);
+        let mut chosen: Vec<(Media, PathBuf)> = Vec::new();
         for file in files {
             let scans = match file {
                 RecordFile::Chosen(file) if !record_image::is_pdf(file) => {
-                    chosen.extend(media_for_file(&paths, file));
+                    chosen.extend(media_for_file(&paths, file).map(|m| (m, file.clone())));
                     continue;
                 }
-                RecordFile::Chosen(pdf) => record_image::pdf_media(db, citation, pdf)?,
+                RecordFile::Chosen(pdf) => {
+                    let scans = record_image::pdf_media(db, &tree, citation, pdf)?;
+                    for handle in scans.known {
+                        found.reuse(citation, handle);
+                    }
+                    scans.new
+                }
                 RecordFile::Scan(file) => record_image::scan_media(db, &paths, citation, file)
+                    .map(|media| (media, file.clone()))
                     .into_iter()
                     .collect(),
             };
-            let paths = scans.iter().map(|m| m.get_path().clone());
+            let paths = scans.iter().map(|(m, _)| m.get_path().clone());
             found.scans.extend(paths);
             chosen.extend(scans);
         }
-        for media in chosen {
-            let there = db
-                .iter_media()
-                .filter_map(Result::ok)
-                .find(|m| m.get_path() == media.get_path())
-                .and_then(|m| m.handle);
-            match there {
-                Some(handle) => {
-                    let has = |r: &MediaRef| r.r#ref.as_ref() == Some(&handle);
-                    if !citation.get_media_list().iter().any(has) && !found.known.contains(&handle)
-                    {
-                        found.known.push(handle);
-                    }
-                }
-                None if found.new.iter().any(|m| m.get_path() == media.get_path()) => {}
+        for (media, file) in chosen {
+            match tree.find(&media, &file) {
+                Some(handle) => found.reuse(citation, handle),
+                None if found.new.iter().any(|m| same_file(m, &media)) => {}
                 None => found.new.push(media),
             }
         }
         Ok(found)
+    }
+
+    /// Take a media object of the tree, unless the citation or the files have it.
+    fn reuse(&mut self, citation: &Citation, handle: Handle) {
+        let has = |r: &MediaRef| r.r#ref.as_ref() == Some(&handle);
+        if !citation.get_media_list().iter().any(has) && !self.known.contains(&handle) {
+            self.known.push(handle);
+        }
     }
 
     /// Add the new media objects to the tree: the references to all of them.
@@ -269,11 +383,6 @@ impl RecordFiles {
             }
             self.known.push(db.add_media(media, trans, true)?);
         }
-        let refer = |handle| {
-            let mut media_ref = MediaRef::new();
-            media_ref.r#ref = Some(handle);
-            media_ref
-        };
         Ok(self.known.into_iter().map(refer).collect())
     }
 }

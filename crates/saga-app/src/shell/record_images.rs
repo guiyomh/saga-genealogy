@@ -261,7 +261,7 @@ impl Workspace {
             bytes.as_deref(),
         );
         match kept {
-            Ok(Kept::Added(message)) => {
+            Ok(Kept::Added(message) | Kept::Reused(message)) => {
                 self.changed(Some(message), cx);
                 self.refresh_citation_editors(citation, cx);
                 (outcome, report)
