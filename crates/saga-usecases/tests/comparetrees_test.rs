@@ -5,6 +5,7 @@ mod common;
 use std::path::{Path, PathBuf};
 
 use common::TempDir;
+use saga_calc::tool::comparetrees::cites_a_tree;
 use saga_calc::tool::comparetrees::{
     Answers, Category, Change, Comparison, Field, Link, Offer, Row, Side,
 };
@@ -350,6 +351,57 @@ fn adds_what_is_ticked_in_one_change() {
         people - 2
     );
     assert_eq!(db.iter_objects::<Place>().count(), 2);
+}
+
+/// An uncle and his nephew of one name, taken together, cite the other tree each on their own: what is put on the source of one is not on the other. Their years tell the two apart, and the tree is told from a record in each language.
+#[test]
+fn people_of_one_name_have_each_their_citation() {
+    let dir = TempDir::new("compare-namesakes");
+    let mut db = tree(&dir);
+    let file = dir.file("theirs.ged");
+    let text = std::fs::read_to_string(data("compare-theirs.ged")).unwrap();
+    std::fs::write(&file, text.replace("François /", "Louis /")).unwrap();
+    let theirs = read(&file, None, Box::new(NoUser)).unwrap();
+    let found = theirs.compare(&db, &Answers::default());
+    let choice = choice(&found, &["Louis Moreau"]);
+    add(&mut db, &theirs, &found, &choice, "Paul Girard")
+        .unwrap()
+        .unwrap();
+    let louis: Vec<Person> = db
+        .iter_objects::<Person>()
+        .filter_map(Result::ok)
+        .filter(|p| p.primary_name.first_name == "Louis" && !p.citation_list.is_empty())
+        .collect();
+    assert_eq!(louis.len(), 2);
+    let cited: Vec<Citation> = louis
+        .iter()
+        .map(|p| db.get_from_handle(&p.citation_list[0]).unwrap())
+        .collect();
+    assert_ne!(cited[0].handle, cited[1].handle);
+    let mut pages: Vec<&str> = cited.iter().map(|c| c.page.as_str()).collect();
+    pages.sort_unstable();
+    assert_eq!(pages, ["Louis Moreau (1845–?)", "Louis Moreau (1874–?)"]);
+    for citation in &cited {
+        assert!(cites_a_tree(&db, citation));
+    }
+    // The titles in French, and a register that somebody wrote.
+    let mut source: Source = db
+        .get_from_handle(cited[0].source_handle.as_ref().unwrap())
+        .unwrap();
+    for (title, author, tree) in [
+        ("Arbre de Paul", "Paul", true),
+        ("Arbre d’Élise", "Élise", true),
+        ("Registers of Vertou", "Paul", false),
+        ("Arbre de Paul", "", false),
+    ] {
+        (source.title, source.author) = (title.to_owned(), author.to_owned());
+        db.with_txn("title", |db, trans| -> Result<(), saga_db::DbError> {
+            db.commit(&mut source, trans, None);
+            Ok(())
+        })
+        .unwrap();
+        assert_eq!(cites_a_tree(&db, &cited[0]), tree, "{title}");
+    }
 }
 
 #[test]

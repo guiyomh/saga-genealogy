@@ -77,6 +77,8 @@ Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
 
 **La même image n'est pas ajoutée deux fois.** Saga compare le contenu des fichiers, même s'ils ont un autre nom ou sont dans un autre dossier. Quand l'image est déjà dans l'arbre, il la réutilise et vous le dit. Deux scans différents du même acte restent deux images.
 
+**Une image est au mauvais endroit ?** Ouvrez-la et cliquez sur **Retirer cette image**, sous l'acte ou la source qui ne devrait pas l'avoir. L'image et la source restent dans votre arbre, et les autres actes de l'image ne changent pas.
+
 ## Télécharger l'image d'un acte
 
 Quand une citation contient le lien d'un acte sur le site d'un service d'archives pris en charge, Saga peut en récupérer l'image et la garder dans votre arbre.

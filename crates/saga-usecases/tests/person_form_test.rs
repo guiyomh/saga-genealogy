@@ -293,6 +293,37 @@ fn an_image_goes_with_the_new_source() {
     assert_eq!(citation.media_list.len(), 1);
 }
 
+/// The source that says an event comes from someone else's tree is not its record: the image goes to the record when the event has one, else to the event.
+#[test]
+fn an_image_does_not_go_with_the_tree_of_someone() {
+    use saga_model::src::Source;
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-tree");
+    let file = dir.file("record.png");
+    std::fs::write(&file, b"\x89PNG\r\n\x1a\n").unwrap();
+    let mut source = Source::new();
+    source.title = "Arbre de Paul Girard".to_owned();
+    source.author = "Paul Girard".to_owned();
+    saga_usecases::edit::save_source(&mut db, &mut source).unwrap();
+    let mut birth = event(EventType::BIRTH, "1765");
+    birth.citations = vec![NewCitation::Source {
+        handle: source.handle.unwrap(),
+        page: "Louis Moreau".to_owned(),
+    }];
+    let person = saved(&mut db, form(named("Louis", "Synthetic"), vec![birth]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let tree = birth.citation_list[0].clone();
+    let with_image = EventForm {
+        event: birth,
+        images: vec![file.into()],
+        ..Default::default()
+    };
+    let person = saved(&mut db, form(person, vec![with_image]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    assert!(media_of(&db, &tree).is_empty());
+    assert_eq!(birth.media_list.len(), 1);
+}
+
 /// The PDF of an archive gives its scan, with a source or without one, and never the PDF itself; one without a scan is said, and nothing is saved.
 #[test]
 fn the_scan_of_a_pdf_goes_with_the_event() {

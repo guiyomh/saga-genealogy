@@ -13,6 +13,7 @@ use std::path::PathBuf;
 use indexmap::IndexMap;
 use saga_date::date::Date;
 use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
 use saga_model::family::Family;
 use saga_model::name::Name;
 use saga_model::person::Person;
@@ -375,6 +376,30 @@ pub fn family_of(
 }
 
 /// The name of a person as the tools write it, "Jean Moreau".
+/// How the source of what comes from someone else's tree is named, in each language of Saga: "Family tree of Paul Girard" (`saga_usecases::comparetrees::source_title`). A tree keeps the title it was given in, whatever the language now.
+const TREE_TITLES: [&str; 3] = ["Family tree of ", "Arbre de ", "Arbre d’"];
+
+/// Whether a citation is of someone else's tree, not of a record: an image does not go with it, and it has no page or number.
+pub fn cites_a_tree(db: &dyn ReadDb, citation: &Citation) -> bool {
+    let source = citation.source_handle.as_ref();
+    let Some(source) = source.and_then(|h| db.get_source_from_handle(h).ok()) else {
+        return false;
+    };
+    let mut titles = TREE_TITLES.iter();
+    !source.author.is_empty()
+        && titles.any(|t| source.title.strip_prefix(t) == Some(source.author.as_str()))
+}
+
+/// The first of these citations that is of a record.
+pub fn first_record(db: &dyn ReadDb, citations: &[Handle]) -> Option<Handle> {
+    let mut citations = citations.iter();
+    let record = citations.find(|h| {
+        let citation = db.get_citation_from_handle(h);
+        citation.is_ok_and(|c| !cites_a_tree(db, &c))
+    });
+    record.cloned()
+}
+
 pub(crate) fn name_of(person: &Person) -> String {
     crate::display_name::displayer()
         .display_format(person, Name::FNLN)
