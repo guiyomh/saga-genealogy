@@ -189,11 +189,7 @@ impl Archives {
         let url = value(&form.url, cx);
         let example = match check(&url) {
             _ if url.trim().is_empty() => String::new(),
-            Ok(()) => {
-                let mut edited = saga.clone();
-                edited.url = url;
-                edited.link(&sample()).url
-            }
+            Ok(()) => saga.at(&url).link(&sample()).url,
             Err(bad) => refusal(&bad),
         };
         let keys = KEYS.map(|(text, name)| {

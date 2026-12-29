@@ -5,6 +5,7 @@
 //! The registers of the French departments are not searched by name: [`registers`] gives the page of the archives of a place.
 
 pub mod registers;
+mod spelling;
 pub mod store;
 
 use std::borrow::Cow;
@@ -22,6 +23,7 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use serde_json::json;
 
+use self::spelling::{Kinds, Spelling};
 use crate::ReadDb;
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback, get_marriage_or_fallback};
 
@@ -122,13 +124,8 @@ impl Query {
                 };
                 return moved(last, AROUND).into();
             }
-            // The words of the French archives, which are not translated.
-            Field::RegisterKind => match self.scope {
-                Scope::Birth => "Baptêmes et naissances",
-                Scope::Marriage => "Mariages",
-                Scope::Death => "Sépultures et décès",
-                Scope::Life | Scope::Other => "",
-            },
+            // The usual words, which are not translated; a site may have its own ([`Kinds`]).
+            Field::RegisterKind => spelling::usual_kind(self.scope),
         };
         text.trim().into()
     }
@@ -178,6 +175,8 @@ impl Query {
 /// What a key of an address stands for.
 enum Key {
     Field(Field),
+    /// The commune, as a site writes it.
+    Place(Spelling),
     /// The full name in the parameter `q` of Retronews.
     Retronews,
     /// Known, but without a value in this search.
@@ -187,7 +186,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, and `Retronews.query` ([`retronews`]). `place_article_last` and its like are the commune in the [`Spelling`] of a site. The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -202,6 +201,10 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "given" => Some(Key::Field(Field::Given)),
         "given_first" => Some(Key::Field(Field::FirstGiven)),
         "place" => Some(Key::Field(Field::Place)),
+        "place_article_last" => Some(Key::Place(Spelling::ArticleLast)),
+        "place_accented_capitals" => Some(Key::Place(Spelling::AccentedCapitals)),
+        "place_capitals" => Some(Key::Place(Spelling::Capitals)),
+        "place_capitals_article_last" => Some(Key::Place(Spelling::CapitalsArticleLast)),
         "Retronews.query" => Some(Key::Retronews),
         "year_from" => Some(Key::Field(Field::From)),
         "year_to" => Some(Key::Field(Field::To)),
@@ -354,12 +357,17 @@ pub fn check(template: &str) -> Result<(), BadAddress> {
 ///
 /// A parameter whose keys are all empty leaves the address: "a field left empty is not sent".
 pub fn fill(template: &str, query: &Query) -> Option<Link> {
+    fill_with(template, query, &Kinds::default())
+}
+
+/// [`fill`], with the words of a site for the kinds of record. A parameter is given once for each word when the site has several: "Baptêmes" and "Naissances".
+fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
     let template = template.trim();
     check(template).ok()?;
     let mut sent: Vec<Field> = Vec::new();
     let mut keyed = false;
     // The text of a part of the address, or `None` when it has keys and no value.
-    let mut part = |text: &str| -> Option<String> {
+    let mut part = |text: &str, kind: &str| -> Option<String> {
         let mut out = String::new();
         let (mut keys, mut values) = (0, 0);
         for piece in pieces(text) {
@@ -368,6 +376,17 @@ pub fn fill(template: &str, query: &Query) -> Option<Link> {
                 Piece::Key(name) => {
                     keys += 1;
                     match key(name, query.scope)? {
+                        Key::Field(Field::RegisterKind) if !kind.is_empty() => {
+                            values += 1;
+                            sent.push(Field::RegisterKind);
+                            out.push_str(&encoded(kind));
+                        }
+                        Key::Field(Field::RegisterKind) => {}
+                        Key::Place(spelling) if !query.field(Field::Place).is_empty() => {
+                            values += 1;
+                            sent.push(Field::Place);
+                            out.push_str(&encoded(&spelling.of(&query.field(Field::Place))));
+                        }
                         Key::Field(field) if !query.field(field).is_empty() => {
                             values += 1;
                             sent.push(field);
@@ -398,11 +417,26 @@ pub fn fill(template: &str, query: &Query) -> Option<Link> {
         Some(out)
     };
     let cut = template.find(['?', '#']).unwrap_or(template.len());
-    let mut url = part(&template[..cut])?;
+    let words = kinds.of(query.scope);
+    let first = words.first().copied().unwrap_or_default();
+    let mut url = part(&template[..cut], first)?;
     if cut < template.len() {
         let parameters: Vec<String> = template[cut + 1..]
             .split('&')
-            .filter_map(&mut part)
+            .flat_map(|text| {
+                let asks = pieces(text)
+                    .iter()
+                    .any(|piece| matches!(piece, Piece::Key("register_kind")));
+                let words = if asks && !words.is_empty() {
+                    &words[..]
+                } else {
+                    &[""]
+                };
+                words
+                    .iter()
+                    .filter_map(|word| part(text, word))
+                    .collect::<Vec<_>>()
+            })
             .collect();
         url.push_str(&template[cut..=cut]);
         url.push_str(&parameters.join("&"));
@@ -440,6 +474,7 @@ pub fn takes(template: &str) -> Vec<Field> {
                 .into_iter()
                 .flat_map(|scope| match key(name, scope) {
                     Some(Key::Field(field)) => vec![field],
+                    Some(Key::Place(_)) => vec![Field::Place],
                     Some(Key::Retronews) => vec![Field::Surname, Field::Given],
                     _ => Vec::new(),
                 })
