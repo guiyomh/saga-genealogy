@@ -205,12 +205,12 @@ fn pdf_failed(pdf: &Path, text: &str) -> SaveError {
     }
 }
 
-/// The scans of a PDF as images of a record.
-pub(crate) struct PdfMedia {
-    /// The media objects the tree has of them.
-    pub(crate) known: Vec<Handle>,
-    /// Those to add, with their files.
-    pub(crate) new: Vec<(Media, PathBuf)>,
+/// A scan of a PDF, as an image of a record.
+pub(crate) enum PdfScan {
+    /// The media object the tree has of it.
+    Known(Handle),
+    /// The one to add, with its file.
+    New(Box<Media>, PathBuf),
 }
 
 /// Write the scans of a PDF printed from an archive's site as image files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one. A scan the tree has already is not written again.
@@ -219,19 +219,16 @@ pub(crate) fn pdf_media(
     tree: &TreeFiles,
     citation: &Citation,
     pdf: &Path,
-) -> Result<PdfMedia, SaveError> {
+) -> Result<Vec<PdfScan>, SaveError> {
     let scans = pdf_scans(pdf)?;
     let paths = MediaPaths::of(db);
     let link = record_link(db, citation);
     let stem = pdf.file_stem().unwrap_or_default().to_string_lossy();
-    let mut found = PdfMedia {
-        known: Vec::new(),
-        new: Vec::new(),
-    };
+    let mut found = Vec::new();
     let mut number = 1;
     for scan in scans {
         if let Some(handle) = in_tree(tree, &scan.bytes) {
-            found.known.push(handle);
+            found.push(PdfScan::Known(handle));
             continue;
         }
         let file = loop {
@@ -252,7 +249,7 @@ pub(crate) fn pdf_media(
             break file;
         };
         if let Some(media) = scan_media(db, &paths, citation, &file) {
-            found.new.push((media, file));
+            found.push(PdfScan::New(Box::new(media), file));
         }
     }
     Ok(found)

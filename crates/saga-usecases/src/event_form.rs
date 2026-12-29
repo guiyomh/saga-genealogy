@@ -23,7 +23,7 @@ use saga_model::src::Source;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::edit::{self, SaveError, empty_person};
-use crate::media::{RecordFile, RecordFiles};
+use crate::media::{RecordFile, RecordFiles, refer_all};
 
 /// A new source of an event.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -201,7 +201,7 @@ fn context(db: &DbGeneric, event: &Event) -> Option<String> {
     (!parts.is_empty()).then(|| parts.join(", "))
 }
 
-fn write_citation(
+pub(crate) fn write_citation(
     db: &mut DbGeneric,
     new: NewCitation,
     event: &Event,
@@ -296,9 +296,9 @@ fn write_images(
     };
     match citation {
         Some(mut citation) => {
-            let refs = RecordFiles::of(db, &citation, images)?.write(db, trans)?;
-            if !refs.is_empty() {
-                citation.media_list.extend(refs);
+            let media = RecordFiles::of(db, &citation, images)?.write(db, trans)?;
+            if !media.is_empty() {
+                refer_all(&mut citation, media);
                 db.commit_citation(&mut citation, trans, None);
             }
         }
@@ -307,8 +307,8 @@ fn write_images(
             let mut record = Citation::new();
             record.set_date_object(event.get_date_object().clone());
             record.media_list.clone_from(&event.media_list);
-            let refs = RecordFiles::of(db, &record, images)?.write(db, trans)?;
-            event.media_list.extend(refs);
+            let media = RecordFiles::of(db, &record, images)?.write(db, trans)?;
+            refer_all(event, media);
         }
     }
     Ok(())

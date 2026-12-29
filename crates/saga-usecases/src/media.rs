@@ -26,7 +26,7 @@ use saga_model::tagbase::TagBase;
 
 use crate::edit::{self, SaveError, Saved};
 use crate::i18n::tr;
-use crate::record_image;
+use crate::record_image::{self, PdfScan};
 
 /// What the full path of a media file depends on: the tree's media base path, its directory, and the environment.
 #[derive(Debug, Clone)]
@@ -245,10 +245,7 @@ pub fn add_person_files(db: &mut DbGeneric, person: &str, files: &[PathBuf]) -> 
     let Ok(mut owner) = db.get_person_from_handle(person) else {
         return Ok(None);
     };
-    known.retain(|handle| {
-        let mut own = owner.get_media_list().iter();
-        !own.any(|r| r.r#ref.as_ref() == Some(handle))
-    });
+    known.retain(|handle| !has_media(&owner, handle));
     let msg = match media.as_slice() {
         [] if known.is_empty() => return Ok(None),
         [] => {
@@ -306,16 +303,24 @@ impl From<PathBuf> for RecordFile {
     }
 }
 
-/// The files chosen as the images of a record, each a media object of the tree or a new one: a file the tree has already, under any name, is not added twice ([`TreeFiles`]), and a PDF gives its scans ([`record_image::pdf_media`]).
+/// An image of a record.
+enum RecordMedia {
+    /// The tree has it.
+    Known(Handle),
+    New(Box<Media>),
+}
+
+/// The files chosen as the images of a record, in their order, each a media object of the tree or a new one: a file the tree has already, under any name, is not added twice ([`TreeFiles`]), and a PDF gives its scans ([`record_image::pdf_media`]).
 pub(crate) struct RecordFiles {
-    known: Vec<String>,
-    new: Vec<Media>,
+    media: Vec<RecordMedia>,
+    /// For each image given, the scans of a PDF one by one, its place in `media`: an image given twice is there once.
+    places: Vec<usize>,
     /// The paths of the scans. They are images of records: they get the tag "Record".
     scans: Vec<String>,
 }
 
 impl RecordFiles {
-    /// The files as images of the record of `citation`, without those it refers to already.
+    /// The files as images of the record of `citation`.
     pub(crate) fn of(
         db: &DbGeneric,
         citation: &Citation,
@@ -323,67 +328,120 @@ impl RecordFiles {
     ) -> Result<Self, SaveError> {
         let paths = MediaPaths::of(db);
         let mut found = Self {
-            known: Vec::new(),
-            new: Vec::new(),
+            media: Vec::new(),
+            places: Vec::new(),
             scans: Vec::new(),
         };
         let tree = TreeFiles::of(db);
-        let mut chosen: Vec<(Media, PathBuf)> = Vec::new();
         for file in files {
-            let scans = match file {
+            match file {
                 RecordFile::Chosen(file) if !record_image::is_pdf(file) => {
-                    chosen.extend(media_for_file(&paths, file).map(|m| (m, file.clone())));
-                    continue;
+                    if let Some(media) = media_for_file(&paths, file) {
+                        found.take(&tree, media, file);
+                    }
                 }
                 RecordFile::Chosen(pdf) => {
-                    let scans = record_image::pdf_media(db, &tree, citation, pdf)?;
-                    for handle in scans.known {
-                        found.reuse(citation, handle);
+                    for scan in record_image::pdf_media(db, &tree, citation, pdf)? {
+                        match scan {
+                            PdfScan::Known(handle) => found.reuse(handle),
+                            PdfScan::New(media, file) => {
+                                found.scans.push(media.path.clone());
+                                found.take(&tree, *media, &file);
+                            }
+                        }
                     }
-                    scans.new
                 }
-                RecordFile::Scan(file) => record_image::scan_media(db, &paths, citation, file)
-                    .map(|media| (media, file.clone()))
-                    .into_iter()
-                    .collect(),
-            };
-            let paths = scans.iter().map(|(m, _)| m.get_path().clone());
-            found.scans.extend(paths);
-            chosen.extend(scans);
-        }
-        for (media, file) in chosen {
-            match tree.find(&media, &file) {
-                Some(handle) => found.reuse(citation, handle),
-                None if found.new.iter().any(|m| same_file(m, &media)) => {}
-                None => found.new.push(media),
+                RecordFile::Scan(file) => {
+                    if let Some(media) = record_image::scan_media(db, &paths, citation, file) {
+                        found.scans.push(media.path.clone());
+                        found.take(&tree, media, file);
+                    }
+                }
             }
         }
         Ok(found)
     }
 
-    /// Take a media object of the tree, unless the citation or the files have it.
-    fn reuse(&mut self, citation: &Citation, handle: Handle) {
-        let has = |r: &MediaRef| r.r#ref.as_ref() == Some(&handle);
-        if !citation.get_media_list().iter().any(has) && !self.known.contains(&handle) {
-            self.known.push(handle);
+    fn take(&mut self, tree: &TreeFiles, media: Media, file: &Path) {
+        if let Some(handle) = tree.find(&media, file) {
+            return self.reuse(handle);
+        }
+        let there = self
+            .media
+            .iter()
+            .position(|m| matches!(m, RecordMedia::New(m) if same_file(m, &media)));
+        self.places.push(there.unwrap_or(self.media.len()));
+        if there.is_none() {
+            self.media.push(RecordMedia::New(Box::new(media)));
         }
     }
 
-    /// Add the new media objects to the tree: the references to all of them.
+    fn reuse(&mut self, handle: Handle) {
+        let there = self
+            .media
+            .iter()
+            .position(|m| matches!(m, RecordMedia::Known(known) if *known == handle));
+        self.places.push(there.unwrap_or(self.media.len()));
+        if there.is_none() {
+            self.media.push(RecordMedia::Known(handle));
+        }
+    }
+
+    /// The media objects to add to the tree.
+    fn new_media(&self) -> Vec<&Media> {
+        self.media
+            .iter()
+            .filter_map(|m| match m {
+                RecordMedia::New(media) => Some(&**media),
+                RecordMedia::Known(_) => None,
+            })
+            .collect()
+    }
+
+    /// Whether `citation` has them all.
+    fn all_on(&self, citation: &Citation) -> bool {
+        self.media
+            .iter()
+            .all(|m| matches!(m, RecordMedia::Known(handle) if has_media(citation, handle)))
+    }
+
+    /// Add the new media objects to the tree: the media object of each image given.
     pub(crate) fn write(
-        mut self,
+        self,
         db: &mut DbGeneric,
         trans: &mut DbTxn,
-    ) -> Result<Vec<MediaRef>, SaveError> {
-        for media in &mut self.new {
-            if self.scans.contains(media.get_path())
-                && let Some(tag) = record_image::ensure_record_tag(db, trans)?
-            {
-                media.add_tag(tag);
-            }
-            self.known.push(db.add_media(media, trans, true)?);
+    ) -> Result<Vec<Handle>, SaveError> {
+        let mut handles = Vec::new();
+        for media in self.media {
+            handles.push(match media {
+                RecordMedia::Known(handle) => handle,
+                RecordMedia::New(mut media) => {
+                    if self.scans.contains(media.get_path())
+                        && let Some(tag) = record_image::ensure_record_tag(db, trans)?
+                    {
+                        media.add_tag(tag);
+                    }
+                    db.add_media(&mut media, trans, true)?
+                }
+            });
         }
-        Ok(self.known.into_iter().map(refer).collect())
+        let places = self.places.iter();
+        Ok(places.map(|place| handles[*place].clone()).collect())
+    }
+}
+
+/// Whether an object has the media object in its gallery.
+fn has_media(owner: &impl MediaBase, media: &Handle) -> bool {
+    let mut own = owner.get_media_list().iter();
+    own.any(|r| r.r#ref.as_ref() == Some(media))
+}
+
+/// Refer to media objects after those an object has, each once.
+pub(crate) fn refer_all(owner: &mut impl MediaBase, media: Vec<Handle>) {
+    for handle in media {
+        if !has_media(owner, &handle) {
+            owner.add_media_reference(refer(handle));
+        }
     }
 }
 
@@ -398,16 +456,17 @@ pub fn add_citation_files<F: Clone + Into<RecordFile>>(
     };
     let files: Vec<RecordFile> = files.iter().cloned().map(Into::into).collect();
     let files = RecordFiles::of(db, &owner, &files)?;
-    let msg = match files.new.as_slice() {
-        [] if files.known.is_empty() => return Ok(None),
+    if files.all_on(&owner) {
+        return Ok(None);
+    }
+    let msg = match files.new_media().as_slice() {
         [] => tr("Edit Citation (%s)").replace("%s", owner.get_page()),
         [one] => tr("Add Media Object (%s)").replace("%s", &one.desc),
         new => tr("Add %d media objects").replace("%d", &new.len().to_string()),
     };
     db.with_txn(&msg, |db, trans| {
-        for media_ref in files.write(db, trans)? {
-            owner.add_media_reference(media_ref);
-        }
+        let media = files.write(db, trans)?;
+        refer_all(&mut owner, media);
         db.commit_citation(&mut owner, trans, None);
         Ok(Some(msg.clone()))
     })

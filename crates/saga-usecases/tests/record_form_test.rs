@@ -1,0 +1,162 @@
+//! "Add a record" (`saga_usecases::record_form`), on Gramps' example: the image, the source, the page, the event and the frame in one transaction, and a second record on the same image.
+
+mod common;
+
+use std::path::Path;
+
+use common::{TempDir, example_db};
+use saga_calc::tool::normalizesources::Wording;
+use saga_db::generic::DbGeneric;
+use saga_model::citation::Citation;
+use saga_model::eventtype::EventType;
+use saga_model::mediabase::MediaBase;
+use saga_model::sagatype::SagaType;
+use saga_usecases::media::RecordFile;
+use saga_usecases::record_form::{
+    RecordEvent, RecordForm, RecordImages, RecordSource, add, events_of, last_source, suggested,
+};
+
+fn form(
+    person: &str,
+    event: RecordEvent,
+    source: RecordSource,
+    images: RecordImages,
+) -> RecordForm {
+    RecordForm {
+        person: person.to_owned(),
+        event,
+        source,
+        link: None,
+        page: "page 3, record no. 8".to_owned(),
+        confidence: Citation::CONF_NORMAL,
+        note: String::new(),
+        images,
+        frame: None,
+    }
+}
+
+/// Two people without a picture, each with a birth.
+fn people(db: &DbGeneric) -> Vec<(String, String)> {
+    db.iter_people()
+        .filter_map(Result::ok)
+        .filter(|p| p.get_media_list().is_empty())
+        .filter_map(|p| Some((p.handle.clone()?, p.get_birth_ref()?.r#ref.clone()?)))
+        .take(2)
+        .collect()
+}
+
+fn frames(db: &DbGeneric, person: &str) -> Vec<(String, Option<[i32; 4]>)> {
+    let person = db.get_person_from_handle(person).unwrap();
+    let list = person.get_media_list().iter();
+    list.map(|r| (r.r#ref.clone().unwrap(), r.get_rectangle()))
+        .collect()
+}
+
+#[test]
+fn a_record_is_added_at_once_and_another_on_its_image() {
+    let dir = TempDir::new("record-form");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let file = dir.file("register.jpg");
+    std::fs::write(&file, b"\xFF\xD8\xFFa view").unwrap();
+    let [(one, birth), (two, _)] = people(&db).try_into().unwrap();
+    let count = |db: &DbGeneric| {
+        (
+            db.get_number_of_sources(),
+            db.get_number_of_citations(),
+            db.get_number_of_media(),
+            db.get_number_of_events(),
+        )
+    };
+    let before = count(&db);
+    let images = RecordImages::Files(vec![RecordFile::Chosen(file.clone())]);
+    let source = RecordSource::Title("Register of Valbrune".to_owned());
+    let mut first = form(&one, RecordEvent::Known(birth.clone()), source, images);
+    first.note = "Read with care".to_owned();
+    first.frame = Some((0, [10, 20, 60, 50]));
+    let added = add(&mut db, &first, &Wording::default()).unwrap().unwrap();
+    assert_eq!(
+        count(&db),
+        (before.0 + 1, before.1 + 1, before.2 + 1, before.3)
+    );
+    let citation = db.get_citation_from_handle(&added.citation).unwrap();
+    assert_eq!(citation.page, "page 3, record no. 8");
+    assert_eq!(citation.note_list.len(), 1);
+    let media = added.media[0].clone();
+    assert_eq!(citation.media_list[0].r#ref.as_ref(), Some(&media));
+    let event = db.get_event_from_handle(&birth).unwrap();
+    assert!(event.citation_list.contains(&added.citation));
+    assert_eq!(frames(&db, &one), [(media.clone(), Some([10, 20, 60, 50]))]);
+
+    // What the image says of the next record: its register and its page, not the number.
+    let source = citation.source_handle.unwrap();
+    assert_eq!(
+        suggested(&db, &media),
+        Some((source.clone(), "page 3".to_owned()))
+    );
+    assert_eq!(last_source(&db), Some(source.clone()));
+
+    // Another record on this view, by the image itself or by a copy of its file: a new event, the same media object.
+    let copy = dir.file("downloaded again.jpg");
+    std::fs::copy(&file, &copy).unwrap();
+    for images in [
+        RecordImages::Tree(vec![media.clone()]),
+        RecordImages::Files(vec![RecordFile::Chosen(copy)]),
+    ] {
+        let events = events_of(&db, &two).len();
+        let kind = RecordEvent::New(EventType::BURIAL);
+        let mut second = form(&two, kind, RecordSource::Tree(source.clone()), images);
+        second.frame = Some((0, [10, 55, 60, 90]));
+        let added = add(&mut db, &second, &Wording::default()).unwrap().unwrap();
+        assert_eq!(added.media, std::slice::from_ref(&media));
+        assert_eq!(events_of(&db, &two).len(), events + 1);
+        let new = db.get_event_from_handle(&added.event).unwrap();
+        assert_eq!(new.r#type.value(), EventType::BURIAL);
+        assert_eq!(frames(&db, &two), [(media.clone(), Some([10, 55, 60, 90]))]);
+        db.undo().unwrap();
+        assert_eq!(events_of(&db, &two).len(), events);
+        assert!(frames(&db, &two).is_empty());
+    }
+    db.undo().unwrap();
+    assert_eq!(count(&db), before);
+    assert!(Path::new(&file).is_file());
+}
+
+/// A record by its web address: the register it names, the view it gives unless the user wrote another page, and the address as a note, whatever the source chosen.
+#[test]
+fn a_record_by_its_link() {
+    let mut db = example_db();
+    let (person, birth) = people(&db).remove(0);
+    let link = "https://archives.example.org/register/12";
+    let of = |source, page: &str| RecordForm {
+        link: Some(link.to_owned()),
+        page: page.to_owned(),
+        ..form(
+            &person,
+            RecordEvent::Known(birth.clone()),
+            source,
+            RecordImages::Tree(Vec::new()),
+        )
+    };
+    let known = last_source(&db).unwrap();
+    for (source, page) in [
+        (RecordSource::Link, "page 4"),
+        (RecordSource::Tree(known.clone()), "page 5"),
+    ] {
+        let added = add(&mut db, &of(source.clone(), page), &Wording::default());
+        let added = added.unwrap().unwrap();
+        let citation = db.get_citation_from_handle(&added.citation).unwrap();
+        assert_eq!(citation.page, page);
+        assert_eq!(
+            saga_calc::tool::duplicaterecords::addresses(&db, &citation),
+            [link]
+        );
+        let cited = citation.source_handle.unwrap();
+        assert_eq!(cited == known, source != RecordSource::Link);
+    }
+    let mut bad = of(RecordSource::Link, "");
+    bad.link = Some("not a link".to_owned());
+    let citations = db.get_number_of_citations();
+    assert!(add(&mut db, &bad, &Wording::default()).is_err());
+    assert_eq!(db.get_number_of_citations(), citations);
+}

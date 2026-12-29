@@ -64,7 +64,10 @@ fn a_file_the_tree_has_is_used_again() {
         .and_then(|p| p.handle)
         .unwrap();
     let before = db.get_number_of_media();
-    for checksum in [saga_db::file::create_checksum(&copy.to_string_lossy()), String::new()] {
+    for checksum in [
+        saga_db::file::create_checksum(&copy.to_string_lossy()),
+        String::new(),
+    ] {
         let mut media = known.clone();
         media.checksum = checksum;
         db.with_txn::<_, saga_db::DbError>("checksum", |db, trans| {
@@ -74,15 +77,29 @@ fn a_file_the_tree_has_is_used_again() {
         .unwrap();
         assert_eq!(media::known_file(&db, &copy), Some(handle.clone()));
         assert_eq!(media::known_files(&db, [copy.as_path()].into_iter()), 1);
-        assert_eq!(media::add_files(&mut db, std::slice::from_ref(&copy)).unwrap(), None);
+        assert_eq!(
+            media::add_files(&mut db, std::slice::from_ref(&copy)).unwrap(),
+            None
+        );
         let files = [copy.clone(), copy.clone()];
-        assert!(media::add_person_files(&mut db, &person, &files).unwrap().is_some());
+        assert!(
+            media::add_person_files(&mut db, &person, &files)
+                .unwrap()
+                .is_some()
+        );
         let of_person = |db: &DbGeneric| -> Vec<_> {
             let person = db.get_person_from_handle(&person).unwrap();
-            person.get_media_list().iter().map(|r| r.r#ref.clone().unwrap()).collect()
+            person
+                .get_media_list()
+                .iter()
+                .map(|r| r.r#ref.clone().unwrap())
+                .collect()
         };
         assert_eq!(of_person(&db), [handle.clone()]);
-        assert_eq!(media::add_person_files(&mut db, &person, &files).unwrap(), None);
+        assert_eq!(
+            media::add_person_files(&mut db, &person, &files).unwrap(),
+            None
+        );
         assert_eq!(db.get_number_of_media(), before);
         db.undo().unwrap();
         assert!(of_person(&db).is_empty());
