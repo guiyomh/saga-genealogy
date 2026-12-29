@@ -212,6 +212,28 @@ async fn the_answer_of_the_splash_screen_is_taken(cx: &mut TestAppContext) {
     assert_eq!(t.asked(), 0);
 }
 
+/// A slow answer that arrives after that of a later search does not take its place.
+#[gpui::test]
+async fn an_earlier_search_does_not_undo_a_later_one(cx: &mut TestAppContext) {
+    let mut t = open(cx, 1000., None).await;
+    settings::set_update_check(UpdateCheck::Automatic);
+    let mut search = || {
+        let (tx, answer) = std::sync::mpsc::channel();
+        t.ws.update(&mut t.cx, |ws, cx| ws.updates_at_start(Some(answer), cx));
+        tx
+    };
+    let (earlier, later) = (search(), search());
+    later.send(Ok(vec![release("0.6.0")])).unwrap();
+    t.wait(|t| t.shown("update-notice"));
+    earlier.send(Ok(vec![release("0.5.0")])).unwrap();
+    for _ in 0..3 {
+        t.cx.background_executor
+            .advance_clock(Duration::from_millis(50));
+        t.cx.run_until_parked();
+    }
+    assert_eq!(settings::update_known(), "0.6.0");
+}
+
 /// Before the tree opens, the splash screen says what GitHub answered, and does not wait for ever.
 #[gpui::test]
 async fn the_splash_screen_says_what_was_found(cx: &mut TestAppContext) {

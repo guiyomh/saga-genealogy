@@ -71,7 +71,7 @@ pub struct Updates {
     hidden: Option<Version>,
     /// The question of the first start is in the rail.
     asking: bool,
-    /// The number of the last search started: only its answer goes into the window that waits.
+    /// The number of the last search started: only its answer counts.
     search: usize,
     /// The searches of a window that stays open.
     later: Option<gpui::Task<()>>,
@@ -198,8 +198,11 @@ impl Workspace {
     }
 
     fn updates_found(&mut self, search: usize, answer: Found, cx: &mut Context<Self>) {
-        let waiting = search == self.updates.search
-            && self.dialog(cx) == Some(Dialog::Update(UpdateDialog::Searching));
+        // A later search was started: its answer is the one that counts.
+        if search != self.updates.search {
+            return;
+        }
+        let waiting = self.dialog(cx) == Some(Dialog::Update(UpdateDialog::Searching));
         let found = match answer {
             Ok(releases) => {
                 let news = newer(releases, &self.updates.current);
