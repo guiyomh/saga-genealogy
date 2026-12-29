@@ -174,7 +174,7 @@ pub fn kept(db: &dyn ReadDb, holder: &Holder) -> Option<Note> {
 }
 
 /// The records an image shows: the citations that have it among their media, in the order of their pages.
-pub fn records_on(db: &DbGeneric, media: &str) -> Vec<Handle> {
+pub fn records_on(db: &dyn ReadDb, media: &str) -> Vec<Handle> {
     let mut records: Vec<_> = db
         .find_backlink_handles(media, Some(&["Citation"]))
         .into_iter()
@@ -208,7 +208,7 @@ pub fn holder_of(db: &DbGeneric, media: &str) -> Option<Holder> {
 }
 
 /// Whether an image has a text still to write: that of one of its records, or its own when it has none. The text on the image counts for its only record, not for one of several.
-pub fn is_missing(db: &DbGeneric, media: &str) -> bool {
+pub fn is_missing(db: &dyn ReadDb, media: &str) -> bool {
     let own = || transcript(db, media).is_none();
     match records_on(db, media).as_slice() {
         [] => own(),
