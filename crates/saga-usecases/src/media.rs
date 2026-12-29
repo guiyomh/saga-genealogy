@@ -472,6 +472,22 @@ pub fn add_citation_files<F: Clone + Into<RecordFile>>(
     })
 }
 
+/// Take an image off a citation, for everything that uses the citation (a Saga addition); the media object and its file stay. `None` when the citation does not have it.
+pub fn take_off_citation(db: &mut DbGeneric, citation: &str, media: &str) -> Saved {
+    let mut owner = db.get_citation_from_handle(citation)?;
+    if !has_media(&owner, &media.to_owned()) {
+        return Ok(None);
+    }
+    owner
+        .media_list_mut()
+        .retain(|r| r.r#ref.as_deref() != Some(media));
+    let msg = tr("Take an image off its source");
+    db.with_txn(&msg, |db, trans| {
+        db.commit_citation(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
+}
+
 /// Whether a media's image can be fetched: a URL whose MIME type is an image, Gramps' `REMOTE_MIME`, or "unknown" (as GeneWeb and some GEDCOM imports leave it).
 pub fn wants_image(path: &str, mime: &str) -> bool {
     is_remote(path)

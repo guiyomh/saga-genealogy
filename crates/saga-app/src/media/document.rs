@@ -155,6 +155,8 @@ pub struct DocCitation {
     pub subjects: Vec<RecordLink>,
     /// The record it is, when the media is one of its images.
     pub record: Option<DocRecord>,
+    /// Whether the media is among its images: it can be taken off.
+    pub has_image: bool,
 }
 
 /// A record on the image: a card of the panel (a Saga addition: Gramps shows the citation and its media apart).
@@ -336,9 +338,9 @@ impl Document {
             }
         }
         share_frames(db, handle, &mut people);
-        for handle in image_of {
-            if !citation_handles.contains(&handle) {
-                citation_handles.push(handle);
+        for handle in &image_of {
+            if !citation_handles.contains(handle) {
+                citation_handles.push(handle.clone());
             }
         }
         // The records in the order of their numbers, then the sources of the media itself.
@@ -352,6 +354,7 @@ impl Document {
                         .contains(cited)
                         .then(|| record(db, cited, handle))
                         .flatten(),
+                    has_image: image_of.contains(cited),
                     handle: cited.clone(),
                     saga_id: db
                         .get_citation_from_handle(cited)

@@ -1,6 +1,7 @@
 //! "Add a record": the image of a record, its source, its page and number, the event it proves and the frame of the person on it, in one transaction. A Saga addition (`port/notes.md`): Gramps asks for each in an editor of its own. The same image may be given again for another record it shows: it is added once ([`crate::media`]).
 
 use saga_calc::recordnumber;
+use saga_calc::tool::comparetrees::cites_a_tree;
 use saga_calc::tool::normalizesources::{Wording, link_note};
 use saga_db::generic::DbGeneric;
 use saga_db::txn::DbTxn;
@@ -94,7 +95,7 @@ pub fn suggested(db: &DbGeneric, media: &str) -> Option<(Handle, String)> {
 pub fn last_source(db: &DbGeneric) -> Option<Handle> {
     db.iter_citations()
         .filter_map(Result::ok)
-        .filter(|citation| citation.source_handle.is_some())
+        .filter(|citation| citation.source_handle.is_some() && !cites_a_tree(db, citation))
         .max_by_key(|citation| citation.change)?
         .source_handle
 }

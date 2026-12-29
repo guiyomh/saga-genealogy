@@ -17,6 +17,7 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use serde_json::Value;
 
+use super::comparetrees::first_record;
 use super::duplicaterecords::RecordKind;
 use super::normalizeplaces::key;
 use crate::dbread::ReadDb;
@@ -543,7 +544,7 @@ fn planned(
                 Some((event, _)) => Place::Event {
                     event: event.handle.clone().unwrap_or_default(),
                     kind: event.r#type.to_string(),
-                    citation: event.citation_list.first().cloned(),
+                    citation: first_record(db, &event.citation_list),
                 },
                 None => Place::Person,
             };

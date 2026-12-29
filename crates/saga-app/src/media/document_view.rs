@@ -74,6 +74,8 @@ pub enum DocumentEvent {
     SaveRecords(Vec<(Handle, String, String)>),
     /// Add another record of this image.
     AnotherRecord,
+    /// Take the image off a citation it was put on by mistake.
+    TakeOff(Handle),
     /// Put the transcriptions kept with the images with their records.
     TidyTranscriptions,
 }

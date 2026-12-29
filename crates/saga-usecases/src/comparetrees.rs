@@ -188,8 +188,8 @@ struct Adding<'a> {
     choice: &'a Choice,
     owner: &'a str,
     source: Option<Handle>,
-    /// The citations of the other tree, by their page.
-    citations: HashMap<String, Handle>,
+    /// The citations of the other tree, by the person of theirs and their page: people of one name have each their own.
+    citations: HashMap<(Handle, String), Handle>,
     /// The sources of the user's tree, by title and author.
     sources: Option<HashMap<(String, String), Handle>>,
     copied_citations: HashMap<Handle, Handle>,
@@ -205,6 +205,18 @@ struct Adding<'a> {
 }
 
 type Done<T = ()> = Result<T, SaveError>;
+
+/// "Louis Moreau (1765–1834)": the years tell the people of one name apart.
+fn name_and_years(side: &Side) -> String {
+    let year = |year: i64| match year {
+        0 => "?".to_owned(),
+        year => year.to_string(),
+    };
+    match side.years {
+        (0, 0) => side.name.clone(),
+        (birth, death) => format!("{} ({}–{})", side.name, year(birth), year(death)),
+    }
+}
 
 fn cite(list: &mut Vec<Handle>, citation: Handle) {
     if !list.contains(&citation) {
@@ -233,9 +245,16 @@ impl Adding<'_> {
         self.choice.rows.contains(&(owner.clone(), part.clone()))
     }
 
-    /// The citation of the other tree that says `page`, created the first time.
-    fn citation(&mut self, db: &mut DbGeneric, trans: &mut DbTxn, page: &str) -> Done<Handle> {
-        if let Some(handle) = self.citations.get(page) {
+    /// The citation of the other tree that says `page` of a person, created the first time.
+    fn citation(
+        &mut self,
+        db: &mut DbGeneric,
+        trans: &mut DbTxn,
+        side: &Side,
+        page: &str,
+    ) -> Done<Handle> {
+        let key = (side.theirs.clone(), page.to_owned());
+        if let Some(handle) = self.citations.get(&key) {
             return Ok(handle.clone());
         }
         let source = match &self.source {
@@ -263,7 +282,7 @@ impl Adding<'_> {
         citation.page = page.to_owned();
         citation.confidence = Citation::CONF_LOW;
         let handle = db.add(&mut citation, trans, true)?;
-        self.citations.insert(page.to_owned(), handle.clone());
+        self.citations.insert(key, handle.clone());
         Ok(handle)
     }
 
@@ -502,7 +521,7 @@ impl Adding<'_> {
                 .collect();
             person.gender = theirs.gender;
             person.private = theirs.private;
-            let citation = self.citation(db, trans, &side.name)?;
+            let citation = self.citation(db, trans, side, &name_and_years(side))?;
             person.citation_list.push(citation);
             let handle = db.add(&mut person, trans, true)?;
             self.people.insert(side.theirs.clone(), handle);
@@ -680,8 +699,8 @@ impl Adding<'_> {
             .filter(|r| matches!(&r.offer, Offer::Take((h, _)) if h == theirs))
             .map(|r| r.source.clone())
             .find(|text| !text.is_empty())
-            .unwrap_or_else(|| side.name.clone());
-        let citation = self.citation(db, trans, &page)?;
+            .unwrap_or_else(|| name_and_years(side));
+        let citation = self.citation(db, trans, side, &page)?;
         self.added.facts += [date, place, what].iter().flatten().count();
         // What says something else goes into an event apart: what the user wrote stays.
         let differ = |change: Option<Change>| change == Some(Change::Differ);
@@ -862,7 +881,7 @@ impl Adding<'_> {
             }
         }
         if person != before {
-            let citation = self.citation(db, trans, &side.name)?;
+            let citation = self.citation(db, trans, side, &name_and_years(side))?;
             cite(&mut person.citation_list, citation);
             db.commit(&mut person, trans, None);
         }
