@@ -6436,6 +6436,21 @@ msgstr "+ Parrain, marraine"
 msgid "+ Witness"
 msgstr "+ Témoin"
 
+msgid "+ Person concerned"
+msgstr "+ Personne concernée"
+
+msgid "Other people"
+msgstr "Autres personnes"
+
+msgid "The event will be on their sheet too. It stays one event: what you change in it changes for everyone."
+msgstr "L'évènement sera aussi sur sa fiche. Il reste unique : ce que vous y modifiez change pour tout le monde."
+
+msgid "It is on the sheets of several people: %s. Deleting it takes it off all of them."
+msgstr "Il est sur la fiche de plusieurs personnes : %s. Le supprimer l'enlève de toutes ces fiches."
+
+msgid "Take off this sheet only"
+msgstr "Retirer de cette fiche seulement"
+
 msgid "“%s” is not in the tree: it will be created when you save."
 msgstr "« %s » n'est pas dans l'arbre : l'enregistrement va le créer."
 

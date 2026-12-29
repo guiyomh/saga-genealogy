@@ -113,7 +113,10 @@ impl Workspace {
                         cx,
                     );
                 }
-                EventRequest::Delete(handle) => this.delete_event(handle, window, cx),
+                EventRequest::Delete(handle) => {
+                    let target = editor.read(cx).target.clone();
+                    this.delete_event(handle, Some(&target), window, cx);
+                }
                 EventRequest::Citation(handle) => {
                     let citation = this
                         .tree

@@ -61,8 +61,11 @@ Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« �
 2. Choisissez le type, la date et le lieu. Une date peut être exacte, ou « vers », « avant », « après », « entre ».
 3. À droite, collez le lien de l'acte avec **Coller un lien**, ou tapez le titre de la source : Saga propose celles de l'arbre, et crée celle qui n'existe pas encore. **+ Image** joint l'image de l'acte.
 4. Sous le rôle, **+ Témoin** ajoute les personnes présentes (témoin, parrain, marraine, déclarant) et **+ Note** une note.
+5. Si l'évènement concerne aussi quelqu'un d'autre (une déclaration faite à deux, un contrat, un recensement), cliquez sur **+ Personne concernée** et cherchez cette personne. L'évènement apparaît sur les deux fiches, avec sa source et ses images.
 
 Cette fenêtre et la page de la personne offrent les mêmes champs pour un évènement : ce que vous faites dans l'une se fait aussi dans l'autre. **Annuler** reprend tout l'évènement d'un coup, avec sa source, ses témoins et sa note.
+
+Un évènement qui concerne plusieurs personnes reste unique : ce que vous modifiez depuis une fiche change sur les autres. Pour l'enlever d'une seule fiche, ouvrez-le depuis celle-ci, puis choisissez **Supprimer…** et **Retirer de cette fiche seulement**. Un acte de mariage ou un autre évènement du couple se met plutôt sur la page de l'union, avec **+ Ajouter un évènement** : il est alors sur la fiche des deux époux.
 
 Notez la source dès le début : c'est elle qui vous dira, dans deux ans, d'où venait cette date. Dans la liste des personnes, une pastille montre où vous en êtes :
 

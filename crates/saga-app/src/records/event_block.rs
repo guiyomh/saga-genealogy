@@ -58,6 +58,10 @@ pub trait EventPage:
     fn choices(&self) -> &Choices;
     /// Whether someone cannot be added to the people present: they have the event already.
     fn has_event(&self, person: &Handle) -> bool;
+    /// Whether the event can be that of other people too, with the primary role: not a birth, nor an event of a union, which is of both spouses already.
+    fn can_concern_others(&self) -> bool {
+        false
+    }
     /// The first line of a block: its type, where it can be chosen.
     fn type_line(&self, _block: usize, _cx: &mut Context<Self>) -> Option<AnyElement> {
         None
@@ -325,6 +329,8 @@ pub struct NewPresence {
 /// What someone was at an event: the role, and for a new person of the tree their gender.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Presence {
+    /// The event is theirs as well.
+    Concerned,
     Witness,
     Godfather,
     Godmother,
@@ -332,7 +338,8 @@ pub enum Presence {
 }
 
 impl Presence {
-    pub const ALL: [Presence; 4] = [
+    pub const ALL: [Presence; 5] = [
+        Presence::Concerned,
         Presence::Witness,
         Presence::Godfather,
         Presence::Godmother,
@@ -341,6 +348,7 @@ impl Presence {
 
     pub fn label(self) -> String {
         match self {
+            Presence::Concerned => gramps("Primary"),
             Presence::Witness => gramps("Witness"),
             Presence::Godfather => tr("Godfather"),
             Presence::Godmother => tr("Godmother"),
@@ -350,6 +358,7 @@ impl Presence {
 
     fn role(self) -> i32 {
         match self {
+            Presence::Concerned => EventRoleType::PRIMARY,
             Presence::Witness => EventRoleType::WITNESS,
             Presence::Godfather | Presence::Godmother => EventRoleType::GODPARENT,
             Presence::Informant => EventRoleType::INFORMANT,
@@ -865,7 +874,15 @@ impl EventBlock {
         }
     }
 
-    /// Add someone to the event, with the role chosen.
+    /// The people the tree has at the event, as they stay: without those taken off, nor those given another role.
+    pub fn present(&self) -> impl Iterator<Item = &Participant> {
+        self.participants.iter().filter(|p| {
+            let again = |n: &NewPresence| n.participant.who == Who::Tree(p.handle.clone());
+            !self.removed.contains(&p.handle) && !self.added.iter().any(again)
+        })
+    }
+
+    /// Add someone to the event, with the role chosen; someone there already takes that role.
     pub fn add_presence(&mut self, who: Who, name: String) {
         let who = match who {
             Who::New { given, surname, .. } => Who::New {
@@ -875,13 +892,13 @@ impl EventBlock {
             },
             who => who,
         };
-        // Someone taken off by mistake comes back as they were.
         if let Who::Tree(handle) = &who {
-            if self.participants.iter().any(|p| p.handle == *handle) {
-                self.removed.retain(|h| h != handle);
-                return;
-            }
-            if self.added.iter().any(|p| p.participant.who == who) {
+            self.added.retain(|p| p.participant.who != who);
+            self.removed.retain(|h| h != handle);
+            let role = self.presence.role();
+            let before = self.participants.iter().find(|p| p.handle == *handle);
+            // Someone taken off by mistake comes back as they were.
+            if before.is_some_and(|p| p.role.value() == role) {
                 return;
             }
         }

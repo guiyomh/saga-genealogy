@@ -154,7 +154,7 @@ impl Photos {
 
 /// The year of a date, marked when it is not sure.
 pub fn year_of(date: &Date) -> String {
-    let year = date.get_year();
+    let year = saga_date::civil_year(date);
     if year == 0 || !date.get_year_valid() {
         return String::new();
     }

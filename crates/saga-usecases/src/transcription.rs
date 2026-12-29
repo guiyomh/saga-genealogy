@@ -89,7 +89,7 @@ fn record(db: &DbGeneric, event: &str) -> String {
     let place = display_place::displayer()
         .display_event(db, Some(&event), 0)
         .unwrap_or_default();
-    let year = event.date().get_year();
+    let year = saga_calc::civil_year(event.date());
     let year = if year == 0 {
         String::new()
     } else {

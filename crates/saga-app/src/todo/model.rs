@@ -253,13 +253,13 @@ fn last_seen(db: &dyn ReadDb, person: &Person) -> i64 {
         .cloned()
         .chain(families)
         .filter_map(|r| db.get_event_from_handle(r.r#ref.as_deref()?).ok())
-        .map(|event| event.date.get_year());
+        .map(|event| saga_date::civil_year(&event.date));
     let children = find_children(db, person)
         .unwrap_or_default()
         .into_iter()
         .filter_map(|child| db.get_person_from_handle(&child).ok())
         .filter_map(|child| get_birth_or_fallback(db, &child, None).ok().flatten())
-        .map(|birth| birth.event.date.get_year());
+        .map(|birth| saga_date::civil_year(&birth.event.date));
     events.chain(children).max().unwrap_or(0)
 }
 

@@ -470,12 +470,7 @@ pub(crate) fn render_people<P: EventPage>(
 ) -> gpui::Div {
     let key = block.key.clone();
     let mut list = column();
-    for (i, person) in block
-        .participants
-        .iter()
-        .filter(|p| !block.removed.contains(&p.handle))
-        .enumerate()
-    {
+    for (i, person) in block.present().enumerate() {
         let handle = person.handle.clone();
         list = list.child(
             presence(person.name.clone(), person.role.to_string()).child(action(
@@ -507,7 +502,10 @@ pub(crate) fn render_people<P: EventPage>(
     if !block.show_people {
         return list;
     }
-    let roles = Presence::ALL.into_iter().enumerate().map(|(i, role)| {
+    let offered = Presence::ALL
+        .into_iter()
+        .filter(|role| *role != Presence::Concerned || page.can_concern_others());
+    let roles = offered.enumerate().map(|(i, role)| {
         chip(
             format!("{key}-role-{i}"),
             role.label(),
@@ -548,6 +546,11 @@ pub(crate) fn render_people<P: EventPage>(
         )
     });
     list.child(wrap().children(roles))
+        .when(block.presence == Presence::Concerned, |d| {
+            d.child(hint(tr(
+                "The event will be on their sheet too. It stays one event: what you change in it changes for everyone.",
+            )))
+        })
         .child(Input::new(&block.who))
         .children(suggestions(
             &format!("{key}-who"),

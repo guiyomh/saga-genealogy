@@ -2,6 +2,8 @@
 //!
 //! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
+use saga_usecases::event_sheets::{can_leave, leave};
+
 use super::*;
 use crate::shell::open_editor::{Saved, SectionOwner};
 
@@ -89,8 +91,14 @@ impl Workspace {
         .detach();
     }
 
-    /// Delete an event, after the question of `saga_usecases::delete::delete_question`; the event editor showing it closes.
-    pub fn delete_event(&mut self, handle: &str, window: &mut Window, cx: &mut Context<Self>) {
+    /// Delete an event, after the question of `saga_usecases::delete::delete_question`; the event editor showing it closes. From the event of a person that others have too, `from`, it can be taken off their sheet only.
+    pub fn delete_event(
+        &mut self,
+        handle: &str,
+        from: Option<&EventTarget>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         let Some(tree) = &self.tree else {
             return;
         };
@@ -105,21 +113,34 @@ impl Workspace {
         else {
             return;
         };
-        let answer = window.prompt(
-            PromptLevel::Warning,
-            &title,
-            Some(&text),
-            &[button.as_str(), tr("Cancel").as_str()],
-            cx,
-        );
+        let leaving = match from {
+            Some(EventTarget::Person(person)) if can_leave(&tree.db, handle, person) => {
+                Some(person.clone())
+            }
+            _ => None,
+        };
+        // What deletes the least comes first.
+        let mut buttons = vec![button, tr("Cancel")];
+        if leaving.is_some() {
+            buttons.insert(0, tr("Take off this sheet only"));
+        }
+        let buttons: Vec<&str> = buttons.iter().map(String::as_str).collect();
+        let cancel = buttons.len() - 1;
+        let answer = window.prompt(PromptLevel::Warning, &title, Some(&text), &buttons, cx);
         let handle = handle.to_owned();
         cx.spawn_in(window, async move |this, cx| {
-            if answer.await == Ok(0) {
+            if let Ok(chosen) = answer.await
+                && chosen < cancel
+            {
+                let leaving = leaving.filter(|_| chosen == 0);
                 let _ = this.update_in(cx, |this, window, cx| {
                     let Some(tree) = &mut this.tree else {
                         return;
                     };
-                    let result = edit::delete_event(&mut tree.db, &handle);
+                    let result = match &leaving {
+                        Some(person) => leave(&mut tree.db, &handle, person),
+                        None => edit::delete_event(&mut tree.db, &handle),
+                    };
                     if result.is_ok() {
                         this.editors.retain(|(key, _, _)| !key.is_event(&handle));
                         this.drafts.retain(|key, _| !key.is_event(&handle));

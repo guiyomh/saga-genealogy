@@ -187,7 +187,7 @@ fn visits_of(
             continue;
         }
         let event = db.get_event_from_handle(&handle)?;
-        let year = event.date.get_year();
+        let year = saga_date::civil_year(&event.date);
         if year == 0 || !event.date.get_valid() || event.place.is_empty() {
             continue;
         }

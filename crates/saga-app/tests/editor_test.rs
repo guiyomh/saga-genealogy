@@ -9,7 +9,7 @@ use saga_app::family::reorder_editor::List;
 use saga_app::person::person_editor::PersonEditor;
 use saga_app::records::editor::event_editor::{EventEditor, EventRequest};
 use saga_app::records::editor::frame::EditorEvent;
-use saga_app::records::event_block::{EventPage, OpenNote};
+use saga_app::records::event_block::{EventPage, OpenNote, Presence};
 use saga_app::records::form_page::FormPage;
 use saga_app::records::record_editor::{NewRepository, RecordEditor};
 use saga_app::session;
@@ -1636,4 +1636,79 @@ async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
     saga_app::settings::set("interface.dont-ask", false);
     assert!(!cx.has_pending_prompt());
     assert!(closed(&cx));
+}
+
+/// "+ Person concerned": the event of someone is on the sheet of another too, as their own; the question that deletes it can take it off one sheet only.
+#[gpui::test]
+async fn an_event_concerns_someone_else(cx: &mut TestAppContext) {
+    use saga_app::person::sheet::model::PersonSheet;
+
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-concerned").await;
+    cx.simulate_resize(gpui::size(gpui::px(1400.), gpui::px(1600.)));
+    let click = |selector: &'static str, cx: &mut VisualTestContext| {
+        cx.run_until_parked();
+        let bounds = cx
+            .debug_bounds(selector)
+            .unwrap_or_else(|| panic!("{selector}"));
+        cx.simulate_click(bounds.center(), gpui::Modifiers::default());
+        cx.run_until_parked();
+    };
+    let other = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let person = db.get_person_from_saga_id("I0107").unwrap().unwrap();
+        person.handle.unwrap()
+    });
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.edit_event(EventTarget::Person(home.clone()), None, window, cx)
+    });
+    let editor = event_editor(&workspace, &cx);
+
+    // A birth is of one person.
+    editor.update(&mut cx, |e, cx| e.set_type(EventType::BIRTH, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("event-concerned").is_none());
+    editor.update(&mut cx, |e, cx| e.set_type(EventType::CENSUS, cx));
+    click("event-concerned", &mut cx);
+    editor.update_in(&mut cx, |e, window, cx| {
+        assert_eq!(e.blocks[0].presence, Presence::Concerned);
+        // Another role, then this one again: one line for them.
+        e.blocks[0].presence = Presence::Witness;
+        e.add_presence(0, Who::Tree(other.clone()), "x".into(), window, cx);
+        e.blocks[0].presence = Presence::Concerned;
+        e.add_presence(0, Who::Tree(other.clone()), "x".into(), window, cx);
+        assert_eq!(e.blocks[0].added.len(), 1);
+    });
+    save(&editor, &mut cx);
+
+    let event = workspace.read_with(&cx, |ws, _| {
+        let person = ws.tree().unwrap().db.get_person_from_handle(&home).unwrap();
+        let last = person.get_event_ref_list().last().unwrap();
+        last.r#ref.clone().unwrap()
+    });
+    let shown = |person: &str, cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let sheet = PersonSheet::build(&ws.tree().unwrap().db, person).unwrap();
+            let line = sheet.events.into_iter().find(|e| e.handle == event)?;
+            Some((line.role, line.participants.len()))
+        })
+    };
+    assert_eq!(shown(&home, &cx), Some((None, 1)));
+    assert_eq!(shown(&other, &cx), Some((None, 1)));
+
+    // From the sheet of the other: off that sheet only.
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        let target = EventTarget::Person(other.clone());
+        ws.edit_event(target, Some(event.clone()), window, cx)
+    });
+    cx.run_until_parked();
+    let editor = event_editor(&workspace, &cx);
+    editor.update(&mut cx, |_, cx| {
+        cx.emit(EventRequest::Delete(event.clone()))
+    });
+    cx.run_until_parked();
+    cx.simulate_prompt_answer("Take off this sheet only");
+    cx.run_until_parked();
+    assert!(workspace.read_with(&cx, |ws, _| ws.editor().is_none()));
+    assert_eq!(shown(&other, &cx), None);
+    assert_eq!(shown(&home, &cx), Some((None, 0)));
 }

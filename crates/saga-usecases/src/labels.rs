@@ -15,7 +15,7 @@ use saga_model::person::Person;
 pub fn years(db: &dyn ReadDb, person: &Person) -> String {
     let year = |event: Option<Event>| {
         event
-            .map(|event| event.get_date_object().get_year())
+            .map(|event| saga_calc::civil_year(event.get_date_object()))
             .filter(|year| *year != 0)
     };
     let birth = year(

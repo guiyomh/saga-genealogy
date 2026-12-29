@@ -143,7 +143,7 @@ fn year(expected: &Expected) -> i64 {
     expected
         .events
         .iter()
-        .map(|event| event.date.get_year())
+        .map(|event| saga_date::civil_year(&event.date))
         .find(|year| *year != 0)
         .unwrap_or(0)
 }
