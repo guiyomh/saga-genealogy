@@ -267,9 +267,6 @@ msgstr "Ajoutez ses parents depuis sa fiche, puis ses frères et sœurs."
 msgid "Add Tag (%s)"
 msgstr "Ajouter l'étiquette(%s)"
 
-msgid "Add?"
-msgstr "Ajouter ?"
-
 #. Gramps' translation
 msgid "Address"
 msgstr "Adresse"
@@ -285,9 +282,15 @@ msgstr "Après"
 msgid "All"
 msgstr "Tous"
 
+msgid "All that is ticked will be on the record kept. Untick what you do not want to take from the other one."
+msgstr "Tout ce qui est coché sera sur la fiche gardée. Décochez ce que vous ne voulez pas reprendre de l'autre."
+
 #. Gramps: gramps/gui/plug/_windows.py
 msgid "All types"
 msgstr "Tout type"
+
+msgid "alternate name: {name}"
+msgstr "autre nom : {name}"
 
 #. Gramps' translation
 msgid "Alternative Names"
@@ -300,14 +303,14 @@ msgstr "Un arbre vide, à remplir à la main"
 msgid "All secondary indexes have been rebuilt."
 msgstr "Tous les seconds indices ont été reconstruits."
 
+msgid "An event, a source, a media or a note left out is not deleted: the tool \"Remove unused items\" will find it."
+msgstr "Un évènement, une source, un média ou une note laissés de côté ne sont pas effacés : l'outil « Supprimer les éléments inutilisés » les retrouvera."
+
 msgid "An object is unused when no person, family, event or other object refers to it. Nothing is marked when the results open: mark what to remove. For a media object, only its record is removed, never the file on the disk."
 msgstr "Un objet est inutilisé quand aucune personne, famille, événement ou autre objet ne le cite. Rien n'est marqué à l'ouverture des résultats : marquez ce qu'il faut supprimer. Pour un média, seule la fiche est supprimée, jamais le fichier sur le disque."
 
 msgid "After the merge"
 msgstr "Après la fusion"
-
-msgid "already on the left, counted once"
-msgstr "déjà à gauche, compté une fois"
 
 #. Gramps: gramps/plugins/gramplet/gramplet.gpr.py
 msgid "Ancestors"
@@ -423,6 +426,9 @@ msgstr "Bordure pour les morts"
 #. gramps/gui/configure.py
 msgid "Border for Divorced"
 msgstr "Bordure couple divorcé"
+
+msgid "Both events will be kept."
+msgstr "Les deux évènements seront gardés."
 
 #. Gramps: gramps/gui/dbman.py
 msgid "Break lock"
@@ -996,6 +1002,15 @@ msgstr "Parrain"
 msgid "godparent, witness, friend…"
 msgstr "parrain, témoin, ami…"
 
+msgid "Keep both"
+msgstr "Garder les deux"
+
+msgid "on both records, counted once"
+msgstr "sur les deux fiches, compté une fois"
+
+msgid "Record kept"
+msgstr "Fiche gardée"
+
 #. Gramps: gramps/gui/dbman.py
 msgid "Saga believes that someone else is actively editing this database. You cannot edit this database while it is locked. If no one is editing the database you may safely break the lock. However, if someone else is editing the database and you break the lock, you may corrupt the database."
 msgstr "Saga pense que cette base de données est déjà en cours de modification. Vous ne pouvez pas la modifier tant qu'elle est verrouillée. Si personne ne la modifie, vous pouvez retirer le verrou en toute sécurité. Par contre, si quelqu'un d'autre que vous modifie effectivement cette base de données et que vous retirez le verrou, vous allez probablement la corrompre."
@@ -1033,9 +1048,6 @@ msgstr "Images"
 #. Gramps: gramps/gui/aboutdialog.py
 msgid "Gramps Homepage"
 msgstr "Site officiel de Gramps"
-
-msgid "Ignore"
-msgstr "Ignorer"
 
 #. Gramps: gramps/gui/dbloader.py
 msgid "Import"
@@ -1244,12 +1256,6 @@ msgstr "Âge mi_nimal pour être père"
 #. Gramps: gramps/plugins/tool/verify.glade
 msgid "Mi_nimum age to marry"
 msgstr "Âge mi_nimal pour se marier"
-
-msgid "Keep as base"
-msgstr "Garder comme base"
-
-msgid "Kept"
-msgstr "Gardés"
 
 msgid "Merge"
 msgstr "Fusionner"
@@ -1512,9 +1518,6 @@ msgstr "Notes et autres"
 
 msgid "Nothing is merged without your agreement, pair by pair."
 msgstr "Rien n'est fusionné sans votre accord, paire par paire."
-
-msgid "Nothing is replaced. On the \"Add?\" lines, everything on the left is kept; \"+ Add\" adds the item on the right, \"Ignore\" leaves it out without deleting it: the tool \"Remove Unused Objects\" will find it."
-msgstr "Rien n'est remplacé. Sur les lignes « Ajouter ? », tout ce qui est à gauche est gardé ; « + Ajouter » met l'élément de droite en plus, « Ignorer » le laisse de côté sans l'effacer : l'outil « Supprimer les objets inutilisés » le retrouvera."
 
 msgid "Pair {i} of {n}"
 msgstr "Paire {i} sur {n}"
@@ -1994,6 +1997,9 @@ msgstr "soit le %s dans le calendrier grégorien"
 msgid "The 34 Gramps 6.0.8 catalogues with a date format. Saga's own texts are translated in French only for now; the others show in English. Applies at the next start."
 msgstr "Les 34 catalogues de Gramps 6.0.8 qui ont un format de date. Les textes propres à Saga ne sont traduits qu'en français pour l'instant ; les autres s'affichent en anglais. S'applique au prochain lancement."
 
+msgid "The date, missing here, is taken from the other record."
+msgstr "La date, absente ici, est reprise de l'autre fiche."
+
 msgid "The demonstration tree is not available."
 msgstr "L'arbre de démonstration n'est pas disponible."
 
@@ -2003,9 +2009,6 @@ msgstr "Le téléchargement a échoué et le fichier contient une page web au li
 msgid "The backup could not be made"
 msgstr "La sauvegarde n'a pas pu être faite"
 
-msgid "the coloured lines differ"
-msgstr "les lignes en couleur diffèrent"
-
 #. Gramps: gramps/gui/editors/editevent.py
 msgid "The event type cannot be empty"
 msgstr "Cet évènement ne peut pas être vide"
@@ -2014,8 +2017,20 @@ msgstr "Cet évènement ne peut pas être vide"
 msgid "The formats apply to the open tree at once, to the IDs given from now on."
 msgstr "Les formats s'appliquent tout de suite à l'arbre ouvert, aux identifiants attribués désormais."
 
+msgid "The other information"
+msgstr "Les autres informations"
+
+msgid "The place, missing here, is taken from the other record."
+msgstr "Le lieu, absent ici, est repris de l'autre fiche."
+
+msgid "The sources, notes and media of both are combined."
+msgstr "Les sources, notes et médias des deux sont réunis."
+
 msgid "The tree size is the number of generations, in the toolbar."
 msgstr "La taille de l'arbre est le nombre de générations, dans la barre d'outils."
+
+msgid "The two records differ on the coloured lines: tick what you keep."
+msgstr "Les deux fiches diffèrent sur les lignes en couleur : cochez ce que vous gardez."
 
 #. Saga's own text (D9)
 msgid "These settings are saved in the open tree, %s."
@@ -2858,6 +2873,9 @@ msgstr "Zoom avant"
 
 msgid "Zoom out"
 msgstr "Zoom arrière"
+
+msgid "{what}: {text}"
+msgstr "{what} : {text}"
 
 msgid "“%s” is empty"
 msgstr "« %s » est vide"
@@ -6193,6 +6211,18 @@ msgid "Link with the home person"
 msgstr "Lien avec la souche"
 
 #. Saga: the person sheet
+msgid "Other union of the father"
+msgstr "Autre union du père"
+
+#. Saga: the person sheet
+msgid "Other union of the mother"
+msgstr "Autre union de la mère"
+
+#. Saga: the person sheet
+msgid "Half-siblings"
+msgstr "Demi-frères et demi-sœurs"
+
+#. Saga: the person sheet
 msgid "Paternal grandparents"
 msgstr "Grands-parents paternels"
 
@@ -7438,8 +7468,8 @@ msgstr "L'ordinateur qui partage l'arbre n'a pas ce fichier."
 msgid "file on its way"
 msgstr "fichier en route"
 
-msgid "For now, media files can only be added on the computer that shares the tree."
-msgstr "Pour l'instant, les fichiers de média ne s'ajoutent que sur l'ordinateur qui partage l'arbre."
+msgid "The computer that shares the tree does not have one of these media files. Take it off, then add it again."
+msgstr "L'ordinateur qui partage l'arbre n'a pas l'un de ces fichiers. Retirez-le, puis ajoutez-le de nouveau."
 
 msgid "Migrations"
 msgstr "Migrations"
@@ -7978,6 +8008,9 @@ msgstr "Il refuse les recherches préparées ailleurs : collez-y le nom."
 msgid "A free account is needed."
 msgstr "Compte gratuit demandé."
 
+msgid "%s: to open it, give the person the attribute _FSFTID, their FamilySearch identifier."
+msgstr "%s : pour l'ouvrir, ajoutez à la personne l'attribut _FSFTID, son identifiant FamilySearch."
+
 msgid "Year of birth"
 msgstr "Année de naissance"
 
@@ -7993,8 +8026,14 @@ msgstr "nom"
 msgid "given names"
 msgstr "prénoms"
 
+msgid "first given name"
+msgstr "premier prénom"
+
 msgid "place"
 msgstr "lieu"
+
+msgid "department"
+msgstr "département"
 
 msgid "years"
 msgstr "années"
@@ -8870,3 +8909,39 @@ msgstr "L'assistant IA a modifié l'arbre : %s"
 #. Saga: AI assistant
 msgid "The AI assistant has made %d changes in the tree."
 msgstr "L'assistant IA a fait %d changements dans l'arbre."
+
+#. Saga: images added by a guest of a shared tree
+msgid "Received images"
+msgstr "Images reçues"
+
+#. Saga: images added by a guest of a shared tree
+msgid "Saga takes PDF files, and JPEG, PNG, TIFF, WebP, GIF and BMP images."
+msgstr "Saga accepte les PDF et les images JPEG, PNG, TIFF, WebP, GIF et BMP."
+
+#. Saga: images added by a guest of a shared tree
+msgid "The file is too long: %d MB at most."
+msgstr "Le fichier est trop gros : %d Mo au maximum."
+
+#. Saga: images added by a guest of a shared tree
+msgid "The file could not be written. The disk may be full."
+msgstr "Le fichier n'a pas pu être enregistré. Le disque est peut-être plein."
+
+#. Saga: images added by a guest of a shared tree
+msgid "The computer that shares the tree has an earlier version of Saga, which takes no image from the others."
+msgstr "L'ordinateur qui partage l'arbre a une version plus ancienne de Saga, qui ne reçoit pas les images des autres."
+
+#. Saga: images added by a guest of a shared tree
+msgid "Sending to the computer of %s: file %1$d of %2$d…"
+msgstr "Envoi vers l'ordinateur de %s : fichier %1$d sur %2$d…"
+
+#. Saga: images added by a guest of a shared tree
+msgid "Nothing was added. “%(name)s”: %(why)s"
+msgstr "Rien n'a été ajouté. « %(name)s » : %(why)s"
+
+#. Saga: images added by a guest of a shared tree
+msgid "An image is still being sent"
+msgstr "Une image est encore en cours d'envoi"
+
+#. Saga: images added by a guest of a shared tree
+msgid "Save again in a moment."
+msgstr "Enregistrez de nouveau dans un instant."

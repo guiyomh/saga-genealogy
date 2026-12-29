@@ -3,6 +3,7 @@
 pub(crate) mod choice;
 pub(crate) mod dialogs;
 pub(crate) mod joint_editing;
+pub(crate) mod sending;
 
 use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
@@ -261,6 +262,10 @@ impl Workspace {
                 let media = Arc::clone(&media);
                 move |path| media.find(path)
             }),
+            Box::new({
+                let media = Arc::clone(&media);
+                move |file, bytes| media.keep(file, bytes)
+            }),
             Box::new(move |event| {
                 let _ = tx.lock().map(|tx| tx.send(event));
             }),
@@ -335,9 +340,15 @@ impl Workspace {
         .detach();
     }
 
-    pub(crate) fn toast(&mut self, text: String, cx: &mut Context<Self>) {
+    /// Say what is being done, until another message comes.
+    fn toast_while_done(&mut self, text: String, cx: &mut Context<Self>) {
         self.collaboration.toast = Some(text);
         self.collaboration.toasts += 1;
+        cx.notify();
+    }
+
+    pub(crate) fn toast(&mut self, text: String, cx: &mut Context<Self>) {
+        self.toast_while_done(text, cx);
         let shown = self.collaboration.toasts;
         cx.spawn(async move |this, cx| {
             cx.background_executor().timer(TOAST).await;
@@ -349,7 +360,6 @@ impl Workspace {
             });
         })
         .detach();
-        cx.notify();
     }
 
     /// Tell the guests when the settings of the tree have changed since the last look, or the whole tree by an import, which closes it meanwhile.
@@ -896,6 +906,7 @@ impl Workspace {
             Role::Alone => {}
             Role::Host(sharing) => {
                 sharing.host.stop();
+                sharing.media.forget_unused();
                 let guests = sharing.host.saved_guests();
                 self.collaboration.store.keep_guests(&sharing.path, &guests);
             }

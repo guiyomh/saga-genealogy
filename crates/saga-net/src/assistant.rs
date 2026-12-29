@@ -181,11 +181,10 @@ impl Server {
     fn serve(&self, stream: TcpStream) -> io::Result<()> {
         stream.set_read_timeout(Some(GREETING))?;
         stream.set_write_timeout(Some(GREETING))?;
-        let raw = stream.try_clone()?;
         let (mut stream, _, _) = SecureStream::accept(stream, |kind, id| {
             (kind == Kind::Guest && id == VISITOR).then_some(Secret::Key(self.key))
         })?;
-        raw.set_read_timeout(Some(SILENCE))?;
+        stream.set_read_timeout(SILENCE)?;
         let changes = receive(&mut stream)?;
         let saved = self.propose(changes)?;
         send(&mut stream, &saved)
@@ -269,9 +268,8 @@ pub fn reach(path: &Path) -> Result<Reached, Unreached> {
         let stream = TcpStream::connect_timeout(&address, GREETING)?;
         stream.set_read_timeout(Some(GREETING))?;
         stream.set_write_timeout(Some(GREETING))?;
-        let raw = stream.try_clone()?;
         let stream = SecureStream::with_key(stream, VISITOR, place.key)?;
-        raw.set_read_timeout(Some(TAKE + WRITE + GREETING))?;
+        stream.set_read_timeout(TAKE + WRITE + GREETING)?;
         Ok(Reached { stream })
     };
     connect().map_err(|error| match error {

@@ -19,6 +19,7 @@ use saga_model::tagbase::TagBase;
 use crate::edit::{SaveError, Saved, new_tag};
 use crate::i18n::tr;
 use crate::media::MediaPaths;
+use crate::pdf_image::Scan;
 
 /// A file or folder name without the characters file systems refuse.
 pub(crate) fn safe_name(name: &str) -> String {
@@ -157,29 +158,62 @@ fn record_title(db: &DbGeneric, citation: &Citation) -> Option<String> {
     (!title.is_empty()).then_some(title)
 }
 
+pub fn is_pdf(file: &Path) -> bool {
+    file.extension()
+        .is_some_and(|e| e.eq_ignore_ascii_case("pdf"))
+}
+
+/// The address of a citation's record, one of an archive Saga knows first; empty without one.
+pub fn record_link(db: &DbGeneric, citation: &Citation) -> String {
+    let links = saga_calc::tool::duplicaterecords::addresses(db, citation);
+    let known = links.iter().position(|link| site_of(link).is_some());
+    links
+        .into_iter()
+        .nth(known.unwrap_or_default())
+        .unwrap_or_default()
+}
+
+/// The media object of a scan in the media folder, titled and dated as [`keep`] does.
+pub(crate) fn scan_media(
+    db: &DbGeneric,
+    paths: &MediaPaths,
+    citation: &Citation,
+    file: &Path,
+) -> Option<Media> {
+    let mut media = crate::media::media_for_file(paths, file)?;
+    if let Some(title) = record_title(db, citation) {
+        media.desc = title;
+    }
+    media.set_date_object(citation.get_date_object().clone());
+    Some(media)
+}
+
+/// The scans of a PDF; an error to show when it has none.
+pub fn pdf_scans(pdf: &Path) -> Result<Vec<Scan>, SaveError> {
+    let bytes = std::fs::read(pdf).map_err(|error| pdf_failed(pdf, &error.to_string()))?;
+    let scans = crate::pdf_image::scans(&bytes);
+    if scans.is_empty() {
+        return Err(pdf_failed(pdf, &tr("no scan was found in it.")));
+    }
+    Ok(scans)
+}
+
+fn pdf_failed(pdf: &Path, text: &str) -> SaveError {
+    SaveError::Dialog {
+        title: tr("Could not take the image of the PDF"),
+        text: format!("{}: {text}", pdf.display()),
+    }
+}
+
 /// Write the scans of a PDF printed from an archive's site as image files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one.
 pub(crate) fn pdf_media(
     db: &DbGeneric,
     citation: &Citation,
     pdf: &Path,
 ) -> Result<Vec<Media>, SaveError> {
-    let failed = |text: String| SaveError::Dialog {
-        title: tr("Could not take the image of the PDF"),
-        text: format!("{}: {text}", pdf.display()),
-    };
-    let bytes = std::fs::read(pdf).map_err(|error| failed(error.to_string()))?;
-    let scans = crate::pdf_image::scans(&bytes);
-    if scans.is_empty() {
-        return Err(failed(tr("no scan was found in it.")));
-    }
+    let scans = pdf_scans(pdf)?;
     let paths = MediaPaths::of(db);
-    let links = saga_calc::tool::duplicaterecords::addresses(db, citation);
-    let link = links
-        .iter()
-        .find(|link| site_of(link).is_some())
-        .or(links.first())
-        .map(String::as_str)
-        .unwrap_or_default();
+    let link = record_link(db, citation);
     let stem = pdf.file_stem().unwrap_or_default().to_string_lossy();
     let mut found = Vec::new();
     let mut number = 1;
@@ -190,7 +224,7 @@ pub(crate) fn pdf_media(
                 n => format!("{stem}-{n}.{}", scan.extension),
             };
             number += 1;
-            let file = image_path(&paths, link, &name);
+            let file = image_path(&paths, &link, &name);
             match std::fs::read(&file) {
                 Ok(there) if there == scan.bytes => break file,
                 Ok(_) => continue,
@@ -198,16 +232,10 @@ pub(crate) fn pdf_media(
                 Err(_) => {}
             }
             write_file(&file, &scan.bytes)
-                .map_err(|error| failed(format!("{}: {error}", file.display())))?;
+                .map_err(|error| pdf_failed(pdf, &format!("{}: {error}", file.display())))?;
             break file;
         };
-        if let Some(mut media) = crate::media::media_for_file(&paths, &file) {
-            if let Some(title) = record_title(db, citation) {
-                media.desc = title;
-            }
-            media.set_date_object(citation.get_date_object().clone());
-            found.push(media);
-        }
+        found.extend(scan_media(db, &paths, citation, &file));
     }
     Ok(found)
 }

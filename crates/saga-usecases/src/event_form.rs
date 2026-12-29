@@ -23,7 +23,7 @@ use saga_model::src::Source;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::edit::{self, SaveError, empty_person};
-use crate::media::RecordFiles;
+use crate::media::{RecordFile, RecordFiles};
 
 /// A new source of an event.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -77,7 +77,7 @@ pub struct EventForm {
     pub new_place: Option<String>,
     pub citations: Vec<NewCitation>,
     /// Image files of the record: they go to the last new citation, else to the event's first one, else to the event.
-    pub images: Vec<std::path::PathBuf>,
+    pub images: Vec<RecordFile>,
     /// The media taken off the citations the event keeps; those of the event itself leave its own list.
     pub detached: Vec<DetachedMedia>,
     /// Every plain note the form shows; one of the tree left empty is taken off the event.
@@ -283,7 +283,7 @@ fn write_images(
     db: &mut DbGeneric,
     event: &mut Event,
     new: Option<Citation>,
-    images: &[std::path::PathBuf],
+    images: &[RecordFile],
     trans: &mut DbTxn,
 ) -> Result<(), SaveError> {
     if images.is_empty() {

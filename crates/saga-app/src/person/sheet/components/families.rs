@@ -15,7 +15,7 @@ use crate::ui::click::Navigate;
 use crate::ui::colors;
 use crate::ui::text::{small_text, text_action};
 
-/// The family: the parents with the siblings and the unions with the children, then the grandparents with the uncles and aunts, in two columns when the page is wide.
+/// The family: the parents with the siblings, then the half-siblings, and the unions with the children, then the grandparents with the uncles and aunts, in two columns when the page is wide.
 pub(crate) fn render_families(
     sheet: &PersonSheet,
     nav: &dyn Fn(Handle) -> Navigate,
@@ -67,6 +67,27 @@ pub(crate) fn render_families(
     }
     if parents.is_empty() {
         parents.push(empty(tr("Parents"), tr("No parents are recorded.")));
+    }
+
+    for (h, half) in sheet.half_siblings.iter().enumerate() {
+        parents.push(render_family(
+            FamilyBlock {
+                key: format!("half{h}"),
+                title: match half.side {
+                    Side::Father => tr("Other union of the father"),
+                    Side::Mother => tr("Other union of the mother"),
+                },
+                handle: &half.handle,
+                couple: half.other_parent.iter().collect(),
+                summary: None,
+                marriage: half.marriage.clone(),
+                caption: Some(tr("Half-siblings")),
+                children: &half.children,
+            },
+            nav,
+            family_nav,
+            edit,
+        ));
     }
 
     let mut unions: Vec<AnyElement> = Vec::new();
@@ -198,7 +219,7 @@ pub(crate) fn render_families(
 
 /// A family of the page: a couple with a click to its view and its editor, their marriage, then the children under it.
 struct FamilyBlock<'a> {
-    /// What its elements are named after: `parents0`, `union0`, `grandparents0`.
+    /// What its elements are named after: `parents0`, `half0`, `union0`, `grandparents0`.
     key: String,
     title: String,
     handle: &'a Handle,
@@ -206,7 +227,7 @@ struct FamilyBlock<'a> {
     /// Under the couple: who the spouse was.
     summary: Option<AnyElement>,
     marriage: String,
-    /// What the children are to the person: "Siblings", "Uncles and aunts".
+    /// What the children are to the person: "Siblings", "Half-siblings", "Uncles and aunts".
     caption: Option<String>,
     children: &'a [PersonCard],
 }

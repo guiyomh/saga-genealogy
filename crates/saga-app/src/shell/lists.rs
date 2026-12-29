@@ -120,9 +120,6 @@ impl Workspace {
 
     /// Delete an object from a list, after Gramps' questions (`saga_usecases::delete::delete_question`; an event through [`Self::delete_event`]), or add media files ("+ Add files", `saga_usecases::media::add_files`); each one transaction.
     fn list_request(&mut self, event: &ListEvent, window: &mut Window, cx: &mut Context<Self>) {
-        if matches!(event, ListEvent::AddFiles) && self.only_at_host(cx) {
-            return;
-        }
         let Some(tree) = &self.tree else {
             return;
         };
@@ -142,10 +139,7 @@ impl Workspace {
                 cx.spawn_in(window, async move |this, cx| {
                     if let Ok(Ok(Some(paths))) = paths.await {
                         let _ = this.update_in(cx, |this, window, cx| {
-                            if let Some(tree) = &mut this.tree {
-                                let result = saga_usecases::media::add_files(&mut tree.db, &paths);
-                                this.saved(result, window, cx);
-                            }
+                            this.add_media_files(paths, window, cx)
                         });
                     }
                 })
@@ -153,6 +147,22 @@ impl Workspace {
             }
             _ => {}
         }
+    }
+
+    /// "+ Add files" of the media list, once they are chosen.
+    pub fn add_media_files(
+        &mut self,
+        files: Vec<PathBuf>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        self.with_files(files, None, window, cx, |this, files, window, cx| {
+            if let Some(tree) = &mut this.tree {
+                let files: Vec<PathBuf> = files.into_iter().map(RecordFile::into_path).collect();
+                let result = saga_usecases::media::add_files(&mut tree.db, &files);
+                this.saved(result, window, cx);
+            }
+        });
     }
 
     /// Delete a record that is not a person, a family or an event, after the question of `saga_usecases::delete::delete_question`: from its list, or from the media editor.
@@ -269,9 +279,6 @@ impl Workspace {
             ObjKey::Repository => Record::Repository(saga_model::repo::Repository::new()),
             ObjKey::Note => Record::Note(saga_model::note::Note::new("")),
             ObjKey::Media => {
-                if self.only_at_host(cx) {
-                    return;
-                }
                 return self.open_media(saga_model::media::Media::new(), Return::None, window, cx);
             }
             // An event without a person or family comes with batch 10.

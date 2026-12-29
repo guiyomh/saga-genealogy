@@ -9,9 +9,9 @@ use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_usecases::labels::marriage_text;
 
 use crate::person::card::{PersonCard, card, card_of};
-use crate::person::sheet::model::marriage_text;
 use crate::records::lines::{CitationLine, EventLine, MediaLine, event_line};
 use crate::tree::graph_colors::{color_graph_family, hex};
 

@@ -143,7 +143,8 @@ fn a_backup_is_a_tree() {
 fn the_oldest_automatic_backups_go() {
     let now = std::time::SystemTime::now();
     let secs = now.duration_since(std::time::UNIX_EPOCH).unwrap();
-    let at = |i: u64| saga_db::clock::set_fixed(Some((secs.as_secs() + i) as f64));
+    // An hour ahead: a backup written ten seconds after its time counts as used, and a slow computer takes longer.
+    let at = |i: u64| saga_db::clock::set_fixed(Some((secs.as_secs() + 3600 + i) as f64));
     let dir = TempDir::new("tools-autobackup");
     let path = example_saga(&dir.file("example.saga"));
     let other = dir.file("other.saga");
@@ -158,7 +159,7 @@ fn the_oldest_automatic_backups_go() {
         .write(true)
         .open(&used)
         .unwrap()
-        .set_modified(now + std::time::Duration::from_secs(3600))
+        .set_modified(now + std::time::Duration::from_secs(7200))
         .unwrap();
     at(2);
     let open = backup::autobackup(&mut db, &path, "Example").unwrap();

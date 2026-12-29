@@ -45,13 +45,15 @@ Saga opens in your browser a search already filled in on Filae, Geneanet or Retr
 
 ![The search for a death record](../images/en/web-search.webp)
 
+The line **Receives** of each site says exactly what is sent to it. Some find more with less detail: they receive the first given name alone, the department instead of the commune, and two more years on each side of the event. If you change the commune, the department is no longer sent.
+
 The first line is the archives of the place, when Saga recognises the French department, or the State Archives for a place in Belgium. These sites do not search by name: **Copy the commune** saves you typing it there. The search of the Loire-Atlantique opens already filled in, with the commune, the kind of record and the years.
 
 Gallica refuses searches prepared elsewhere. Click **Copy the name**, then **Open ↗**, and paste the name into the search field of Gallica.
 
 Saga does not read the answers of the sites. When you have found the record, copy its address and paste it into the event. Saga remembers the day you opened a site for someone, on this computer only.
 
-If the person has a FamilySearch identifier in your tree (the attribute `_FSFTID`), their page on FamilySearch is proposed too.
+An online tree may have a page for the person. Saga opens it when they have its identifier in your tree (the attribute `_FSFTID`, that of FamilySearch); otherwise, a line below the sites says so.
 
 The search is not proposed for someone who may still be alive. To choose the sites or add some, see the [settings](settings-and-backups.md#choose-the-search-sites).
 

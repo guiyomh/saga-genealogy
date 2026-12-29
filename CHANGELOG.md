@@ -6,13 +6,20 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.
+
+## 0.3.2 (December 2026)
+
+- **A person's sheet shows their half-brothers and half-sisters.** Under the parents, **Other union of the father** or **Other union of the mother** lists the children that parent had with someone else, and names their other parent when known.
 - **You can take an image off an event.** In an event, each image already saved has its line under **Source**, with **Take off**: the source and the image stay in the tree, and the other events that show it do not change.
 - **Delete…** is in the window of a media too, no longer in the **Media** list only. Saga first says what uses it, and **Undo** brings it back.
 - **The AI assistant saves while your tree is open in Saga.** You no longer have to close it: once you have accepted, the change appears at once in Saga, and **Undo** takes it back. If you are editing the same record, the assistant asks you to save or cancel first. Saga and the assistant's command must both be of this version.
 - **Search on other sites…** recalls what the tree knows of the record: the exact date and the place, the parents, the spouse of a marriage. It is there to recognise the right record, and is not sent to the sites.
 - In the same window, a date such as "after 1920" no longer shows a wrong year of birth or death beside the name.
+- **Search on other sites…** proposes one more source to search by name, for a birth, a marriage or a death. It receives the first given name, the department and the years around the event, which find more than every given name and the commune. When the page of a person in an online tree cannot be opened, for want of an identifier, a line says so.
 - On a person's sheet, the button **+ Search** of the panel **To do** is now **+ Research note**: it writes a note, and searches nothing by itself.
-- The spaces typed by mistake before or after a given name, a surname, a prefix, a nickname, a title or a suffix are no longer saved. The names already in the tree do not change until you save their person again.
+- **When you merge two people, you choose the birth and the death on their line**, as you do the name; and the marriage, when you merge two families. Saga chooses the most precise date beforehand, combines the sources, notes and media of the two events, and takes from the other the place that is missing. **Keep both** remains possible. Each record keeps its column, boxes to tick replace **+ Add** and **Ignore**, and the foot of the window always shows what the merge will give.
+- **The people you share your tree with can add images to it**, when you let them change it: photographs, scans of records and PDF files, up to 100 MB each. The files go to the computer that shares, with the other images of the tree. Both computers must have this version of Saga.
 
 ## 0.3.1 (December 2026)
 

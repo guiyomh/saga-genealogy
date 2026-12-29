@@ -282,7 +282,7 @@ fn an_image_goes_with_the_new_source() {
         title: "A family book".to_owned(),
         page: "p. 3".to_owned(),
     }];
-    birth.images = vec![file];
+    birth.images = vec![file.into()];
     let person = saved(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
     let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
     assert!(birth.media_list.is_empty());
@@ -316,7 +316,7 @@ fn the_scan_of_a_pdf_goes_with_the_event() {
         title: "A register".to_owned(),
         page: "view 3".to_owned(),
     }];
-    birth.images = vec![file.clone()];
+    birth.images = vec![file.clone().into()];
     let person = saved(&mut db, form(named("Henri", "Synthetic"), vec![birth]));
     let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
     let citation = db
@@ -331,7 +331,7 @@ fn the_scan_of_a_pdf_goes_with_the_event() {
 
     // The same PDF for an event without a source: the media object of its scan is there already.
     let mut birth = event(EventType::BIRTH, "1810");
-    birth.images = vec![file];
+    birth.images = vec![file.into()];
     let person = saved(&mut db, form(named("Paul", "Synthetic"), vec![birth]));
     let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
     assert_eq!(birth.media_list.len(), 1);
@@ -340,7 +340,7 @@ fn the_scan_of_a_pdf_goes_with_the_event() {
     let empty = dir.file("empty.pdf");
     std::fs::write(&empty, b"%PDF-1.3\n").unwrap();
     let mut birth = event(EventType::BIRTH, "1810");
-    birth.images = vec![empty];
+    birth.images = vec![empty.into()];
     let people = db.get_number_of_people();
     let refused = form(named("Louis", "Synthetic"), vec![birth]);
     assert!(save(&mut db, refused).1.is_err());
@@ -370,7 +370,7 @@ fn two_events_with_an_image(db: &mut DbGeneric, dir: &common::TempDir) -> (Perso
             title: "A register".to_owned(),
             page: "view 319".to_owned(),
         }];
-        form.images = vec![file.clone()];
+        form.images = vec![file.clone().into()];
         form
     };
     let events = vec![

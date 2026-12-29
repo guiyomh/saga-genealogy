@@ -21,8 +21,10 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use super::secure::{self, Key, Kind, Secret, SecureStream};
-use super::wire::{self, Admitted, Event, Held, MediaAsked, Named, Nothing, Numbered};
-use super::{Lock, PING, Refusal, SILENCE, WRITE, http, is_local, lock};
+use super::wire::{
+    self, Admitted, Event, FileKept, FileSent, Held, MediaAsked, Named, Nothing, Numbered,
+};
+use super::{Lock, MAX_FILE, PING, Refusal, SILENCE, WRITE, http, is_local, lock};
 
 /// The wrong tries a code bears: with 32 768 second halves, guessing one is hopeless.
 const MAX_FAILURES: u32 = 10;
@@ -117,6 +119,8 @@ impl Proposal {
 pub type ReadTree = Box<dyn Fn() -> io::Result<Vec<u8>> + Send + Sync>;
 /// Where the file of a media of the tree is, by the path the tree gives; `None` for what is not one of them.
 pub type FindMedia = Box<dyn Fn(&str) -> Option<PathBuf> + Send + Sync>;
+/// Keep a file a guest sends: the path to give its media object. What the guest says of it is not to be trusted, nor the file.
+pub type KeepFile = Box<dyn Fn(&FileSent, &[u8]) -> Result<String, Refusal> + Send + Sync>;
 pub type Notify = Box<dyn Fn(HostEvent) + Send + Sync>;
 
 struct Subscriber {
@@ -225,6 +229,7 @@ pub struct Host {
     connections: AtomicUsize,
     read_tree: ReadTree,
     find_media: FindMedia,
+    keep_file: KeepFile,
     notify: Notify,
 }
 
@@ -236,6 +241,10 @@ impl std::fmt::Debug for Host {
 
 impl Host {
     /// Share the tree called `title`, under the name `host`, with a new code and the `guests` of the earlier times, on `port` or on a free one when another program has it (0: a free one).
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "each says one thing of the sharing"
+    )]
     pub fn start(
         host: &str,
         title: &str,
@@ -243,6 +252,7 @@ impl Host {
         port: u16,
         read_tree: ReadTree,
         find_media: FindMedia,
+        keep_file: KeepFile,
         notify: Notify,
     ) -> io::Result<Arc<Self>> {
         let listener =
@@ -266,6 +276,7 @@ impl Host {
             connections: AtomicUsize::new(0),
             read_tree,
             find_media,
+            keep_file,
             notify,
         });
         let server = Arc::clone(&hub);
@@ -493,10 +504,21 @@ impl Host {
         };
         let mut reader = BufReader::new(secure);
         let request = http::read_request(&mut reader)?;
+        if let (Kind::Guest, "POST", "/files") =
+            (kind, request.method.as_str(), request.path.as_str())
+        {
+            let file = request.file.unwrap_or_default();
+            let kept = self.receive(&id, &file, request.length, &mut reader)?;
+            return match kept {
+                Ok(path) => http::respond_json(reader.get_mut(), 200, &FileKept { path }),
+                Err(refusal) => http::respond_json(reader.get_mut(), 409, &refusal),
+            };
+        }
+        let body = http::read_request_json(&mut reader, request.length)?;
         let stream = reader.get_mut();
         match (kind, request.method.as_str(), request.path.as_str()) {
             (Kind::Code, "POST", "/guests") => {
-                let answer = self.admit(named(request.body).as_deref())?;
+                let answer = self.admit(named(body).as_deref())?;
                 http::respond_json(stream, 200, &answer)?;
                 (self.notify)(HostEvent::Guests);
                 Ok(())
@@ -513,7 +535,7 @@ impl Host {
                 }
             }
             (Kind::Guest, "POST", "/media") => {
-                let asked: MediaAsked = serde_json::from_value(request.body).unwrap_or_default();
+                let asked: MediaAsked = serde_json::from_value(body).unwrap_or_default();
                 let file = (self.find_media)(&asked.path).and_then(|path| File::open(path).ok());
                 let length = file.as_ref().and_then(|file| file.metadata().ok());
                 match (file, length.filter(|data| data.is_file())) {
@@ -523,10 +545,10 @@ impl Host {
             }
             (Kind::Guest, "POST", path @ ("/changes" | "/locks")) => {
                 let answer = self.may_write(&id).and_then(|name| match path {
-                    "/changes" => self.propose(&id, name, request.body),
+                    "/changes" => self.propose(&id, name, body),
                     _ => {
                         // A request that does not say what it holds changes nothing.
-                        let Ok(held) = serde_json::from_value::<Held>(request.body) else {
+                        let Ok(held) = serde_json::from_value::<Held>(body) else {
                             return Err(Refusal::Busy);
                         };
                         let held = self.hold_for(&id, held.handles);
@@ -540,7 +562,7 @@ impl Host {
                 }
             }
             (Kind::Guest, "POST", "/events") => {
-                self.follow(&id, named(request.body).as_deref(), stream, raw)
+                self.follow(&id, named(body).as_deref(), stream, raw)
             }
             _ => http::respond_json(stream, 404, &Nothing {}),
         }
@@ -564,6 +586,26 @@ impl Host {
         state.failures = 0;
         state.guests.push(guest);
         Ok(answer)
+    }
+
+    /// Read the file a guest sends, of `length` bytes, and have it kept.
+    fn receive(
+        &self,
+        id: &str,
+        file: &FileSent,
+        length: u64,
+        body: &mut impl Read,
+    ) -> io::Result<Result<String, Refusal>> {
+        if length > MAX_FILE {
+            return Ok(Err(Refusal::TooLong));
+        }
+        if let Err(refusal) = self.may_write(id) {
+            // The guest reads the answer once the whole file is sent.
+            io::copy(&mut body.take(length), &mut io::sink())?;
+            return Ok(Err(refusal));
+        }
+        let bytes = http::read_body(body, length, MAX_FILE)?;
+        Ok((self.keep_file)(file, &bytes))
     }
 
     /// The name of a guest who is there and may change the tree.

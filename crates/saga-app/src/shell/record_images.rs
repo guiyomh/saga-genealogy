@@ -3,6 +3,7 @@
 //! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::shell::sharing::sending::Outgoing;
 
 impl Workspace {
     /// The editors of a citation, shown or kept as drafts, take the media the tree has now: without it, saving them would take a new image away. That is not a change of theirs.
@@ -40,9 +41,6 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        if self.only_at_host(cx) {
-            return;
-        }
         if self.tree.as_ref().is_none_or(|t| t.readonly) {
             return;
         }
@@ -314,6 +312,29 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        // On a guest's computer the image goes to the one that shares the tree first.
+        let fetched = match fetched {
+            Ok(image) if self.is_guest() => {
+                let citation = citation.to_owned();
+                let image = Outgoing::Image {
+                    name: image.file_name,
+                    bytes: image.bytes,
+                };
+                let record = Some(link.to_owned());
+                return self.send_files(
+                    vec![image],
+                    record,
+                    window,
+                    cx,
+                    move |this, files, window, cx| {
+                        if !this.attach_record_images(&citation, &files, window, cx) {
+                            this.download_ended(cx);
+                        }
+                    },
+                );
+            }
+            fetched => fetched,
+        };
         let Some(tree) = &mut self.tree else {
             return;
         };
@@ -327,13 +348,17 @@ impl Workspace {
         let kept = self.saved(result, window, cx);
         self.refresh_citation_editors(citation, cx);
         if !kept {
-            // The detail stays: its button comes back.
-            if let Some(view) = self.lists.get(&self.section) {
-                view.update(cx, |view, cx| {
-                    view.downloading = false;
-                    cx.notify();
-                });
-            }
+            self.download_ended(cx);
+        }
+    }
+
+    /// No image was kept: the detail stays, and its button comes back.
+    fn download_ended(&mut self, cx: &mut Context<Self>) {
+        if let Some(view) = self.lists.get(&self.section) {
+            view.update(cx, |view, cx| {
+                view.downloading = false;
+                cx.notify();
+            });
         }
     }
 }

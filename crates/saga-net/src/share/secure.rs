@@ -3,6 +3,8 @@
 //! The first time, they know a code only. Its first half says which code it is, and the second is the password of a SPAKE2 exchange, which gives both the same key if they have the same password, and lets who listens or guesses try one password for each connection to the server, never more. The server counts them ([`super::server`]). Afterwards the key is the one the server gave the guest.
 
 use std::io::{self, Read, Write};
+use std::net::TcpStream;
+use std::time::Duration;
 
 use snow::{Builder, TransportState};
 use spake2::{Ed25519Group, Identity, Password, Spake2};
@@ -258,6 +260,13 @@ impl Secret {
             Secret::Password(_) => ShareError::Code,
             Secret::Key(_) => ShareError::Revoked,
         }
+    }
+}
+
+impl SecureStream<TcpStream> {
+    /// Set here and not on a clone of the connection: on Windows, each clone has its own.
+    pub(crate) fn set_read_timeout(&self, timeout: Duration) -> io::Result<()> {
+        self.stream.set_read_timeout(Some(timeout))
     }
 }
 

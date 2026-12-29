@@ -15,10 +15,14 @@ use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
+pub use wire::FileSent;
+
 /// Two versions of Saga with other numbers refuse each other.
 pub const PROTOCOL: u16 = 3;
 /// The port a shared tree is served on, unless another program has it.
 pub const PORT: u16 = 41790;
+/// The longest media file a guest sends to the tree: a page of a register scanned without loss is well under it.
+pub const MAX_FILE: u64 = 100 * 1024 * 1024;
 
 /// How long the owner's Saga has to write a change of a guest, who waits for it.
 const WRITE: Duration = Duration::from_secs(3);
@@ -56,10 +60,18 @@ pub enum Refusal {
     ReadOnly,
     /// The change brings the path of a file the tree does not have.
     Media,
+    /// The file sent is neither an image nor a PDF.
+    Kind,
+    /// The file sent is longer than [`MAX_FILE`].
+    TooLong,
+    /// The file sent could not be written on the owner's computer.
+    NotKept,
     /// The owner's Saga is doing something else.
     Busy,
     /// The connection is lost.
     Cut,
+    /// The owner's Saga is an earlier one, which takes no file. Never sent: the guest's side says it.
+    Earlier,
     /// The guest is not invited any more: the owner put them out, or sharing began again with another code. Never sent: the guest's side says it when the owner's does not know it any more.
     Revoked,
 }

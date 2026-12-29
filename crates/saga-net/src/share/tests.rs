@@ -9,7 +9,7 @@ use serde_json::json;
 
 use super::client::{Entry, GuestEvent, MediaCopy, Membership, Visit};
 use super::server::{Guest, Host, HostEvent};
-use super::{Lock, Refusal, ShareError, parse_address, show_address};
+use super::{FileSent, Lock, MAX_FILE, Refusal, ShareError, parse_address, show_address};
 
 const WAIT: Duration = Duration::from_secs(20);
 
@@ -31,12 +31,22 @@ fn share(guests: Vec<Guest>) -> Shared {
         0,
         Box::new(move || Ok(read.lock().unwrap().clone())),
         Box::new(|path| (path == "photos/henri.jpg").then(photo)),
+        Box::new(keep),
         Box::new(move |event| {
             let _ = tx.lock().unwrap().send(event);
         }),
     )
     .unwrap();
     Shared { host, events, tree }
+}
+
+/// The owner's side takes what starts with "image", and says what it was told of it.
+fn keep(file: &FileSent, bytes: &[u8]) -> Result<String, Refusal> {
+    if !bytes.starts_with(b"image") {
+        return Err(Refusal::Kind);
+    }
+    let record = file.record.as_deref().unwrap_or("-");
+    Ok(format!("{record}|{}|{}", file.name, bytes.len()))
 }
 
 /// The only media file of the tree.
@@ -256,6 +266,38 @@ fn the_media_files_of_the_tree_are_copied_and_no_other() {
     for path in ["/etc/passwd", "photos/../photos/henri.jpg", ""] {
         assert_eq!(ask(path, u64::MAX), MediaCopy::Absent, "{path}");
     }
+}
+
+#[test]
+fn a_guest_sends_a_file_to_the_tree() {
+    let shared = share(Vec::new());
+    let guest = with_code(&shared, &shared.code());
+    guest.tree();
+    let media = guest.visit.media();
+    let mut image = b"image".to_vec();
+    image.resize(3_000_000, 9);
+    let mut file = FileSent {
+        name: "l’été\r\nX: 1.jpg".to_owned(),
+        record: None,
+    };
+    let kept = media.send(&file, &image).unwrap();
+    assert_eq!(kept, "-|l’été\r\nX: 1.jpg|3000000");
+    file.record = Some("https://archives.example/1".to_owned());
+    let kept = media.send(&file, b"image").unwrap();
+    assert!(kept.starts_with("https://archives.example/1|"));
+    assert_eq!(media.send(&file, b"program"), Err(Refusal::Kind));
+    let long = vec![0; MAX_FILE as usize + 1];
+    assert_eq!(media.send(&file, &long), Err(Refusal::TooLong));
+
+    // Who only reads sends nothing, and hears why although the file is long.
+    let id = shared.host.guests()[0].id.clone();
+    shared.host.allow(&id, false).unwrap();
+    assert_eq!(media.send(&file, &image), Err(Refusal::ReadOnly));
+    shared.host.revoke(&id).unwrap();
+    assert_eq!(media.send(&file, &image), Err(Refusal::Revoked));
+    shared.host.stop();
+    drop(shared);
+    assert!(media.send(&file, &image).is_err());
 }
 
 /// The interface of the owner: it writes what `count` guests' changes ask, unless they hold a record of another.
@@ -534,7 +576,7 @@ fn a_guest_without_a_written_right_only_reads() {
 /// What comes from the network and is not a request or an answer is refused, never read without end nor a reason to stop: a request cut anywhere, bytes changed, a length that lies. The changes are drawn from a fixed seed.
 #[test]
 fn what_is_not_a_request_is_refused() {
-    use super::http::{read_answer, read_request};
+    use super::http::{read_answer, read_request, read_request_json};
 
     let valid =
         b"POST /changes HTTP/1.1\r\nContent-Length: 13\r\nX-Change: 4\r\n\r\n{\"number\": 4}";
@@ -566,6 +608,5 @@ fn what_is_not_a_request_is_refused() {
         let _ = read_answer(&mut io::BufReader::new(&bytes[..]));
     }
     // A length beyond what a request may hold is refused before anything is kept for it.
-    let huge = b"POST /changes HTTP/1.1\r\nContent-Length: 99999999999\r\n\r\n";
-    assert!(read_request(&mut io::BufReader::new(&huge[..])).is_err());
+    assert!(read_request_json(&mut io::empty(), 99_999_999_999).is_err());
 }

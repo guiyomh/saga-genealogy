@@ -145,6 +145,9 @@ impl Workspace {
         };
         match saga_usecases::shared::write_proposal(&mut tree.db, &change) {
             Ok(()) => {
+                if let Role::Host(sharing) = &self.collaboration.role {
+                    sharing.media.written(&change);
+                }
                 let number = host.end_change(by, Some(&told(&change)));
                 proposal.answer(Ok(number));
                 self.changed_by(&proposal.name, &[change], cx);
@@ -659,11 +662,10 @@ impl Workspace {
     }
 }
 
-/// The two records of a merge.
+/// The records of a merge: the two merged, and the events it unites.
 pub(crate) fn merged(model: &MergeModel) -> Vec<Handle> {
-    let handles = match model {
-        MergeModel::Person(m) => m.people.each_ref().map(|p| p.handle.clone()),
-        MergeModel::Family(m) => m.families.each_ref().map(|f| f.handle.clone()),
-    };
-    handles.into_iter().flatten().collect()
+    match model {
+        MergeModel::Person(m) => m.records(),
+        MergeModel::Family(m) => m.records(),
+    }
 }

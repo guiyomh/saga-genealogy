@@ -112,6 +112,83 @@ fn test_retronews_is_searched_by_its_code() {
     assert_eq!(site.link(&Query::default()), None);
 }
 
+/// The first given name, the department and two years around the event: the user saw these searches find records for a birth, a marriage and a death (2026-12-29).
+#[test]
+fn test_familysearch_is_searched_by_name() {
+    let sites = saga_sites();
+    let site = sites.iter().find(|s| s.name == "FamilySearch").unwrap();
+    let mut q = query(Scope::Life);
+    q.department = "Aisne, France".into();
+    q.language = "fr".into();
+    let page = "https://www.familysearch.org/fr/search/record/results?q.surname=Moreau&q.givenName=%C3%89lise";
+    let of = |q: &Query| site.link(q).unwrap().url;
+    let event = |kind: &str, from: i64, to: i64| {
+        format!(
+            "{page}&q.{kind}LikePlace=Aisne%2C%20France&q.{kind}LikeDate.from={from}&q.{kind}LikeDate.to={to}"
+        )
+    };
+    // The whole life is searched by the birth, not up to the death.
+    assert_eq!(of(&q), event("birth", 1826, 1830));
+    assert_eq!(
+        site.link(&q).unwrap().sent,
+        [
+            Field::Surname,
+            Field::FirstGiven,
+            Field::Department,
+            Field::AroundFrom,
+            Field::AroundTo
+        ]
+    );
+    // "About 1828": the birth has a span.
+    q.birth_to = "1838".into();
+    assert_eq!(of(&q), event("birth", 1826, 1840));
+    q.scope = Scope::Marriage;
+    q.to = "1829".into();
+    assert_eq!(of(&q), event("marriage", 1826, 1831));
+    q.scope = Scope::Death;
+    assert_eq!(of(&q), event("death", 1826, 1831));
+    // Another event has no parameter of its own.
+    q.scope = Scope::Other;
+    assert_eq!(of(&q), page);
+    // Not a year, or nothing: not sent.
+    q.scope = Scope::Birth;
+    q.department.clear();
+    q.from = "about".into();
+    q.to.clear();
+    assert_eq!(of(&q), page);
+}
+
+/// What the tree tells of a place or of a birth is not sent for the one typed instead.
+#[test]
+fn test_an_edited_search_forgets_what_it_replaces() {
+    let known = Query {
+        department: "Aisne, France".into(),
+        birth_to: "1838".into(),
+        ..query(Scope::Life)
+    };
+    let edited = |place: &str, from: &str| {
+        known.edited(
+            "Moreau".into(),
+            "Élise".into(),
+            place.into(),
+            from.into(),
+            "1899".into(),
+        )
+    };
+    let same = edited("Laon", "1828");
+    assert_eq!(same.field(Field::Department), "Aisne, France");
+    assert_eq!(same.field(Field::AroundTo), "1840");
+    for place in ["", "Rouen"] {
+        assert_eq!(
+            edited(place, "1828").field(Field::Department),
+            "",
+            "{place}"
+        );
+    }
+    assert_eq!(edited("Laon", "1850").field(Field::AroundTo), "1852");
+    assert_eq!(edited("Laon", "").field(Field::AroundTo), "");
+}
+
 #[test]
 fn test_the_years_follow_the_scope() {
     let template =
@@ -149,6 +226,7 @@ fn test_saga_sites_are_all_usable() {
     assert_eq!(list.left_out, 0);
     let full = Query {
         familysearch: "ABCD-123".into(),
+        language: "en".into(),
         ..query(Scope::Life)
     };
     for site in &list.sites {
@@ -462,6 +540,17 @@ fn test_subjects_of_a_person() {
             (Scope::Death, "Rouen", "1899", "1899", Some("76")),
         ]
     );
+    let departments: Vec<&str> = all.iter().map(|s| s.query.department.as_str()).collect();
+    assert_eq!(
+        departments,
+        [
+            "Aisne, France",
+            "Aisne, France",
+            "",
+            "Seine-Maritime, France"
+        ]
+    );
+    assert_eq!(all[0].query.birth_to, "1828");
     assert_eq!(all[0].query.surname, "Moreau");
     assert_eq!(all[0].query.familysearch, "ABCD-123");
     let asked = subjects(&db, &elise, Some(&census), "fr").unwrap();

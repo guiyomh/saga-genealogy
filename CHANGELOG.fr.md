@@ -6,13 +6,20 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
+
+## 0.3.2 (décembre 2026)
+
+- **La fiche d'une personne montre ses demi-frères et demi-sœurs.** Sous les parents, **Autre union du père** ou **Autre union de la mère** liste les enfants que ce parent a eus avec quelqu'un d'autre, et nomme leur autre parent quand il est connu.
 - **Vous pouvez retirer une image d'un événement.** Dans un événement, chaque image déjà enregistrée a sa ligne sous **Source**, avec **Retirer** : la source et l'image restent dans l'arbre, et les autres événements qui la montrent ne changent pas.
 - **Supprimer…** est aussi dans la fenêtre d'un média, et plus seulement dans la liste **Media**. Saga dit d'abord ce qui l'utilise, et **Annuler** le fait revenir.
 - **L'assistant IA enregistre pendant que votre arbre est ouvert dans Saga.** Vous n'avez plus à le fermer : dès que vous avez accepté, le changement apparaît dans Saga, et **Annuler** le défait. Si vous êtes en train de modifier la même fiche, l'assistant vous demande d'abord d'enregistrer ou d'annuler. Saga et la commande de l'assistant doivent être tous deux de cette version.
 - **Chercher sur d'autres sites…** rappelle ce que l'arbre sait de l'acte : la date exacte et le lieu, les parents, le conjoint d'un mariage. Ce rappel sert à reconnaître le bon acte, et n'est pas envoyé aux sites.
 - Dans la même fenêtre, une date comme « après 1920 » n'affiche plus une mauvaise année de naissance ou de décès à côté du nom.
+- **Chercher sur d'autres sites…** propose une source de plus à interroger par nom, pour une naissance, un mariage ou un décès. Elle reçoit le premier prénom, le département et les années autour de l'événement, qui trouvent mieux que tous les prénoms et la commune. Quand la page d'une personne sur un arbre en ligne ne peut pas s'ouvrir, faute d'identifiant, une ligne le dit.
 - Sur la fiche d'une personne, le bouton **+ Recherche** du panneau **À faire** s'appelle maintenant **+ Note de recherche** : il écrit une note, et ne lance aucune recherche.
-- Les espaces tapés par erreur avant ou après un prénom, un nom, une particule, un surnom, un titre ou un suffixe ne sont plus enregistrés. Les noms déjà dans l'arbre ne changent pas tant que vous n'enregistrez pas de nouveau leur personne.
+- **En fusionnant deux personnes, vous choisissez la naissance et le décès sur leur ligne**, comme le nom ; et le mariage, en fusionnant deux familles. Saga choisit d'avance la date la plus précise, réunit les sources, les notes et les médias des deux évènements, et prend à l'autre le lieu qui manque. **Garder les deux** reste possible. Chaque fiche garde sa colonne, des cases à cocher remplacent **+ Ajouter** et **Ignorer**, et le bas de la fenêtre montre toujours ce que donnera la fusion.
+- **Les personnes avec qui vous partagez votre arbre peuvent y ajouter des images**, si vous les laissez le modifier : des photos, des scans d'actes et des PDF, jusqu'à 100 Mo chacun. Les fichiers vont sur l'ordinateur qui partage, avec les autres images de l'arbre. Les deux ordinateurs doivent avoir cette version de Saga.
 
 ## 0.3.1 (décembre 2026)
 

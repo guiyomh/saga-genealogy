@@ -7,6 +7,8 @@
 pub mod registers;
 pub mod store;
 
+use std::borrow::Cow;
+
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use saga_date::Date;
@@ -51,6 +53,10 @@ pub struct Query {
     pub place: String,
     pub from: String,
     pub to: String,
+    /// The department and the country of `place`, "Aisne, France", when Saga recognises them; for the whole life, those of the birth.
+    pub department: String,
+    /// For the whole life, the last year the birth may have, of which `from` is the first.
+    pub birth_to: String,
     /// The number of the person in the tree of FamilySearch.
     pub familysearch: String,
     /// The language of the interface, "fr".
@@ -68,17 +74,54 @@ pub enum Field {
     FamilySearch,
     /// The kind of register, from what the search is about.
     RegisterKind,
+    /// The first of the given names.
+    FirstGiven,
+    Department,
+    /// A little before the first year of the event.
+    AroundFrom,
+    /// A little after its last year.
+    AroundTo,
+}
+
+/// How far [`Field::AroundFrom`] and [`Field::AroundTo`] are from the years of the event: a search the user saw work (2026-12-29).
+const AROUND: i64 = 2;
+
+/// A year moved by some; empty when the text is not a year.
+fn moved(year: &str, by: i64) -> String {
+    year.trim()
+        .parse()
+        .ok()
+        .and_then(|year: i64| year.checked_add(by))
+        .filter(|year| *year > 0)
+        .map(|year| year.to_string())
+        .unwrap_or_default()
 }
 
 impl Query {
-    pub fn field(&self, field: Field) -> &str {
-        match field {
+    pub fn field(&self, field: Field) -> Cow<'_, str> {
+        let text: &str = match field {
             Field::Surname => &self.surname,
             Field::Given => &self.given,
             Field::Place => &self.place,
             Field::From => &self.from,
             Field::To => &self.to,
             Field::FamilySearch => &self.familysearch,
+            Field::FirstGiven => self
+                .given
+                .split(|c: char| c.is_whitespace() || c == ',')
+                .find(|name| !name.is_empty())
+                .unwrap_or_default(),
+            Field::Department => &self.department,
+            Field::AroundFrom => return moved(&self.from, -AROUND).into(),
+            Field::AroundTo => {
+                let last = match self.scope {
+                    // `to` is the death.
+                    Scope::Life if self.birth_to.is_empty() => &self.from,
+                    Scope::Life => &self.birth_to,
+                    _ => &self.to,
+                };
+                return moved(last, AROUND).into();
+            }
             // The words of the French archives, which are not translated.
             Field::RegisterKind => match self.scope {
                 Scope::Birth => "Baptêmes et naissances",
@@ -86,8 +129,34 @@ impl Query {
                 Scope::Death => "Sépultures et décès",
                 Scope::Life | Scope::Other => "",
             },
+        };
+        text.trim().into()
+    }
+
+    /// The search with the texts the user changed. What the tree told of the former place and of the former year goes with them.
+    pub fn edited(
+        &self,
+        surname: String,
+        given: String,
+        place: String,
+        from: String,
+        to: String,
+    ) -> Query {
+        let mut query = self.clone();
+        if place.trim() != self.place.trim() {
+            query.department.clear();
         }
-        .trim()
+        if from.trim() != self.from.trim() {
+            query.birth_to.clear();
+        }
+        Query {
+            surname,
+            given,
+            place,
+            from,
+            to,
+            ..query
+        }
     }
 
     /// The parts of the name that have a value, in the order they are said.
@@ -118,7 +187,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, and `Retronews.query` ([`retronews`]). The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -131,6 +200,7 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
     match name {
         "surname" => Some(Key::Field(Field::Surname)),
         "given" => Some(Key::Field(Field::Given)),
+        "given_first" => Some(Key::Field(Field::FirstGiven)),
         "place" => Some(Key::Field(Field::Place)),
         "Retronews.query" => Some(Key::Retronews),
         "year_from" => Some(Key::Field(Field::From)),
@@ -147,6 +217,15 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "birth_place" => when(&[Life, Birth], Field::Place),
         "death_place" => when(&[Death], Field::Place),
         "marriage_place" => when(&[Marriage], Field::Place),
+        "birth_department" => when(&[Life, Birth], Field::Department),
+        "marriage_department" => when(&[Marriage], Field::Department),
+        "death_department" => when(&[Death], Field::Department),
+        "birth_around_from" => when(&[Life, Birth], Field::AroundFrom),
+        "birth_around_to" => when(&[Life, Birth], Field::AroundTo),
+        "marriage_around_from" => when(&[Marriage], Field::AroundFrom),
+        "marriage_around_to" => when(&[Marriage], Field::AroundTo),
+        "death_around_from" => when(&[Death], Field::AroundFrom),
+        "death_around_to" => when(&[Death], Field::AroundTo),
         "FamilySearch.personID" => Some(Key::Field(Field::FamilySearch)),
         "register_kind" => Some(Key::Field(Field::RegisterKind)),
         "locale" => Some(Key::Language),
@@ -292,7 +371,7 @@ pub fn fill(template: &str, query: &Query) -> Option<Link> {
                         Key::Field(field) if !query.field(field).is_empty() => {
                             values += 1;
                             sent.push(field);
-                            out.push_str(&encoded(query.field(field)));
+                            out.push_str(&encoded(&query.field(field)));
                         }
                         Key::Retronews if query.name_fields().next().is_some() => {
                             values += 1;
@@ -578,6 +657,10 @@ pub fn subjects(
             query: Query {
                 scope: scope_of(event),
                 place: found.commune,
+                department: found
+                    .registers
+                    .and_then(registers::Registers::department)
+                    .unwrap_or_default(),
                 from,
                 to,
                 ..base.clone()
@@ -616,6 +699,8 @@ pub fn subjects(
             place: home.map(|s| s.query.place.clone()).unwrap_or_default(),
             from: born.map(|s| s.query.from.clone()).unwrap_or_default(),
             to: dead.map(|s| s.query.to.clone()).unwrap_or_default(),
+            department: born.map(|s| s.query.department.clone()).unwrap_or_default(),
+            birth_to: born.map(|s| s.query.to.clone()).unwrap_or_default(),
             ..base.clone()
         },
         registers: home.and_then(|s| s.registers),
