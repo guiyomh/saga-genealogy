@@ -53,7 +53,7 @@ Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« �
 - **Retirer**, à côté d'une profession, d'un autre nom, d'une source, d'une note ou d'un attribut, enlève la ligne ; **Supprimer** efface une naissance, un baptême ou une inhumation. Pour un décès, choisissez **Pas de décès connu**.
 - **Publique** ou **Privée**, en bas de la page : une fiche privée est laissée de côté dans un export sans données privées.
 
-À droite, **Sur cette page** montre ce qui est sourcé, ce qui reste à sourcer et ce qui est vide ; un clic mène à la partie choisie. Rien n'entre dans l'arbre avant **Enregistrer**. **Retour à la fiche** garde ce que vous avez écrit tant que l'arbre reste ouvert : cliquez de nouveau sur **Modifier** pour le retrouver.
+À droite, **Sur cette page** montre ce qui est sourcé, ce qui reste à sourcer et ce qui est vide ; un clic mène à la partie choisie. Rien n'entre dans l'arbre avant **Enregistrer**. Si vous quittez la page par **Retour à la fiche** ou **Annuler** avec des modifications, Saga vous demande s'il faut les enregistrer. Si vous allez ailleurs, vers une autre fiche ou une autre rubrique, il vous dit qu'elles ne sont pas enregistrées et les garde tant que l'arbre reste ouvert : cliquez de nouveau sur **Modifier** pour les retrouver. La page d'une famille fait de même.
 
 ## Ajouter un autre évènement
 
