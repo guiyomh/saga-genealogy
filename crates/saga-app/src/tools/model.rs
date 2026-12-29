@@ -67,6 +67,8 @@ pub enum ToolId {
     NormalizeSources,
     /// "Tidy the transcriptions", a Saga addition.
     Transcriptions,
+    /// "Tidy the files", a Saga addition.
+    Files,
     /// "Tidy the places", a Saga addition.
     NormalizePlaces,
     /// "Preload the history of the places", a Saga addition.
@@ -95,7 +97,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 13] = [
+pub const TOOLS: [ToolInfo; 14] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -124,6 +126,12 @@ pub const TOOLS: [ToolInfo; 13] = [
         id: ToolId::Transcriptions,
         name: "Tidy the transcriptions",
         description: "Puts the transcriptions kept with the images with the records they are of, so that each record of a view has its own.",
+        category: Category::Tidy,
+    },
+    ToolInfo {
+        id: ToolId::Files,
+        name: "Tidy the files",
+        description: "Copies the files of your media into one folder for each surname, under names that say the person, the year, the kind of record and the ID of the media.",
         category: Category::Tidy,
     },
     ToolInfo {
@@ -203,7 +211,7 @@ impl ToolId {
             ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
             ToolId::Transcriptions => "notes",
-            ToolId::Geneanet => "media",
+            ToolId::Files | ToolId::Geneanet => "media",
             ToolId::Browser => "screen",
             ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",

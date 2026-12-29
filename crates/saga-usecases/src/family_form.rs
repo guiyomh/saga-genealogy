@@ -19,6 +19,7 @@ use crate::event_form::{
     EventForm, NoteForm, event_changes, notes_change, write_event, write_notes,
 };
 use crate::i18n::tr;
+use crate::media_files::with_files;
 
 /// What the page saves.
 #[derive(Debug, Clone)]
@@ -175,7 +176,7 @@ pub fn save(db: &mut DbGeneric, form: FamilyForm) -> Saved {
         Some(_) => tr("Edit Family"),
         None => tr("Add Family"),
     };
-    db.with_txn(&msg, |db, trans| -> Result<(), SaveError> {
+    with_files(db, &msg, |db, trans| -> Result<(), SaveError> {
         for form in events {
             write_event(
                 db,

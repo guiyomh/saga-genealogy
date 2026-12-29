@@ -25,6 +25,7 @@ use saga_model::surnamebase::SurnameBase;
 
 use crate::edit::{self, SaveError, empty_person};
 use crate::media::{RecordFile, RecordFiles, refer_all};
+use crate::media_files::with_files;
 
 /// A new source of an event.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -466,7 +467,8 @@ pub fn save_for(
             }
         }
     };
-    db.with_txn(
+    with_files(
+        db,
         &msg,
         |db, trans| -> Result<Option<String>, edit::SaveError> {
             match target {

@@ -55,6 +55,9 @@ impl Workspace {
                             | ToolRequest::ReceivedAdd
                             | ToolRequest::CompareAdd
                             | ToolRequest::TranscriptionsApply(_)
+                            | ToolRequest::FilesPreview
+                            | ToolRequest::FilesApply(_)
+                            | ToolRequest::FilesPutAside
                     )
                 });
                 if at_host && self.only_at_host(cx) {

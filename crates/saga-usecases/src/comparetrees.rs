@@ -37,7 +37,8 @@ pub(crate) mod geneanet_tree;
 use crate::edit::SaveError;
 use crate::exchange::{Format, ImportFailure, import_file};
 use crate::i18n::tr;
-use crate::media::{MediaPaths, media_for_file, write_image_in};
+use crate::media::{MediaPaths, media_for_file};
+use crate::media_files::with_files;
 use geneanet_tree::Unpacked;
 
 /// The tree someone sent, in memory.
@@ -421,10 +422,9 @@ impl Adding<'_> {
         Ok(Some(handle))
     }
 
-    /// Copy the files of the images chosen into the media folder, before the transaction.
-    fn write_images(&mut self, db: &DbGeneric, chosen: &[&RowId]) -> Done {
+    /// Read the files of the images chosen, before the transaction that copies them.
+    fn read_images(&mut self, db: &DbGeneric, chosen: &[&RowId]) -> Done {
         let paths = MediaPaths::of(db);
-        let folder = source_title(self.owner);
         let (mut by_checksum, mut by_path) = (HashMap::new(), HashMap::new());
         for media in media_of(db) {
             let Some(handle) = media.handle else { continue };
@@ -444,21 +444,8 @@ impl Adding<'_> {
                     self.done_media.insert(handle.clone(), known);
                     continue;
                 }
-                Some((file, checksum)) => {
-                    let stem = file.file_stem().unwrap_or_default().to_string_lossy();
-                    let title = match theirs.desc.trim() {
-                        "" => &*stem,
-                        title => title,
-                    };
-                    let extension = file.extension().unwrap_or_default().to_string_lossy();
-                    let copy = |part: &Path| std::fs::copy(file, part).map(drop);
-                    let written =
-                        write_image_in(&paths, &folder, title, &extension, checksum, copy)
-                            .map_err(|error| SaveError::Dialog {
-                                title: tr("Could not write the image"),
-                                text: format!("{}: {error}", file.display()),
-                            })?;
-                    let Some(media) = media_for_file(&paths, &written) else {
+                Some((file, _)) => {
+                    let Some(media) = media_for_file(&paths, file) else {
                         continue;
                     };
                     media
@@ -963,9 +950,9 @@ pub(crate) fn add_and_tell(
         added: Added::default(),
     };
     let chosen: Vec<&RowId> = choice.rows.iter().collect();
-    adding.write_images(db, &chosen)?;
+    adding.read_images(db, &chosen)?;
     let msg = of_name(&tr("Take from the family tree of %s"), owner);
-    db.with_txn(&msg, |db, trans| -> Result<(), SaveError> {
+    with_files(db, &msg, |db, trans| -> Result<(), SaveError> {
         adding.run(db, trans)
     })?;
     Ok(Some((adding.added, msg, adding.people)))

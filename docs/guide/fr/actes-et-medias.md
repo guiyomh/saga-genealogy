@@ -205,14 +205,29 @@ Pour qu'un média quitte tout l'arbre, ouvrez-le avec **Modifier le média** et 
 
 ## Où sont les images
 
-Saga ne copie pas les fichiers que vous ajoutez : il retient leur emplacement. **Si vous déplacez ou renommez un fichier, Saga ne le trouve plus.** Dans **Media**, le filtre **Fichier introuvable** montre ceux qui manquent.
+Saga copie chaque fichier que vous ajoutez dans le dossier des médias de l'arbre, avec les images qu'il télécharge. **Votre fichier d'origine ne bouge pas**, et la copie reçoit un nom facile à retrouver :
 
-Le plus simple est de tout garder dans un seul dossier :
+```
+Actes/
+  MOREAU/
+    MOREAU Louis (I0123) - 1765 baptême - O0456.jpg
+    MOREAU Louis (I0123) x ALBRAN Anne (I0124) - 1792 mariage - O0457.jpg
+Photos/
+  MOREAU/
+    MOREAU Louis (I0123) - 1830 photo - O0460.jpg
+Autres/
+  registre sans personne - O0470.jpg
+```
 
-1. Rangez vos photos et documents dans un dossier, par exemple `Généalogie`.
-2. Dans les Préférences, page **Cet arbre**, choisissez-le comme **Chemin relatif vers les médias**.
+Le nom dit la personne et son identifiant, l'année, le type d'acte et l'identifiant du média. Une recherche de votre ordinateur sur un nom, une année ou un identifiant le retrouve.
 
-Les images que Saga télécharge vont aussi dans ce dossier, dans un sous-dossier par service d'archives. Sans ce réglage, elles vont dans votre dossier Images.
+- **Une image de plusieurs personnes** n'a qu'un fichier, au nom de la première, ou des deux conjoints pour l'acte de leur union. Saga la montre quand même sur toutes les fiches.
+- **Si vous corrigez un nom ou une date**, le fichier garde son nom. [Ranger les fichiers](ranger-apres-import.md#ranger-les-fichiers) le met à jour.
+- **Les fichiers ajoutés avant**, ou venus d'un import, restent où ils sont. Le même outil les range. Il range aussi les fichiers ajoutés par une personne qui [travaille à distance sur votre arbre](a-plusieurs.md) ou par un [assistant IA](assistant-ia.md).
+
+Pour choisir le dossier des médias, ouvrez les Préférences, page **Cet arbre**, **Chemin relatif vers les médias**. Sans ce réglage, c'est votre dossier Images.
+
+**Ne déplacez pas et ne renommez pas ces fichiers vous-même** : Saga ne les trouverait plus. Dans **Media**, le filtre **Fichier introuvable** montre ceux qui manquent.
 
 ## Lire l'écriture ancienne
 

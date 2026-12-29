@@ -10,19 +10,17 @@ use saga_calc::tool::geneanet::{
 };
 use saga_db::generic::DbGeneric;
 use saga_model::attrbase::AttributeRootBase;
-use saga_model::attribute::Attribute;
-use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
-use saga_model::sagatype::SagaType;
 use saga_model::tagbase::TagBase;
 
 use crate::edit::SaveError;
 use crate::i18n::tr;
-use crate::media::{MediaPaths, media_for_file, write_image};
+use crate::media::{MediaPaths, media_for_file};
+use crate::media_files::{with_files, write_aside};
 use crate::record_image;
 
 /// An image to add: whose it is in the recording, who they are in the tree, and where it goes.
@@ -54,26 +52,22 @@ fn title(seen: &SeenPerson, image: &SeenImage) -> String {
     }
 }
 
-/// The media object of an image, its file written in the media folder.
+/// The media object of an image, its file written aside.
 fn write(
     paths: &MediaPaths,
     recording: &Recording,
     seen: &SeenPerson,
     image: &SeenImage,
 ) -> Result<Option<Media>, SaveError> {
-    let (Some((bytes, extension)), Some(checksum)) =
-        (recording.image(image), recording.checksum(image))
-    else {
+    let Some((bytes, extension)) = recording.image(image) else {
         return Ok(None);
     };
     let title = title(seen, image);
-    let file = write_image(paths, &image.url, &title, extension, checksum, |part| {
-        std::fs::write(part, bytes)
-    })
-    .map_err(|error| SaveError::Dialog {
-        title: tr("Could not write the image"),
-        text: format!("{title}: {error}"),
-    })?;
+    let file =
+        write_aside(&format!("image.{extension}"), bytes).map_err(|error| SaveError::Dialog {
+            title: tr("Could not write the image"),
+            text: format!("{title}: {error}"),
+        })?;
     let Some(mut media) = media_for_file(paths, &file) else {
         return Ok(None);
     };
@@ -91,9 +85,7 @@ fn write(
 /// The file of `new` takes the place of the address, or of the small image, of `old`; the address is kept as an attribute, as `media::keep_web_images` does.
 fn replace(old: &mut Media, new: &Media) {
     if is_remote(&old.path) {
-        let mut address = Attribute::new();
-        address.r#type = AttributeType::from_string(&tr("Web address"));
-        address.value = old.path.clone();
+        let address = record_image::web_address(&old.path);
         old.attribute_list_mut().push(address);
     }
     old.path = new.path.clone();
@@ -144,7 +136,7 @@ pub fn add(
     }
     let count = written.len();
     let msg = tr("Add the images from Geneanet (%d)").replace("%d", &count.to_string());
-    db.with_txn(&msg, |db, trans| {
+    with_files(db, &msg, |db, trans| {
         let mut done: HashMap<String, Handle> = HashMap::new();
         for (choice, image, mut media) in written {
             let tag = if image.record {

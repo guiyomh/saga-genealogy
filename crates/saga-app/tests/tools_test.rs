@@ -46,7 +46,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: thirteen tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: fourteen tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -70,6 +70,7 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
                     "Correct the names",
                     "Tidy the sources",
                     "Tidy the transcriptions",
+                    "Tidy the files",
                     "Tidy the places",
                     "Preload the history of the places",
                     "Add the images from Geneanet",
@@ -1493,4 +1494,77 @@ fn normalize_sources_lists_the_citations_left() {
     model.toggle(NormalizeRow::Register(0, 0));
     assert!(!model.applied(moved));
     assert!(model.current().is_empty());
+}
+
+/// "Tidy the files" from the window: the list changes nothing; the button copies the tree, then the files; the former ones Saga had made are put aside when the user asks for it.
+#[gpui::test]
+async fn the_files_are_tidied(cx: &mut TestAppContext) {
+    let dir = TempDir::new("tools-files");
+    let path = example_saga(&dir.file("example.saga"));
+    let former = "Archives départementales de l'Aisne/view.jpg";
+    let mut db = DbGeneric::load(&path, false).unwrap();
+    db.set_mediapath(Some(&dir.file("media").to_string_lossy()));
+    std::fs::create_dir_all(dir.file("media").join(former).parent().unwrap()).unwrap();
+    std::fs::write(dir.file("media").join(former), "a view").unwrap();
+    let mut media = db.iter_media().filter_map(Result::ok).next().unwrap();
+    media.path = former.to_owned();
+    let handle = media.handle.clone().unwrap();
+    db.with_txn::<_, saga_db::DbError>("former", |db, trans| {
+        db.commit_media(&mut media, trans, None);
+        Ok(())
+    })
+    .unwrap();
+    db.close().unwrap();
+
+    let (workspace, mut cx) = open(cx, &dir, &path).await;
+    let tools = workspace.read_with(&cx, |ws, _| ws.tools_view().clone());
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tools, cx));
+    tools.update(&mut cx, |v, cx| {
+        v.open(ToolId::Files, cx);
+        v.request(vec![ToolRequest::FilesPreview], cx);
+    });
+    let settle = |cx: &mut VisualTestContext| {
+        cx.executor()
+            .advance_clock(std::time::Duration::from_millis(50));
+        cx.run_until_parked();
+    };
+    let of = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            db.get_media_from_handle(&handle).unwrap().path
+        })
+    };
+    settle(&mut cx);
+    let plan = tools.read_with(&cx, |v, _| v.files.clone().expect("the list"));
+    assert_eq!((plan.names.len(), plan.former), (1, 0));
+    assert_eq!(plan.names[0].from, former);
+    assert_eq!(of(&cx), former);
+
+    tools.update(&mut cx, |v, cx| v.tidy_files(cx));
+    settle(&mut cx);
+    let new = of(&cx);
+    assert_eq!(new, plan.names[0].to);
+    assert_eq!(
+        std::fs::read_to_string(dir.file("media").join(&new)).unwrap(),
+        "a view"
+    );
+    let plan = tools.read_with(&cx, |v, _| {
+        assert!(v.errors.is_empty(), "{:?}", v.errors);
+        v.files.clone().unwrap()
+    });
+    assert_eq!((plan.names.len(), plan.right, plan.former), (0, 1, 1));
+    // The copy of the tree, beside it, has the former path.
+    let copy = std::fs::read_dir(&dir.0)
+        .unwrap()
+        .map(|entry| entry.unwrap().path())
+        .find(|p| *p != path && p.extension().is_some_and(|e| e == "saga"));
+    let copy = DbGeneric::load(&copy.expect("a copy of the tree"), true).unwrap();
+    assert_eq!(copy.get_media_from_handle(&handle).unwrap().path, former);
+
+    let button = cx.debug_bounds("files-put-aside").unwrap().center();
+    cx.simulate_click(button, Modifiers::none());
+    settle(&mut cx);
+    assert!(!dir.file("media").join(former).exists());
+    let aside = dir.file("media").join("Former files").join(former);
+    assert!(aside.is_file());
 }

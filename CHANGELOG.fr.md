@@ -8,6 +8,8 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 - **Vous donnez son lien à un acte déjà enregistré.** La fenêtre d'une citation a une case **Lien de l'acte** : collez-y l'adresse de la page des archives, et **Ouvrir l'acte ↗** apparaît sur la fiche de la personne. Si l'adresse était déjà écrite dans une note de la citation, elle devient ce lien, sans être recopiée.
 - **L'assistant IA enregistre aussi le lien d'un acte**, quand il ajoute une citation ou en corrige une. L'adresse est écrite dans le texte que vous acceptez, et s'ajoute aux liens déjà présents.
+- **Vos fichiers ont un nom facile à retrouver.** Saga copie chaque image ou document que vous ajoutez dans le dossier des médias de l'arbre, un dossier par nom de famille, sous un nom comme « MOREAU Louis (I0123) - 1765 baptême - O0456.jpg ». Les images téléchargées suivent le même rangement. Votre fichier d'origine ne bouge pas.
+- **Ranger les fichiers**, un nouvel outil, fait de même pour les fichiers déjà dans l'arbre, après vous avoir montré la liste. Rien n'est supprimé : les anciens fichiers créés par Saga peuvent être mis de côté dans un dossier, que vous supprimez vous-même.
 
 ## 0.3.3 (décembre 2026)
 
