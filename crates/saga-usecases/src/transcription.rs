@@ -1,10 +1,13 @@
-//! The transcription of a record's image, kept as a note of type Transcript of the media object, and what the tree knows of the record before it is read: a Saga addition (`port/plans/transcribe.md`, `port/notes.md`, M9). Gramps has the type of note, not the reading.
+//! The transcription of a record, kept as a note of type Transcript of its citation: an image may show several records, and a record may spread over several images. Only an image no citation refers to has its transcription on the media object ([`crate::tidy_transcriptions`] moves those of before). And what the tree knows of the record before it is read: a Saga addition (`port/plans/transcribe.md`, `port/notes.md`, M9). Gramps has the type of note, not the reading.
 
 use saga_calc::ReadDb;
 use saga_calc::display_name;
 use saga_calc::display_place;
+use saga_calc::recordnumber;
 use saga_calc::tool::duplicaterecords::{Subject, subjects};
-use saga_db::generic::DbGeneric;
+use saga_db::dbconst::ObjKey;
+use saga_db::generic::{DbError, DbGeneric};
+use saga_db::txn::DbTxn;
 use saga_model::SagaType;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
@@ -134,64 +137,174 @@ fn with_parents(db: &DbGeneric, handle: &str) -> Option<String> {
     })
 }
 
-/// The transcription of a media object: its first note of type Transcript.
-pub fn transcript(db: &dyn ReadDb, media: &str) -> Option<Note> {
-    let media = db.get_media_from_handle(media).ok()?;
-    media
-        .get_note_list()
+/// Where a transcription is kept.
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
+pub enum Holder {
+    /// The record: its text over all its images.
+    Citation(Handle),
+    /// An image no citation refers to.
+    Media(Handle),
+}
+
+/// The first note of type Transcript of a list.
+fn first(db: &dyn ReadDb, notes: &[Handle]) -> Option<Note> {
+    notes
         .iter()
         .filter_map(|handle| db.get_note_from_handle(handle).ok())
         .find(|note| note.get_type().value() == NoteType::TRANSCRIPT)
 }
 
-/// Keep `text` as the transcription of a media object: in the note [`transcript`] gives when there is one, else in a new note of type Transcript; one transaction. Nothing changes for the same text; an empty one is refused, as `EditNote` does.
-pub fn keep(db: &mut DbGeneric, media: &str, text: &str) -> Saved {
-    keep_all(db, &[(media.to_owned(), text.to_owned())])
+/// The transcription kept on a media object: its first note of type Transcript. That of a record is on its citation ([`of_citation`]).
+pub fn transcript(db: &dyn ReadDb, media: &str) -> Option<Note> {
+    first(db, db.get_media_from_handle(media).ok()?.get_note_list())
 }
 
-/// Keep the text of each image of a record as [`keep`] does, all in one transaction. An image whose text is empty keeps the note it has; no text at all is refused.
-pub fn keep_all(db: &mut DbGeneric, texts: &[(Handle, String)]) -> Saved {
-    let texts: Vec<(&str, &str)> = texts
-        .iter()
-        .map(|(media, text)| (media.as_str(), text.trim()))
-        .filter(|(_, text)| !text.is_empty())
+/// The transcription of the record of a citation: its first note of type Transcript.
+pub fn of_citation(db: &dyn ReadDb, citation: &str) -> Option<Note> {
+    let citation = db.get_citation_from_handle(citation).ok()?;
+    first(db, citation.get_note_list())
+}
+
+/// The transcription kept in a place.
+pub fn kept(db: &dyn ReadDb, holder: &Holder) -> Option<Note> {
+    match holder {
+        Holder::Citation(citation) => of_citation(db, citation),
+        Holder::Media(media) => transcript(db, media),
+    }
+}
+
+/// The records an image shows: the citations that have it among their media, in the order of their pages.
+pub fn records_on(db: &dyn ReadDb, media: &str) -> Vec<Handle> {
+    let mut records: Vec<_> = db
+        .find_backlink_handles(media, Some(&["Citation"]))
+        .into_iter()
+        .filter_map(|(_, handle)| {
+            let citation = db.get_citation_from_handle(&handle).ok()?;
+            let mut own = citation.media_list.iter();
+            let has = own.any(|r| r.r#ref.as_deref() == Some(media));
+            // "acte n° 10" comes after "acte n° 9".
+            let number = recordnumber::split(&citation.page).number;
+            let digits: String = number
+                .iter()
+                .flat_map(|n| n.chars())
+                .take_while(char::is_ascii_digit)
+                .collect();
+            let order = digits.parse::<u64>().unwrap_or(u64::MAX);
+            has.then_some((order, citation.page, handle))
+        })
         .collect();
-    if texts.is_empty() {
-        return Err(SaveError::Dialog {
-            title: tr("Cannot save note"),
-            text: tr("No data exists for this note. Please enter data or cancel the edit."),
+    records.sort();
+    records.dedup();
+    records.into_iter().map(|(_, _, handle)| handle).collect()
+}
+
+/// Where the transcription of an image is kept: on its record, on itself when it has none, and `None` when it shows several records and one must be chosen.
+pub fn holder_of(db: &DbGeneric, media: &str) -> Option<Holder> {
+    match records_on(db, media).as_slice() {
+        [] => Some(Holder::Media(media.to_owned())),
+        [citation] => Some(Holder::Citation(citation.clone())),
+        _ => None,
+    }
+}
+
+/// Whether an image has a text still to write: that of one of its records, or its own when it has none. The text on the image counts for its only record, not for one of several.
+pub fn is_missing(db: &dyn ReadDb, media: &str) -> bool {
+    let own = || transcript(db, media).is_none();
+    match records_on(db, media).as_slice() {
+        [] => own(),
+        [citation] => of_citation(db, citation).is_none() && own(),
+        records => records.iter().any(|c| of_citation(db, c).is_none()),
+    }
+}
+
+fn no_text() -> SaveError {
+    SaveError::Dialog {
+        title: tr("Cannot save note"),
+        text: tr("No data exists for this note. Please enter data or cancel the edit."),
+    }
+}
+
+/// Keep `text` as the transcription of `holder`: in the note [`kept`] gives when there is one, else in a new note of type Transcript; one transaction. Nothing changes for the same text; an empty one is refused, as `EditNote` does.
+pub fn keep(db: &mut DbGeneric, holder: &Holder, text: &str) -> Saved {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(no_text());
+    }
+    if let Some(mut note) = kept(db, holder) {
+        if note.get() == text {
+            return Ok(None);
+        }
+        note.set(text);
+        let msg = tr("Edit Note");
+        return db.with_txn(&msg, |db, trans| {
+            db.commit_note(&mut note, trans, None);
+            Ok(Some(msg.clone()))
         });
     }
-    let mut changed = Vec::new();
-    let mut added = Vec::new();
-    for (media, text) in texts {
-        if let Some(mut note) = transcript(db, media) {
-            if note.get() != text {
-                note.set(text);
-                changed.push(note);
-            }
-        } else if let Ok(owner) = db.get_media_from_handle(media) {
-            let mut note = Note::new(text);
-            note.set_type(NoteType::Transcript);
-            added.push((owner, note));
-        }
-    }
-    let msg = match (changed.is_empty(), added.is_empty()) {
-        (true, true) => return Ok(None),
-        (false, _) => tr("Edit Note"),
-        (true, false) => tr("Add Note"),
+    let there = match holder {
+        Holder::Citation(handle) => db.has_handle(ObjKey::Citation, handle),
+        Holder::Media(handle) => db.has_handle(ObjKey::Media, handle),
     };
+    if !there {
+        return Ok(None);
+    }
+    let msg = tr("Add Note");
     db.with_txn(&msg, |db, trans| {
-        for note in &mut changed {
-            db.commit_note(note, trans, None);
-        }
-        for (owner, note) in &mut added {
-            db.add_note(note, trans, true)?;
-            if let Some(handle) = note.handle.clone() {
-                owner.add_note(handle);
-            }
-            db.commit_media(owner, trans, None);
-        }
+        write(db, trans, holder, text)?;
         Ok(Some(msg.clone()))
     })
+}
+
+/// Add a new transcription to `holder`.
+pub(crate) fn write(
+    db: &mut DbGeneric,
+    trans: &mut DbTxn,
+    holder: &Holder,
+    text: &str,
+) -> Result<(), DbError> {
+    let mut note = Note::new(text);
+    note.set_type(NoteType::Transcript);
+    let note = db.add_note(&mut note, trans, true)?;
+    match holder {
+        Holder::Citation(handle) => {
+            let mut citation = db.get_citation_from_handle(handle)?;
+            citation.add_note(note);
+            db.commit_citation(&mut citation, trans, None);
+        }
+        Holder::Media(handle) => {
+            let mut media = db.get_media_from_handle(handle)?;
+            media.add_note(note);
+            db.commit_media(&mut media, trans, None);
+        }
+    }
+    Ok(())
+}
+
+/// Texts one after the other, those of the images of a record.
+pub(crate) fn joined(texts: &[&str]) -> String {
+    let texts = texts.iter().map(|text| text.trim());
+    let texts: Vec<&str> = texts.filter(|text| !text.is_empty()).collect();
+    texts.join("\n\n")
+}
+
+/// Keep what was read on the images of a record as its transcription, one text for all of them. The text of every image takes the place of the one before; that of some of them only is added after it, so that nothing is lost.
+pub fn keep_read(db: &mut DbGeneric, citation: &str, texts: &[String]) -> Saved {
+    let holder = Holder::Citation(citation.to_owned());
+    let texts: Vec<&str> = texts.iter().map(|text| text.trim()).collect();
+    let read = texts.iter().filter(|text| !text.is_empty()).count();
+    let images = db
+        .get_citation_from_handle(citation)
+        .map_or(0, |citation| citation.media_list.len());
+    let new = joined(&texts);
+    let text = match of_citation(db, citation) {
+        Some(before) if read < images && !new.is_empty() => {
+            let before = before.get();
+            if before.contains(&new) {
+                return Ok(None);
+            }
+            joined(&[&before, &new])
+        }
+        _ => new,
+    };
+    keep(db, &holder, &text)
 }

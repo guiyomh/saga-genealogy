@@ -362,7 +362,8 @@ fn own_event(
         )
         .children(images)
         .when(event.citations.is_empty(), |d| {
-            d.children(edit_with().map(|on_click| {
+            d.children(edit.map(|edit| {
+                let on_click = (edit.record)(event.handle.clone());
                 let selector = format!("{key}-add-source");
                 div()
                     .id(SharedString::from(selector.clone()))

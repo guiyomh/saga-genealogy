@@ -92,6 +92,36 @@ fn an_image_on_the_disk_is_attached_as_it_is() {
     );
 }
 
+/// One view of a register for two records: the second citation refers to the media object the first one has, whatever the name of the file, and nothing more is written.
+#[test]
+fn a_view_with_two_records_is_kept_once() {
+    let dir = TempDir::new("record-image-twice");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let citations: Vec<String> = db
+        .iter_citations()
+        .filter_map(|c| c.ok()?.handle)
+        .take(2)
+        .collect();
+    let view = Some(b"\xFF\xD8\xFFview".as_slice());
+    let first = record_image::keep(&mut db, &citations[0], LINK, "a.jpg", view).unwrap();
+    assert!(matches!(first, Kept::Added(_)));
+    let count = db.get_number_of_media();
+    let last = |db: &saga_db::DbGeneric, citation: &str| {
+        let citation = db.get_citation_from_handle(citation).unwrap();
+        citation.media_list.last().unwrap().r#ref.clone()
+    };
+    let second = record_image::keep(&mut db, &citations[1], LINK, "b.jpg", view).unwrap();
+    assert!(matches!(second, Kept::Reused(_)));
+    assert_eq!(db.get_number_of_media(), count);
+    assert_eq!(last(&db, &citations[0]), last(&db, &citations[1]));
+    assert!(!record_image::image_path(&MediaPaths::of(&db), LINK, "b.jpg").exists());
+    assert_eq!(
+        record_image::keep(&mut db, &citations[1], LINK, "b.jpg", view).unwrap(),
+        Kept::Already
+    );
+}
+
 /// The image kept has the tag "Record", made once, or the tree's own tag of that name in another case; undone with the image.
 #[test]
 fn a_kept_image_has_the_tag_of_records() {
@@ -105,7 +135,7 @@ fn a_kept_image_has_the_tag_of_records() {
         .collect();
     let before = db.get_number_of_tags();
     for (citation, name) in citations.iter().zip(["a.jpg", "b.jpg"]) {
-        record_image::keep(&mut db, citation, LINK, name, Some(b"\xFF\xD8\xFF")).unwrap();
+        record_image::keep(&mut db, citation, LINK, name, Some(name.as_bytes())).unwrap();
         let owner = db.get_citation_from_handle(citation).unwrap();
         let media = owner.media_list.last().unwrap().r#ref.clone().unwrap();
         let tag = db.get_tag_from_name("Record").unwrap().unwrap();

@@ -14,6 +14,8 @@ use crate::ui::tags::TagMarks;
 /// The editing actions of the sheet, when the tree can be changed: open the D7 editor on an event (or a new one), open the person editor.
 pub struct SheetEdit<'a> {
     pub event: &'a dyn Fn(Option<Handle>) -> Navigate,
+    /// "+ Record" on an event: "Add a record".
+    pub record: &'a dyn Fn(Handle) -> Navigate,
     pub person: &'a dyn Fn() -> Navigate,
     /// Open the family editor on a family, or on a new one: with the person as child (`add_parents`), or as spouse (`add_spouse`).
     pub family: &'a dyn Fn(FamilyEdit) -> Navigate,

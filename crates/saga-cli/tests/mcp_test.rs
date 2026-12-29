@@ -754,7 +754,18 @@ fn a_change_is_shown_then_saved() {
     ]);
     assert_eq!(result["isError"], json!(false), "{result}");
     let media = s.ask(ALL, "get_media", json!({"id": media}));
-    assert_eq!(media["transcription"], json!("L'an mil huit cent"));
+    // The image shows one record: the text is with its citation.
+    let records = &media["record_transcriptions"];
+    assert_eq!(records[0]["citation"], id(3));
+    assert_eq!(records[0]["text"], json!("L'an mil huit cent"));
+    assert!(media.get("transcription").is_none());
+    let (_, result) = s.write(&[(
+        "save_transcription",
+        json!({"citation": id(3), "text": "L'an mil huit cent dix"}),
+    )]);
+    assert_eq!(result["isError"], json!(false), "{result}");
+    let citation = s.ask(ALL, "get_citation", json!({"id": id(3)}));
+    assert_eq!(citation["transcription"], json!("L'an mil huit cent dix"));
     assert_eq!(media["title"], json!("Naissance"));
 }
 

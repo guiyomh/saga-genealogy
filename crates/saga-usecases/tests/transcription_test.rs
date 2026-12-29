@@ -13,7 +13,11 @@ use saga_model::mediaref::MediaRef;
 use saga_model::note::Note;
 use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
-use saga_usecases::transcription::{Known, keep, keep_all, known, known_of_citation, transcript};
+use saga_usecases::tidy_transcriptions::{Case, Move, apply, plan};
+use saga_usecases::transcription::{
+    Holder, Known, holder_of, is_missing, keep, keep_read, known, known_of_citation, of_citation,
+    records_on, transcript,
+};
 
 /// A media object of the example without notes.
 fn bare_media(db: &DbGeneric) -> String {
@@ -28,10 +32,11 @@ fn bare_media(db: &DbGeneric) -> String {
 fn a_transcription_is_kept_then_corrected_in_the_same_note() {
     let mut db = example_db();
     let media = bare_media(&db);
+    let holder = Holder::Media(media.clone());
     let notes = db.get_number_of_notes();
     assert!(transcript(&db, &media).is_none());
     assert!(
-        keep(&mut db, &media, " L'an mil huit cent \n")
+        keep(&mut db, &holder, " L'an mil huit cent \n")
             .unwrap()
             .is_some()
     );
@@ -41,7 +46,7 @@ fn a_transcription_is_kept_then_corrected_in_the_same_note() {
     assert_eq!(db.get_number_of_notes(), notes + 1);
 
     assert!(
-        keep(&mut db, &media, "L'an mil huit cent dix")
+        keep(&mut db, &holder, "L'an mil huit cent dix")
             .unwrap()
             .is_some()
     );
@@ -52,10 +57,10 @@ fn a_transcription_is_kept_then_corrected_in_the_same_note() {
     );
     assert_eq!(db.get_number_of_notes(), notes + 1);
     assert_eq!(
-        keep(&mut db, &media, "L'an mil huit cent dix").unwrap(),
+        keep(&mut db, &holder, "L'an mil huit cent dix").unwrap(),
         None
     );
-    assert!(keep(&mut db, &media, " \n").is_err());
+    assert!(keep(&mut db, &holder, " \n").is_err());
 
     // Each is undone at once, the note and its link together.
     db.undo().unwrap();
@@ -80,7 +85,7 @@ fn another_note_is_not_a_transcription() {
     })
     .unwrap();
     assert!(transcript(&db, &media).is_none());
-    keep(&mut db, &media, "L'an mil").unwrap();
+    keep(&mut db, &Holder::Media(media.clone()), "L'an mil").unwrap();
     assert_eq!(transcript(&db, &media).unwrap().get(), "L'an mil");
     let first = db.get_media_from_handle(&media).unwrap().get_note_list()[0].clone();
     assert_eq!(
@@ -149,38 +154,177 @@ fn what_the_tree_knows_of_a_record() {
     assert!(people.contains(" and "), "{people}");
 }
 
-/// A record over two images: each keeps its text in its own note, in one transaction; an image without a text keeps the note it has.
+/// Citations of one source with these images, in one transaction.
+fn records(db: &mut DbGeneric, images: &[(&str, &[&str])]) -> Vec<String> {
+    let source = db.iter_sources().find_map(|s| s.ok()?.handle);
+    let mut added = Vec::new();
+    for (page, media) in images {
+        let mut citation = Citation::new();
+        citation.source_handle = source.clone();
+        citation.page = (*page).to_owned();
+        for media in *media {
+            let mut media_ref = MediaRef::new();
+            media_ref.r#ref = Some((*media).to_owned());
+            citation.add_media_reference(media_ref);
+        }
+        db.with_txn("citation", |db, trans| {
+            db.add_citation(&mut citation, trans, true)
+        })
+        .unwrap();
+        added.push(citation.handle.unwrap());
+    }
+    added
+}
+
+fn images(db: &DbGeneric, count: usize) -> Vec<String> {
+    let bare = db.iter_media().filter_map(Result::ok).filter(|m| {
+        let handle = m.handle.as_deref().unwrap();
+        m.get_note_list().is_empty() && records_on(db, handle).is_empty()
+    });
+    let found: Vec<String> = bare.filter_map(|m| m.handle).take(count).collect();
+    assert_eq!(found.len(), count);
+    found
+}
+
+fn on(citation: &str) -> Holder {
+    Holder::Citation(citation.to_owned())
+}
+
+/// Two records on one image have each their text; the image alone does not say which one is meant.
 #[test]
-fn the_text_of_each_image_goes_in_its_own_note() {
+fn each_record_of_an_image_has_its_text() {
     let mut db = example_db();
-    let first = bare_media(&db);
-    let second = db
-        .iter_media()
-        .filter_map(Result::ok)
-        .find(|m| m.get_note_list().is_empty() && m.handle.as_deref() != Some(&first))
-        .and_then(|m| m.handle)
-        .expect("a second media object");
+    let media = images(&db, 1).remove(0);
+    assert_eq!(holder_of(&db, &media), Some(Holder::Media(media.clone())));
+    let first = records(&mut db, &[("page 3, record no. 10", &[&media])]).remove(0);
+    assert_eq!(holder_of(&db, &media), Some(on(&first)));
+    let second = records(&mut db, &[("page 3, record no. 9", &[&media])]).remove(0);
+    assert_eq!(holder_of(&db, &media), None);
+    // In the order of their numbers.
+    assert_eq!(records_on(&db, &media), [second.clone(), first.clone()]);
+
+    keep(&mut db, &on(&first), "Le dix").unwrap();
+    assert!(is_missing(&db, &media));
+    keep(&mut db, &on(&second), "Le neuf").unwrap();
+    assert!(!is_missing(&db, &media));
+    assert_eq!(of_citation(&db, &first).unwrap().get(), "Le dix");
+    assert_eq!(of_citation(&db, &second).unwrap().get(), "Le neuf");
+    assert!(transcript(&db, &media).is_none());
+}
+
+/// A record over two images has one text, that of the images in their order. Reading one of them again adds what is new, and never takes the place of the whole.
+#[test]
+fn a_record_over_two_images_has_one_text() {
+    let mut db = example_db();
+    let media = images(&db, 2);
+    let record = records(&mut db, &[("views 1-2", &[&media[0], &media[1]])]).remove(0);
+    let texts = |a: &str, b: &str| [a.to_owned(), b.to_owned()];
+    let text = |db: &DbGeneric| of_citation(db, &record).unwrap().get();
+    keep_read(&mut db, &record, &texts("L'an mil", "a comparu")).unwrap();
+    assert_eq!(text(&db), "L'an mil\n\na comparu");
+    assert_eq!(
+        keep_read(&mut db, &record, &texts("L'an mil", "")).unwrap(),
+        None
+    );
+    keep_read(&mut db, &record, &texts("", "a déclaré")).unwrap();
+    assert_eq!(text(&db), "L'an mil\n\na comparu\n\na déclaré");
+    keep_read(&mut db, &record, &texts("L'an deux", "a signé")).unwrap();
+    assert_eq!(text(&db), "L'an deux\n\na signé");
+    assert!(keep_read(&mut db, &record, &texts("", " ")).is_err());
+}
+
+fn on_image(db: &mut DbGeneric, media: &str, text: &str) {
+    keep(db, &Holder::Media(media.to_owned()), text).unwrap();
+}
+
+/// The transcriptions of the images go to their records: at once for one record, together for a record over several images, where the user says for an image with several records, after the text a record has; an image without a record keeps its own. One Undo brings all back.
+#[test]
+fn the_transcriptions_of_the_images_go_to_their_records() {
+    let mut db = example_db();
+    let media = images(&db, 6);
+    let staying = plan(&db).staying;
+    assert!(plan(&db).found.is_empty());
+    for (i, media) in media.iter().enumerate() {
+        on_image(&mut db, media, &format!("texte {i}"));
+    }
+    let acts = records(
+        &mut db,
+        &[
+            ("one", &[&media[0]]),
+            ("two views", &[&media[2], &media[1]]),
+            ("record no. 7", &[&media[3]]),
+            ("record no. 8", &[&media[3]]),
+            ("has one", &[&media[4]]),
+        ],
+    );
+    keep(&mut db, &on(&acts[4]), "mon texte").unwrap();
+    let note = transcript(&db, &media[0]).unwrap().handle;
+
+    let found = plan(&db);
+    assert_eq!(found.staying, staying + 1);
+    let cases: Vec<Case> = found.found.iter().map(|f| f.case).collect();
+    assert_eq!(
+        cases,
+        [
+            Case::SeveralRecords,
+            Case::Both,
+            Case::SeveralImages,
+            Case::One
+        ]
+    );
+    assert_eq!(
+        found.found[0].records,
+        [(acts[2].clone(), None), (acts[3].clone(), None)]
+    );
+    assert_eq!(
+        found.found[1].records,
+        [(acts[4].clone(), Some("mon texte".to_owned()))]
+    );
+    // In the order of the views, not of the media.
+    let order: Vec<&str> = found.found[2]
+        .texts
+        .iter()
+        .map(|t| t.text.as_str())
+        .collect();
+    assert_eq!(order, ["texte 2", "texte 1"]);
+
+    let to = |media: &[&String], citation: &String| Move {
+        media: media.iter().map(|m| (*m).clone()).collect(),
+        citation: citation.clone(),
+    };
+    let moves = [
+        to(&[&media[0]], &acts[0]),
+        to(&[&media[1], &media[2]], &acts[1]),
+        to(&[&media[3]], &acts[3]),
+        to(&[&media[4]], &acts[4]),
+        // Not a record of this image: nothing moves.
+        to(&[&media[5]], &acts[0]),
+    ];
     let notes = db.get_number_of_notes();
     let undos = db.get_undodb().undo_count();
-    let texts = |a: &str, b: &str| {
-        [
-            (first.clone(), a.to_owned()),
-            (second.clone(), b.to_owned()),
-        ]
-    };
-    keep_all(&mut db, &texts("L'an mil", "a comparu")).unwrap();
-    assert_eq!(transcript(&db, &first).unwrap().get(), "L'an mil");
-    assert_eq!(transcript(&db, &second).unwrap().get(), "a comparu");
-    assert_eq!(db.get_number_of_notes(), notes + 2);
+    assert!(apply(&mut db, &moves).unwrap().is_some());
     assert_eq!(db.get_undodb().undo_count(), undos + 1);
-
-    keep_all(&mut db, &texts("L'an mil huit cent", " ")).unwrap();
-    assert_eq!(transcript(&db, &first).unwrap().get(), "L'an mil huit cent");
-    assert_eq!(transcript(&db, &second).unwrap().get(), "a comparu");
-    assert_eq!(db.get_number_of_notes(), notes + 2);
-    assert!(keep_all(&mut db, &texts("", " ")).is_err());
+    let text = |db: &DbGeneric, i: usize| of_citation(db, &acts[i]).map(|n| n.get());
+    assert_eq!(text(&db, 0).as_deref(), Some("texte 0"));
+    assert_eq!(of_citation(&db, &acts[0]).unwrap().handle, note);
+    assert_eq!(text(&db, 1).as_deref(), Some("texte 2\n\ntexte 1"));
+    assert_eq!(text(&db, 2), None);
+    assert_eq!(text(&db, 3).as_deref(), Some("texte 3"));
+    assert_eq!(text(&db, 4).as_deref(), Some("mon texte\n\ntexte 4"));
+    for moved in &media[..5] {
+        assert!(transcript(&db, moved).is_none());
+    }
+    assert_eq!(transcript(&db, &media[5]).unwrap().get(), "texte 5");
+    // Two notes became one, and one went into another.
+    assert_eq!(db.get_number_of_notes(), notes - 2);
+    assert!(plan(&db).found.is_empty());
+    assert_eq!(apply(&mut db, &moves).unwrap(), None);
 
     db.undo().unwrap();
-    db.undo().unwrap();
-    assert!(transcript(&db, &first).is_none() && transcript(&db, &second).is_none());
+    assert_eq!(db.get_number_of_notes(), notes);
+    for (i, media) in media.iter().enumerate() {
+        assert_eq!(transcript(&db, media).unwrap().get(), format!("texte {i}"));
+    }
+    assert_eq!(text(&db, 0), None);
+    assert_eq!(text(&db, 4).as_deref(), Some("mon texte"));
 }

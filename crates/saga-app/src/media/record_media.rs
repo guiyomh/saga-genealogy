@@ -137,7 +137,10 @@ pub(crate) fn split_media(
         if own.iter().any(|line| at(&line)) && !is_record(db, &record.line.handle) {
             return false;
         }
-        let region = own.iter().filter(at).find_map(|line| line.rect);
+        // The frame the citation says is the one of its record, else the first of the person's.
+        let said = record.line.rect;
+        let mut frames = own.iter().filter(at).filter_map(|line| line.rect);
+        let region = frames.clone().find(|r| Some(*r) == said).or(frames.next());
         if let Some(rect) = region.or_else(|| spouse_region(db, &record.line.handle, person)) {
             record.line.rect = Some(rect);
         }

@@ -32,7 +32,7 @@ use saga_usecases::assistant::Object;
 use saga_usecases::labels::{gender_name, place_of, years};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::person::search_people;
-use saga_usecases::transcription::transcript;
+use saga_usecases::transcription;
 use serde_json::{Map, Value, json};
 
 use super::Shown;
@@ -182,14 +182,14 @@ pub(super) fn list() -> Vec<Value> {
             "The media of the tree: images of records, photos, documents.",
             paged(json!({
                 "text": {"type": "string", "description": "Only those whose title or file name holds this text, in any case"},
-                "only": {"type": "string", "enum": ["without_citation", "unused", "missing_file", "without_transcription"], "description": "without_citation: no citation has it; unused: nothing refers to it; missing_file: its file is not on the disk; without_transcription: no transcription is kept"},
+                "only": {"type": "string", "enum": ["without_citation", "unused", "missing_file", "without_transcription"], "description": "without_citation: no citation has it; unused: nothing refers to it; missing_file: its file is not on the disk; without_transcription: one of the records it shows has no transcription"},
             })),
             &[],
         ),
         tool(
             NAMES[9],
             "Read a media object",
-            "A media object: its title, date, what refers to it, its notes and its transcription; and the image itself when asked. To read handwriting, ask for the whole image first, then for regions of it, which come larger.",
+            "A media object: its title, date, what refers to it, its notes, and the transcriptions of the records it shows; and the image itself when asked. To read handwriting, ask for the whole image first, then for regions of it, which come larger.",
             json!({
                 "id": id("The ID of the media object, such as O0003"),
                 "image": {"type": "boolean", "default": false, "description": "Send the image too"},
@@ -792,6 +792,10 @@ impl Tree<'_> {
             }
             _ => Value::Null,
         };
+        let handle = citation.handle.clone().unwrap_or_default();
+        let transcription = transcription::of_citation(self.db, &handle);
+        let mut notes = citation.note_list.clone();
+        notes.retain(|note| transcription.as_ref().and_then(|t| t.handle.as_ref()) != Some(note));
         let confidence = string::conf_strings()
             .into_iter()
             .find(|(level, _)| *level == citation.confidence)
@@ -806,12 +810,10 @@ impl Tree<'_> {
             ),
             ("date", json!(get_date(&citation))),
             ("confidence", json!(confidence)),
-            (
-                "supports",
-                self.referrers(&citation.handle.clone().unwrap_or_default())?,
-            ),
+            ("supports", self.referrers(&handle)?),
             ("media", self.media_of(&citation.media_list)?),
-            ("notes", self.notes(&citation.note_list)?),
+            ("transcription", json!(transcription.map(|note| note.get()))),
+            ("notes", self.notes(&notes)?),
             ("attributes", attributes(&citation.attribute_list)),
         ]))
     }
@@ -939,7 +941,7 @@ impl Tree<'_> {
                 }
                 Some("unused") => self.db.find_backlink_handles(&handle, None).is_empty(),
                 Some("missing_file") => !is_remote(&media.path) && self.file(&media).is_none(),
-                Some(_) => transcript(self.db, &handle).is_none(),
+                Some(_) => transcription::is_missing(self.db, &handle),
                 None => true,
             };
             if kept
@@ -980,7 +982,19 @@ impl Tree<'_> {
                 None => image = Some("The image is not on this computer.".to_owned()),
             }
         }
-        let transcription = transcript(self.db, &handle);
+        // The text of a record is with its citation; one still on the image is of a record not known when it shows several.
+        let transcription = transcription::transcript(self.db, &handle);
+        let mut records = Vec::new();
+        for record in transcription::records_on(self.db, &handle) {
+            if let Some(note) = transcription::of_citation(self.db, &record) {
+                let citation = self.db.get_citation_from_handle(&record)?;
+                records.push(object([
+                    ("citation", json!(id_of(citation.saga_id.as_ref()))),
+                    ("page", json!(citation.page)),
+                    ("text", json!(note.get())),
+                ]));
+            }
+        }
         let mut notes = media.note_list.clone();
         notes.retain(|note| transcription.as_ref().and_then(|t| t.handle.as_ref()) != Some(note));
         Ok(object([
@@ -994,6 +1008,7 @@ impl Tree<'_> {
             ("used_by", self.referrers(&handle)?),
             ("citations", self.cited_all(&media.citation_list)?),
             ("transcription", json!(transcription.map(|note| note.get()))),
+            ("record_transcriptions", Value::Array(records)),
             ("notes", self.notes(&notes)?),
             ("attributes", attributes(&media.attribute_list)),
         ]))

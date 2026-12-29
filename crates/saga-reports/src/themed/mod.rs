@@ -11,6 +11,7 @@ pub mod people;
 mod recit;
 pub mod record;
 mod told;
+mod transcript;
 pub mod words;
 
 use std::collections::HashMap;

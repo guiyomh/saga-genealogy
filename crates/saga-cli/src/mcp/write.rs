@@ -153,8 +153,12 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             vec!["id"],
         ),
         "save_transcription" => (
-            json!({"media": id("media object"), "text": text("The whole text of the image, in place of the transcription it has")}),
-            vec!["media", "text"],
+            json!({
+                "citation": id("citation of the record; needed when the image shows several records"),
+                "media": id("media object, when the citation is not given"),
+                "text": text("The whole text of the record, in place of the transcription it has"),
+            }),
+            vec!["text"],
         ),
         "add_media" => (
             json!({
@@ -206,7 +210,7 @@ fn description(name: &str) -> &'static str {
         }
         "edit_media" => "Prepare a change of the title or the date of a media object.",
         "save_transcription" => {
-            "Prepare the transcription of the image of a record. Mark the doubtful words in it."
+            "Prepare the transcription of a record, one text for all its images, kept with its citation. Mark the doubtful words in it."
         }
         "add_media" => "Prepare an image or a document of this computer as a new media object.",
         _ => {
@@ -842,7 +846,10 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
             date: given("date")?,
         },
         "save_transcription" => Change::SaveTranscription {
-            media: text_of(arguments, "media")?,
+            of: match given("citation")? {
+                Some(citation) => Object::new(ObjKey::Citation, &citation),
+                None => Object::new(ObjKey::Media, &text_of(arguments, "media")?),
+            },
             text: text_of(arguments, "text")?,
         },
         "add_media" => Change::AddMedia {

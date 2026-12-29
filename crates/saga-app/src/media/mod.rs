@@ -1,5 +1,6 @@
 //! The media: their list and editor, the document view, the images of the records and the reading of their handwriting.
 
+pub mod add_record;
 pub mod document;
 pub mod document_view;
 pub mod image_batch;

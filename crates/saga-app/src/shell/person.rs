@@ -637,9 +637,11 @@ impl Workspace {
                     return;
                 };
                 let files: Vec<PathBuf> = files.into_iter().map(RecordFile::into_path).collect();
+                let known = known_files(&tree.db, files.iter().map(PathBuf::as_path));
                 let result = saga_usecases::media::add_person_files(&mut tree.db, &person, &files);
                 if this.saved(result, window, cx) {
                     this.show(&person, cx);
+                    this.say_reused(known, cx);
                 }
             },
         );

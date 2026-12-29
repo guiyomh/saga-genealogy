@@ -18,7 +18,7 @@ use saga_model::tagbase::TagBase;
 
 use crate::edit::{SaveError, Saved, new_tag};
 use crate::i18n::tr;
-use crate::media::MediaPaths;
+use crate::media::{MediaPaths, TreeFiles, refer};
 use crate::pdf_image::Scan;
 
 /// A file or folder name without the characters file systems refuse.
@@ -205,12 +205,21 @@ fn pdf_failed(pdf: &Path, text: &str) -> SaveError {
     }
 }
 
-/// Write the scans of a PDF printed from an archive's site as image files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one.
+/// A scan of a PDF, as an image of a record.
+pub(crate) enum PdfScan {
+    /// The media object the tree has of it.
+    Known(Handle),
+    /// The one to add, with its file.
+    New(Box<Media>, PathBuf),
+}
+
+/// Write the scans of a PDF printed from an archive's site as image files, in the folder of the citation's archive ([`image_path`]), under the name of the PDF: the media objects to add, titled and dated as [`keep`] does. A file of that name with another content is never replaced nor taken for this one. A scan the tree has already is not written again.
 pub(crate) fn pdf_media(
     db: &DbGeneric,
+    tree: &TreeFiles,
     citation: &Citation,
     pdf: &Path,
-) -> Result<Vec<Media>, SaveError> {
+) -> Result<Vec<PdfScan>, SaveError> {
     let scans = pdf_scans(pdf)?;
     let paths = MediaPaths::of(db);
     let link = record_link(db, citation);
@@ -218,6 +227,10 @@ pub(crate) fn pdf_media(
     let mut found = Vec::new();
     let mut number = 1;
     for scan in scans {
+        if let Some(handle) = in_tree(tree, &scan.bytes) {
+            found.push(PdfScan::Known(handle));
+            continue;
+        }
         let file = loop {
             let name = match number {
                 1 => format!("{stem}.{}", scan.extension),
@@ -235,9 +248,17 @@ pub(crate) fn pdf_media(
                 .map_err(|error| pdf_failed(pdf, &format!("{}: {error}", file.display())))?;
             break file;
         };
-        found.extend(scan_media(db, &paths, citation, &file));
+        if let Some(media) = scan_media(db, &paths, citation, &file) {
+            found.push(PdfScan::New(Box::new(media), file));
+        }
     }
     Ok(found)
+}
+
+/// The media object of the tree with this content.
+fn in_tree(tree: &TreeFiles, bytes: &[u8]) -> Option<Handle> {
+    let length = u64::try_from(bytes.len()).ok()?;
+    tree.with_content(&saga_db::file::md5_hex(bytes), length)
 }
 
 /// Write a file whole: nobody sees half of it under its name.
@@ -255,7 +276,9 @@ fn write_file(file: &Path, bytes: &[u8]) -> std::io::Result<()> {
 pub enum Kept {
     /// A media object was added, by the transaction of this name.
     Added(String),
-    /// The citation already refers to a media object of that file.
+    /// The tree had the image: the citation now refers to its media object, by the transaction of this name.
+    Reused(String),
+    /// The citation already refers to a media object of that image.
     Already,
     /// There is no such citation any more.
     Gone,
@@ -264,7 +287,7 @@ pub enum Kept {
 /// Keep the image of the citation `citation`'s record, as [`keep`] does. An image the citation already has is an error to show.
 pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImage) -> Saved {
     match keep(db, citation, link, &image.file_name, Some(&image.bytes))? {
-        Kept::Added(message) => Ok(Some(message)),
+        Kept::Added(message) | Kept::Reused(message) => Ok(Some(message)),
         Kept::Already => Err(SaveError::Dialog {
             title: tr("Image already attached"),
             text: tr("The citation already has this image."),
@@ -273,7 +296,7 @@ pub fn attach(db: &mut DbGeneric, citation: &str, link: &str, image: &RecordImag
     }
 }
 
-/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there; `bytes` may be `None` then), a media object titled after the source and the page, with the citation's date and the tag "Record", and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the citation already refers to one of that file.
+/// Keep the image of the citation `citation`'s record: the file (left as it is when one of that name is there; `bytes` may be `None` then), a media object titled after the source and the page, with the citation's date and the tag "Record", and a reference from the citation; one transaction, "Add Media Object (title)". No media object is added when the tree has the image already, under any name: the citation refers to it ([`Kept::Reused`]), or did so before ([`Kept::Already`]).
 pub fn keep(
     db: &mut DbGeneric,
     citation: &str,
@@ -281,6 +304,10 @@ pub fn keep(
     file_name: &str,
     bytes: Option<&[u8]>,
 ) -> Result<Kept, SaveError> {
+    let tree = TreeFiles::of(db);
+    if let Some(known) = bytes.and_then(|bytes| in_tree(&tree, bytes)) {
+        return reuse(db, citation, known);
+    }
     let paths = MediaPaths::of(db);
     let file = image_path(&paths, link, file_name);
     if !file.exists() {
@@ -299,14 +326,8 @@ pub fn keep(
     let Some(mut media) = crate::media::media_for_file(&paths, &file) else {
         return Ok(Kept::Gone);
     };
-    let already = owner.media_list.iter().any(|r| {
-        r.r#ref
-            .as_deref()
-            .and_then(|h| db.get_media_from_handle(h).ok())
-            .is_some_and(|m| m.path == media.path)
-    });
-    if already {
-        return Ok(Kept::Already);
+    if let Some(known) = tree.find(&media, &file) {
+        return reuse(db, citation, known);
     }
     media.desc = record_title(db, &owner).unwrap_or_else(|| file_name.to_owned());
     media.set_date_object(owner.get_date_object().clone());
@@ -315,12 +336,28 @@ pub fn keep(
         if let Some(tag) = ensure_record_tag(db, trans)? {
             media.add_tag(tag);
         }
-        db.add_media(&mut media, trans, true)?;
-        let mut media_ref = saga_model::mediaref::MediaRef::new();
-        media_ref.r#ref = media.handle.clone();
-        owner.add_media_reference(media_ref);
+        let handle = db.add_media(&mut media, trans, true)?;
+        owner.add_media_reference(refer(handle));
         db.commit_citation(&mut owner, trans, None);
         Ok::<(), SaveError>(())
     })?;
     Ok(Kept::Added(msg))
+}
+
+/// Refer to a media object of the tree from the citation of a record it shows too.
+fn reuse(db: &mut DbGeneric, citation: &str, media: Handle) -> Result<Kept, SaveError> {
+    let Ok(mut owner) = db.get_citation_from_handle(citation) else {
+        return Ok(Kept::Gone);
+    };
+    let has = |r: &saga_model::mediaref::MediaRef| r.r#ref.as_ref() == Some(&media);
+    if owner.media_list.iter().any(has) {
+        return Ok(Kept::Already);
+    }
+    let msg = tr("Edit Citation (%s)").replace("%s", &owner.page);
+    db.with_txn(&msg, |db, trans| {
+        owner.add_media_reference(refer(media));
+        db.commit_citation(&mut owner, trans, None);
+        Ok::<(), SaveError>(())
+    })?;
+    Ok(Kept::Reused(msg))
 }

@@ -8960,3 +8960,303 @@ msgstr "Une image est encore en cours d'envoi"
 #. Saga: images added by a guest of a shared tree
 msgid "Save again in a moment."
 msgstr "Enregistrez de nouveau dans un instant."
+
+#. Saga: adding a record on one screen
+msgid "New: %s"
+msgstr "Nouveau : %s"
+
+#. Saga: adding a record on one screen
+msgid "Title of the image"
+msgstr "Titre de l'image"
+
+#. Saga: adding a record on one screen
+msgid "Name of the person"
+msgstr "Nom de la personne"
+
+#. Saga: adding a record on one screen
+msgid "Title of the source"
+msgstr "Titre de la source"
+
+#. Saga: adding a record on one screen
+msgid "view 122"
+msgstr "vue 122"
+
+#. Saga: adding a record on one screen
+msgid "Cannot save the record"
+msgstr "Impossible d'enregistrer l'acte"
+
+#. Saga: adding a record on one screen
+msgid "The link is not a web address."
+msgstr "Ce lien n'est pas une adresse web."
+
+#. Saga: adding a record on one screen
+msgid "This site does not give its images to Saga. You can add the image yourself."
+msgstr "Ce site ne donne pas ses images à Saga. Vous pouvez ajouter l'image vous-même."
+
+#. Saga: adding a record on one screen
+msgid "The image could not be downloaded: %s You can add it yourself."
+msgstr "L'image n'a pas pu être téléchargée : %s Vous pouvez l'ajouter vous-même."
+
+#. Saga: adding a record on one screen
+msgid "Say whom the record is for."
+msgstr "Indiquez pour qui est l'acte."
+
+#. Saga: adding a record on one screen
+msgid "Choose the event."
+msgstr "Choisissez l'évènement."
+
+#. Saga: adding a record on one screen
+msgid "Name the source of the record."
+msgstr "Indiquez la source de l'acte."
+
+#. Saga: adding a record on one screen
+msgid "Another record on this view"
+msgstr "Autre acte sur cette vue"
+
+#. Saga: adding a record on one screen
+msgid "Add a record"
+msgstr "Ajouter un acte"
+
+#. Saga: adding a record on one screen
+msgid "Drop the image of the record here"
+msgstr "Déposez l'image de l'acte ici"
+
+#. Saga: adding a record on one screen
+msgid "or click to choose it: an image or a PDF"
+msgstr "ou cliquez pour la choisir : une image ou un PDF"
+
+#. Saga: adding a record on one screen
+msgid "The address of the record at the archives"
+msgstr "L'adresse de l'acte aux archives"
+
+#. Saga: adding a record on one screen
+msgid "Choose in the tree"
+msgstr "Choisir dans l'arbre"
+
+#. Saga: adding a record on one screen
+msgid "An image you have already"
+msgstr "Une image que vous avez déjà"
+
+#. Saga: adding a record on one screen
+msgid "Without an image"
+msgstr "Sans image"
+
+#. Saga: adding a record on one screen
+msgid "The source only"
+msgstr "La source seulement"
+
+#. Saga: adding a record on one screen
+msgid "Continue"
+msgstr "Continuer"
+
+#. Saga: adding a record on one screen
+msgid "Downloading the image…"
+msgstr "Téléchargement de l'image…"
+
+#. Saga: adding a record on one screen
+msgid "No record on this image"
+msgstr "Aucun acte sur cette image"
+
+#. Saga: adding a record on one screen
+msgid "1 record on this image"
+msgstr "1 acte sur cette image"
+
+#. Saga: adding a record on one screen
+msgid "%d records on this image"
+msgstr "%d actes sur cette image"
+
+#. Saga: adding a record on one screen
+msgid "Look for an image of the tree"
+msgstr "Chercher une image de l'arbre"
+
+#. Saga: adding a record on one screen
+msgid "No image has this name."
+msgstr "Aucune image ne porte ce nom."
+
+#. Saga: adding a record on one screen
+msgid "This image is in the tree already. Saga uses it again: it will not be added a second time."
+msgstr "Cette image est déjà dans l'arbre. Saga la réutilise : elle ne sera pas ajoutée une deuxième fois."
+
+#. Saga: adding a record on one screen
+msgid "Who is it for?"
+msgstr "Pour qui ?"
+
+#. Saga: adding a record on one screen
+msgid "The last source used."
+msgstr "La dernière source utilisée."
+
+#. Saga: adding a record on one screen
+msgid "Recognised from the link."
+msgstr "Reconnue d'après le lien."
+
+#. Saga: adding a record on one screen
+msgid "The one of this image."
+msgstr "Celle de cette image."
+
+#. Saga: adding a record on one screen
+msgid "The one of the record before."
+msgstr "Reprise de l'acte précédent."
+
+#. Saga: adding a record on one screen
+msgid "The register the record is in."
+msgstr "Le registre où se trouve l'acte."
+
+#. Saga: adding a record on one screen
+msgid "In the tree already."
+msgstr "Déjà dans l'arbre."
+
+#. Saga: adding a record on one screen
+msgid "Without its number, the record will have to be completed later."
+msgstr "Sans numéro, l'acte sera à compléter plus tard."
+
+#. Saga: adding a record on one screen
+msgid "Page or view"
+msgstr "Page ou vue"
+
+#. Saga: adding a record on one screen
+msgid "No image"
+msgstr "Pas d'image"
+
+#. Saga: adding a record on one screen
+msgid "The record is framed"
+msgstr "Acte encadré"
+
+#. Saga: adding a record on one screen
+msgid "The record is not framed yet"
+msgstr "Acte pas encore encadré"
+
+#. Saga: adding a record on one screen
+msgid "Frame again"
+msgstr "Refaire"
+
+#. Saga: adding a record on one screen
+msgid "Frame the record"
+msgstr "Encadrer l'acte"
+
+#. Saga: adding a record on one screen
+msgid "Fewer details"
+msgstr "Moins de détails"
+
+#. Saga: adding a record on one screen
+msgid "More details"
+msgstr "Plus de détails"
+
+#. Saga: adding a record on one screen
+msgid "Save, then another record of this view"
+msgstr "Enregistrer, puis un autre acte de cette vue"
+
+#. Saga: adding a record on one screen
+msgid "The person or the event is not in the tree any more."
+msgstr "La personne ou l'évènement n'est plus dans l'arbre."
+
+#. Saga: adding a record on one screen
+msgid "Record saved: %(event)s, %(person)s"
+msgstr "Enregistré : %(event)s, %(person)s"
+
+#. Saga: adding a record on one screen
+msgid "This image is in the tree already. Saga uses it again: it was not added a second time."
+msgstr "Cette image est déjà dans l'arbre. Saga la réutilise : elle n'a pas été ajoutée une deuxième fois."
+
+#. Saga: adding a record on one screen
+msgid "%d images are in the tree already. Saga uses them again: they were not added a second time."
+msgstr "%d images sont déjà dans l'arbre. Saga les réutilise : elles n'ont pas été ajoutées une deuxième fois."
+
+#. Saga: the records of an image
+msgid "Not yet with a record."
+msgstr "Pas encore rattachée à un acte."
+
+#. Saga: the records of an image
+msgid "Tidy the transcriptions…"
+msgstr "Ranger les transcriptions…"
+
+#. Saga: the records of an image
+msgid "Records on this image"
+msgstr "Actes sur cette image"
+
+#. Saga: the records of an image
+msgid "The pages and numbers typed are not saved."
+msgstr "Les pages et les numéros saisis ne sont pas enregistrés."
+
+#. Saga: the records of an image
+msgid "Discard"
+msgstr "Abandonner"
+
+#. Saga: the records of an image
+msgid "The number of this record is missing."
+msgstr "Il manque le numéro de cet acte."
+
+#. Saga: the records of an image
+msgid "Edit the transcription"
+msgstr "Modifier la transcription"
+
+#. Saga: the records of an image
+msgid "Edit the records of an image"
+msgstr "Modifier les actes d'une image"
+
+#. Saga: tidying the transcriptions
+msgid "Looking for the transcriptions"
+msgstr "Recherche des transcriptions"
+
+#. Saga: tidying the transcriptions
+msgid "Tidy the transcriptions"
+msgstr "Ranger les transcriptions"
+
+#. Saga: tidying the transcriptions
+msgid "Puts the transcriptions kept with the images with the records they are of, so that each record of a view has its own."
+msgstr "Rattache à leur acte les transcriptions gardées avec les images, pour que chaque acte d'une vue ait la sienne."
+
+#. Saga: tidying the transcriptions
+msgid "The copy of the tree could not be made, so nothing was moved: %s"
+msgstr "La copie de l'arbre n'a pas pu être faite, donc rien n'a été déplacé : %s"
+
+#. Saga: tidying the transcriptions
+msgid "Undo takes it all back. A copy of the tree as it was is in %s."
+msgstr "Annuler remet tout en place. Une copie de l'arbre tel qu'il était se trouve dans %s."
+
+#. Saga: tidying the transcriptions
+msgid "Transcriptions tidied"
+msgstr "Transcriptions rangées"
+
+#. Saga: tidying the transcriptions
+msgid "Nothing moves until you agree. A copy of the tree is made first, no text takes the place of another, and Undo takes it all back."
+msgstr "Rien ne bouge sans votre accord. Une copie de l'arbre est faite d'abord, aucun texte n'en remplace un autre, et Annuler remet tout en place."
+
+#. Saga: tidying the transcriptions
+msgid "%d transcriptions stay with their image, which no record uses."
+msgstr "%d transcriptions restent avec leur image, qu'aucun acte n'utilise."
+
+#. Saga: tidying the transcriptions
+msgid "Every record has its own transcription already."
+msgstr "Chaque acte a déjà sa propre transcription."
+
+#. Saga: tidying the transcriptions
+msgid "%(chosen)d of %(all)d chosen"
+msgstr "%(chosen)d sur %(all)d choisies"
+
+#. Saga: tidying the transcriptions
+msgid "Tidy those chosen"
+msgstr "Ranger celles choisies"
+
+#. Saga: tidying the transcriptions
+msgid "One record on this image."
+msgstr "Un seul acte sur cette image."
+
+#. Saga: tidying the transcriptions
+msgid "One record on several images: their texts are put together, in the order of the views. To check."
+msgstr "Un acte sur plusieurs images : leurs textes sont réunis, dans l'ordre des vues. À vérifier."
+
+#. Saga: tidying the transcriptions
+msgid "Several records on this image: choose the one this text is of."
+msgstr "Plusieurs actes sur cette image : choisissez celui que ce texte transcrit."
+
+#. Saga: tidying the transcriptions
+msgid "This record has a transcription already: the text of the image comes after it. To check."
+msgstr "Cet acte a déjà une transcription : le texte de l'image vient à la suite. À vérifier."
+
+#. Saga: tidying the transcriptions
+msgid "The transcription this record has"
+msgstr "La transcription actuelle de cet acte"
+
+#. Saga: tidying the transcriptions
+msgid "What it would become"
+msgstr "Ce qu'elle deviendrait"
