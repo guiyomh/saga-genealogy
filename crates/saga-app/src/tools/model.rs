@@ -114,7 +114,7 @@ pub const TOOLS: [ToolInfo; 12] = [
     ToolInfo {
         id: ToolId::NormalizeSources,
         name: "Tidy the sources",
-        description: "Turns the web links in the titles of the sources into repositories, one source per register and citations whose note opens the record in one click.",
+        description: "Turns the web links of the sources and of their citations into repositories, one source per register and citations whose note opens the record in one click.",
         category: Category::Tidy,
     },
     ToolInfo {

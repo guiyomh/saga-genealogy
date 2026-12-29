@@ -1,8 +1,8 @@
 //! The "Normalise sources" tool, a Saga addition (`saga_calc::tool::normalizesources`), on synthetic links and a synthetic tree.
 
 use saga_calc::tool::normalizesources::{
-    RegisterKind, TRANSACTION, Wording, apply, build_plan, cite_link, find_urls, link_source,
-    parse_link,
+    RegisterKind, TRANSACTION, WhyLeft, Wording, apply, build_plan, cite_link, find_urls,
+    link_source, parse_link,
 };
 use saga_db::generic::DbGeneric;
 use saga_model::citation::Citation;
@@ -106,7 +106,7 @@ fn parse_link_reads_the_other_sites() {
     let tree = parse_link(TREE).unwrap();
     assert_eq!(tree.register, "geneanet:someuser");
     assert_eq!(tree.kind, RegisterKind::Tree);
-    assert_eq!(tree.person.as_deref(), Some("jean louis martin"));
+    assert_eq!(tree.label.as_deref(), Some("jean louis martin"));
     assert!(parse_link(UNKNOWN).is_none());
 }
 
@@ -344,6 +344,7 @@ fn the_wording_is_the_users() {
         view: "vue {n}".to_owned(),
         register_title: "{repository}, registre {key}".to_owned(),
         tree_title: "Geneanet, arbre de {user}".to_owned(),
+        unnamed_title: "{repository}, actes sans registre".to_owned(),
     };
     let plan = build_plan(&db, wording).unwrap();
     let register = &plan.tree()[0].registers[0];
@@ -426,4 +427,217 @@ fn a_pasted_link_is_cited_as_a_run_does() {
     assert_eq!(db.get_number_of_sources(), 1);
     assert_eq!(db.get_number_of_repositories(), 1);
     assert!(build_plan(&db, wording).unwrap().moves.is_empty());
+}
+
+/// A page of Loire-Atlantique's present site, its viewer open at the first view of a register.
+const DETAIL: &str = "https://archives-numerisees.loire-atlantique.fr/chercher/etat-civil?detail=1001&x--modeRestit=y#visionneuse-manual|/_recherche-api/visionneuse-infos/a/b/c/image/2001/0|0|0";
+
+#[test]
+fn parse_link_reads_the_pages_of_an_arkotheque_site() {
+    let read = |link: &str| {
+        let (site, register, view, _) = view(link);
+        (site, register, view)
+    };
+    let register = || ("ad44".to_owned(), "ad44:detail:1001".to_owned());
+    let (site, key) = register();
+    assert_eq!(read(DETAIL), (site, key, Some(1)));
+    let (site, key) = register();
+    let encoded = DETAIL.replace("|0|0", "|0|11").replace('|', "%7C");
+    assert_eq!(read(&encoded), (site, key, Some(12)));
+    // The register's page, its viewer closed.
+    let (site, key) = register();
+    assert_eq!(read(DETAIL.split('#').next().unwrap()), (site, key, None));
+    // A search page names no register, and the front page no record.
+    let page = "https://archives-numerisees.loire-atlantique.fr/";
+    let search = format!("{page}chercher/etat-civil");
+    assert_eq!(view(&search).1, "ad44:records");
+    assert!(parse_link(page).is_none());
+}
+
+#[test]
+fn parse_link_reads_records_without_a_register() {
+    for (url, register, label) in [
+        (
+            "https://agatha.arch.be/data/acts/ABC_00000001",
+            "agatha:records",
+            "ABC_00000001",
+        ),
+        (
+            "https://sallevirtuelle.cotesdarmor.fr/EC/ecx/consult.aspx?image=000000000000001",
+            "ad22:records",
+            "000000000000001",
+        ),
+    ] {
+        let link = parse_link(url).unwrap();
+        assert_eq!(link.kind, RegisterKind::Unnamed);
+        assert_eq!(link.register, register);
+        assert_eq!(link.label.as_deref(), Some(label));
+    }
+}
+
+#[test]
+fn parse_link_reads_an_address_with_its_scheme_twice() {
+    let link = parse_link(&format!("https://{ARK_A}")).unwrap();
+    assert_eq!(link.url, ARK_A);
+    assert_eq!(link.register, "ark:/15049/vta0000000000a1");
+}
+
+/// A citation of `source` with this page and a note for each link.
+fn citation_with(db: &mut DbGeneric, source: &str, page: &str, links: &[&str]) -> String {
+    use saga_calc::tool::normalizesources::link_note;
+    let mut trans = db.transaction_begin("setup", false);
+    let mut citation = Citation::new();
+    citation.source_handle = Some(source.to_owned());
+    citation.page = page.to_owned();
+    for link in links {
+        let note = db
+            .add_note(&mut link_note(link, link), &mut trans, true)
+            .unwrap();
+        citation.note_list.push(note);
+    }
+    let handle = db.add_citation(&mut citation, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    handle
+}
+
+fn titled(db: &mut DbGeneric, title: &str) -> String {
+    let mut trans = db.transaction_begin("setup", false);
+    let mut source = Source::new();
+    source.title = title.to_owned();
+    let handle = db.add_source(&mut source, &mut trans, true).unwrap();
+    db.transaction_commit(&mut trans).unwrap();
+    handle
+}
+
+const HOST: &str = "archives-numerisees.loire-atlantique.fr";
+
+/// The citations of a source named after a site go to the register of their own link, and keep what they hold.
+#[test]
+fn the_citations_of_a_source_named_after_a_site_move_by_their_links() {
+    let mut db = DbGeneric::new();
+    let source = titled(&mut db, HOST);
+    let other = DETAIL.replace("detail=1001", "detail=1002");
+    let numbered = citation_with(&mut db, &source, "page 3, acte n° 8", &[DETAIL]);
+    let bare = citation_with(&mut db, &source, "", &[DETAIL]);
+    let elsewhere = citation_with(&mut db, &source, "", &[&other]);
+    let before = db.get_citation_from_handle(&numbered).unwrap();
+
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let summary = plan.summary();
+    assert_eq!((summary.repositories_new, summary.sources_new), (1, 2));
+    assert_eq!((summary.citations_moved, summary.citations_new), (3, 0));
+    assert_eq!((summary.sources_removed, summary.sources_kept), (1, 0));
+    assert_eq!((summary.unrecognised, summary.citations_left), (0, 0));
+
+    let applied = apply(&mut db, &plan, TRANSACTION).unwrap();
+    assert_eq!((applied.sources, applied.citations_moved), (2, 3));
+    assert_eq!(applied.sources_removed, 1);
+    let after = db.get_citation_from_handle(&numbered).unwrap();
+    assert_eq!(after.page, "page 3, acte n° 8");
+    assert_eq!(after.note_list, before.note_list);
+    let bare = db.get_citation_from_handle(&bare).unwrap();
+    assert_eq!(bare.page, "view 1");
+    assert_eq!(bare.source_handle, after.source_handle);
+    let elsewhere = db.get_citation_from_handle(&elsewhere).unwrap();
+    assert_ne!(elsewhere.source_handle, after.source_handle);
+    assert!(db.get_source_from_handle(&source).is_err());
+    assert!(build_plan(&db, Wording::default()).unwrap().is_empty());
+    assert!(db.undo().unwrap());
+    assert_eq!(db.get_citation_from_handle(&numbered).unwrap(), before);
+    assert_eq!(db.get_number_of_sources(), 1);
+}
+
+/// A citation without a register to go to stays, with its source, and the plan says why.
+#[test]
+fn the_citations_without_a_register_stay() {
+    let mut db = DbGeneric::new();
+    let source = titled(&mut db, HOST);
+    let other = DETAIL.replace("detail=1001", "detail=1002");
+    let moved = citation_with(&mut db, &source, "", &[DETAIL]);
+    let stay = [
+        citation_with(&mut db, &source, "", &[]),
+        citation_with(&mut db, &source, "", &[UNKNOWN]),
+        citation_with(&mut db, &source, "", &[DETAIL, &other]),
+    ];
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let why: Vec<WhyLeft> = plan.left.iter().map(|l| l.why.clone()).collect();
+    assert_eq!(
+        why,
+        vec![
+            WhyLeft::NoLink,
+            WhyLeft::NotRecognised(UNKNOWN.to_owned()),
+            WhyLeft::SeveralRegisters,
+        ]
+    );
+    assert_eq!(plan.summary().sources_kept, 1);
+    apply(&mut db, &plan, TRANSACTION).unwrap();
+    for handle in &stay {
+        let citation = db.get_citation_from_handle(handle).unwrap();
+        assert_eq!(citation.source_handle.as_ref(), Some(&source));
+    }
+    let moved = db.get_citation_from_handle(&moved).unwrap();
+    assert_ne!(moved.source_handle.as_ref(), Some(&source));
+}
+
+/// A register left out keeps its citations in the source, which then stays.
+#[test]
+fn a_source_named_after_a_site_stays_while_it_has_citations() {
+    let mut db = DbGeneric::new();
+    let source = titled(&mut db, HOST);
+    let other = DETAIL.replace("detail=1001", "detail=1002");
+    citation_with(&mut db, &source, "", &[DETAIL]);
+    citation_with(&mut db, &source, "", &[&other]);
+    let plan = build_plan(&db, Wording::default()).unwrap();
+    let less = plan.without(&["ad44:detail:1002".to_owned()]);
+    assert_eq!(less.summary().citations_moved, 1);
+    apply(&mut db, &less, TRANSACTION).unwrap();
+    assert!(db.get_source_from_handle(&source).is_ok());
+}
+
+/// A source the user named is not emptied, whatever links its citations hold.
+#[test]
+fn a_source_with_a_title_of_its_own_keeps_its_citations() {
+    let mut db = DbGeneric::new();
+    let source = titled(&mut db, "Parish registers of a village");
+    citation_with(&mut db, &source, "", &[DETAIL]);
+    assert!(build_plan(&db, Wording::default()).unwrap().is_empty());
+}
+
+/// The archives of the other departments come from the table of the registers.
+#[test]
+fn parse_link_knows_the_archives_of_the_departments() {
+    let read = |link: &str| {
+        let link = parse_link(link).expect("recognised");
+        (link.site.name, link.register, link.view)
+    };
+    assert_eq!(
+        read("https://archives.finistere.fr/ark:/99999/vta0001/daogrp/0/7"),
+        (
+            "Archives départementales du Finistère",
+            "ark:/99999/vta0001".to_owned(),
+            Some(7)
+        )
+    );
+    assert_eq!(
+        read("https://archives.paris.fr/archives-numerisees/etat-civil?detail=12"),
+        ("Archives de Paris", "ad75:detail:12".to_owned(), None)
+    );
+    // With `www.` as without it.
+    assert_eq!(
+        read("https://www.archives.yonne.fr/a/record").1,
+        "ad89:records"
+    );
+    // One host for two departments, or for the archives of several: not guessed.
+    assert!(parse_link("https://archives-deux-sevres-vienne.fr/a/record").is_none());
+    assert!(parse_link("http://archinoe.net/v2/ad17/a/record").is_none());
+}
+
+/// What Saga may ask a site for is not known for the archives of the table: no image is asked of them.
+#[test]
+fn the_archives_of_the_table_are_asked_nothing() {
+    use saga_calc::tool::normalizesources::site_of;
+    use saga_calc::tool::recordimage::image_request;
+    let link = "https://archives.finistere.fr/ark:/99999/vta0001/daogrp/0/7";
+    assert!(site_of(link).is_none());
+    assert!(image_request(link).is_none());
 }
