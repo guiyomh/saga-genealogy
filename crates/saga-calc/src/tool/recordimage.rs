@@ -73,7 +73,8 @@ pub fn image_request(url: &str) -> Option<ImageRequest> {
         return Some(ImageRequest::Direct(image));
     }
     let link = parse_link(url)?;
-    if link.kind != RegisterKind::Ark {
+    // Only of the archives known to answer it.
+    if link.kind != RegisterKind::Ark || site_of(url).is_none() {
         return None;
     }
     let base = url.split(['?', '#']).next().unwrap_or(url);

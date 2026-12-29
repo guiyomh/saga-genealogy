@@ -6,7 +6,7 @@ use super::*;
 use crate::tools::components::parts::{banner, card, small};
 
 impl ToolsView {
-    /// "Normalise sources from web links": Preview, the numbers of what Apply writes, the repositories, registers and citations with their tick boxes, the sources removed or kept, the links not recognised, Apply and Copy the preview.
+    /// "Normalise sources from web links": Preview, the numbers of what Apply writes, the repositories, registers and citations with their tick boxes, the sources removed or kept, the links not recognised, the citations left, Apply and Copy the preview.
     pub(super) fn render_normalize(
         &self,
         info: &TreeInfo,
@@ -119,6 +119,7 @@ impl ToolsView {
                 NormalizeTab::Unrecognised,
                 tr("Links not recognised, left as they are"),
             ),
+            (NormalizeTab::Left, tr("Citations left where they are")),
         ]
         .into_iter()
         .enumerate()
@@ -137,7 +138,7 @@ impl ToolsView {
             );
         }
         column = column.child(tabs);
-        let enabled = !model.current().moves.is_empty() && !info.readonly;
+        let enabled = !model.current().is_empty() && !info.readonly;
         let mut panel = card("normalize-results")
             .flex_1()
             .min_h(px(320.))
@@ -212,6 +213,10 @@ impl ToolsView {
         };
         if self.normalize_tab != NormalizeTab::Preview {
             let lines = model.lines(self.normalize_tab);
+            let class = match self.normalize_tab {
+                NormalizeTab::Left => ObjKey::Citation,
+                _ => ObjKey::Source,
+            };
             return range
                 .filter_map(|index| lines.get(index).map(|line| (index, line.clone())))
                 .map(|(index, (handle, text))| {
@@ -228,7 +233,7 @@ impl ToolsView {
                         .hover(|d| d.bg(rgb(theme::HOVER)))
                         .on_click(cx.listener(move |_, event: &ClickEvent, _, cx| {
                             if event.click_count() > 1 {
-                                cx.emit(ToolsEvent::Open(ObjKey::Source, handle.clone()));
+                                cx.emit(ToolsEvent::Open(class, handle.clone()));
                             }
                         }))
                         .child(div().min_w_0().truncate().child(text))
