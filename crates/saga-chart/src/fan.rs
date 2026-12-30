@@ -1,6 +1,8 @@
 //! The polar layout of the fan chart: rings of wedges around a centre, each wedge with its text turned along or across the ring and shrunk to fit it.
 //!
-//! The caller gives the geometry in ring units (a wedge's radii and angles) and the text of each wedge with its rotation; this module colours the wedges ([`FanStyle`]), sizes the text of each ring (the largest size at which every wedge of the ring holds its text, as Gramps' `get_optimized_style_sheet` does with its own metrics), draws the light of each person when there is one, and places the title above and the legend of the lights below.
+//! The caller gives the geometry in ring units (a wedge's radii and angles) and the text of each wedge with its rotation; this module colours the wedges ([`FanStyle`]), sizes the text of each ring, draws the light of each person when there is one, and places the title above and the legend of the lights below.
+//!
+//! Gramps' `get_optimized_style_sheet` gives a ring the largest size at which every wedge holds its text: one long name makes a whole ring unreadable. Here a long name is cut over several lines where its wedge has the room, and the few wedges that still hold less than the others are the only ones written smaller ([`text_layouts`]).
 //!
 //! Each ring's size is capped at the theme's name size only: Gramps caps every generation at the size of its first generation's style, not at the size of the generation inside it. On a poster, whose rings are wider than [`SHEET_UNIT`], the cap, the title and the lines grow with the rings. Angles are in degrees, clockwise from the positive x axis, as y points down on the page.
 
@@ -360,12 +362,20 @@ fn light_at(w: &Wedge, unit: f32) -> Point {
     at_radius(w, radius)
 }
 
-/// Whether a wedge holds its text at `size` points.
-fn holds(w: &Wedge, style: FanStyle, size: f32, unit: f32) -> bool {
+/// The words that open a surname: a name is not cut after one of them.
+const PARTICLES: [&str; 9] = ["de", "du", "des", "la", "le", "les", "van", "von", "der"];
+
+/// The lines of a wedge's text.
+pub type Lines = Vec<(String, LineRole)>;
+
+/// The most lines added to a wedge's text by cutting its long names.
+const MAX_CUTS: usize = 2;
+
+/// Whether a wedge holds `lines` at `size` points.
+fn holds(w: &Wedge, lines: &Lines, style: FanStyle, size: f32, unit: f32) -> bool {
     let (inner, outer) = (w.inner * unit, w.outer * unit - light_band(w, unit));
     let sweep = (w.end - w.start).abs().to_radians().min(PI);
-    let lines: Vec<(f32, f32)> = w
-        .lines
+    let lines: Vec<(f32, f32)> = lines
         .iter()
         .map(|(line, role)| {
             let (font, share) = font_of(style, *role);
@@ -406,15 +416,15 @@ fn holds(w: &Wedge, style: FanStyle, size: f32, unit: f32) -> bool {
     }
 }
 
-/// The largest size, from [`MIN_PT`] to `max_pt`, at which a wedge holds its text.
-fn fit(w: &Wedge, style: FanStyle, max_pt: f32, unit: f32) -> f32 {
-    if holds(w, style, max_pt, unit) {
+/// The largest size, from [`MIN_PT`] to `max_pt`, at which a wedge holds `lines`.
+fn fit(w: &Wedge, lines: &Lines, style: FanStyle, max_pt: f32, unit: f32) -> f32 {
+    if holds(w, lines, style, max_pt, unit) {
         return max_pt;
     }
     let (mut low, mut high) = (MIN_PT, max_pt);
     for _ in 0..12 {
         let size = (low + high) / 2.0;
-        if holds(w, style, size, unit) {
+        if holds(w, lines, style, size, unit) {
             low = size;
         } else {
             high = size;
@@ -423,14 +433,85 @@ fn fit(w: &Wedge, style: FanStyle, max_pt: f32, unit: f32) -> f32 {
     low
 }
 
-/// The text size of each ring: the largest, at most the theme's name size (more on a poster), at which every wedge of the ring holds its text.
-pub fn ring_sizes(chart: &FanChart, theme: &Theme, unit: f32) -> Vec<f32> {
-    let max_pt = theme.typography.name.1 * growth(unit);
-    let mut sizes = vec![max_pt; rings(chart)];
-    for w in chart.wedges.iter().filter(|w| !w.lines.is_empty()) {
-        sizes[w.ring] = sizes[w.ring].min(fit(w, chart.style, max_pt, unit));
+/// `lines` with the widest one cut in two at the space nearest its middle; none when it is not a name of several words. A cut never comes before a date or a sign, nor after a particle ("DE LA FONTAINE" stays whole).
+fn cut_widest(lines: &Lines, style: FanStyle) -> Option<Lines> {
+    let width = |(line, role): &(String, LineRole)| {
+        let (font, share) = font_of(style, *role);
+        text::width(line, font, share)
+    };
+    let widest = (0..lines.len()).max_by(|&a, &b| width(&lines[a]).total_cmp(&width(&lines[b])))?;
+    let (line, role) = &lines[widest];
+    if *role == LineRole::Dates {
+        return None;
     }
-    sizes
+    let (first, second) = line
+        .match_indices(' ')
+        .map(|(at, _)| (&line[..at], &line[at + 1..]))
+        .filter(|(first, second)| {
+            let last = first.rsplit(' ').next().unwrap_or_default().to_lowercase();
+            second.starts_with(char::is_alphabetic) && !PARTICLES.contains(&last.as_str())
+        })
+        .min_by_key(|(first, second)| first.chars().count().abs_diff(second.chars().count()))?;
+    let mut cut = lines.clone();
+    cut.splice(
+        widest..=widest,
+        [(first.to_owned(), *role), (second.to_owned(), *role)],
+    );
+    Some(cut)
+}
+
+/// The lines and the text size of each wedge, in the order of the wedges.
+///
+/// The size of a ring, at most the theme's name size (more on a poster), is one that three quarters of its wedges hold, their long names cut if need be. A wedge cuts its names only when it must to hold that size; one that cannot hold it takes the largest size it holds.
+pub fn text_layouts(chart: &FanChart, theme: &Theme, unit: f32) -> Vec<(Lines, f32)> {
+    let max_pt = theme.typography.name.1 * growth(unit);
+    // For each wedge, its text with no cut, then one, then two, each with the size it fits at.
+    let choices: Vec<Vec<(Lines, f32)>> = chart
+        .wedges
+        .iter()
+        .map(|w| {
+            std::iter::successors(Some(w.lines.clone()), |lines| {
+                cut_widest(lines, chart.style)
+            })
+            .take(MAX_CUTS + 1)
+            .map(|lines| {
+                let size = fit(w, &lines, chart.style, max_pt, unit);
+                (lines, size)
+            })
+            .collect()
+        })
+        .collect();
+    let mut fits = vec![Vec::new(); rings(chart)];
+    for (w, choices) in chart.wedges.iter().zip(&choices) {
+        if !w.lines.is_empty() {
+            fits[w.ring].push(choices.iter().map(|c| c.1).fold(MIN_PT, f32::max));
+        }
+    }
+    let sizes: Vec<f32> = fits
+        .into_iter()
+        .map(|mut fits| {
+            fits.sort_by(f32::total_cmp);
+            fits.get(fits.len() / 4).copied().unwrap_or(max_pt)
+        })
+        .collect();
+    chart
+        .wedges
+        .iter()
+        .zip(choices)
+        .map(|(w, choices)| {
+            let ring = sizes[w.ring];
+            let mut best = (Vec::new(), 0.0);
+            for (lines, size) in choices {
+                if size >= ring {
+                    return (lines, ring);
+                }
+                if size > best.1 {
+                    best = (lines, size);
+                }
+            }
+            best
+        })
+        .collect()
 }
 
 fn rings(chart: &FanChart) -> usize {
@@ -480,7 +561,7 @@ pub fn render(chart: &FanChart, theme: &Theme, unit: f32) -> Scene {
 /// [`render`] with the centre of the fan left at the origin, for a caller that places the scene itself.
 pub fn draw(chart: &FanChart, theme: &Theme, unit: f32) -> Scene {
     let mut scene = Scene::new(0.0, 0.0);
-    let sizes = ring_sizes(chart, theme, unit);
+    let layouts = text_layouts(chart, theme, unit);
     let rings = rings(chart);
     let scale = (unit / SHEET_UNIT).max(0.4);
     let grown = growth(unit);
@@ -522,15 +603,17 @@ pub fn draw(chart: &FanChart, theme: &Theme, unit: f32) -> Scene {
             ));
         }
     }
-    for w in chart.wedges.iter().filter(|w| !w.lines.is_empty()) {
+    for (w, (lines, size)) in chart.wedges.iter().zip(&layouts) {
+        if lines.is_empty() {
+            continue;
+        }
         let paint = paint(chart, w, rings, theme.mono);
         let at = anchor(w, unit);
-        let lines: Vec<_> = w
-            .lines
+        let lines: Vec<_> = lines
             .iter()
             .map(|(line, role)| {
                 let (font, share) = font_of(chart.style, *role);
-                let size = sizes[w.ring] * share;
+                let size = size * share;
                 (line, *role, font, size, text::metrics(font, size))
             })
             .collect();
@@ -688,18 +771,73 @@ mod tests {
                 w.light = light;
             }
             let unit = 20.0;
-            let sizes = ring_sizes(&chart, &theme, unit);
-            assert!(
-                sizes.iter().all(|s| *s <= theme.typography.name.1),
-                "{sizes:?}"
-            );
-            for w in &chart.wedges {
-                let size = sizes[w.ring];
+            for (w, (lines, size)) in chart.wedges.iter().zip(text_layouts(&chart, &theme, unit)) {
+                assert!(size <= theme.typography.name.1, "{size}");
                 assert!(size > 3.0, "{size}");
-                assert!(holds(w, chart.style, size, unit));
-                assert!(!holds(w, chart.style, size + 0.1, unit));
+                assert!(holds(w, &lines, chart.style, size, unit));
+                assert!(!holds(w, &lines, chart.style, size + 0.1, unit));
             }
         }
+    }
+
+    /// The fourth ring of the application's half wheel, with a given name for each person.
+    fn great_grandparents(givens: [&str; 8]) -> FanChart {
+        let mut chart = FanChart::default();
+        for (place, given) in givens.into_iter().enumerate() {
+            let start = 180.0 + place as f32 * 22.5;
+            let mut w = wedge(0, 3.15, 4.5, start, start + 22.5, TextFlow::Radial);
+            w.lines = vec![
+                (given.into(), LineRole::Name),
+                ("MOREAU".into(), LineRole::Surname),
+                ("* 1901 - 1988".into(), LineRole::Dates),
+            ];
+            chart.wedges.push(w);
+        }
+        chart
+    }
+
+    #[test]
+    fn a_long_name_does_not_shrink_its_ring() {
+        let theme = Theme::eventail();
+        let sizes = |givens| -> Vec<f32> {
+            let chart = great_grandparents(givens);
+            let layouts = text_layouts(&chart, &theme, SHEET_UNIT);
+            for (w, (lines, size)) in chart.wedges.iter().zip(&layouts) {
+                assert!(holds(w, lines, chart.style, *size, SHEET_UNIT));
+            }
+            layouts.into_iter().map(|l| l.1).collect()
+        };
+        let short = sizes(["Louis"; 8]);
+        // Several words are cut over the lines the wedge has room for.
+        let mut givens = ["Louis"; 8];
+        givens[3] = "Marie-Louise Clémentine Joséphine Henriette";
+        let long = sizes(givens);
+        assert_eq!(long[0], short[0]);
+        let w = &great_grandparents(givens).wedges[3];
+        let uncut = fit(w, &w.lines, FanStyle::Lignees, short[3], SHEET_UNIT);
+        assert!(long[3] > 1.5 * uncut, "{long:?}, {uncut} uncut");
+        // A single word cannot be cut: only its own wedge is smaller.
+        givens[3] = "Marie-Louise-Clémentine-Joséphine-Henriette";
+        let long = sizes(givens);
+        assert!(long[3] < short[3], "{long:?}");
+        assert!((0..8).all(|i| i == 3 || long[i] == short[i]), "{long:?}");
+    }
+
+    #[test]
+    fn a_name_is_cut_only_when_it_must_and_where_it_reads_well() {
+        let theme = Theme::eventail();
+        let chart = great_grandparents(["Louis Jean"; 8]);
+        for (w, (lines, _)) in chart.wedges.iter().zip(text_layouts(&chart, &theme, 20.0)) {
+            assert_eq!(lines, w.lines);
+        }
+        let line = |text: &str| vec![(text.to_owned(), LineRole::Name)];
+        assert_eq!(cut_widest(&line("MOREAU * 1901 - 1988"), chart.style), None);
+        let cut = cut_widest(&line("Louis MOREAU * 1901 - 1988"), chart.style);
+        let cut: Vec<_> = cut.into_iter().flatten().map(|l| l.0).collect();
+        assert_eq!(cut, ["Louis", "MOREAU * 1901 - 1988"]);
+        let cut = cut_widest(&line("Anne DE LA FONTAINE"), chart.style);
+        let cut: Vec<_> = cut.into_iter().flatten().map(|l| l.0).collect();
+        assert_eq!(cut, ["Anne", "DE LA FONTAINE"]);
     }
 
     #[test]
