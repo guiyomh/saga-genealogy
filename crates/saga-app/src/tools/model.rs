@@ -6,6 +6,7 @@
 //! - `VerifyResults` of gramps/plugins/tool/verify.py: the warnings grouped by message, the marks, Mark all, Unmark all, Invert, Hide marked, and `load_ignored` and `save_ignored` ([`verify::VerifyModel`], [`verify::load_ignored`], [`verify::save_ignored`]);
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`unused::UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`records::RecordsModel`] over `saga_calc::tool::duplicaterecords`);
+//! - the groups of "Duplicate media", a Saga addition ([`duplicate_media::DuplicateMediaModel`] over `saga_usecases::duplicate_media`);
 //! - the people and the images of "Add the images from Geneanet", a Saga addition ([`geneanet::GeneanetModel`] over `saga_calc::tool::geneanet`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`sources::NormalizeModel`] over `saga_calc::tool::normalizesources`);
 //! - the preview of "Correct the names", a Saga addition ([`names::NamesModel`] over `saga_calc::tool::normalizenames`);
@@ -14,6 +15,7 @@
 //! Deviations are recorded in `port/notes.md`, M7, batch 12, and M9.
 
 pub mod backup;
+pub mod duplicate_media;
 pub mod geneanet;
 pub mod names;
 pub mod places;
@@ -61,6 +63,8 @@ pub enum ToolId {
     FindDuplicates,
     /// "Duplicate records", a Saga addition.
     DuplicateRecords,
+    /// "Duplicate media", a Saga addition.
+    DuplicateMedia,
     /// "Correct the names", a Saga addition.
     NormalizeNames,
     /// "Tidy the sources", a Saga addition.
@@ -97,7 +101,7 @@ pub struct ToolInfo {
 }
 
 /// The tools, in the order they are shown.
-pub const TOOLS: [ToolInfo; 14] = [
+pub const TOOLS: [ToolInfo; 15] = [
     ToolInfo {
         id: ToolId::FindDuplicates,
         name: "Duplicate people",
@@ -108,6 +112,12 @@ pub const TOOLS: [ToolInfo; 14] = [
         id: ToolId::DuplicateRecords,
         name: "Duplicate records",
         description: "Finds the citations that name the same record or the same web page, and the records cited view by view, and merges those you choose.",
+        category: Category::Duplicates,
+    },
+    ToolInfo {
+        id: ToolId::DuplicateMedia,
+        name: "Duplicate media",
+        description: "Finds the images that are several times in the tree, and keeps one of each, linked to all that the others showed.",
         category: Category::Duplicates,
     },
     ToolInfo {
@@ -211,7 +221,7 @@ impl ToolId {
             ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
             ToolId::Transcriptions => "notes",
-            ToolId::Files | ToolId::Geneanet => "media",
+            ToolId::Files | ToolId::Geneanet | ToolId::DuplicateMedia => "media",
             ToolId::Browser => "screen",
             ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",

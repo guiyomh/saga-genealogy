@@ -58,7 +58,7 @@ pub struct Move {
 }
 
 /// The notes of type Transcript of a media object, with their texts.
-fn notes_of(db: &DbGeneric, media: &str) -> Vec<(Handle, String)> {
+pub(crate) fn notes_of(db: &DbGeneric, media: &str) -> Vec<(Handle, String)> {
     let Ok(media) = db.get_media_from_handle(media) else {
         return Vec::new();
     };
@@ -195,7 +195,8 @@ pub fn apply(db: &mut DbGeneric, moves: &[Move]) -> Saved {
     })
 }
 
-fn move_texts(
+/// Put the texts of these images on this record, in the caller's transaction.
+pub(crate) fn move_texts(
     db: &mut DbGeneric,
     trans: &mut DbTxn,
     citation: &str,

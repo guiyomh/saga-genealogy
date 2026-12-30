@@ -6,6 +6,7 @@
 //! - D26, "Find database loop" (gramps/plugins/tool/findloop.py, `FindLoop`), run and shown with "Verify the Data": the rows, Open the family, Show in the tree;
 //! - D27, "Remove Unused Objects" (gramps/plugins/tool/removeunused.py, `RemoveUnused`): the seven tables, Find, the marks, a double click opens the object, the marked ones removed in one undoable transaction;
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
+//! - "Duplicate media", a Saga addition, in `crate::tools::view::duplicate_media_screen`;
 //! - "Compare with another tree", a Saga addition, in `crate::tools::view::compare_screen`;
 //! - "Link the browser", a Saga addition, in `crate::tools::browser` and `crate::tools::view::browser_screen`;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
@@ -44,6 +45,7 @@ use crate::open_tree::OpenTree;
 use crate::tools::components::parts::row;
 use crate::tools::components::progress::history_progress;
 use crate::tools::lookup::{LookupMaker, wikidata_maker};
+use crate::tools::model::duplicate_media::{Done as MediaDone, DuplicateMediaModel};
 use crate::tools::model::geneanet::{GeneanetModel, GeneanetRow};
 use crate::tools::model::names::NamesModel;
 use crate::tools::model::places::{
@@ -68,6 +70,7 @@ pub(crate) mod browser_screen;
 mod browser_state;
 mod check_screen;
 pub(crate) mod compare_screen;
+mod duplicate_media_screen;
 mod files_screen;
 mod geneanet_screen;
 mod history_screen;
@@ -188,6 +191,10 @@ pub struct ToolsView {
     pub records: Option<RecordsModel>,
     pub records_kind: GroupKind,
     records_scroll: UniformListScrollHandle,
+    /// The groups of "Duplicate media", what the last run did, and the number of the search, so that the answer of a former one is left out.
+    pub duplicate_media: Option<DuplicateMediaModel>,
+    pub media_done: Option<MediaDone>,
+    media_search: usize,
     /// The file of "Add the images from Geneanet".
     pub geneanet: Option<GeneanetModel>,
     geneanet_scroll: UniformListScrollHandle,
@@ -261,6 +268,9 @@ impl ToolsView {
             records: None,
             records_kind: GroupKind::Same,
             records_scroll: UniformListScrollHandle::new(),
+            duplicate_media: None,
+            media_done: None,
+            media_search: 0,
             geneanet: None,
             geneanet_scroll: UniformListScrollHandle::new(),
             browser: BrowserState::new(window, cx),
@@ -303,6 +313,9 @@ impl ToolsView {
         self.loop_selected = None;
         self.unused = None;
         self.records = None;
+        self.duplicate_media = None;
+        self.media_done = None;
+        self.media_search += 1;
         self.geneanet = None;
         self.browser.reset();
         self.compare.reset();
@@ -612,6 +625,7 @@ impl Render for ToolsView {
                 ToolId::Files => self.render_files(info, cx),
                 ToolId::NormalizePlaces => self.render_places(info, cx),
                 ToolId::DuplicateRecords => self.render_records(info, cx),
+                ToolId::DuplicateMedia => self.render_duplicate_media(info, cx),
                 ToolId::Browser => self.render_browser(info, window, cx),
                 ToolId::CompareTrees => self.render_compare(info, window, cx),
                 ToolId::FindDuplicates => self.render_overview(cx),
@@ -629,8 +643,10 @@ impl Render for ToolsView {
                     .on_click(cx.listener(|_, _, _, cx| cx.emit(ToolsEvent::ShowPlaces))),
                 )
             });
+        let compared = self.render_media_compared(window, cx);
         div()
             .id("tools")
+            .relative()
             .role(Role::Main)
             .aria_label(tr("Tools"))
             .flex()
@@ -651,5 +667,6 @@ impl Render for ToolsView {
                     .children(back)
                     .child(main),
             )
+            .children(compared)
     }
 }
