@@ -163,6 +163,17 @@ pub struct DocumentView {
     viewport: Cell<Size<Pixels>>,
 }
 
+/// The most thumbnails under the document.
+const STRIP: usize = 11;
+
+/// The documents whose thumbnails are shown, `count` in all: those beside the one at `index`.
+pub(crate) fn strip_of(count: usize, index: usize) -> std::ops::Range<usize> {
+    let start = index
+        .saturating_sub(STRIP / 2)
+        .min(count.saturating_sub(STRIP));
+    start..count.min(start + STRIP)
+}
+
 impl EventEmitter<DocumentEvent> for DocumentView {}
 
 /// The reading asks the workspace to keep a text and to open the Preferences.
@@ -578,5 +589,19 @@ impl Render for DocumentView {
                     .into_any_element(),
                 None => self.render_aside(cx).into_any_element(),
             })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::strip_of;
+
+    #[test]
+    fn the_strip_stays_around_the_document() {
+        assert_eq!(strip_of(3, 1), 0..3);
+        assert_eq!(strip_of(100, 0), 0..11);
+        assert_eq!(strip_of(100, 50), 45..56);
+        assert_eq!(strip_of(100, 99), 89..100);
+        assert_eq!(strip_of(0, 0), 0..0);
     }
 }

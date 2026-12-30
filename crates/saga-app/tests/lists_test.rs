@@ -7,7 +7,7 @@ use std::path::Path;
 
 use common::{TempDir, example_db, example_saga};
 use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
-use saga_app::media::media_list::MediaList;
+use saga_app::media::media_list::{self, MediaList};
 use saga_app::media::thumbnails::Thumbnails;
 use saga_app::places::alike_view::AlikeEvent;
 use saga_app::places::place_list::PlaceList;
@@ -499,16 +499,20 @@ fn media_grid_list_and_thumbnails() {
         ]
     );
     let filters = model.filters();
-    assert_eq!(filters[4], format!("File not found · {}", rows.len()));
+    assert_eq!(
+        filters[media_list::NOT_FOUND],
+        format!("File not found · {}", rows.len())
+    );
     assert!(model.missing_thumbs().is_none());
 
     let db = example_with_media();
     let rows = model.load(&db);
     let filters = model.filters();
-    assert_eq!(filters[4], "File not found · 0");
+    // Nothing is missing: the filter is not there.
+    assert_eq!(filters[media_list::NOT_FOUND], "");
     let st = {
         let mut st = state(rows.clone(), false);
-        st.set_filter(3);
+        st.set_filter(media_list::NOT_ATTACHED);
         st
     };
     for &i in &st.visible {
@@ -517,7 +521,13 @@ fn media_grid_list_and_thumbnails() {
                 .is_empty()
         );
     }
-    assert_eq!(filters[3], format!("Not attached · {}", st.visible.len()));
+    assert_eq!(
+        filters[media_list::NOT_ATTACHED],
+        match st.visible.len() {
+            0 => String::new(),
+            n => format!("Not attached · {n}"),
+        }
+    );
     let job = model.missing_thumbs().expect("thumbnails to make");
     let made = job();
     assert_eq!(made.len(), rows.len());
@@ -527,12 +537,13 @@ fn media_grid_list_and_thumbnails() {
     assert!(model.missing_thumbs().is_none());
 
     let detail = model.detail(&db, &by_id(&rows, 1, "O0010").handle).unwrap();
-    let people = &detail.sections[0];
-    assert_eq!(people.title, "People");
-    assert!(people.lines.iter().any(|l| l.note == "region"));
+    let panel = detail.media.unwrap();
+    assert!(panel.uses.iter().any(|u| u.what == "region"));
+    assert!(panel.picture.is_some_and(|p| p.is_file()));
+    assert!(panel.file.is_some() && panel.missing.is_none() && panel.web.is_none());
 }
 
-/// A URL of type "unknown", as GEDCOM imports from Geneanet make it, is an image for the "Images" quick filter, as it is for the thumbnails.
+/// A URL of type "unknown", as GEDCOM imports from Geneanet make it, is a photo for the quick filters, as it is for the thumbnails.
 #[test]
 fn media_remote_unknown_is_an_image() {
     english();
@@ -548,12 +559,14 @@ fn media_remote_unknown_is_an_image() {
     db.transaction_commit(&mut trans).unwrap();
     let rows = model.load(&db);
     let mut st = state(rows, false);
-    st.set_filter(1);
-    assert!(
-        st.visible
-            .iter()
-            .any(|&i| st.rows[i].handle == media.handle.clone().unwrap())
-    );
+    for filter in [media_list::PHOTOS, media_list::TO_FETCH] {
+        st.set_filter(filter);
+        assert!(
+            st.visible
+                .iter()
+                .any(|&i| st.rows[i].handle == media.handle.clone().unwrap())
+        );
+    }
 }
 
 /// The notes: `NoteView`'s columns; the preview is `NoteModel.column_preview` (blanks collapsed, 80 characters and "..."); the detail says what the note is attached to.

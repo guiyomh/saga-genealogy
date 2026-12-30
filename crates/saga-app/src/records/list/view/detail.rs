@@ -17,12 +17,18 @@ use crate::ui::{fonts, theme};
 
 impl ListView {
     pub(super) fn render_detail(&self, cx: &mut Context<Self>) -> AnyElement {
+        if self.model.key() == ObjKey::Media && !self.state.checked.is_empty() {
+            return self.render_ticked_media(cx);
+        }
         let Some(detail) = &self.detail else {
             return div().into_any_element();
         };
         let handle = self.selected.clone().unwrap_or_default();
         if let Some(record) = &detail.record {
             return self.render_record(detail, record, &handle, cx);
+        }
+        if let Some(media) = &detail.media {
+            return self.render_media(detail, media, &handle, cx);
         }
         let mut panel = div()
             .id("list-detail")
@@ -190,7 +196,11 @@ impl ListView {
     }
 
     /// The sections of the detail, each with its lines.
-    fn render_sections(&self, detail: &Detail, cx: &mut Context<Self>) -> Vec<AnyElement> {
+    pub(super) fn render_sections(
+        &self,
+        detail: &Detail,
+        cx: &mut Context<Self>,
+    ) -> Vec<AnyElement> {
         let mut found = Vec::new();
         for (s, section) in detail.sections.iter().enumerate() {
             let title = match section.count {

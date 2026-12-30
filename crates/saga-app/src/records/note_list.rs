@@ -102,6 +102,7 @@ impl ListModel for NoteList {
             vec![backlink_section(db, tr("Attached to"), handle, None)];
         Some(Detail {
             record: None,
+            media: None,
             map: None,
             links: Vec::new(),
             download: None,

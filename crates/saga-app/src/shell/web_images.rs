@@ -40,6 +40,16 @@ impl Workspace {
 
     /// "Download the web images": fetch them one at a time, at the pace of the batch of record images (a copy in the cache is used, without a request), copy them into the media folder, then change the media in one transaction. When the tree is closed meanwhile, nothing is changed.
     pub fn download_web_images(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.fetch_web_images(None, window, cx);
+    }
+
+    /// [`Self::download_web_images`], for the media `only` when it is given.
+    pub(super) fn fetch_web_images(
+        &mut self,
+        only: Option<&str>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
         if self.only_at_host(cx) {
             return;
         }
@@ -49,7 +59,8 @@ impl Workspace {
         let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
             return;
         };
-        let wanted = media::web_media(&tree.db);
+        let mut wanted = media::web_media(&tree.db);
+        wanted.retain(|web| only.is_none_or(|only| web.handle == only));
         if wanted.is_empty() {
             return;
         }
@@ -142,6 +153,15 @@ impl Workspace {
                     b.left = left;
                     b.ended = true;
                 });
+                if !changed {
+                    // The cards and the panel say why the images did not come.
+                    if let Some(view) = ws.list(Section::Media) {
+                        view.update(cx, |view, _| view.invalidate());
+                    }
+                    if ws.section() == Section::Media {
+                        ws.refresh_section(cx);
+                    }
+                }
                 saved && changed
             });
             if kept.unwrap_or(false) {

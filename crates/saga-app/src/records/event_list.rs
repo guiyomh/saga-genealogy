@@ -366,6 +366,7 @@ impl ListModel for EventList {
         sections.extend(note_section(db, &event.note_list));
         Some(Detail {
             record: None,
+            media: None,
             map: None,
             links: Vec::new(),
             download: None,

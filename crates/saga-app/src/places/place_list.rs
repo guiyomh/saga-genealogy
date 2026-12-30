@@ -393,6 +393,7 @@ impl ListModel for PlaceList {
         sections.extend(note_section(db, &place.note_list));
         Some(Detail {
             record: None,
+            media: None,
             map,
             links: Vec::new(),
             download: None,
