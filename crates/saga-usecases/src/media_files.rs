@@ -37,11 +37,12 @@ fn cut(text: &str, bytes: usize) -> &str {
     text[..end].trim_end()
 }
 
-/// What a file is: its folder.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-enum Kind {
+/// What a file is: its folder, and its quick filter in the media list.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
+pub enum Kind {
     Record,
     Photo,
+    #[default]
     Other,
 }
 
@@ -70,7 +71,7 @@ fn person(db: &DbGeneric, handle: &str) -> Option<(String, String)> {
 }
 
 /// Whether what uses the media is a couple's: its file has both names.
-fn of_couple(db: &DbGeneric, subject: &Subject) -> bool {
+pub(crate) fn of_couple(db: &DbGeneric, subject: &Subject) -> bool {
     match &subject.event {
         Some((kind, ..)) => {
             *kind == RecordKind::Marriage
@@ -92,9 +93,14 @@ fn main_event(found: Vec<Subject>, year: i64) -> Option<Subject> {
         .max_by_key(|s| (year != 0 && of(s) == year, of(s)))
 }
 
-/// What a media is, and who and what it is of.
-fn about(db: &DbGeneric, media: &Media, handle: &str) -> (Kind, Option<Subject>) {
-    let tagged = record_tag(db).is_some_and(|tag| media.get_tag_list().contains(&tag));
+/// What a media is, and who and what it is of; `record` is the tag of the records ([`record_tag`]).
+pub(crate) fn about(
+    db: &DbGeneric,
+    media: &Media,
+    handle: &str,
+    record: Option<&Handle>,
+) -> (Kind, Option<Subject>) {
+    let tagged = record.is_some_and(|tag| media.get_tag_list().contains(tag));
     let records = records_on(db, handle);
     let mut someone = None;
     for record in &records {
@@ -123,16 +129,15 @@ fn about(db: &DbGeneric, media: &Media, handle: &str) -> (Kind, Option<Subject>)
         }
         someone = direct.into_iter().find(|s| !s.people.is_empty());
     }
-    match someone {
-        Some(someone) => (kind, Some(someone)),
-        None => (Kind::Other, None),
-    }
+    (kind, someone)
 }
 
 /// The folder and the name of a media's file in the media folder, without its extension.
 fn place_of(db: &DbGeneric, media: &Media, handle: &str) -> PathBuf {
     let id = gid(media);
-    let (kind, subject) = about(db, media, handle);
+    let (kind, subject) = about(db, media, handle, record_tag(db).as_ref());
+    // Without anyone to name, a file goes with the others.
+    let kind = if subject.is_some() { kind } else { Kind::Other };
     let people = subject.as_ref().map_or_else(Vec::new, |subject| {
         let people = subject.people.iter().filter_map(|(h, _)| person(db, h));
         let count = if of_couple(db, subject) { 2 } else { 1 };

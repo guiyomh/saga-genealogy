@@ -1,10 +1,23 @@
 //! The sort, the filters, the rows shown and the rows ticked of a list, without GPUI.
 
 use std::collections::{HashMap, HashSet};
+use std::ops::Range;
 
 use saga_model::baseobj::Handle;
 
 use crate::records::list::model::Row;
+
+/// The choice "Without a tag" among [`ListState::tags`]: no tag has this handle.
+pub const UNTAGGED: &str = "";
+
+/// A line of the grid.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum GridLine {
+    /// The heading of a group, with how many cards it has.
+    Heading(String, usize),
+    /// The cards of these places in [`ListState::visible`].
+    Cards(Range<usize>),
+}
 
 /// The sort, the filters and the rows shown of a list, without GPUI.
 #[derive(Debug, Clone, Default)]
@@ -25,6 +38,10 @@ pub struct ListState {
     /// Indexes into `rows` of the rows shown, in order.
     pub visible: Vec<usize>,
     pub hierarchy: bool,
+    /// The tags chosen: a row is kept when it has one of them; [`UNTAGGED`] is for those without any.
+    pub tags: HashSet<Handle>,
+    /// The order of the grid (`ListModel::orders`), whose groups it follows instead of `sort`; `None` for a table.
+    pub order: Option<usize>,
     /// The rows ticked; in a hierarchy, only those without children, unless `checks_alone`.
     pub checked: HashSet<Handle>,
     /// A tick takes the row alone (`ListModel::checks_alone`).
@@ -66,6 +83,58 @@ impl ListState {
         self.update();
     }
 
+    /// Choose a tag, or leave it.
+    pub fn toggle_tag(&mut self, tag: &str) {
+        if !self.tags.remove(tag) {
+            self.tags.insert(tag.to_owned());
+        }
+        self.update();
+    }
+
+    /// Choose these tags only.
+    pub fn set_tags(&mut self, tags: HashSet<Handle>) {
+        self.tags = tags;
+        self.update();
+    }
+
+    fn has_tag(&self, row: &Row) -> bool {
+        let own = row.card.as_ref().map_or(&[][..], |card| &card.tags);
+        self.tags.is_empty()
+            || own.iter().any(|tag| self.tags.contains(tag))
+            || own.is_empty() && self.tags.contains(UNTAGGED)
+    }
+
+    /// The lines of the grid, `per` cards in each: under their headings when the order has groups.
+    pub fn grid_lines(&self, per: usize) -> Vec<GridLine> {
+        let per = per.max(1);
+        let group = |ix: usize| {
+            let card = self.rows[self.visible[ix]].card.as_ref()?;
+            card.groups.get(self.order?)
+        };
+        let mut lines = Vec::new();
+        let mut start = 0;
+        while start < self.visible.len() {
+            let own = group(start);
+            let same = |ix: &usize| group(*ix).map(|g| &g.key) == own.map(|g| &g.key);
+            let end = start + (start..self.visible.len()).take_while(same).count();
+            if let Some(group) = own {
+                lines.push(GridLine::Heading(group.title.clone(), end - start));
+            }
+            let cards = (start..end).step_by(per);
+            lines.extend(cards.map(|at| GridLine::Cards(at..(at + per).min(end))));
+            start = end;
+        }
+        lines
+    }
+
+    /// The rows shown that have a picture, in order, for the viewer.
+    pub fn pictures(&self) -> Vec<&str> {
+        let rows = self.visible.iter().map(|&i| &self.rows[i]);
+        rows.filter(|row| row.card.as_ref().is_some_and(|card| card.missing.is_none()))
+            .map(|row| row.handle.as_str())
+            .collect()
+    }
+
     /// Show or hide the children of `handle`.
     pub fn toggle(&mut self, handle: &str) {
         if !self.expanded.remove(handle) {
@@ -74,19 +143,22 @@ impl ListState {
         self.update();
     }
 
-    fn filtered(&self) -> bool {
-        self.filter != 0 || !self.text.is_empty() || self.keep.is_some()
+    /// Whether something hides rows.
+    pub fn filtered(&self) -> bool {
+        self.filter != 0 || !self.text.is_empty() || self.keep.is_some() || !self.tags.is_empty()
     }
 
     fn kept(&self, row: &Row) -> bool {
         (self.filter == 0 || row.flags & (1 << self.filter) != 0)
             && self.keep.as_ref().is_none_or(|k| k.contains(&row.handle))
+            && self.has_tag(row)
             && (self.text.is_empty() || {
                 // As the Search section reads a query: every word, in any order and in any column, accents and case aside. Gramps' search bar looks for the text as typed in one column.
                 let cells: Vec<String> = row
                     .cells
                     .iter()
                     .chain([&row.note])
+                    .chain(&row.label)
                     .map(|cell| crate::i18n::fold(cell))
                     .collect();
                 self.text
@@ -167,7 +239,16 @@ impl ListState {
             }
             out
         };
-        if let Some((col, descending)) = self.sort {
+        if let Some(order) = self.order {
+            visible.sort_by_cached_key(|&i| {
+                let row = &self.rows[i];
+                let group = row.card.as_ref().and_then(|card| card.groups.get(order));
+                let (key, within) = group
+                    .map(|g| (g.key.clone(), g.within.clone()))
+                    .unwrap_or_default();
+                (key, within, row.key(0))
+            });
+        } else if let Some((col, descending)) = self.sort {
             if flat {
                 visible.sort_by_cached_key(|&i| self.rows[i].key(col));
                 if descending {

@@ -1,6 +1,7 @@
 //! What the editor of a media says of its file, and of the people framed on it.
 
-use std::path::Path;
+use std::collections::HashSet;
+use std::path::{Path, PathBuf};
 
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -75,6 +76,14 @@ pub fn region_text(rect: Rect) -> String {
     )
 }
 
+/// The first of these files in each folder: a file manager is asked for one at a time, and each opens its folder.
+pub(crate) fn one_of_each_folder(files: impl Iterator<Item = PathBuf>) -> Vec<PathBuf> {
+    let mut seen = HashSet::new();
+    files
+        .filter(|file| seen.insert(file.parent().map(Path::to_path_buf)))
+        .collect()
+}
+
 /// What the editor knows of the file: its full path, whether it is found, its size in pixels and bytes.
 #[derive(Debug, Clone, PartialEq, Default)]
 pub struct FileInfo {
@@ -100,5 +109,19 @@ pub fn file_info(paths: &MediaPaths, path: &str) -> FileInfo {
         found,
         pixels,
         bytes,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_folder_is_opened_once() {
+        let files = ["a/1.jpg", "a/2.jpg", "b/3.jpg", "a/4.jpg"].map(PathBuf::from);
+        assert_eq!(
+            one_of_each_folder(files.into_iter()),
+            ["a/1.jpg", "b/3.jpg"].map(PathBuf::from)
+        );
     }
 }

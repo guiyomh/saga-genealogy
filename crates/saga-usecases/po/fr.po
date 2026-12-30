@@ -9865,3 +9865,187 @@ msgstr "Nouvel acte"
 #. Saga: a record being added
 msgid "More details: confidence, note"
 msgstr "Plus de détails : confiance, note"
+
+#. Saga: the media screen
+msgid "Without a surname"
+msgstr "Sans nom de famille"
+
+#. Saga: the media screen
+msgid "%(from)d to %(to)d"
+msgstr "%(from)d à %(to)d"
+
+#. Saga: the media screen
+msgid "Undated"
+msgstr "Sans date"
+
+#. Saga: the media screen
+msgid "Today"
+msgstr "Aujourd'hui"
+
+#. Saga: the media screen
+msgid "The last 7 days"
+msgstr "Ces 7 derniers jours"
+
+#. Saga: the media screen
+msgid "Older"
+msgstr "Plus ancien"
+
+#. Saga: the media screen
+msgid "Refused by the site"
+msgstr "Refusée par le site"
+
+#. Saga: the media screen
+msgid "Not received"
+msgstr "Non reçue"
+
+#. Saga: the media screen
+msgid "To download"
+msgstr "À télécharger"
+
+#. Saga: the media screen
+msgid "The site did not give this image to Saga. Open the page in your browser and save the image, then click Edit and choose that file."
+msgstr "Le site n'a pas donné cette image à Saga. Ouvrez la page dans votre navigateur et enregistrez l'image, puis cliquez sur Modifier et choisissez ce fichier."
+
+#. Saga: the media screen
+msgid "The tree has only its web address."
+msgstr "Seule son adresse web est dans l'arbre."
+
+#. Saga: the media screen
+msgid "It was moved, renamed or deleted. Click Edit to choose the file again."
+msgstr "Il a été déplacé, renommé ou supprimé. Cliquez sur Modifier pour choisir à nouveau le fichier."
+
+#. Saga: the media screen
+msgid "To fetch"
+msgstr "À récupérer"
+
+#. Saga: the media screen
+msgid "Family name"
+msgstr "Nom de famille"
+
+#. Saga: the media screen
+msgid "Date added"
+msgstr "Ajout récent"
+
+#. Saga: the media screen
+msgid "Name, record, year…"
+msgstr "Nom, acte, année…"
+
+#. Saga: the media screen
+msgid "Remove the filters"
+msgstr "Retirer les filtres"
+
+#. Saga: the media screen
+msgid "Used by something in the tree: %d. Deleting them also takes them out of it."
+msgstr "Utilisés dans l'arbre : %d. Les supprimer les en retire aussi."
+
+#. Saga: the media screen
+msgid "Their files stay on your computer."
+msgstr "Leurs fichiers restent sur votre ordinateur."
+
+#. Saga: the media screen
+msgid "Undo brings them back."
+msgstr "Annuler les fait revenir."
+
+#. Saga: the media screen
+msgid "Delete %d media?"
+msgstr "Supprimer %d médias ?"
+
+#. Saga: the media screen
+msgid "Delete %d media"
+msgstr "Supprimer %d médias"
+
+#. Saga: the media screen
+msgid "New tag"
+msgstr "Nouvelle étiquette"
+
+#. Saga: the media screen
+msgid "Without a tag"
+msgstr "Sans étiquette"
+
+#. Saga: the media screen
+msgid "Tag: %s"
+msgstr "Étiquette : %s"
+
+#. Saga: the media screen
+msgid "Tags · %d"
+msgstr "Étiquettes · %d"
+
+#. Saga: the media screen
+msgid "Shows the media that have at least one of the tags ticked."
+msgstr "Montre les médias qui ont au moins une des étiquettes cochées."
+
+#. Saga: the media screen
+msgid "1 image is still on the web, not on your computer."
+msgstr "1 image est encore sur le web, pas sur votre ordinateur."
+
+#. Saga: the media screen
+msgid "%d images are still on the web, not on your computer."
+msgstr "%d images sont encore sur le web, pas sur votre ordinateur."
+
+#. Saga: the media screen
+msgid "See which"
+msgstr "Voir lesquelles"
+
+#. Saga: the media screen
+msgid "Download the web images"
+msgstr "Télécharger les images web"
+
+#. Saga: the media screen
+msgid "Show in Explorer"
+msgstr "Afficher dans l'Explorateur"
+
+#. Saga: the media screen
+msgid "Show in its folder"
+msgstr "Afficher dans son dossier"
+
+#. Saga: the media screen
+msgid "Finish"
+msgstr "Terminé"
+
+#. Saga: the media screen
+msgid "Download this image"
+msgstr "Télécharger cette image"
+
+#. Saga: the media screen
+msgid "View large"
+msgstr "Voir en grand"
+
+#. Saga: the media screen
+msgid "Open the archive's page"
+msgstr "Ouvrir la page des archives"
+
+#. Saga: the media screen
+msgid "Open the web page"
+msgstr "Ouvrir la page web"
+
+#. Saga: the media screen
+msgid "Illustrates"
+msgstr "Illustre"
+
+#. Saga: the media screen
+msgid "1 media ticked"
+msgstr "1 média coché"
+
+#. Saga: the media screen
+msgid "%d media ticked"
+msgstr "%d médias cochés"
+
+#. Saga: the media screen
+msgid "What you choose here is for all of them."
+msgstr "Ce que vous choisissez ici vaut pour tous."
+
+#. Saga: the media screen
+msgid "Tag them"
+msgstr "Étiqueter"
+
+#. Saga: the media screen
+msgid "Photo"
+msgstr "Photo"
+
+#. Saga: the media screen
+msgid "Web image"
+msgstr "Image du web"
+
+#. Saga: the media screen
+msgid "Order by"
+msgstr "Classer par"

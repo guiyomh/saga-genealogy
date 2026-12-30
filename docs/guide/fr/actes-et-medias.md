@@ -145,7 +145,9 @@ Vérifiez les conditions de réutilisation de chaque service d'archives avant de
 
 ## Récupérer les images restées sur le web
 
-Un arbre importé peut contenir des médias qui ne sont que des adresses web. Dans **Media**, **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses. Ce bouton n'apparaît que s'il y a des images à récupérer.
+Un arbre importé peut contenir des médias qui ne sont que des adresses web. Quand il y en a, un bandeau de **Media** dit combien. **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses, et **Voir lesquelles** n'affiche que celles-là (c'est le filtre **À récupérer**).
+
+Si un site refuse une image, sa vignette le dit. Cliquez dessus, puis, dans le panneau de droite, sur **Ouvrir la page web** : enregistrez l'image depuis votre navigateur, cliquez sur **Modifier** et choisissez ce fichier. Il prend la place de l'adresse.
 
 ## Récupérer les personnes et les images de Geneanet
 
@@ -201,9 +203,25 @@ Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même
 - **À un mariage ou à une autre union** : sur la fiche de l'un des conjoints, sur la ligne de l'union, cliquez sur **+ Acte**, ou, si elle a déjà une source, sur le crayon puis sur **+ Image**. L'image apparaît sur les deux fiches.
 - **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.
 
+## Retrouver un média
+
 ![Les médias de l'arbre](../images/fr/media.webp)
 
-Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
+Dans **Media**, chaque image porte le nom de la personne, de l'acte ou du lieu qu'elle montre, avec l'année.
+
+- **Les filtres** gardent les photos, les actes, les autres documents, les images à récupérer, celles qui ne sont rattachées à rien ou dont le fichier est introuvable. **À récupérer**, **Non rattachés** et **Fichier introuvable** n'apparaissent que s'il y en a.
+- **Étiquettes** ne montre que les médias qui ont au moins une des étiquettes cochées, ou ceux qui n'en ont pas.
+- **Classer par** les regroupe par nom de famille, par année ou par date d'ajout.
+
+Cliquez sur une image : le panneau de droite la montre en plus grand, avec ses étiquettes, à changer sur place, et ce qu'elle illustre, en liens. Ses boutons :
+
+- **Afficher dans le Finder** (**Afficher dans l'Explorateur** sous Windows) montre le fichier dans son dossier.
+- **Ouvrir la page des archives** ou **Ouvrir la page web** ouvre dans votre navigateur la page d'où vient l'image.
+- **Voir en grand** ouvre la visionneuse. Ses flèches passent à l'image suivante parmi celles que l'écran affiche.
+
+**Pour plusieurs médias à la fois**, cochez-les : vous les étiquetez, les affichez dans leur dossier ou les supprimez ensemble. **Annuler** revient en arrière en une fois.
+
+Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, sous **Étiquettes**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
 
 Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : les actes ou la source, les personnes encadrées, la transcription, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
 
