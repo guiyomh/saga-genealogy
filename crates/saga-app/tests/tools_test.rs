@@ -46,7 +46,7 @@ fn init(cx: &mut TestAppContext) {
     });
 }
 
-/// Saga's own list, by decision of the user: fourteen tools in three groups, in a chosen order.
+/// Saga's own list, by decision of the user: fifteen tools in three groups, in a chosen order.
 #[test]
 fn the_tools_are_grouped_by_what_one_comes_to_do() {
     saga_app::i18n::init_language("en_US");
@@ -63,7 +63,10 @@ fn the_tools_are_grouped_by_what_one_comes_to_do() {
     assert_eq!(
         grouped,
         vec![
-            group("Duplicates", &["Duplicate people", "Duplicate records"]),
+            group(
+                "Duplicates",
+                &["Duplicate people", "Duplicate records", "Duplicate media"]
+            ),
             group(
                 "Tidy after an import",
                 &[

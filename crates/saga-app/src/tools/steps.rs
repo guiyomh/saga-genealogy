@@ -38,6 +38,12 @@ pub enum ToolRequest {
     RecordsSearch,
     /// Merge each list of citations into its first one.
     RecordsMerge(Vec<Vec<Handle>>),
+    /// "Duplicate media": look for them.
+    MediaSearch,
+    /// Copy the tree, then put each list of media together in its first one.
+    MediaMerge(Vec<Vec<Handle>>),
+    /// These images look alike and are different.
+    MediaDifferent(Vec<Handle>),
     /// "Correct the names": compute the preview.
     NamesPreview(names::Options),
     /// Write the changes, but those left out.
@@ -91,6 +97,9 @@ impl ToolRequest {
             ToolRequest::Verify(_) | ToolRequest::FindLoop => ToolId::Verify,
             ToolRequest::FindUnused(_) | ToolRequest::RemoveUnused(_) => ToolId::RemoveUnused,
             ToolRequest::RecordsSearch | ToolRequest::RecordsMerge(_) => ToolId::DuplicateRecords,
+            ToolRequest::MediaSearch
+            | ToolRequest::MediaMerge(_)
+            | ToolRequest::MediaDifferent(_) => ToolId::DuplicateMedia,
             ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
             ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
             ToolRequest::ReceivedRead
@@ -126,6 +135,9 @@ impl ToolRequest {
             ToolRequest::Rebuild => tr("Rebuilding the indexes of the tree"),
             ToolRequest::RecordsSearch => tr("Looking for duplicate records"),
             ToolRequest::RecordsMerge(_) => tr(records::RECORDS_TRANSACTION),
+            ToolRequest::MediaSearch => tr("Reading the files of the media"),
+            ToolRequest::MediaMerge(_) => tr("Merge duplicate media"),
+            ToolRequest::MediaDifferent(_) => tr("Different images"),
             ToolRequest::NamesPreview(_) => tr("Reading the names of the tree"),
             ToolRequest::NamesApply(..) => tr(crate::tools::model::names::NAMES_TRANSACTION),
             ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),

@@ -46,6 +46,23 @@ Un même acte peut être cité plusieurs fois : pour la naissance, pour le père
 
 ![Des actes en double](../images/fr/duplicate-records.webp)
 
+## Les médias en double
+
+La même image peut être plusieurs fois dans l'arbre : une fois pour la naissance, une autre pour le mariage qu'elle mentionne… Cet outil n'en garde qu'une, reliée à tout ce que les autres illustraient.
+
+**Il réunit les images, jamais les actes.** Deux actes sur une même vue restent deux actes, chacun avec sa page, son numéro, son cadre et sa transcription.
+
+1. Ouvrez **Outils**, puis **Médias en double**, et cliquez sur **Recherche**.
+2. L'onglet **Même image** montre les fichiers identiques, même sous des noms différents. Cliquez sur l'image à garder ; décochez un groupe pour le laisser tel quel.
+3. L'onglet **À vérifier** montre les images qui se ressemblent, par exemple la même vue dans deux tailles. Rien n'y est coché. Cliquez sur **Comparer en grand**, puis sur **C'est la même image** ou sur **Images différentes** : dans ce dernier cas, Saga ne vous les propose plus.
+4. Lisez **Après**, puis cliquez sur **Réunir**.
+
+![Des médias en double](../images/fr/duplicate-media.webp)
+
+Une copie datée de l'arbre est faite avant. Un cadre tracé sur plusieurs de ces images n'est gardé qu'une fois ; deux cadres différents sont gardés tous les deux. L'image gardée conserve son titre.
+
+Aucun fichier n'est supprimé de votre disque. [Ranger les fichiers](ranger-apres-import.md) peut mettre de côté ceux que Saga avait créés et que l'arbre n'utilise plus.
+
 ## Revenir en arrière
 
 Une fusion est une seule modification : ⌘Z sur Mac ou Ctrl+Z sur Linux la défait, tant que l'arbre reste ouvert.

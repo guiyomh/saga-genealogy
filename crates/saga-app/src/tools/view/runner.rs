@@ -13,6 +13,7 @@ use saga_calc::tool::verify::Verify;
 use saga_calc::tool::{
     duplicaterecords, geneanet, normalizenames as names, normalizeplaces as places,
 };
+use saga_usecases::duplicate_media;
 use saga_usecases::edit::SaveError;
 use saga_usecases::tidy_media_files;
 use saga_usecases::tidy_transcriptions;
@@ -21,6 +22,7 @@ use crate::failure::Failure;
 use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::tools::model as tools;
+use crate::tools::model::duplicate_media::{Done, DuplicateMediaModel};
 use crate::tools::model::geneanet::GeneanetModel;
 use crate::tools::model::names::NamesModel;
 use crate::tools::model::records::RecordsModel;
@@ -198,6 +200,53 @@ pub(crate) fn run(
                     });
                 }
                 Err(error) => fail(view, error.to_string(), cx),
+            }
+        }
+        ToolRequest::MediaSearch => {
+            let model = DuplicateMediaModel::new(&tree.db);
+            view.update(cx, |v, cx| {
+                v.media_done = None;
+                v.show_duplicate_media(model, cx);
+            });
+        }
+        ToolRequest::MediaMerge(lists) => {
+            if tree.readonly || lists.is_empty() {
+                return outcome;
+            }
+            // Without its copy, the tree is left as it is.
+            let copy = match backup::backup(&mut tree.db, &tree.path, &tree.title) {
+                Ok(copy) => copy,
+                Err(error) => {
+                    let text =
+                        tr("The copy of the tree could not be made, so nothing was changed: %s");
+                    fail(view, text.replace("%s", &error.to_string()), cx);
+                    outcome.go_on = false;
+                    return outcome;
+                }
+            };
+            match duplicate_media::merge(&mut tree.db, &lists) {
+                Ok(done) => {
+                    let (changed, count) = done.unzip();
+                    outcome.changed = changed;
+                    view.update(cx, |v, cx| {
+                        let groups = v.duplicate_media.as_ref().map(|model| model.merged());
+                        v.media_done = Some(Done {
+                            groups: groups.unwrap_or_default(),
+                            count: count.unwrap_or_default(),
+                            copy,
+                        });
+                        cx.notify();
+                    });
+                }
+                Err(SaveError::Dialog { title, text }) => {
+                    fail(view, format!("{title}: {text}"), cx)
+                }
+                Err(error) => fail(view, format!("{error:?}"), cx),
+            }
+        }
+        ToolRequest::MediaDifferent(media) => {
+            if !tree.readonly {
+                duplicate_media::set_different(&mut tree.db, &media);
             }
         }
         ToolRequest::NamesPreview(options) => match names::find(&tree.db, options) {
