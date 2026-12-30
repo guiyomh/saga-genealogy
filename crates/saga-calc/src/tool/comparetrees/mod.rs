@@ -444,15 +444,12 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
         .iter()
         .filter(|h| !found.pairs.contains_key(*h) && !waiting.contains_key(*h));
     let mut queue: VecDeque<Handle> = found.pairs.keys().cloned().collect();
-    loop {
-        // Once nobody else is linked to the user's people, those whom nothing links to them.
-        let Some(base) = queue.pop_front().or_else(|| {
-            let next = alone.find(|h| !order.contains_key(*h))?;
-            order.insert(next.clone(), None);
-            Some(next.clone())
-        }) else {
-            break;
-        };
+    // Once nobody else is linked to the user's people, those whom nothing links to them.
+    while let Some(base) = queue.pop_front().or_else(|| {
+        let next = alone.find(|h| !order.contains_key(*h))?;
+        order.insert(next.clone(), None);
+        Some(next.clone())
+    }) {
         let Some(facts) = their_people.get(&base) else {
             continue;
         };
