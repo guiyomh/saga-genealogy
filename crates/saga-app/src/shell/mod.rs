@@ -41,7 +41,7 @@ use crate::family::view as family_view;
 use crate::i18n::{gramps, menu_label, tr};
 use crate::media::add_record::view::AddRecord;
 use crate::media::document::{self, Document};
-use crate::media::document_view::{DocumentEvent, DocumentView};
+use crate::media::document_view::{DocumentEvent, DocumentView, DrawTarget};
 use crate::media::image_batch::{self, ImageBatch, Problem, Report, Wanted};
 use crate::media::media_editor::{MediaEditor, MediaRequest};
 use crate::media::reading::ReadingEvent;

@@ -57,6 +57,7 @@ impl MediaEditor {
                 Some((media.clone(), (note.handle.clone()?, note.get())))
             })
             .collect();
+        self.read_cards(db, cx);
         self.show_pages(cx);
     }
 
@@ -120,6 +121,7 @@ impl MediaEditor {
             );
         }
         if pages == self.pages && !self.thumbs.is_empty() {
+            self.follow_picture(cx);
             return cx.notify();
         }
         let same_files = pages
@@ -156,6 +158,7 @@ impl MediaEditor {
                 p.expanded = false;
             }
         });
+        self.follow_picture(cx);
         cx.notify();
     }
 
@@ -198,8 +201,18 @@ impl MediaEditor {
     pub fn next_record(&mut self, cx: &mut Context<Self>) {
         if self.records.len() > 1 && self.reading.is_none() {
             self.record = (self.record + 1) % self.records.len();
+            let citation = self.records[self.record].citation.clone();
+            self.cards
+                .update(cx, |cards, cx| cards.pick(&citation, 0, cx));
             self.show_pages(cx);
         }
+    }
+
+    /// Whether the media is an image of something no card is about, such as the page of an online tree.
+    fn has_other_records(&self, cx: &gpui::App) -> bool {
+        let cards = self.cards.read(cx);
+        let mut records = self.records.iter();
+        self.records.len() > 1 && records.any(|r| cards.parts_of(&r.citation).is_empty())
     }
 
     /// The media objects of the images shown, in their order.
@@ -304,7 +317,8 @@ impl MediaEditor {
                         .child(record.label.clone()),
                 )
                 .children(images)
-                .when(!reading && self.records.len() > 1, |d| {
+                // The cards of the records are the way to them, for those that have one.
+                .when(!reading && self.has_other_records(cx), |d| {
                     d.child(
                         tool("media-next-record", tr("Other record"))
                             .on_click(cx.listener(|this, _, _, cx| this.next_record(cx))),

@@ -1,11 +1,12 @@
 //! The parts the screens of the tools are drawn with: cards, titles, banners, small buttons, the header of a table.
 
 use gpui::prelude::*;
-use gpui::{FontWeight, Role, SharedString, div, px, rgb};
+use gpui::{FontWeight, SharedString, div, px, rgb};
 use saga_calc::tool::check::Checked;
 
 use crate::i18n::tr;
 use crate::tools::repair;
+pub(crate) use crate::ui::form::small_button as small;
 use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
 
@@ -38,26 +39,6 @@ pub(crate) fn banner(warning: bool, title: Option<String>, text: String) -> gpui
         .when_some(title, |d, t| {
             d.child(div().font_weight(FontWeight::SEMIBOLD).child(t))
         })
-        .child(text)
-}
-
-/// A small button of a list's header.
-pub(crate) fn small(id: impl Into<SharedString>, text: String) -> gpui::Stateful<gpui::Div> {
-    let id = id.into();
-    let selector = id.to_string();
-    div()
-        .id(gpui::ElementId::Name(id))
-        .debug_selector(move || selector.clone())
-        .role(Role::Button)
-        .aria_label(text.clone())
-        .px_3()
-        .py_1()
-        .rounded(px(8.))
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .text_size(px(13.))
-        .cursor_pointer()
-        .hover(|d| d.bg(rgb(theme::HOVER)))
         .child(text)
 }
 

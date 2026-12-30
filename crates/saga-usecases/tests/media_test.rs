@@ -341,3 +341,67 @@ fn images_of_one_name_are_written_together() {
     let folder = std::fs::read_dir(base.join("Received images")).unwrap();
     assert_eq!(folder.count(), 8);
 }
+
+/// A record that goes on over the page: its citation has one more frame on the same image, read after the first, drawn again or taken away without the first one changing, and gone with the image.
+#[test]
+fn a_record_over_two_pages_of_an_image() {
+    use saga_model::citation::Citation;
+    let mut db = example_db();
+    let image = db.iter_media().next().unwrap().unwrap().handle.unwrap();
+    let person = db.iter_people().next().unwrap().unwrap().handle.unwrap();
+    let mut citation = Citation {
+        page: "view 3, record no. 7".into(),
+        source_handle: db.iter_sources().next().unwrap().unwrap().handle,
+        ..Default::default()
+    };
+    let mut media_ref = saga_model::mediaref::MediaRef::new();
+    media_ref.r#ref = Some(image.clone());
+    citation.media_list = vec![media_ref];
+    saga_usecases::edit::save_citation(&mut db, &mut citation).unwrap();
+    let citation = citation.handle.unwrap();
+    let frames = |db: &DbGeneric| -> Vec<_> {
+        let citation = db.get_citation_from_handle(&citation).unwrap();
+        citation.media_list.iter().map(|r| r.rect).collect()
+    };
+    let (start, end) = ([0, 65, 50, 100], [50, 0, 100, 30]);
+    media::save_region(&mut db, &person, &image, None, Some(start), Some(&citation)).unwrap();
+    let said = media::frame_rest(&mut db, &citation, &image, None, Some(end)).unwrap();
+    assert!(said.unwrap().contains("view 3, record no. 7"));
+    assert_eq!(frames(&db), [Some(start), Some(end)]);
+    let stored = db.get_citation_from_handle(&citation).unwrap();
+    assert_eq!(media::rest_of_record(&stored, &image), [end]);
+    assert_eq!(db.undo().ok(), Some(true));
+    assert_eq!(frames(&db), [Some(start)]);
+    media::frame_rest(&mut db, &citation, &image, None, Some(end)).unwrap();
+
+    // Each is drawn again apart.
+    let (start, end) = ([0, 60, 50, 100], [50, 0, 100, 35]);
+    let list = db.get_person_from_handle(&person).unwrap().media_list;
+    let place = list.len() - 1;
+    media::save_region(
+        &mut db,
+        &person,
+        &image,
+        Some(place),
+        Some(start),
+        Some(&citation),
+    )
+    .unwrap();
+    media::frame_rest(&mut db, &citation, &image, Some(0), Some(end)).unwrap();
+    assert_eq!(frames(&db), [Some(start), Some(end)]);
+
+    // No region, no such frame, or an image the record is not on: nothing is written.
+    let whole = Some([0, 0, 100, 100]);
+    let nothing = [
+        media::frame_rest(&mut db, &citation, &image, None, whole),
+        media::frame_rest(&mut db, &citation, &image, Some(1), Some(end)),
+        media::frame_rest(&mut db, &citation, "other", None, Some(end)),
+    ];
+    assert!(nothing.into_iter().all(|saved| saved.unwrap().is_none()));
+
+    media::frame_rest(&mut db, &citation, &image, Some(0), None).unwrap();
+    assert_eq!(frames(&db), [Some(start)]);
+    media::frame_rest(&mut db, &citation, &image, None, Some(end)).unwrap();
+    media::take_off_citation(&mut db, &citation, &image).unwrap();
+    assert!(frames(&db).is_empty());
+}

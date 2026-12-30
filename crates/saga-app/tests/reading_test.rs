@@ -316,7 +316,11 @@ async fn a_record_over_two_images_is_read_in_the_media_editor(cx: &mut TestAppCo
     editor.update(&mut cx, |_, cx| cx.emit(EditorEvent::Dismiss));
     cx.run_until_parked();
     assert!(editor.read_with(&cx, |e, _| e.reading.is_some()));
-    picture.update(&mut cx, |_, cx| {
+    reading.update(&mut cx, |_, cx| cx.emit(ReadingEvent::Frame(1)));
+    cx.run_until_parked();
+    picture.update(&mut cx, |p, cx| {
+        // The end of a drag.
+        p.stop_framing(cx);
         cx.emit(PictureEvent::Framed(1, [10, 20, 60, 80]))
     });
     cx.run_until_parked();

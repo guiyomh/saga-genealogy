@@ -5,7 +5,7 @@ use gpui::{Context, FontWeight, Role, SharedString, div, px, rgb};
 
 use crate::i18n::tr;
 use crate::media::document_view::{
-    DocumentEvent, DocumentView, GROUND_LINE, GROUND_MUTED, GROUND_TEXT, HEADER,
+    DocumentEvent, DocumentView, DrawTarget, GROUND_LINE, GROUND_MUTED, GROUND_TEXT, HEADER,
 };
 use crate::ui::fonts;
 
@@ -73,6 +73,23 @@ impl DocumentView {
                     ),
             )
             .child(div().flex_1())
+            .when(matches!(self.drawing, Some(DrawTarget::Rest(_))), |d| {
+                d.child(
+                    div()
+                        .text_size(px(13.))
+                        .child(tr("Draw the rest of the frame")),
+                )
+                .child(
+                    crate::ui::form::link("document-other-image", tr("It is on another image…"))
+                        .text_size(px(13.))
+                        .text_color(rgb(0x9fd8d0))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.cards
+                                .update(cx, |cards, cx| cards.choose_other_images(cx))
+                        })),
+                )
+                .child(separator())
+            })
             .when(self.strip.len() > 1, |d| {
                 d.child(
                     div()

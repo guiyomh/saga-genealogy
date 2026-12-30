@@ -55,6 +55,8 @@ struct Image {
     name: String,
     /// The part to read, in percent of the image; the whole image when `None`.
     area: Option<Rect>,
+    /// Whether the view cannot show it to frame another part.
+    kept: bool,
     text: Entity<TextareaState>,
     /// The text of the first reading, once there is one.
     read: Option<Transcription>,
@@ -143,6 +145,7 @@ impl Reading {
                     file,
                     name,
                     area: None,
+                    kept: false,
                     text: cx.new(|cx| TextareaState::new(window, cx).rows(rows)),
                     read: None,
                 })
@@ -173,6 +176,13 @@ impl Reading {
         if let Some(image) = self.images.get_mut(index) {
             image.area = area;
             cx.notify();
+        }
+    }
+
+    /// The view does not show the image at `index`: its part stays as it is.
+    pub(crate) fn keep_area(&mut self, index: usize) {
+        if let Some(image) = self.images.get_mut(index) {
+            image.kept = true;
         }
     }
 
@@ -376,11 +386,14 @@ impl Reading {
                 )
             })
             .child(part)
-            .child(
-                link(id("reading-frame"), tr("Frame a record"))
-                    .on_click(cx.listener(move |_, _, _, cx| cx.emit(ReadingEvent::Frame(index)))),
-            )
-            .when(framed, |d| {
+            .when(!image.kept, |d| {
+                d.child(
+                    link(id("reading-frame"), tr("Frame a record")).on_click(
+                        cx.listener(move |_, _, _, cx| cx.emit(ReadingEvent::Frame(index))),
+                    ),
+                )
+            })
+            .when(framed && !image.kept, |d| {
                 d.child(
                     link(id("reading-whole"), tr("Whole image")).on_click(
                         cx.listener(move |this, _, _, cx| this.set_area(index, None, cx)),
