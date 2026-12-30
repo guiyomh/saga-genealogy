@@ -219,6 +219,8 @@ impl MediaEditor {
             CardsEvent::Read(_) => self.open_reading(window, cx),
             CardsEvent::TakeOff(citation) => cx.emit(MediaRequest::TakeOff(citation)),
             CardsEvent::Another => cx.emit(MediaRequest::AnotherRecord),
+            // Its cards unfold the text themselves.
+            CardsEvent::Text(_) => {}
             CardsEvent::EditNote(note) => cx.emit(SectionRequest::Open(ObjKey::Note, note)),
         }
         cx.notify();

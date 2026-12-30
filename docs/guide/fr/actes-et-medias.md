@@ -236,6 +236,7 @@ Sous la carte ouverte :
 - **Lire l'écriture** écrit la transcription de l'acte.
 - **Retirer l'image** la détache de cet acte, sans la supprimer.
 - La page et le numéro se corrigent sur place ; cliquez ensuite sur **Enregistrer**.
+- Les premières lignes de la transcription, et le nombre de mots incertains à vérifier. **Ouvrir le texte** l'affiche en entier : voyez [Lire et corriger une transcription](#lire-et-corriger-une-transcription).
 
 **Un acte qui continue sur une autre page ?** Cliquez sur **Prolonger le cadre sur une autre page**, puis tracez la suite sur l'image : l'acte a alors deux cadres, et **Retirer** enlève le second. Si la suite est sur une autre image, cliquez sur **Elle est sur une autre image…** et choisissez son fichier : l'acte garde une seule carte, qui mène à chacune de ses images. **Lire l'écriture** lit les cadres dans l'ordre et donne un seul texte.
 
@@ -310,5 +311,19 @@ Saga peut proposer une première lecture d'un acte manuscrit, que vous corrigez 
 5. Cliquez sur **Garder la transcription**. Elle est enregistrée avec l'acte.
 
 Quand une image montre plusieurs actes, chacun a sa transcription : cliquez sur **Lire l'écriture** à côté du bon acte, et Saga lit son cadre. Un acte sur plusieurs images a un seul texte. Une image qui n'est liée à aucun acte garde sa transcription avec elle.
+
+### Lire et corriger une transcription
+
+Sur la carte de l'acte, cliquez sur **Ouvrir le texte**. Il s'affiche à côté de l'image, qui se place sur le cadre de l'acte.
+
+- **Texte d'origine**, **Traduction**, **Les deux** : l'un ou l'autre, ou les deux côte à côte. Sans traduction, **+ Ajouter la traduction** ouvre une case pour l'écrire.
+- **A−** et **A+** changent la taille du texte. Pour l'élargir, tirez le bord entre l'image et le texte. Saga retient les deux.
+- Cherchez un nom ou un lieu dans la case du haut ; la touche Entrée passe au suivant. **Copier** copie le texte affiché.
+- Les mots suivis de **[?]** sont ceux dont la lecture est incertaine : ils sont surlignés, et les flèches du bas passent de l'un à l'autre.
+- **Corriger** vous laisse modifier le texte sans quitter l'image des yeux. Retirez **[?]** une fois le mot sûr, puis cliquez sur **Enregistrer**.
+
+La traduction est gardée à part, dans sa propre note : relire l'écriture ne l'efface pas, et les livres l'impriment après le texte d'origine. Un texte qui contient déjà sa traduction sous une ligne « --- Traduction --- » s'affiche aussi en deux parties. Saga n'y change rien tant que vous ne le corrigez pas.
+
+Dans **Modifier le média**, **Tout afficher** déplie le texte dans la carte.
 
 Les transcriptions faites avant étaient gardées avec les images. Elles restent visibles ; pour les rattacher à leurs actes, voyez [Ranger les transcriptions](ranger-apres-import.md#ranger-les-transcriptions).

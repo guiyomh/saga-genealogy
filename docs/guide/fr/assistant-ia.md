@@ -12,7 +12,7 @@ C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
 
 - **Chercher** : les personnes, les familles, les évènements, les actes et les médias. Par exemple, les actes qui n'ont pas de numéro.
 - **Lire l'image d'un acte** gardée dans votre arbre, et vous dire ce qu'il y trouve.
-- **Ajouter et corriger** : des personnes, des familles, des évènements, des sources, des citations, des médias et des transcriptions.
+- **Ajouter et corriger** : des personnes, des familles, des évènements, des sources, des citations, des médias, des transcriptions et leurs traductions.
 
 Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu. Cela se fait dans Saga.
 

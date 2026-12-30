@@ -71,6 +71,7 @@ impl DocumentView {
             point(pan(self.pan.x, anchor.x), pan(self.pan.y, anchor.y))
         };
         self.scale = Some(scale);
+        self.on_frame = None;
         cx.notify();
     }
 
@@ -78,6 +79,7 @@ impl DocumentView {
     pub fn fit(&mut self, cx: &mut Context<Self>) {
         self.scale = None;
         self.pan = Point::default();
+        self.on_frame = None;
         cx.notify();
     }
 

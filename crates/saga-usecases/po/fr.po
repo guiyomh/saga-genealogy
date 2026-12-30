@@ -10049,3 +10049,67 @@ msgstr "Image du web"
 #. Saga: the media screen
 msgid "Order by"
 msgstr "Classer par"
+
+#. Saga: the text of a record
+msgid "Look for a name, a place…"
+msgstr "Chercher un nom, un lieu…"
+
+#. Saga: the text of a record
+msgid "Back to the record"
+msgstr "Revenir à la fiche de l'acte"
+
+#. Saga: the text of a record
+msgid "Original text"
+msgstr "Texte d'origine"
+
+#. Saga: the text of a record
+msgid "Both"
+msgstr "Les deux"
+
+#. Saga: the text of a record
+msgid "+ Add the translation"
+msgstr "+ Ajouter la traduction"
+
+#. Saga: the text of a record
+msgid "Smaller text"
+msgstr "Texte plus petit"
+
+#. Saga: the text of a record
+msgid "Larger text"
+msgstr "Texte plus grand"
+
+#. Saga: the text of a record
+msgid "Uncertain word %1$d of %2$d"
+msgstr "Mot incertain %1$d sur %2$d"
+
+#. Saga: the text of a record
+msgid "Previous uncertain word"
+msgstr "Mot incertain précédent"
+
+#. Saga: the text of a record
+msgid "Next uncertain word"
+msgstr "Mot incertain suivant"
+
+#. Saga: the text of a record
+msgid "Write [?] after a word you are not sure of, and take it away once you are."
+msgstr "Écrivez [?] après un mot dont vous doutez, et retirez-le une fois le mot sûr."
+
+#. Saga: the text of a record
+msgid "1 uncertain word to check"
+msgstr "1 mot incertain à vérifier"
+
+#. Saga: the text of a record
+msgid "%d uncertain words to check"
+msgstr "%d mots incertains à vérifier"
+
+#. Saga: the text of a record
+msgid "Transcription and translation"
+msgstr "Transcription et traduction"
+
+#. Saga: the text of a record
+msgid "Open the text"
+msgstr "Ouvrir le texte"
+
+#. Saga: the text of a record
+msgid "Width of the text"
+msgstr "Largeur du texte"

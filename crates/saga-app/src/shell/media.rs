@@ -328,6 +328,30 @@ impl Workspace {
                 self.close_document(cx);
                 self.tidy_transcriptions(cx);
             }
+            DocumentEvent::CorrectText {
+                citation,
+                note,
+                original,
+                translation,
+            } => {
+                let (Some(tree), Some(view)) =
+                    (self.tree.as_mut().filter(|t| !t.readonly), &self.document)
+                else {
+                    return;
+                };
+                let holder = match citation {
+                    Some(citation) => Holder::Citation(citation.clone()),
+                    None => Holder::Media(view.read(cx).document.handle.clone()),
+                };
+                let result = transcription::correct(
+                    &mut tree.db,
+                    &holder,
+                    Some(note),
+                    original,
+                    translation.as_deref(),
+                );
+                self.saved(result, window, cx);
+            }
             DocumentEvent::EditNote(handle) => {
                 let Some(tree) = &self.tree else {
                     return;
@@ -394,6 +418,8 @@ impl Workspace {
             return;
         };
         let before = before.read(cx);
+        // The text of the record stays open from one of its images to the next.
+        let reading = before.text.is_some() && before.text_of.as_deref() == Some(citation);
         if let Some(index) = before.strip.iter().position(|line| line.handle == media) {
             self.show_document(index, cx);
         } else {
@@ -413,7 +439,12 @@ impl Workspace {
             }
         }
         if let Some(view) = self.document.clone() {
-            view.update(cx, |view, cx| view.open_record(citation, cx));
+            view.update(cx, |view, cx| {
+                view.open_record(citation, cx);
+                if reading && view.text.is_none() {
+                    view.open_text(Some(citation), window, cx);
+                }
+            });
         }
     }
 

@@ -15,6 +15,7 @@ pub mod record_cards;
 pub mod record_image;
 pub mod record_media;
 pub mod record_picture;
+pub mod record_text;
 pub mod remote_media;
 pub mod selection;
 pub mod thumbnails;

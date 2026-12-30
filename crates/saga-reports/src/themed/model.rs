@@ -772,6 +772,7 @@ impl Reader<'_> {
         let db = self.people.db;
         let mut seen: Vec<String> = Vec::new();
         let mut acts = Vec::new();
+        let heading = self.words.t("Translation");
         let mut add =
             |title: &str, when: &str, media: &[MediaRef], source: &str, notes: &[String]| {
                 for media_ref in media {
@@ -784,7 +785,7 @@ impl Reader<'_> {
                     };
                     seen.push(handle.clone());
                     let object = db.get_media_from_handle(&handle).ok();
-                    let said = transcript::of_record(self.people.db, notes, object.as_ref());
+                    let said = transcript::of_record(db, notes, object.as_ref(), &heading);
                     acts.push(Act {
                         title: title.to_owned(),
                         when: when.to_owned(),

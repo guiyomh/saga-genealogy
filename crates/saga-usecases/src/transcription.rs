@@ -6,6 +6,7 @@ use saga_calc::display_place;
 use saga_calc::recordnumber;
 use saga_calc::tool::comparetrees::cites_a_tree;
 use saga_calc::tool::duplicaterecords::{Subject, subjects};
+use saga_calc::translation;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::{DbError, DbGeneric};
 use saga_db::txn::DbTxn;
@@ -174,6 +175,56 @@ pub fn kept(db: &dyn ReadDb, holder: &Holder) -> Option<Note> {
     }
 }
 
+/// The text of a record as it is read: in its own language, and translated.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Text {
+    /// The note of the text, which may hold the translation too, as those written before.
+    pub note: Handle,
+    pub original: String,
+    pub translation: Option<String>,
+}
+
+/// The first note of a list that is a translation.
+pub(crate) fn translation_note(db: &dyn ReadDb, notes: &[Handle]) -> Option<Note> {
+    notes
+        .iter()
+        .filter_map(|handle| db.get_note_from_handle(handle).ok())
+        .find(translation::is_translation)
+}
+
+/// The text of `note`, one of `notes`, with its translation: the one with it in the note, else the note of its own.
+pub fn text_in(db: &dyn ReadDb, notes: &[Handle], note: &Note) -> Option<Text> {
+    let whole = note.get();
+    let (original, within) = translation::split(&whole);
+    let apart = || translation_note(db, notes).map(|note| note.get().trim().to_owned());
+    // Two translations, one of them typed in the note since: both are shown, none is lost.
+    let translation = match (within, apart()) {
+        (Some(within), Some(apart)) if !apart.contains(within) => Some(joined(&[within, &apart])),
+        (Some(within), None) => Some(within.to_owned()),
+        (_, apart) => apart,
+    };
+    Some(Text {
+        note: note.handle.clone()?,
+        original: original.to_owned(),
+        translation: translation.filter(|text| !text.is_empty()),
+    })
+}
+
+/// The notes of a holder; none when it is not in the tree.
+fn notes_of(db: &dyn ReadDb, holder: &Holder) -> Vec<Handle> {
+    match holder {
+        Holder::Citation(handle) => db.get_citation_from_handle(handle).map(|c| c.note_list),
+        Holder::Media(handle) => db.get_media_from_handle(handle).map(|m| m.note_list),
+    }
+    .unwrap_or_default()
+}
+
+/// The transcription kept in a place, with its translation.
+pub fn text(db: &dyn ReadDb, holder: &Holder) -> Option<Text> {
+    let notes = notes_of(db, holder);
+    text_in(db, &notes, &first(db, &notes)?)
+}
+
 /// The records an image shows: the citations that have it among their media, in the order of their pages. The citation of someone else's tree is not of a record.
 pub fn records_on(db: &dyn ReadDb, media: &str) -> Vec<Handle> {
     let mut records: Vec<_> = db
@@ -225,22 +276,27 @@ fn no_text() -> SaveError {
     }
 }
 
-/// Keep `text` as the transcription of `holder`: in the note [`kept`] gives when there is one, else in a new note of type Transcript; one transaction. Nothing changes for the same text; an empty one is refused, as `EditNote` does.
+/// Keep `text` as the transcription of `holder`: in the note [`kept`] gives when there is one, else in a new note of type Transcript; one transaction. A translation that comes with the text goes to its own note, and the one there is stays when the text has none. Nothing changes for the same text; an empty one is refused, as `EditNote` does.
 pub fn keep(db: &mut DbGeneric, holder: &Holder, text: &str) -> Saved {
-    let text = text.trim();
-    if text.is_empty() {
-        return Err(no_text());
+    if kept(db, holder).is_some_and(|note| note.get() == text.trim()) {
+        return Ok(None);
     }
-    if let Some(mut note) = kept(db, holder) {
-        if note.get() == text {
-            return Ok(None);
-        }
-        note.set(text);
-        let msg = tr("Edit Note");
-        return db.with_txn(&msg, |db, trans| {
-            db.commit_note(&mut note, trans, None);
-            Ok(Some(msg.clone()))
-        });
+    let (original, new) = translation::split(text);
+    let before = self::text(db, holder).and_then(|text| text.translation);
+    correct(db, holder, None, original, new.or(before.as_deref()))
+}
+
+/// Give a record this text and this translation, each in its note, in one transaction; without a translation, the one there is goes. `note` is the note of the text, when it is not the one [`kept`] gives.
+pub fn correct(
+    db: &mut DbGeneric,
+    holder: &Holder,
+    note: Option<&str>,
+    original: &str,
+    translation: Option<&str>,
+) -> Saved {
+    let (original, translation) = (original.trim(), translation.unwrap_or_default().trim());
+    if original.is_empty() {
+        return Err(no_text());
     }
     let there = match holder {
         Holder::Citation(handle) => db.has_handle(ObjKey::Citation, handle),
@@ -249,11 +305,99 @@ pub fn keep(db: &mut DbGeneric, holder: &Holder, text: &str) -> Saved {
     if !there {
         return Ok(None);
     }
-    let msg = tr("Add Note");
+    let notes = notes_of(db, holder);
+    let own = note.filter(|note| notes.iter().any(|n| n == note));
+    let own = match own {
+        Some(note) => db.get_note_from_handle(note).ok(),
+        None => first(db, &notes),
+    };
+    let translated = translation_note(db, &notes);
+    let said = |note: &Option<Note>| note.as_ref().map(|n| n.get()).unwrap_or_default();
+    if said(&own) == original && said(&translated) == translation {
+        return Ok(None);
+    }
+    let msg = tr(if own.is_some() {
+        "Edit Note"
+    } else {
+        "Add Note"
+    });
     db.with_txn(&msg, |db, trans| {
-        write(db, trans, holder, text)?;
+        put(db, trans, holder, own, original, translation)?;
         Ok(Some(msg.clone()))
     })
+}
+
+/// Write a text and its translation, empty for none, in the caller's transaction: `own` is the note of the text, when there is one.
+pub(crate) fn put(
+    db: &mut DbGeneric,
+    trans: &mut DbTxn,
+    holder: &Holder,
+    own: Option<Note>,
+    original: &str,
+    translation: &str,
+) -> Result<(), DbError> {
+    let private = own.as_ref().is_some_and(|note| note.private);
+    match own {
+        Some(mut note) => {
+            if note.get() != original {
+                note.set(original);
+                db.commit_note(&mut note, trans, None);
+            }
+        }
+        None => write(db, trans, holder, original)?,
+    }
+    let before = translation_note(db, &notes_of(db, holder));
+    match before {
+        Some(mut note) if !translation.is_empty() => {
+            if note.get() != translation {
+                note.set(translation);
+                db.commit_note(&mut note, trans, None);
+            }
+        }
+        Some(note) => {
+            if let Some(handle) = note.handle {
+                change_notes(db, trans, holder, |owner| owner.remove_note(&handle))?;
+                // One that something else uses stays.
+                if db.find_backlink_handles(&handle, None).is_empty() {
+                    db.remove_note(&handle, trans);
+                }
+            }
+        }
+        None if !translation.is_empty() => {
+            let mut note = Note::new(translation);
+            note.set_type(translation::note_type());
+            // What hides the text hides what it says.
+            note.private = private;
+            let note = db.add_note(&mut note, trans, true)?;
+            change_notes(db, trans, holder, |owner| {
+                owner.add_note(note);
+            })?;
+        }
+        None => {}
+    }
+    Ok(())
+}
+
+/// Change the notes of a holder.
+fn change_notes(
+    db: &mut DbGeneric,
+    trans: &mut DbTxn,
+    holder: &Holder,
+    change: impl FnOnce(&mut dyn NoteBase),
+) -> Result<(), DbError> {
+    match holder {
+        Holder::Citation(handle) => {
+            let mut citation = db.get_citation_from_handle(handle)?;
+            change(&mut citation);
+            db.commit_citation(&mut citation, trans, None);
+        }
+        Holder::Media(handle) => {
+            let mut media = db.get_media_from_handle(handle)?;
+            change(&mut media);
+            db.commit_media(&mut media, trans, None);
+        }
+    }
+    Ok(())
 }
 
 /// Add a new transcription to `holder`.
@@ -266,19 +410,9 @@ pub(crate) fn write(
     let mut note = Note::new(text);
     note.set_type(NoteType::Transcript);
     let note = db.add_note(&mut note, trans, true)?;
-    match holder {
-        Holder::Citation(handle) => {
-            let mut citation = db.get_citation_from_handle(handle)?;
-            citation.add_note(note);
-            db.commit_citation(&mut citation, trans, None);
-        }
-        Holder::Media(handle) => {
-            let mut media = db.get_media_from_handle(handle)?;
-            media.add_note(note);
-            db.commit_media(&mut media, trans, None);
-        }
-    }
-    Ok(())
+    change_notes(db, trans, holder, |owner| {
+        owner.add_note(note);
+    })
 }
 
 /// Texts one after the other, those of the images of a record.
@@ -297,9 +431,9 @@ pub fn keep_read(db: &mut DbGeneric, citation: &str, texts: &[String]) -> Saved 
         .get_citation_from_handle(citation)
         .map_or(0, |citation| citation.media_list.len());
     let new = joined(&texts);
-    let text = match of_citation(db, citation) {
+    let text = match self::text(db, &holder) {
         Some(before) if read < images && !new.is_empty() => {
-            let before = before.get();
+            let before = before.original;
             if before.contains(&new) {
                 return Ok(None);
             }

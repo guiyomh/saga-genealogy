@@ -138,6 +138,8 @@ pub enum Change {
     SaveTranscription {
         of: Object,
         text: String,
+        /// Its translation, when the record is in another language; the one there is stays without it.
+        translation: Option<String>,
     },
     /// A file of this computer, added to a person, a family, an event or a citation.
     AddMedia {
@@ -550,7 +552,11 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             })?;
             done(ObjKey::Media, id.clone())
         }
-        Change::SaveTranscription { of, text } => {
+        Change::SaveTranscription {
+            of,
+            text,
+            translation,
+        } => {
             let holder = if of.class == ObjKey::Citation {
                 Holder::Citation(handle_of::<Citation>(db, &of.id)?)
             } else {
@@ -562,7 +568,13 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
                     )
                 })?
             };
-            transcription::keep(db, &holder, text)?;
+            match translation.as_deref().filter(|t| !t.trim().is_empty()) {
+                Some(translation) => {
+                    let (original, _) = saga_calc::translation::split(text);
+                    transcription::correct(db, &holder, None, original, Some(translation))?
+                }
+                None => transcription::keep(db, &holder, text)?,
+            };
             done(of.class, of.id.clone())
         }
         Change::AddMedia { file, title, to } => {

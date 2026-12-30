@@ -9,7 +9,7 @@ use crate::i18n::{gramps, tr};
 use crate::media::document_view::{
     ASIDE, DocumentEvent, DocumentView, DrawTarget, GROUND, GROUND_TEXT,
 };
-use crate::media::record_cards::text_box;
+use crate::media::record_text;
 use crate::records::list::components::record_card::record_card;
 use crate::ui::form::small_button;
 use crate::ui::picture::thumbnail;
@@ -336,7 +336,8 @@ impl DocumentView {
                                         })),
                                 )
                             })
-                            .when_some(note.clone().filter(|_| self.writable), |d, (handle, _)| {
+                            .when_some(note.clone().filter(|_| self.writable), |d, text| {
+                                let handle = text.note;
                                 d.child(small_button("document-edit-note", tr("Edit")).on_click(
                                     cx.listener(move |_, _, _, cx| {
                                         cx.emit(DocumentEvent::EditNote(handle.clone()))
@@ -362,7 +363,11 @@ impl DocumentView {
                         })
                     })
                     .child(match note {
-                        Some((_, text)) => text_box(text),
+                        Some(text) => record_text::preview(&text, false).child(
+                            record_text::open_button("document-open-text").on_click(
+                                cx.listener(|this, _, window, cx| this.open_text(None, window, cx)),
+                            ),
+                        ),
                         None => div()
                             .text_size(px(13.))
                             .text_color(rgb(theme::MUTED))
