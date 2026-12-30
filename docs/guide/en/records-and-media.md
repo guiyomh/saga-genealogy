@@ -84,11 +84,17 @@ One screen is enough for the source, the image, the frame, the page and the numb
    - or paste **the address of the record at the archives**: Saga recognises the register and downloads the image, if the site allows it;
    - or **Choose in the tree** an image you have already;
    - or go on **Without an image**, with the source only.
-3. Draw a frame around the record on the image. If the record has several images, go to the next one with its number, click **Frame the record** and draw: each image keeps its frame. You can also do it later.
-4. Check the source Saga proposes, then the page or view and the number of the record. **More details** opens the other fields.
+3. Draw a frame around the record on the image. You can also do it later.
+4. On the card at the right, check the source Saga proposes, then the page or view and the number of the record. **More details** opens the other fields.
 5. Click **Save**. **Undo**, in the message that appears, takes it all back.
 
-**Several records on the same view?** Click **Save, then another record of this view**, or later **Another record on this view** when you open the image. The image, the source and the page stay: you say whom the record is for, its event, its number and its frame. The records already framed are in grey.
+![A record over two images](../images/en/add-record.webp)
+
+The card is the one you will find beside the image. **Add the link** keeps the address of the record, which **Open record** then opens in your browser.
+
+**Is the record on several images?** Give them together, or add the next one with **Add an image**, or by dropping it on the card. Click an image "to be framed", on the card or under the view, and draw: each image keeps its frame. **Extend the frame to another page** goes to the next image without a frame; when they all have one, you draw a second frame on the one you see. **Take off the image** removes the one you see, with its frame.
+
+**Several records on the same view?** Click **Save, then another record of this view**, or later **Another record on this view** when you open the image. The image, the source and the page stay: you say whom the record is for, its event, its number and its frame. The records already framed are in grey, with their name, and the new one in orange.
 
 **The same image is not added twice.** Saga compares what the files hold, even when they have another name or are in another folder. When the image is in the tree already, it uses it again and tells you. Two different scans of one record remain two images.
 

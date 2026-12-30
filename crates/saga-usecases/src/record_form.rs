@@ -21,7 +21,9 @@ use saga_model::sagatype::SagaType;
 use crate::edit::SaveError;
 use crate::event_form::{NewCitation, write_citation};
 use crate::i18n::tr;
-use crate::media::{RecordFile, RecordFiles, frame_record, refer, refer_all, valid_rectangle};
+use crate::media::{
+    RecordFile, RecordFiles, add_rest, frame_record, refer, refer_all, valid_rectangle,
+};
 use crate::media_files::with_files;
 
 /// The event a record proves.
@@ -44,13 +46,13 @@ pub enum RecordSource {
     Title(String),
 }
 
-/// The images of a record.
+/// An image of a record.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum RecordImages {
-    /// Files; those the tree has already are used again.
-    Files(Vec<RecordFile>),
-    /// Media objects of the tree.
-    Tree(Vec<Handle>),
+pub enum FormImage {
+    /// A file, used again when the tree has it already; a PDF is as many images as it has scans.
+    File(RecordFile),
+    /// A media object of the tree.
+    Tree(Handle),
 }
 
 /// A record to add.
@@ -66,8 +68,9 @@ pub struct RecordForm {
     /// A value of `Citation`, from very low to very high.
     pub confidence: i64,
     pub note: String,
-    pub images: RecordImages,
-    /// The parts of the images where the record of the person is, in percent, each with the place of its image: at most one for each.
+    /// In the order they are read.
+    pub images: Vec<FormImage>,
+    /// The parts of the images where the record of the person is, in percent, each with the place of its image. The first one of an image is the person's too; the next ones are the rest of a record that goes on over the page.
     pub frames: Vec<(usize, Rect)>,
 }
 
@@ -143,15 +146,14 @@ pub fn add(
                 text: tr("The link is not a web address."),
             });
         };
-        let media = match &form.images {
-            RecordImages::Files(files) => {
-                RecordFiles::of(db, &citation, files)?.write(db, trans)?
-            }
-            RecordImages::Tree(media) => media.clone(),
-        };
+        let media = write_images(db, &citation, &form.images, trans)?;
         refer_all(&mut citation, media.clone());
-        for (media, rect) in framed(&media, &form.frames) {
-            frame_record(&mut citation, media, valid_rectangle(Some(rect)));
+        let (first, rest) = framed(&media, &form.frames);
+        for (media, rect) in &first {
+            frame_record(&mut citation, media, Some(*rect));
+        }
+        for (media, rect) in rest {
+            add_rest(&mut citation, media, rect);
         }
         if !form.note.trim().is_empty() {
             let note = db.add_note(&mut Note::new(form.note.trim()), trans, true)?;
@@ -162,7 +164,7 @@ pub fn add(
         let citation = citation.handle.unwrap_or_default();
         event.add_citation(citation.clone());
         db.commit_event(&mut event, trans, None);
-        for (media, rect) in framed(&media, &form.frames) {
+        for (media, rect) in first {
             write_frame(db, &form.person, media, rect, trans)?;
         }
         Ok(Some(Added {
@@ -174,13 +176,42 @@ pub fn add(
     })
 }
 
-/// The images of a record that are framed, each with its frame.
-fn framed<'a>(
-    media: &'a [Handle],
-    frames: &'a [(usize, Rect)],
-) -> impl Iterator<Item = (&'a Handle, Rect)> {
-    let frames = frames.iter();
-    frames.filter_map(|(index, rect)| Some((media.get(*index)?, *rect)))
+/// Add the images that the tree has not: the media object of each, the scans of a PDF one by one. The files that follow each other are taken together, so that a file given twice is added once.
+fn write_images(
+    db: &mut DbGeneric,
+    citation: &Citation,
+    images: &[FormImage],
+    trans: &mut DbTxn,
+) -> Result<Vec<Handle>, SaveError> {
+    let mut media = Vec::new();
+    let mut files = Vec::new();
+    for image in images {
+        match image {
+            FormImage::File(file) => files.push(file.clone()),
+            FormImage::Tree(handle) => {
+                let before = std::mem::take(&mut files);
+                media.extend(RecordFiles::of(db, citation, &before)?.write(db, trans)?);
+                media.push(handle.clone());
+            }
+        }
+    }
+    media.extend(RecordFiles::of(db, citation, &files)?.write(db, trans)?);
+    Ok(media)
+}
+
+/// A media object and a frame on it.
+type Framed<'a> = (&'a Handle, Rect);
+
+/// The frames of a record on its images: the first one of each image, then those of the rest of the record. What is no part of an image, or on an image that is not there, is left out.
+fn framed<'a>(media: &'a [Handle], frames: &[(usize, Rect)]) -> (Vec<Framed<'a>>, Vec<Framed<'a>>) {
+    let (mut first, mut rest): (Vec<Framed<'a>>, Vec<Framed<'a>>) = Default::default();
+    for (index, rect) in frames {
+        if let (Some(media), Some(rect)) = (media.get(*index), valid_rectangle(Some(*rect))) {
+            let known = first.iter().any(|(m, _)| *m == media);
+            if known { &mut rest } else { &mut first }.push((media, rect));
+        }
+    }
+    (first, rest)
 }
 
 fn new_event(
@@ -245,9 +276,6 @@ fn write_frame(
     rect: Rect,
     trans: &mut DbTxn,
 ) -> Result<(), SaveError> {
-    let Some(rect) = valid_rectangle(Some(rect)) else {
-        return Ok(());
-    };
     let mut person = db.get_person_from_handle(person)?;
     let free = person
         .media_list_mut()

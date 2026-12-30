@@ -1,7 +1,9 @@
 //! What "Add a record" computes, without GPUI: the events of a person, the images of the tree, what an image already shows, the files to preview.
 
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+pub mod frames;
+pub mod given;
+
+use std::path::PathBuf;
 
 use saga_calc::ReadDb;
 use saga_db::generic::DbGeneric;
@@ -10,14 +12,10 @@ use saga_model::datebase::get_date;
 use saga_model::eventtype::EventType;
 use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::sagatype::SagaType;
-use saga_usecases::edit::SaveError;
 use saga_usecases::media::MediaPaths;
 use saga_usecases::record_form::{RecordEvent, events_of, last_source, suggested};
-use saga_usecases::record_image::{is_pdf, pdf_scans};
 use saga_usecases::transcription::records_on;
 
-use crate::failure::Failure;
-use crate::i18n::tr;
 use crate::media::document::Document;
 use crate::records::lines::{MediaLine, is_image, media_line};
 
@@ -41,19 +39,29 @@ pub struct Start {
     pub kind: Option<i32>,
 }
 
-/// The images of a record to add.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
-pub enum Images {
-    #[default]
-    None,
-    Files(Vec<PathBuf>),
-    /// Downloaded from the link of the record: its name and its bytes.
+/// An image of a record to add.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Image {
+    File(PathBuf),
+    /// A PDF, with how many scans it has: each is an image of the record.
+    Pdf(PathBuf, usize),
+    /// Downloaded from the link of the record, or a scan taken out of its PDF: its name and its bytes.
     Downloaded {
         name: String,
         bytes: Vec<u8>,
     },
-    /// Images of the tree.
-    Tree(Vec<Handle>),
+    /// An image of the tree.
+    Tree(Handle),
+}
+
+impl Image {
+    /// How many images of the record it is.
+    pub fn count(&self) -> usize {
+        match self {
+            Image::Pdf(_, scans) => *scans,
+            _ => 1,
+        }
+    }
 }
 
 /// An event a record may prove.
@@ -62,6 +70,8 @@ pub struct EventChoice {
     pub event: RecordEvent,
     /// The type of the event, a value of `EventType`.
     pub kind: i32,
+    /// The name of its type: "Birth".
+    pub name: String,
     pub label: String,
 }
 
@@ -76,10 +86,11 @@ pub fn event_choices(db: &DbGeneric, person: &str) -> Vec<EventChoice> {
             Some(EventChoice {
                 kind: event.get_type().value(),
                 label: if date.is_empty() {
-                    name
+                    name.clone()
                 } else {
                     format!("{name} · {date}")
                 },
+                name,
                 event: RecordEvent::Known(event.handle?),
             })
         })
@@ -98,7 +109,8 @@ pub fn event_choices(db: &DbGeneric, person: &str) -> Vec<EventChoice> {
             choices.push(EventChoice {
                 event: RecordEvent::New(kind),
                 kind,
-                label: tr("New: %s").replace("%s", &name),
+                label: format!("+ {name}"),
+                name,
             });
         }
     }
@@ -144,6 +156,7 @@ fn line(db: &dyn ReadDb, media: &str) -> Option<MediaLine> {
 /// What an image of the tree says of another record on it.
 #[derive(Debug, Clone, PartialEq, Eq, Default)]
 pub struct OnImage {
+    pub title: String,
     /// Its file, when it can be shown.
     pub file: Option<PathBuf>,
     /// The frames already on it, each with who it is about.
@@ -161,11 +174,12 @@ pub fn on_image(db: &DbGeneric, media: &str) -> OnImage {
     let Some(document) = Document::build(db, &MediaPaths::of(db), media) else {
         return OnImage::default();
     };
-    let people = document.people.iter();
+    let frames = document.frames().into_iter();
     OnImage {
         file: document.image_path().map(PathBuf::from),
-        frames: people.filter_map(|p| Some((p.rect?, p.label()))).collect(),
+        frames: frames.map(|frame| (frame.rect, frame.label)).collect(),
         cited,
+        title: document.title,
     }
 }
 
@@ -173,71 +187,4 @@ pub fn on_image(db: &DbGeneric, media: &str) -> OnImage {
 pub fn last_source_title(db: &DbGeneric) -> Option<String> {
     let source = last_source(db)?;
     Some(db.get_source_from_handle(&source).ok()?.title)
-}
-
-/// The files that show the images chosen: the scans of a PDF are written apart, and removed with this.
-#[derive(Debug, Default)]
-pub struct Preview {
-    pub files: Vec<PathBuf>,
-    made: Vec<PathBuf>,
-}
-
-impl Preview {
-    /// The files of the tree, or of the user, as they are.
-    pub fn of(files: Vec<PathBuf>) -> Self {
-        Preview {
-            files,
-            made: Vec::new(),
-        }
-    }
-
-    /// Write an image apart, to show it.
-    fn write(&mut self, extension: &str, bytes: &[u8]) -> Result<(), Failure> {
-        static FILES: AtomicU64 = AtomicU64::new(0);
-        let path = std::env::temp_dir().join(format!(
-            "saga-record-{}-{}.{extension}",
-            std::process::id(),
-            FILES.fetch_add(1, Ordering::Relaxed)
-        ));
-        self.made.push(path.clone());
-        std::fs::write(&path, bytes)?;
-        self.files.push(path);
-        Ok(())
-    }
-
-    /// An image downloaded.
-    pub fn downloaded(name: &str, bytes: &[u8]) -> Result<Self, Failure> {
-        let extension = Path::new(name).extension();
-        let extension = extension.map_or("jpg".into(), |e| e.to_string_lossy());
-        let mut preview = Preview::default();
-        preview.write(&extension, bytes)?;
-        Ok(preview)
-    }
-
-    /// The files chosen, with the scans of each PDF in its place.
-    pub fn chosen(files: &[PathBuf]) -> Result<Self, Failure> {
-        let mut preview = Preview::default();
-        for file in files {
-            if !is_pdf(file) {
-                preview.files.push(file.clone());
-                continue;
-            }
-            let scans = pdf_scans(file).map_err(|error| match error {
-                SaveError::Dialog { title, text } => Failure(format!("{title}. {text}")),
-                SaveError::Db(error) => error.into(),
-            })?;
-            for scan in scans {
-                preview.write(scan.extension, &scan.bytes)?;
-            }
-        }
-        Ok(preview)
-    }
-}
-
-impl Drop for Preview {
-    fn drop(&mut self) {
-        for file in &self.made {
-            let _ = std::fs::remove_file(file);
-        }
-    }
 }

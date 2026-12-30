@@ -28,9 +28,6 @@ const STEP: f64 = 1.4;
 /// The largest zoom, in screen pixels for one pixel of the image.
 const MAX_SCALE: f32 = selection::MAX_SCALE as f32;
 
-/// The frames of the other records of an image: grey.
-const OTHER: u32 = 0x56627a;
-
 /// What the images ask of the editor that shows them.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum PictureEvent {
@@ -70,8 +67,6 @@ pub struct RecordPicture {
     /// Whether they cover the editor.
     pub expanded: bool,
     pub black_and_white: bool,
-    /// The parts framed, one for each image.
-    areas: Vec<Option<Rect>>,
     /// The frames that have a name: the records of the images.
     marks: Vec<Mark>,
     /// Whether the next drag frames a part.
@@ -120,7 +115,6 @@ impl RecordPicture {
             wide: false,
             expanded: false,
             black_and_white: false,
-            areas: Vec::new(),
             marks: Vec::new(),
             framing: false,
             region: None,
@@ -144,7 +138,6 @@ impl RecordPicture {
         let same = files.get(index) == self.files.get(self.index);
         self.files = files;
         self.index = index;
-        self.areas.clear();
         if !same {
             self.load(cx);
         }
@@ -158,24 +151,6 @@ impl RecordPicture {
             self.load(cx);
             cx.notify();
         }
-    }
-
-    /// The parts framed, one for each image.
-    pub fn set_areas(&mut self, areas: Vec<Option<Rect>>, cx: &mut Context<Self>) {
-        self.areas = areas;
-        cx.notify();
-    }
-
-    /// The frames of the other records the first image shows, in grey, each with its name.
-    pub fn set_others(&mut self, others: Vec<(Rect, String)>, cx: &mut Context<Self>) {
-        let marks = others.into_iter().map(|(rect, label)| Mark {
-            image: 0,
-            rect,
-            label,
-            color: OTHER,
-            current: false,
-        });
-        self.set_marks(marks.collect(), cx);
     }
 
     /// The frames that have a name, or a colour of their own.
@@ -433,18 +408,6 @@ impl RecordPicture {
             );
         if let Some(image) = &self.image {
             let (drawn, frame) = (self.drawn(), self.frame.get().size);
-            let area = self.areas.get(self.index).copied().flatten().map(|r| {
-                let part = |percent: i32, of: Pixels| of * (percent as f32 / 100.);
-                div()
-                    .id("record-picture-area")
-                    .absolute()
-                    .left(part(r[0], drawn.width))
-                    .top(part(r[1], drawn.height))
-                    .w(part(r[2] - r[0], drawn.width))
-                    .h(part(r[3] - r[1], drawn.height))
-                    .border_2()
-                    .border_color(rgb(theme::ACCENT))
-            });
             let marks = self.marks.iter().filter(|mark| mark.image == self.index);
             let marks = marks.map(|mark| {
                 let r = mark.rect;
@@ -530,8 +493,7 @@ impl RecordPicture {
                                 .size_full()
                                 .object_fit(ObjectFit::Fill),
                         )
-                        .children(marks)
-                        .children(area),
+                        .children(marks),
                 )
                 .children(region)
                 .children(hint)

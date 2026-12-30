@@ -699,6 +699,18 @@ pub fn rest_of_record(citation: &Citation, media: &str) -> Vec<Rect> {
         .collect()
 }
 
+/// One more reference of a citation to an image, after those it has, for the rest of its record; whether it refers to the image at all.
+pub(crate) fn add_rest(citation: &mut Citation, media: &str, rect: Rect) -> bool {
+    let mut refs = citation.media_list.iter();
+    let Some(last) = refs.rposition(|r| r.r#ref.as_deref() == Some(media)) else {
+        return false;
+    };
+    let mut media_ref = refer(media.to_owned());
+    media_ref.set_rectangle(Some(rect));
+    citation.media_list_mut().insert(last + 1, media_ref);
+    true
+}
+
 /// Frame the rest of a record that goes on over the page of the same image, a Saga addition: one more reference of its citation to the image, after those it has. With `index`, the frame at that place of [`rest_of_record`] is drawn again, or taken away without a region. `None` when nothing changes.
 pub fn frame_rest(
     db: &mut DbGeneric,
@@ -721,14 +733,10 @@ pub fn frame_rest(
         (Some(place), None) => {
             owner.media_list_mut().remove(place);
         }
-        (None, Some(_)) => {
-            let mut refs = owner.media_list.iter();
-            let Some(last) = refs.rposition(|r| r.r#ref.as_deref() == Some(media)) else {
+        (None, Some(rect)) => {
+            if !add_rest(&mut owner, media, rect) {
                 return Ok(None);
-            };
-            let mut media_ref = refer(media.to_owned());
-            media_ref.set_rectangle(rect);
-            owner.media_list_mut().insert(last + 1, media_ref);
+            }
         }
         (None, None) => return Ok(None),
     }
