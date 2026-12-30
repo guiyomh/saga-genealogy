@@ -191,6 +191,8 @@ impl ListView {
                             cx.emit(ListEvent::View(handle.clone()));
                         } else if event.click_count() > 1 {
                             cx.emit(ListEvent::Open(key, handle.clone()));
+                        } else if key == ObjKey::Media {
+                            this.pick(&handle, cx);
                         } else {
                             this.select(&handle, cx);
                         }

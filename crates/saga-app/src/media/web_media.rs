@@ -104,7 +104,10 @@ pub(crate) fn fetch(
     }
     match request(url) {
         Ok(bytes) => match remote_media::store(thumb_dir, url, &bytes) {
-            Ok(copy) => (Outcome::Downloaded, Ok(copy)),
+            Ok(copy) => {
+                remote_media::remember(url, None);
+                (Outcome::Downloaded, Ok(copy))
+            }
             Err(error) => (Outcome::Failed, Err(error)),
         },
         Err(error) => {
@@ -113,6 +116,7 @@ pub(crate) fn fetch(
                 ImageError::SlowDown(after) => Outcome::SlowDown(after.map(Duration::from_secs)),
                 _ => Outcome::Failed,
             };
+            remote_media::remember(url, Some(remote_media::Unreceived::of(&error)));
             (outcome, Err(error_text(&error).into()))
         }
     }

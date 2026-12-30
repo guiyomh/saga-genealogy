@@ -85,10 +85,16 @@ Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
    - ou **Choisir dans l'arbre** une image que vous avez déjà ;
    - ou continuez **Sans image**, avec la source seulement.
 3. Tracez un cadre autour de l'acte sur l'image. Vous pouvez aussi le faire plus tard.
-4. Vérifiez la source que Saga propose, puis la page ou la vue et le numéro de l'acte. **Plus de détails** ouvre les autres champs.
+4. Sur la carte à droite, vérifiez la source que Saga propose, puis la page ou la vue et le numéro de l'acte. **Plus de détails** ouvre les autres champs.
 5. Cliquez sur **Enregistrer**. **Annuler**, dans le message qui s'affiche, défait le tout.
 
-**Plusieurs actes sur la même vue ?** Cliquez sur **Enregistrer, puis un autre acte de cette vue**, ou plus tard sur **Autre acte sur cette vue** en ouvrant l'image. L'image, la source et la page restent : vous indiquez pour qui est l'acte, son évènement, son numéro et son cadre. Les actes déjà encadrés sont en gris.
+![Un acte sur deux images](../images/fr/add-record.webp)
+
+La carte est celle que vous retrouverez à côté de l'image. **Ajouter le lien** garde l'adresse de l'acte, que **Ouvrir l'acte** ouvre ensuite dans votre navigateur.
+
+**L'acte est sur plusieurs images ?** Donnez-les ensemble, ou ajoutez la suivante avec **Ajouter une image**, ou en la déposant sur la carte. Cliquez sur une image « à encadrer », sur la carte ou sous la vue, et tracez : chaque image garde son cadre. **Prolonger le cadre sur une autre page** passe à l'image suivante qui n'a pas de cadre ; quand elles en ont toutes un, vous tracez un second cadre sur celle que vous voyez. **Retirer l'image** enlève celle que vous voyez, avec son cadre.
+
+**Plusieurs actes sur la même vue ?** Cliquez sur **Enregistrer, puis un autre acte de cette vue**, ou plus tard sur **Autre acte sur cette vue** en ouvrant l'image. L'image, la source et la page restent : vous indiquez pour qui est l'acte, son évènement, son numéro et son cadre. Les actes déjà encadrés sont en gris, avec leur nom, et le nouveau en orange.
 
 **La même image n'est pas ajoutée deux fois.** Saga compare le contenu des fichiers, même s'ils ont un autre nom ou sont dans un autre dossier. Quand l'image est déjà dans l'arbre, il la réutilise et vous le dit. Deux scans différents du même acte restent deux images.
 
@@ -139,7 +145,9 @@ Vérifiez les conditions de réutilisation de chaque service d'archives avant de
 
 ## Récupérer les images restées sur le web
 
-Un arbre importé peut contenir des médias qui ne sont que des adresses web. Dans **Media**, **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses. Ce bouton n'apparaît que s'il y a des images à récupérer.
+Un arbre importé peut contenir des médias qui ne sont que des adresses web. Quand il y en a, un bandeau de **Media** dit combien. **Télécharger les images web** les enregistre sur votre ordinateur, avec les mêmes pauses, et **Voir lesquelles** n'affiche que celles-là (c'est le filtre **À récupérer**).
+
+Si un site refuse une image, sa vignette le dit. Cliquez dessus, puis, dans le panneau de droite, sur **Ouvrir la page web** : enregistrez l'image depuis votre navigateur, cliquez sur **Modifier** et choisissez ce fichier. Il prend la place de l'adresse.
 
 ## Récupérer les personnes et les images de Geneanet
 
@@ -195,9 +203,25 @@ Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même
 - **À un mariage ou à une autre union** : sur la fiche de l'un des conjoints, sur la ligne de l'union, cliquez sur **+ Acte**, ou, si elle a déjà une source, sur le crayon puis sur **+ Image**. L'image apparaît sur les deux fiches.
 - **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.
 
+## Retrouver un média
+
 ![Les médias de l'arbre](../images/fr/media.webp)
 
-Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
+Dans **Media**, chaque image porte le nom de la personne, de l'acte ou du lieu qu'elle montre, avec l'année.
+
+- **Les filtres** gardent les photos, les actes, les autres documents, les images à récupérer, celles qui ne sont rattachées à rien ou dont le fichier est introuvable. **À récupérer**, **Non rattachés** et **Fichier introuvable** n'apparaissent que s'il y en a.
+- **Étiquettes** ne montre que les médias qui ont au moins une des étiquettes cochées, ou ceux qui n'en ont pas.
+- **Classer par** les regroupe par nom de famille, par année ou par date d'ajout.
+
+Cliquez sur une image : le panneau de droite la montre en plus grand, avec ses étiquettes, à changer sur place, et ce qu'elle illustre, en liens. Ses boutons :
+
+- **Afficher dans le Finder** (**Afficher dans l'Explorateur** sous Windows) montre le fichier dans son dossier.
+- **Ouvrir la page des archives** ou **Ouvrir la page web** ouvre dans votre navigateur la page d'où vient l'image.
+- **Voir en grand** ouvre la visionneuse. Ses flèches passent à l'image suivante parmi celles que l'écran affiche.
+
+**Pour plusieurs médias à la fois**, cochez-les : vous les étiquetez, les affichez dans leur dossier ou les supprimez ensemble. **Annuler** revient en arrière en une fois.
+
+Les images d'actes liées aux évènements d'une personne apparaissent sur sa fiche, dans le groupe **Actes**. Dans **Media**, sous **Étiquettes**, **Étiqueter les images d'actes** leur donne l'étiquette « Acte », pour les distinguer des photos.
 
 Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : les actes ou la source, les personnes encadrées, la transcription, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
 

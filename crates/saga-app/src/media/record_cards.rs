@@ -17,6 +17,7 @@ use saga_usecases::edit::RecordFields;
 
 use crate::i18n::tr;
 use crate::media::document::{DocCitation, DocFrame, DocRecord, Document, RecordPart};
+use crate::media::record_card::{FRAME, OTHER_FRAME};
 use crate::ui::form::{text_input, value};
 use crate::ui::theme;
 
@@ -51,11 +52,6 @@ pub(crate) enum CardsEvent {
     Another,
     EditNote(Handle),
 }
-
-/// The frame of a person on the picture, or of the record whose card is open: an orange that shows on white paper as on the black edge of a scan.
-const FRAME: u32 = 0xd9480f;
-/// The frames of the other records: slate.
-const OTHER_FRAME: u32 = 0x4f5f73;
 
 /// A frame to draw on an image.
 #[derive(Debug, Clone, PartialEq, Eq)]

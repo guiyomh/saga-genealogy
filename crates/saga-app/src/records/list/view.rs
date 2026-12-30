@@ -9,6 +9,8 @@ mod detail;
 mod grid;
 mod header;
 mod map;
+mod media_bar;
+mod media_panel;
 mod places;
 mod rules;
 mod table;
@@ -30,6 +32,8 @@ use crate::places::osm_map::TileId;
 use crate::places::{osm_map, place_map};
 use crate::records::list::model::{Detail, ListModel, NewAction, Row};
 use crate::records::list::state::ListState;
+use crate::records::list::view::media_bar::MediaControls;
+use crate::ui::form::link;
 use crate::ui::{empty_state, fonts, theme};
 
 // ---- Detail helpers ------------------------------------------------------
@@ -61,6 +65,18 @@ pub enum ListEvent {
     DownloadImages,
     /// Download the images of the media at a URL into the media folder (`crate::media::web_media`).
     DownloadWebImages,
+    /// Download the image of this media, as "Download the web images" does.
+    DownloadWebImage(Handle),
+    /// Show the files of these media in the file manager of the system.
+    ShowFiles(Vec<Handle>),
+    /// Set the tag of this name on these media, or take it off them (`saga_usecases::tag_media`).
+    TagMedia {
+        media: Vec<Handle>,
+        name: String,
+        on: bool,
+    },
+    /// Delete these media, after one question (`saga_usecases::delete::delete_media_question`).
+    DeleteMedia(Vec<Handle>),
     /// Give the tag "Record" to the media of records without it (`saga_usecases::record_image::tag_records`).
     TagRecords,
     /// Stop the batch of images after the one under way.
@@ -103,6 +119,8 @@ pub struct ListView {
     pub number_open: bool,
     /// "Details" of a citation's panel is open; it stays so from one citation to the next.
     pub details_open: bool,
+    /// What the media screen has open: its menus, its tags.
+    media: MediaControls,
     /// The tree can be written: "+ New", Edit and Delete are shown.
     writable: bool,
     /// The rows were loaded since the tree last changed.
@@ -142,7 +160,7 @@ impl EventEmitter<ListEvent> for ListView {}
 
 impl ListView {
     pub fn new(model: Box<dyn ListModel>, window: &mut Window, cx: &mut Context<Self>) -> Self {
-        let filter = cx.new(|cx| InputState::new(window, cx).placeholder(tr("Filter")));
+        let filter = cx.new(|cx| InputState::new(window, cx).placeholder(model.placeholder()));
         cx.subscribe_in(&filter, window, |this, state, event: &InputEvent, _, cx| {
             if let InputEvent::Change = event {
                 let text = state.read(cx).value().to_string();
@@ -178,6 +196,7 @@ impl ListView {
         )
         .detach();
         ListView {
+            media: MediaControls::new(window, cx),
             model,
             number_input,
             number_open: false,
@@ -241,6 +260,7 @@ impl ListView {
             self.state.rows = rows;
             self.state.hierarchy = self.model.hierarchy();
             self.state.checks_alone = self.model.checks_alone();
+            self.sync_media();
             self.map_places = self.model.map_places(db);
             self.load_migrations(db, cx);
             self.loaded = true;
@@ -300,6 +320,9 @@ impl ListView {
 
     /// Count what can be done with the rows ticked: the images a batch would download, or the places to merge or delete.
     pub fn count_checked(&mut self, db: &DbGeneric) {
+        if self.model.key() == ObjKey::Media {
+            return;
+        }
         if self.model.key() == ObjKey::Place {
             let handles = self.checked_handles();
             self.places_choice = saga_usecases::places::Choice::of(db, &handles);
@@ -341,6 +364,7 @@ impl ListView {
     pub fn select(&mut self, handle: &str, cx: &mut Context<Self>) {
         self.selected = Some(handle.to_owned());
         self.number_open = false;
+        self.media.tagging = false;
         cx.emit(ListEvent::Selected(self.row_key(handle), handle.to_owned()));
         cx.notify();
     }
@@ -380,10 +404,32 @@ impl ListView {
         cx.notify();
     }
 
+    /// Show every row again.
+    fn remove_filters(&mut self, window: &mut Window, cx: &mut Context<Self>) {
+        self.filter
+            .update(cx, |state, cx| state.set_value("", window, cx));
+        self.state.text.clear();
+        self.state.tags.clear();
+        self.state.set_filter(0);
+        if !self.rules.is_empty() {
+            self.rules.clear();
+            self.rules_dirty = true;
+            cx.emit(ListEvent::Reload);
+        }
+        cx.notify();
+    }
+
     /// Show another tab: its rows are loaded by the next `load`; the rules, which are the fields of another sidebar filter, are dropped.
     pub fn set_tab(&mut self, tab: usize, cx: &mut Context<Self>) {
         self.model.set_tab(tab);
-        self.state = ListState::default();
+        let before = std::mem::take(&mut self.state);
+        if self.model.key() == ObjKey::Media {
+            // The same media, drawn otherwise: what is chosen stays.
+            self.state.filter = before.filter;
+            self.state.text = before.text;
+            self.state.tags = before.tags;
+            self.state.checked = before.checked;
+        }
         self.images_ready = 0;
         self.selected = None;
         self.detail = None;
@@ -500,6 +546,9 @@ impl Render for ListView {
                             .text_color(rgb(theme::MUTED))
                             .child(tr("Nothing in this list matches the filter.")),
                     )
+                    .child(link("list-show-all", tr("Remove the filters")).on_click(
+                        cx.listener(|this, _, window, cx| this.remove_filters(window, cx)),
+                    ))
                     .into_any_element()
             } else if grid {
                 self.render_grid(window, cx).into_any_element()
@@ -515,6 +564,7 @@ impl Render for ListView {
                 .child(self.render_header(cx))
                 .children(self.batch.as_ref().map(|b| self.render_batch(b, cx)))
                 .children(self.render_alike_line(cx))
+                .children(self.render_web_band(cx))
                 .child(content)
                 // Under the rows: over them, it would move them away from the pointer at the first tick.
                 .children(self.render_places_bar(cx))

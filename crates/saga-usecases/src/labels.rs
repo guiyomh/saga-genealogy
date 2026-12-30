@@ -99,27 +99,31 @@ pub fn people_names(people: &[(String, String)]) -> String {
         .join(&format!(" {} ", crate::i18n::tr("and")))
 }
 
+/// "Birth of Jean Martin".
+pub fn event_of(event: &str, people: &str) -> String {
+    // French elides: "Naissance d'Anne".
+    let vowel = people
+        .chars()
+        .next()
+        .is_some_and(|c| "aàâäeéèêëiîïoôöuùûüyh".contains(c.to_lowercase().next().unwrap_or(c)));
+    let elided = "%(event)s of %(people)s (before a vowel)";
+    let text = crate::i18n::tr(elided);
+    let text = if vowel && text != elided {
+        text
+    } else {
+        crate::i18n::tr("%(event)s of %(people)s")
+    };
+    text.replace("%(event)s", event)
+        .replace("%(people)s", people)
+}
+
 /// What a record is about, from what uses its citation: "Birth of Jean Martin", the people alone when no event uses it, `None` when nothing names a person. "+2" counts the other events and people it proves.
 pub fn record_title(subjects: &[Subject]) -> Option<String> {
     let named: Vec<&Subject> = subjects.iter().filter(|s| !s.people.is_empty()).collect();
     let first = named.first()?;
     let people = people_names(&first.people);
     let title = match &first.event {
-        Some((_, event, _)) => {
-            // French elides: "Naissance d'Anne".
-            let vowel = people.chars().next().is_some_and(|c| {
-                "aàâäeéèêëiîïoôöuùûüyh".contains(c.to_lowercase().next().unwrap_or(c))
-            });
-            let elided = "%(event)s of %(people)s (before a vowel)";
-            let text = crate::i18n::tr(elided);
-            let text = if vowel && text != elided {
-                text
-            } else {
-                crate::i18n::tr("%(event)s of %(people)s")
-            };
-            text.replace("%(event)s", event)
-                .replace("%(people)s", &people)
-        }
+        Some((_, event, _)) => event_of(event, &people),
         None => people,
     };
     let more = named[1..]

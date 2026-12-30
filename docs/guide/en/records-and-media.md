@@ -85,10 +85,16 @@ One screen is enough for the source, the image, the frame, the page and the numb
    - or **Choose in the tree** an image you have already;
    - or go on **Without an image**, with the source only.
 3. Draw a frame around the record on the image. You can also do it later.
-4. Check the source Saga proposes, then the page or view and the number of the record. **More details** opens the other fields.
+4. On the card at the right, check the source Saga proposes, then the page or view and the number of the record. **More details** opens the other fields.
 5. Click **Save**. **Undo**, in the message that appears, takes it all back.
 
-**Several records on the same view?** Click **Save, then another record of this view**, or later **Another record on this view** when you open the image. The image, the source and the page stay: you say whom the record is for, its event, its number and its frame. The records already framed are in grey.
+![A record over two images](../images/en/add-record.webp)
+
+The card is the one you will find beside the image. **Add the link** keeps the address of the record, which **Open record** then opens in your browser.
+
+**Is the record on several images?** Give them together, or add the next one with **Add an image**, or by dropping it on the card. Click an image "to be framed", on the card or under the view, and draw: each image keeps its frame. **Extend the frame to another page** goes to the next image without a frame; when they all have one, you draw a second frame on the one you see. **Take off the image** removes the one you see, with its frame.
+
+**Several records on the same view?** Click **Save, then another record of this view**, or later **Another record on this view** when you open the image. The image, the source and the page stay: you say whom the record is for, its event, its number and its frame. The records already framed are in grey, with their name, and the new one in orange.
 
 **The same image is not added twice.** Saga compares what the files hold, even when they have another name or are in another folder. When the image is in the tree already, it uses it again and tells you. Two different scans of one record remain two images.
 
@@ -139,7 +145,9 @@ Check each archive's conditions of reuse before you publish an image.
 
 ## Fetch the images still on the web
 
-An imported tree may hold media that are only web addresses. In **Media**, **Download the web images** saves them on your computer, with the same pauses. The button only appears when there are images to fetch.
+An imported tree may hold media that are only web addresses. When there are some, a band in **Media** says how many. **Download the web images** saves them on your computer, with the same pauses, and **See which** shows only those (it is the filter **To fetch**).
+
+If a site refuses an image, its thumbnail says so. Click it, then, in the panel on the right, click **Open the web page**: save the image from your browser, click **Edit** and choose that file. It takes the place of the address.
 
 ## Take people and images from Geneanet
 
@@ -195,9 +203,25 @@ Open **Tools**, then **Compare with another tree**, and choose the same file. Sa
 - **To a marriage or another union**: on the sheet of either spouse, on the line of the union, click **+ Record**, or the pencil when it has a source already, then **+ Image**. The image appears on both sheets.
 - **To the tree**: in **Media**, click **+ Add files**. You attach them afterwards.
 
+## Finding a media
+
 ![The media of the tree](../images/en/media.webp)
 
-The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
+In **Media**, each image has the name of the person, the record or the place it shows, with the year.
+
+- **The filters** keep the photos, the records, the other documents, the images to fetch, those attached to nothing or whose file is not found. **To fetch**, **Not attached** and **File not found** only appear when there are some.
+- **Tags** shows only the media that have at least one of the tags ticked, or those that have none.
+- **Order by** groups them by family name, by year or by date added.
+
+Click an image: the panel on the right shows it larger, with its tags, which you change on the spot, and what it illustrates, as links. Its buttons:
+
+- **Show in Finder** (**Show in Explorer** on Windows) shows the file in its folder.
+- **Open the archive's page** or **Open the web page** opens in your browser the page the image comes from.
+- **View large** opens the viewer. Its arrows go to the next image among those the screen shows.
+
+**For several media at once**, tick them: you tag them, show them in their folder or delete them together. **Undo** takes it all back in one go.
+
+The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, under **Tags**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
 
 An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the records or the source, the people framed, the transcription, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
 

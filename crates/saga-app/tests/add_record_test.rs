@@ -8,7 +8,7 @@ use std::sync::Arc;
 use common::{TempDir, example_saga};
 use gpui::{AppContext, Entity, Modifiers, TestAppContext, VisualTestContext};
 use image::{Rgb, RgbImage};
-use saga_app::media::add_record::model::Images;
+use saga_app::media::add_record::model::Image;
 use saga_app::media::add_record::view::{AddRecord, Step};
 use saga_app::media::document::Document;
 use saga_app::media::document_view::{DocumentEvent, DocumentView, DrawTarget};
@@ -27,7 +27,7 @@ use saga_model::mediabase::MediaBase;
 use saga_model::src::Source;
 use saga_usecases::edit;
 use saga_usecases::media::{MediaPaths, RecordFile, add_citation_files, save_region};
-use saga_usecases::record_form::{RecordEvent, RecordForm, RecordImages, RecordSource, add};
+use saga_usecases::record_form::{FormImage, RecordEvent, RecordForm, RecordSource, add};
 use saga_usecases::transcription::{Holder, keep, of_citation, records_on, transcript};
 
 fn image_file(dir: &TempDir, name: &str, width: u32) -> PathBuf {
@@ -176,7 +176,7 @@ async fn two_records_of_one_view(cx: &mut TestAppContext) {
     // The next record: the same image, source and page; the person, the event and the number are asked.
     let view = screen(&workspace, &cx);
     view.update_in(&mut cx, |v, window, cx| {
-        assert_eq!(v.images, Images::Tree(vec![image.clone()]));
+        assert_eq!(v.given(), [Image::Tree(image.clone())]);
         assert_eq!(v.person, None);
         let (source, place, number) = v.fields(cx);
         assert_eq!(source, "Register of Valbrune, births");
@@ -237,8 +237,8 @@ async fn an_image_of_the_tree_is_recognised(cx: &mut TestAppContext) {
     let view = screen(&workspace, &cx);
     view.update_in(&mut cx, |v, window, cx| {
         v.choose_files(vec![copy.clone()], window, cx);
-        assert!(v.reused);
-        assert!(matches!(v.images, Images::Tree(_)));
+        assert!(v.reused());
+        assert!(matches!(v.given()[..], [Image::Tree(_)]));
         let (title, place, number) = v.fields(cx);
         assert_eq!(
             (title, place.as_str(), number.as_str()),
@@ -288,7 +288,8 @@ async fn a_record_from_its_link(cx: &mut TestAppContext) {
             assert_eq!(v.link.as_deref(), Some(LINK));
             assert!(!v.fields(cx).0.is_empty());
             assert_eq!(v.notice.is_some(), !comes);
-            assert_eq!(matches!(v.images, Images::Downloaded { .. }), comes);
+            let downloaded = matches!(v.given()[..], [Image::Downloaded { .. }]);
+            assert_eq!(downloaded, comes);
         });
     }
     click("add-record-save", &mut cx);
@@ -426,7 +427,7 @@ async fn the_records_of_an_image(cx: &mut TestAppContext) {
     view.update(&mut cx, |v, cx| v.leave(DocumentEvent::AnotherRecord, cx));
     cx.run_until_parked();
     screen(&workspace, &cx).read_with(&cx, |v, cx| {
-        assert_eq!(v.images, Images::Tree(vec![image.clone()]));
+        assert_eq!(v.given(), [Image::Tree(image.clone())]);
         let (source, place, number) = v.fields(cx);
         assert!(!source.is_empty());
         assert_eq!((place.as_str(), number.as_str()), ("page 3", ""));
@@ -693,15 +694,15 @@ fn two_records_of_one_person() {
         page: "page 3, record no. 8".to_owned(),
         confidence: Citation::CONF_NORMAL,
         note: String::new(),
-        images: RecordImages::Files(vec![RecordFile::Chosen(file)]),
-        frame: Some((0, [50, 0, 100, 30])),
+        images: vec![FormImage::File(RecordFile::Chosen(file))],
+        frames: vec![(0, [50, 0, 100, 30])],
     };
     let first = add(&mut db, &form, &Wording::default()).unwrap().unwrap();
     let image = first.media[0].clone();
-    form.images = RecordImages::Tree(first.media);
+    form.images = first.media.into_iter().map(FormImage::Tree).collect();
     form.event = RecordEvent::New(EventType::BAPTISM);
     form.page = "page 3, record no. 3".to_owned();
-    form.frame = Some((0, [0, 40, 50, 60]));
+    form.frames = vec![(0, [0, 40, 50, 60])];
     let second = add(&mut db, &form, &Wording::default()).unwrap().unwrap();
     let frame = |db: &DbGeneric, record: &str| {
         let document = Document::build(db, &MediaPaths::of(db), &image).unwrap();
@@ -717,6 +718,205 @@ fn two_records_of_one_person() {
     save_region(&mut db, &person, &image, Some(index), Some(wider), None).unwrap();
     assert_eq!(frame(&db, &second.citation), (index, wider));
     assert_eq!(frame(&db, &first.citation).1, [50, 0, 100, 30]);
+}
+
+/// A record over two images has a frame on each: framing the second one leaves the first, before the record is saved and after.
+#[gpui::test]
+async fn a_record_is_framed_on_each_of_its_images(cx: &mut TestAppContext) {
+    let dir = TempDir::new("two-frames");
+    let files = [("one.png", 200), ("two.png", 210)].map(|(n, w)| image_file(&dir, n, w));
+    let mut wedding = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| {
+        // A wedding both spouses are in, as the record of a union.
+        let family = db.iter_families().filter_map(Result::ok).find_map(|f| {
+            let spouse = f.father_handle.clone()?;
+            f.mother_handle.as_ref()?;
+            let (event, _) = saga_usecases::record_form::events_of(db, &spouse)
+                .into_iter()
+                .find(|(_, of)| of.as_ref() == f.handle.as_ref())?;
+            Some((spouse, event.handle?))
+        });
+        wedding = family;
+    })
+    .await;
+    let (spouse, event) = wedding.expect("a union with an event");
+    let (first, second) = ([50, 60, 100, 95], [0, 5, 45, 25]);
+    let add = |frames: &[(usize, [i32; 4])], cx: &mut VisualTestContext| {
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.add_record(&spouse, &event, window, cx)
+        });
+        cx.run_until_parked();
+        let view = screen(&workspace, cx);
+        view.update_in(cx, |v, window, cx| {
+            v.choose_files(files.to_vec(), window, cx);
+            v.type_fields(
+                Some("Register of Valbrune"),
+                "views 5 and 6",
+                "8",
+                window,
+                cx,
+            );
+        });
+        let picture = view.read_with(cx, |v, _| v.picture.clone());
+        for (index, rect) in frames {
+            click(["add-record-view-0", "add-record-view-1"][*index], cx);
+            if !picture.read_with(cx, |p, _| p.is_framing()) {
+                click("add-record-frame", cx);
+            }
+            picture.update(cx, |p, cx| {
+                assert_eq!(p.index(), *index);
+                p.stop_framing(cx);
+                cx.emit(PictureEvent::Framed(*index, *rect));
+            });
+            cx.run_until_parked();
+        }
+        click("add-record-save", cx);
+        with_db(&workspace, cx, |db| citations(db, &event).pop().unwrap())
+    };
+    let framed = |record: &Citation, cx: &VisualTestContext| {
+        with_db(&workspace, cx, |db| {
+            let record = db.get_citation_from_handle(record.handle.as_ref().unwrap());
+            let record = record.unwrap();
+            let images: Vec<_> = record
+                .media_list
+                .iter()
+                .map(|r| r.r#ref.clone().unwrap())
+                .collect();
+            let shown = images.iter().map(|image| {
+                let document = Document::build(db, &MediaPaths::of(db), image).unwrap();
+                let at = document.records().next().unwrap().0;
+                document.frames_of(at)
+            });
+            (images.clone(), shown.collect::<Vec<_>>())
+        })
+    };
+
+    let record = add(&[(0, first), (1, second)], &mut cx);
+    assert_eq!(framed(&record, &cx).1, [vec![first], vec![second]]);
+    click("record-toast-undo", &mut cx);
+
+    // Only the first one is framed: the second one is, later, from its card beside the image.
+    let record = add(&[(0, first)], &mut cx);
+    let (images, frames) = framed(&record, &cx);
+    assert_eq!(frames, [vec![first], vec![]]);
+    viewer(&workspace, &images[0], &mut cx);
+    click("document-part-0-1", &mut cx);
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    view.read_with(&cx, |v, _| assert_eq!(v.document.handle, images[1]));
+    click("document-record-frame-0", &mut cx);
+    view.update(&mut cx, |v, cx| v.drag_percent((0, 5), (45, 25), cx));
+    cx.run_until_parked();
+    assert_eq!(framed(&record, &cx).1, [vec![first], vec![second]]);
+}
+
+/// The card of the record being added is that of a saved one: whom and what it is about, its images, and its actions. An image is added after the others, the frame is extended to the next one without a frame, then on the same image, and an image taken off goes with its frames.
+#[gpui::test]
+async fn the_card_of_a_record_being_added(cx: &mut TestAppContext) {
+    let dir = TempDir::new("add-record-card");
+    let [one, two, three] = [("one.png", 200), ("two.png", 210), ("three.png", 220)]
+        .map(|(n, w)| image_file(&dir, n, w));
+    let (workspace, mut cx) = open(cx, &dir, |_| {}).await;
+    let [(person, birth), _] = with_db(&workspace, &cx, people);
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.add_record(&person, &birth, window, cx)
+    });
+    cx.run_until_parked();
+    let view = screen(&workspace, &cx);
+    let give = |file: &Path, cx: &mut VisualTestContext| {
+        view.update_in(cx, |v, window, cx| {
+            v.choose_files(vec![file.to_owned()], window, cx);
+        });
+        cx.run_until_parked();
+    };
+    let picture = view.read_with(&cx, |v, _| v.picture.clone());
+    let state = |cx: &VisualTestContext| picture.read_with(cx, |p, _| (p.index(), p.is_framing()));
+    let draw = |rect: [i32; 4], cx: &mut VisualTestContext| {
+        picture.update(cx, |p, cx| {
+            assert!(p.stop_framing(cx), "a frame is being drawn");
+            cx.emit(PictureEvent::Framed(p.index(), rect));
+        });
+        cx.run_until_parked();
+    };
+    let frames = |cx: &VisualTestContext| view.read_with(cx, |v, _| v.frames.all());
+    let (a, b, c) = ([50, 60, 100, 95], [0, 5, 45, 25], [0, 30, 45, 40]);
+
+    give(&one, &mut cx);
+    assert!(cx.debug_bounds("add-record-view-0").is_none());
+    assert_eq!(state(&cx), (0, true));
+    // Nothing to extend yet; giving up leaves the image as it was.
+    assert!(cx.debug_bounds("add-record-extend").is_none());
+    click("add-record-stop", &mut cx);
+    assert_eq!(state(&cx), (0, false));
+    click("add-record-frame", &mut cx);
+    draw(a, &mut cx);
+
+    // The second image comes after the first one, which keeps its frame, and is ready to be framed. The same file again changes nothing.
+    give(&two, &mut cx);
+    assert_eq!(state(&cx), (1, true));
+    give(&two, &mut cx);
+    assert_eq!(view.read_with(&cx, |v, _| v.given().len()), 2);
+    // A click on the line of the first one shows it, without drawing.
+    click("add-record-part-0", &mut cx);
+    assert_eq!(state(&cx), (0, false));
+    click("add-record-extend", &mut cx);
+    assert_eq!(state(&cx), (1, true));
+    draw(b, &mut cx);
+    assert_eq!(frames(&cx), [(0, a), (1, b)]);
+
+    // Every image is framed: the record goes on over the page shown.
+    click("add-record-extend", &mut cx);
+    assert_eq!(state(&cx), (1, true));
+    draw(c, &mut cx);
+    assert_eq!(frames(&cx), [(0, a), (1, b), (1, c)]);
+    // The frame drawn last is the current one: it is drawn again.
+    let c = [0, 30, 45, 45];
+    click("add-record-frame", &mut cx);
+    draw(c, &mut cx);
+    assert_eq!(frames(&cx), [(0, a), (1, b), (1, c)]);
+    // It can be taken away alone.
+    click("add-record-unframe-2", &mut cx);
+    assert_eq!(frames(&cx), [(0, a), (1, b)]);
+    click("add-record-extend", &mut cx);
+    draw(c, &mut cx);
+
+    // An image added by mistake is taken off, the others stay.
+    give(&three, &mut cx);
+    draw(a, &mut cx);
+    click("add-record-part-0", &mut cx);
+    give(&three, &mut cx);
+    click("add-record-view-2", &mut cx);
+    click("add-record-take-off", &mut cx);
+    assert_eq!(view.read_with(&cx, |v, _| v.given().len()), 2);
+    assert_eq!(frames(&cx), [(0, a), (1, b), (1, c)]);
+
+    // The link is given on the card: what is no address is refused there.
+    let address = "https://archives.example.org/register/12";
+    click("add-record-add-link", &mut cx);
+    for link in ["view 12", address] {
+        view.update_in(&mut cx, |v, window, cx| {
+            v.write_link(link, window, cx);
+            v.add_link(cx);
+            assert_eq!(v.error.is_none(), link == address);
+        });
+    }
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("add-record-add-link").is_none());
+    click("add-record-open", &mut cx);
+    assert_eq!(cx.opened_url().as_deref(), Some(address));
+
+    click("add-record-save", &mut cx);
+    with_db(&workspace, &cx, |db| {
+        let record = citations(db, &birth).pop().expect("the record");
+        let areas: Vec<_> = record.media_list.iter().map(|r| r.rect).collect();
+        assert_eq!(areas, [Some(a), Some(b), Some(c)]);
+        assert_eq!(record.media_list[1].r#ref, record.media_list[2].r#ref);
+        assert_eq!(saga_usecases::citation_links::of(db, &record), [address]);
+        // The person has each image once.
+        let person = db.get_person_from_handle(&person).unwrap();
+        let images = person.get_media_list().iter();
+        let own = images.filter(|r| r.r#ref == record.media_list[1].r#ref);
+        assert_eq!(own.count(), 1);
+    });
 }
 
 /// An image put by mistake on the source that names someone else's tree: that source is not a record of the image, does not take the frame, and the image is taken off it in one click.

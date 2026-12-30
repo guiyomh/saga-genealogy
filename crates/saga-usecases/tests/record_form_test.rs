@@ -14,14 +14,14 @@ use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{RecordFields, save_records};
 use saga_usecases::media::RecordFile;
 use saga_usecases::record_form::{
-    RecordEvent, RecordForm, RecordImages, RecordSource, add, events_of, last_source, suggested,
+    FormImage, RecordEvent, RecordForm, RecordSource, add, events_of, last_source, suggested,
 };
 
 fn form(
     person: &str,
     event: RecordEvent,
     source: RecordSource,
-    images: RecordImages,
+    images: Vec<FormImage>,
 ) -> RecordForm {
     RecordForm {
         person: person.to_owned(),
@@ -32,7 +32,7 @@ fn form(
         confidence: Citation::CONF_NORMAL,
         note: String::new(),
         images,
-        frame: None,
+        frames: Vec::new(),
     }
 }
 
@@ -70,11 +70,11 @@ fn a_record_is_added_at_once_and_another_on_its_image() {
         )
     };
     let before = count(&db);
-    let images = RecordImages::Files(vec![RecordFile::Chosen(file.clone())]);
+    let images = vec![FormImage::File(RecordFile::Chosen(file.clone()))];
     let source = RecordSource::Title("Register of Valbrune".to_owned());
     let mut first = form(&one, RecordEvent::Known(birth.clone()), source, images);
     first.note = "Read with care".to_owned();
-    first.frame = Some((0, [10, 20, 60, 50]));
+    first.frames = vec![(0, [10, 20, 60, 50])];
     let added = add(&mut db, &first, &Wording::default()).unwrap().unwrap();
     assert_eq!(
         count(&db),
@@ -101,13 +101,13 @@ fn a_record_is_added_at_once_and_another_on_its_image() {
     let copy = dir.file("downloaded again.jpg");
     std::fs::copy(&file, &copy).unwrap();
     for images in [
-        RecordImages::Tree(vec![media.clone()]),
-        RecordImages::Files(vec![RecordFile::Chosen(copy)]),
+        vec![FormImage::Tree(media.clone())],
+        vec![FormImage::File(RecordFile::Chosen(copy))],
     ] {
         let events = events_of(&db, &two).len();
         let kind = RecordEvent::New(EventType::BURIAL);
         let mut second = form(&two, kind, RecordSource::Tree(source.clone()), images);
-        second.frame = Some((0, [10, 55, 60, 90]));
+        second.frames = vec![(0, [10, 55, 60, 90])];
         let added = add(&mut db, &second, &Wording::default()).unwrap().unwrap();
         assert_eq!(added.media, std::slice::from_ref(&media));
         assert_eq!(events_of(&db, &two).len(), events + 1);
@@ -123,6 +123,83 @@ fn a_record_is_added_at_once_and_another_on_its_image() {
     assert!(Path::new(&file).is_file());
 }
 
+/// A record over two images: each keeps its frame, on the record and on the person, whichever order they were drawn in; a place without an image is left out.
+#[test]
+fn a_record_is_framed_on_each_of_its_images() {
+    let dir = TempDir::new("record-frames");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let (person, birth) = people(&db).remove(0);
+    let files = ["one", "two"].map(|name| {
+        let file = dir.file(&format!("{name}.jpg"));
+        std::fs::write(&file, [b"\xFF\xD8\xFF", name.as_bytes()].concat()).unwrap();
+        FormImage::File(RecordFile::Chosen(file))
+    });
+    let source = RecordSource::Title("Register of Valbrune".to_owned());
+    let images = files.to_vec();
+    let mut record = form(&person, RecordEvent::Known(birth), source, images);
+    let (first, second) = ([50, 60, 100, 95], [0, 5, 45, 25]);
+    record.frames = vec![(1, second), (0, first), (2, [1, 1, 9, 9])];
+    let added = add(&mut db, &record, &Wording::default()).unwrap().unwrap();
+    let citation = db.get_citation_from_handle(&added.citation).unwrap();
+    let on_record: Vec<_> = citation.media_list.iter().map(|r| r.rect).collect();
+    assert_eq!(on_record, [Some(first), Some(second)]);
+    let on_person = frames(&db, &person);
+    assert_eq!(on_person.len(), 2);
+    for framed in [(0, first), (1, second)] {
+        let framed = (added.media[framed.0].clone(), Some(framed.1));
+        assert!(on_person.contains(&framed));
+    }
+}
+
+/// A record that goes on over the page of an image of the tree, then on a new file and on a PDF put after it: the images keep their order, the second frame of the page is on the record alone, and the person has one reference to each image.
+#[test]
+fn a_record_goes_on_over_the_page_and_on_other_images() {
+    let dir = TempDir::new("record-rest");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let (person, birth) = people(&db).remove(0);
+    let file = |name: &str| {
+        let file = dir.file(name);
+        std::fs::write(&file, [b"\xFF\xD8\xFF", name.as_bytes()].concat()).unwrap();
+        FormImage::File(RecordFile::Chosen(file))
+    };
+    let known = db.iter_media().next().unwrap().unwrap().handle.unwrap();
+    let images = vec![
+        file("before.jpg"),
+        FormImage::Tree(known.clone()),
+        file("after.jpg"),
+    ];
+    let source = RecordSource::Title("Register of Valbrune".to_owned());
+    let mut record = form(&person, RecordEvent::Known(birth), source, images);
+    let (start, end, next) = ([50, 60, 100, 95], [0, 5, 45, 25], [0, 0, 50, 20]);
+    // The whole image is no frame.
+    record.frames = vec![(1, start), (1, end), (2, next), (0, [0, 0, 100, 100])];
+    let added = add(&mut db, &record, &Wording::default()).unwrap().unwrap();
+    assert_eq!(added.media.len(), 3);
+    assert_eq!(added.media[1], known);
+    let citation = db.get_citation_from_handle(&added.citation).unwrap();
+    let of = |i: usize| added.media[i].clone();
+    let references: Vec<_> = citation
+        .media_list
+        .iter()
+        .map(|r| (r.r#ref.clone().unwrap(), r.get_rectangle()))
+        .collect();
+    assert_eq!(
+        references,
+        [
+            (of(0), None),
+            (of(1), Some(start)),
+            (of(1), Some(end)),
+            (of(2), Some(next)),
+        ]
+    );
+    assert_eq!(
+        frames(&db, &person),
+        [(of(1), Some(start)), (of(2), Some(next))]
+    );
+}
+
 /// A record by its web address: the register it names, the view it gives unless the user wrote another page, and the address as a note, whatever the source chosen.
 #[test]
 fn a_record_by_its_link() {
@@ -136,7 +213,7 @@ fn a_record_by_its_link() {
             &person,
             RecordEvent::Known(birth.clone()),
             source,
-            RecordImages::Tree(Vec::new()),
+            Vec::new(),
         )
     };
     let known = last_source(&db).unwrap();
