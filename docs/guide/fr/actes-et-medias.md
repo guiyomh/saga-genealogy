@@ -84,11 +84,17 @@ Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
    - ou collez **l'adresse de l'acte aux archives** : Saga reconnaît le registre et télécharge l'image, si le site le permet ;
    - ou **Choisir dans l'arbre** une image que vous avez déjà ;
    - ou continuez **Sans image**, avec la source seulement.
-3. Tracez un cadre autour de l'acte sur l'image. Si l'acte a plusieurs images, passez à la suivante avec son numéro, cliquez sur **Encadrer l'acte** et tracez : chaque image garde son cadre. Vous pouvez aussi le faire plus tard.
-4. Vérifiez la source que Saga propose, puis la page ou la vue et le numéro de l'acte. **Plus de détails** ouvre les autres champs.
+3. Tracez un cadre autour de l'acte sur l'image. Vous pouvez aussi le faire plus tard.
+4. Sur la carte à droite, vérifiez la source que Saga propose, puis la page ou la vue et le numéro de l'acte. **Plus de détails** ouvre les autres champs.
 5. Cliquez sur **Enregistrer**. **Annuler**, dans le message qui s'affiche, défait le tout.
 
-**Plusieurs actes sur la même vue ?** Cliquez sur **Enregistrer, puis un autre acte de cette vue**, ou plus tard sur **Autre acte sur cette vue** en ouvrant l'image. L'image, la source et la page restent : vous indiquez pour qui est l'acte, son évènement, son numéro et son cadre. Les actes déjà encadrés sont en gris.
+![Un acte sur deux images](../images/fr/add-record.webp)
+
+La carte est celle que vous retrouverez à côté de l'image. **Ajouter le lien** garde l'adresse de l'acte, que **Ouvrir l'acte** ouvre ensuite dans votre navigateur.
+
+**L'acte est sur plusieurs images ?** Donnez-les ensemble, ou ajoutez la suivante avec **Ajouter une image**, ou en la déposant sur la carte. Cliquez sur une image « à encadrer », sur la carte ou sous la vue, et tracez : chaque image garde son cadre. **Prolonger le cadre sur une autre page** passe à l'image suivante qui n'a pas de cadre ; quand elles en ont toutes un, vous tracez un second cadre sur celle que vous voyez. **Retirer l'image** enlève celle que vous voyez, avec son cadre.
+
+**Plusieurs actes sur la même vue ?** Cliquez sur **Enregistrer, puis un autre acte de cette vue**, ou plus tard sur **Autre acte sur cette vue** en ouvrant l'image. L'image, la source et la page restent : vous indiquez pour qui est l'acte, son évènement, son numéro et son cadre. Les actes déjà encadrés sont en gris, avec leur nom, et le nouveau en orange.
 
 **La même image n'est pas ajoutée deux fois.** Saga compare le contenu des fichiers, même s'ils ont un autre nom ou sont dans un autre dossier. Quand l'image est déjà dans l'arbre, il la réutilise et vous le dit. Deux scans différents du même acte restent deux images.
 

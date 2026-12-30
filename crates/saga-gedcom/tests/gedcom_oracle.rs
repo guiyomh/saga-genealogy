@@ -136,10 +136,13 @@ fn diff(path: &str, a: &Value, b: &Value) -> Option<String> {
 
 /// The database exported to GEDCOM, its path replaced by `$OUT` as the fixture does.
 fn export_text(db: &DbGeneric, name: &str) -> String {
-    let dir = std::env::temp_dir()
-        .canonicalize()
-        .expect("temp dir")
-        .join(format!("saga-gedcom-{}-{name}", std::process::id()));
+    // Two tests of this program export the same name at the same time, each in its thread.
+    let dir = std::env::temp_dir().canonicalize().expect("temp dir");
+    let dir = dir.join(format!(
+        "saga-gedcom-{}-{:?}-{name}",
+        std::process::id(),
+        std::thread::current().id()
+    ));
     std::fs::create_dir_all(&dir).expect("temp dir");
     let target = dir.join("export.ged");
     let target_str = saga_model::path::text(&target);

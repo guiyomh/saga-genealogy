@@ -99,7 +99,8 @@ pub struct RecordGroup {
     pub citations: Vec<CitedRecord>,
 }
 
-fn person_name(db: &dyn ReadDb, handle: &str) -> Option<String> {
+/// The name of a person as the title of their record has it: given name first.
+pub fn person_name(db: &dyn ReadDb, handle: &str) -> Option<String> {
     let person = db.get_person_from_handle(handle).ok()?;
     crate::display_name::displayer()
         .display_format(&person, saga_model::name::Name::FNLN)

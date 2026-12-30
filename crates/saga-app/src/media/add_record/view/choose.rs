@@ -7,7 +7,6 @@ use gpui::{
 use gpui_component::input::Input;
 
 use crate::i18n::tr;
-use crate::media::add_record::model::{Images, Preview};
 use crate::media::add_record::view::{AddRecord, AddRecordEvent, Step};
 use crate::ui::form::{button, error_banner, label};
 use crate::ui::text::muted;
@@ -140,9 +139,9 @@ impl AddRecord {
                             tr("The source only"),
                             false,
                         )
-                        .on_click(cx.listener(|this, _, window, cx| {
-                            this.show(Images::None, Preview::default(), Vec::new(), window, cx)
-                        })),
+                        .on_click(
+                            cx.listener(|this, _, window, cx| this.show(Vec::new(), window, cx)),
+                        ),
                     ),
             );
         if self.step == Step::Link {

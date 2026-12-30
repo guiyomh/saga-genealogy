@@ -1,144 +1,21 @@
 //! The cards of the records of an image, drawn.
 
 use gpui::prelude::*;
-use gpui::{
-    AnyElement, App, Context, Entity, FontWeight, Role, SharedString, Stateful, Window, div, px,
-    rgb,
-};
+use gpui::{AnyElement, Context, Entity, FontWeight, Role, SharedString, Window, div, px, rgb};
 use gpui_component::input::{Input, InputState};
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
-use saga_model::mediaref::Rect;
 
 use crate::i18n::tr;
 use crate::media::document::{DocCitation, DocRecord, Document, RecordPart};
+use crate::media::record_card::{
+    TILE, WIDE_TILE, body, cancel_button, field, frame_tile, heading, open_tile, part as part_line,
+    part_names, shell, step, tile, wide_button,
+};
 use crate::media::record_cards::{CardsEvent, RecordCards};
-use crate::ui::form::{button, label, link, small_button};
+use crate::ui::form::{button, link, small_button};
 use crate::ui::picture::icon;
 use crate::ui::theme;
-
-/// The width of an action of a record, four on a line of the card: in the document view, and in the media editor.
-const TILE: f32 = 68.;
-const TILE_IN_EDITOR: f32 = 84.;
-/// What is missing: amber.
-const MISSING: u32 = 0x7a4d00;
-
-/// An action of a record: its icon and its name under it.
-fn tile(id: SharedString, image: &str, text: String, color: u32) -> Stateful<gpui::Div> {
-    let selector = id.to_string();
-    div()
-        .id(id)
-        .debug_selector(move || selector.clone())
-        .role(Role::Button)
-        .aria_label(text.clone())
-        .flex_none()
-        .px_1()
-        .py_2()
-        .flex()
-        .flex_col()
-        .items_center()
-        .gap_1()
-        .rounded(px(9.))
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .text_size(px(12.))
-        .line_height(px(15.))
-        .text_center()
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(rgb(color))
-        .cursor_pointer()
-        .hover(|d| d.bg(rgb(theme::HOVER)))
-        .child(icon(image, 19., color))
-        .child(div().w_full().child(text))
-}
-
-/// A line of the way from the person to the image: its dot, its name, and what is there.
-fn step(name: String, last: bool, what: Vec<AnyElement>) -> impl IntoElement {
-    div()
-        .relative()
-        .flex()
-        .gap_3()
-        .pl(px(20.))
-        .when(!last, |d| {
-            d.child(
-                div()
-                    .absolute()
-                    .left(px(4.))
-                    .top(px(14.))
-                    .bottom(px(-12.))
-                    .w(px(2.))
-                    .bg(rgb(0xcfe0dc)),
-            )
-        })
-        .child(
-            div()
-                .absolute()
-                .left_0()
-                .top(px(5.))
-                .size(px(10.))
-                .rounded_full()
-                .border_2()
-                .border_color(rgb(theme::ACCENT))
-                .bg(rgb(if last { theme::ACCENT } else { theme::PANEL })),
-        )
-        .child(
-            div()
-                .w(px(74.))
-                .flex_none()
-                .text_size(px(12.))
-                .line_height(px(20.))
-                .text_color(rgb(theme::MUTED))
-                .child(name),
-        )
-        .child(
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .items_start()
-                .gap(px(3.))
-                .text_size(px(13.))
-                .line_height(px(20.))
-                .children(what),
-        )
-}
-
-/// "Vue 3" of "vue 3".
-fn capital(name: &str) -> String {
-    let mut letters = name.chars();
-    match letters.next() {
-        Some(first) => first.to_uppercase().chain(letters).collect(),
-        None => String::new(),
-    }
-}
-
-/// The names of the parts of a record, and which each one is: "Frame 1", "left page" on one image; "View 3", "start of the record" over several.
-fn part_names(parts: &[RecordPart]) -> Vec<(String, String)> {
-    let one_image = parts.iter().all(|p| p.media == parts[0].media);
-    let left = |rect: &Rect| rect[0] + rect[2] < 100;
-    let sides: Vec<bool> = parts
-        .iter()
-        .filter_map(|p| p.area.as_ref())
-        .map(left)
-        .collect();
-    let both = one_image && sides.contains(&true) && sides.contains(&false);
-    let of = |(i, part): (usize, &RecordPart)| {
-        let name = if one_image {
-            tr("Frame %d").replace("%d", &(i + 1).to_string())
-        } else {
-            capital(&part.name)
-        };
-        let what = match &part.area {
-            Some(rect) if both && left(rect) => tr("left page"),
-            Some(_) if both => tr("right page"),
-            _ if i == 0 => tr("start of the record"),
-            _ => tr("continued"),
-        };
-        (name, what)
-    };
-    parts.iter().enumerate().map(of).collect()
-}
 
 /// What is said of a record under its title, and whether its number is missing: "page 3 · no. 6".
 fn subtitle(record: &DocRecord, parts: &[RecordPart]) -> (String, bool) {
@@ -258,7 +135,6 @@ impl RecordCards {
             let place = parts[..j].iter().filter(|p| p.media == part.media).count();
             let here = part.media == self.shown;
             let id = SharedString::from(format!("document-part-{i}-{j}"));
-            let selector = id.to_string();
             let (cited, media) = (citation.handle.clone(), part.media.clone());
             let added = part.media == document.handle && place > 0;
             drawn.push(
@@ -268,18 +144,8 @@ impl RecordCards {
                     .items_baseline()
                     .gap_2()
                     .child(
-                        div()
-                            .id(id)
-                            .debug_selector(move || selector.clone())
-                            .role(Role::Button)
-                            .aria_label(name.clone())
-                            .flex()
-                            .items_baseline()
-                            .gap(px(6.))
-                            .whitespace_nowrap()
-                            .cursor_pointer()
-                            .hover(|d| d.underline())
-                            .on_click(cx.listener(move |this, _, _, cx| {
+                        part_line(id, name, here && place == self.part, what, false).on_click(
+                            cx.listener(move |this, _, _, cx| {
                                 this.pick(&cited, place, cx);
                                 if media != this.shown {
                                     // The editor shows it itself; the document view, another document.
@@ -288,21 +154,8 @@ impl RecordCards {
                                     }
                                     cx.emit(CardsEvent::Page(cited.clone(), media.clone()));
                                 }
-                            }))
-                            .child(
-                                div()
-                                    .text_color(rgb(theme::ACCENT))
-                                    .when(here && place == self.part, |d| {
-                                        d.font_weight(FontWeight::SEMIBOLD)
-                                    })
-                                    .child(name),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(12.))
-                                    .text_color(rgb(theme::MUTED))
-                                    .child(what),
-                            ),
+                            }),
+                        ),
                     )
                     .justify_between()
                     .when(added && self.writable, |d| {
@@ -333,15 +186,10 @@ impl RecordCards {
         let id = |name: &str| SharedString::from(format!("document-record-{name}-{i}"));
         let can_read = self.writable && document.image_path().is_some();
         let framed = self.frames_shown() > 0;
-        let width = px(if self.in_editor { TILE_IN_EDITOR } else { TILE });
+        let width = px(if self.in_editor { WIDE_TILE } else { TILE });
         let links = citation.line.links.iter().enumerate().map(|(j, url)| {
-            let url = url.clone();
             let id = SharedString::from(format!("document-open-record-{i}-{j}"));
-            tile(id, "open-outside", tr("Open record"), theme::ACCENT)
-                .w(width)
-                .bg(rgb(theme::ACCENT_TINT))
-                .border_color(rgb(theme::ACCENT_TINT))
-                .on_click(move |_, _, cx: &mut App| cx.open_url(&url))
+            open_tile(id, url.clone()).w(width)
         });
         let handle = citation.handle.clone();
         let actions = div()
@@ -367,13 +215,8 @@ impl RecordCards {
                 )
             })
             .when(can_read && !record.people.is_empty(), |d| {
-                let text = if framed {
-                    tr("Redraw the frame")
-                } else {
-                    tr("Frame the record")
-                };
                 d.child(
-                    tile(id("frame"), "frame", text, theme::INK)
+                    frame_tile(id("frame"), framed)
                         .w(width)
                         .on_click(cx.listener(move |_, _, _, cx| cx.emit(CardsEvent::Frame(i)))),
                 )
@@ -400,7 +243,6 @@ impl RecordCards {
                         })),
                 )
             });
-        let wide = |name: &str, text: String| small_button(id(name), text).py_2().text_center();
         div()
             .flex()
             .flex_col()
@@ -408,9 +250,7 @@ impl RecordCards {
             .child(actions)
             .when(can_read && self.extending, |d| {
                 d.child(
-                    wide("extend", tr("Cancel the second frame"))
-                        .border_color(rgb(theme::ACCENT))
-                        .text_color(rgb(theme::ACCENT))
+                    cancel_button(id("extend"), tr("Cancel the second frame"))
                         .on_click(cx.listener(|_, _, _, cx| cx.emit(CardsEvent::StopExtending))),
                 )
                 // The document view has it over the image.
@@ -424,7 +264,7 @@ impl RecordCards {
             })
             .when(can_read && framed && !self.extending, |d| {
                 d.child(
-                    wide("extend", tr("Extend the frame to another page"))
+                    wide_button(id("extend"), tr("Extend the frame to another page"))
                         .on_click(cx.listener(move |_, _, _, cx| cx.emit(CardsEvent::Extend(i)))),
                 )
             })
@@ -434,14 +274,7 @@ impl RecordCards {
     fn render_fields(&self, citation: &str) -> Option<impl IntoElement> {
         let fields = self.fields.iter().find(|f| f.citation == citation)?;
         let field = |text: String, input: &Entity<InputState>| {
-            div()
-                .flex_1()
-                .min_w_0()
-                .flex()
-                .flex_col()
-                .gap_1()
-                .child(label(text))
-                .child(Input::new(input).disabled(!self.writable))
+            field(text, Input::new(input).disabled(!self.writable))
         };
         let address = fields.address.as_ref().filter(|_| fields.adding);
         Some(
@@ -489,51 +322,17 @@ impl RecordCards {
             .cursor_pointer()
             .hover(|d| d.bg(rgb(theme::HOVER)))
             .on_click(cx.listener(move |this, _, _, cx| this.toggle(&handle, cx)))
-            .child(
-                div()
-                    .flex_1()
-                    .min_w_0()
-                    .child(
-                        div()
-                            .text_size(px(14.))
-                            .line_height(px(19.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .child(record.title.clone()),
-                    )
-                    .child(
-                        div()
-                            .pt_0p5()
-                            .text_size(px(12.))
-                            .line_height(px(17.))
-                            .text_color(rgb(if missing { MISSING } else { theme::MUTED }))
-                            .child(said),
-                    ),
-            )
+            .child(heading(record.title.clone(), said, missing))
             .child(icon(
                 if open { "chevron-up" } else { "chevron-down" },
                 16.,
                 theme::MUTED,
             ));
-        div()
-            .id(id("card"))
-            .role(Role::Group)
-            .aria_label(record.title.clone())
-            .flex()
-            .flex_col()
-            .rounded(px(12.))
-            .border_1()
-            .border_color(rgb(if open { theme::ACCENT } else { theme::LINE }))
-            .bg(rgb(theme::PANEL))
+        shell(id("card"), record.title.clone(), open)
             .child(head)
             .when(open, |d| {
                 d.child(
-                    div()
-                        .px(px(14.))
-                        .pt_0p5()
-                        .pb(px(14.))
-                        .flex()
-                        .flex_col()
-                        .gap(px(14.))
+                    body()
                         .child(self.render_chain(i, citation, record, document, cx))
                         .child(self.render_actions(i, citation, record, document, cx))
                         .children(self.render_fields(&citation.handle))
@@ -672,47 +471,5 @@ impl Render for RecordCards {
                 )
             })
             .into_any_element()
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn part(media: &str, name: &str, area: Option<Rect>) -> RecordPart {
-        RecordPart {
-            media: media.into(),
-            file: "a.jpg".into(),
-            name: name.into(),
-            area,
-        }
-    }
-
-    /// The two pages of one image, one above the other on a page, and two images.
-    #[test]
-    fn the_parts_of_a_record_have_names() {
-        let names = |parts: &[RecordPart]| {
-            let names = part_names(parts).into_iter();
-            names.map(|(a, b)| format!("{a}, {b}")).collect::<Vec<_>>()
-        };
-        let (left, right) = (Some([0, 60, 50, 100]), Some([50, 0, 100, 30]));
-        assert_eq!(
-            names(&[
-                part("m", "view 3 · 1/2", left),
-                part("m", "view 3 · 2/2", right)
-            ]),
-            ["Frame 1, left page", "Frame 2, right page"]
-        );
-        assert_eq!(
-            names(&[
-                part("m", "view 3 · 1/2", left),
-                part("m", "view 3 · 2/2", left)
-            ]),
-            ["Frame 1, start of the record", "Frame 2, continued"]
-        );
-        assert_eq!(
-            names(&[part("m", "view 3", right), part("n", "view 4", None)]),
-            ["View 3, start of the record", "View 4, continued"]
-        );
     }
 }

@@ -1,12 +1,13 @@
 //! "Add a record" in the window: it opens the screen (`crate::media::add_record`), saves what it asks, on this computer or on the one that shares the tree, and says so with what may come next.
 
+use saga_db::generic::DbGeneric;
 use saga_model::eventtype::EventType;
 use saga_model::sagatype::SagaType;
-use saga_usecases::record_form::{self, RecordForm, RecordImages};
+use saga_usecases::record_form::{self, FormImage, RecordForm};
 use saga_usecases::record_image::take_download;
 
 use super::*;
-use crate::media::add_record::model::{Images, Start};
+use crate::media::add_record::model::{Image, Start};
 use crate::media::add_record::view::{AddRecordEvent, Request};
 use crate::shell::sharing::sending::Outgoing;
 use crate::tools::model::sources::normalize_wording;
@@ -21,6 +22,42 @@ pub(crate) struct RecordToast {
     next: Option<Start>,
     /// Which toast it is: an older one does not take it away.
     id: usize,
+}
+
+/// An image to send to the computer that has the tree; `None` for one of the tree.
+fn outgoing(image: &Image) -> Option<Outgoing> {
+    Some(match image {
+        Image::Tree(_) => return None,
+        Image::File(file) | Image::Pdf(file, _) => Outgoing::File(file.clone()),
+        Image::Downloaded { name, bytes } => Outgoing::Image {
+            name: name.clone(),
+            bytes: bytes.clone(),
+        },
+    })
+}
+
+/// An image of this computer, as the record takes it.
+fn here(db: &DbGeneric, image: &Image) -> std::io::Result<FormImage> {
+    Ok(match image {
+        Image::Tree(media) => FormImage::Tree(media.clone()),
+        Image::File(file) | Image::Pdf(file, _) => {
+            FormImage::File(RecordFile::Chosen(file.clone()))
+        }
+        Image::Downloaded { name, bytes } => take_download(db, name, bytes)?,
+    })
+}
+
+/// The files sent, each in the place of its image among those of the tree: a PDF gave as many as it has scans.
+fn in_place(images: &[Image], sent: Vec<RecordFile>) -> Vec<FormImage> {
+    let mut sent = sent.into_iter().map(FormImage::File);
+    let mut placed = Vec::new();
+    for image in images {
+        match image {
+            Image::Tree(media) => placed.push(FormImage::Tree(media.clone())),
+            _ => placed.extend(sent.by_ref().take(image.count())),
+        }
+    }
+    placed
 }
 
 impl Workspace {
@@ -84,7 +121,7 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Bring the images to the media folder of the tree, then save the record.
+    /// Bring the images to the media folder of the tree, then save the record. On a guest's computer, those the tree has not are sent first.
     fn save_record_asked(
         &mut self,
         view: &Entity<AddRecord>,
@@ -92,43 +129,26 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
+        let outgoing: Vec<Outgoing> = if self.is_guest() {
+            request.images.iter().filter_map(outgoing).collect()
+        } else {
+            Vec::new()
+        };
+        if outgoing.is_empty() {
+            let Some(tree) = &self.tree else {
+                return;
+            };
+            let images = request.images.iter().map(|image| here(&tree.db, image));
+            return match images.collect::<std::io::Result<_>>() {
+                Ok(images) => self.write_record(view, &request, images, window, cx),
+                Err(error) => {
+                    let error = (tr("Cannot save the record"), error.to_string());
+                    view.update(cx, |view, cx| view.failed(Some(error), cx))
+                }
+            };
+        }
         let view = view.clone();
         let record = Some(request.link.clone().unwrap_or_default());
-        let outgoing = match &request.images {
-            Images::None => {
-                let images = RecordImages::Files(Vec::new());
-                return self.write_record(&view, &request, images, window, cx);
-            }
-            Images::Tree(media) => {
-                let images = RecordImages::Tree(media.clone());
-                return self.write_record(&view, &request, images, window, cx);
-            }
-            Images::Files(files) if self.is_guest() => {
-                files.iter().cloned().map(Outgoing::File).collect()
-            }
-            Images::Files(files) => {
-                let files = files.iter().cloned().map(RecordFile::Chosen).collect();
-                return self.write_record(&view, &request, RecordImages::Files(files), window, cx);
-            }
-            Images::Downloaded { name, bytes } if self.is_guest() => vec![Outgoing::Image {
-                name: name.clone(),
-                bytes: bytes.clone(),
-            }],
-            Images::Downloaded { name, bytes } => {
-                let Some(tree) = &self.tree else {
-                    return;
-                };
-                match take_download(&tree.db, name, bytes) {
-                    Ok(images) => {
-                        return self.write_record(&view, &request, images, window, cx);
-                    }
-                    Err(error) => {
-                        let error = (tr("Cannot save the record"), error.to_string());
-                        return view.update(cx, |view, cx| view.failed(Some(error), cx));
-                    }
-                }
-            }
-        };
         self.send_files(
             outgoing,
             record,
@@ -139,7 +159,8 @@ impl Workspace {
                     // The user was told why.
                     return view.update(cx, |view, cx| view.failed(None, cx));
                 }
-                this.write_record(&view, &request, RecordImages::Files(files), window, cx)
+                let images = in_place(&request.images, files);
+                this.write_record(&view, &request, images, window, cx)
             },
         );
     }
@@ -148,7 +169,7 @@ impl Workspace {
         &mut self,
         view: &Entity<AddRecord>,
         request: &Request,
-        images: RecordImages,
+        images: Vec<FormImage>,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
@@ -303,5 +324,33 @@ impl Workspace {
             tools.request(vec![ToolRequest::TranscriptionsPreview], cx);
         });
         cx.notify();
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// The images of a guest's record keep their order: the scans of a PDF stay together, before an image of the tree.
+    #[test]
+    fn the_files_sent_are_in_the_place_of_their_images() {
+        let scan = |name: &str| RecordFile::Scan(name.into());
+        let images = [
+            Image::Pdf("two.pdf".into(), 2),
+            Image::Tree("known".into()),
+            Image::File("last.jpg".into()),
+        ];
+        let last = RecordFile::Chosen("last.jpg".into());
+        let sent = vec![scan("1.jpg"), scan("2.jpg"), last.clone()];
+        assert_eq!(
+            in_place(&images, sent),
+            [
+                FormImage::File(scan("1.jpg")),
+                FormImage::File(scan("2.jpg")),
+                FormImage::Tree("known".into()),
+                FormImage::File(last),
+            ]
+        );
+        assert!(outgoing(&images[1]).is_none());
     }
 }
