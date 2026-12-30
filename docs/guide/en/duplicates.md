@@ -46,6 +46,23 @@ One record can be cited several times: for the birth, for the father, for the mo
 
 ![Duplicate records](../images/en/duplicate-records.webp)
 
+## Duplicate media
+
+The same image can be several times in the tree: once for the birth, once more for the marriage it mentions… This tool keeps one of them, linked to all that the others showed.
+
+**It puts the images together, never the records.** Two records on one view stay two records, each with its page, its number, its frame and its transcription.
+
+1. Open **Tools**, then **Duplicate media**, and click **Search**.
+2. The tab **Same image** shows the identical files, even under different names. Click the image that stays; untick a group to leave it as it is.
+3. The tab **To check** shows the images that look alike, such as one view in two sizes. None is ticked there. Click **Compare large**, then **It is the same image** or **Different images**: in the latter case, Saga does not propose them again.
+4. Read **Afterwards**, then click **Put together**.
+
+![Duplicate media](../images/en/duplicate-media.webp)
+
+A dated copy of the tree is made first. A frame drawn on several of these images is kept once; two different frames are both kept. The image that stays keeps its title.
+
+No file is deleted from your disk. [Tidy the files](tidy-after-import.md) can put aside those Saga had made and the tree no longer uses.
+
 ## Go back
 
 A merge is a single change: ⌘Z on a Mac or Ctrl+Z on Linux undoes it, as long as the tree stays open.
