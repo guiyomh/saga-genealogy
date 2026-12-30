@@ -3,7 +3,7 @@
 mod choose;
 mod fields;
 
-use std::collections::HashMap;
+use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -52,7 +52,8 @@ pub struct Request {
     pub confidence: i64,
     pub note: String,
     pub images: Images,
-    pub frame: Option<(usize, Rect)>,
+    /// The frame of the record on each image that has one.
+    pub frames: Vec<(usize, Rect)>,
     /// The image shown, which another record of the same view would be on.
     pub shown: usize,
     /// Go on with another record of this view.
@@ -113,7 +114,8 @@ pub struct AddRecord {
     pub picture: Entity<RecordPicture>,
     /// The tree has the image already.
     pub reused: bool,
-    pub frame: Option<(usize, Rect)>,
+    /// The frame of the record on each image that has one, by the place of the image.
+    pub frames: BTreeMap<usize, Rect>,
     link_input: Entity<InputState>,
     /// The link of the record, once it is accepted.
     pub link: Option<String>,
@@ -227,7 +229,7 @@ impl AddRecord {
             preview: Preview::default(),
             picture,
             reused: false,
-            frame: None,
+            frames: BTreeMap::new(),
             link_input,
             link: start.link,
             downloading: false,
@@ -351,7 +353,7 @@ impl AddRecord {
         self.images = images;
         // The files of the preview before are removed.
         self.preview = preview;
-        self.frame = None;
+        self.frames.clear();
         self.step = Step::Fields;
         if self.proposed.is_none()
             && let Some(last) = self.last.clone()
@@ -597,24 +599,26 @@ impl AddRecord {
         (text(&self.source), text(&self.place), text(&self.number))
     }
 
-    /// Frame the record on the image at `index`.
+    /// Frame the record on the image at `index`: its frames on the others stay.
     pub fn set_frame(&mut self, index: usize, rect: Rect, cx: &mut Context<Self>) {
-        self.frame = Some((index, rect));
+        self.frames.insert(index, rect);
+        self.show_frames(cx);
+    }
+
+    /// Draw the frames of the record on its images.
+    fn show_frames(&mut self, cx: &mut Context<Self>) {
         self.picture.update(cx, |picture, cx| {
-            let count = picture.files().len();
-            let areas = (0..count).map(|i| (i == index).then_some(rect)).collect();
+            let images = 0..picture.files().len();
+            let areas = images.map(|i| self.frames.get(&i).copied()).collect();
             picture.set_areas(areas, cx);
         });
         cx.notify();
     }
 
-    /// Frame the record again, on the image shown.
-    fn frame_again(&mut self, cx: &mut Context<Self>) {
-        self.frame = None;
-        self.picture.update(cx, |picture, cx| {
-            picture.set_areas(Vec::new(), cx);
-            picture.start_framing(picture.index(), cx);
-        });
+    /// Frame the record on the image shown; the frame it has there stays until the new one is drawn.
+    fn frame_shown(&mut self, cx: &mut Context<Self>) {
+        self.picture
+            .update(cx, |picture, cx| picture.start_framing(picture.index(), cx));
         cx.notify();
     }
 
@@ -652,7 +656,7 @@ impl AddRecord {
             confidence: self.confidence,
             note: self.note.read(cx).value().trim().to_owned(),
             images: self.images.clone(),
-            frame: self.frame,
+            frames: self.frames.iter().map(|(i, rect)| (*i, *rect)).collect(),
             shown: self.picture.read(cx).index(),
             again,
         })

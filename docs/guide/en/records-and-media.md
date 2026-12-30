@@ -84,7 +84,7 @@ One screen is enough for the source, the image, the frame, the page and the numb
    - or paste **the address of the record at the archives**: Saga recognises the register and downloads the image, if the site allows it;
    - or **Choose in the tree** an image you have already;
    - or go on **Without an image**, with the source only.
-3. Draw a frame around the record on the image. You can also do it later.
+3. Draw a frame around the record on the image. If the record has several images, go to the next one with its number, click **Frame the record** and draw: each image keeps its frame. You can also do it later.
 4. Check the source Saga proposes, then the page or view and the number of the record. **More details** opens the other fields.
 5. Click **Save**. **Undo**, in the message that appears, takes it all back.
 

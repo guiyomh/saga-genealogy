@@ -164,7 +164,7 @@ impl Workspace {
             confidence: request.confidence,
             note: request.note.clone(),
             images,
-            frame: request.frame,
+            frames: request.frames.clone(),
         };
         let added = match record_form::add(&mut tree.db, &form, &normalize_wording()) {
             Ok(Some(added)) => added,

@@ -67,8 +67,8 @@ pub struct RecordForm {
     pub confidence: i64,
     pub note: String,
     pub images: RecordImages,
-    /// The part of an image where the record of the person is, in percent, with the place of the image.
-    pub frame: Option<(usize, Rect)>,
+    /// The parts of the images where the record of the person is, in percent, each with the place of its image: at most one for each.
+    pub frames: Vec<(usize, Rect)>,
 }
 
 /// A record added.
@@ -150,9 +150,7 @@ pub fn add(
             RecordImages::Tree(media) => media.clone(),
         };
         refer_all(&mut citation, media.clone());
-        if let Some((index, rect)) = form.frame
-            && let Some(media) = media.get(index)
-        {
+        for (media, rect) in framed(&media, &form.frames) {
             frame_record(&mut citation, media, valid_rectangle(Some(rect)));
         }
         if !form.note.trim().is_empty() {
@@ -164,9 +162,7 @@ pub fn add(
         let citation = citation.handle.unwrap_or_default();
         event.add_citation(citation.clone());
         db.commit_event(&mut event, trans, None);
-        if let Some((index, rect)) = form.frame
-            && let Some(media) = media.get(index)
-        {
+        for (media, rect) in framed(&media, &form.frames) {
             write_frame(db, &form.person, media, rect, trans)?;
         }
         Ok(Some(Added {
@@ -176,6 +172,15 @@ pub fn add(
             media,
         }))
     })
+}
+
+/// The images of a record that are framed, each with its frame.
+fn framed<'a>(
+    media: &'a [Handle],
+    frames: &'a [(usize, Rect)],
+) -> impl Iterator<Item = (&'a Handle, Rect)> {
+    let frames = frames.iter();
+    frames.filter_map(|(index, rect)| Some((media.get(*index)?, *rect)))
 }
 
 fn new_event(
