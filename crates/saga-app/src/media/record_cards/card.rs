@@ -32,6 +32,7 @@ fn tile(id: SharedString, image: &str, text: String, color: u32) -> Stateful<gpu
         .role(Role::Button)
         .aria_label(text.clone())
         .flex_none()
+        .px_1()
         .py_2()
         .flex()
         .flex_col()
@@ -97,7 +98,7 @@ fn step(name: String, last: bool, what: Vec<AnyElement>) -> impl IntoElement {
                 .flex_col()
                 .items_start()
                 .gap(px(3.))
-                .text_size(px(14.))
+                .text_size(px(13.))
                 .line_height(px(20.))
                 .children(what),
         )
@@ -273,9 +274,9 @@ impl RecordCards {
                             .role(Role::Button)
                             .aria_label(name.clone())
                             .flex()
-                            .flex_wrap()
                             .items_baseline()
-                            .gap_x_2()
+                            .gap(px(6.))
+                            .whitespace_nowrap()
                             .cursor_pointer()
                             .hover(|d| d.underline())
                             .on_click(cx.listener(move |this, _, _, cx| {
@@ -303,7 +304,7 @@ impl RecordCards {
                                     .child(what),
                             ),
                     )
-                    .child(div().flex_1())
+                    .justify_between()
                     .when(added && self.writable, |d| {
                         d.child(
                             link(format!("document-unframe-{i}-{place}"), tr("Remove"))

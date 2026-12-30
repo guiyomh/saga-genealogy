@@ -645,7 +645,10 @@ async fn the_media_editor_has_the_cards(cx: &mut TestAppContext) {
     with_db(&workspace, &cx, |db| {
         let citation = db.get_citation_from_handle(&second).unwrap();
         let frames: Vec<_> = citation.media_list.iter().map(|r| r.rect).collect();
-        assert_eq!(frames, [Some([50, 60, 100, 95]), Some([0, 0, 45, 25])]);
+        assert_eq!(frames.len(), 2);
+        assert_eq!(frames[1], Some([0, 0, 45, 25]));
+        let document = Document::build(db, &MediaPaths::of(db), &image).unwrap();
+        assert_eq!(document.frames_of(1), [[50, 60, 100, 95], [0, 0, 45, 25]]);
     });
 
     // The number typed waits for Save, and goes with it.

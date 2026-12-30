@@ -424,6 +424,11 @@ impl Document {
             let parts = self.parts_of(at);
             let before = parts.iter().take_while(|p| p.media != self.handle).count();
             let person = self.frame_of(at);
+            let own = person.map(|i| self.people[i].label());
+            let name = match record.names.as_slice() {
+                [name] => name.clone(),
+                names => own.unwrap_or_else(|| names.join(", ")),
+            };
             for (n, rect) in self.frames_of(at).into_iter().enumerate() {
                 let place = match parts.len() {
                     0 | 1 => String::new(),
@@ -434,12 +439,12 @@ impl Document {
                     // One frame for two citations is the first one's.
                     Some(frame) if frame.record.is_some() => {}
                     Some(frame) => {
-                        frame.label += &place;
+                        frame.label = name.clone() + &place;
                         frame.record = Some((at, n));
                     }
                     None => frames.push(DocFrame {
                         rect,
-                        label: record.names.join(", ") + &place,
+                        label: name.clone() + &place,
                         person: None,
                         record: Some((at, n)),
                     }),

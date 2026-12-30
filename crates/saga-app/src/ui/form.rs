@@ -89,8 +89,11 @@ pub(crate) fn small_button(id: impl Into<SharedString>, text: String) -> Statefu
 
 /// A small link-like button.
 pub fn link(id: impl Into<SharedString>, text: String) -> Stateful<gpui::Div> {
+    let id = id.into();
+    let selector = id.to_string();
     div()
-        .id(gpui::ElementId::Name(id.into()))
+        .id(gpui::ElementId::Name(id))
+        .debug_selector(move || selector)
         .role(Role::Button)
         .aria_label(text.clone())
         .text_size(px(13.))

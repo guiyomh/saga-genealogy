@@ -201,7 +201,21 @@ Les images d'actes liées aux évènements d'une personne apparaissent sur sa fi
 
 Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : les actes ou la source, les personnes encadrées, la transcription, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
 
-Sous **Actes sur cette image**, chaque acte a sa personne, sa page, son numéro, son cadre et sa transcription. **Ouvrir l'acte** ouvre la page des archives dans votre navigateur ; si l'acte n'a pas encore de lien, cliquez sur **Ajouter le lien** et collez son adresse. Corrigez la page ou le numéro sur place, puis cliquez sur **Enregistrer** ; **Refaire le cadre** le trace à nouveau. Saga signale les actes dont le numéro manque.
+Sous **Actes sur cette image**, chaque acte a sa carte. Cliquez sur la carte, ou sur le cadre de l'acte dans l'image, pour l'ouvrir : elle montre la personne, l'évènement, la citation et l'image, et un clic sur l'un d'eux y mène. Saga signale les actes dont le numéro manque.
+
+![Les actes d'une image, celui qui est ouvert en orange](../images/fr/media-panel.webp)
+
+Sous la carte ouverte :
+
+- **Ouvrir l'acte** ouvre la page des archives dans votre navigateur. Si l'acte n'a pas encore de lien, le bouton s'appelle **Ajouter le lien** : collez l'adresse, puis cliquez sur **Enregistrer**.
+- **Refaire le cadre** le trace à nouveau.
+- **Lire l'écriture** écrit la transcription de l'acte.
+- **Retirer l'image** la détache de cet acte, sans la supprimer.
+- La page et le numéro se corrigent sur place ; cliquez ensuite sur **Enregistrer**.
+
+**Un acte qui continue sur une autre page ?** Cliquez sur **Prolonger le cadre sur une autre page**, puis tracez la suite sur l'image : l'acte a alors deux cadres, et **Retirer** enlève le second. Si la suite est sur une autre image, cliquez sur **Elle est sur une autre image…** et choisissez son fichier : l'acte garde une seule carte, qui mène à chacune de ses images. **Lire l'écriture** lit les cadres dans l'ordre et donne un seul texte.
+
+Les mêmes cartes sont dans **Modifier le média**. **Source de l'image** y dit d'où vient l'image elle-même, par exemple l'album d'une photo ; pour un acte, sa citation suffit.
 
 ![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
 
@@ -274,5 +288,3 @@ Saga peut proposer une première lecture d'un acte manuscrit, que vous corrigez 
 Quand une image montre plusieurs actes, chacun a sa transcription : cliquez sur **Lire l'écriture** à côté du bon acte, et Saga lit son cadre. Un acte sur plusieurs images a un seul texte. Une image qui n'est liée à aucun acte garde sa transcription avec elle.
 
 Les transcriptions faites avant étaient gardées avec les images. Elles restent visibles ; pour les rattacher à leurs actes, voyez [Ranger les transcriptions](ranger-apres-import.md#ranger-les-transcriptions).
-
-![Les actes d'une image, avec leur cadre et leur transcription](../images/fr/media-panel.webp)

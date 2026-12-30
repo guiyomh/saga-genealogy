@@ -296,12 +296,13 @@ impl DocumentView {
                             .text_color(rgb(0xffffff))
                             .text_size(px(13.))
                             .child(
-                                if matches!(
+                                if matches!(self.drawing, Some(DrawTarget::Rest(_))) {
+                                    tr("Drag over the picture to frame the rest of the record · Esc cancels")
+                                } else if matches!(
                                     self.drawing,
                                     Some(
                                         DrawTarget::Record
                                             | DrawTarget::Frame(_)
-                                            | DrawTarget::Rest(_)
                                     )
                                 ) {
                                     tr("Drag over the picture to frame the record · Esc cancels")

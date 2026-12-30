@@ -63,7 +63,7 @@ pub(crate) struct CardMark {
     pub(crate) rect: Rect,
     pub(crate) label: String,
     pub(crate) color: u32,
-    /// Whether it is the current one, which has a tint.
+    /// Whether it is the current one of several, which has a tint.
     pub(crate) current: bool,
     /// The place in [`Document::people`], for the frame of a person's reference.
     pub(crate) person: Option<usize>,
@@ -229,9 +229,13 @@ impl RecordCards {
                 .collect();
         }
         let records = !self.is_empty();
+        let several = opened.is_some_and(|i| document.frames_of(i).len() > 1);
         let of = |frame: DocFrame| {
             let (open, current) = match frame.record {
-                Some((at, n)) => (opened == Some(at), opened == Some(at) && self.part == n),
+                Some((at, n)) => {
+                    let open = opened == Some(at);
+                    (open, open && several && self.part == n)
+                }
                 None => {
                     let selected = frame.person.is_some() && frame.person == selected;
                     (selected, selected)

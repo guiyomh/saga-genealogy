@@ -9706,3 +9706,7 @@ msgstr "il manque le numéro"
 #. Saga: the records of an image
 msgid "used for %d events"
 msgstr "sert à %d évènements"
+
+#. Saga: the records of an image
+msgid "Drag over the picture to frame the rest of the record · Esc cancels"
+msgstr "Glissez sur l'image pour encadrer la suite de l'acte · Échap annule"
