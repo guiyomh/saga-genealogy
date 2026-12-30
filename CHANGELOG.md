@@ -22,6 +22,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Duplicate media**, a new tool, finds the images that are several times in the tree and keeps one of each. The records stay apart, even on one view: each keeps its page, its number, its frame and its transcription. Saga shows you the images side by side, makes a copy of the tree first, and deletes no file.
 - **The images left on the web show again.** With Saga in another language than English, some images of an imported tree, known only by a web address, stayed empty in **Media**, and **Download the web images** did not offer them. It does now.
 - **You find your images again in Media.** Each one has the name of the person, the record or the place it shows, instead of a file name or a web address. You keep those of a tag, and group them by family name, by year or by date added. The panel on the right shows the image, its tags and what it illustrates; it shows the file in the Finder or the Explorer, and opens the web page it comes from. Tick several to tag or delete them together, and in the viewer the arrows go from one image to the next. An image that a site refuses says so.
+- **You zoom in the tree with two fingers.** On the trackpad, spread them to zoom in, bring them together to zoom out, in the tree and in the wheel. The place under the pointer stays where it is, also with ⌘ or Ctrl and the mouse's wheel.
 
 ## 0.3.3 (December 2026)
 

@@ -1,4 +1,4 @@
-//! The tree view of the D4 mockup and its action menu (D4 bis): the active person's ancestors over a number of generations (`crate::tree::pedigree`), their children on the left, or the ancestors above and the children under, or a wheel (`wheel`), drawn on a surface that pans by drag or scroll and zooms with the buttons or Ctrl and Cmd with the wheel.
+//! The tree view of the D4 mockup and its action menu (D4 bis): the active person's ancestors over a number of generations (`crate::tree::pedigree`), their children on the left, or the ancestors above and the children under, or a wheel (`wheel`), drawn on a surface that pans by drag or scroll and zooms with the buttons, a pinch, or Ctrl and Cmd with the mouse's wheel.
 //!
 //! A click on a box shows the person in the preview on the right (facts, family, sources); a double click makes them the active person and centres the tree on them; a right click opens the action menu. The boxes take Gramps' colours by gender and alive status (`color_graph_box`), and a parent who is not a birth parent is joined by a dashed line, as Gramps' pedigree view draws it. The menu is a plain menu, not the mockup's radial one (`port/notes.md`, M7); its editing actions are enabled with batch 4.
 
@@ -19,8 +19,8 @@ use std::rc::Rc;
 use gpui::prelude::*;
 use gpui::{
     AnyElement, Bounds, ClickEvent, Context, EventEmitter, MouseButton, MouseDownEvent,
-    MouseMoveEvent, Pixels, Point, Role, ScrollEvent, SharedString, Window, canvas, div, point, px,
-    rgb,
+    MouseMoveEvent, PinchEvent, Pixels, Point, Role, ScrollEvent, SharedString, Window, canvas,
+    div, point, px, rgb,
 };
 use saga_model::baseobj::Handle;
 use saga_usecases::media::MediaPaths;
@@ -437,16 +437,8 @@ impl TreeView {
                     this.hover_wedge(event.position, cx);
                 }
             }))
-            .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| {
-                let delta = event.delta.pixel_delta(px(20.));
-                if event.modifiers.platform || event.modifiers.control {
-                    this.zoom_by(if delta.y > px(0.) { 1.1 } else { 1. / 1.1 }, cx);
-                } else {
-                    this.slide = None;
-                    this.pan += delta;
-                    cx.notify();
-                }
-            }))
+            .on_scroll(cx.listener(|this, event: &ScrollEvent, _, cx| this.scroll(event, cx)))
+            .on_pinch(cx.listener(|this, event: &PinchEvent, _, cx| this.pinch(event, cx)))
             .when(wheel, |d| {
                 d.on_click(cx.listener(|this, event: &ClickEvent, _, cx| {
                     // The end of a drag is no click.
