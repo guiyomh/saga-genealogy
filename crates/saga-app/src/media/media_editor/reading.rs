@@ -5,7 +5,7 @@ use gpui::{Context, FontWeight, Role, Window, div, px, rgb};
 use saga_db::dbconst::ObjKey;
 
 use crate::i18n::tr;
-use crate::media::media_editor::{MediaEditor, MediaRequest, TRANSCRIPTION_LINES};
+use crate::media::media_editor::{Framing, MediaEditor, MediaRequest, TRANSCRIPTION_LINES};
 use crate::media::reading::{Reading, ReadingEvent};
 use crate::records::editor::sections::SectionRequest;
 use crate::ui::form::{button, link};
@@ -21,18 +21,39 @@ impl MediaEditor {
         {
             return;
         }
-        let files = self
-            .pages
-            .iter()
-            .map(|p| (p.file.clone(), p.name.clone()))
-            .collect();
-        let known = self.known.get(self.record).cloned().unwrap_or_default();
         let citation = self.records.get(self.record).map(|r| r.citation.clone());
+        // The frames of the record, on the pages shown; else each page whole.
+        let parts = citation.as_deref().map(|c| self.cards.read(cx).parts_of(c));
+        let parts = parts.unwrap_or_default().into_iter().filter_map(|part| {
+            let mut pages = self.pages.iter();
+            let page = pages.position(|p| p.media.as_ref() == Some(&part.media))?;
+            Some((page, part.name, part.area))
+        });
+        let mut parts: Vec<_> = parts.collect();
+        if parts.is_empty() {
+            let pages = self.pages.iter().enumerate();
+            parts = pages
+                .map(|(i, page)| (i, page.name.clone(), None))
+                .collect();
+        }
+        let files = parts
+            .iter()
+            .map(|(page, name, _)| (self.pages[*page].file.clone(), name.clone()));
+        let files = files.collect();
+        let known = self.known.get(self.record).cloned().unwrap_or_default();
         let reading = cx.new(|cx| Reading::new(files, &known, window, cx));
+        reading.update(cx, |reading, cx| {
+            for (i, (_, _, area)) in parts.iter().enumerate() {
+                reading.set_area(i, *area, cx);
+            }
+        });
+        self.reading_pages = parts.into_iter().map(|(page, _, _)| page).collect();
         cx.subscribe(&reading, move |this, _, event: &ReadingEvent, cx| {
             match event {
                 ReadingEvent::Frame(index) => {
-                    this.picture.update(cx, |p, cx| p.start_framing(*index, cx));
+                    let page = this.reading_pages.get(*index).copied().unwrap_or_default();
+                    this.framing = Some(Framing::Reading(*index));
+                    this.picture.update(cx, |p, cx| p.start_framing(page, cx));
                 }
                 ReadingEvent::Close => this.close_reading(cx),
                 ReadingEvent::Keep(texts) => {
@@ -43,34 +64,37 @@ impl MediaEditor {
             cx.notify();
         })
         .detach();
-        cx.observe(&reading, |this, reading, cx| {
-            let areas = reading.read(cx).areas();
-            this.picture.update(cx, |p, cx| p.set_areas(areas, cx));
+        cx.observe(&reading, |this, _, cx| {
+            this.draw_marks(cx);
             cx.notify();
         })
         .detach();
         self.reading = Some(reading);
         self.picture.update(cx, |p, _| p.expanded = false);
+        self.draw_marks(cx);
         cx.notify();
     }
 
     /// The fields again.
     pub fn close_reading(&mut self, cx: &mut Context<Self>) {
         self.reading = None;
-        self.picture.update(cx, |p, cx| {
-            p.stop_framing(cx);
-            p.set_areas(Vec::new(), cx);
-        });
+        self.framing = None;
+        self.picture.update(cx, |p, cx| p.stop_framing(cx));
+        self.draw_marks(cx);
         cx.notify();
     }
 
     /// The transcription, image after image, and "Read the handwriting"; none without an image.
     pub(super) fn render_transcription(&self, cx: &mut Context<Self>) -> Option<gpui::AnyElement> {
-        if self.pages.is_empty() {
+        // A record has its transcription on its card: only one kept with an image is left.
+        let cards = !self.cards.read(cx).is_empty();
+        let kept = self.pages.iter().any(|p| p.transcription.is_some());
+        if self.pages.is_empty() || cards && !kept {
             return None;
         }
         let several = self.pages.len() > 1;
-        let record = self.record_texts.get(self.record).and_then(Option::as_ref);
+        let record = self.record_texts.get(self.record).filter(|_| !cards);
+        let record = record.and_then(Option::as_ref);
         let own = self
             .pages
             .iter()
@@ -166,7 +190,7 @@ impl MediaEditor {
                         .flex()
                         .items_center()
                         .gap_4()
-                        .when(!new, |d| {
+                        .when(!new && !cards, |d| {
                             d.child(
                                 button("media-read", tr("Read the handwriting"), true).on_click(
                                     cx.listener(|this, _, window, cx| {

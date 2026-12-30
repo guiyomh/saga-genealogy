@@ -35,7 +35,7 @@ pub fn preview(
     images(db, citation).into_iter().next()
 }
 
-/// The images among a citation's media whose file is there, each with its media object.
+/// The images among a citation's media whose file is there, each with its media object, once: a record that goes on over the page has two frames on one image.
 pub fn images(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<(PathBuf, String)> {
     let paths = MediaPaths::of(db);
     let image = |r: &saga_model::mediaref::MediaRef| {
@@ -47,7 +47,13 @@ pub fn images(db: &DbGeneric, citation: &saga_model::citation::Citation) -> Vec<
         let file = PathBuf::from(paths.full_path(&media.path).ok()?);
         file.is_file().then_some((file, handle))
     };
-    citation.media_list.iter().filter_map(image).collect()
+    let mut found: Vec<(PathBuf, String)> = Vec::new();
+    for page in citation.media_list.iter().filter_map(image) {
+        if found.iter().all(|(_, handle)| *handle != page.1) {
+            found.push(page);
+        }
+    }
+    found
 }
 
 /// The images of a citation's whole record, in the order of the views, and the place of the citation's first one: its own, and those of the citations of the same source for the same events, the other pages of the record, as the person sheet joins them (`crate::media::record_media::RecordMedia`). None when the citation itself has no image.

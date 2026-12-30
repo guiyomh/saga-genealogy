@@ -92,17 +92,19 @@ One screen is enough for the source, the image, the frame, the page and the numb
 
 **The same image is not added twice.** Saga compares what the files hold, even when they have another name or are in another folder. When the image is in the tree already, it uses it again and tells you. Two different scans of one record remain two images.
 
-**Is an image in the wrong place?** Open it and click **Take off this image**, under the record or the source that should not have it. The image and the source stay in your tree, and the other records of the image do not change.
+**Is an image in the wrong place?** Open it and click **Take off the image**, in the record that should not have it, or **Take off this image**, under the source. The image and the source stay in your tree, and the other records of the image do not change.
 
 ## Give a record its link
 
-With a link, **Open the record ↗** appears beside the source, on the person's sheet, and opens the archive's page in your browser. To add it to a record already saved:
+With a link, **Open the record ↗** appears beside the source, on the person's sheet, and beside the image of the record. It opens the archive's page in your browser. To add it to a record already saved:
 
 1. Copy the address of the record's page in your browser.
 2. On the person's sheet, click the pencil of the event. Under **Source**, click **Edit** beside the record.
 3. Paste the address in **Link of the record**, then save.
 
-If the record has a link already, the field is called **Other link of the record**: the new one is added, the old one stays.
+If the record has an image, open it: **Add the link** is on the right too, under **Records on this image**.
+
+If the record has a link already, the field of the citation is called **Other link of the record**: the new one is added, the old one stays.
 
 ## Download the image of a record
 
@@ -199,7 +201,21 @@ The images of records linked to a person's events appear on their sheet, in the 
 
 An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the records or the source, the people framed, the transcription, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
 
-Under **Records on this image**, each record has its person, its page, its number, its frame and its transcription. Correct the page or the number in place, then click **Save**; **Redraw region** draws the frame again. Saga points out the records whose number is missing.
+Under **Records on this image**, each record has its card. Click the card, or the frame of the record in the image, to open it: it shows the person, the event, the citation and the image, and a click on one of them takes you there. Saga points out the records whose number is missing.
+
+![The records of an image, the open one in orange](../images/en/media-panel.webp)
+
+Under the open card:
+
+- **Open record** opens the archive's page in your browser. If the record has no link yet, the button is named **Add the link**: paste the address, then click **Save**.
+- **Redraw the frame** draws it again.
+- **Read the writing** writes the transcription of the record.
+- **Take off the image** detaches it from this record, without deleting it.
+- The page and the number are corrected in place; then click **Save**.
+
+**A record that goes on over another page?** Click **Extend the frame to another page**, then draw the rest on the image: the record then has two frames, and **Remove** takes the second one away. If the rest is on another image, click **It is on another image…** and choose its file: the record keeps one card, which leads to each of its images. **Read the writing** reads the frames in order and gives one text.
+
+The same cards are in **Edit the media**. **Source of the image** says there where the image itself comes from, such as the album of a photo; for a record, its citation is enough.
 
 ![The records on a person's sheet](../images/en/person-records.webp)
 
@@ -272,5 +288,3 @@ Saga can offer a first reading of a handwritten record, which you then correct. 
 When an image shows several records, each has its own transcription: click **Read the handwriting** beside the right record, and Saga reads its frame. A record over several images has one text. An image that no record uses keeps its transcription with it.
 
 The transcriptions made before were kept with the images. They still show; to put them with their records, see [Tidy the transcriptions](tidy-after-import.md#tidy-the-transcriptions).
-
-![The records of an image, with their frame and their transcription](../images/en/media-panel.webp)

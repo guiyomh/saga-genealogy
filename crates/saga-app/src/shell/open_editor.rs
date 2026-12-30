@@ -92,6 +92,8 @@ pub(crate) enum Return {
     FamilyNotes(Entity<FamilyEditor>),
     /// A saved citation, note or media: added to the section of its kind, or relabelled there.
     Refs(SectionOwner, ObjKey),
+    /// The editor under it, which reads the tree again by itself: the media editor, from the card of a record.
+    Under,
 }
 
 /// What an editor saved.
@@ -141,7 +143,8 @@ impl OpenEditor {
             OpenEditor::Reorder(e) => format!("{:?}", e.read(cx).reorder.result()),
             OpenEditor::Media(e) => {
                 let e = e.read(cx);
-                format!("{:?} {:?}", e.media(cx), e.path_text(cx))
+                let records = e.cards.read(cx).changes(cx);
+                format!("{:?} {:?} {records:?}", e.media(cx), e.path_text(cx))
             }
             OpenEditor::Note(e) => format!("{:?}", e.read(cx).note(cx)),
         }

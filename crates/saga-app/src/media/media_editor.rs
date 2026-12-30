@@ -2,10 +2,11 @@
 //!
 //! The image fills the left of the editor (`crate::media::record_picture`), with the other images of the same record under it, when a citation has several: Gramps opens it in another program. "Read the handwriting" takes the place of the fields and reads every image of the record (`crate::media::reading`); the text of each is kept in a note of its own media object. Both are Saga's, at the user's request (`port/notes.md`, M9).
 //!
-//! The people and objects framed in the media are the references that point to it with a region (`MediaRef.get_rectangle`, which `EditMediaRef` edits, gramps/gui/editors/editmediaref.py), listed with the region in percent of the image; the region is drawn in the document view (D5, `crate::media::document`).
+//! The records of the image have the same cards as beside it in the document view (`crate::media::record_cards`), with their frames on the image; a Saga addition. What else refers to the media (`MediaBackRefList`) is listed when there is something.
 
 mod pages;
 mod reading;
+mod records;
 
 use std::path::{Path, PathBuf};
 
@@ -21,6 +22,7 @@ use saga_model::attrtype::AttributeType;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
 use saga_model::media::Media;
+use saga_model::mediaref::Rect;
 use saga_model::notetype::NoteType;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
@@ -28,11 +30,12 @@ use saga_usecases::media::MediaPaths;
 use saga_usecases::transcription::Known;
 
 use crate::i18n::{gramps, tr};
-use crate::media::media_file::{Framed, file_info, framed, region_text};
+use crate::media::media_file::file_info;
 use crate::media::reading::Reading;
+use crate::media::record_cards::RecordCards;
 use crate::media::record_image::RecordImages;
 use crate::media::record_picture::{PictureEvent, RecordPicture};
-use crate::records::editor::choices::{back_references, class_label, object_label};
+use crate::records::editor::choices::object_label;
 use crate::records::editor::frame::{EditorEvent, header, wide_frame};
 use crate::records::editor::rows::FieldRows;
 use crate::records::editor::sections::{
@@ -55,10 +58,34 @@ pub enum MediaRequest {
     Preferences,
     /// Add images to the record of this citation.
     AddImages(Handle, Vec<PathBuf>),
+    /// The record of this citation goes on over these other images: the first one is then framed.
+    GoesOn(Handle, Vec<PathBuf>),
+    /// Save a frame of the record of a citation on an image: the one at `part` of its own, drawn again or taken away without a rectangle; one more without a part, for the rest of the record.
+    FrameRecord {
+        citation: Handle,
+        media: Handle,
+        part: Option<usize>,
+        rect: Option<Rect>,
+    },
+    /// Take the image off a citation it was put on by mistake.
+    TakeOff(Handle),
+    /// Add another record of this image.
+    AnotherRecord,
+    /// Open whom a record is about, what it proves or its citation.
+    Open(ObjKey, Handle),
     /// Take this file as the media's ([`MediaEditor::choose_file`]), once the computer that has the tree has it.
     ChooseFile(PathBuf),
     /// Delete the media, after a question.
     Delete(Handle),
+}
+
+/// What the frame being drawn on the images is for.
+#[derive(Debug, Clone, PartialEq, Eq)]
+enum Framing {
+    /// This part of what is read.
+    Reading(usize),
+    /// The record of this citation: its frame of this place, or one more.
+    Record(Handle, Option<usize>),
 }
 
 /// An image shown: its file, its media object (`None` for a new one) and its name among them.
@@ -96,7 +123,12 @@ pub struct MediaEditor {
     tags: TagField,
     refs: Vec<RefList>,
     pub attributes: FieldRows<Attribute>,
-    framed: Vec<Framed>,
+    /// The records of the image.
+    pub cards: Entity<RecordCards>,
+    framing: Option<Framing>,
+    /// The page of each part being read.
+    reading_pages: Vec<usize>,
+    /// What refers to the media beside its records.
     backrefs: Vec<(String, Handle, String)>,
     attributes_open: bool,
     backrefs_open: bool,
@@ -144,7 +176,7 @@ impl MediaEditor {
         let mut citations = RefList::new(
             db,
             ObjKey::Citation,
-            tr("Source Citations"),
+            tr("Source of the image"),
             &media.citation_list,
             window,
             cx,
@@ -159,18 +191,14 @@ impl MediaEditor {
             cx,
         );
         notes.note_type = NoteType::MEDIA;
-        let (framed, backrefs) = match &media.handle {
-            Some(h) => (framed(db, h), back_references(db, h)),
-            None => (Vec::new(), Vec::new()),
-        };
+        let cards = cx.new(|_| RecordCards::new(true, true, None));
+        cx.subscribe_in(&cards, window, Self::on_cards).detach();
+        cx.observe(&cards, |_, _, cx| cx.notify()).detach();
         let picture = cx.new(|cx| RecordPicture::wide(Vec::new(), cx));
         cx.subscribe(&picture, |this, picture, event: &PictureEvent, cx| {
             match event {
-                PictureEvent::Framed(index, rect) => {
-                    if let Some(reading) = &this.reading {
-                        reading.update(cx, |r, cx| r.set_area(*index, Some(*rect), cx));
-                    }
-                }
+                PictureEvent::Framed(index, rect) => this.on_framed(*index, *rect, cx),
+                PictureEvent::Picked(mark) => this.on_picked(*mark, cx),
                 PictureEvent::Expand => {
                     picture.update(cx, |p, cx| {
                         p.expanded = !p.expanded;
@@ -181,7 +209,11 @@ impl MediaEditor {
             cx.notify();
         })
         .detach();
-        cx.observe(&picture, |_, _, cx| cx.notify()).detach();
+        cx.observe(&picture, |this, _, cx| {
+            this.follow_picture(cx);
+            cx.notify();
+        })
+        .detach();
         let path = text_input(window, cx, media.get_path(), gramps("Path"));
         cx.subscribe(&path, |this, _, event: &InputEvent, cx| {
             if let InputEvent::Change = event {
@@ -218,8 +250,10 @@ impl MediaEditor {
                 window,
                 cx,
             ),
-            framed,
-            backrefs,
+            cards,
+            framing: None,
+            reading_pages: Vec::new(),
+            backrefs: Vec::new(),
             attributes_open: false,
             backrefs_open: false,
             saga_id: text_input(
@@ -275,6 +309,7 @@ impl MediaEditor {
 
     /// Escape, or a shortcut that closes or saves the editor, while something is over its fields: that is closed first, after a question when a text that was read is not kept. Whether there was something. An enlarged image leaves the buttons in reach, so it is in the way of Escape alone.
     pub fn step_back(&mut self, escape: bool, cx: &mut Context<Self>) -> bool {
+        self.framing = None;
         if self.picture.update(cx, |p, cx| p.stop_framing(cx)) {
             return true;
         }
@@ -353,11 +388,6 @@ impl MediaEditor {
         &self.paths
     }
 
-    /// The references that frame a region of the media.
-    pub fn framed(&self) -> &[Framed] {
-        &self.framed
-    }
-
     /// The media as the editor shows it, with the path it was opened with: `save_media` takes the new path apart.
     pub fn media(&self, cx: &gpui::App) -> Media {
         let mut media = self.base.clone();
@@ -396,6 +426,10 @@ impl MediaEditor {
 
 impl Render for MediaEditor {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
+        let extending = matches!(self.framing, Some(Framing::Record(_, None)));
+        self.cards
+            .update(cx, |cards, _| cards.extending = extending);
+        let cards = (!self.cards.read(cx).is_empty()).then(|| self.cards.clone());
         let path = value(&self.path, cx);
         let remote = crate::media::remote_media::is_remote(&path);
         let mut info = file_info(&self.paths, &path);
@@ -439,22 +473,6 @@ impl Render for MediaEditor {
             tr("file not found")
         });
         let full = PathBuf::from(&info.full);
-        let mut framed_rows = div().flex().flex_col().gap_1();
-        for f in &self.framed {
-            framed_rows = framed_rows.child(
-                div()
-                    .flex()
-                    .gap_3()
-                    .text_sm()
-                    .child(div().flex_1().child(f.label.clone()))
-                    .child(
-                        div()
-                            .text_color(rgb(theme::MUTED))
-                            .child(class_label(&f.class)),
-                    )
-                    .child(div().child(region_text(f.rect))),
-            );
-        }
         let fields = div()
             .flex()
             .flex_col()
@@ -465,6 +483,7 @@ impl Render for MediaEditor {
             .child(label(gramps("Date")))
             .child(self.date.clone())
             .child(self.tags.render(cx))
+            .children(cards)
             .children(self.render_transcription(cx));
         let file =
             div()
@@ -514,14 +533,6 @@ impl Render for MediaEditor {
                             ))
                         }),
                 );
-        let framed = (!self.framed.is_empty()).then(|| {
-            div()
-                .flex()
-                .flex_col()
-                .gap_2()
-                .child(label(tr("People and objects framed")))
-                .child(framed_rows)
-        });
         let attributes = self.attributes.render(
             "attributes",
             |this: &mut Self| &mut this.attributes,
@@ -529,8 +540,21 @@ impl Render for MediaEditor {
             cx,
         );
         let fields = fields
-            .children(framed)
-            .child(ref_section(&self.refs[0], 0, cx))
+            .child(ref_section(&self.refs[1], 1, cx))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .gap_1()
+                    .child(ref_section(&self.refs[0], 0, cx))
+                    .child(
+                        div()
+                            .px_3()
+                            .text_size(px(12.))
+                            .text_color(rgb(theme::MUTED))
+                            .child(tr("Where the image itself comes from, such as the album of a photo. For a record, its citation is enough.")),
+                    ),
+            )
             .child(section_card(
                 "attributes",
                 gramps("Attributes"),
@@ -541,15 +565,17 @@ impl Render for MediaEditor {
                 Some(attributes),
                 cx,
             ))
-            .child(ref_section(&self.refs[1], 1, cx))
-            .child(backref_section(
-                "media-backrefs",
-                tr("Used by"),
-                &self.backrefs,
-                self.backrefs_open,
-                |this: &mut Self| this.backrefs_open = !this.backrefs_open,
-                cx,
-            ))
+            // Whom and what no card names: the person of a photo, a place.
+            .when(!self.backrefs.is_empty(), |d| {
+                d.child(backref_section(
+                    "media-backrefs",
+                    tr("Used by"),
+                    &self.backrefs,
+                    self.backrefs_open,
+                    |this: &mut Self| this.backrefs_open = !this.backrefs_open,
+                    cx,
+                ))
+            })
             .child(file);
         let head = header(
             self.private,

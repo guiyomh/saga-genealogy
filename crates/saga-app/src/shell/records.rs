@@ -263,7 +263,7 @@ impl Workspace {
             window,
             |this, editor, request: &AddImages, window, cx| {
                 if let Some(citation) = editor.read(cx).citation().cloned() {
-                    this.add_record_images(citation, request.0.clone(), window, cx);
+                    this.add_record_images(citation, request.0.clone(), window, cx, |_, _, _| {});
                 }
             },
         )
@@ -430,13 +430,14 @@ impl Workspace {
         self.push_editor(key, OpenEditor::Media(entity), back, cx);
     }
 
-    /// Add images to the record of a citation, once they are chosen.
-    fn add_record_images(
+    /// Add images to the record of a citation, once they are chosen, `then` go on when there are new ones.
+    pub(super) fn add_record_images(
         &mut self,
         citation: Handle,
         files: Vec<PathBuf>,
         window: &mut Window,
         cx: &mut Context<Self>,
+        then: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
     ) {
         let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
             return;
@@ -451,7 +452,9 @@ impl Workspace {
             window,
             cx,
             move |this, files, window, cx| {
-                this.attach_record_images(&citation, &files, window, cx);
+                if this.attach_record_images(&citation, &files, window, cx) {
+                    then(this, window, cx);
+                }
             },
         );
     }
@@ -504,7 +507,47 @@ impl Workspace {
                 }
             }
             MediaRequest::AddImages(citation, files) => {
-                self.add_record_images(citation.clone(), files.clone(), window, cx)
+                self.add_record_images(citation.clone(), files.clone(), window, cx, |_, _, _| {})
+            }
+            MediaRequest::GoesOn(citation, files) => {
+                let (editor, of) = (editor.clone(), citation.clone());
+                let files = files.clone();
+                self.add_record_images(citation.clone(), files, window, cx, move |_, _, cx| {
+                    editor.update(cx, |editor, cx| editor.frame_last_page(&of, cx));
+                });
+            }
+            MediaRequest::FrameRecord {
+                citation,
+                media,
+                part,
+                rect,
+            } => self.save_frame(media, citation, *part, *rect, window, cx),
+            MediaRequest::TakeOff(citation) => {
+                if let Some(media) = editor.read(cx).media_handle() {
+                    let db = &mut tree.db;
+                    let result = saga_usecases::media::take_off_citation(db, citation, media);
+                    self.saved(result, window, cx);
+                }
+            }
+            MediaRequest::AnotherRecord => {
+                if let Some(media) = editor.read(cx).media_handle().cloned() {
+                    self.another_record(&media, window, cx);
+                }
+            }
+            // The citation over the editor; a person or an event in its place, which stays as a draft.
+            MediaRequest::Open(ObjKey::Citation, handle) => {
+                if let Ok(citation) = tree.db.get_citation_from_handle(handle) {
+                    self.open_record(Record::Citation(citation), Return::Under, window, cx);
+                }
+            }
+            MediaRequest::Open(key, handle) => {
+                self.leave_editor(EditorEvent::Dismiss, window, cx);
+                if self.editors.is_empty() {
+                    if *key == ObjKey::Person {
+                        self.close_document(cx);
+                    }
+                    self.open_object(*key, handle, window, cx);
+                }
             }
             MediaRequest::ChooseFile(file) => {
                 let editor = editor.clone();
@@ -576,6 +619,19 @@ impl Workspace {
         let (mut media, path) = {
             let e = editor.read(cx);
             (e.media(cx), e.path_text(cx))
+        };
+        // The pages, the numbers and the links typed on the cards of its records.
+        let records = editor.read(cx).cards.read(cx).changes(cx);
+        if !records.is_empty() {
+            match edit::save_records(&mut tree.db, &records) {
+                Ok(message) => self.changed(message, cx),
+                Err(error) => {
+                    return self.refused(&OpenEditor::Media(editor.clone()), error, window, cx);
+                }
+            }
+        }
+        let Some(tree) = &mut self.tree else {
+            return;
         };
         let paths = MediaPaths::of(&tree.db);
         let result = edit::save_media(&mut tree.db, &mut media, &path, &paths);
