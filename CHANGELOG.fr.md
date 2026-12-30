@@ -4,7 +4,7 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
+## 0.4.0 (décembre 2026)
 
 - **Vous notez des tâches à faire sur une personne.** Sur sa fiche, dans le panneau **À faire**, **+ Tâche** remplace **+ Note de recherche** : écrivez ce qui est à faire, choisissez l'événement concerné si vous le voulez, et cochez **Fait** quand c'est fini. Une tâche faite est rangée, pas supprimée. Les notes que vous y aviez écrites deviennent des tâches.
 - **Les tâches sont dans la liste principale de À faire**, à la génération de la personne, sous **Actes et tâches** (l'ancien **À chercher**). Celles de quelqu'un qui n'est pas un ancêtre y sont aussi, sous **Autres personnes**. **Mes recherches** s'appelle maintenant **Mes notes**.
@@ -28,7 +28,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Vous choisissez le portrait d'une personne.** Dans **Modifier**, un carré à droite de l'état civil prend une photo d'un clic ou par glisser-déposer, ou une photo déjà dans l'arbre. **Recadrer** cadre le visage sans modifier la photo ; **Retirer** laisse la personne sans portrait et garde la photo dans **Photos et actes**. Sur la fiche, le carré **Photo** ajoute aussi une photo, ou ouvre le portrait en grand. L'image d'un acte ne sert plus de portrait dans les graphiques et les livres.
 - **Vous zoomez dans l'arbre avec deux doigts.** Sur le pavé tactile, écartez-les pour agrandir, rapprochez-les pour réduire, dans l'arbre comme dans la roue. L'endroit sous le pointeur reste en place, aussi avec ⌘ ou Ctrl et la molette de la souris.
 - **Importer une trace** remplace l'outil des images de l'arbre en ligne, et crée maintenant les personnes que vous n'avez pas, avec leurs dates, leurs lieux et leurs liens de famille. Pour chaque personne que Saga ne reconnaît pas, il propose celles de votre arbre qui lui ressemblent, même sous un autre nom, comme une épouse. Vous pouvez aussi chercher quelqu'un d'autre, créer sa fiche ou ne rien ajouter. Tout s'ajoute, et s'annule, en une fois.
-- **Saga ne demande plus d'elle-même une image à certains sites.** Les images restées sur un site d'archives ou sur un site d'arbres en ligne ne sont plus demandées quand vous ouvrez **Media** ou une fiche : elles attendent que vous cliquiez sur **Télécharger les images web** ou **Télécharger cette image**.
+- **Saga ne demande plus de lui-même une image à certains sites.** Les images restées sur un site d'archives ou sur un site d'arbres en ligne ne sont plus demandées quand vous ouvrez **Media** ou une fiche : elles attendent que vous cliquiez sur **Télécharger les images web** ou **Télécharger cette image**.
 
 ## 0.3.3 (décembre 2026)
 

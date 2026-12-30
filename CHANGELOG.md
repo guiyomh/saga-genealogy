@@ -4,7 +4,7 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Next version
+## 0.4.0 (December 2026)
 
 - **You give yourself tasks about a person.** On their sheet, in the panel **To do**, **+ Task** replaces **+ Research note**: write what is to be done, choose the event concerned if you like, and tick **Done** when it is over. A task that is done is put away, not deleted. The notes you had written there become tasks.
 - **The tasks are in the main list of To do**, at the generation of their person, under **Records and tasks** (formerly **To find**). Those about someone who is not an ancestor are there too, under **Other people**. **My searches** is now **My notes**.

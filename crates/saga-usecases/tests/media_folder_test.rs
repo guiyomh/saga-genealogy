@@ -124,7 +124,7 @@ fn the_files_follow_the_folder() {
     assert_eq!(read(&old.join("other.txt")), "not of the tree");
     // A file outside of the folder stays, and is still found.
     let out = dir.0.join("trees/out.jpg");
-    let out = out.to_string_lossy().into_owned();
+    let out = saga_model::path::text(&out);
     assert!(paths(&db).contains(&out), "{:?}", paths(&db));
     assert!(MediaPaths::of(&db).found(&out));
 
