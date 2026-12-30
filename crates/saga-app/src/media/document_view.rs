@@ -76,6 +76,8 @@ pub enum DocumentEvent {
     GoesOn(Handle, Vec<PathBuf>),
     /// Show another image of the record of the citation.
     Page(Handle, Handle),
+    /// Choose another portrait for the person whose portrait this is.
+    ChangePortrait,
     /// Edit the transcription note.
     EditNote(Handle),
     /// Give records of the image the page, the number and the link typed.
@@ -125,6 +127,8 @@ pub struct DocumentView {
     strip_thumbs: Vec<Option<PathBuf>>,
     /// The person whose sheet opened the view: "Frame a person" draws a region for them.
     pub context_person: Option<(Handle, String)>,
+    /// The portrait of that person, which the view offers to change.
+    pub portrait: Option<Handle>,
     pub writable: bool,
     focus: FocusHandle,
     image: Option<Arc<RenderImage>>,
@@ -208,21 +212,36 @@ pub fn render_turned(
         3 => picture.rotate270(),
         _ => picture,
     };
-    if picture.width().max(picture.height()) > MAX_TEXTURE {
-        picture = picture.resize(
-            MAX_TEXTURE,
-            MAX_TEXTURE,
-            image::imageops::FilterType::Triangle,
-        );
-    }
+    picture = no_longer_than(picture, MAX_TEXTURE);
     if black_and_white {
         picture = DynamicImage::ImageLuma8(picture.to_luma8());
     }
+    Ok(for_screen(&picture))
+}
+
+/// A region of an image, or the whole of it, for the screen, at most `longest` pixels wide and high.
+pub fn render_part(
+    path: &std::path::Path,
+    rect: Option<Rect>,
+    longest: u32,
+) -> Result<Arc<RenderImage>, Failure> {
+    let picture = imageutil::crop_image(imageutil::open(path)?, rect);
+    Ok(for_screen(&no_longer_than(picture, longest)))
+}
+
+fn no_longer_than(picture: DynamicImage, longest: u32) -> DynamicImage {
+    if picture.width().max(picture.height()) <= longest {
+        return picture;
+    }
+    picture.resize(longest, longest, image::imageops::FilterType::Triangle)
+}
+
+fn for_screen(picture: &DynamicImage) -> Arc<RenderImage> {
     let mut pixels = picture.to_rgba8();
     for pixel in pixels.chunks_exact_mut(4) {
         pixel.swap(0, 2);
     }
-    Ok(Arc::new(RenderImage::new(vec![Frame::new(pixels)])))
+    Arc::new(RenderImage::new(vec![Frame::new(pixels)]))
 }
 
 impl DocumentView {
@@ -246,6 +265,7 @@ impl DocumentView {
             index,
             strip_thumbs,
             context_person,
+            portrait: None,
             writable,
             focus: cx.focus_handle(),
             image: None,

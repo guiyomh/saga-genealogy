@@ -47,6 +47,7 @@ Under the name, **+ Tag** files the person under a word of your choice ("To chec
 
 ![The page that edits a person](../images/en/edit-person.webp)
 
+- **The portrait**, at the right of the civil status: click the square, or drop an image on it, to add a photo. **Change** shows the photos of the person already in the tree, looks among the others, or takes a file. **Crop** chooses the part shown: drag the frame onto the face and set its size; the original photo is not changed. **Take off** leaves the person without a portrait, and the photo stays in **Photos and records**.
 - **The place**: type its first letters, then choose it in the list. A place the tree does not have is created when you save.
 - **The source**: copy the address of the record in your browser, then click **Paste a link**. Saga recognises the site, the register and the view. You can also search a source of the tree, or add an image of the record with **+ Image**.
 - **+ Witness**, or **+ Godfather, godmother** for a baptism: search the person in the tree, or create them by their name.

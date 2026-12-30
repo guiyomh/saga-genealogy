@@ -24,6 +24,7 @@ pub mod merge;
 pub mod migrations;
 pub mod minixml;
 pub mod numeric;
+pub mod portrait;
 pub mod proxy;
 pub mod pyconv;
 pub mod pyvalue;

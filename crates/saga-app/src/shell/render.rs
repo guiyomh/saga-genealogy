@@ -4,7 +4,10 @@
 
 use super::*;
 
+use gpui::ExternalPaths;
 use saga_calc::records::Act;
+
+use crate::ui::click::DropFiles;
 
 impl Workspace {
     /// The width left to the view at the right of the rail and of the people list: what the sheet and the family view lay themselves out in.
@@ -328,6 +331,23 @@ impl Workspace {
                                 this.add_person_media(&person, window, cx)
                             }))
                         };
+                        let add_portrait = || -> Navigate {
+                            let person = person.clone();
+                            Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
+                                this.close_sheet_menus();
+                                this.ask_portrait(&person, window, cx)
+                            }))
+                        };
+                        let drop_portrait = || -> DropFiles {
+                            let person = person.clone();
+                            Box::new(cx.listener(
+                                move |this: &mut Self, files: &ExternalPaths, window, cx| {
+                                    if let Some(file) = files.paths().first() {
+                                        this.add_portrait(&person, file, window, cx);
+                                    }
+                                },
+                            ))
+                        };
                         let association = |index: Option<usize>| -> Navigate {
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
                                 if this.sheet_add_open {
@@ -389,6 +409,8 @@ impl Workspace {
                             set_home: &set_home,
                             delete: &delete,
                             add_media: &add_media,
+                            add_portrait: &add_portrait,
+                            drop_portrait: &drop_portrait,
                             association: &association,
                             name: &name,
                             add_open: self.sheet_add_open,

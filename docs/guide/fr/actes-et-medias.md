@@ -199,6 +199,7 @@ Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même
 ## Ajouter vos photos et documents
 
 - **À une personne** : sur sa fiche, sous **Photos et actes**, cliquez sur **+ Document**.
+- **En portrait** : sur sa fiche, cliquez sur le carré **Photo**, à côté du nom, ou déposez-y une image. Quand la personne a déjà un portrait, un clic l'ouvre en grand, et **Changer de portrait** en choisit un autre. L'image d'un acte ne sert pas de portrait. Pour recadrer ou retirer le portrait, voyez [Modifier une personne](premiers-pas.md#modifier-une-personne).
 - **À un acte** : ouvrez la citation avec **Édition**, puis **+ Ajouter une image**. Vous pouvez en mettre plusieurs, et choisir le PDF fourni par un service d'archives : Saga en extrait l'image, et vous prévient s'il n'en trouve pas. **+ Image**, dans la fenêtre d'un événement, fait de même.
 - **À un mariage ou à une autre union** : sur la fiche de l'un des conjoints, sur la ligne de l'union, cliquez sur **+ Acte**, ou, si elle a déjà une source, sur le crayon puis sur **+ Image**. L'image apparaît sur les deux fiches.
 - **À l'arbre** : dans **Media**, cliquez sur **+ Ajouter des fichiers**. Vous les rattacherez ensuite.

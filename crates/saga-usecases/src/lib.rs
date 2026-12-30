@@ -28,6 +28,7 @@ pub mod pdf_image;
 pub mod person;
 pub mod person_form;
 pub mod places;
+pub mod portrait;
 pub mod received;
 pub mod record_form;
 pub mod record_image;

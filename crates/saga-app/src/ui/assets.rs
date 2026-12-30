@@ -73,6 +73,7 @@ const ASSETS: &[(&str, &[u8])] = icons![
     "frame",
     "handwriting",
     "take-off",
+    "camera",
     "add-image",
     "source",
     "edit",

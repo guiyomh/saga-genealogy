@@ -6,6 +6,7 @@ use std::rc::Rc;
 
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameDisplay;
+use saga_calc::portrait::candidates;
 use saga_calc::sagalocale::SagaLocale;
 use saga_calc::utils_db::get_participant_from_event;
 use saga_chart::scene::Image;
@@ -296,7 +297,7 @@ impl<'a> People<'a> {
             },
             birth: fact(record.get_birth_ref()),
             death: fact(record.get_death_ref()),
-            photo: self.photo_of(&record.media_list),
+            photo: self.photo_of(candidates(self.db, record)),
         }
     }
 
@@ -319,8 +320,13 @@ impl<'a> People<'a> {
     }
 
     /// The first image of a gallery whose file is there.
-    pub fn photo_of(&self, media: &[saga_model::mediaref::MediaRef]) -> Option<Photo> {
-        media.iter().find_map(|media_ref| self.picture(media_ref))
+    pub fn photo_of<'m>(
+        &self,
+        media: impl IntoIterator<Item = &'m saga_model::mediaref::MediaRef>,
+    ) -> Option<Photo> {
+        media
+            .into_iter()
+            .find_map(|media_ref| self.picture(media_ref))
     }
 
     /// The image of a reference, cut to its region; `None` for another kind of file or a missing one.
