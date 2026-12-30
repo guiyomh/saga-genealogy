@@ -3,7 +3,7 @@
 use std::time::{Duration, Instant};
 
 use saga_calc::tool::recordimagebatch::{
-    Batch, Left, Outcome, Pace, Step, Why, batch_site, is_archive, web_site,
+    Batch, Left, Outcome, Pace, Step, Why, batch_site, is_archive, only_on_request, web_site,
 };
 
 const S: Duration = Duration::from_secs(1);
@@ -209,4 +209,12 @@ fn sites_of_web_media() {
     assert!(is_archive("https://etatcivil-archives.vendee.fr/a.jpg"));
     assert!(!is_archive("https://gw.geneanet.org/a.jpg"));
     assert!(!is_archive("https://photos.example/a.jpg"));
+    // Neither the archives nor Geneanet are asked for a preview.
+    assert!(only_on_request(
+        "https://etatcivil-archives.vendee.fr/a.jpg"
+    ));
+    assert!(only_on_request("https://gw.geneanet.org/a.jpg?t=1"));
+    assert!(only_on_request("https://static.geneanet.org/a.jpg"));
+    assert!(!only_on_request("https://notgeneanet.org/a.jpg"));
+    assert!(!only_on_request("https://photos.example/a.jpg"));
 }

@@ -85,6 +85,19 @@ fn not_an_image_is_not_kept_nor_retried() {
     let _ = std::fs::remove_dir_all(&dir);
 }
 
+/// Geneanet's terms forbid automatic access: a preview does not ask it, and its image still waits for "Download the web images".
+#[test]
+fn a_preview_does_not_ask_geneanet() {
+    let dir = scratch("geneanet");
+    let url = "https://gw.geneanet.org/public/img/media/deposits/aa/bb/1/medium.jpg?t=1";
+    assert!(remote_media::fetch(&dir, url).is_err());
+    assert!(!remote_media::failed(url));
+    // A copy downloaded on a click is shown.
+    let copy = remote_media::store(&dir, url, &png()).unwrap();
+    assert_eq!(remote_media::fetch(&dir, url).unwrap(), copy);
+    let _ = std::fs::remove_dir_all(&dir);
+}
+
 /// Over HTTPS with the system's TLS; needs the network, so run by hand: `cargo test -p saga-app --test remote_media_test -- --ignored`.
 #[test]
 #[ignore]
