@@ -6,7 +6,7 @@
 
 use std::collections::HashMap;
 use std::ops::Range;
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::rc::Rc;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -110,6 +110,7 @@ pub mod open_editor;
 mod people_list;
 mod person;
 mod places;
+mod portrait;
 mod preferences;
 mod rail;
 mod read_fault;

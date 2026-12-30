@@ -280,7 +280,7 @@ pub fn direction_of(menu: &Menu, default: Direction) -> Direction {
     }
 }
 
-/// The portrait of a person for a chart, when the `portraits` option is set: the first of their media that is an image, cut to the region of its reference. `image_of` reads a media file from its path as the media stores it.
+/// The portrait of a person for a chart, when the `portraits` option is set: the first that may stand for them ([`saga_calc::portrait::candidates`]), when it is an image, cut to the region of its reference. `image_of` reads a media file from its path as the media stores it.
 pub fn portrait(
     database: &dyn saga_calc::dbread::ReadDb,
     menu: &Menu,
@@ -294,7 +294,7 @@ pub fn portrait(
         return None;
     }
     let person = database.get_person_from_handle(handle?).ok()?;
-    let media_ref = person.media_list.first()?;
+    let media_ref = saga_calc::portrait::candidates(database, &person).next()?;
     let media = database
         .get_media_from_handle(media_ref.r#ref.as_deref()?)
         .ok()?;

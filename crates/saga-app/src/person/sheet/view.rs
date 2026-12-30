@@ -60,7 +60,7 @@ pub fn render(
                 .min_w_0()
                 .flex()
                 .gap_7()
-                .child(render_portrait(sheet, media))
+                .child(render_portrait(sheet, media, edit))
                 .child(div().flex_1().min_w_0().child(render_identity(sheet, tags))),
         )
         .child(

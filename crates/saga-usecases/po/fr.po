@@ -10225,3 +10225,76 @@ msgstr "Image du web"
 #. Saga: the media screen
 msgid "Order by"
 msgstr "Classer par"
+
+#. Saga: the portrait
+msgid "Not the portrait"
+msgstr "Pas le portrait"
+
+msgid "This file is not an image. Choose a photo."
+msgstr "Ce fichier n'est pas une image. Choisissez une photo."
+
+msgid "This image is the one of a record: it cannot be a portrait. Choose a photo."
+msgstr "Cette image est celle d'un acte : elle ne peut pas servir de portrait. Choisissez une photo."
+
+msgid "Frame the portrait"
+msgstr "Recadrer le portrait"
+
+msgid "Drag the frame onto the face. The original photo is not changed."
+msgstr "Faites glisser le cadre sur le visage. La photo d'origine n'est pas modifiée."
+
+msgid "Size of the frame"
+msgstr "Taille du cadre"
+
+msgid "Show the whole photo"
+msgstr "Montrer toute la photo"
+
+msgid "Keep this frame"
+msgstr "Garder ce cadre"
+
+msgid "A name, a year…"
+msgstr "Un nom, une année…"
+
+msgid "Choose"
+msgstr "Choisir"
+
+msgid "Add a photo"
+msgstr "Ajouter une photo"
+
+msgid "Click, or drop an image here"
+msgstr "Cliquez, ou déposez une image ici"
+
+msgid "The photo cannot be shown."
+msgstr "La photo ne peut pas être affichée."
+
+msgid "Crop"
+msgstr "Recadrer"
+
+msgid "The photo stays in “Photos and records”."
+msgstr "La photo reste dans « Photos et actes »."
+
+msgid "Put the photo back"
+msgstr "Remettre la photo"
+
+msgid "Choose a photo of the tree…"
+msgstr "Choisir une photo de l'arbre…"
+
+msgid "Choose the portrait"
+msgstr "Choisir le portrait"
+
+msgid "Photos of this person in the tree"
+msgstr "Les photos de cette personne dans l'arbre"
+
+msgid "Look for another photo of the tree"
+msgstr "Chercher une autre photo de l'arbre"
+
+msgid "No photo has this name."
+msgstr "Aucune photo ne porte ce nom."
+
+msgid "Choose a file on this computer…"
+msgstr "Choisir un fichier sur cet ordinateur…"
+
+msgid "Change the portrait"
+msgstr "Changer de portrait"
+
+msgid "Open the photo"
+msgstr "Ouvrir la photo"

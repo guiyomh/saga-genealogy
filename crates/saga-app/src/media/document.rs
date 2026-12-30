@@ -43,6 +43,15 @@ pub fn sheet_thumb(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) ->
     thumb_of_size(paths, thumbs, line, SIZE_SHEET).or_else(|| thumb(paths, thumbs, line))
 }
 
+/// The file of a media line on this computer: the copy downloaded, for an image of the web.
+pub fn local_file(paths: &MediaPaths, thumbs: &Thumbnails, line: &MediaLine) -> Option<PathBuf> {
+    if crate::media::remote_media::wants_image(&line.path, &line.mime) {
+        crate::media::remote_media::cached(&thumbs.thumb_dir, &line.path)
+    } else {
+        paths.full_path(&line.path).ok().map(PathBuf::from)
+    }
+}
+
 /// The cached thumbnail of a media line at a size of `crate::media::thumbnails`.
 pub fn thumb_of_size(
     paths: &MediaPaths,
@@ -50,15 +59,8 @@ pub fn thumb_of_size(
     line: &MediaLine,
     size: i32,
 ) -> Option<PathBuf> {
-    let full = if crate::media::remote_media::wants_image(&line.path, &line.mime) {
-        saga_model::path::text(&crate::media::remote_media::cached(
-            &thumbs.thumb_dir,
-            &line.path,
-        )?)
-    } else {
-        paths.full_path(&line.path).ok()?
-    };
-    thumbs.cached(&full, line.rect.as_ref(), size)
+    let full = local_file(paths, thumbs, line)?;
+    thumbs.cached(&saga_model::path::text(&full), line.rect.as_ref(), size)
 }
 
 /// Make the missing thumbnails of the image media lines, and say how many there are; for a background thread.

@@ -47,6 +47,7 @@ Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« �
 
 ![La page qui modifie une personne](../images/fr/edit-person.webp)
 
+- **Le portrait**, à droite de l'état civil : cliquez sur le carré, ou déposez-y une image, pour ajouter une photo. **Changer** montre les photos de la personne déjà dans l'arbre, cherche parmi les autres, ou prend un fichier. **Recadrer** choisit la partie montrée : faites glisser le cadre sur le visage et réglez sa taille ; la photo d'origine n'est pas modifiée. **Retirer** laisse la personne sans portrait, et la photo reste dans **Photos et actes**.
 - **Le lieu** : écrivez les premières lettres, puis choisissez-le dans la liste. Un lieu que l'arbre n'a pas est créé à l'enregistrement.
 - **La source** : copiez l'adresse de l'acte dans votre navigateur, puis cliquez sur **Coller un lien**. Saga reconnaît le site, le registre et la vue. Vous pouvez aussi chercher une source de l'arbre, ou ajouter une image de l'acte avec **+ Image**.
 - **+ Témoin**, ou **+ Parrain, marraine** pour un baptême : cherchez la personne dans l'arbre, ou créez-la par son nom.

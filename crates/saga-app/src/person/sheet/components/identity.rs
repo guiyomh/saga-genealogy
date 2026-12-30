@@ -1,8 +1,9 @@
 //! The head of the sheet: the portrait, the names, the chips, the light of the records, the tags; and the attributes.
 
-use gpui::{FontWeight, ObjectFit, Role, Stateful, div, img, prelude::*, px, rgb};
+use gpui::{ExternalPaths, FontWeight, ObjectFit, Role, Stateful, div, img, prelude::*, px, rgb};
 
 use crate::i18n::{gramps, tr};
+use crate::person::sheet::components::actions::SheetEdit;
 use crate::person::sheet::components::layout::part;
 use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::sources::sourcing_color;
@@ -102,12 +103,26 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
         })
 }
 
-/// The person's photo (`crate::media::record_media::portrait`), or their initials.
-pub(crate) fn render_portrait(sheet: &PersonSheet, media: Option<&MediaNav>) -> impl IntoElement {
+/// The person's photo (`crate::media::record_media::portrait`), which a click opens; or their initials, where a click or a file dropped gives them one.
+pub(crate) fn render_portrait(
+    sheet: &PersonSheet,
+    media: Option<&MediaNav>,
+    edit: Option<&SheetEdit>,
+) -> impl IntoElement {
     let photo = media.and_then(|media| (media.thumb)(sheet.portrait.as_ref()?));
+    let open = media.and_then(|media| {
+        let shown = &sheet.portrait.as_ref()?.handle;
+        let own = sheet.all_media().iter().position(|m| m.handle == *shown)?;
+        Some((media.open)(own))
+    });
+    let add = edit.filter(|_| sheet.portrait.is_none());
     let frame = div()
+        .id("sheet-portrait")
+        .debug_selector(|| "sheet-portrait".to_owned())
         .w(px(150.))
-        .h(px(if photo.is_some() { 216. } else { 150. }))
+        .self_start()
+        .min_h(px(150.))
+        .max_h(px(216.))
         .flex_none()
         .rounded(px(10.))
         .overflow_hidden()
@@ -117,12 +132,20 @@ pub(crate) fn render_portrait(sheet: &PersonSheet, media: Option<&MediaNav>) -> 
         .justify_center();
     if let Some(path) = photo {
         // Whole, on the colour of the frame: a face is not cut.
-        return frame.child(
-            img(path)
-                .w(px(150.))
-                .h(px(216.))
-                .object_fit(ObjectFit::Contain),
-        );
+        return frame
+            .when_some(open, |d, open| {
+                d.role(Role::Button)
+                    .aria_label(tr("Open the photo"))
+                    .cursor_pointer()
+                    .on_click(open)
+            })
+            .child(
+                img(path)
+                    .w(px(150.))
+                    .max_h(px(216.))
+                    .rounded(px(10.))
+                    .object_fit(ObjectFit::Contain),
+            );
     }
     let initials: String = sheet
         .card
@@ -139,14 +162,34 @@ pub(crate) fn render_portrait(sheet: &PersonSheet, media: Option<&MediaNav>) -> 
         .text_size(px(42.))
         .font_weight(FontWeight::SEMIBOLD)
         .text_color(rgb(theme::gender_color(sheet.card.gender)))
+        .when_some(add, |d, edit| {
+            d.role(Role::Button)
+                .aria_label(tr("Add a photo"))
+                .border_2()
+                .border_dashed()
+                .border_color(rgb(colors::ZONE_BORDER))
+                .bg(rgb(colors::ZONE))
+                .cursor_pointer()
+                .hover(|d| d.bg(rgb(theme::ACCENT_TINT)))
+                .drag_over::<ExternalPaths>(|style, _, _, _| style.bg(rgb(theme::ACCENT_TINT)))
+                .on_drop((edit.drop_portrait)())
+                .on_click((edit.add_portrait)())
+        })
         .child(initials)
-        // The word "Photo" says where it goes.
         .child(
             div()
                 .text_size(px(12.))
                 .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(theme::MUTED))
-                .child(gramps("Photo")),
+                .text_color(rgb(if add.is_some() {
+                    theme::ACCENT
+                } else {
+                    theme::MUTED
+                }))
+                .child(if add.is_some() {
+                    tr("Add a photo")
+                } else {
+                    gramps("Photo")
+                }),
         )
 }
 

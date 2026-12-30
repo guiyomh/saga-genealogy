@@ -10,6 +10,7 @@ pub mod life;
 pub mod name_form;
 pub mod person_editor;
 pub(crate) mod person_editor_view;
+pub mod portrait;
 pub mod relationship_view;
 pub mod relcalc;
 pub mod sheet;
