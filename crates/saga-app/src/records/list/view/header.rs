@@ -17,6 +17,7 @@ impl ListView {
         let current = self.model.tab();
         // The migrations are not rows: nothing to add, filter or count.
         let rows = !self.model.shows_migrations();
+        let media = self.model.key() == ObjKey::Media;
         let actions: Vec<(String, ListEvent)> = if self.writable && rows {
             self.model
                 .new_actions(self.selected_row())
@@ -156,6 +157,7 @@ impl ListView {
                                 .filters()
                                 .into_iter()
                                 .enumerate()
+                                .filter(|(_, label)| !label.is_empty())
                                 .map(|(i, label)| {
                                     chip(
                                         SharedString::from(format!("list-filter-{i}")),
@@ -173,32 +175,25 @@ impl ListView {
                         .children(self.render_rules(cx))
                         // Among the filters, which wrap: the first line has no room beside the detail panel.
                         .children(self.render_download_images(cx))
-                        .children(self.render_tag_records(cx))
-                        .child(div().flex_1())
-                        .child(
-                            div().w(px(240.)).child(
-                                Input::new(&self.filter)
-                                    .prefix(div().text_color(rgb(theme::MUTED)).child("⌕")),
-                            ),
-                        ),
+                        .when(!media, |d| {
+                            d.child(div().flex_1()).child(self.render_text_filter())
+                        }),
                 )
             })
+            .when(media, |d| d.child(self.render_media_bar(cx)))
     }
 
-    /// "Download the images (12)", when rows ticked have images to download and no batch runs; "Download the web images (149)" in the media list.
+    pub(super) fn render_text_filter(&self) -> impl IntoElement {
+        div()
+            .w(px(240.))
+            .child(Input::new(&self.filter).prefix(div().text_color(rgb(theme::MUTED)).child("⌕")))
+    }
+
+    /// "Download the images (12)", when rows ticked have images to download and no batch runs.
     fn render_download_images(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
         let running = self.batch.as_ref().is_some_and(|b| b.running);
         if !self.writable || running {
             return None;
-        }
-        let web = self.model.web_images();
-        if web > 0 {
-            let text = tr("Download the web images (%d)").replace("%d", &web.to_string());
-            return Some(
-                button("list-download-web", text, false)
-                    .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadWebImages)))
-                    .into_any_element(),
-            );
         }
         if self.images_ready == 0 {
             return None;
@@ -207,20 +202,6 @@ impl ListView {
         Some(
             button("list-download-images", text, false)
                 .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::DownloadImages)))
-                .into_any_element(),
-        )
-    }
-
-    /// "Tag the images of records (12)", in the media list, when some have no tag.
-    fn render_tag_records(&self, cx: &mut Context<Self>) -> Option<AnyElement> {
-        let count = self.model.records_to_tag();
-        if !self.writable || count == 0 {
-            return None;
-        }
-        let text = tr("Tag the images of records (%d)").replace("%d", &count.to_string());
-        Some(
-            button("list-tag-records", text, false)
-                .on_click(cx.listener(|_, _, _, cx| cx.emit(ListEvent::TagRecords)))
                 .into_any_element(),
         )
     }

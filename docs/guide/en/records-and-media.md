@@ -139,7 +139,9 @@ Check each archive's conditions of reuse before you publish an image.
 
 ## Fetch the images still on the web
 
-An imported tree may hold media that are only web addresses. In **Media**, **Download the web images** saves them on your computer, with the same pauses. The button only appears when there are images to fetch.
+An imported tree may hold media that are only web addresses. When there are some, a band in **Media** says how many. **Download the web images** saves them on your computer, with the same pauses, and **See which** shows only those (it is the filter **To fetch**).
+
+If a site refuses an image, its thumbnail says so. Click it, then, in the panel on the right, click **Open the web page**: save the image from your browser, click **Edit** and choose that file. It takes the place of the address.
 
 ## Take people and images from Geneanet
 
@@ -195,9 +197,25 @@ Open **Tools**, then **Compare with another tree**, and choose the same file. Sa
 - **To a marriage or another union**: on the sheet of either spouse, on the line of the union, click **+ Record**, or the pencil when it has a source already, then **+ Image**. The image appears on both sheets.
 - **To the tree**: in **Media**, click **+ Add files**. You attach them afterwards.
 
+## Finding a media
+
 ![The media of the tree](../images/en/media.webp)
 
-The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
+In **Media**, each image has the name of the person, the record or the place it shows, with the year.
+
+- **The filters** keep the photos, the records, the other documents, the images to fetch, those attached to nothing or whose file is not found. **To fetch**, **Not attached** and **File not found** only appear when there are some.
+- **Tags** shows only the media that have at least one of the tags ticked, or those that have none.
+- **Order by** groups them by family name, by year or by date added.
+
+Click an image: the panel on the right shows it larger, with its tags, which you change on the spot, and what it illustrates, as links. Its buttons:
+
+- **Show in Finder** (**Show in Explorer** on Windows) shows the file in its folder.
+- **Open the archive's page** or **Open the web page** opens in your browser the page the image comes from.
+- **View large** opens the viewer. Its arrows go to the next image among those the screen shows.
+
+**For several media at once**, tick them: you tag them, show them in their folder or delete them together. **Undo** takes it all back in one go.
+
+The images of records linked to a person's events appear on their sheet, in the **Records** group. In **Media**, under **Tags**, **Tag the images of records** gives them the tag "Record", to tell them from photographs.
 
 An image opens in the same viewer everywhere: from a sheet, from a citation or, by a double click, from **Media**. At the top, **−** and **+** change the zoom, the double arrow shows the whole image, the round arrow turns it a quarter turn (for a record scanned on its side; the file is not changed) and **B/W** shows it in black and white. On the right: the records or the source, the people framed, the transcription, and everything that uses the image. **Edit the media** opens its fields (title, date, tags).
 

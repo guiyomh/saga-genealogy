@@ -32,7 +32,11 @@ impl DocumentView {
             .bg(rgba(0x16201fd9))
             // Over the stage, as the arrows.
             .occlude();
+        let shown = super::strip_of(self.strip.len(), self.index);
         for (i, line) in self.strip.iter().enumerate() {
+            if !shown.contains(&i) {
+                continue;
+            }
             let current = i == self.index;
             // The page of the open record: "View 4".
             let page = self.page_name(&line.handle, cx);

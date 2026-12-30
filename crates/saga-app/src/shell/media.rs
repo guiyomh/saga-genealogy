@@ -3,6 +3,7 @@
 //! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
 use super::*;
+use crate::media::{document_view, media_file};
 use crate::records::lines::media_line;
 
 /// The images of a citation, for the strip of the document view.
@@ -138,8 +139,11 @@ impl Workspace {
             return;
         };
         let paths = MediaPaths::of(&tree.db);
+        // The one shown, then those beside it.
         let first = lines.get(index).into_iter();
-        self.want_media(first.chain(&lines).map(|line| line.path.as_str()));
+        let beside = document_view::strip_of(lines.len(), index);
+        let beside = lines.get(beside).unwrap_or_default();
+        self.want_media(first.chain(beside).map(|line| line.path.as_str()));
         let Some(document) = lines
             .get(index)
             .and_then(|line| Document::build(&tree.db, &paths, &line.handle))
@@ -455,6 +459,7 @@ impl Workspace {
                 lines = pages;
             }
         }
+        let lines = self.with_list(media, lines, cx);
         let at = lines.iter().position(|line| line.handle == media);
         self.open_document(lines, at.unwrap_or_default(), None, window, cx);
         if let Some(view) = self.document.clone() {
@@ -462,6 +467,52 @@ impl Workspace {
                 view.back_label = tr("Close");
                 cx.notify();
             });
+        }
+    }
+
+    /// The images the viewer goes through from the media screen: those the screen shows, in its order, with the pages of the record opened together in place of `media`. From elsewhere, those pages alone.
+    fn with_list(
+        &self,
+        media: &str,
+        pages: Vec<crate::records::lines::MediaLine>,
+        cx: &Context<Self>,
+    ) -> Vec<crate::records::lines::MediaLine> {
+        let view = self
+            .list(Section::Media)
+            .filter(|_| self.section == Section::Media);
+        let (Some(tree), Some(view)) = (&self.tree, view) else {
+            return pages;
+        };
+        let shown = view.read(cx).state.pictures();
+        if !shown.contains(&media) {
+            return pages;
+        }
+        let mut lines = Vec::new();
+        for handle in shown {
+            if handle == media {
+                lines.extend(pages.iter().cloned());
+            } else if pages.iter().all(|page| page.handle != handle) {
+                let mut media_ref = saga_model::mediaref::MediaRef::new();
+                media_ref.r#ref = Some(handle.to_owned());
+                lines.extend(media_line(&tree.db, &media_ref));
+            }
+        }
+        lines
+    }
+
+    /// Show the files of these media in the file manager of the system: a folder with several of them is opened once.
+    pub(super) fn show_media_files(&mut self, media: &[Handle], cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let paths = MediaPaths::of(&tree.db);
+        let files = media.iter().filter_map(|handle| {
+            let media = tree.db.get_media_from_handle(handle).ok()?;
+            let file = PathBuf::from(paths.full_path(&media.path).ok()?);
+            file.is_file().then_some(file)
+        });
+        for file in media_file::one_of_each_folder(files) {
+            cx.reveal_path(&saga_model::path::to_system(&file));
         }
     }
 

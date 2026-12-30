@@ -123,6 +123,7 @@ impl SourceList {
         sections.extend(note_section(db, &source.note_list));
         Some(Detail {
             record: None,
+            media: None,
             map: None,
             kind: gramps("Source"),
             id: source.get_saga_id().cloned().unwrap_or_default(),
@@ -194,6 +195,7 @@ impl SourceList {
         sections.extend(note_section(db, &citation.note_list));
         let links = crate::media::record_image::links(db, &citation);
         Some(Detail {
+            media: None,
             record: Some(RecordCard {
                 number: page.number.clone(),
                 tags: tags.into_iter().filter(|t| !t.is_empty()).collect(),
@@ -246,6 +248,7 @@ impl SourceList {
         sections.extend(note_section(db, &repo.note_list));
         Some(Detail {
             record: None,
+            media: None,
             map: None,
             links,
             download: None,
