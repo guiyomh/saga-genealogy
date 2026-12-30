@@ -19,6 +19,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Tidy the files**, a new tool, does the same for the files already in the tree, once it has shown you the list. Nothing is deleted: the former files Saga had made can be put aside in a folder, which you delete yourself.
 - **The links to the departmental archives are up to date again.** That of the Oise led to a page that no longer exists; it opens the registers again. Twenty-one other departments whose site has changed have their new address too, among them the Ariège, the Loire, the Lot-et-Garonne, the Moselle, the Bas-Rhin and the Tarn-et-Garonne.
 - **Duplicate media**, a new tool, finds the images that are several times in the tree and keeps one of each. The records stay apart, even on one view: each keeps its page, its number, its frame and its transcription. Saga shows you the images side by side, makes a copy of the tree first, and deletes no file.
+- **The images left on the web show again.** With Saga in another language than English, some images of an imported tree, known only by a web address, stayed empty in **Media**, and **Download the web images** did not offer them. It does now.
 
 ## 0.3.3 (December 2026)
 

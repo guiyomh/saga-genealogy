@@ -496,10 +496,11 @@ pub fn take_off_citation(db: &mut DbGeneric, citation: &str, media: &str) -> Sav
     })
 }
 
-/// Whether a media's image can be fetched: a URL whose MIME type is an image, Gramps' `REMOTE_MIME`, or "unknown" (as GeneWeb and some GEDCOM imports leave it).
+/// Whether a media's image can be fetched: a URL whose MIME type is an image, Gramps' `REMOTE_MIME`, or "unknown" (as GeneWeb and some GEDCOM imports leave it). The imports write that word in the user's language ("inconnu"), so it is told by what it is not: a MIME type has a "/", and a note has none at all.
 pub fn wants_image(path: &str, mime: &str) -> bool {
+    let unknown = !mime.is_empty() && !mime.contains('/');
     is_remote(path)
-        && (mime.starts_with("image/") || mime == saga_xml::mime::REMOTE_MIME || mime == "unknown")
+        && (mime.starts_with("image/") || mime == saga_xml::mime::REMOTE_MIME || unknown)
 }
 
 /// A media whose image is on the web.
