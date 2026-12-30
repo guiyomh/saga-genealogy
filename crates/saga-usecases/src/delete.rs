@@ -234,6 +234,60 @@ pub fn delete_question(db: &DbGeneric, key: ObjKey, handle: &str) -> Option<Dele
     })
 }
 
+/// The question of deleting several media at once, a Saga addition of the media screen: how many, how many of them something uses, and that Undo brings them back. `None` when they are all gone; one is asked about as by [`delete_question`].
+pub fn delete_media_question(db: &DbGeneric, handles: &[Handle]) -> Option<DeleteQuestion> {
+    let there: Vec<&Handle> = handles
+        .iter()
+        .filter(|h| db.has_handle(ObjKey::Media, h))
+        .collect();
+    let count = match there.as_slice() {
+        [] => return None,
+        [one] => return delete_question(db, ObjKey::Media, one),
+        several => several.len(),
+    };
+    let used = there
+        .iter()
+        .filter(|h| !db.find_backlink_handles(h, None).is_empty())
+        .count();
+    let text = [
+        if used == 0 {
+            tr("Nothing in the tree uses them.")
+        } else {
+            tr("Used by something in the tree: %d. Deleting them also takes them out of it.")
+                .replace("%d", &used.to_string())
+        },
+        tr("Their files stay on your computer."),
+        tr("Undo brings them back."),
+    ];
+    Some(DeleteQuestion::Ask {
+        title: tr("Delete %d media?").replace("%d", &count.to_string()),
+        text: text.join(" "),
+        button: tr("_Delete").replace('_', ""),
+    })
+}
+
+/// Delete several media and every reference to them, in one transaction; those that are gone are left.
+pub fn delete_media(db: &mut DbGeneric, handles: &[Handle]) -> Saved {
+    let there: Vec<Handle> = handles
+        .iter()
+        .filter(|h| db.has_handle(ObjKey::Media, h))
+        .cloned()
+        .collect();
+    match there.as_slice() {
+        [] => return Ok(None),
+        [one] => return delete_object(db, ObjKey::Media, one),
+        _ => {}
+    }
+    let msg = tr("Delete %d media").replace("%d", &there.len().to_string());
+    db.with_txn(&msg, |db, trans| {
+        for handle in &there {
+            db.remove_backlinks(class_name(ObjKey::Media), handle, trans)?;
+            db.remove(ObjKey::Media, handle, trans);
+        }
+        Ok(Some(msg.clone()))
+    })
+}
+
 /// `delete_object_response`: the object and every reference to it removed in one transaction labelled `_message3_format` ("Delete Place [P0001]"). A source goes with its citations and their references (`LibSourceView.remove_object_from_handle`).
 pub fn delete_object(db: &mut DbGeneric, key: ObjKey, handle: &str) -> Saved {
     let Some(gid) = saga_id(db, key, handle) else {

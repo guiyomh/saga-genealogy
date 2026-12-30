@@ -2,6 +2,8 @@
 //!
 //! A part of [`Workspace`], the main window (`shell/mod.rs`), which says what it follows of Gramps; moved here whole.
 
+use saga_usecases::delete::{self, DeleteQuestion};
+
 use super::*;
 
 impl Workspace {
@@ -67,7 +69,10 @@ impl Workspace {
             ListEvent::NewIn(key, parent) => self.new_object_in(*key, parent, window, cx),
             ListEvent::Import => self.import_dialog(window, cx),
             ListEvent::Reload => self.refresh_section(cx),
-            ListEvent::Delete(..) | ListEvent::AddFiles => self.list_request(event, window, cx),
+            ListEvent::Delete(..)
+            | ListEvent::DeleteMedia(_)
+            | ListEvent::TagMedia { .. }
+            | ListEvent::AddFiles => self.list_request(event, window, cx),
             ListEvent::ReadImage(media, citation) => {
                 self.read_image(media, Some(citation), window, cx)
             }
@@ -90,6 +95,8 @@ impl Workspace {
             ListEvent::Places(action) => self.open_places_dialog(*action, window, cx),
             ListEvent::DownloadImages => self.download_images(window, cx),
             ListEvent::DownloadWebImages => self.download_web_images(window, cx),
+            ListEvent::DownloadWebImage(media) => self.fetch_web_images(Some(media), window, cx),
+            ListEvent::ShowFiles(media) => self.show_media_files(media, cx),
             ListEvent::TagRecords => {
                 if let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) {
                     let result = saga_usecases::record_image::tag_records(&mut tree.db);
@@ -131,6 +138,15 @@ impl Workspace {
         match event {
             ListEvent::Delete(ObjKey::Event, handle) => self.delete_event(handle, None, window, cx),
             ListEvent::Delete(key, handle) => self.ask_delete(*key, handle, window, cx),
+            ListEvent::DeleteMedia(media) => self.ask_delete_media(media, window, cx),
+            ListEvent::TagMedia { media, name, on } => {
+                if let Some(tree) = &mut self.tree {
+                    let result =
+                        saga_usecases::tag_media::tag_media(&mut tree.db, media, name, *on);
+                    self.saved(result, window, cx);
+                    self.refresh_media_editors(cx);
+                }
+            }
             ListEvent::AddFiles => {
                 let paths = cx.prompt_for_paths(PathPromptOptions {
                     files: true,
@@ -177,11 +193,53 @@ impl Workspace {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        use saga_usecases::delete::{DeleteQuestion, delete_object, delete_question};
         let Some(tree) = self.tree.as_ref().filter(|t| !t.readonly) else {
             return;
         };
-        let (title, text, button) = match delete_question(&tree.db, key, handle) {
+        let question = delete::delete_question(&tree.db, key, handle);
+        let handle = handle.to_owned();
+        self.ask(question, window, cx, move |this, window, cx| {
+            let Some(tree) = &mut this.tree else {
+                return;
+            };
+            let result = delete::delete_object(&mut tree.db, key, &handle);
+            if result.is_ok() && key == ObjKey::Media {
+                this.media_deleted(&handle, window, cx);
+            }
+            this.saved(result, window, cx);
+        });
+    }
+
+    /// Delete the media ticked, after one question.
+    fn ask_delete_media(&mut self, media: &[Handle], window: &mut Window, cx: &mut Context<Self>) {
+        let Some(tree) = &self.tree else {
+            return;
+        };
+        let question = delete::delete_media_question(&tree.db, media);
+        let media = media.to_vec();
+        self.ask(question, window, cx, move |this, window, cx| {
+            let Some(tree) = &mut this.tree else {
+                return;
+            };
+            let result = delete::delete_media(&mut tree.db, &media);
+            if result.is_ok() {
+                for handle in &media {
+                    this.media_deleted(handle, window, cx);
+                }
+            }
+            this.saved(result, window, cx);
+        });
+    }
+
+    /// Ask the question of a deletion, and delete when the answer is yes.
+    fn ask(
+        &mut self,
+        question: Option<DeleteQuestion>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+        delete: impl FnOnce(&mut Self, &mut Window, &mut Context<Self>) + 'static,
+    ) {
+        let (title, text, button) = match question {
             None => return,
             Some(DeleteQuestion::Refused { title, text }) => {
                 drop(window.prompt(
@@ -206,19 +264,9 @@ impl Workspace {
             &[button.as_str(), tr("Cancel").as_str()],
             cx,
         );
-        let handle = handle.to_owned();
         cx.spawn_in(window, async move |this, cx| {
             if answer.await == Ok(0) {
-                let _ = this.update_in(cx, |this, window, cx| {
-                    let Some(tree) = &mut this.tree else {
-                        return;
-                    };
-                    let result = delete_object(&mut tree.db, key, &handle);
-                    if result.is_ok() && key == ObjKey::Media {
-                        this.media_deleted(&handle, window, cx);
-                    }
-                    this.saved(result, window, cx);
-                });
+                let _ = this.update_in(cx, delete);
             }
         })
         .detach();

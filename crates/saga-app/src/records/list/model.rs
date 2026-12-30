@@ -7,7 +7,9 @@ use saga_calc::filters::GenericFilter;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
+use saga_usecases::media_names::MediaUse;
 
+use crate::i18n::tr;
 use crate::places::place_map;
 use crate::ui::empty_state::EmptyState;
 
@@ -70,8 +72,42 @@ pub struct Row {
     pub thumb: Option<PathBuf>,
     /// What follows the first column's text, muted: who a citation's record is about.
     pub note: String,
+    /// What its card in a grid shows, and what it is grouped and tagged by; `None` in a table.
+    pub card: Option<Box<Card>>,
     /// The label of a shortcut that opens the row's editor: "+ record no." where several citations have the same view.
     pub hint: Option<String>,
+}
+
+/// The card of a row in a grid of thumbnails.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Card {
+    /// The two lines under the picture.
+    pub name: String,
+    pub note: String,
+    /// Why there is no picture; `None` while its thumbnail is made.
+    pub missing: Option<String>,
+    pub tags: Vec<Handle>,
+    /// The group of the row in each order of [`ListModel::orders`].
+    pub groups: Vec<Group>,
+}
+
+/// A group of cards under a heading.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct Group {
+    /// Its place among the groups, and that of the row in it.
+    pub key: String,
+    pub within: String,
+    pub title: String,
+}
+
+/// A tag of the tree, to filter by.
+#[derive(Debug, Clone, PartialEq)]
+pub struct TagChoice {
+    pub handle: Handle,
+    pub name: String,
+    pub color: Option<u32>,
+    /// How many rows have it.
+    pub count: usize,
 }
 
 impl Row {
@@ -132,6 +168,28 @@ pub struct Detail {
     pub image: Option<(PathBuf, Handle)>,
     /// The citation of a record: the panel puts the record first, and the rest under "Details".
     pub record: Option<RecordCard>,
+    /// A media object, which has its own panel.
+    pub media: Option<MediaPanel>,
+}
+
+/// What the panel of a media object shows (a Saga addition): its image, who and what it is of, and what can be done with it.
+#[derive(Debug, Clone, PartialEq, Default)]
+pub struct MediaPanel {
+    pub name: String,
+    pub note: String,
+    /// The image to draw.
+    pub picture: Option<PathBuf>,
+    /// Without an image: why, and what to do about it.
+    pub missing: Option<(String, String)>,
+    /// Its file, when it is there.
+    pub file: Option<PathBuf>,
+    /// Its image is on the web only, and whether the site was asked for it already.
+    pub web: Option<bool>,
+    /// Its page on the web, and whether that is the site of an archive.
+    pub page: Option<(String, bool)>,
+    pub tags: Vec<Handle>,
+    /// Who and what it illustrates.
+    pub uses: Vec<MediaUse>,
 }
 
 /// What the panel of a citation shows of its record (a Saga addition).
@@ -183,7 +241,7 @@ pub trait ListModel {
     fn key(&self) -> ObjKey;
     /// The columns of the tab shown, every column of Gramps' model in the order of its view's `columns.rank`.
     fn columns(&self) -> Vec<Column>;
-    /// The labels of the quick filters; the first is "All".
+    /// The labels of the quick filters; the first is "All". An empty label is of a filter that has nothing to show.
     fn filters(&self) -> Vec<String> {
         Vec::new()
     }
@@ -258,6 +316,21 @@ pub trait ListModel {
     /// How many media of records have no tag "Record" yet (the media list).
     fn records_to_tag(&self) -> usize {
         0
+    }
+    /// The tags of the tree to filter by, and how many rows have none; empty where the tags are not a filter.
+    fn tags(&self) -> &[TagChoice] {
+        &[]
+    }
+    fn untagged(&self) -> usize {
+        0
+    }
+    /// The orders of the grid, each with its groups (`Card::groups`).
+    fn orders(&self) -> Vec<String> {
+        Vec::new()
+    }
+    /// What the text filter says while it is empty.
+    fn placeholder(&self) -> String {
+        tr("Filter")
     }
     /// "+ New" adds files (the media list) rather than opening an editor.
     fn adds_files(&self) -> bool {
