@@ -9606,3 +9606,143 @@ msgstr "Dossier actuel"
 #. Saga: the media folder
 msgid "New folder"
 msgstr "Nouveau dossier"
+
+#. Saga: duplicate media
+msgid "Duplicate media"
+msgstr "Médias en double"
+
+#. Saga: duplicate media
+msgid "Finds the images that are several times in the tree, and keeps one of each, linked to all that the others showed."
+msgstr "Trouve les images présentes plusieurs fois dans l'arbre et n'en garde qu'une, reliée à tout ce que les autres illustraient."
+
+#. Saga: duplicate media
+msgid "Merge duplicate media"
+msgstr "Réunir les médias en double"
+
+#. Saga: duplicate media
+msgid "Cannot merge the media"
+msgstr "Impossible de réunir les médias"
+
+#. Saga: duplicate media
+msgid "Only the images are put together, never the records: two records on one view stay two. Nothing changes until you agree."
+msgstr "Seules les images sont réunies, jamais les actes : deux actes sur une même vue restent deux actes. Rien ne change sans votre accord."
+
+#. Saga: duplicate media
+msgid "Same image"
+msgstr "Même image"
+
+#. Saga: duplicate media
+msgid "The files are identical, even under different names. Choose the image that stays, or untick a group to leave it as it is."
+msgstr "Les fichiers sont identiques, même sous des noms différents. Choisissez l'image à garder, ou décochez un groupe pour le laisser tel quel."
+
+#. Saga: duplicate media
+msgid "These images look alike, but their files differ. None is ticked: look at them first."
+msgstr "Ces images se ressemblent, mais leurs fichiers diffèrent. Rien n'est coché : regardez-les d'abord."
+
+#. Saga: duplicate media
+msgid "Comparing the images…"
+msgstr "Comparaison des images…"
+
+#. Saga: duplicate media
+msgid "%d times the same image"
+msgstr "%d fois la même image"
+
+#. Saga: duplicate media
+msgid "Almost the same image, in different files"
+msgstr "Presque la même image, dans des fichiers différents"
+
+#. Saga: duplicate media
+msgid "Stays"
+msgstr "Gardée"
+
+#. Saga: duplicate media
+msgid "Put with %s"
+msgstr "Réunie à %s"
+
+#. Saga: duplicate media
+msgid "Compare large"
+msgstr "Comparer en grand"
+
+#. Saga: duplicate media
+msgid "Different images"
+msgstr "Images différentes"
+
+#. Saga: duplicate media
+msgid "Afterwards"
+msgstr "Après"
+
+#. Saga: duplicate media
+msgid "Used by nothing"
+msgstr "N'est utilisée par rien"
+
+#. Saga: duplicate media
+msgid "%(id)s shows this record: %(record)s."
+msgstr "%(id)s montre cet acte : %(record)s."
+
+#. Saga: duplicate media
+msgid "%(id)s shows %(count)d records, which stay apart, each with its page, its number, its frame and its transcription: %(records)s."
+msgstr "%(id)s montre %(count)d actes, qui restent distincts, chacun avec sa page, son numéro, son cadre et sa transcription : %(records)s."
+
+#. Saga: duplicate media
+msgid "%(id)s is used by: %(others)s."
+msgstr "%(id)s sert à : %(others)s."
+
+#. Saga: duplicate media
+msgid "Also used by: %(others)s."
+msgstr "Sert aussi à : %(others)s."
+
+#. Saga: duplicate media
+msgid "%(id)s stays alone."
+msgstr "%(id)s reste seule."
+
+#. Saga: duplicate media
+msgid "%s KB"
+msgstr "%s Ko"
+
+#. Saga: duplicate media
+msgid "Groups ticked: %(groups)d. Media too many: %(media)d."
+msgstr "Groupes cochés : %(groups)d. Médias en trop : %(media)d."
+
+#. Saga: duplicate media
+msgid "A dated copy of the tree is made first. No file is deleted from your disk."
+msgstr "Une copie datée de l'arbre est faite avant. Aucun fichier n'est supprimé de votre disque."
+
+#. Saga: duplicate media
+msgid "Put together"
+msgstr "Réunir"
+
+#. Saga: duplicate media
+msgid "See the image"
+msgstr "Voir l'image"
+
+#. Saga: duplicate media
+msgid "Media put with another: %d"
+msgstr "Médias réunis à un autre : %d"
+
+#. Saga: duplicate media
+msgid "A copy of the tree as it was is in %s."
+msgstr "Une copie de l'arbre tel qu'il était est dans %s."
+
+#. Saga: duplicate media
+msgid "Their files are still on your disk, and the tree no longer uses them. “Tidy the files” can put aside those Saga had made."
+msgstr "Leurs fichiers sont toujours sur votre disque, et l'arbre ne les utilise plus. « Ranger les fichiers » peut mettre de côté ceux que Saga avait créés."
+
+#. Saga: duplicate media
+msgid "Undo it all"
+msgstr "Tout annuler"
+
+#. Saga: duplicate media
+msgid "The frames go to the same place of the image that stays. If one of the two is cropped or turned, choose “Different images”."
+msgstr "Les cadres sont repris au même endroit de l'image gardée. Si l'une des deux est recadrée ou tournée, choisissez « Images différentes »."
+
+#. Saga: duplicate media
+msgid "The files are identical. A frame drawn on several is kept once; two different frames are both kept."
+msgstr "Les fichiers sont identiques. Un cadre tracé sur plusieurs n'est gardé qu'une fois ; deux cadres différents sont gardés tous les deux."
+
+#. Saga: duplicate media
+msgid "It is the same image"
+msgstr "C'est la même image"
+
+#. Saga: duplicate media
+msgid "No group here."
+msgstr "Aucun groupe ici."

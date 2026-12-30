@@ -97,16 +97,26 @@ pub fn apply(db: &mut DbGeneric, media: &[Handle]) -> Result<Option<(String, usi
     if count == 0 {
         return Ok(None);
     }
-    let roots = roots(&paths);
+    remember(db, &paths, sources, &ids);
+    Ok(Some((msg, count)))
+}
+
+/// Remember the files that Saga wrote among these, which their media, of these IDs, no longer use: they can be put aside.
+pub(crate) fn remember(
+    db: &mut DbGeneric,
+    paths: &MediaPaths,
+    files: impl IntoIterator<Item = PathBuf>,
+    ids: &[String],
+) {
+    let roots = roots(paths);
     let mut listed = listed(db);
-    for file in sources {
+    for file in files {
         let mut relative = roots.iter().filter_map(|root| file.strip_prefix(root).ok());
-        if relative.any(|relative| by_saga(relative, &ids)) && !listed.contains(&file) {
+        if relative.any(|relative| by_saga(relative, ids)) && !listed.contains(&file) {
             listed.push(file);
         }
     }
     list(db, &listed);
-    Ok(Some((msg, count)))
 }
 
 /// The media folder and those Saga kept the files in before, whose files a tree may still use.
