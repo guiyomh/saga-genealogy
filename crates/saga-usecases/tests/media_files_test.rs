@@ -142,7 +142,13 @@ impl Tree {
 #[test]
 fn a_file_added_gets_a_name() {
     let mut tree = tree("names");
-    let files = ["one.jpg", "two.jpg", "three.JPG", "four.pdf", "five: a.jpg"];
+    // Windows has no file with a colon in its name.
+    let five = if cfg!(windows) {
+        "five_ a.jpg"
+    } else {
+        "five: a.jpg"
+    };
+    let files = ["one.jpg", "two.jpg", "three.JPG", "four.pdf", five];
     let files = files.map(|name| tree.file(name));
     let (baptism, marriage, louis) = (
         tree.baptism.clone(),
