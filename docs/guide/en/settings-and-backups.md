@@ -66,7 +66,7 @@ Saga locks a tree while it is open, with a small `.sagalock` file beside it. If 
 Your tree stays on your computer. Saga goes to the Internet only to:
 
 - download the images of records, when you ask for them;
-- show the media whose address is on the web, as soon as you open **Media** (except those of the archives' sites);
+- show the media whose address is on the web, as soon as you open **Media** or a sheet (except those of the archives' sites and of Geneanet, which wait until you click **Download the web images** or **Download this image**);
 - show the maps, which come from OpenStreetMap;
 - look places up on Wikidata, with their name and code only;
 - look up the history of places on Wikidata, with their code, or the name of the country or region when they have none, when you ask for it;

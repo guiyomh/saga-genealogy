@@ -66,7 +66,7 @@ Saga verrouille un arbre pendant qu'il est ouvert, avec un petit fichier `.sagal
 Votre arbre reste sur votre ordinateur. Saga ne va sur Internet que pour :
 
 - télécharger les images des actes, quand vous le demandez ;
-- afficher les médias dont l'adresse est sur le web, dès que vous ouvrez **Media** (sauf ceux des sites d'archives) ;
+- afficher les médias dont l'adresse est sur le web, dès que vous ouvrez **Media** ou une fiche (sauf ceux des sites d'archives et de Geneanet, qui attendent que vous cliquiez sur **Télécharger les images web** ou **Télécharger cette image**) ;
 - afficher les cartes, qui viennent d'OpenStreetMap ;
 - chercher des lieux sur Wikidata, avec leur nom et leur code seulement ;
 - chercher l'histoire des lieux sur Wikidata, avec leur code, ou le nom du pays ou de la région quand ils n'en ont pas, quand vous le demandez ;

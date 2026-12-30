@@ -49,6 +49,12 @@ pub fn is_archive(url: &str) -> bool {
     site_of(url).is_some_and(|site| site.key != "geneanet")
 }
 
+/// Whether a site is asked for an image only when the user asks for it, never to draw a preview: those of the archives, and Geneanet, whose terms forbid automatic access.
+pub fn only_on_request(url: &str) -> bool {
+    let geneanet = |host: String| host == "geneanet.org" || host.ends_with(".geneanet.org");
+    is_archive(url) || host_of(url).is_some_and(geneanet)
+}
+
 /// The times of a batch.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Pace {
