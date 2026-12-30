@@ -643,6 +643,14 @@ fn parse_link_knows_the_archives_of_the_departments() {
         ("chercher-archives.lamayenne.fr", "ad53:records"),
         ("www.archivesdepartementales.puy-de-dome.fr", "ad63:records"),
         ("www.archivesdepartementales.puydedome.fr", "ad63:records"),
+        ("archives.minisite.ariege.inovawork.net", "ad09:records"),
+        ("www.loire.fr", "ad42:records"),
+        ("consultation.archives-loiret.fr", "ad45:records"),
+        ("www.archives49.fr", "ad49:records"),
+        ("archivesenligne.archives.cg54.fr", "ad54:records"),
+        ("archivesenligne.meurthe-et-moselle.fr", "ad54:records"),
+        ("archives.bas-rhin.fr", "ad67:records"),
+        ("www.archives82.fr", "ad82:records"),
     ] {
         assert_eq!(read(&format!("https://{host}/a/record")).1, register);
     }

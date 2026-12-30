@@ -447,6 +447,39 @@ fn test_every_department_has_its_registers() {
     }
 }
 
+/// The addresses of FranceArchives' map that no longer led to the registers are replaced by those of the sites of today (2026-12-30).
+#[test]
+fn test_the_registers_that_moved_have_their_new_address() {
+    let url = |code: &str| {
+        let registers = table().iter().find(|r| r.code == code).unwrap();
+        registers.link(&query(Scope::Birth)).url
+    };
+    for (code, address) in [
+        (
+            "09",
+            "https://archives.ariege.fr/rechercher-et-consulter/archives-en-ligne/etat-civil/",
+        ),
+        (
+            "42",
+            "https://archives.loire.fr/archive/recherche/etatcivil/n:92",
+        ),
+        (
+            "47",
+            "https://lotetgaronne.archives.prismia.fr/Recherche/recherchePersonne",
+        ),
+        (
+            "60",
+            "https://ressources.archives.oise.fr/v2/ad60/registre.html",
+        ),
+        (
+            "67",
+            "https://archives67.alsace.eu/archive/recherche/etatcivil/n:128",
+        ),
+    ] {
+        assert_eq!(url(code), address);
+    }
+}
+
 /// The site filled its fields in and found the register at the addresses below, for Varades in 1900 (a former commune, kept under Loireauxence) and for Bouaye in 1937 (2026-12-28).
 #[test]
 fn test_the_registers_of_loire_atlantique_are_searched() {
