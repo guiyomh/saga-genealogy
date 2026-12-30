@@ -13,12 +13,13 @@ use crate::media::record_card::{
     part_names, shell, step, tile, wide_button,
 };
 use crate::media::record_cards::{CardsEvent, RecordCards};
+use crate::media::record_text;
 use crate::ui::form::{button, link, small_button};
 use crate::ui::picture::icon;
 use crate::ui::theme;
 
 /// What is said of a record under its title, and whether its number is missing: "page 3 · no. 6".
-fn subtitle(record: &DocRecord, parts: &[RecordPart]) -> (String, bool) {
+pub(crate) fn subtitle(record: &DocRecord, parts: &[RecordPart]) -> (String, bool) {
     let mut said = Vec::new();
     if !record.page.place.is_empty() {
         said.push(record.page.place.clone());
@@ -293,6 +294,66 @@ impl RecordCards {
         )
     }
 
+    /// The first lines of the text of a record, and what opens the whole of it: a pane beside the image, or the card itself in the editor, which has no room for one.
+    fn render_text(
+        &self,
+        i: usize,
+        citation: &DocCitation,
+        record: &DocRecord,
+        cx: &mut Context<Self>,
+    ) -> Option<impl IntoElement> {
+        let text = record.transcription.as_ref()?;
+        let id = |name: &str| SharedString::from(format!("document-record-{name}-{i}"));
+        let handle = citation.handle.clone();
+        let note = text.note.clone();
+        let whole = self.in_editor && self.whole_text;
+        let more = if whole {
+            tr("Show less")
+        } else {
+            tr("Show all")
+        };
+        Some(
+            div()
+                .flex()
+                .flex_col()
+                .gap_2()
+                .pt_3()
+                .border_t_1()
+                .border_color(rgb(theme::LINE))
+                .child(
+                    div()
+                        .text_size(px(13.))
+                        .font_weight(FontWeight::SEMIBOLD)
+                        .child(record_text::preview_title(text)),
+                )
+                .child(record_text::preview(text, whole))
+                .when(!self.in_editor, |d| {
+                    d.child(record_text::open_button(id("text")).on_click(
+                        cx.listener(move |_, _, _, cx| cx.emit(CardsEvent::Text(handle.clone()))),
+                    ))
+                })
+                .when(self.in_editor, |d| {
+                    d.child(
+                        div()
+                            .flex()
+                            .gap_4()
+                            .child(link(id("whole"), more).on_click(cx.listener(
+                                |this, _, _, cx| {
+                                    this.whole_text = !this.whole_text;
+                                    cx.notify();
+                                },
+                            )))
+                            .when(self.writable, |d| {
+                                let text = tr("Edit the transcription");
+                                d.child(link(id("edit"), text).on_click(cx.listener(
+                                    move |_, _, _, cx| cx.emit(CardsEvent::EditNote(note.clone())),
+                                )))
+                            }),
+                    )
+                }),
+        )
+    }
+
     fn render_card(
         &self,
         i: usize,
@@ -336,22 +397,7 @@ impl RecordCards {
                         .child(self.render_chain(i, citation, record, document, cx))
                         .child(self.render_actions(i, citation, record, document, cx))
                         .children(self.render_fields(&citation.handle))
-                        .children(record.transcription.clone().map(|(note, text)| {
-                            div()
-                                .flex()
-                                .flex_col()
-                                .items_start()
-                                .gap_2()
-                                .child(text_box(text).w_full())
-                                .when(self.writable, |d| {
-                                    let text = tr("Edit the transcription");
-                                    d.child(link(id("edit"), text).on_click(cx.listener(
-                                        move |_, _, _, cx| {
-                                            cx.emit(CardsEvent::EditNote(note.clone()))
-                                        },
-                                    )))
-                                })
-                        })),
+                        .children(self.render_text(i, citation, record, cx)),
                 )
             })
             .into_any_element()
@@ -390,21 +436,6 @@ impl RecordCards {
                     ),
             )
     }
-}
-
-/// The text of a transcription.
-pub(crate) fn text_box(text: String) -> gpui::Div {
-    div()
-        .text_size(px(13.))
-        .line_height(px(21.))
-        .text_color(rgb(0x3d474f))
-        .bg(rgb(theme::PANEL))
-        .rounded(px(10.))
-        .px_3()
-        .py_3()
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .child(text)
 }
 
 impl Render for RecordCards {

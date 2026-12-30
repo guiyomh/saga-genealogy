@@ -6,6 +6,7 @@ mod aside;
 mod header;
 mod records;
 mod stage;
+mod text;
 mod viewport;
 
 use std::cell::Cell;
@@ -13,8 +14,9 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 use gpui::{
-    Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Pixels, Point,
-    RenderImage, Role, Size, Window, div, prelude::*, px, rgb, size,
+    Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, MouseButton,
+    MouseMoveEvent, MouseUpEvent, Pixels, Point, RenderImage, Role, Size, Window, div, prelude::*,
+    px, rgb, size,
 };
 use image::{DynamicImage, Frame};
 use saga_db::dbconst::ObjKey;
@@ -29,6 +31,7 @@ use crate::media::document::Document;
 use crate::media::imageutil;
 use crate::media::reading::{Reading, ReadingEvent};
 use crate::media::record_cards::RecordCards;
+use crate::media::record_text::RecordText;
 use crate::records::lines::MediaLine;
 use crate::ui::{fonts, theme};
 
@@ -80,6 +83,13 @@ pub enum DocumentEvent {
     ChangePortrait,
     /// Edit the transcription note.
     EditNote(Handle),
+    /// Keep the text of the record of a citation, or of the image itself, and its translation; `note` is the note the text is in.
+    CorrectText {
+        citation: Option<Handle>,
+        note: Handle,
+        original: String,
+        translation: Option<String>,
+    },
     /// Give records of the image the page, the number and the link typed.
     SaveRecords(Vec<RecordFields>),
     /// Add another record of this image.
@@ -153,6 +163,17 @@ pub struct DocumentView {
     reading_media: Vec<Handle>,
     /// The part of the reading being framed.
     reading_at: usize,
+    /// The text of a record, in place of the information panel.
+    pub text: Option<Entity<RecordText>>,
+    /// The citation of that record; the image itself when `None`.
+    pub text_of: Option<Handle>,
+    /// The width the user gave the text, and its edge while it is pulled.
+    wanted_width: f32,
+    /// The width it has in the window, at the last frame.
+    text_wide: Option<f32>,
+    pull: Option<text::Pull>,
+    /// The frame the image is kept on until the user moves it.
+    on_frame: Option<Rect>,
     /// The records of the image.
     pub cards: Entity<RecordCards>,
     /// What the tree knows of the record shown, for the reading.
@@ -282,6 +303,12 @@ impl DocumentView {
             reading_of: None,
             reading_media: Vec::new(),
             reading_at: 0,
+            text: None,
+            text_of: None,
+            wanted_width: crate::settings::record_text_width() as f32,
+            text_wide: None,
+            pull: None,
+            on_frame: None,
             cards,
             known: Known::default(),
             leaving: None,
@@ -310,9 +337,10 @@ impl DocumentView {
                 }
                 None => (document.transcription.clone(), true),
             };
-            text.is_some_and(|(_, text)| {
+            text.is_some_and(|text| {
+                let text = text.original;
                 reading.read(cx).texts(cx).iter().any(|read| {
-                    let read = read.trim();
+                    let (read, _) = saga_calc::translation::split(read);
                     !read.is_empty()
                         && if whole {
                             text == read
@@ -341,13 +369,16 @@ impl DocumentView {
             self.scale = None;
             self.pan = Point::default();
             self.turns = 0;
+            self.on_frame = None;
             self.select_opened(cx);
             self.image = None;
             self.load(cx);
         }
+        self.follow_text(same, cx);
         // What was asked before the question about pages and numbers, now saved.
         if self.reading.is_none()
             && !self.is_changed(cx)
+            && !self.is_text_changed(cx)
             && let Some(event) = self.leaving.take()
         {
             cx.emit(event);
@@ -428,7 +459,7 @@ impl DocumentView {
         if self.reading.is_some() {
             READING
         } else {
-            ASIDE
+            self.text_wide.unwrap_or(ASIDE)
         }
     }
 
@@ -473,6 +504,8 @@ impl DocumentView {
                 }
             }
         });
+        self.text = None;
+        self.on_frame = None;
         self.reading_media = parts.iter().map(|part| part.media.clone()).collect();
         self.reading_of = record.map(|(_, handle, _)| handle);
         cx.subscribe(&reading, |this, _, event: &ReadingEvent, cx| match event {
@@ -512,6 +545,12 @@ impl DocumentView {
                     .clone()
                     .update(cx, |reading, cx| reading.ask_to_leave(cx));
             }
+            _ if self.is_text_changed(cx) => {
+                self.leaving = Some(event);
+                if let Some(text) = self.text.clone() {
+                    text.update(cx, |text, cx| text.ask_to_leave(cx));
+                }
+            }
             _ if self.is_changed(cx) => {
                 self.leaving = Some(event);
                 cx.notify();
@@ -544,7 +583,10 @@ impl DocumentView {
                 self.drawing = None;
                 cx.notify();
             }
-            "escape" => self.leave(DocumentEvent::Close, cx),
+            "escape" => match self.text.clone() {
+                Some(text) => text.update(cx, |text, cx| text.escape(cx)),
+                None => self.leave(DocumentEvent::Close, cx),
+            },
             "left" => self.step(false, cx),
             "right" => self.step(true, cx),
             "+" | "=" => self.zoom_in(cx),
@@ -558,6 +600,9 @@ impl DocumentView {
 impl Render for DocumentView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.viewport.set(window.viewport_size());
+        let text = self.text.as_ref();
+        self.text_wide = text.map(|text| self.text_width(text.read(cx)));
+        self.keep_on_frame();
         let extending = matches!(self.drawing, Some(DrawTarget::Rest(_)));
         let asking = self.leaving.is_some();
         self.cards.update(cx, |cards, _| {
@@ -586,6 +631,13 @@ impl Render for DocumentView {
                     this.on_key(event, window, cx)
                 }),
             )
+            .on_mouse_move(
+                cx.listener(|this, event: &MouseMoveEvent, _, cx| this.pull_edge(event, cx)),
+            )
+            .on_mouse_up(
+                MouseButton::Left,
+                cx.listener(|this, _: &MouseUpEvent, _, _| this.release_edge()),
+            )
             .child(
                 div()
                     .flex_1()
@@ -595,8 +647,10 @@ impl Render for DocumentView {
                     .child(self.render_header(cx))
                     .child(self.render_stage(cx)),
             )
-            .child(match &self.reading {
-                Some(reading) => div()
+            .child(match (&self.reading, &self.text) {
+                (None, Some(text)) => self.render_text(text, cx).into_any_element(),
+                (None, None) => self.render_aside(cx).into_any_element(),
+                (Some(reading), _) => div()
                     .id("document-reading")
                     .role(Role::Complementary)
                     .aria_label(tr("Read the handwriting"))
@@ -607,7 +661,6 @@ impl Render for DocumentView {
                     .text_color(rgb(theme::INK))
                     .child(reading.clone())
                     .into_any_element(),
-                None => self.render_aside(cx).into_any_element(),
             })
     }
 }

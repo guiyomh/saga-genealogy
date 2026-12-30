@@ -724,13 +724,13 @@ async fn a_text_read_is_kept_in_the_tree(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     let shown = view.read_with(&cx, |v, _| v.document.transcription.clone().unwrap());
-    assert_eq!(shown.1, kept);
+    assert_eq!(shown.original, kept);
     workspace.read_with(&cx, |ws, _| {
         let note = ws
             .tree()
             .unwrap()
             .db
-            .get_note_from_handle(&shown.0)
+            .get_note_from_handle(&shown.note)
             .unwrap();
         assert_eq!(note.get_type().to_string(), "Transcript");
     });

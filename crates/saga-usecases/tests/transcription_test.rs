@@ -15,8 +15,8 @@ use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
 use saga_usecases::tidy_transcriptions::{Case, Move, apply, plan};
 use saga_usecases::transcription::{
-    Holder, Known, holder_of, is_missing, keep, keep_read, known, known_of_citation, of_citation,
-    records_on, transcript,
+    Holder, Known, correct, holder_of, is_missing, keep, keep_read, known, known_of_citation,
+    of_citation, records_on, text, transcript,
 };
 
 /// A media object of the example without notes.
@@ -327,4 +327,104 @@ fn the_transcriptions_of_the_images_go_to_their_records() {
     }
     assert_eq!(text(&db, 0), None);
     assert_eq!(text(&db, 4).as_deref(), Some("mon texte"));
+}
+
+/// The original and the translation of a record, as they are read.
+fn both(db: &DbGeneric, citation: &str) -> (String, Option<String>) {
+    let text = text(db, &on(citation)).expect("a text");
+    (text.original, text.translation)
+}
+
+fn said(original: &str, translation: &str) -> (String, Option<String>) {
+    (original.to_owned(), Some(translation.to_owned()))
+}
+
+/// A translation has its own note, of its own type, and leaves with it. One Undo brings both texts back.
+#[test]
+fn a_translation_has_its_own_note() {
+    let mut db = example_db();
+    let media = images(&db, 1).remove(0);
+    let record = records(&mut db, &[("one", &[&media])]).remove(0);
+    let notes = |db: &DbGeneric| {
+        let citation = db.get_citation_from_handle(&record).unwrap();
+        let notes = citation.note_list.iter();
+        notes
+            .map(|n| db.get_note_from_handle(n).unwrap())
+            .collect::<Vec<_>>()
+    };
+    let write = |db: &mut DbGeneric, original: &str, translation: Option<&str>| {
+        correct(db, &on(&record), None, original, translation).unwrap()
+    };
+    write(&mut db, "Op heden", Some(" Ce jour "));
+    assert_eq!(both(&db, &record), said("Op heden", "Ce jour"));
+    let types: Vec<String> = notes(&db)
+        .iter()
+        .map(|n| n.get_type().xml_str().to_string())
+        .collect();
+    assert_eq!(types, ["Transcript", "Translation"]);
+
+    // The same texts write nothing; reading the handwriting again leaves the translation.
+    assert_eq!(write(&mut db, "Op heden", Some("Ce jour")), None);
+    keep_read(&mut db, &record, &["Op heden den".to_owned()]).unwrap();
+    assert_eq!(both(&db, &record), said("Op heden den", "Ce jour"));
+    write(&mut db, "Op heden", Some("En ce jour"));
+    assert_eq!(notes(&db).len(), 2);
+    db.undo().unwrap();
+    assert_eq!(both(&db, &record), said("Op heden den", "Ce jour"));
+
+    let count = db.get_number_of_notes();
+    write(&mut db, "Op heden den", None);
+    assert_eq!(both(&db, &record), ("Op heden den".to_owned(), None));
+    assert_eq!(notes(&db).len(), 1);
+    assert_eq!(db.get_number_of_notes(), count - 1);
+    assert!(correct(&mut db, &on(&record), None, " ", Some("Ce jour")).is_err());
+}
+
+/// A text written with its translation in one note is read as two, and becomes two notes only when it is corrected; the translation is as private as the text.
+#[test]
+fn a_text_with_its_translation_is_split_when_corrected() {
+    let mut db = example_db();
+    let media = images(&db, 1).remove(0);
+    let record = records(&mut db, &[("one", &[&media])]).remove(0);
+    let mut note = Note::new("Op heden\n\n--- Traduction ---\n\nCe jour");
+    note.set_type(NoteType::Transcript);
+    note.private = true;
+    db.with_txn::<_, saga_db::DbError>("note", |db, trans| {
+        db.add_note(&mut note, trans, true)?;
+        let mut citation = db.get_citation_from_handle(&record)?;
+        citation.add_note(note.handle.clone().unwrap());
+        db.commit_citation(&mut citation, trans, None);
+        Ok(())
+    })
+    .unwrap();
+    let count = db.get_number_of_notes();
+    assert_eq!(both(&db, &record), said("Op heden", "Ce jour"));
+    assert!(of_citation(&db, &record).unwrap().get().contains("---"));
+
+    // A new reading of the image does not lose it.
+    keep_read(&mut db, &record, &["Op heden den".to_owned()]).unwrap();
+    assert_eq!(both(&db, &record), said("Op heden den", "Ce jour"));
+    assert_eq!(of_citation(&db, &record).unwrap().get(), "Op heden den");
+    assert_eq!(db.get_number_of_notes(), count + 1);
+    let citation = db.get_citation_from_handle(&record).unwrap();
+    let added = db.get_note_from_handle(&citation.note_list[1]).unwrap();
+    assert!(added.private);
+}
+
+/// The translation of an image goes to its record with the text.
+#[test]
+fn a_translation_moves_with_its_text() {
+    let mut db = example_db();
+    let media = images(&db, 1).remove(0);
+    let holder = Holder::Media(media.clone());
+    correct(&mut db, &holder, None, "Op heden", Some("Ce jour")).unwrap();
+    let record = records(&mut db, &[("one", &[&media])]).remove(0);
+    let moves = [Move {
+        media: vec![media.clone()],
+        citation: record.clone(),
+    }];
+    apply(&mut db, &moves).unwrap();
+    assert_eq!(both(&db, &record), said("Op heden", "Ce jour"));
+    let image = db.get_media_from_handle(&media).unwrap();
+    assert!(image.get_note_list().is_empty());
 }

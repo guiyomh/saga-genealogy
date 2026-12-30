@@ -241,6 +241,7 @@ Under the open card:
 - **Read the writing** writes the transcription of the record.
 - **Take off the image** detaches it from this record, without deleting it.
 - The page and the number are corrected in place; then click **Save**.
+- The first lines of the transcription, and how many uncertain words are to be checked. **Open the text** shows the whole of it: see [Read and correct a transcription](#read-and-correct-a-transcription).
 
 **A record that goes on over another page?** Click **Extend the frame to another page**, then draw the rest on the image: the record then has two frames, and **Remove** takes the second one away. If the rest is on another image, click **It is on another image…** and choose its file: the record keeps one card, which leads to each of its images. **Read the writing** reads the frames in order and gives one text.
 
@@ -315,5 +316,19 @@ Saga can offer a first reading of a handwritten record, which you then correct. 
 5. Click **Keep the transcription**. It is saved with the record.
 
 When an image shows several records, each has its own transcription: click **Read the handwriting** beside the right record, and Saga reads its frame. A record over several images has one text. An image that no record uses keeps its transcription with it.
+
+### Read and correct a transcription
+
+On the card of the record, click **Open the text**. It shows beside the image, which moves to the frame of the record.
+
+- **Original text**, **Translation**, **Both**: one or the other, or the two side by side. Without a translation, **+ Add the translation** opens a field to write it.
+- **A−** and **A+** change the size of the text. To make it wider, pull the edge between the image and the text. Saga remembers both.
+- Look for a name or a place in the field at the top; the Enter key goes to the next one. **Copy** copies the text shown.
+- The words followed by **[?]** are those whose reading is uncertain: they are highlighted, and the arrows at the bottom go from one to the next.
+- **Correct** lets you change the text with the image in sight. Take **[?]** away once you are sure of the word, then click **Save**.
+
+The translation is kept apart, in its own note: reading the handwriting again does not erase it, and the books print it after the original text. A text that already has its translation under a line "--- Translation ---" also shows in two parts. Saga changes nothing in it until you correct it.
+
+In **Edit the media**, **Show all** unfolds the text in the card.
 
 The transcriptions made before were kept with the images. They still show; to put them with their records, see [Tidy the transcriptions](tidy-after-import.md#tidy-the-transcriptions).

@@ -9,7 +9,7 @@ use saga_model::sagatype::SagaType;
 
 use crate::edit::Saved;
 use crate::i18n::tr;
-use crate::transcription::{Holder, joined, of_citation, records_on, write};
+use crate::transcription::{self, Holder, joined, of_citation, put, records_on, translation_note};
 
 /// The text of an image.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -206,7 +206,17 @@ pub(crate) fn move_texts(
     for handle in media {
         let own = notes_of(db, handle);
         let mut owner = db.get_media_from_handle(handle)?;
-        let moved = |note: &Handle| own.iter().any(|(handle, _)| handle == note);
+        let mut record = db.get_citation_from_handle(citation)?;
+        // The translation goes with its text, unless the record has one.
+        let translated = translation_note(db, &owner.note_list).and_then(|note| note.handle);
+        let translated = translated.filter(|_| translation_note(db, &record.note_list).is_none());
+        if let Some(note) = &translated {
+            record.add_note(note.clone());
+            db.commit_citation(&mut record, trans, None);
+        }
+        let moved = |note: &Handle| {
+            own.iter().any(|(handle, _)| handle == note) || translated.as_ref() == Some(note)
+        };
         owner.note_list.retain(|note| !moved(note));
         db.commit_media(&mut owner, trans, None);
         notes.extend(own);
@@ -220,17 +230,20 @@ pub(crate) fn move_texts(
         return Ok(());
     }
     let texts: Vec<&str> = notes.iter().map(|(_, text)| text.as_str()).collect();
-    let own = before.as_ref().map(|note| note.get());
-    let text = result(own.as_deref(), &texts);
-    match before {
-        Some(mut note) => {
-            if note.get() != text {
-                note.set(&text);
-                db.commit_note(&mut note, trans, None);
-            }
+    // The texts of the images come after that of the record, not after its translation.
+    let holder = Holder::Citation(citation.to_owned());
+    let own = transcription::text(db, &holder);
+    let text = result(own.as_ref().map(|own| own.original.as_str()), &texts);
+    let translation = own.and_then(|own| own.translation);
+    let translation = match translation {
+        Some(translation) => translation,
+        // One that a text of an image brought.
+        None => {
+            let notes = db.get_citation_from_handle(citation)?.note_list;
+            translation_note(db, &notes).map_or_else(String::new, |note| note.get())
         }
-        None => write(db, trans, &Holder::Citation(citation.to_owned()), &text)?,
-    }
+    };
+    put(db, trans, &holder, before, &text, &translation)?;
     for (note, _) in notes {
         // Its text is with the record now; one that something else uses stays.
         if db.has_note_handle(&note) && db.find_backlink_handles(&note, None).is_empty() {

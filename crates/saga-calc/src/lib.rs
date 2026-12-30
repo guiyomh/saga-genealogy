@@ -41,6 +41,7 @@ pub mod string;
 pub mod symbols;
 pub mod tilemap;
 pub mod tool;
+pub mod translation;
 pub mod unittest;
 pub mod utils_config;
 pub mod utils_db;

@@ -9,6 +9,7 @@ use std::path::{Path, PathBuf};
 
 use saga_calc::recordnumber;
 use saga_calc::tool::duplicaterecords::subjects;
+use saga_calc::translation::is_translation;
 use saga_db::file::UnknownVariable;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
@@ -20,7 +21,9 @@ use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::notebase::NoteBase;
 use saga_usecases::labels::record_title;
 use saga_usecases::media::{MediaPaths, rest_of_record, valid_rectangle};
-use saga_usecases::transcription::{Known, known_of_citation, of_citation, records_on};
+use saga_usecases::transcription::{
+    Holder, Known, Text, known_of_citation, records_on, text, text_in,
+};
 use saga_usecases::union_record::spouse_on_record;
 
 use crate::i18n::tr;
@@ -183,8 +186,8 @@ pub struct DocRecord {
     pub rest: Vec<Rect>,
     /// Its images, this one among them.
     pub pages: Vec<RecordPage>,
-    /// Its transcription: the note and its text.
-    pub transcription: Option<(Handle, String)>,
+    /// Its transcription, with its translation.
+    pub transcription: Option<Text>,
     /// What the tree knows of it, for the reading of the handwriting.
     pub known: Known,
 }
@@ -284,8 +287,7 @@ fn record(db: &DbGeneric, handle: &str, media: &str) -> Option<DocRecord> {
         names,
         written: citation.page,
         people,
-        transcription: of_citation(db, handle)
-            .and_then(|note| Some((note.handle.clone()?, note.get()))),
+        transcription: text(db, &Holder::Citation(handle.to_owned())),
         known: known_of_citation(db, handle),
     })
 }
@@ -318,8 +320,8 @@ pub struct Document {
     /// The media's citations, those of the references, then those the media is the image of (a Saga addition: Gramps' editor lists the last ones among the references only).
     pub citations: Vec<DocCitation>,
     pub people: Vec<DocPerson>,
-    /// The transcription: the media's first note of type Transcript, else its first note; its handle and text.
-    pub transcription: Option<(Handle, String)>,
+    /// The transcription: the media's first note of type Transcript, else its first note.
+    pub transcription: Option<Text>,
     /// The other objects that refer to it, but for the people and citations above.
     pub used_by: Vec<DetailLine>,
 }
@@ -566,10 +568,11 @@ impl Document {
             .collect();
         let transcription = saga_usecases::transcription::transcript(db, handle)
             .or_else(|| {
-                let first = media.get_note_list().first()?;
-                db.get_note_from_handle(first).ok()
+                let notes = media.get_note_list().iter();
+                let mut notes = notes.filter_map(|note| db.get_note_from_handle(note).ok());
+                notes.find(|note| !is_translation(note))
             })
-            .and_then(|note| Some((note.handle.clone()?, note.get())));
+            .and_then(|note| text_in(db, media.get_note_list(), &note));
         Some(Document {
             handle: handle.to_owned(),
             saga_id: media.saga_id.clone().unwrap_or_default(),

@@ -26,6 +26,8 @@ pub(crate) fn saga_manager() -> saga_calc::configmanager::SharedManager {
         let _ = m.register("preferences.language", "");
         let _ = m.register("interface.sheet-with-history", false);
         let _ = m.register("interface.sheet-todo-open", true);
+        let _ = m.register("interface.record-text-size", 16);
+        let _ = m.register("interface.record-text-width", 540);
         let _ = m.register("preferences.date-format-chosen", false);
         let _ = m.register("preferences.paper-chosen", false);
         let _ = m.register("updates.check", "");
@@ -226,6 +228,41 @@ pub fn set_sheet_with_history(shown: bool) {
     if FILE.load(Ordering::Relaxed) {
         let _ = m.save(None, None);
     }
+}
+
+/// A number of Saga's own preferences, kept within `range`.
+fn own_number(key: &str, range: std::ops::RangeInclusive<i64>) -> i64 {
+    let manager = saga_manager();
+    let m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let kept = m.get(key).ok().and_then(|v| v.as_int());
+    kept.unwrap_or_default().clamp(*range.start(), *range.end())
+}
+
+fn set_own_number(key: &str, number: i64) {
+    let manager = saga_manager();
+    let mut m = manager.lock().unwrap_or_else(|e| e.into_inner());
+    let _ = m.set(key, number);
+    if FILE.load(Ordering::Relaxed) {
+        let _ = m.save(None, None);
+    }
+}
+
+/// The size the text of a record is read at beside its image, in pixels.
+pub fn record_text_size() -> i64 {
+    own_number("interface.record-text-size", 12..=24)
+}
+
+pub fn set_record_text_size(size: i64) {
+    set_own_number("interface.record-text-size", size);
+}
+
+/// The width of that text, in pixels.
+pub fn record_text_width() -> i64 {
+    own_number("interface.record-text-width", 420..=4000)
+}
+
+pub fn set_record_text_width(width: i64) {
+    set_own_number("interface.record-text-width", width);
 }
 
 /// Whether the panel "To do" of a person's sheet is unfolded: it is, until the user folds it.

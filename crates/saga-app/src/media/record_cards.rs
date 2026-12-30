@@ -4,7 +4,7 @@
 
 mod card;
 
-pub(crate) use card::text_box;
+pub(crate) use card::subtitle;
 
 use std::path::PathBuf;
 
@@ -50,6 +50,8 @@ pub(crate) enum CardsEvent {
     TakeOff(Handle),
     /// Add another record of the image.
     Another,
+    /// Read the text of the record of a citation.
+    Text(Handle),
     EditNote(Handle),
 }
 
@@ -99,6 +101,8 @@ pub struct RecordCards {
     /// Leaving was asked with something typed that is not saved.
     pub(crate) asking: bool,
     fields: Vec<Fields>,
+    /// In the editor, the text of the open card is unfolded.
+    whole_text: bool,
 }
 
 impl EventEmitter<CardsEvent> for RecordCards {}
@@ -116,6 +120,7 @@ impl RecordCards {
             extending: false,
             asking: false,
             fields: Vec::new(),
+            whole_text: false,
         }
     }
 
@@ -189,6 +194,9 @@ impl RecordCards {
 
     /// Open the card of a record, on one of its frames.
     pub(crate) fn pick(&mut self, citation: &str, part: usize, cx: &mut Context<Self>) {
+        if self.open.as_deref() != Some(citation) {
+            self.whole_text = false;
+        }
         self.open = Some(citation.to_owned());
         self.part = part;
         cx.emit(CardsEvent::Picked);

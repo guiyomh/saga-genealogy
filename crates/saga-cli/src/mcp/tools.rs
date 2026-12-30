@@ -33,7 +33,7 @@ use saga_usecases::citation_links;
 use saga_usecases::labels::{gender_name, place_of, years};
 use saga_usecases::media::MediaPaths;
 use saga_usecases::person::search_people;
-use saga_usecases::transcription;
+use saga_usecases::transcription::{self, Holder};
 use serde_json::{Map, Value, json};
 
 use super::Shown;
@@ -384,6 +384,20 @@ impl Tree<'_> {
             .filter(|h| !h.is_empty())
             .map(|h| self.who_is(h))
             .collect()
+    }
+
+    /// The notes of a list but those of a text given apart: the transcription, and its translation.
+    fn other_notes(&self, notes: &[Handle], text: Option<&transcription::Text>) -> Vec<Handle> {
+        let given = |note: &Handle| {
+            text.is_some_and(|text| {
+                text.note == *note
+                    || self
+                        .db
+                        .get_note_from_handle(note)
+                        .is_ok_and(|note| saga_calc::translation::is_translation(&note))
+            })
+        };
+        notes.iter().filter(|note| !given(note)).cloned().collect()
     }
 
     fn notes(&self, handles: &[Handle]) -> Answer {
@@ -794,9 +808,8 @@ impl Tree<'_> {
             _ => Value::Null,
         };
         let handle = citation.handle.clone().unwrap_or_default();
-        let transcription = transcription::of_citation(self.db, &handle);
-        let mut notes = citation.note_list.clone();
-        notes.retain(|note| transcription.as_ref().and_then(|t| t.handle.as_ref()) != Some(note));
+        let record = transcription::text(self.db, &Holder::Citation(handle.clone()));
+        let notes = self.other_notes(&citation.note_list, record.as_ref());
         let confidence = string::conf_strings()
             .into_iter()
             .find(|(level, _)| *level == citation.confidence)
@@ -813,7 +826,14 @@ impl Tree<'_> {
             ("confidence", json!(confidence)),
             ("supports", self.referrers(&handle)?),
             ("media", self.media_of(&citation.media_list)?),
-            ("transcription", json!(transcription.map(|note| note.get()))),
+            (
+                "transcription",
+                json!(record.as_ref().map(|text| &text.original)),
+            ),
+            (
+                "translation",
+                json!(record.as_ref().and_then(|text| text.translation.as_ref())),
+            ),
             ("links", json!(citation_links::of(self.db, &citation))),
             ("notes", self.notes(&notes)?),
             ("attributes", attributes(&citation.attribute_list)),
@@ -985,20 +1005,20 @@ impl Tree<'_> {
             }
         }
         // The text of a record is with its citation; one still on the image is of a record not known when it shows several.
-        let transcription = transcription::transcript(self.db, &handle);
+        let own = transcription::text(self.db, &Holder::Media(handle.clone()));
         let mut records = Vec::new();
         for record in transcription::records_on(self.db, &handle) {
-            if let Some(note) = transcription::of_citation(self.db, &record) {
+            if let Some(text) = transcription::text(self.db, &Holder::Citation(record.clone())) {
                 let citation = self.db.get_citation_from_handle(&record)?;
                 records.push(object([
                     ("citation", json!(id_of(citation.saga_id.as_ref()))),
                     ("page", json!(citation.page)),
-                    ("text", json!(note.get())),
+                    ("text", json!(text.original)),
+                    ("translation", json!(text.translation)),
                 ]));
             }
         }
-        let mut notes = media.note_list.clone();
-        notes.retain(|note| transcription.as_ref().and_then(|t| t.handle.as_ref()) != Some(note));
+        let notes = self.other_notes(&media.note_list, own.as_ref());
         Ok(object([
             ("id", json!(id_of(media.saga_id.as_ref()))),
             ("title", json!(media.desc)),
@@ -1009,7 +1029,14 @@ impl Tree<'_> {
             ("image_error", json!(image)),
             ("used_by", self.referrers(&handle)?),
             ("citations", self.cited_all(&media.citation_list)?),
-            ("transcription", json!(transcription.map(|note| note.get()))),
+            (
+                "transcription",
+                json!(own.as_ref().map(|text| &text.original)),
+            ),
+            (
+                "translation",
+                json!(own.as_ref().and_then(|text| text.translation.as_ref())),
+            ),
             ("record_transcriptions", Value::Array(records)),
             ("notes", self.notes(&notes)?),
             ("attributes", attributes(&media.attribute_list)),

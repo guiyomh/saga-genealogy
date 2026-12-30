@@ -761,11 +761,12 @@ fn a_change_is_shown_then_saved() {
     assert!(media.get("transcription").is_none());
     let (_, result) = s.write(&[(
         "save_transcription",
-        json!({"citation": id(3), "text": "L'an mil huit cent dix"}),
+        json!({"citation": id(3), "text": "L'an mil huit cent dix", "translation": "In 1810"}),
     )]);
     assert_eq!(result["isError"], json!(false), "{result}");
     let citation = s.ask(ALL, "get_citation", json!({"id": id(3)}));
     assert_eq!(citation["transcription"], json!("L'an mil huit cent dix"));
+    assert_eq!(citation["translation"], json!("In 1810"));
     assert_eq!(media["title"], json!("Naissance"));
 }
 

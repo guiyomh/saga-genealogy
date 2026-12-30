@@ -53,6 +53,7 @@ impl DocumentView {
             CardsEvent::Read(citation) => self.open_reading(Some(&citation), window, cx),
             CardsEvent::TakeOff(citation) => self.leave(DocumentEvent::TakeOff(citation), cx),
             CardsEvent::Another => self.leave(DocumentEvent::AnotherRecord, cx),
+            CardsEvent::Text(citation) => self.open_text(Some(&citation), window, cx),
             CardsEvent::EditNote(note) => cx.emit(DocumentEvent::EditNote(note)),
         }
         cx.notify();

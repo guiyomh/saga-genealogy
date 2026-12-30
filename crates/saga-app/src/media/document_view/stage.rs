@@ -132,7 +132,7 @@ impl DocumentView {
     }
 
     /// A region as it lies on the picture shown, turned or not.
-    fn lies(&self, r: [i32; 4]) -> [i32; 4] {
+    pub(super) fn lies(&self, r: [i32; 4]) -> [i32; 4] {
         turned(
             selection::order_coordinates((r[0], r[1]), (r[2], r[3])),
             self.turns,
@@ -378,6 +378,7 @@ impl DocumentView {
                 match &mut this.drag {
                     Some(Drag::Pan { start, pan }) => {
                         this.pan = *pan + (event.position - *start);
+                        this.on_frame = None;
                         cx.notify();
                     }
                     Some(Drag::Region { current, .. }) => {
@@ -410,6 +411,7 @@ impl DocumentView {
                     }
                 } else {
                     this.pan += delta;
+                    this.on_frame = None;
                     cx.notify();
                 }
             }))

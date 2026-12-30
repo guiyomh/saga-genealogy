@@ -12,7 +12,7 @@ This is optional: unless you set it up, Saga sends nothing to an assistant.
 
 - **Search**: people, families, events, records and media. For example, the records that have no number.
 - **Read the image of a record** kept in your tree, and tell you what it finds there.
-- **Add and correct**: people, families, events, sources, citations, media and transcriptions.
+- **Add and correct**: people, families, events, sources, citations, media, transcriptions and their translations.
 
 It cannot delete, merge, replace a parent or create a place. You do that in Saga.
 

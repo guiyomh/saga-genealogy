@@ -993,7 +993,10 @@ async fn the_transcriptions_are_tidied(cx: &mut TestAppContext) {
     // The viewer still shows it, and leads to the tool.
     let view = viewer(&workspace, &image, &mut cx);
     view.read_with(&cx, |v, _| {
-        assert_eq!(v.document.transcription.as_ref().unwrap().1, "An old text");
+        assert_eq!(
+            v.document.transcription.as_ref().unwrap().original,
+            "An old text"
+        );
     });
     view.update(&mut cx, |v, cx| {
         v.leave(DocumentEvent::TidyTranscriptions, cx)
