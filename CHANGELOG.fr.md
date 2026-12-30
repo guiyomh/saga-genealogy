@@ -17,6 +17,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Ranger les fichiers**, un nouvel outil, fait de même pour les fichiers déjà dans l'arbre, après vous avoir montré la liste. Rien n'est supprimé : les anciens fichiers créés par Saga peuvent être mis de côté dans un dossier, que vous supprimez vous-même.
 - **Les liens vers les archives départementales sont remis à jour.** Celui de l'Oise menait à une page introuvable ; il ouvre de nouveau les registres. Vingt et un autres départements dont le site a changé ont aussi leur nouvelle adresse, dont l'Ariège, la Loire, le Lot-et-Garonne, la Moselle, le Bas-Rhin et le Tarn-et-Garonne.
 - **Médias en double**, un nouvel outil, trouve les images présentes plusieurs fois dans l'arbre et n'en garde qu'une. Les actes, eux, restent distincts, même sur une seule vue : chacun garde sa page, son numéro, son cadre et sa transcription. Saga vous montre les images côte à côte, fait une copie de l'arbre avant, et ne supprime aucun fichier.
+- **Les images restées sur le web s'affichent de nouveau.** Avec Saga en français, certaines images d'un arbre importé, connues seulement par une adresse web, restaient vides dans **Media**, et **Télécharger les images web** ne les proposait pas. C'est corrigé.
 
 ## 0.3.3 (décembre 2026)
 

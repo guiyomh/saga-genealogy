@@ -27,6 +27,25 @@ fn example_with_media(tag: &str) -> (common::TempDir, DbGeneric) {
 }
 
 /// "+ Add files": one media object per file, its copy in the media directory, the title from the file name, the MIME type and checksum; all in one transaction.
+/// A GEDCOM import writes "unknown" in the user's language, as for the portraits of Geneanet, whose address ends with "?t=".
+#[test]
+fn an_unknown_type_is_fetched_in_every_language() {
+    let url = "http://example.org/medium.jpg?t=1";
+    for mime in [
+        "unknown",
+        "inconnu",
+        "Unbekannt",
+        "image/png",
+        "application/http",
+    ] {
+        assert!(media::wants_image(url, mime), "{mime}");
+    }
+    for mime in ["", "application/pdf", "text/html"] {
+        assert!(!media::wants_image(url, mime), "{mime}");
+    }
+    assert!(!media::wants_image("photos/a.jpg", "inconnu"));
+}
+
 #[test]
 fn add_media_files() {
     let (_dir, mut db) = example_with_media("add-media");
