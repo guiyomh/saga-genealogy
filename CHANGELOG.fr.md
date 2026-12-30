@@ -4,7 +4,7 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
+## 0.4.0 (décembre 2026)
 
 - **Vous notez des tâches à faire sur une personne.** Sur sa fiche, dans le panneau **À faire**, **+ Tâche** remplace **+ Note de recherche** : écrivez ce qui est à faire, choisissez l'événement concerné si vous le voulez, et cochez **Fait** quand c'est fini. Une tâche faite est rangée, pas supprimée. Les notes que vous y aviez écrites deviennent des tâches.
 - **Les tâches sont dans la liste principale de À faire**, à la génération de la personne, sous **Actes et tâches** (l'ancien **À chercher**). Celles de quelqu'un qui n'est pas un ancêtre y sont aussi, sous **Autres personnes**. **Mes recherches** s'appelle maintenant **Mes notes**.
