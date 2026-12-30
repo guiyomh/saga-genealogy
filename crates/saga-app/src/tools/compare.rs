@@ -398,7 +398,8 @@ pub fn alike_label(side: &Side) -> String {
     alike_text(&side.alike)
 }
 
-pub(crate) fn alike_text(alike: &[Likeness]) -> String {
+/// "same name, same parents".
+pub(crate) fn alike_words(alike: &[Likeness]) -> String {
     let texts = alike.iter().map(|likeness| {
         tr(match likeness {
             Likeness::Name => "same name",
@@ -409,7 +410,11 @@ pub(crate) fn alike_text(alike: &[Likeness]) -> String {
             Likeness::Children => "same children",
         })
     });
-    let text = texts.collect::<Vec<_>>().join(", ");
+    texts.collect::<Vec<_>>().join(", ")
+}
+
+pub(crate) fn alike_text(alike: &[Likeness]) -> String {
+    let text = alike_words(alike);
     let mut letters = text.chars();
     match letters.next() {
         Some(first) => first.to_uppercase().chain(letters).collect(),

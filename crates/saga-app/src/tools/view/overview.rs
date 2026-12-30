@@ -232,7 +232,11 @@ impl ToolsView {
             self.records = Some(model.refreshed(duplicaterecords::find(db)));
             cx.notify();
         }
-        if self.browser.tree_changed() | self.compare.tree_changed() {
+        let (traced, by_another) = self.trace.tree_changed();
+        if by_another {
+            self.messages.remove(&ToolId::Trace);
+        }
+        if traced | self.browser.tree_changed() | self.compare.tree_changed() {
             cx.notify();
         }
     }

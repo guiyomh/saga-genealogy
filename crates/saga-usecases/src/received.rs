@@ -164,7 +164,7 @@ impl Received {
                         .map(|(theirs, _)| theirs.clone()),
                 )
                 .collect(),
-            about: Some(self.person.clone()),
+            about: vec![self.person.clone()],
             ..Answers::default()
         };
         let compare = |answers: &Answers| self.theirs.compare(mine, answers);
@@ -185,22 +185,60 @@ impl Received {
     }
 
     fn of_comparison(&self, mine: &DbGeneric, comparison: Comparison, sure: bool) -> Plan {
+        let sent = Sent {
+            theirs: &self.theirs,
+            person: &self.person,
+        };
+        let read = sent.read(mine, &comparison, sure);
+        Plan {
+            known: read.known,
+            name: read.name,
+            relation: read.relation,
+            facts: read.facts,
+            family: read.family,
+            person: self.person.clone(),
+            comparison,
+        }
+    }
+}
+
+/// A person of a tree sent, for reading what a comparison says of them.
+pub(crate) struct Sent<'a> {
+    pub theirs: &'a OtherTree,
+    pub person: &'a Handle,
+}
+
+/// What a comparison says of one person.
+pub(crate) struct Read {
+    pub known: Option<Known>,
+    pub name: String,
+    pub relation: Option<(Link, String)>,
+    pub facts: Vec<Row>,
+    pub family: Vec<Relative>,
+}
+
+impl Sent<'_> {
+    /// `sure`: nobody has to check that the person is the one of the user's tree.
+    pub(crate) fn read(&self, mine: &DbGeneric, comparison: &Comparison, sure: bool) -> Read {
         let all = || comparison.common.iter().chain(&comparison.absent);
-        let side = all().find(|s| s.theirs == self.person);
+        let side = all().find(|s| s.theirs == *self.person);
         let (relatives, mut facts): (Vec<Row>, Vec<Row>) = side
             .iter()
             .flat_map(|s| s.rows.iter().cloned())
             .partition(|row| row.category.is_family());
         // A marriage is said once in a comparison, perhaps with the spouse.
         let events = self.couple_events();
-        let others = comparison.common.iter().filter(|s| s.theirs != self.person);
+        let others = comparison
+            .common
+            .iter()
+            .filter(|s| s.theirs != *self.person);
         facts.extend(
             others
                 .flat_map(|s| &s.rows)
                 .filter(|row| matches!(&row.offer, Offer::Take((h, _)) if events.contains(h)))
                 .cloned(),
         );
-        let created = !comparison.pairs.contains_key(&self.person);
+        let created = !comparison.pairs.contains_key(self.person);
         let family = relatives
             .into_iter()
             .map(|row| Relative {
@@ -213,7 +251,7 @@ impl Received {
                 does: match &row.offer {
                     Offer::Take(id) => Does::Link(id.clone()),
                     Offer::Person(handle) => Does::Create(handle.clone()),
-                    Offer::Linked if created && self.has_other_parent(mine, &comparison, &row) => {
+                    Offer::Linked if created && self.has_other_parent(mine, comparison, &row) => {
                         Does::Other
                     }
                     Offer::Linked => Does::LinkNew,
@@ -236,20 +274,18 @@ impl Received {
                 sure,
             }
         };
-        Plan {
+        Read {
             known: side.filter(|s| s.mine.is_some()).map(of_side),
             name: side.map(|s| s.name.clone()).unwrap_or_default(),
             relation: side.and_then(|s| s.relation.clone()),
             facts,
             family,
-            person: self.person.clone(),
-            comparison,
         }
     }
 
     /// The families in which the person is a parent.
     fn families(&self) -> Vec<Family> {
-        let person: Option<Person> = self.theirs.db.get_from_handle(&self.person).ok();
+        let person: Option<Person> = self.theirs.db.get_from_handle(self.person).ok();
         let handles = person.map(|p| p.family_list).unwrap_or_default();
         let read = |h: &Handle| self.theirs.db.get_from_handle(h).ok();
         handles.iter().filter_map(read).collect()
@@ -269,7 +305,7 @@ impl Received {
         };
         let known = |h: &Handle| found.pairs.get(h).cloned();
         self.families().iter().any(|theirs| {
-            let is_father = theirs.father_handle.as_ref() == Some(&self.person);
+            let is_father = theirs.father_handle.as_ref() == Some(self.person);
             let children = theirs
                 .child_ref_list
                 .iter()

@@ -1,18 +1,13 @@
 //! One step of a tool, run on the open tree: what it finds goes to the view.
 
-use std::sync::Arc;
-
 use gpui::{App, Entity};
 use saga_calc::tool::check::verify;
 use saga_calc::tool::duplicaterecords::GroupKind;
 use saga_calc::tool::findloop::FindLoop;
-use saga_calc::tool::geneanet::Recording;
 use saga_calc::tool::normalizesources::{TRANSACTION, build_plan};
 use saga_calc::tool::removeunused::collect_unused;
 use saga_calc::tool::verify::Verify;
-use saga_calc::tool::{
-    duplicaterecords, geneanet, normalizenames as names, normalizeplaces as places,
-};
+use saga_calc::tool::{duplicaterecords, normalizenames as names, normalizeplaces as places};
 use saga_usecases::duplicate_media;
 use saga_usecases::edit::SaveError;
 use saga_usecases::tidy_media_files;
@@ -23,7 +18,6 @@ use crate::i18n::{gramps, tr};
 use crate::session::Tree;
 use crate::tools::model as tools;
 use crate::tools::model::duplicate_media::{Done, DuplicateMediaModel};
-use crate::tools::model::geneanet::GeneanetModel;
 use crate::tools::model::names::NamesModel;
 use crate::tools::model::records::RecordsModel;
 use crate::tools::model::sources::{NormalizeModel, NormalizeTab, normalize_wording};
@@ -288,50 +282,10 @@ pub(crate) fn run(
                 Err(error) => fail(view, error.to_string(), cx),
             }
         }
-        ToolRequest::GeneanetRead(file) => {
-            let read = std::fs::read(&file).map_err(|error| error.to_string());
-            match read.and_then(|bytes| {
-                Recording::read(bytes).map_err(saga_usecases::geneanet::unreadable)
-            }) {
-                Ok(recording) => {
-                    let people = geneanet::plan(&tree.db, &recording);
-                    view.update(cx, |v, cx| {
-                        v.geneanet = Some(GeneanetModel::new(Arc::new(recording), people));
-                        v.messages.remove(&tool);
-                        v.errors.remove(&tool);
-                        cx.notify();
-                    });
-                }
-                Err(error) => fail(view, format!("{}: {error}", file.display()), cx),
-            }
-        }
-        ToolRequest::GeneanetAdd(choices) => {
-            let model = view.read(cx).geneanet.clone();
-            let Some(model) = model.filter(|_| !tree.readonly && !choices.is_empty()) else {
-                return outcome;
-            };
-            match saga_usecases::geneanet::add(&mut tree.db, &model.recording, &choices) {
-                Ok(None) => {}
-                Ok(Some((count, name))) => {
-                    outcome.changed = Some(name);
-                    let people = geneanet::plan(&tree.db, &model.recording);
-                    view.update(cx, |v, cx| {
-                        v.geneanet = Some(model.refreshed(people));
-                        v.messages.insert(
-                            tool,
-                            (
-                                tr("Images added"),
-                                tr("%d images added to the tree. Undo takes it all back.")
-                                    .replace("%d", &count.to_string()),
-                            ),
-                        );
-                        cx.notify();
-                    });
-                }
-                Err(SaveError::Dialog { title, text }) => {
-                    fail(view, format!("{title}: {text}"), cx)
-                }
-                Err(error) => fail(view, format!("{error:?}"), cx),
+        ToolRequest::TraceRead(_) | ToolRequest::TracePlan | ToolRequest::TraceAdd => {
+            match view.update(cx, |v, cx| v.run_trace(tree, &request, cx)) {
+                Ok(changed) => outcome.changed = changed,
+                Err(Failure(error)) => fail(view, error, cx),
             }
         }
         ToolRequest::ReceivedRead

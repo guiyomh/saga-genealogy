@@ -195,6 +195,8 @@ pub(super) struct Rows<'a> {
     pairs: &'a IndexMap<Handle, Handle>,
     waiting: &'a HashMap<Handle, Option<Handle>>,
     absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
+    /// Those of them whom the user said to add.
+    new: &'a HashSet<Handle>,
     known: Places,
     places: HashMap<Handle, PlaceMatch>,
     events: HashMap<Handle, EventPlan>,
@@ -211,6 +213,7 @@ impl<'a> Rows<'a> {
         pairs: &'a IndexMap<Handle, Handle>,
         waiting: &'a HashMap<Handle, Option<Handle>>,
         absent: &'a IndexMap<Handle, Option<(Link, Handle)>>,
+        new: &'a HashSet<Handle>,
     ) -> Self {
         Rows {
             mine,
@@ -221,6 +224,7 @@ impl<'a> Rows<'a> {
             pairs,
             waiting,
             absent,
+            new,
             known: Places::of(mine),
             places: HashMap::new(),
             events: HashMap::new(),
@@ -283,7 +287,7 @@ impl<'a> Rows<'a> {
         }
     }
 
-    /// The events of a person of theirs, those of their marriages last. A marriage is shown once: with the person the user has, else with the one to add.
+    /// The events of a person of theirs, those of their marriages last. A marriage is shown once: with the person the user has, else with the one to add, before one who is only absent.
     fn their_events(&self, person: &Person) -> Vec<Event> {
         let db = self.theirs.db;
         let me = person.handle.as_ref();
@@ -307,7 +311,12 @@ impl<'a> Rows<'a> {
             let shown = if mine.is_some() {
                 parents.iter().find(known)
             } else {
-                let absent = parents.iter().find(|h| self.absent.contains_key(**h));
+                let absent = |h: &&&Handle| self.absent.contains_key(**h);
+                let new = parents
+                    .iter()
+                    .filter(absent)
+                    .find(|h| self.new.contains(**h));
+                let absent = new.or_else(|| parents.iter().find(absent));
                 absent.or_else(|| parents.iter().find(known))
             };
             if shown.copied() == me {

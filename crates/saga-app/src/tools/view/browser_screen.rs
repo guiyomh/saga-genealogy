@@ -21,11 +21,11 @@ use crate::tools::browser::{
     Done, ReceivedModel, Say, does_text, gender_fits, is_ticked, origin_text, sayings,
 };
 use crate::tools::compare::{added_label, alike_text, field_label, hints};
-use crate::tools::components::parts::{banner, card, small};
+use crate::tools::components::parts::{WARNING, banner, card, radio, small};
 use crate::tools::model::ToolId;
 use crate::tools::steps::ToolRequest;
 use crate::tools::view::browser_state::Picking;
-use crate::tools::view::compare_screen::{RULE, WARNING, cell, footer, table_header, title};
+use crate::tools::view::compare_screen::{RULE, cell, footer, table_header, title};
 use crate::tools::view::{ToolsEvent, ToolsView, TreeInfo};
 use crate::ui::checkbox::checkbox;
 use crate::ui::form::{button, link, value};
@@ -36,54 +36,6 @@ use crate::ui::theme;
 
 /// The records listed to choose from.
 const LISTED: usize = 50;
-
-/// One of the two answers to "What to do with this person?".
-fn choice(
-    id: &'static str,
-    text: String,
-    under: Vec<String>,
-    on: bool,
-) -> gpui::Stateful<gpui::Div> {
-    let ring = if on { theme::ACCENT } else { 0xb9c2bd };
-    div()
-        .id(id)
-        .debug_selector(move || id.to_owned())
-        .role(Role::RadioButton)
-        .aria_selected(on)
-        .aria_label(
-            std::iter::once(&text)
-                .chain(&under)
-                .cloned()
-                .collect::<Vec<_>>()
-                .join(". "),
-        )
-        .flex()
-        .items_start()
-        .gap_3()
-        .max_w_full()
-        .cursor_pointer()
-        .child(
-            div()
-                .mt(px(2.))
-                .size(px(18.))
-                .flex_none()
-                .flex()
-                .items_center()
-                .justify_center()
-                .rounded_full()
-                .border_1()
-                .border_color(rgb(ring))
-                .when(on, |d| {
-                    d.child(div().size(px(9.)).rounded_full().bg(rgb(theme::ACCENT)))
-                }),
-        )
-        .child(
-            div()
-                .min_w_0()
-                .child(div().text_size(px(15.)).child(text))
-                .children(under.into_iter().map(muted)),
-        )
-}
 
 /// A line of one of the two tables.
 fn line(cells: [gpui::Div; 4]) -> gpui::Div {
@@ -553,10 +505,11 @@ impl ToolsView {
             under.retain(|text| !text.is_empty());
             answers = answers.child(
                 with_details(
-                    choice(
+                    radio(
                         "received-enrich",
                         tr("Enrich the record of %s").replace("%s", &known.name),
                         under,
+                        String::new(),
                         !create,
                     ),
                     identity,
@@ -572,10 +525,11 @@ impl ToolsView {
             tr("Saga found nobody like them in your tree")
         };
         answers = answers.child(
-            choice(
+            radio(
                 "received-create",
                 tr("Create a new person"),
                 vec![under],
+                String::new(),
                 create,
             )
             .on_click(cx.listener(|this, _, _, cx| {

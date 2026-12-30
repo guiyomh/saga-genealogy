@@ -5971,121 +5971,297 @@ msgstr "Rien à corriger"
 msgid "Before: %s"
 msgstr "Avant : %s"
 
-#. Saga: add the images from Geneanet
-msgid "Add the images from Geneanet"
-msgstr "Ajouter les images de Geneanet"
+#. Saga: import a trace
+msgid "%(label)s: %(text)s"
+msgstr "%(label)s : %(text)s"
 
-#. Saga: add the images from Geneanet
-msgid "Adds the photos and the records of the people you looked at on Geneanet to those of your tree, from the file that Saga's browser extension saves."
-msgstr "Ajoute à votre arbre les photos et les actes des personnes que vous avez regardées sur Geneanet, à partir du fichier que l'extension de navigateur de Saga enregistre."
+#. Saga: import a trace
+msgid "%(people)s and %(images)s"
+msgstr "%(people)s et %(images)s"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
+msgid "%d person found"
+msgstr "%d personne trouvée"
+
+#. Saga: import a trace
+msgid "%d people found"
+msgstr "%d personnes trouvées"
+
+#. Saga: import a trace
+msgid "%d person recorded"
+msgstr "%d personne enregistrée"
+
+#. Saga: import a trace
+msgid "%d people recorded"
+msgstr "%d personnes enregistrées"
+
+#. Saga: import a trace
+msgid "%d person waits for your answer"
+msgstr "%d personne attend votre réponse"
+
+#. Saga: import a trace
+msgid "%d people wait for your answer"
+msgstr "%d personnes attendent votre réponse"
+
+#. Saga: import a trace
+msgid "%d picture"
+msgstr "%d image"
+
+#. Saga: import a trace
+msgid "%d pictures"
+msgstr "%d images"
+
+#. Saga: import a trace
+msgid "Add nothing"
+msgstr "Ne rien ajouter"
+
+#. Saga: import a trace
+msgid "Added: %s"
+msgstr "Ajouté : %s"
+
+#. Saga: import a trace
+msgid "An older extension saved this trace, with the images alone. To create people, record them again with the current one."
+msgstr "Une extension plus ancienne a enregistré cette trace, avec les images seules. Pour créer des personnes, enregistrez-les de nouveau avec l'extension actuelle."
+
+#. Saga: import a trace
+msgid "Another name: %(mine)s in your tree, %(theirs)s online"
+msgstr "Nom différent : %(mine)s chez vous, %(theirs)s en ligne"
+
+#. Saga: import a trace
+msgid "Born in %(mine)s in your tree, in %(theirs)s online"
+msgstr "Naissance en %(mine)s chez vous, en %(theirs)s en ligne"
+
+#. Saga: import a trace
+msgid "Died in %(mine)s in your tree, in %(theirs)s online"
+msgstr "Décès en %(mine)s chez vous, en %(theirs)s en ligne"
+
+#. Saga: import a trace
+msgid "Brings into your tree the people you recorded in an online tree with Saga's browser extension: their images, and the record of those you do not have."
+msgstr "Fait entrer dans votre arbre les personnes que vous avez enregistrées dans un arbre en ligne avec l'extension de navigateur de Saga : leurs images, et la fiche de celles que vous n'avez pas."
+
+#. Saga: import a trace
+msgid "Choose in my tree…"
+msgstr "Choisir dans mon arbre…"
+
+#. Saga: import a trace
+msgid "Choose someone else in my tree…"
+msgstr "Choisir quelqu'un d'autre dans mon arbre…"
+
+#. Saga: import a trace
+msgid "Could not read the trace"
+msgstr "Impossible de lire la trace"
+
+#. Saga: import a trace
+msgid "Create the %d who look like nobody"
+msgstr "Créer les %d qui ne ressemblent à personne"
+
+#. Saga: import a trace
+msgid "Create the one who looks like nobody"
+msgstr "Créer celle qui ne ressemble à personne"
+
+#. Saga: import a trace
+msgid "Each record created cites “%s”, with a low confidence."
+msgstr "Chaque fiche créée cite « %s », avec une confiance faible."
+
+#. Saga: import a trace
+msgid "Everyone has an answer"
+msgstr "Tout le monde a une réponse"
+
+#. Saga: import a trace
+msgid "For you to say"
+msgstr "À vous de dire"
+
+#. Saga: import a trace
+msgid "Import a trace"
+msgstr "Importer une trace"
+
+#. Saga: import a trace
+msgid "It is %s"
+msgstr "C'est %s"
+
+#. Saga: import a trace
+msgid "Left aside"
+msgstr "Laissée de côté"
+
+#. Saga: import a trace
+msgid "left aside"
+msgstr "laissée de côté"
+
+#. Saga: import a trace
+msgid "Linked to their family"
+msgstr "Reliée à sa famille"
+
+#. Saga: import a trace
+msgid "Moreau 1877, I0123…"
+msgstr "Moreau 1877, I0123…"
+
+#. Saga: import a trace
+msgid "Nothing is written before “Add to my tree”."
+msgstr "Rien n'est écrit avant « Ajouter à mon arbre »."
+
+#. Saga: import a trace
+msgid "Nothing is written until you click “Add to my tree”, and this tool asks nothing of the site."
+msgstr "Rien n'est écrit tant que vous ne cliquez pas sur « Ajouter à mon arbre », et cet outil ne demande rien au site."
+
+#. Saga: import a trace
+msgid "Nothing to add"
+msgstr "Rien à ajouter"
+
+#. Saga: import a trace
+msgid "On their record"
+msgstr "Sur sa fiche"
+
+#. Saga: import a trace
+msgid "Open another trace…"
+msgstr "Ouvrir une autre trace…"
+
+#. Saga: import a trace
+msgid "Record to create"
+msgstr "Fiche à créer"
+
+#. Saga: import a trace
+msgid "Saga suggests it: %s"
+msgstr "Saga le propose : %s"
+
+#. Saga: import a trace
+msgid "Saga suggests it: a name close to it"
+msgstr "Saga le propose : un nom proche"
+
+#. Saga: import a trace
+msgid "Search by name, year or ID"
+msgstr "Chercher par nom, année ou numéro"
+
+#. Saga: import a trace
+msgid "The closest first. Type a name to look in the whole tree."
+msgstr "Les plus proches d'abord. Tapez un nom pour chercher dans tout l'arbre."
+
+#. Saga: import a trace
+msgid "The first %d: type more to find the others."
+msgstr "Les %d premières : précisez pour trouver les autres."
+
+#. Saga: import a trace
+msgid "The people without an answer are left aside."
+msgstr "Les personnes sans réponse sont laissées de côté."
+
+#. Saga: import a trace
+msgid "Their name alone: the online tree says no more."
+msgstr "Son nom seul : l'arbre en ligne n'en dit pas plus."
+
+#. Saga: import a trace
+msgid "This is not a trace of Saga's browser extension."
+msgstr "Ce n'est pas une trace de l'extension de navigateur de Saga."
+
+#. Saga: import a trace
+msgid "Trace of the online tree “%(owner)s”, %(people)s"
+msgstr "Trace de l'arbre en ligne « %(owner)s », %(people)s"
+
+#. Saga: import a trace
+msgid "Very close"
+msgstr "Très proche"
+
+#. Saga: import a trace
+msgid "Who is this in your tree?"
+msgstr "Qui est-ce dans votre arbre ?"
+
+#. Saga: import a trace
+msgid "You already have %s, very close. If it is the same person, you will have a duplicate."
+msgstr "Vous avez déjà %s, très proche. Si c'est la même personne, vous aurez un doublon."
+
+#. Saga: import a trace
+msgid "Your choice"
+msgstr "Votre choix"
+
+#. Saga: import a trace
+msgid "Your tree has all the people of this trace, and there is no image to add."
+msgstr "Votre arbre a toutes les personnes de cette trace, et il n'y a pas d'image à ajouter."
+
+#. Saga: import a trace
+msgid "already in your tree: the two are linked"
+msgstr "déjà dans votre arbre : les deux sont reliés"
+
+#. Saga: import a trace
+msgid "another year in the online tree: %s"
+msgstr "autre année dans l'arbre en ligne : %s"
+
+#. Saga: import a trace
+msgid "no image"
+msgstr "aucune image"
+
+#. Saga: import a trace
+msgid "not in your tree: tick to create their record too"
+msgstr "absent de votre arbre : cochez pour créer aussi sa fiche"
+
+#. Saga: import a trace
+msgid "perhaps someone of your tree: not linked"
+msgstr "peut-être quelqu'un de votre arbre : non relié"
+
+#. Saga: import a trace
+msgid "say first who they are, on their own card"
+msgstr "dites d'abord, sur sa propre carte, qui c'est"
+
+#. Saga: import a trace
+msgid "their record is created at the same time"
+msgstr "sa fiche est créée en même temps"
+
+#. Saga: import a trace
+msgid "your tree has someone else there"
+msgstr "votre arbre a quelqu'un d'autre à cette place"
+
+#. Saga: import a trace
 msgid "Looking for the people of the file in the tree"
 msgstr "Recherche des personnes du fichier dans l'arbre"
 
-#. Saga: add the images from Geneanet
-msgid "Adding the images"
-msgstr "Ajout des images"
-
-#. Saga: add the images from Geneanet
-msgid "Images added"
-msgstr "Images ajoutées"
-
-#. Saga: add the images from Geneanet
-msgid "%d images added to the tree. Undo takes it all back."
-msgstr "%d images ajoutées à l'arbre. Annuler défait le tout."
-
-#. Saga: add the images from Geneanet
-msgid "Add the images from Geneanet (%d)"
-msgstr "Ajouter les images de Geneanet (%d)"
-
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "Could not write the image"
 msgstr "Impossible d'enregistrer l'image"
 
-#. Saga: add the images from Geneanet
-msgid "Nothing is written until you add the images, and this tool asks nothing of Geneanet. A record goes to the source of its event, a photo to the person."
-msgstr "Rien n'est écrit tant que vous n'ajoutez pas les images, et cet outil ne demande rien à Geneanet. Un acte va à la source de son événement, une photo à la personne."
-
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "Choose the file…"
 msgstr "Choisir le fichier…"
 
-#. Saga: add the images from Geneanet
-msgid "People found: %(found)d. To choose: %(choose)d. Not in the tree: %(missing)d."
-msgstr "Personnes trouvées : %(found)d. À choisir : %(choose)d. Absentes de l'arbre : %(missing)d."
-
-#. Saga: add the images from Geneanet
-msgid "Images ticked: %d."
-msgstr "Images cochées : %d."
-
-#. Saga: add the images from Geneanet
-msgid "Adding them is one change, which Undo takes back."
-msgstr "L'ajout est une seule modification, qu'Annuler défait."
-
-#. Saga: add the images from Geneanet
-msgid "Not in the tree"
-msgstr "Absent de l'arbre"
-
-#. Saga: add the images from Geneanet
-msgid "Choose who it is"
-msgstr "Choisissez de qui il s'agit"
-
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "On the person"
 msgstr "Sur la personne"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "On the event: %s"
 msgstr "Sur l'événement : %s"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "already there"
 msgstr "déjà là"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "not downloaded by the extension"
 msgstr "non téléchargée par l'extension"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "has another image already"
 msgstr "a déjà une autre image"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "replaces the image of the web"
 msgstr "remplace l'image du web"
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "already in the tree, linked here"
 msgstr "déjà dans l'arbre, reliée ici"
 
-#. Saga: add the images from Geneanet
-msgid "This is not a file of Saga's Geneanet extension."
-msgstr "Ce n'est pas un fichier de l'extension Geneanet de Saga."
-
-#. Saga: add the images from Geneanet
-msgid "Could not read the file of the Geneanet extension"
-msgstr "Impossible de lire le fichier de l'extension Geneanet"
-
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "An older extension saved this file, with the images alone: update the extension and record the people again."
 msgstr "Une extension plus ancienne a enregistré ce fichier, avec les images seules : mettez l'extension à jour et enregistrez de nouveau les personnes."
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "The file is damaged or incomplete: save it again from the extension."
 msgstr "Le fichier est abîmé ou incomplet : enregistrez-le à nouveau depuis l'extension."
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "A more recent extension saved this file: update Saga to read it."
 msgstr "Une extension plus récente a enregistré ce fichier : mettez Saga à jour pour le lire."
 
-#. Saga: add the images from Geneanet
+#. Saga: import a trace
 msgid "Image"
 msgstr "Image"
-
-#. Saga: add the images from Geneanet
-msgid "another year on Geneanet: %s"
-msgstr "autre année sur Geneanet : %s"
 
 #. Saga: the person sheet
 msgid "%d years"
