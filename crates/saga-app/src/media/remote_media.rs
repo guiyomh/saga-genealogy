@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use saga_calc::tool::recordimage::ImageError;
+use saga_calc::tool::recordimagebatch::only_on_request;
 use saga_db::file::md5_hex;
 
 use crate::failure::Failure;
@@ -56,10 +57,13 @@ pub(crate) fn remember(url: &str, failure: Option<Unreceived>) {
     }
 }
 
-/// The downloaded copy of a URL, fetched now if there is none. Blocking: run it on a background thread.
+/// The downloaded copy of a URL, fetched now if there is none, to draw a preview: a site asked only when the user asks ([`only_on_request`]) is left alone. Blocking: run it on a background thread.
 pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, Failure> {
     if let Some(path) = cached(thumb_dir, url) {
         return Ok(path);
+    }
+    if only_on_request(url) {
+        return Err(format!("{url}: waits for a click").into());
     }
     if failed(url) {
         return Err(format!("{url}: failed earlier").into());

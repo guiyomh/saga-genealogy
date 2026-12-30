@@ -28,6 +28,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **You choose the portrait of a person.** In **Edit**, a square at the right of the civil status takes a photo by a click or a drop, or one the tree already has. **Crop** frames the face without changing the photo; **Take off** leaves the person without a portrait and keeps the photo in **Photos and records**. On the sheet, the square **Photo** adds a photo too, or opens the portrait large. The image of a record is no longer used as a portrait in the charts and the books.
 - **You zoom in the tree with two fingers.** On the trackpad, spread them to zoom in, bring them together to zoom out, in the tree and in the wheel. The place under the pointer stays where it is, also with ⌘ or Ctrl and the mouse's wheel.
 - **Import a trace** replaces the tool for the images of an online tree, and now creates the people you do not have, with their dates, their places and their family links. For each person Saga does not recognise, it offers those of your tree who look like them, even under another name, as a wife may be. You can also look for someone else, create their record or add nothing. All of it is added, and undone, at once.
+- **Saga no longer asks some sites for an image by itself.** The images still on the site of an archive or on a third-party family tree site are not fetched when you open **Media** or a sheet: they wait until you click **Download the web images** or **Download this image**.
 
 ## 0.3.3 (December 2026)
 
