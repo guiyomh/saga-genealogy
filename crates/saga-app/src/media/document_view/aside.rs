@@ -8,6 +8,7 @@ use saga_model::baseobj::Handle;
 use crate::i18n::{gramps, tr};
 use crate::media::document_view::{ASIDE, DocumentEvent, DocumentView, DrawTarget, GROUND};
 use crate::records::list::components::record_card::record_card;
+use crate::ui::form::small_button;
 use crate::ui::picture::thumbnail;
 use crate::ui::{fonts, theme};
 
@@ -104,18 +105,6 @@ impl DocumentView {
                 .text_color(rgb(theme::MUTED))
                 .child(text.to_uppercase())
         };
-        let small_link = |id: SharedString, text: String| {
-            div()
-                .id(id)
-                .role(Role::Button)
-                .aria_label(text.clone())
-                .text_size(px(12.))
-                .font_weight(FontWeight::MEDIUM)
-                .text_color(rgb(theme::ACCENT))
-                .cursor_pointer()
-                .hover(|d| d.underline())
-                .child(text)
-        };
         let doc = &self.document;
         let mut body = div()
             .id("document-info")
@@ -171,7 +160,15 @@ impl DocumentView {
                                 gramps("Confidence")
                             )),
                     )
-                    .children(self.render_take_off(i, citation, cx)),
+                    .child(
+                        div()
+                            .pt_2()
+                            .flex()
+                            .flex_wrap()
+                            .gap_2()
+                            .children(Self::render_open(i, citation))
+                            .children(self.render_take_off(i, citation, cx)),
+                    ),
             );
             for (j, card) in citation.subjects.iter().enumerate() {
                 let (key, handle) = card.target.clone();
@@ -204,15 +201,10 @@ impl DocumentView {
                     frame_person.filter(|_| doc.image_path().is_some()),
                     |d, (handle, name)| {
                         d.child(
-                            small_link(
-                                "document-frame".into(),
-                                tr("+ Frame %s").replace("%s", &name),
-                            )
-                            .on_click(cx.listener(
-                                move |this, _, _, cx| {
+                            small_button("document-frame", tr("+ Frame %s").replace("%s", &name))
+                                .on_click(cx.listener(move |this, _, _, cx| {
                                     this.start_drawing(DrawTarget::New(handle.clone()), cx)
-                                },
-                            )),
+                                })),
                         )
                     },
                 ),
@@ -247,6 +239,11 @@ impl DocumentView {
                     .child(card.name.clone())
             });
             let names = div().flex_1().min_w_0().children(names);
+            // The card of a record has the action that frames it.
+            let in_record = doc.records().any(|(r, _, record)| {
+                doc.frame_of(r) == Some(i)
+                    || person.rect.is_none() && record.people.contains(&person.person.handle)
+            });
             let can_draw = self.writable && doc.image_path().is_some();
             people = people.child(
                 div()
@@ -274,18 +271,17 @@ impl DocumentView {
                             })),
                     )
                     .child(names)
-                    .when(can_draw, |d| {
+                    .when(can_draw && !in_record, |d| {
                         let label = if person.rect.is_some() {
                             tr("Redraw region")
                         } else {
                             tr("Draw region")
                         };
-                        d.child(
-                            small_link(SharedString::from(format!("document-draw-{i}")), label)
-                                .on_click(cx.listener(move |this, _, _, cx| {
-                                    this.start_drawing(DrawTarget::Person(i), cx)
-                                })),
-                        )
+                        d.child(small_button(format!("document-draw-{i}"), label).on_click(
+                            cx.listener(move |this, _, _, cx| {
+                                this.start_drawing(DrawTarget::Person(i), cx)
+                            }),
+                        ))
                     })
                     .when(!can_draw, |d| {
                         d.child(
@@ -323,21 +319,18 @@ impl DocumentView {
                             .child(div().flex_1())
                             .when(read, |d| {
                                 d.child(
-                                    small_link("document-read".into(), tr("Read the handwriting"))
-                                        .debug_selector(|| "document-read".to_owned())
+                                    small_button("document-read", tr("Read the handwriting"))
                                         .on_click(cx.listener(|this, _, window, cx| {
                                             this.open_reading(None, window, cx)
                                         })),
                                 )
                             })
                             .when_some(note.clone().filter(|_| self.writable), |d, (handle, _)| {
-                                d.child(
-                                    small_link("document-edit-note".into(), tr("Edit")).on_click(
-                                        cx.listener(move |_, _, _, cx| {
-                                            cx.emit(DocumentEvent::EditNote(handle.clone()))
-                                        }),
-                                    ),
-                                )
+                                d.child(small_button("document-edit-note", tr("Edit")).on_click(
+                                    cx.listener(move |_, _, _, cx| {
+                                        cx.emit(DocumentEvent::EditNote(handle.clone()))
+                                    }),
+                                ))
                             }),
                     )
                     // Kept with the image before the transcriptions were with the records.
@@ -350,7 +343,7 @@ impl DocumentView {
                         )
                         .when(self.writable, |d| {
                             d.child(
-                                small_link("document-tidy".into(), tr("Tidy the transcriptions…"))
+                                small_button("document-tidy", tr("Tidy the transcriptions…"))
                                     .on_click(cx.listener(|this, _, _, cx| {
                                         this.leave(DocumentEvent::TidyTranscriptions, cx)
                                     })),

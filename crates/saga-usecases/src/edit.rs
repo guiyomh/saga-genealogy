@@ -893,13 +893,7 @@ pub fn save_citation_with(
     note_text: &str,
     address: &str,
 ) -> Saved {
-    let address = address.trim();
-    if !address.is_empty() && !citation_links::is_address(address) {
-        return Err(dialog(
-            tr("Cannot save citation."),
-            tr("The link is not a web address."),
-        ));
-    }
+    let address = checked_address(address)?;
     let note = new_note_for(citation, note_text);
     if citation.get_reference_handle().is_none_or(String::is_empty) {
         return Err(dialog(
@@ -948,15 +942,40 @@ pub fn save_record_number(db: &mut DbGeneric, handle: &str, number: &str) -> Sav
     save_citation(db, &mut citation)
 }
 
-/// Give citations the page and the number of their record typed apart, `(citation, place, number)`, in one transaction (a Saga addition: the records of one image, in the viewer).
-pub fn save_record_pages(db: &mut DbGeneric, pages: &[(Handle, String, String)]) -> Saved {
+/// The web address typed for a record, without the spaces around it; empty for none.
+fn checked_address(address: &str) -> Result<&str, SaveError> {
+    let address = address.trim();
+    if address.is_empty() || citation_links::is_address(address) {
+        return Ok(address);
+    }
+    Err(dialog(
+        tr("Cannot save citation."),
+        tr("The link is not a web address."),
+    ))
+}
+
+/// What is typed of a record beside its image.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordFields {
+    pub citation: Handle,
+    /// The page or the view, without the number.
+    pub place: String,
+    pub number: String,
+    /// The web address of the record, added to the links it has; empty for none.
+    pub address: String,
+}
+
+/// Give citations the page, the number and the web address of their record, in one transaction (a Saga addition: the records of one image, in the viewer).
+pub fn save_records(db: &mut DbGeneric, records: &[RecordFields]) -> Saved {
     let mut changed = Vec::new();
-    for (handle, place, number) in pages {
-        let mut citation = db.get_citation_from_handle(handle)?;
-        let page = crate::labels::record_page(&citation.page, place, number);
-        if page != citation.page {
+    for record in records {
+        let address = checked_address(&record.address)?;
+        let mut citation = db.get_citation_from_handle(&record.citation)?;
+        let page = crate::labels::record_page(&citation.page, &record.place, &record.number);
+        let links = !address.is_empty() && !citation_links::has(db, &citation, address);
+        if page != citation.page || links {
             citation.page = page;
-            changed.push(citation);
+            changed.push((citation, address));
         }
     }
     if changed.is_empty() {
@@ -964,7 +983,10 @@ pub fn save_record_pages(db: &mut DbGeneric, pages: &[(Handle, String, String)])
     }
     let msg = tr("Edit the records of an image");
     db.with_txn(&msg, |db, trans| {
-        for citation in &mut changed {
+        for (citation, address) in &mut changed {
+            if !address.is_empty() {
+                citation_links::add(db, citation, address, trans)?;
+            }
             db.commit_citation(citation, trans, None);
         }
         Ok(Some(msg.clone()))

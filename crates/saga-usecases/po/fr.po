@@ -9288,8 +9288,8 @@ msgid "Records on this image"
 msgstr "Actes sur cette image"
 
 #. Saga: the records of an image
-msgid "The pages and numbers typed are not saved."
-msgstr "Les pages et les numéros saisis ne sont pas enregistrés."
+msgid "What you typed about the records is not saved."
+msgstr "Ce que vous avez saisi sur les actes n'est pas enregistré."
 
 #. Saga: the records of an image
 msgid "Discard"
@@ -9606,3 +9606,27 @@ msgstr "Dossier actuel"
 #. Saga: the media folder
 msgid "New folder"
 msgstr "Nouveau dossier"
+
+#. Saga: the records of an image
+msgid "Open record"
+msgstr "Ouvrir l'acte"
+
+#. Saga: the records of an image
+msgid "Add the link"
+msgstr "Ajouter le lien"
+
+#. Saga: the records of an image
+msgid "Redraw the frame"
+msgstr "Refaire le cadre"
+
+#. Saga: the records of an image
+msgid "Read the writing"
+msgstr "Lire l'écriture"
+
+#. Saga: the records of an image
+msgid "Take off the image"
+msgstr "Retirer l'image"
+
+#. Saga: the records of an image
+msgid "See their sheet"
+msgstr "Voir sa fiche"

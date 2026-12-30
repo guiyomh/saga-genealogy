@@ -11,7 +11,7 @@ use saga_model::citation::Citation;
 use saga_model::eventtype::EventType;
 use saga_model::mediabase::MediaBase;
 use saga_model::sagatype::SagaType;
-use saga_usecases::edit::save_record_pages;
+use saga_usecases::edit::{RecordFields, save_records};
 use saga_usecases::media::RecordFile;
 use saga_usecases::record_form::{
     RecordEvent, RecordForm, RecordImages, RecordSource, add, events_of, last_source, suggested,
@@ -176,21 +176,49 @@ fn the_pages_of_several_records() {
     let before = page(&db, 1);
     let asked = |numbers: [&str; 2]| {
         let both = handles.iter().zip(numbers);
-        both.map(|(h, n)| (h.clone(), "view 12".to_owned(), n.to_owned()))
-            .collect::<Vec<_>>()
+        both.map(|(h, n)| RecordFields {
+            citation: h.clone(),
+            place: "view 12".to_owned(),
+            number: n.to_owned(),
+            address: String::new(),
+        })
+        .collect::<Vec<_>>()
     };
-    assert!(
-        save_record_pages(&mut db, &asked(["3", ""]))
-            .unwrap()
-            .is_some()
-    );
+    assert!(save_records(&mut db, &asked(["3", ""])).unwrap().is_some());
     assert_eq!(page(&db, 0), "view 12, record no. 3");
     assert_eq!(page(&db, 1), "view 12");
-    assert!(
-        save_record_pages(&mut db, &asked(["3", ""]))
-            .unwrap()
-            .is_none()
-    );
+    assert!(save_records(&mut db, &asked(["3", ""])).unwrap().is_none());
     db.undo().unwrap();
     assert_eq!(page(&db, 1), before);
+}
+
+/// The web address of a record, typed beside its image: a link of its citation, once, taken back with the page by one Undo; what is not an address writes nothing.
+#[test]
+fn the_link_of_a_record() {
+    let mut db = example_db();
+    let mut citations = db.iter_citations().filter_map(Result::ok);
+    let before = citations.next().unwrap();
+    drop(citations);
+    let handle = before.handle.clone().unwrap();
+    let mut record = RecordFields {
+        citation: handle.clone(),
+        place: "view 12".to_owned(),
+        number: "3".to_owned(),
+        address: "view 12 of the register".to_owned(),
+    };
+    let now = |db: &DbGeneric| db.get_citation_from_handle(&handle).unwrap();
+    assert!(save_records(&mut db, std::slice::from_ref(&record)).is_err());
+    assert_eq!(now(&db), before);
+
+    record.address = " https://archives.example.org/register/12 ".to_owned();
+    let saved = save_records(&mut db, std::slice::from_ref(&record)).unwrap();
+    assert!(saved.is_some());
+    let links = saga_usecases::citation_links::of(&db, &now(&db));
+    assert!(links.contains(&"https://archives.example.org/register/12".to_owned()));
+    assert_eq!(now(&db).page, "view 12, record no. 3");
+    // It has this link already.
+    let again = save_records(&mut db, std::slice::from_ref(&record)).unwrap();
+    assert!(again.is_none());
+    db.undo().unwrap();
+    assert_eq!(now(&db), before);
 }

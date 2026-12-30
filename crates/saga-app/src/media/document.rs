@@ -164,6 +164,8 @@ pub struct DocCitation {
 pub struct DocRecord {
     /// "Birth of Jean Martin".
     pub title: String,
+    /// The year of its event, when it proves a single one.
+    pub year: Option<i64>,
     /// The page as the citation has it, and what it says: the place and the number of the record.
     pub written: String,
     pub page: recordnumber::Page,
@@ -188,6 +190,10 @@ fn record(db: &DbGeneric, handle: &str, media: &str) -> Option<DocRecord> {
     }
     Some(DocRecord {
         title: record_title(&subjects).unwrap_or_else(|| tr("Record")),
+        year: match subjects.as_slice() {
+            [subject] => subject.event.as_ref().map(|e| e.2).filter(|y| *y != 0),
+            _ => None,
+        },
         page: recordnumber::split(&citation.page),
         frame: {
             let mut on_media = citation.media_list.iter();

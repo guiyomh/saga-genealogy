@@ -248,11 +248,11 @@ impl Workspace {
                 );
                 self.saved(result, window, cx);
             }
-            DocumentEvent::SaveRecords(pages) => {
+            DocumentEvent::SaveRecords(records) => {
                 let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
                     return;
                 };
-                let result = saga_usecases::edit::save_record_pages(&mut tree.db, pages);
+                let result = saga_usecases::edit::save_records(&mut tree.db, records);
                 self.saved(result, window, cx);
             }
             DocumentEvent::AnotherRecord => {

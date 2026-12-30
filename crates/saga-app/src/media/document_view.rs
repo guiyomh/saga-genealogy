@@ -20,6 +20,7 @@ use image::{DynamicImage, Frame};
 use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 use saga_model::mediaref::Rect;
+use saga_usecases::edit::RecordFields;
 use saga_usecases::transcription::Known;
 
 use crate::failure::Failure;
@@ -70,8 +71,8 @@ pub enum DocumentEvent {
     },
     /// Edit the transcription note.
     EditNote(Handle),
-    /// Give records of the image their page and number: `(citation, page, number)`.
-    SaveRecords(Vec<(Handle, String, String)>),
+    /// Give records of the image the page, the number and the link typed.
+    SaveRecords(Vec<RecordFields>),
     /// Add another record of this image.
     AnotherRecord,
     /// Take the image off a citation it was put on by mistake.

@@ -432,6 +432,52 @@ async fn the_records_of_an_image(cx: &mut TestAppContext) {
     });
 }
 
+/// A record on an image opens at the archives from its card when it has a link; without one, the card has a field for it.
+#[gpui::test]
+async fn a_record_opens_from_its_image(cx: &mut TestAppContext) {
+    let dir = TempDir::new("image-record-link");
+    let file = image_file(&dir, "register.png", 200);
+    let mut made = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| made = Some(two_records(db, &file))).await;
+    let (image, [_, second]) = made.unwrap();
+    let view = viewer(&workspace, &image, &mut cx);
+    let address = "https://archives.example.org/register/12";
+    assert!(cx.debug_bounds("document-open-record-1-0").is_none());
+
+    // The first record is framed from its card, no more from the list of the people.
+    assert!(cx.debug_bounds("document-record-frame-1").is_some());
+    assert!(cx.debug_bounds("document-draw-1").is_none());
+    click("document-record-link-1", &mut cx);
+
+    // What is no address is refused, and stays in the field.
+    view.update_in(&mut cx, |v, window, cx| {
+        v.type_link(1, "view 12", window, cx);
+        v.save_records(cx);
+    });
+    cx.run_until_parked();
+    assert!(cx.has_pending_prompt());
+    cx.simulate_prompt_answer("Close");
+    view.read_with(&cx, |v, cx| assert!(v.is_changed(cx)));
+
+    view.update_in(&mut cx, |v, window, cx| {
+        v.type_link(1, address, window, cx);
+        v.save_records(cx);
+    });
+    cx.run_until_parked();
+    view.read_with(&cx, |v, cx| assert!(!v.is_changed(cx)));
+    with_db(&workspace, &cx, |db| {
+        let citation = db.get_citation_from_handle(&second).unwrap();
+        assert_eq!(citation.page, "page 3");
+        assert_eq!(saga_usecases::citation_links::of(db, &citation), [address]);
+    });
+    assert!(cx.debug_bounds("document-open-record-0-0").is_none());
+    assert!(cx.debug_bounds("document-record-link-1").is_none());
+    click("document-open-record-1-0", &mut cx);
+    assert_eq!(cx.opened_url().as_deref(), Some(address));
+    // The address is in the browser, the image still in Saga.
+    assert!(workspace.read_with(&cx, |ws, _| ws.document().is_some()));
+}
+
 /// Someone with two records on one view, the second with the smaller number: each keeps its own frame, on the image and on the sheet, and a frame drawn again stays with its record.
 #[test]
 fn two_records_of_one_person() {

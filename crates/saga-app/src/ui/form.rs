@@ -67,6 +67,26 @@ pub fn button(id: impl Into<SharedString>, text: String, primary: bool) -> State
         .child(text)
 }
 
+/// A small button: the header of a list, the actions of a card.
+pub(crate) fn small_button(id: impl Into<SharedString>, text: String) -> Stateful<gpui::Div> {
+    let id = id.into();
+    let selector = id.to_string();
+    div()
+        .id(gpui::ElementId::Name(id))
+        .debug_selector(move || selector.clone())
+        .role(Role::Button)
+        .aria_label(text.clone())
+        .px_3()
+        .py_1()
+        .rounded(px(8.))
+        .border_1()
+        .border_color(rgb(theme::LINE))
+        .text_size(px(13.))
+        .cursor_pointer()
+        .hover(|d| d.bg(rgb(theme::HOVER)))
+        .child(text)
+}
+
 /// A small link-like button.
 pub fn link(id: impl Into<SharedString>, text: String) -> Stateful<gpui::Div> {
     div()

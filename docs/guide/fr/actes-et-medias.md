@@ -92,17 +92,19 @@ Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
 
 **La même image n'est pas ajoutée deux fois.** Saga compare le contenu des fichiers, même s'ils ont un autre nom ou sont dans un autre dossier. Quand l'image est déjà dans l'arbre, il la réutilise et vous le dit. Deux scans différents du même acte restent deux images.
 
-**Une image est au mauvais endroit ?** Ouvrez-la et cliquez sur **Retirer cette image**, sous l'acte ou la source qui ne devrait pas l'avoir. L'image et la source restent dans votre arbre, et les autres actes de l'image ne changent pas.
+**Une image est au mauvais endroit ?** Ouvrez-la et cliquez sur **Retirer l'image**, dans l'acte qui ne devrait pas l'avoir, ou sur **Retirer cette image**, sous la source. L'image et la source restent dans votre arbre, et les autres actes de l'image ne changent pas.
 
 ## Donner son lien à un acte
 
-Avec un lien, **Ouvrir l'acte ↗** apparaît à côté de la source, sur la fiche de la personne, et ouvre la page des archives dans votre navigateur. Pour l'ajouter à un acte déjà enregistré :
+Avec un lien, **Ouvrir l'acte ↗** apparaît à côté de la source, sur la fiche de la personne, et à droite de l'image de l'acte. Il ouvre la page des archives dans votre navigateur. Pour l'ajouter à un acte déjà enregistré :
 
 1. Copiez l'adresse de la page de l'acte dans votre navigateur.
 2. Sur la fiche de la personne, cliquez sur le crayon de l'évènement. Dans **Source**, cliquez sur **Modifier** à côté de l'acte.
 3. Collez l'adresse dans **Lien de l'acte**, puis enregistrez.
 
-Si l'acte a déjà un lien, la case s'appelle **Autre lien de l'acte** : le nouveau s'ajoute, l'ancien reste.
+Si l'acte a une image, ouvrez-la : **Ajouter le lien** est aussi à droite, sous **Actes sur cette image**.
+
+Si l'acte a déjà un lien, la case de la citation s'appelle **Autre lien de l'acte** : le nouveau s'ajoute, l'ancien reste.
 
 ## Télécharger l'image d'un acte
 
@@ -199,7 +201,7 @@ Les images d'actes liées aux évènements d'une personne apparaissent sur sa fi
 
 Une image s'ouvre partout dans la même visionneuse : depuis une fiche, une citation ou, par un double clic, depuis **Media**. En haut, **−** et **+** changent le zoom, la double flèche montre l'image entière, la flèche ronde la fait pivoter d'un quart de tour (pour un acte numérisé couché ; le fichier n'est pas modifié) et **N/B** la passe en noir et blanc. À droite : les actes ou la source, les personnes encadrées, la transcription, et tout ce qui utilise l'image. **Modifier le média** ouvre ses champs (titre, date, étiquettes).
 
-Sous **Actes sur cette image**, chaque acte a sa personne, sa page, son numéro, son cadre et sa transcription. Corrigez la page ou le numéro sur place, puis cliquez sur **Enregistrer** ; **Réencadrer** refait le cadre. Saga signale les actes dont le numéro manque.
+Sous **Actes sur cette image**, chaque acte a sa personne, sa page, son numéro, son cadre et sa transcription. **Ouvrir l'acte** ouvre la page des archives dans votre navigateur ; si l'acte n'a pas encore de lien, cliquez sur **Ajouter le lien** et collez son adresse. Corrigez la page ou le numéro sur place, puis cliquez sur **Enregistrer** ; **Refaire le cadre** le trace à nouveau. Saga signale les actes dont le numéro manque.
 
 ![Les actes sur la fiche d'une personne](../images/fr/person-records.webp)
 
