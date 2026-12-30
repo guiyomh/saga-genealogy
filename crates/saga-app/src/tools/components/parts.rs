@@ -1,7 +1,7 @@
 //! The parts the screens of the tools are drawn with: cards, titles, banners, small buttons, the header of a table.
 
 use gpui::prelude::*;
-use gpui::{FontWeight, Role, SharedString, div, px, rgb};
+use gpui::{FontWeight, SharedString, div, px, rgb};
 use saga_calc::tool::check::Checked;
 
 use crate::i18n::tr;

@@ -191,6 +191,7 @@ impl AddRecord {
         cx.subscribe(&picture, |this, picture, event: &PictureEvent, cx| {
             match event {
                 PictureEvent::Framed(index, rect) => this.set_frame(*index, *rect, cx),
+                PictureEvent::Picked(_) => {}
                 PictureEvent::Expand => picture.update(cx, |p, cx| {
                     p.expanded = !p.expanded;
                     cx.notify();

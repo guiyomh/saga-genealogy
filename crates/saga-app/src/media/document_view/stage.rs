@@ -8,8 +8,7 @@ use gpui::{
 
 use crate::i18n::tr;
 use crate::media::document_view::{
-    DocumentEvent, DocumentView, Drag, DrawTarget, FRAME, GROUND_LINE, GROUND_MUTED, GROUND_TEXT,
-    turned,
+    DocumentEvent, DocumentView, Drag, DrawTarget, GROUND_LINE, GROUND_MUTED, GROUND_TEXT, turned,
 };
 use crate::media::selection;
 use crate::ui::theme;
@@ -22,7 +21,17 @@ impl DocumentView {
         }
         match &target {
             DrawTarget::Person(i) => self.selected = Some(*i),
-            DrawTarget::Frame(i) => self.selected = self.document.frame_of(*i),
+            DrawTarget::Frame(i) | DrawTarget::Rest(i) => {
+                self.selected = self.document.frame_of(*i);
+                // The card of the record is the open one, on the frame it has selected.
+                if let Some(citation) = self.document.citations.get(*i)
+                    && self.cards.read(cx).opened() != Some(*i)
+                {
+                    let handle = citation.handle.clone();
+                    self.cards
+                        .update(cx, |cards, cx| cards.pick(&handle, 0, cx));
+                }
+            }
             DrawTarget::New(_) | DrawTarget::Record => {}
         }
         if self.turns != 0 {
@@ -49,23 +58,35 @@ impl DocumentView {
         );
         match (region, self.drawing.take()) {
             (Some(rect), Some(target)) => {
-                let record = match target {
-                    DrawTarget::Frame(i) => self.document.citations.get(i),
+                let part = match target {
+                    DrawTarget::Frame(i) => Some((i, Some(self.cards.read(cx).part()))),
+                    DrawTarget::Rest(i) => Some((i, None)),
                     _ => None,
                 };
-                let record = record.map(|c| c.handle.clone());
+                if let Some((i, part)) = part {
+                    if part.is_none() {
+                        self.cards.update(cx, |cards, _| cards.expect_frame());
+                    }
+                    if let Some(citation) = self.document.citations.get(i) {
+                        cx.emit(DocumentEvent::FrameRecord {
+                            citation: citation.handle.clone(),
+                            part,
+                            rect: Some(rect),
+                        });
+                    }
+                    cx.notify();
+                    return;
+                }
                 let (person, ref_index) = match target {
                     DrawTarget::Record => {
                         if let Some(reading) = &self.reading {
-                            reading.update(cx, |reading, cx| reading.set_area(0, Some(rect), cx));
+                            let at = self.reading_at;
+                            reading.update(cx, |reading, cx| reading.set_area(at, Some(rect), cx));
                         }
                         cx.notify();
                         return;
                     }
-                    DrawTarget::Frame(i) => match self.document.frame_target(i) {
-                        Some(target) => target,
-                        None => return,
-                    },
+                    DrawTarget::Frame(_) | DrawTarget::Rest(_) => return,
                     DrawTarget::Person(i) => {
                         let Some(p) = self.document.people.get(i) else {
                             return;
@@ -78,13 +99,12 @@ impl DocumentView {
                     person,
                     ref_index,
                     rect,
-                    record,
                 });
             }
             (None, drawing) => {
                 self.drawing = drawing;
                 if self.drawing.is_none() {
-                    self.select_at(end);
+                    self.select_at(end, cx);
                 }
             }
             (Some(_), None) => {}
@@ -92,31 +112,31 @@ impl DocumentView {
         cx.notify();
     }
 
-    /// Select the person of the smallest region under a window position.
-    fn select_at(&mut self, position: Point<Pixels>) {
+    /// Select the smallest frame under a window position: its person, and the card of its record.
+    fn select_at(&mut self, position: Point<Pixels>, cx: &mut Context<Self>) {
         let (w, h) = self.size();
         if w == 0 || h == 0 {
             return;
         }
         let (x, y) = self.to_image(position);
         let (px_, py_) = selection::real_to_proportional((w, h), (x, y));
-        let regions: Vec<(usize, [i32; 4])> = self
-            .document
-            .people
-            .iter()
-            .enumerate()
-            .filter_map(|(i, p)| {
-                p.rect.map(|r| {
-                    let r = turned(
-                        selection::order_coordinates((r[0], r[1]), (r[2], r[3])),
-                        self.turns,
-                    );
-                    (i, r)
-                })
-            })
-            .collect();
-        let rects: Vec<[i32; 4]> = regions.iter().map(|(_, r)| *r).collect();
-        self.selected = selection::find_region(&rects, px_, py_).map(|i| regions[i].0);
+        let frames = self.cards.read(cx).marks(&self.document.handle, None);
+        let rects = frames.iter().map(|frame| self.lies(frame.rect));
+        let rects: Vec<[i32; 4]> = rects.collect();
+        let found = selection::find_region(&rects, px_, py_).map(|i| &frames[i]);
+        self.selected = found.and_then(|frame| frame.person);
+        if let Some((citation, part)) = found.and_then(|frame| frame.record.as_ref()) {
+            self.cards
+                .update(cx, |cards, cx| cards.pick(citation, *part, cx));
+        }
+    }
+
+    /// A region as it lies on the picture shown, turned or not.
+    fn lies(&self, r: [i32; 4]) -> [i32; 4] {
+        turned(
+            selection::order_coordinates((r[0], r[1]), (r[2], r[3])),
+            self.turns,
+        )
     }
 
     /// Draw a region from one point of the picture to another, given in percent: what a drag with the mouse does; for the tests.
@@ -171,15 +191,12 @@ impl DocumentView {
                         .size_full()
                         .object_fit(ObjectFit::Fill),
                 );
-            for (i, person) in self.document.people.iter().enumerate() {
-                let Some(r) = person.rect else {
-                    continue;
-                };
-                let r = turned(
-                    selection::order_coordinates((r[0], r[1]), (r[2], r[3])),
-                    self.turns,
-                );
-                let selected = self.selected == Some(i);
+            for mark in self
+                .cards
+                .read(cx)
+                .marks(&self.document.handle, self.selected)
+            {
+                let r = self.lies(mark.rect);
                 let left = frame.size.width * (r[0] as f32 / 100.);
                 let top = frame.size.height * (r[1] as f32 / 100.);
                 let width = frame.size.width * ((r[2] - r[0]) as f32 / 100.);
@@ -194,8 +211,8 @@ impl DocumentView {
                             .h(height)
                             .border(px(3.))
                             .rounded(px(4.))
-                            .border_color(rgb(if selected { theme::ACCENT } else { FRAME }))
-                            .when(selected, |d| d.bg(rgba(0x0f6a6224))),
+                            .border_color(rgb(mark.color))
+                            .when(mark.current, |d| d.bg(rgba((mark.color << 8) | 0x1c))),
                     )
                     .child(
                         div()
@@ -206,12 +223,19 @@ impl DocumentView {
                             .rounded(px(5.))
                             .text_size(px(11.))
                             .font_weight(FontWeight::SEMIBOLD)
-                            .bg(rgb(if selected { theme::ACCENT } else { FRAME }))
+                            .whitespace_nowrap()
+                            .bg(rgb(mark.color))
                             .text_color(rgb(0xffffff))
-                            .child(person.label()),
+                            .child(mark.label),
                     );
             }
-            if let Some(r) = self.reading.as_ref().and_then(|r| r.read(cx).area(0)) {
+            let areas = self.reading.as_ref().map(|r| r.read(cx).areas());
+            let here = |i: &usize| {
+                let media = self.reading_media.get(*i);
+                media.is_none_or(|media| *media == self.document.handle)
+            };
+            let areas = areas.into_iter().flatten().enumerate();
+            for r in areas.filter(|(i, _)| here(i)).filter_map(|(_, r)| r) {
                 let r = turned(r, self.turns);
                 picture = picture.child(
                     div()
@@ -274,7 +298,11 @@ impl DocumentView {
                             .child(
                                 if matches!(
                                     self.drawing,
-                                    Some(DrawTarget::Record | DrawTarget::Frame(_))
+                                    Some(
+                                        DrawTarget::Record
+                                            | DrawTarget::Frame(_)
+                                            | DrawTarget::Rest(_)
+                                    )
                                 ) {
                                     tr("Drag over the picture to frame the record · Esc cancels")
                                 } else {
@@ -365,7 +393,7 @@ impl DocumentView {
                     Some(Drag::Pan { start, .. }) => {
                         let moved = event.position - start;
                         if f32::from(moved.x).abs() < 3. && f32::from(moved.y).abs() < 3. {
-                            this.select_at(event.position);
+                            this.select_at(event.position, cx);
                             cx.notify();
                         }
                     }

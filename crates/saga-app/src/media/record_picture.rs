@@ -38,6 +38,20 @@ pub enum PictureEvent {
     Framed(usize, Rect),
     /// Show the image over the whole editor, or beside the fields again.
     Expand,
+    /// The mark at this place was clicked.
+    Picked(usize),
+}
+
+/// A frame drawn on an image, with a name.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(crate) struct Mark {
+    /// The image it is on.
+    pub(crate) image: usize,
+    pub(crate) rect: Rect,
+    pub(crate) label: String,
+    pub(crate) color: u32,
+    /// Whether it is the current one, which has a tint.
+    pub(crate) current: bool,
 }
 
 /// The images of a record.
@@ -58,8 +72,8 @@ pub struct RecordPicture {
     pub black_and_white: bool,
     /// The parts framed, one for each image.
     areas: Vec<Option<Rect>>,
-    /// The frames of the other records of the image, in grey, each with its name; drawn on the first image.
-    others: Vec<(Rect, String)>,
+    /// The frames that have a name: the records of the images.
+    marks: Vec<Mark>,
     /// Whether the next drag frames a part.
     framing: bool,
     /// The frame being drawn, from one window position to another.
@@ -107,7 +121,7 @@ impl RecordPicture {
             expanded: false,
             black_and_white: false,
             areas: Vec::new(),
-            others: Vec::new(),
+            marks: Vec::new(),
             framing: false,
             region: None,
             missing: String::new(),
@@ -152,10 +166,35 @@ impl RecordPicture {
         cx.notify();
     }
 
-    /// The frames of the other records the image shows, each with its name.
+    /// The frames of the other records the first image shows, in grey, each with its name.
     pub fn set_others(&mut self, others: Vec<(Rect, String)>, cx: &mut Context<Self>) {
-        self.others = others;
-        cx.notify();
+        let marks = others.into_iter().map(|(rect, label)| Mark {
+            image: 0,
+            rect,
+            label,
+            color: OTHER,
+            current: false,
+        });
+        self.set_marks(marks.collect(), cx);
+    }
+
+    /// The frames that have a name, or a colour of their own.
+    pub(crate) fn set_marks(&mut self, marks: Vec<Mark>, cx: &mut Context<Self>) {
+        if self.marks != marks {
+            self.marks = marks;
+            cx.notify();
+        }
+    }
+
+    /// The smallest mark of the image shown at a window position.
+    fn mark_at(&self, position: Point<Pixels>) -> Option<usize> {
+        let (w, h) = self.image_size();
+        let at = self.to_image(position);
+        let (x, y) = selection::real_to_proportional((w as u32, h as u32), at);
+        let marks = self.marks.iter().enumerate();
+        let here: Vec<_> = marks.filter(|(_, m)| m.image == self.index).collect();
+        let rects: Vec<Rect> = here.iter().map(|(_, m)| m.rect).collect();
+        selection::find_region(&rects, x, y).map(|i| here[i].0)
     }
 
     /// Whether the next drag frames a part.
@@ -406,8 +445,9 @@ impl RecordPicture {
                     .border_2()
                     .border_color(rgb(theme::ACCENT))
             });
-            let others = self.others.iter().filter(|_| self.index == 0);
-            let others = others.map(|(r, name)| {
+            let marks = self.marks.iter().filter(|mark| mark.image == self.index);
+            let marks = marks.map(|mark| {
+                let r = mark.rect;
                 let part = |percent: i32, of: Pixels| of * (percent as f32 / 100.);
                 div()
                     .absolute()
@@ -415,9 +455,11 @@ impl RecordPicture {
                     .top(part(r[1], drawn.height))
                     .w(part(r[2] - r[0], drawn.width))
                     .h(part(r[3] - r[1], drawn.height))
-                    .border_2()
-                    .border_color(rgb(OTHER))
-                    .child(
+                    .border(px(3.))
+                    .rounded(px(4.))
+                    .border_color(rgb(mark.color))
+                    .when(mark.current, |d| d.bg(rgba((mark.color << 8) | 0x1c)))
+                    .children((!mark.label.is_empty()).then(|| {
                         div()
                             .absolute()
                             .left_0()
@@ -426,10 +468,10 @@ impl RecordPicture {
                             .rounded(px(5.))
                             .text_size(px(11.))
                             .whitespace_nowrap()
-                            .bg(rgb(OTHER))
+                            .bg(rgb(mark.color))
                             .text_color(rgb(0xffffff))
-                            .child(name.clone()),
-                    )
+                            .child(mark.label.clone())
+                    }))
             });
             let region = self.region.map(|(start, end)| {
                 let origin = self.frame.get().origin;
@@ -488,7 +530,7 @@ impl RecordPicture {
                                 .size_full()
                                 .object_fit(ObjectFit::Fill),
                         )
-                        .children(others)
+                        .children(marks)
                         .children(area),
                 )
                 .children(region)
@@ -526,9 +568,13 @@ impl RecordPicture {
                 .on_mouse_up(
                     MouseButton::Left,
                     cx.listener(|this, event: &MouseUpEvent, _, cx| {
-                        this.drag = None;
+                        let drag = this.drag.take();
                         if let Some((start, _)) = this.region.take() {
                             this.finish_framing(start, event.position, cx);
+                        } else if drag.is_some_and(|(start, _)| start == event.position)
+                            && let Some(mark) = this.mark_at(event.position)
+                        {
+                            cx.emit(PictureEvent::Picked(mark));
                         }
                     }),
                 )

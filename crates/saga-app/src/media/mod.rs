@@ -10,6 +10,7 @@ pub mod media_file;
 pub mod media_list;
 pub mod reading;
 pub mod reading_model;
+pub mod record_cards;
 pub mod record_image;
 pub mod record_media;
 pub mod record_picture;

@@ -6,26 +6,14 @@ use saga_db::dbconst::ObjKey;
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
-use crate::media::document_view::{ASIDE, DocumentEvent, DocumentView, DrawTarget, GROUND};
+use crate::media::document_view::{
+    ASIDE, DocumentEvent, DocumentView, DrawTarget, GROUND, GROUND_TEXT,
+};
+use crate::media::record_cards::text_box;
 use crate::records::list::components::record_card::record_card;
 use crate::ui::form::small_button;
 use crate::ui::picture::thumbnail;
 use crate::ui::{fonts, theme};
-
-/// The text of a transcription.
-pub(super) fn text_box(text: String) -> gpui::Div {
-    div()
-        .text_size(px(13.))
-        .line_height(px(21.))
-        .text_color(rgb(0x3d474f))
-        .bg(rgb(theme::PANEL))
-        .rounded(px(10.))
-        .px_3()
-        .py_3()
-        .border_1()
-        .border_color(rgb(theme::LINE))
-        .child(text)
-}
 
 impl DocumentView {
     pub(super) fn render_strip(&self, cx: &mut Context<Self>) -> impl IntoElement {
@@ -46,6 +34,8 @@ impl DocumentView {
             .occlude();
         for (i, line) in self.strip.iter().enumerate() {
             let current = i == self.index;
+            // The page of the open record: "View 4".
+            let page = self.page_name(&line.handle, cx);
             row = row.child(
                 div()
                     .id(SharedString::from(format!("document-strip-{i}")))
@@ -63,11 +53,26 @@ impl DocumentView {
                         self.strip_thumbs.get(i).cloned().flatten(),
                         64.,
                         46.,
-                    )),
+                    ))
+                    .children(page.map(|name| {
+                        div()
+                            .text_size(px(11.))
+                            .text_center()
+                            .text_color(rgb(GROUND_TEXT))
+                            .child(name)
+                    })),
             );
         }
         strip = strip.child(row);
         strip
+    }
+
+    /// The name of an image among those of the record whose card is open, when it has several.
+    fn page_name(&self, media: &str, cx: &gpui::App) -> Option<String> {
+        let opened = self.cards.read(cx).opened()?;
+        let pages = &self.document.citations.get(opened)?.record.as_ref()?.pages;
+        let mut pages = pages.iter().filter(|_| pages.len() > 1);
+        pages.find(|p| p.media == media).map(|p| p.name.clone())
     }
 
     /// The name of an object, which a click opens. An object that only has an editor is plain text in a tree that cannot be written.
@@ -117,7 +122,9 @@ impl DocumentView {
             .flex_col()
             .gap_5();
 
-        body = body.children(self.render_records(cx));
+        if doc.records().next().is_some() {
+            body = body.child(self.cards.clone());
+        }
 
         // Sources and citations: those of the image itself, the records are above.
         let mut sources = div()
@@ -188,6 +195,10 @@ impl DocumentView {
             let mut there = doc.people.iter().flat_map(|p| p.cards());
             self.writable && !there.any(|card| &card.handle == h)
         });
+        // The cards of the records say who is on them.
+        let cards = doc.records().next().is_some();
+        let alone = (0..doc.people.len()).any(|i| !doc.on_a_record(i));
+        let shown = !cards || alone || frame_person.is_some();
         let mut people = div().flex().flex_col().gap_1().child(
             div()
                 .flex()
@@ -217,7 +228,8 @@ impl DocumentView {
                     .child(tr("Nobody refers to this document.")),
             );
         }
-        for (i, person) in doc.people.iter().enumerate() {
+        let people_there = doc.people.iter().enumerate();
+        for (i, person) in people_there.filter(|(i, _)| !doc.on_a_record(*i)) {
             let selected = self.selected == Some(i);
             let names = person.cards().enumerate().map(|(n, card)| {
                 let handle = card.handle.clone();
@@ -239,11 +251,6 @@ impl DocumentView {
                     .child(card.name.clone())
             });
             let names = div().flex_1().min_w_0().children(names);
-            // The card of a record has the action that frames it.
-            let in_record = doc.records().any(|(r, _, record)| {
-                doc.frame_of(r) == Some(i)
-                    || person.rect.is_none() && record.people.contains(&person.person.handle)
-            });
             let can_draw = self.writable && doc.image_path().is_some();
             people = people.child(
                 div()
@@ -271,7 +278,7 @@ impl DocumentView {
                             })),
                     )
                     .child(names)
-                    .when(can_draw && !in_record, |d| {
+                    .when(can_draw, |d| {
                         let label = if person.rect.is_some() {
                             tr("Redraw region")
                         } else {
@@ -297,7 +304,7 @@ impl DocumentView {
                     }),
             );
         }
-        body = body.child(people);
+        body = body.when(shown, |d| d.child(people));
 
         // The transcription of the image: with a record, each has its own.
         let records = doc.records().count();

@@ -5,6 +5,20 @@
 use super::*;
 use crate::records::lines::media_line;
 
+/// The images of a citation, for the strip of the document view.
+fn record_lines(
+    db: &saga_db::generic::DbGeneric,
+    citation: &saga_model::citation::Citation,
+) -> Vec<crate::records::lines::MediaLine> {
+    let images = crate::media::record_image::images(db, citation);
+    let line = |(_, media)| {
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = Some(media);
+        media_line(db, &media_ref)
+    };
+    images.into_iter().filter_map(line).collect()
+}
+
 impl Workspace {
     /// The thumbnail cache in use.
     pub fn thumbnails(&self) -> &Thumbnails {
@@ -226,7 +240,6 @@ impl Workspace {
                 person,
                 ref_index,
                 rect,
-                record,
             } => {
                 let Some(tree) = &mut self.tree else {
                     return;
@@ -244,10 +257,44 @@ impl Workspace {
                     &media,
                     *ref_index,
                     Some(*rect),
-                    record.as_deref(),
+                    None,
                 );
                 self.saved(result, window, cx);
             }
+            DocumentEvent::FrameRecord {
+                citation,
+                part,
+                rect,
+            } => {
+                if let Some(view) = &self.document {
+                    let media = view.read(cx).document.handle.clone();
+                    self.save_frame(&media, citation, *part, *rect, window, cx);
+                }
+            }
+            DocumentEvent::GoesOn(citation, files) => {
+                let (of, files) = (citation.clone(), files.clone());
+                self.add_record_images(
+                    citation.clone(),
+                    files,
+                    window,
+                    cx,
+                    move |this, window, cx| {
+                        let Some(media) = this.last_image(&of) else {
+                            return;
+                        };
+                        this.show_page(&of, &media, window, cx);
+                        let Some(view) = this.document.clone() else {
+                            return;
+                        };
+                        view.update(cx, |view, cx| {
+                            if let Some(at) = view.cards.read(cx).opened() {
+                                view.start_drawing(DrawTarget::Frame(at), cx);
+                            }
+                        });
+                    },
+                );
+            }
+            DocumentEvent::Page(citation, media) => self.show_page(citation, media, window, cx),
             DocumentEvent::SaveRecords(records) => {
                 let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
                     return;
@@ -288,6 +335,84 @@ impl Workspace {
         }
     }
 
+    /// Save a frame of the record of a citation on an image: the one at `part` of its own, drawn again or taken away without a rectangle; one more without a part.
+    pub(super) fn save_frame(
+        &mut self,
+        media: &str,
+        citation: &str,
+        part: Option<usize>,
+        rect: Option<saga_model::mediaref::Rect>,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        use saga_usecases::media::{frame_rest, save_region};
+        let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
+            return;
+        };
+        let paths = MediaPaths::of(&tree.db);
+        let Some(document) = Document::build(&tree.db, &paths, media) else {
+            return;
+        };
+        let mut records = document.records();
+        let Some((at, _, record)) = records.find(|(_, c, _)| c.handle == citation) else {
+            return;
+        };
+        let place = part.and_then(|part| document.rest_place(at, part));
+        let place = place.filter(|place| *place < record.rest.len());
+        let result = if part.is_none() || place.is_some() {
+            frame_rest(&mut tree.db, citation, media, place, rect)
+        } else {
+            // The first frame is also that of the person the record is about.
+            let Some((person, index)) = document.frame_target(at) else {
+                return;
+            };
+            save_region(&mut tree.db, &person, media, index, rect, Some(citation))
+        };
+        self.saved(result, window, cx);
+    }
+
+    /// The last image of a citation: the one just added.
+    pub(super) fn last_image(&self, citation: &str) -> Option<Handle> {
+        let db = &self.tree.as_ref()?.db;
+        let citation = db.get_citation_from_handle(citation).ok()?;
+        citation.media_list.last()?.r#ref.clone()
+    }
+
+    /// Show another image of the record of a citation in the document view: among those it goes through, else the images of that record.
+    fn show_page(
+        &mut self,
+        citation: &str,
+        media: &str,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        let Some(before) = self.document.clone() else {
+            return;
+        };
+        let before = before.read(cx);
+        if let Some(index) = before.strip.iter().position(|line| line.handle == media) {
+            self.show_document(index, cx);
+        } else {
+            let person = before.context_person.as_ref().map(|(h, _)| h.clone());
+            let back = before.back_label.clone();
+            let Some(tree) = &self.tree else {
+                return;
+            };
+            let Ok(record) = tree.db.get_citation_from_handle(citation) else {
+                return;
+            };
+            let lines = record_lines(&tree.db, &record);
+            let at = lines.iter().position(|line| line.handle == media);
+            self.open_document(lines, at.unwrap_or_default(), person, window, cx);
+            if let Some(view) = &self.document {
+                view.update(cx, |view, _| view.back_label = back);
+            }
+        }
+        if let Some(view) = self.document.clone() {
+            view.update(cx, |view, cx| view.open_record(citation, cx));
+        }
+    }
+
     /// Open the document view on a media object, to read its handwriting: the record of `citation`, from its panel, when it is given.
     pub fn read_image(
         &mut self,
@@ -320,7 +445,18 @@ impl Workspace {
         let Some(line) = media_line(&tree.db, &media_ref) else {
             return;
         };
-        self.open_document(vec![line], 0, None, window, cx);
+        // The image of one record that has several: they are shown together.
+        let mut lines = vec![line];
+        if let [record] = transcription::records_on(&tree.db, media).as_slice()
+            && let Ok(citation) = tree.db.get_citation_from_handle(record)
+        {
+            let pages = record_lines(&tree.db, &citation);
+            if pages.iter().any(|page| page.handle == media) {
+                lines = pages;
+            }
+        }
+        let at = lines.iter().position(|line| line.handle == media);
+        self.open_document(lines, at.unwrap_or_default(), None, window, cx);
         if let Some(view) = self.document.clone() {
             view.update(cx, |view, cx| {
                 view.back_label = tr("Close");

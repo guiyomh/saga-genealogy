@@ -365,7 +365,8 @@ async fn the_records_of_an_image(cx: &mut TestAppContext) {
     // A number is typed: leaving asks first, and saving goes on with what was asked.
     view.update_in(&mut cx, |v, window, cx| {
         assert!(!v.is_changed(cx));
-        v.type_record(1, "page 3", "10", window, cx);
+        v.cards
+            .update(cx, |c, cx| c.type_record(1, "page 3", "10", window, cx));
         assert!(v.is_changed(cx));
         v.leave(DocumentEvent::Close, cx);
     });
@@ -442,16 +443,22 @@ async fn a_record_opens_from_its_image(cx: &mut TestAppContext) {
     let (image, [_, second]) = made.unwrap();
     let view = viewer(&workspace, &image, &mut cx);
     let address = "https://archives.example.org/register/12";
+    // One card is open at a time, the first one to begin with.
+    assert!(cx.debug_bounds("document-record-frame-0").is_some());
+    assert!(cx.debug_bounds("document-record-frame-1").is_none());
+    click("document-record-head-1", &mut cx);
+    assert!(cx.debug_bounds("document-record-frame-0").is_none());
     assert!(cx.debug_bounds("document-open-record-1-0").is_none());
 
-    // The first record is framed from its card, no more from the list of the people.
+    // A record is framed from its card, no more from the list of the people.
     assert!(cx.debug_bounds("document-record-frame-1").is_some());
     assert!(cx.debug_bounds("document-draw-1").is_none());
     click("document-record-link-1", &mut cx);
 
     // What is no address is refused, and stays in the field.
     view.update_in(&mut cx, |v, window, cx| {
-        v.type_link(1, "view 12", window, cx);
+        v.cards
+            .update(cx, |c, cx| c.type_link(1, "view 12", window, cx));
         v.save_records(cx);
     });
     cx.run_until_parked();
@@ -460,7 +467,8 @@ async fn a_record_opens_from_its_image(cx: &mut TestAppContext) {
     view.read_with(&cx, |v, cx| assert!(v.is_changed(cx)));
 
     view.update_in(&mut cx, |v, window, cx| {
-        v.type_link(1, address, window, cx);
+        v.cards
+            .update(cx, |c, cx| c.type_link(1, address, window, cx));
         v.save_records(cx);
     });
     cx.run_until_parked();
@@ -476,6 +484,194 @@ async fn a_record_opens_from_its_image(cx: &mut TestAppContext) {
     assert_eq!(cx.opened_url().as_deref(), Some(address));
     // The address is in the browser, the image still in Saga.
     assert!(workspace.read_with(&cx, |ws, _| ws.document().is_some()));
+}
+
+/// A record that goes on over the page: one button, one more frame, read after the first; each is drawn again or taken away apart. A click on a frame of the image opens its card. The rest may be on another image, framed at once.
+#[gpui::test]
+async fn a_record_goes_on_over_the_page(cx: &mut TestAppContext) {
+    let dir = TempDir::new("image-record-pages");
+    let file = image_file(&dir, "register.png", 200);
+    let mut made = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| made = Some(two_records(db, &file))).await;
+    let (image, [first, second]) = made.unwrap();
+    let view = viewer(&workspace, &image, &mut cx);
+    let frames = |cx: &VisualTestContext| view.read_with(cx, |v, _| v.document.frames_of(1));
+    let (start, end) = ([50, 60, 100, 95], [0, 0, 45, 25]);
+
+    // A click on the frame of the second record, on the image.
+    let opened = |cx: &VisualTestContext| view.read_with(cx, |v, cx| v.cards.read(cx).opened());
+    assert_eq!(opened(&cx), Some(0));
+    view.update(&mut cx, |v, cx| v.drag_percent((75, 80), (75, 80), cx));
+    cx.run_until_parked();
+    assert_eq!(opened(&cx), Some(1));
+
+    // Given up, then drawn.
+    click("document-record-extend-1", &mut cx);
+    assert!(view.read_with(&cx, |v, _| v.drawing.is_some()));
+    click("document-record-extend-1", &mut cx);
+    assert!(view.read_with(&cx, |v, _| v.drawing.is_none()));
+    click("document-record-extend-1", &mut cx);
+    view.update(&mut cx, |v, cx| v.drag_percent((0, 0), (45, 25), cx));
+    cx.run_until_parked();
+    assert_eq!(frames(&cx), [start, end]);
+    view.read_with(&cx, |v, _| {
+        let labels = v.document.frames().into_iter().map(|f| f.label);
+        let labels: Vec<_> = labels.filter(|l| l.contains(" · ")).collect();
+        assert!(labels[0].ends_with(" · 1/2") && labels[1].ends_with(" · 2/2"));
+    });
+    // The person has one reference still: their gallery shows the image once.
+    with_db(&workspace, &cx, |db| {
+        let citation = db.get_citation_from_handle(&second).unwrap();
+        assert_eq!(citation.media_list.len(), 2);
+        let document = Document::build(db, &MediaPaths::of(db), &image).unwrap();
+        assert_eq!(document.people.len(), 2);
+    });
+
+    // The new frame is the one drawn again; then the first one, chosen on the card.
+    click("document-record-frame-1", &mut cx);
+    let end = [0, 0, 45, 30];
+    view.update(&mut cx, |v, cx| v.drag_percent((0, 0), (45, 30), cx));
+    cx.run_until_parked();
+    assert_eq!(frames(&cx), [start, end]);
+    click("document-part-1-0", &mut cx);
+    click("document-record-frame-1", &mut cx);
+    let start = [50, 65, 100, 95];
+    view.update(&mut cx, |v, cx| v.drag_percent((50, 65), (100, 95), cx));
+    cx.run_until_parked();
+    assert_eq!(frames(&cx), [start, end]);
+
+    // Both are read, in their order, as one transcription.
+    view.update_in(&mut cx, |v, window, cx| {
+        v.open_reading(Some(&second), window, cx);
+        let reading = v.reading.clone().expect("the reading");
+        assert_eq!(reading.read(cx).areas(), [Some(start), Some(end)]);
+        cx.emit(ReadingEvent::Keep(vec![
+            "The start".into(),
+            "the end".into(),
+        ]));
+    });
+    cx.run_until_parked();
+    with_db(&workspace, &cx, |db| {
+        let text = of_citation(db, &second).unwrap().get();
+        assert!(text.starts_with("The start") && text.ends_with("the end"));
+    });
+    view.update(&mut cx, |v, cx| {
+        v.reading = None;
+        cx.notify();
+    });
+    cx.run_until_parked();
+
+    click("document-unframe-1-1", &mut cx);
+    assert_eq!(frames(&cx), [start]);
+
+    // The rest is on another image: it is added to the record, shown, and framed there.
+    let next = image_file(&dir, "next.png", 90);
+    view.update(&mut cx, |_, cx| {
+        cx.emit(DocumentEvent::GoesOn(second.clone(), vec![next]))
+    });
+    cx.run_until_parked();
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    let other = view.read_with(&cx, |v, cx| {
+        assert_ne!(v.document.handle, image);
+        assert_eq!(v.strip.len(), 2);
+        assert_eq!(v.back_label, "Close");
+        assert_eq!(v.cards.read(cx).opened(), Some(0));
+        assert_eq!(v.drawing, Some(DrawTarget::Frame(0)));
+        v.document.handle.clone()
+    });
+    view.update(&mut cx, |v, cx| v.drag_percent((0, 0), (50, 30), cx));
+    cx.run_until_parked();
+    view.read_with(&cx, |v, _| {
+        let parts = v.document.parts_of(0).into_iter();
+        let parts: Vec<_> = parts.map(|p| (p.media, p.area)).collect();
+        let (one, two) = (Some(start), Some([0, 0, 50, 30]));
+        assert_eq!(parts, [(image.clone(), one), (other.clone(), two)]);
+    });
+    // Back to the first image, by its card.
+    click("document-part-0-0", &mut cx);
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    view.read_with(&cx, |v, cx| {
+        assert_eq!(v.document.handle, image);
+        assert_eq!(v.cards.read(cx).opened(), Some(1));
+    });
+    // The first record has not changed.
+    with_db(&workspace, &cx, |db| {
+        let citation = db.get_citation_from_handle(&first).unwrap();
+        assert_eq!(citation.media_list.len(), 1);
+    });
+}
+
+/// "Edit the media" has the same cards: a frame is saved at once, what is typed goes with Save, and the records and the people of the cards are not said again under "Used by".
+#[gpui::test]
+async fn the_media_editor_has_the_cards(cx: &mut TestAppContext) {
+    use saga_app::records::editor::frame::EditorEvent;
+    use saga_app::shell::open_editor::OpenEditor;
+    let dir = TempDir::new("image-record-editor");
+    let file = image_file(&dir, "register.png", 200);
+    let mut made = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| made = Some(two_records(db, &file))).await;
+    let (image, [_, second]) = made.unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(saga_db::dbconst::ObjKey::Media, &image, window, cx)
+    });
+    cx.run_until_parked();
+    let editor = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| match ws.editor() {
+            Some(OpenEditor::Media(editor)) => Some(editor.clone()),
+            _ => None,
+        })
+    };
+    let save = |cx: &mut VisualTestContext| {
+        let shown = workspace.read_with(cx, |ws, _| ws.editor().cloned());
+        let event = EditorEvent::Save { another: false };
+        match shown {
+            Some(OpenEditor::Media(e)) => e.update(cx, |_, cx| cx.emit(event)),
+            Some(OpenEditor::Record(e)) => e.update(cx, |_, cx| cx.emit(event)),
+            _ => panic!("another editor"),
+        }
+        cx.run_until_parked();
+    };
+    let media = editor(&cx).expect("the media editor");
+    assert!(cx.debug_bounds("section-media-backrefs").is_none());
+    click("document-record-head-1", &mut cx);
+    click("document-record-extend-1", &mut cx);
+    media.read_with(&cx, |e, cx| assert!(e.picture.read(cx).is_framing()));
+    let picture = media.read_with(&cx, |e, _| e.picture.clone());
+    picture.update(&mut cx, |p, cx| {
+        p.stop_framing(cx);
+        cx.emit(PictureEvent::Framed(0, [0, 0, 45, 25]));
+    });
+    cx.run_until_parked();
+    with_db(&workspace, &cx, |db| {
+        let citation = db.get_citation_from_handle(&second).unwrap();
+        let frames: Vec<_> = citation.media_list.iter().map(|r| r.rect).collect();
+        assert_eq!(frames, [Some([50, 60, 100, 95]), Some([0, 0, 45, 25])]);
+    });
+
+    // The number typed waits for Save, and goes with it.
+    media.update_in(&mut cx, |e, window, cx| {
+        let cards = e.cards.clone();
+        cards.update(cx, |c, cx| c.type_record(1, "page 3", "10", window, cx));
+    });
+    cx.run_until_parked();
+    let page = |cx: &VisualTestContext| {
+        with_db(&workspace, cx, |db| {
+            db.get_citation_from_handle(&second).unwrap().page
+        })
+    };
+    assert_eq!(page(&cx), "page 3");
+
+    // The citation opens over it, and comes back to it.
+    click("document-citation-1", &mut cx);
+    assert!(editor(&cx).is_none());
+    save(&mut cx);
+    assert_eq!(editor(&cx).as_ref(), Some(&media));
+    save(&mut cx);
+    assert_eq!(page(&cx), "page 3, record no. 10");
+    with_db(&workspace, &cx, |db| {
+        let media = db.get_media_from_handle(&image).unwrap();
+        assert!(media.citation_list.is_empty());
+    });
 }
 
 /// Someone with two records on one view, the second with the smaller number: each keeps its own frame, on the image and on the sheet, and a frame drawn again stays with its record.

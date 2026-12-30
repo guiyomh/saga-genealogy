@@ -9628,5 +9628,81 @@ msgid "Take off the image"
 msgstr "Retirer l'image"
 
 #. Saga: the records of an image
-msgid "See their sheet"
-msgstr "Voir sa fiche"
+msgid "1 record"
+msgstr "1 acte"
+
+#. Saga: the records of an image
+msgid "%d frames"
+msgstr "%d cadres"
+
+#. Saga: the records of an image
+msgid "over %d images"
+msgstr "sur %d images"
+
+#. Saga: the records of an image
+msgid "%s, this image"
+msgstr "%s, cette image"
+
+#. Saga: the records of an image
+msgid "Cancel the second frame"
+msgstr "Annuler le second cadre"
+
+#. Saga: the records of an image
+msgid "Draw the rest of the frame"
+msgstr "Tracez la suite du cadre"
+
+#. Saga: the records of an image
+msgid "Extend the frame to another page"
+msgstr "Prolonger le cadre sur une autre page"
+
+#. Saga: the records of an image
+msgid "Frame %d"
+msgstr "Cadre %d"
+
+#. Saga: the records of an image
+msgid "It is on another image…"
+msgstr "Elle est sur une autre image…"
+
+#. Saga: the records of an image
+msgid "The person"
+msgstr "Personne"
+
+#. Saga: the records of an image
+msgid "People"
+msgstr "Personnes"
+
+#. Saga: the records of an image
+msgid "Source of the image"
+msgstr "Source de l'image"
+
+#. Saga: the records of an image
+msgid "Where the image itself comes from, such as the album of a photo. For a record, its citation is enough."
+msgstr "D'où vient l'image elle-même, par exemple l'album d'une photo. Pour un acte, sa citation suffit."
+
+#. Saga: the records of an image
+msgid "start of the record"
+msgstr "début de l'acte"
+
+#. Saga: the records of an image
+msgid "continued"
+msgstr "suite"
+
+#. Saga: the records of an image
+msgid "left page"
+msgstr "page de gauche"
+
+#. Saga: the records of an image
+msgid "right page"
+msgstr "page de droite"
+
+#. Saga: the records of an image
+msgid "no. %s"
+msgstr "n° %s"
+
+#. Saga: the records of an image
+msgid "the number is missing"
+msgstr "il manque le numéro"
+
+#. Saga: the records of an image
+msgid "used for %d events"
+msgstr "sert à %d évènements"

@@ -28,6 +28,7 @@ use crate::i18n::tr;
 use crate::media::document::Document;
 use crate::media::imageutil;
 use crate::media::reading::{Reading, ReadingEvent};
+use crate::media::record_cards::RecordCards;
 use crate::records::lines::MediaLine;
 use crate::ui::{fonts, theme};
 
@@ -50,9 +51,6 @@ pub(crate) const GROUND: u32 = 0x16201f;
 pub(crate) const GROUND_LINE: u32 = 0x26312f;
 pub(crate) const GROUND_TEXT: u32 = 0xe7ecea;
 pub(crate) const GROUND_MUTED: u32 = 0x9fb0ab;
-/// The frame of a person on the picture: an orange that shows on white paper as on the black edge of a scan.
-const FRAME: u32 = 0xd9480f;
-
 /// What the document view asks of the workspace.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum DocumentEvent {
@@ -62,13 +60,22 @@ pub enum DocumentEvent {
     OpenPerson(Handle),
     /// Open an object of the panel: a citation, what it proves, or another object that uses the document.
     Open(ObjKey, Handle),
-    /// Save a person's region: on their reference at `ref_index`, or on a new reference; and on the citation `record`, when it is the frame of that record.
+    /// Save a person's region: on their reference at `ref_index`, or on a new reference.
     SaveRegion {
         person: Handle,
         ref_index: Option<usize>,
         rect: Rect,
-        record: Option<Handle>,
     },
+    /// Save a frame of the record of a citation on the image: the one at `part` of its own, drawn again or taken away without a rectangle; one more without a part, for the rest of the record.
+    FrameRecord {
+        citation: Handle,
+        part: Option<usize>,
+        rect: Option<Rect>,
+    },
+    /// The record of the citation goes on over these other images.
+    GoesOn(Handle, Vec<PathBuf>),
+    /// Show another image of the record of the citation.
+    Page(Handle, Handle),
     /// Edit the transcription note.
     EditNote(Handle),
     /// Give records of the image the page, the number and the link typed.
@@ -90,8 +97,10 @@ pub enum DrawTarget {
     New(Handle),
     /// The record to read.
     Record,
-    /// The record at this index of `Document::citations`.
+    /// The record at this index of `Document::citations`: the frame of it that is selected.
     Frame(usize),
+    /// The rest of that record: one more frame.
+    Rest(usize),
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -136,12 +145,18 @@ pub struct DocumentView {
     pub reading: Option<Entity<Reading>>,
     /// The citation of the record being read; the image itself when `None`.
     pub reading_of: Option<Handle>,
-    /// The page and the number of each record, as typed.
-    fields: Vec<records::Fields>,
+    /// The images the reading goes over, one for each of its parts; empty for an image without a record.
+    reading_media: Vec<Handle>,
+    /// The part of the reading being framed.
+    reading_at: usize,
+    /// The records of the image.
+    pub cards: Entity<RecordCards>,
     /// What the tree knows of the record shown, for the reading.
     pub known: Known,
     /// What the user asked before the question about a text that is not kept.
     leaving: Option<DocumentEvent>,
+    /// Whether what the cards ask is listened to: it takes the window, which the view has once drawn.
+    watching: bool,
     /// The person whose region is highlighted.
     pub selected: Option<usize>,
     /// The window size at the last frame, for the mouse.
@@ -209,6 +224,11 @@ impl DocumentView {
         writable: bool,
         cx: &mut Context<Self>,
     ) -> Self {
+        let person = context_person.as_ref().map(|(person, _)| person.clone());
+        let cards = cx.new(|_| RecordCards::new(writable, false, person));
+        cards.update(cx, |cards, cx| {
+            cards.set_document(Some(document.clone()), cx)
+        });
         let mut view = DocumentView {
             document,
             strip,
@@ -229,12 +249,16 @@ impl DocumentView {
             drag: None,
             reading: None,
             reading_of: None,
-            fields: Vec::new(),
+            reading_media: Vec::new(),
+            reading_at: 0,
+            cards,
             known: Known::default(),
             leaving: None,
+            watching: false,
             selected: None,
             viewport: Cell::new(size(px(1280.), px(800.))),
         };
+        view.select_opened(cx);
         view.load(cx);
         view
     }
@@ -277,13 +301,16 @@ impl DocumentView {
             people.position(|q| q.person.handle == p.person.handle && q.ref_index == p.ref_index)
         });
         self.document = document;
+        let shown = self.document.clone();
+        self.cards
+            .update(cx, |cards, cx| cards.set_document(Some(shown), cx));
         self.drawing = None;
         self.drag = None;
         if !same {
             self.scale = None;
             self.pan = Point::default();
             self.turns = 0;
-            self.selected = None;
+            self.select_opened(cx);
             self.image = None;
             self.load(cx);
         }
@@ -374,7 +401,7 @@ impl DocumentView {
         }
     }
 
-    /// Open the reading of the handwriting, for the record of `citation`: its frame only is read. Without one, for the only record of the image, or for the image when it has none; an image with several records is not read as one.
+    /// Open the reading of the handwriting, for the record of `citation`: its frames only are read, on each of its images, in their order. Without one, for the only record of the image, or for the image when it has none; an image with several records is not read as one.
     pub fn open_reading(
         &mut self,
         citation: Option<&str>,
@@ -392,20 +419,36 @@ impl DocumentView {
             .document
             .records()
             .find(|(_, c, _)| citation.map_or(!several, |handle| c.handle == handle))
-            .map(|(i, c, r)| (i, c.handle.clone(), r.known.clone()));
+            .map(|(i, c, r)| (self.document.parts_of(i), c.handle.clone(), r.known.clone()));
         if record.is_none() && several {
             return;
         }
         let known = record.as_ref().map_or(&self.known, |(_, _, known)| known);
-        let reading = cx.new(|cx| Reading::new(vec![(image, String::new())], known, window, cx));
-        let area = record
-            .as_ref()
-            .and_then(|(i, _, _)| self.document.frame_of(*i))
-            .and_then(|i| self.document.people[i].rect);
-        reading.update(cx, |reading, cx| reading.set_area(0, area, cx));
+        let parts = record.as_ref().map(|(parts, _, _)| parts.as_slice());
+        let parts = parts.unwrap_or_default();
+        let files = match parts {
+            [] => vec![(image, String::new())],
+            parts => parts
+                .iter()
+                .map(|p| (p.file.clone(), p.name.clone()))
+                .collect(),
+        };
+        let reading = cx.new(|cx| Reading::new(files, known, window, cx));
+        reading.update(cx, |reading, cx| {
+            for (i, part) in parts.iter().enumerate() {
+                reading.set_area(i, part.area, cx);
+                if part.media != self.document.handle {
+                    reading.keep_area(i);
+                }
+            }
+        });
+        self.reading_media = parts.iter().map(|part| part.media.clone()).collect();
         self.reading_of = record.map(|(_, handle, _)| handle);
         cx.subscribe(&reading, |this, _, event: &ReadingEvent, cx| match event {
-            ReadingEvent::Frame(_) => this.start_drawing(DrawTarget::Record, cx),
+            ReadingEvent::Frame(index) => {
+                this.reading_at = *index;
+                this.start_drawing(DrawTarget::Record, cx);
+            }
             ReadingEvent::Close => {
                 this.reading = None;
                 this.drawing = None;
@@ -484,7 +527,17 @@ impl DocumentView {
 impl Render for DocumentView {
     fn render(&mut self, window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
         self.viewport.set(window.viewport_size());
-        self.sync_fields(window, cx);
+        let extending = matches!(self.drawing, Some(DrawTarget::Rest(_)));
+        let asking = self.leaving.is_some();
+        self.cards.update(cx, |cards, _| {
+            cards.extending = extending;
+            cards.asking = asking;
+        });
+        if !self.watching {
+            self.watching = true;
+            cx.subscribe_in(&self.cards.clone(), window, Self::on_cards)
+                .detach();
+        }
         div()
             .id("document-view")
             .role(Role::Dialog)

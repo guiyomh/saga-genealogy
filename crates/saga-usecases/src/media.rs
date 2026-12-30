@@ -672,12 +672,70 @@ pub fn valid_rectangle(coord: Option<[i32; 4]>) -> Option<[i32; 4]> {
     }
 }
 
-/// Give the reference of a citation to a media the frame of its record, a Saga addition: the same as on the person's reference, it tells which of the frames of a person on the image is the one of this record.
+/// Give the reference of a citation to a media the frame of its record, a Saga addition: the same as on the person's reference, it tells which of the frames of a person on the image is the one of this record. The first reference has it: the next ones frame the rest of a record that goes on over the page ([`frame_rest`]).
 pub(crate) fn frame_record(citation: &mut Citation, media: &str, rect: Option<Rect>) {
-    let refs = citation.media_list_mut().iter_mut();
-    for media_ref in refs.filter(|r| r.r#ref.as_deref() == Some(media)) {
+    let mut refs = citation.media_list_mut().iter_mut();
+    if let Some(media_ref) = refs.find(|r| r.r#ref.as_deref() == Some(media)) {
         media_ref.set_rectangle(rect);
     }
+}
+
+/// The places, among the media of a citation, of the references that frame the rest of its record on an image: those after the first one that have a frame.
+fn rest_places(citation: &Citation, media: &str) -> Vec<usize> {
+    let refs = citation.media_list.iter().enumerate();
+    refs.filter(|(_, r)| r.r#ref.as_deref() == Some(media))
+        .skip(1)
+        .filter(|(_, r)| valid_rectangle(r.get_rectangle()).is_some())
+        .map(|(place, _)| place)
+        .collect()
+}
+
+/// The frames of the rest of a record on an image, after its first one, in the order they are read.
+pub fn rest_of_record(citation: &Citation, media: &str) -> Vec<Rect> {
+    let places = rest_places(citation, media).into_iter();
+    places
+        .filter_map(|place| citation.media_list[place].get_rectangle())
+        .collect()
+}
+
+/// Frame the rest of a record that goes on over the page of the same image, a Saga addition: one more reference of its citation to the image, after those it has. With `index`, the frame at that place of [`rest_of_record`] is drawn again, or taken away without a region. `None` when nothing changes.
+pub fn frame_rest(
+    db: &mut DbGeneric,
+    citation: &str,
+    media: &str,
+    index: Option<usize>,
+    rect: Option<Rect>,
+) -> Saved {
+    let mut owner = db.get_citation_from_handle(citation)?;
+    let rect = valid_rectangle(rect);
+    let place = match index {
+        Some(index) => match rest_places(&owner, media).get(index) {
+            Some(place) => Some(*place),
+            None => return Ok(None),
+        },
+        None => None,
+    };
+    match (place, rect) {
+        (Some(place), Some(_)) => owner.media_list_mut()[place].set_rectangle(rect),
+        (Some(place), None) => {
+            owner.media_list_mut().remove(place);
+        }
+        (None, Some(_)) => {
+            let mut refs = owner.media_list.iter();
+            let Some(last) = refs.rposition(|r| r.r#ref.as_deref() == Some(media)) else {
+                return Ok(None);
+            };
+            let mut media_ref = refer(media.to_owned());
+            media_ref.set_rectangle(rect);
+            owner.media_list_mut().insert(last + 1, media_ref);
+        }
+        (None, None) => return Ok(None),
+    }
+    let msg = tr("Edit Citation (%s)").replace("%s", owner.get_page());
+    db.with_txn(&msg, |db, trans| {
+        db.commit_citation(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
 }
 
 /// Save the region of a person's reference to a media (`ref_index` in their media list), or add a reference with that region when `ref_index` is `None`: one transaction "Edit Person (…)". A rectangle that is no region (`valid_rectangle`) clears it, as `EditMediaRef.save` does. `record` is the citation the frame is the one of; it takes the same region ([`frame_record`]), as those that had the former one do.
@@ -717,13 +775,11 @@ pub fn save_region(
         .into_iter()
         .filter_map(|(_, h)| db.get_citation_from_handle(&h).ok())
         .filter(|c| {
-            let mut frames = c.media_list.iter();
+            let mut on_media = c.media_list.iter();
+            let first = on_media.find(|r| r.r#ref.as_deref() == Some(media));
             c.handle.as_deref() == record
                 || former.is_some()
-                    && frames.any(|r| {
-                        r.r#ref.as_deref() == Some(media)
-                            && valid_rectangle(r.get_rectangle()) == former
-                    })
+                    && first.and_then(|r| valid_rectangle(r.get_rectangle())) == former
         })
         .collect();
     if framed.is_empty() {

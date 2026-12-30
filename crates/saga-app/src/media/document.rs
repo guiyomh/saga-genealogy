@@ -12,18 +12,20 @@ use saga_calc::tool::duplicaterecords::subjects;
 use saga_db::file::UnknownVariable;
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::get_date;
 use saga_model::mediabase::MediaBase;
-use saga_model::mediaref::Rect;
+use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::notebase::NoteBase;
 use saga_usecases::labels::record_title;
-use saga_usecases::media::{MediaPaths, valid_rectangle};
+use saga_usecases::media::{MediaPaths, rest_of_record, valid_rectangle};
 use saga_usecases::transcription::{Known, known_of_citation, of_citation, records_on};
 use saga_usecases::union_record::spouse_on_record;
 
 use crate::i18n::tr;
 use crate::media::imageutil;
+use crate::media::record_image::{image_name, images};
 use crate::media::thumbnails::{SIZE_NORMAL, SIZE_SHEET, Thumbnails};
 use crate::person::card::{PersonCard, card, card_of};
 use crate::records::lines::{CitationLine, MediaLine, citations, is_image};
@@ -164,43 +166,120 @@ pub struct DocCitation {
 pub struct DocRecord {
     /// "Birth of Jean Martin".
     pub title: String,
-    /// The year of its event, when it proves a single one.
-    pub year: Option<i64>,
     /// The page as the citation has it, and what it says: the place and the number of the record.
     pub written: String,
     pub page: recordnumber::Page,
     /// The people it names.
     pub people: Vec<Handle>,
+    /// Their names, in the same order.
+    pub names: Vec<String>,
+    /// The events it proves: "Birth · 1871".
+    pub events: Vec<(Handle, String)>,
     /// Its frame, on the reference of its citation to the image.
     pub frame: Option<Rect>,
+    /// The frames of the rest of it on the image, when it goes on over the page (`saga_usecases::media::frame_rest`).
+    pub rest: Vec<Rect>,
+    /// Its images, this one among them.
+    pub pages: Vec<RecordPage>,
     /// Its transcription: the note and its text.
     pub transcription: Option<(Handle, String)>,
     /// What the tree knows of it, for the reading of the handwriting.
     pub known: Known,
 }
 
+/// An image of a record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordPage {
+    pub media: Handle,
+    /// "view 13", else "Image 2".
+    pub name: String,
+    pub file: PathBuf,
+    /// The frames of the record on it, in the order they are read; none when it is not framed.
+    pub frames: Vec<Rect>,
+}
+
+/// A part of a record to read: a frame of one of its images, or a whole one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordPart {
+    pub media: Handle,
+    pub file: PathBuf,
+    /// "view 13", with its place when the image has several: "view 13 · 2/2".
+    pub name: String,
+    pub area: Option<Rect>,
+}
+
+/// A frame drawn on the image.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct DocFrame {
+    pub rect: Rect,
+    /// Whose it is, with its place when the record has several: "Jean Martin · 1/2".
+    pub label: String,
+    /// The place in [`Document::people`], for the frame of a person's reference.
+    pub person: Option<usize>,
+    /// The record: its place in [`Document::citations`], and that of the frame among its own on this image.
+    pub record: Option<(usize, usize)>,
+}
+
+/// The images of a record with their frames. Trees of before have the frame on the reference of the person only: it is taken where the image has no other record.
+fn pages(db: &DbGeneric, citation: &Citation, people: &[Handle]) -> Vec<RecordPage> {
+    let images = images(db, citation).into_iter().enumerate();
+    images
+        .map(|(i, (file, media))| {
+            let mut frames: Vec<Rect> =
+                frame_on(&citation.media_list, &media).into_iter().collect();
+            if frames.is_empty() && records_on(db, &media).len() == 1 {
+                let mut people = people.iter();
+                frames.extend(people.find_map(|person| {
+                    let person = db.get_person_from_handle(person).ok()?;
+                    frame_on(&person.media_list, &media)
+                }));
+            }
+            frames.extend(rest_of_record(citation, &media));
+            let title = db.get_media_from_handle(&media).map(|m| m.desc);
+            RecordPage {
+                name: image_name(&title.unwrap_or_default(), i),
+                media,
+                file,
+                frames,
+            }
+        })
+        .collect()
+}
+
+/// The frame of the first reference to a media.
+fn frame_on(references: &[MediaRef], media: &str) -> Option<Rect> {
+    let mut references = references.iter();
+    let first = references.find(|r| r.r#ref.as_deref() == Some(media))?;
+    valid_rectangle(first.get_rectangle())
+}
+
 fn record(db: &DbGeneric, handle: &str, media: &str) -> Option<DocRecord> {
     let citation = db.get_citation_from_handle(handle).ok()?;
     let subjects = subjects(db, handle);
     let mut people: Vec<Handle> = Vec::new();
-    for (person, _) in subjects.iter().flat_map(|s| &s.people) {
+    let mut names: Vec<String> = Vec::new();
+    for (person, name) in subjects.iter().flat_map(|s| &s.people) {
         if !people.contains(person) {
             people.push(person.clone());
+            names.push(name.clone());
         }
     }
+    let events = subjects.iter().filter_map(|subject| {
+        let (_, event, year) = subject.event.as_ref()?;
+        let text = match year {
+            0 => event.clone(),
+            year => format!("{event} · {year}"),
+        };
+        Some((subject.handle.clone(), text))
+    });
     Some(DocRecord {
         title: record_title(&subjects).unwrap_or_else(|| tr("Record")),
-        year: match subjects.as_slice() {
-            [subject] => subject.event.as_ref().map(|e| e.2).filter(|y| *y != 0),
-            _ => None,
-        },
+        events: events.collect(),
         page: recordnumber::split(&citation.page),
-        frame: {
-            let mut on_media = citation.media_list.iter();
-            on_media
-                .find(|r| r.r#ref.as_deref() == Some(media))
-                .and_then(|r| valid_rectangle(r.get_rectangle()))
-        },
+        frame: frame_on(&citation.media_list, media),
+        rest: rest_of_record(&citation, media),
+        pages: pages(db, &citation, &people),
+        names,
         written: citation.page,
         people,
         transcription: of_citation(db, handle)
@@ -275,6 +354,109 @@ impl Document {
                     && p.cards().any(|card| card.handle == *person)
             });
             framed.map(|(i, _)| i).nth(rank)
+        })
+    }
+
+    /// The first frame of the record at `citation` on this image: that of its person, else that of the record itself.
+    fn first_frame(&self, citation: usize) -> Option<Rect> {
+        let own = self.frame_of(citation).and_then(|i| self.people[i].rect);
+        own.or(self.citations.get(citation)?.record.as_ref()?.frame)
+    }
+
+    /// The frames of the record at `citation` on this image, in the order they are read.
+    pub fn frames_of(&self, citation: usize) -> Vec<Rect> {
+        let record = self.citations.get(citation).and_then(|c| c.record.as_ref());
+        let rest = record.into_iter().flat_map(|r| r.rest.iter().copied());
+        self.first_frame(citation).into_iter().chain(rest).collect()
+    }
+
+    /// The place among the frames of the rest of a record (`saga_usecases::media::frame_rest`) of its frame at `part` on this image; `None` for the first one, which its person has too.
+    pub fn rest_place(&self, citation: usize, part: usize) -> Option<usize> {
+        part.checked_sub(usize::from(self.first_frame(citation).is_some()))
+    }
+
+    /// The parts of the record at `citation` to read, over all its images, in their order.
+    pub fn parts_of(&self, citation: usize) -> Vec<RecordPart> {
+        let record = self.citations.get(citation).and_then(|c| c.record.as_ref());
+        let pages = record.into_iter().flat_map(|r| &r.pages);
+        pages
+            .flat_map(|page| {
+                let frames = if page.media == self.handle {
+                    self.frames_of(citation)
+                } else {
+                    page.frames.clone()
+                };
+                let count = frames.len();
+                let areas = if frames.is_empty() {
+                    vec![None]
+                } else {
+                    frames.into_iter().map(Some).collect()
+                };
+                areas
+                    .into_iter()
+                    .enumerate()
+                    .map(move |(i, area)| RecordPart {
+                        media: page.media.clone(),
+                        file: page.file.clone(),
+                        name: if count > 1 {
+                            format!("{} · {}/{count}", page.name, i + 1)
+                        } else {
+                            page.name.clone()
+                        },
+                        area,
+                    })
+            })
+            .collect()
+    }
+
+    /// The frames to draw on the image: those of the people, then those only the records have. A record in several parts says which each one is.
+    pub fn frames(&self) -> Vec<DocFrame> {
+        let mut frames: Vec<DocFrame> = Vec::new();
+        for (i, person) in self.people.iter().enumerate() {
+            frames.extend(person.rect.map(|rect| DocFrame {
+                rect,
+                label: person.label(),
+                person: Some(i),
+                record: None,
+            }));
+        }
+        for (at, _, record) in self.records() {
+            let parts = self.parts_of(at);
+            let before = parts.iter().take_while(|p| p.media != self.handle).count();
+            let person = self.frame_of(at);
+            for (n, rect) in self.frames_of(at).into_iter().enumerate() {
+                let place = match parts.len() {
+                    0 | 1 => String::new(),
+                    all => format!(" · {}/{all}", before + n + 1),
+                };
+                let mut drawn = frames.iter_mut().filter(|f| n == 0 && f.person.is_some());
+                match drawn.find(|f| f.person == person) {
+                    // One frame for two citations is the first one's.
+                    Some(frame) if frame.record.is_some() => {}
+                    Some(frame) => {
+                        frame.label += &place;
+                        frame.record = Some((at, n));
+                    }
+                    None => frames.push(DocFrame {
+                        rect,
+                        label: record.names.join(", ") + &place,
+                        person: None,
+                        record: Some((at, n)),
+                    }),
+                }
+            }
+        }
+        frames
+    }
+
+    /// Whether the card of a record says that the person at this place of [`Document::people`] is on the image.
+    pub fn on_a_record(&self, person: usize) -> bool {
+        let Some(on) = self.people.get(person) else {
+            return false;
+        };
+        self.records().any(|(i, _, record)| {
+            self.frame_of(i) == Some(person)
+                || on.rect.is_none() && record.people.contains(&on.person.handle)
         })
     }
 
