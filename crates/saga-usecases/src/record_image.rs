@@ -25,7 +25,7 @@ use crate::i18n::tr;
 use crate::media::{MediaPaths, RecordFile, TreeFiles, refer};
 use crate::media_files::{with_files, write_aside};
 use crate::pdf_image::Scan;
-use crate::record_form::RecordImages;
+use crate::record_form::FormImage;
 
 /// A file or folder name without the characters file systems refuse.
 pub(crate) fn safe_name(name: &str) -> String {
@@ -300,16 +300,12 @@ pub fn on_disk(db: &DbGeneric, link: &str, file_name: &str) -> bool {
 }
 
 /// An image downloaded for a record: the media object the tree has of it, or a file written aside for [`crate::record_form::add`] to add.
-pub fn take_download(
-    db: &DbGeneric,
-    file_name: &str,
-    bytes: &[u8],
-) -> std::io::Result<RecordImages> {
+pub fn take_download(db: &DbGeneric, file_name: &str, bytes: &[u8]) -> std::io::Result<FormImage> {
     Ok(match in_tree(&TreeFiles::of(db), bytes) {
-        Some(media) => RecordImages::Tree(vec![media]),
+        Some(media) => FormImage::Tree(media),
         None => {
             let file = write_aside(file_name, bytes)?;
-            RecordImages::Files(vec![RecordFile::Scan(file)])
+            FormImage::File(RecordFile::Scan(file))
         }
     })
 }

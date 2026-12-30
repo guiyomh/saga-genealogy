@@ -9063,10 +9063,6 @@ msgid "Nobody in your tree matches."
 msgstr "Personne ne correspond dans votre arbre."
 
 #. Saga: adding a record on one screen
-msgid "New: %s"
-msgstr "Nouveau : %s"
-
-#. Saga: adding a record on one screen
 msgid "Title of the image"
 msgstr "Titre de l'image"
 
@@ -9191,10 +9187,6 @@ msgid "This image is in the tree already. Saga uses it again: it will not be add
 msgstr "Cette image est déjà dans l'arbre. Saga la réutilise : elle ne sera pas ajoutée une deuxième fois."
 
 #. Saga: adding a record on one screen
-msgid "Who is it for?"
-msgstr "Pour qui ?"
-
-#. Saga: adding a record on one screen
 msgid "The last source used."
 msgstr "La dernière source utilisée."
 
@@ -9231,28 +9223,12 @@ msgid "No image"
 msgstr "Pas d'image"
 
 #. Saga: adding a record on one screen
-msgid "The record is framed"
-msgstr "Acte encadré"
-
-#. Saga: adding a record on one screen
-msgid "The record is not framed yet"
-msgstr "Acte pas encore encadré"
-
-#. Saga: adding a record on one screen
-msgid "Frame again"
-msgstr "Refaire"
-
-#. Saga: adding a record on one screen
 msgid "Frame the record"
 msgstr "Encadrer l'acte"
 
 #. Saga: adding a record on one screen
 msgid "Fewer details"
 msgstr "Moins de détails"
-
-#. Saga: adding a record on one screen
-msgid "More details"
-msgstr "Plus de détails"
 
 #. Saga: adding a record on one screen
 msgid "Save, then another record of this view"
@@ -9849,3 +9825,43 @@ msgstr "C'est la même image"
 #. Saga: duplicate media
 msgid "No group here."
 msgstr "Aucun groupe ici."
+
+#. Saga: a record being added
+msgid "%1$d images framed of %2$d"
+msgstr "%1$d images encadrées sur %2$d"
+
+#. Saga: a record being added
+msgid "1 image framed of %d"
+msgstr "1 image encadrée sur %d"
+
+#. Saga: a record being added
+msgid "1 image framed"
+msgstr "1 image encadrée"
+
+#. Saga: a record being added
+msgid "Who is it for? Type a name"
+msgstr "Pour qui ? Tapez un nom"
+
+#. Saga: a record being added
+msgid "%d images framed"
+msgstr "%d images encadrées"
+
+#. Saga: a record being added
+msgid "framed"
+msgstr "encadrée"
+
+#. Saga: a record being added
+msgid "to be framed"
+msgstr "à encadrer"
+
+#. Saga: a record being added
+msgid "Cancel the frame"
+msgstr "Annuler le tracé"
+
+#. Saga: a record being added
+msgid "New record"
+msgstr "Nouvel acte"
+
+#. Saga: a record being added
+msgid "More details: confidence, note"
+msgstr "Plus de détails : confiance, note"

@@ -2,30 +2,33 @@
 
 mod choose;
 mod fields;
+mod images;
 
-use std::collections::{BTreeMap, HashMap};
+use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
 use gpui::{
-    App, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, PathPromptOptions,
-    Role, Window, div, prelude::*, px, rgb,
+    App, Context, Entity, EventEmitter, FocusHandle, Focusable, KeyDownEvent, Role, Window, div,
+    prelude::*, px, rgb,
 };
 use gpui_component::input::{InputEvent, InputState, TextareaState};
+use saga_calc::tool::duplicaterecords::person_name;
 use saga_calc::tool::normalizesources::{link_source, register_of};
 use saga_calc::tool::recordimage::{ImageError, ImageRequest, RecordImage, image_request};
 use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::mediaref::Rect;
-use saga_usecases::media::{MediaPaths, known_file};
+use saga_usecases::media::MediaPaths;
 use saga_usecases::record_form::{RecordEvent, RecordSource};
 
 use crate::failure::Failure;
 use crate::i18n::tr;
+use crate::media::add_record::model::frames::Frames;
+use crate::media::add_record::model::given::Given;
 use crate::media::add_record::model::{
-    EventChoice, Images, OnImage, Preview, Start, TreeImage, event_choices, last_source_title,
-    on_image, tree_images,
+    EventChoice, Image, Start, TreeImage, event_choices, last_source_title, on_image, tree_images,
 };
 use crate::media::document::made_thumbs;
 use crate::media::record_picture::{PictureEvent, RecordPicture};
@@ -51,8 +54,8 @@ pub struct Request {
     pub number: String,
     pub confidence: i64,
     pub note: String,
-    pub images: Images,
-    /// The frame of the record on each image that has one.
+    pub images: Vec<Image>,
+    /// The frames of the record, each with the place of its image.
     pub frames: Vec<(usize, Rect)>,
     /// The image shown, which another record of the same view would be on.
     pub shown: usize,
@@ -109,14 +112,22 @@ pub struct AddRecord {
     ask_event: bool,
     /// The type of the event of the record before.
     kind: Option<i32>,
-    pub images: Images,
-    preview: Preview,
+    /// The name of the person, as the card and the frames say it.
+    name: Option<String>,
+    /// The images given, in the order they are read.
+    images: Vec<Given>,
     pub picture: Entity<RecordPicture>,
-    /// The tree has the image already.
-    pub reused: bool,
-    /// The frame of the record on each image that has one, by the place of the image.
-    pub frames: BTreeMap<usize, Rect>,
+    /// The frames of the record on its images.
+    pub frames: Frames,
+    /// The place of the current frame among those of the image shown.
+    part: usize,
+    /// One more frame is being drawn on the image shown.
+    extending: bool,
+    /// The thumbnails of the files shown.
+    strip: HashMap<PathBuf, PathBuf>,
     link_input: Entity<InputState>,
+    /// Its field is on the card: after a click on "Add the link".
+    adding_link: bool,
     /// The link of the record, once it is accepted.
     pub link: Option<String>,
     /// The image is being downloaded.
@@ -177,12 +188,16 @@ impl AddRecord {
             window,
             |this, _, event: &InputEvent, window, cx| {
                 if let InputEvent::PressEnter { .. } = event {
-                    this.use_link(window, cx);
+                    if this.step == Step::Fields {
+                        this.add_link(cx);
+                    } else {
+                        this.use_link(window, cx);
+                    }
                 }
             },
         )
         .detach();
-        let who = field(window, cx, tr("Name of the person"));
+        let who = field(window, cx, tr("Who is it for? Type a name"));
         cx.subscribe(&who, |this, _, event: &InputEvent, cx| {
             if let InputEvent::Change = event {
                 this.load_people(cx);
@@ -193,7 +208,7 @@ impl AddRecord {
         cx.subscribe(&picture, |this, picture, event: &PictureEvent, cx| {
             match event {
                 PictureEvent::Framed(index, rect) => this.set_frame(*index, *rect, cx),
-                PictureEvent::Picked(_) => {}
+                PictureEvent::Picked(mark) => this.pick_mark(*mark, cx),
                 PictureEvent::Expand => picture.update(cx, |p, cx| {
                     p.expanded = !p.expanded;
                     cx.notify();
@@ -225,12 +240,15 @@ impl AddRecord {
             event: None,
             ask_event: start.event.is_none(),
             kind: start.kind,
-            images: Images::None,
-            preview: Preview::default(),
+            name: None,
+            images: Vec::new(),
             picture,
-            reused: false,
-            frames: BTreeMap::new(),
+            frames: Frames::default(),
+            part: 0,
+            extending: false,
+            strip: HashMap::new(),
             link_input,
+            adding_link: false,
             link: start.link,
             downloading: false,
             notice: None,
@@ -266,7 +284,7 @@ impl AddRecord {
         }
         if let Some(media) = start.media {
             let known = on_image(db, &media);
-            view.use_tree_image(media, known, window, cx);
+            view.show(vec![Given::of_tree(media, known)], window, cx);
         }
         view
     }
@@ -279,6 +297,8 @@ impl AddRecord {
         self.event = self
             .kind
             .and_then(|kind| self.events.iter().position(|e| e.kind == kind));
+        // As the card of a saved record names them, not as the list does.
+        self.name = person_name(db, &person).or_else(|| Some(name.clone()));
         self.person = Some((person, name));
     }
 
@@ -302,7 +322,17 @@ impl AddRecord {
         if let Some(tree) = tree.tree(cx) {
             self.set_person(&tree.db, person, name);
         }
-        cx.notify();
+        // The frames have the name.
+        self.show_frames(cx);
+    }
+
+    /// Ask again whom the record is for.
+    fn forget_person(&mut self, cx: &mut Context<Self>) {
+        self.person = None;
+        self.name = None;
+        self.event = None;
+        self.events.clear();
+        self.show_frames(cx);
     }
 
     // ---- The image ----------------------------------------------------------
@@ -328,139 +358,6 @@ impl AddRecord {
                 this.thumbs.extend(made);
                 cx.notify();
             });
-        })
-        .detach();
-    }
-
-    /// Show the images of `preview`, the first one ready to be framed.
-    fn show(
-        &mut self,
-        images: Images,
-        preview: Preview,
-        others: Vec<(Rect, String)>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let files = preview.files.clone();
-        let some = !files.is_empty();
-        self.picture.update(cx, |picture, cx| {
-            picture.set_files(files, 0, cx);
-            picture.set_others(others, cx);
-            if some {
-                picture.start_framing(0, cx);
-            }
-        });
-        self.images = images;
-        // The files of the preview before are removed.
-        self.preview = preview;
-        self.frames.clear();
-        self.step = Step::Fields;
-        if self.proposed.is_none()
-            && let Some(last) = self.last.clone()
-        {
-            self.propose(last, Proposed::Last, window, cx);
-        }
-        cx.notify();
-    }
-
-    /// An image of the tree: with the source and the page of the record it shows already.
-    fn use_tree_image(
-        &mut self,
-        media: Handle,
-        known: OnImage,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let by_link = matches!(self.proposed, Some((_, Proposed::Link | Proposed::Before)));
-        if let Some((source, place)) = known.cited.filter(|_| !by_link) {
-            self.propose(source, Proposed::Image, window, cx);
-            self.place
-                .update(cx, |s, cx| s.set_value(place, window, cx));
-        }
-        let preview = Preview::of(known.file.into_iter().collect());
-        self.show(Images::Tree(vec![media]), preview, known.frames, window, cx);
-    }
-
-    /// Choose an image of the tree.
-    pub fn choose_tree_image(
-        &mut self,
-        media: &Handle,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if let Some(known) = self.tree.tree(cx).map(|tree| on_image(&tree.db, media)) {
-            self.use_tree_image(media.clone(), known, window, cx);
-        }
-    }
-
-    /// Take the files chosen or dropped: images the tree has already are used again, and a PDF gives its scans.
-    pub fn choose_files(
-        &mut self,
-        files: Vec<PathBuf>,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        if files.is_empty() {
-            return;
-        }
-        self.error = None;
-        match Preview::chosen(&files) {
-            Ok(preview) => self.use_preview(Images::Files(files), preview, window, cx),
-            Err(Failure(text)) => {
-                self.error = Some((tr("The image could not be read."), text));
-                cx.notify();
-            }
-        }
-    }
-
-    /// Show the images of files, or those of the tree when it has them all.
-    fn use_preview(
-        &mut self,
-        images: Images,
-        preview: Preview,
-        window: &mut Window,
-        cx: &mut Context<Self>,
-    ) {
-        let tree = self.tree.tree(cx);
-        let known: Option<Vec<Handle>> = tree.and_then(|tree| {
-            let files = preview.files.iter();
-            files.map(|file| known_file(&tree.db, file)).collect()
-        });
-        match known.as_deref() {
-            Some([media]) => {
-                let media = media.clone();
-                self.choose_tree_image(&media, window, cx);
-                self.reused = true;
-            }
-            Some(media @ [_, ..]) => {
-                self.reused = true;
-                self.show(
-                    Images::Tree(media.to_vec()),
-                    preview,
-                    Vec::new(),
-                    window,
-                    cx,
-                );
-            }
-            _ => {
-                self.reused = false;
-                self.show(images, preview, Vec::new(), window, cx);
-            }
-        }
-    }
-
-    /// Open the file dialog.
-    fn pick_files(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let paths = cx.prompt_for_paths(PathPromptOptions {
-            files: true,
-            directories: false,
-            multiple: true,
-            prompt: Some(tr("Add an image").into()),
-        });
-        cx.spawn_in(window, async move |this, cx| {
-            if let Ok(Ok(Some(files))) = paths.await {
-                let _ = this.update_in(cx, |this, window, cx| this.choose_files(files, window, cx));
-            }
         })
         .detach();
     }
@@ -500,7 +397,7 @@ impl AddRecord {
             self.notice = Some(tr(
                 "This site does not give its images to Saga. You can add the image yourself.",
             ));
-            return self.show(Images::None, Preview::default(), Vec::new(), window, cx);
+            return self.show(Vec::new(), window, cx);
         };
         self.downloading = true;
         cx.notify();
@@ -526,28 +423,46 @@ impl AddRecord {
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
-        let preview = fetched
-            .map_err(|error| error_text(&error))
-            .and_then(|image| {
-                let preview = Preview::downloaded(&image.file_name, &image.bytes);
-                Ok((image, preview.map_err(|Failure(text)| text)?))
-            });
-        match preview {
-            Ok((RecordImage { bytes, file_name }, preview)) => {
-                let images = Images::Downloaded {
-                    name: file_name,
-                    bytes,
-                };
-                self.use_preview(images, preview, window, cx);
+        let given = fetched.map_err(|error| error_text(&error)).and_then(
+            |RecordImage { bytes, file_name }| {
+                Given::downloaded(file_name, bytes).map_err(|Failure(text)| text)
+            },
+        );
+        match given {
+            Ok(given) => {
+                let given = self.known(given, cx);
+                self.show(given, window, cx);
             }
             Err(why) => {
                 self.notice = Some(
                     tr("The image could not be downloaded: %s You can add it yourself.")
                         .replace("%s", &why),
                 );
-                self.show(Images::None, Preview::default(), Vec::new(), window, cx);
+                self.show(Vec::new(), window, cx);
             }
         }
+    }
+
+    /// Take the link typed on the card, when there is one: its page is opened from there.
+    fn take_link(&mut self, cx: &App) -> Result<(), Failure> {
+        let link = value(&self.link_input, cx).trim().to_owned();
+        if !link.is_empty() {
+            if !is_link(&link) {
+                return Err(tr("The link is not a web address.").into());
+            }
+            self.link = Some(link);
+        }
+        self.adding_link = false;
+        Ok(())
+    }
+
+    /// Enter in the field of the link, on the card.
+    pub fn add_link(&mut self, cx: &mut Context<Self>) {
+        self.error = match self.take_link(cx) {
+            Ok(()) => None,
+            Err(why) => Some((tr("Cannot save the record"), why.0)),
+        };
+        cx.notify();
     }
 
     // ---- The fields ---------------------------------------------------------
@@ -589,6 +504,11 @@ impl AddRecord {
     /// Type the link of the record; for the tests.
     pub fn type_link(&mut self, link: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.step = Step::Link;
+        self.write_link(link, window, cx);
+    }
+
+    /// Type a link in its field, on the card or before; for the tests.
+    pub fn write_link(&mut self, link: &str, window: &mut Window, cx: &mut Context<Self>) {
         self.link_input
             .update(cx, |s, cx| s.set_value(link.to_owned(), window, cx));
     }
@@ -597,29 +517,6 @@ impl AddRecord {
     pub fn fields(&self, cx: &App) -> (String, String, String) {
         let text = |field| value(field, cx).trim().to_owned();
         (text(&self.source), text(&self.place), text(&self.number))
-    }
-
-    /// Frame the record on the image at `index`: its frames on the others stay.
-    pub fn set_frame(&mut self, index: usize, rect: Rect, cx: &mut Context<Self>) {
-        self.frames.insert(index, rect);
-        self.show_frames(cx);
-    }
-
-    /// Draw the frames of the record on its images.
-    fn show_frames(&mut self, cx: &mut Context<Self>) {
-        self.picture.update(cx, |picture, cx| {
-            let images = 0..picture.files().len();
-            let areas = images.map(|i| self.frames.get(&i).copied()).collect();
-            picture.set_areas(areas, cx);
-        });
-        cx.notify();
-    }
-
-    /// Frame the record on the image shown; the frame it has there stays until the new one is drawn.
-    fn frame_shown(&mut self, cx: &mut Context<Self>) {
-        self.picture
-            .update(cx, |picture, cx| picture.start_framing(picture.index(), cx));
-        cx.notify();
     }
 
     /// The record as the fields give it, or what is missing.
@@ -655,8 +552,8 @@ impl AddRecord {
             number,
             confidence: self.confidence,
             note: self.note.read(cx).value().trim().to_owned(),
-            images: self.images.clone(),
-            frames: self.frames.iter().map(|(i, rect)| (*i, *rect)).collect(),
+            images: self.given(),
+            frames: self.frames.all(),
             shown: self.picture.read(cx).index(),
             again,
         })
@@ -667,7 +564,12 @@ impl AddRecord {
         if self.saving {
             return;
         }
-        match self.asked(again, cx) {
+        let link = if self.adding_link {
+            self.take_link(cx)
+        } else {
+            Ok(())
+        };
+        match link.and_then(|()| self.asked(again, cx)) {
             Ok(request) => {
                 self.saving = true;
                 self.error = None;
@@ -688,14 +590,13 @@ impl AddRecord {
     fn on_key(&mut self, event: &KeyDownEvent, cx: &mut Context<Self>) {
         if event.keystroke.key == "escape" {
             cx.stop_propagation();
-            if !self.picture.update(cx, |p, cx| p.stop_framing(cx)) {
+            if !self.stop_framing(cx) {
                 cx.emit(AddRecordEvent::Close);
             }
-            cx.notify();
         }
     }
 
-    /// The title, the person and the event.
+    /// The title of the screen, the person and the event.
     fn heading(&self) -> (String, String) {
         let title = if self.ask_person {
             tr("Another record on this view")
