@@ -1,11 +1,11 @@
-//! "Add the images from Geneanet", a Saga addition: where the images of a recording go (`saga_calc::tool::geneanet::plan`), and adding them (`saga_usecases::geneanet::add`). The recording and the tree are of an invented family (`crates/saga-calc/tests/data/geneanet.tar` and `geneanet.ged`).
+//! The images of a trace, a Saga addition: where they go (`saga_calc::tool::geneanet::plan`), and adding them (`saga_usecases::trace::add`; `trace_test.rs` has the people). The recording and the tree are of an invented family (`crates/saga-calc/tests/data/geneanet.tar` and `geneanet.ged`).
 
 mod common;
 
 use std::path::{Path, PathBuf};
 
 use common::TempDir;
-use saga_calc::tool::geneanet::{Action, Place, PlannedPerson, Recording, plan};
+use saga_calc::tool::geneanet::{Action, Place, Recording, plan};
 use saga_db::DbGeneric;
 use saga_db::user::NoUser;
 use saga_model::attrbase::AttributeRootBase;
@@ -14,7 +14,7 @@ use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
 use saga_model::person::Person;
 use saga_model::tagbase::TagBase;
-use saga_usecases::geneanet::{Choice, add};
+use saga_usecases::trace::{Image, Said, Ticks, Trace, add};
 
 fn data(name: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -53,29 +53,13 @@ fn titles(db: &DbGeneric, list: &[MediaRef]) -> Vec<String> {
     media(db, list).into_iter().map(|m| m.desc).collect()
 }
 
-/// Every image of the people surely found, but those to look at first.
-fn sure(plan: &[PlannedPerson]) -> Vec<Choice> {
-    let people = plan.iter().filter(|p| p.sure);
-    people
-        .flat_map(|p| {
-            let person = &p.candidates[0];
-            let clear = person.images.iter().filter(|i| !i.is_doubtful());
-            clear.map(|image| Choice {
-                seen: p.seen,
-                person: person.person.clone(),
-                image: image.clone(),
-            })
-        })
-        .collect()
-}
-
 #[test]
 fn finds_the_people_and_where_their_images_go() {
     let dir = TempDir::new("geneanet-plan");
     let db = tree(&dir);
     let recording = recording();
     let plan = plan(&db, &recording);
-    // Paul has no image; the others are there, found or not.
+    // They are all there, found or not.
     let found: Vec<(usize, bool, Vec<&str>)> = plan
         .iter()
         .map(|p| {
@@ -92,6 +76,8 @@ fn finds_the_people_and_where_their_images_go() {
             // Nothing tells the two Zoé Durand apart: the user chooses.
             (2, false, vec!["I0005", "I0006"]),
             (3, false, vec![]),
+            // Paul, who has no image.
+            (4, true, vec!["I0004"]),
         ]
     );
     let jean = &plan[0].candidates[0];
@@ -126,12 +112,13 @@ fn finds_the_people_and_where_their_images_go() {
 fn adds_the_images_in_one_change() {
     let dir = TempDir::new("geneanet-add");
     let mut db = tree(&dir);
-    let recording = recording();
+    let trace = Trace::read(std::fs::read(data("geneanet.tar")).unwrap()).unwrap();
     let before = db.get_number_of_media();
-    let choices = sure(&plan(&db, &recording));
-    let (count, _) = add(&mut db, &recording, &choices).unwrap().unwrap();
+    let (said, ticks) = (Said::default(), Ticks::default());
+    let plan = trace.plan(&db, &said);
+    let done = add(&mut db, &trace, &plan, &ticks).unwrap().unwrap();
     // Four for Jean and two for Léa, which are two of his.
-    assert_eq!(count, 6);
+    assert_eq!((done.totals.people, done.totals.images), (0, 6));
     assert_eq!(db.get_number_of_media(), before + 3);
 
     let jean = person(&db, "I0001");
@@ -187,9 +174,13 @@ fn adds_the_images_in_one_change() {
     assert_eq!(tag.get_name(), "Record");
 
     // A second time, there is nothing to do.
-    let again = sure(&plan(&db, &recording));
-    assert!(again.iter().all(|c| !c.image.is_open()));
-    assert_eq!(add(&mut db, &recording, &again).unwrap(), None);
+    let again = trace.plan(&db, &said);
+    let images = again.people.iter().flat_map(|card| &card.images);
+    assert!(images.clone().count() > 0);
+    // But for the record of another year, which is not ticked.
+    let open = images.filter(|i| matches!(i, Image::Known(i) if i.is_open() && !i.is_doubtful()));
+    assert_eq!(open.count(), 0);
+    assert_eq!(add(&mut db, &trace, &again, &ticks).unwrap(), None);
 
     // One change, undone at once.
     db.undo().unwrap();

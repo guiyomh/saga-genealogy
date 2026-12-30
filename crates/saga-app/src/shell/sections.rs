@@ -51,7 +51,7 @@ impl Workspace {
                         ToolRequest::Backup
                             | ToolRequest::Repair
                             | ToolRequest::Rebuild
-                            | ToolRequest::GeneanetAdd(_)
+                            | ToolRequest::TraceAdd
                             | ToolRequest::ReceivedAdd
                             | ToolRequest::CompareAdd
                             | ToolRequest::TranscriptionsApply(_)

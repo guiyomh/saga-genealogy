@@ -38,7 +38,7 @@ impl Drop for Unpacked {
 }
 
 fn failed(detail: String) -> ImportFailure {
-    let title = tr("Could not read the file of the Geneanet extension");
+    let title = tr("Could not read the trace");
     ImportFailure::Failed(vec![Message::error(title, detail)])
 }
 
@@ -91,6 +91,8 @@ pub(crate) fn of_recording(
             kept.map_err(|error| failed(error.to_string()))?;
         }
     }
+    let handle = |id: &String| read.db.get_from_saga_id::<Person>(id).ok()??.handle;
+    read.seen = tree.seen.iter().map(|id| handle(id.as_ref()?)).collect();
     // The dates of the file are Geneanet's, not GEDCOM's.
     read.gedcom = false;
     read._images = Some(folder);

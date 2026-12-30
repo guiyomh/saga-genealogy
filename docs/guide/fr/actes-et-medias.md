@@ -184,17 +184,21 @@ Saga lit les fiches écrites en français et en anglais. Dans une autre langue, 
 
 L'extension attend de 1 à 5 secondes entre deux images et s'arrête au premier refus. Les conditions de Geneanet interdisent les outils automatiques et le téléchargement en masse : votre compte pourrait être fermé. Prenez peu de personnes à la fois. L'image d'un acte peut n'en montrer que la première page : vérifiez les actes qui en ont plusieurs.
 
-**La trace dans Saga, pour les images de personnes que vous avez déjà**
+**Importer la trace dans Saga**
 
-1. Ouvrez **Outils**, puis **Ajouter les images de Geneanet**, et cliquez sur **Choisir le fichier…**.
-2. Vérifiez les personnes trouvées. Quand plusieurs portent le même nom, dites de qui il s'agit.
-3. Décochez ce que vous ne voulez pas, puis cliquez sur **Ajouter**.
+1. Ouvrez **Outils**, puis **Importer une trace**, et cliquez sur **Choisir le fichier…**.
+2. Répondez pour les personnes qui attendent, en haut. Saga propose celles de votre arbre qui leur ressemblent, dit pourquoi, et montre en orange ce qui diffère : une épouse peut être chez vous sous un autre nom. Dites **C'est…**, **Choisir quelqu'un d'autre dans mon arbre…** (cherchez par nom, année ou identifiant), **Créer sa fiche** ou **Ne rien ajouter**.
+3. Sous **Créer sa fiche**, décochez ce que vous ne voulez pas. Ses parents, son conjoint et ses enfants déjà dans votre arbre lui sont reliés ; cochez les autres pour créer aussi leur fiche. Sans la fiche du conjoint, le mariage est noté sans son nom. Un avertissement vous prévient si quelqu'un de très proche est déjà dans votre arbre.
+4. Vérifiez les personnes que Saga a reconnues, plus bas. **Changer…** corrige une erreur.
+5. Cliquez sur **Ajouter à mon arbre**. Rien n'est écrit avant, et **Annuler** défait tout l'ajout en une fois.
 
-Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. **Annuler** défait tout l'ajout.
+**Créer celle qui ne ressemble à personne**, en haut (ou **Créer les…** s'il y en a plusieurs), répond pour toutes ces personnes à la fois. Celles qui restent sans réponse sont laissées de côté : ouvrez la même trace plus tard pour continuer.
 
-**Dans Saga, pour les personnes et leurs informations**
+Un acte va à la source de sa naissance, de son mariage ou de son décès, une photo à la personne. Une image déjà dans l'arbre n'est pas ajoutée deux fois. Saga laisse décoché ce qui est à vérifier : un acte qui a déjà une autre image, ou dont l'année n'est pas celle de votre arbre. Une trace enregistrée par une ancienne version de l'extension ne donne que les images.
 
-Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même fichier. Saga montre ce que Geneanet dit de plus et les personnes que vous n'avez pas. Cliquez aussi, sur Geneanet, sur une personne que vous avez déjà : c'est à partir d'elle que Saga relie les autres. La suite est dans [Comparer avec un autre arbre](comparer.md).
+**Compléter les fiches que vous avez déjà**
+
+Ouvrez **Outils**, puis **Comparer avec un autre arbre**, et choisissez le même fichier : Saga montre ce que l'arbre en ligne dit de plus que le vôtre. La suite est dans [Comparer avec un autre arbre](comparer.md).
 
 ## Ajouter vos photos et documents
 
