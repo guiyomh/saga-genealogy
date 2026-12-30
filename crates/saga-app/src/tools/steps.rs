@@ -7,7 +7,6 @@ use saga_calc::tool::removeunused::UnusedRow;
 use saga_calc::tool::verify::VerifyOptions;
 use saga_calc::tool::{normalizenames as names, normalizeplaces as places};
 use saga_model::baseobj::Handle;
-use saga_usecases::geneanet::Choice;
 use saga_usecases::received::Whom;
 use saga_usecases::tidy_transcriptions::Move;
 
@@ -48,10 +47,12 @@ pub enum ToolRequest {
     NamesPreview(names::Options),
     /// Write the changes, but those left out.
     NamesApply(names::Options, names::Excluded),
-    /// "Add the images from Geneanet": read this file and find its people.
-    GeneanetRead(PathBuf),
-    /// Add these images of the file read.
-    GeneanetAdd(Vec<Choice>),
+    /// "Import a trace": read this file and find its people.
+    TraceRead(PathBuf),
+    /// Say again who they are, after the user's answers or a change of the tree.
+    TracePlan,
+    /// Create the people and add the images ticked.
+    TraceAdd,
     /// "Link the browser": read the next person sent, and compare them with the tree.
     ReceivedRead,
     /// Compare them again, with whom the user says they are.
@@ -101,7 +102,9 @@ impl ToolRequest {
             | ToolRequest::MediaMerge(_)
             | ToolRequest::MediaDifferent(_) => ToolId::DuplicateMedia,
             ToolRequest::NamesPreview(_) | ToolRequest::NamesApply(..) => ToolId::NormalizeNames,
-            ToolRequest::GeneanetRead(_) | ToolRequest::GeneanetAdd(_) => ToolId::Geneanet,
+            ToolRequest::TraceRead(_) | ToolRequest::TracePlan | ToolRequest::TraceAdd => {
+                ToolId::Trace
+            }
             ToolRequest::ReceivedRead
             | ToolRequest::ReceivedPlan(_)
             | ToolRequest::ReceivedRelative(..)
@@ -140,8 +143,10 @@ impl ToolRequest {
             ToolRequest::MediaDifferent(_) => tr("Different images"),
             ToolRequest::NamesPreview(_) => tr("Reading the names of the tree"),
             ToolRequest::NamesApply(..) => tr(crate::tools::model::names::NAMES_TRANSACTION),
-            ToolRequest::GeneanetRead(_) => tr("Looking for the people of the file in the tree"),
-            ToolRequest::GeneanetAdd(_) => tr("Adding the images"),
+            ToolRequest::TraceRead(_) | ToolRequest::TracePlan => {
+                tr("Looking for the people of the file in the tree")
+            }
+            ToolRequest::TraceAdd => tr("Adding to your tree"),
             ToolRequest::ReceivedRead
             | ToolRequest::ReceivedPlan(_)
             | ToolRequest::ReceivedRelative(..) => tr("Looking for this person in your tree"),

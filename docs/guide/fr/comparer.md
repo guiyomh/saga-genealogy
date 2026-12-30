@@ -6,7 +6,7 @@ Un cousin ou un ami travaille sur les mêmes familles que vous ? Saga compare so
 
 Demandez à la personne un export **GEDCOM** de son arbre, sans les personnes vivantes. Tous les logiciels et sites de généalogie savent le faire. Les photos ne sont pas dans ce fichier : demandez aussi leur dossier. Un export de Geneanet ne donne qu'un lien vers le portrait.
 
-Pour quelques personnes d'un arbre de Geneanet, l'extension de Saga enregistre un fichier à choisir ici : voir [Récupérer les personnes et les images de Geneanet](actes-et-medias.md#récupérer-les-personnes-et-les-images-de-geneanet).
+Pour quelques personnes d'un arbre en ligne, l'extension de Saga enregistre une trace. **Importer une trace** ajoute leurs images et crée les fiches absentes ; choisissez le même fichier ici pour compléter les fiches que vous avez déjà : voir [Récupérer les personnes et les images de Geneanet](actes-et-medias.md#récupérer-les-personnes-et-les-images-de-geneanet).
 
 ## Comparer
 

@@ -49,6 +49,8 @@ pub struct OtherTree {
     files: HashMap<Handle, (PathBuf, String)>,
     /// The images of a recording, which has them inside.
     _images: Option<Unpacked>,
+    /// The people of a recording, in its order.
+    seen: Vec<Option<Handle>>,
 }
 
 /// The files of a folder and of those in it, by their name in lower case.
@@ -71,7 +73,7 @@ fn files_of(folder: &Path, depth: usize, found: &mut HashMap<String, PathBuf>) {
     }
 }
 
-/// Read the tree of `file`, a GEDCOM file another format Saga imports, a tree of Saga, or a recording of Saga's Geneanet extension. Its images are looked for by name beside it and in `folder`: never at the address the file gives, which is another computer's.
+/// Read the tree of `file`, a GEDCOM file another format Saga imports, a tree of Saga, or a recording of Saga's browser extension. Its images are looked for by name beside it and in `folder`: never at the address the file gives, which is another computer's.
 pub fn read(
     file: &Path,
     folder: Option<&Path>,
@@ -115,6 +117,7 @@ pub fn read(
         gedcom: format == Some(Format::Gedcom),
         files,
         _images: None,
+        seen: Vec::new(),
     })
 }
 
@@ -135,6 +138,16 @@ impl OtherTree {
     /// The path of the file of one of its images, when the user received it.
     pub fn image(&self, media: &Handle) -> Option<&Path> {
         self.files.get(media).map(|(path, _)| path.as_path())
+    }
+
+    /// The people of a recording in this tree, in the order of `Recording::people`; `None` for one it does not tell from the others.
+    pub(crate) fn seen(&self) -> &[Option<Handle>] {
+        &self.seen
+    }
+
+    /// The checksum of the file of one of its images, when the user received it.
+    pub(crate) fn checksum(&self, media: &Handle) -> Option<&str> {
+        self.files.get(media).map(|(_, checksum)| checksum.as_str())
     }
 
     /// Compare it with the user's tree.
@@ -200,6 +213,8 @@ struct Adding<'a> {
     media: HashMap<Handle, Media>,
     /// The media of theirs in the user's tree.
     done_media: HashMap<Handle, Handle>,
+    /// The media this transaction added, by the checksum of their file.
+    by_file: HashMap<String, Handle>,
     /// The people of theirs, and who they are in the user's tree.
     people: HashMap<Handle, Handle>,
     added: Added,
@@ -484,8 +499,13 @@ impl Adding<'_> {
             return Ok(None);
         };
         // Two media of theirs may be one file.
-        let same = media_of(db).find(|m| m.path == media.path && m.checksum == media.checksum);
-        let handle = match same.and_then(|m| m.handle) {
+        let same = match self.by_file.get(&media.checksum) {
+            Some(handle) => Some(handle.clone()),
+            None => media_of(db)
+                .find(|m| m.path == media.path && m.checksum == media.checksum)
+                .and_then(|m| m.handle),
+        };
+        let handle = match same {
             Some(handle) => handle,
             None => db.add(&mut media, trans, true)?,
         };
@@ -926,34 +946,79 @@ pub(crate) fn add_and_tell(
     choice: &Choice,
     owner: &str,
 ) -> Result<Option<Told>, SaveError> {
-    if choice.people.is_empty() && choice.rows.is_empty() {
+    let Some(prepared) = Prepared::new(db, theirs, comparison, choice, owner)? else {
         return Ok(None);
-    }
-    let mut adding = Adding {
-        theirs,
-        comparison,
-        choice,
-        owner,
-        source: None,
-        citations: HashMap::new(),
-        sources: None,
-        copied_citations: HashMap::new(),
-        places: HashMap::new(),
-        new_places: HashMap::new(),
-        media: HashMap::new(),
-        done_media: HashMap::new(),
-        people: comparison
-            .pairs
-            .iter()
-            .map(|(one, other)| (one.clone(), other.clone()))
-            .collect(),
-        added: Added::default(),
     };
-    let chosen: Vec<&RowId> = choice.rows.iter().collect();
-    adding.read_images(db, &chosen)?;
     let msg = of_name(&tr("Take from the family tree of %s"), owner);
-    with_files(db, &msg, |db, trans| -> Result<(), SaveError> {
-        adding.run(db, trans)
+    let done = with_files(db, &msg, |db, trans| {
+        prepared.add(db, trans, HashMap::new())
     })?;
-    Ok(Some((adding.added, msg, adding.people)))
+    Ok(Some((done.added, msg, done.people)))
+}
+
+/// What the user chose, its images read, before the transaction that adds it.
+pub(crate) struct Prepared<'a>(Adding<'a>);
+
+/// What [`Prepared::add`] did.
+pub(crate) struct Taken {
+    pub added: Added,
+    /// Who the people of theirs are now in the user's tree.
+    pub people: HashMap<Handle, Handle>,
+    /// The media of theirs in the user's tree.
+    pub media: HashMap<Handle, Handle>,
+}
+
+impl<'a> Prepared<'a> {
+    /// `None` when nothing was chosen.
+    pub(crate) fn new(
+        db: &DbGeneric,
+        theirs: &'a OtherTree,
+        comparison: &'a Comparison,
+        choice: &'a Choice,
+        owner: &'a str,
+    ) -> Result<Option<Self>, SaveError> {
+        if choice.people.is_empty() && choice.rows.is_empty() {
+            return Ok(None);
+        }
+        let mut adding = Adding {
+            theirs,
+            comparison,
+            choice,
+            owner,
+            source: None,
+            citations: HashMap::new(),
+            sources: None,
+            copied_citations: HashMap::new(),
+            places: HashMap::new(),
+            new_places: HashMap::new(),
+            media: HashMap::new(),
+            done_media: HashMap::new(),
+            by_file: HashMap::new(),
+            people: comparison
+                .pairs
+                .iter()
+                .map(|(one, other)| (one.clone(), other.clone()))
+                .collect(),
+            added: Added::default(),
+        };
+        let chosen: Vec<&RowId> = choice.rows.iter().collect();
+        adding.read_images(db, &chosen)?;
+        Ok(Some(Prepared(adding)))
+    }
+
+    /// Add it. `by_file`: the media the transaction has already added, by the checksum of their file.
+    pub(crate) fn add(
+        mut self,
+        db: &mut DbGeneric,
+        trans: &mut DbTxn,
+        by_file: HashMap<String, Handle>,
+    ) -> Result<Taken, SaveError> {
+        self.0.by_file = by_file;
+        self.0.run(db, trans)?;
+        Ok(Taken {
+            added: self.0.added,
+            people: self.0.people,
+            media: self.0.done_media,
+        })
+    }
 }

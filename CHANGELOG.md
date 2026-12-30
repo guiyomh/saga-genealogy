@@ -23,6 +23,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **The wheel is easier to read.** One very long given name no longer makes the text of its whole generation tiny: long names go over several lines, and only the few that still lack room are written smaller. The **Fan of ancestors** report gains from it too.
 - **The images left on the web show again.** With Saga in another language than English, some images of an imported tree, known only by a web address, stayed empty in **Media**, and **Download the web images** did not offer them. It does now.
 - **You find your images again in Media.** Each one has the name of the person, the record or the place it shows, instead of a file name or a web address. You keep those of a tag, and group them by family name, by year or by date added. The panel on the right shows the image, its tags and what it illustrates; it shows the file in the Finder or the Explorer, and opens the web page it comes from. Tick several to tag or delete them together, and in the viewer the arrows go from one image to the next. An image that a site refuses says so.
+- **Import a trace** replaces the tool for the images of an online tree, and now creates the people you do not have, with their dates, their places and their family links. For each person Saga does not recognise, it offers those of your tree who look like them, even under another name, as a wife may be. You can also look for someone else, create their record or add nothing. All of it is added, and undone, at once.
 
 ## 0.3.3 (December 2026)
 
