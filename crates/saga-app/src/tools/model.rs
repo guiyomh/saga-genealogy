@@ -7,7 +7,7 @@
 //! - the marks of `RemoveUnused` of gramps/plugins/tool/removeunused.py ([`unused::UnusedModel`]);
 //! - the groups of "Find duplicate records", a Saga addition ([`records::RecordsModel`] over `saga_calc::tool::duplicaterecords`);
 //! - the groups of "Duplicate media", a Saga addition ([`duplicate_media::DuplicateMediaModel`] over `saga_usecases::duplicate_media`);
-//! - the people and the images of "Add the images from Geneanet", a Saga addition ([`geneanet::GeneanetModel`] over `saga_calc::tool::geneanet`);
+//! - the people of "Import a trace", a Saga addition ([`trace::TraceModel`] over `saga_usecases::trace`);
 //! - the preview of "Normalise sources from web links", a Saga addition ([`sources::NormalizeModel`] over `saga_calc::tool::normalizesources`);
 //! - the preview of "Correct the names", a Saga addition ([`names::NamesModel`] over `saga_calc::tool::normalizenames`);
 //! - the preview of "Normalise places", a Saga addition ([`places::PlacesModel`] over `saga_calc::tool::normalizeplaces`).
@@ -16,11 +16,11 @@
 
 pub mod backup;
 pub mod duplicate_media;
-pub mod geneanet;
 pub mod names;
 pub mod places;
 pub mod records;
 pub mod sources;
+pub mod trace;
 pub mod transcriptions;
 pub mod unused;
 pub mod verify;
@@ -77,8 +77,8 @@ pub enum ToolId {
     NormalizePlaces,
     /// "Preload the history of the places", a Saga addition.
     History,
-    /// "Add the images from Geneanet", a Saga addition.
-    Geneanet,
+    /// "Import a trace", a Saga addition.
+    Trace,
     /// "Link the browser", a Saga addition.
     Browser,
     /// "Compare with another tree", a Saga addition.
@@ -157,9 +157,9 @@ pub const TOOLS: [ToolInfo; 15] = [
         category: Category::Tidy,
     },
     ToolInfo {
-        id: ToolId::Geneanet,
-        name: "Add the images from Geneanet",
-        description: "Adds the photos and the records of the people you looked at on Geneanet to those of your tree, from the file that Saga's browser extension saves.",
+        id: ToolId::Trace,
+        name: "Import a trace",
+        description: "Brings into your tree the people you recorded in an online tree with Saga's browser extension: their images, and the record of those you do not have.",
         category: Category::Tidy,
     },
     ToolInfo {
@@ -221,7 +221,7 @@ impl ToolId {
             ToolId::NormalizeNames => "tool-names",
             ToolId::NormalizeSources => "tool-links",
             ToolId::Transcriptions => "notes",
-            ToolId::Files | ToolId::Geneanet | ToolId::DuplicateMedia => "media",
+            ToolId::Files | ToolId::Trace | ToolId::DuplicateMedia => "media",
             ToolId::Browser => "screen",
             ToolId::CompareTrees => "tool-duplicates",
             ToolId::NormalizePlaces => "tool-places",

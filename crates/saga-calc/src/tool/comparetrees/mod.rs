@@ -2,6 +2,7 @@
 //!
 //! [`compare`] finds the people of both trees, then says for each what the other tree has more, line by line: a date, a place, an event, a note, a source, an image, a relative. It lists the people around them whom the user does not have, and those it is not sure of. It writes nothing; `saga_usecases::comparetrees` adds the lines and the people chosen.
 
+mod near;
 mod people;
 mod places;
 mod rows;
@@ -20,6 +21,7 @@ use saga_model::person::Person;
 
 use crate::dbread::ReadDb;
 
+pub use near::{About, Near, Other};
 pub use places::PlaceMatch;
 
 /// The other tree, and what is known of its files.
@@ -40,8 +42,8 @@ pub struct Answers {
     pub unknown: HashSet<Handle>,
     /// The people of theirs whom the user does not have, whoever they look like.
     pub new: HashSet<Handle>,
-    /// The person of theirs the comparison is about: listed even when theirs says nothing more of them, or when nobody links them to the user's people.
-    pub about: Option<Handle>,
+    /// The people of theirs the comparison is about: listed even when theirs says nothing more of them, or when nobody links them to the user's people, each with those of the user's they may be ([`Comparison::about`]).
+    pub about: Vec<Handle>,
 }
 
 impl Answers {
@@ -311,6 +313,8 @@ pub struct Comparison {
     /// The people the user does not have, those closest to the user's first.
     pub absent: Vec<Side>,
     pub doubts: Vec<Doubt>,
+    /// For each person of [`Answers::about`], whose relative they are and whom they may be.
+    pub about: HashMap<Handle, About>,
     pub events: HashMap<Handle, EventPlan>,
     pub places: HashMap<Handle, PlaceMatch>,
     pub surnames: Surnames,
@@ -435,13 +439,20 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
         .collect();
     // The people around those of both trees, step by step.
     let mut order: IndexMap<Handle, Option<(Link, Handle)>> = IndexMap::new();
-    let about = answers.about.as_ref();
-    let alone = about.filter(|h| !found.pairs.contains_key(*h) && !waiting.contains_key(*h));
-    let mut queue: VecDeque<Handle> = found.pairs.keys().chain(alone).cloned().collect();
-    while let Some(base) = queue.pop_front() {
-        if alone == Some(&base) && !order.contains_key(&base) {
-            order.insert(base.clone(), None);
-        }
+    let about = &answers.about;
+    let mut alone = about
+        .iter()
+        .filter(|h| !found.pairs.contains_key(*h) && !waiting.contains_key(*h));
+    let mut queue: VecDeque<Handle> = found.pairs.keys().cloned().collect();
+    loop {
+        // Once nobody else is linked to the user's people, those whom nothing links to them.
+        let Some(base) = queue.pop_front().or_else(|| {
+            let next = alone.find(|h| !order.contains_key(*h))?;
+            order.insert(next.clone(), None);
+            Some(next.clone())
+        }) else {
+            break;
+        };
         let Some(facts) = their_people.get(&base) else {
             continue;
         };
@@ -474,11 +485,12 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
         &found.pairs,
         &waiting,
         &order,
+        &answers.new,
     );
     let mut comparison = Comparison::default();
     for (one, other) in &found.pairs {
         match rows.side(one, Some(other), None) {
-            Some(side) if about == Some(one) || side.rows.iter().any(rows::is_more) => {
+            Some(side) if about.contains(one) || side.rows.iter().any(rows::is_more) => {
                 comparison.common.push(side)
             }
             _ => comparison.same += 1,
@@ -502,6 +514,15 @@ pub fn compare(mine: &dyn ReadDb, theirs: &Theirs, answers: &Answers) -> Compari
         .iter()
         .filter_map(|(one, other)| rows.doubt(one, other))
         .collect();
+    comparison.about = near::Search {
+        mine,
+        theirs: theirs.db,
+        surnames,
+        my_people: &my_people,
+        their_people: &their_people,
+        pairs: &found.pairs,
+    }
+    .run(about);
     (comparison.events, comparison.places) = rows.plans();
     comparison.pairs = found.pairs;
     comparison.surnames = surnames;

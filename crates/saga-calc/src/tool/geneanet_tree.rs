@@ -23,6 +23,8 @@ pub struct SeenTree {
     pub gedcom: String,
     /// The identifiers of the people Geneanet says are contemporaries: they may be alive.
     pub contemporaries: Vec<String>,
+    /// The identifier of each of [`Recording::people`]; `None` for one whom nothing tells from the others, or who was recorded twice.
+    pub seen: Vec<Option<String>>,
 }
 
 /// An event, as GEDCOM names it.
@@ -388,7 +390,7 @@ pub fn tree_of(
     file: impl Fn(&SeenImage) -> Option<String>,
 ) -> Option<SeenTree> {
     let told = list(&recording.about["people"]);
-    if told.iter().any(|value| !value["events"].is_array()) {
+    if !recording.has_facts() {
         return None;
     }
     let mut reading = Reading::default();
@@ -400,14 +402,14 @@ pub fn tree_of(
     }
     let ranks: Vec<Option<usize>> = told.iter().map(|value| reading.read(value)).collect();
     let mut media: IndexMap<&str, (String, &str)> = IndexMap::new();
-    for (seen, rank) in recording.people.iter().zip(ranks) {
+    for (seen, rank) in recording.people.iter().zip(&ranks) {
         let Some(rank) = rank else { continue };
         for image in &seen.images {
             let Some(file) = file(image) else { continue };
             let entry = media.entry(&image.id);
             let index = entry.index();
             entry.or_insert((file, &image.title));
-            reading.place(rank, image, index);
+            reading.place(*rank, image, index);
         }
     }
 
@@ -472,7 +474,10 @@ pub fn tree_of(
     }
     out.raw(0, "TRLR", "");
     let people = reading.people.values().enumerate();
+    let seen = ranks.iter().enumerate();
+    let seen = seen.map(|(at, rank)| rank.filter(|_| !ranks[..at].contains(rank)));
     Some(SeenTree {
+        seen: seen.map(|rank| rank.map(person_id)).collect(),
         gedcom: out.text,
         contemporaries: people
             .filter(|(_, one)| one.contemporary)

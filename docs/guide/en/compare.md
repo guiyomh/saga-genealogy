@@ -6,7 +6,7 @@ Does a cousin or a friend work on the same families as you? Saga compares their 
 
 Ask the person for a **GEDCOM** export of their tree, without the living people. Every genealogy program and site makes one. The photographs are not in this file: ask for their folder too. An export from Geneanet gives only a link to the portrait.
 
-For a few people of a tree on Geneanet, Saga's extension saves a file to choose here: see [Take people and images from Geneanet](records-and-media.md#take-people-and-images-from-geneanet).
+For a few people of an online tree, Saga's extension saves a trace. **Import a trace** adds their images and creates the missing records; choose the same file here to complete the records you have already: see [Take people and images from Geneanet](records-and-media.md#take-people-and-images-from-geneanet).
 
 ## Compare
 

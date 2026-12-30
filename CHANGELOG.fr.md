@@ -21,6 +21,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Les liens vers les archives départementales sont remis à jour.** Celui de l'Oise menait à une page introuvable ; il ouvre de nouveau les registres. Vingt et un autres départements dont le site a changé ont aussi leur nouvelle adresse, dont l'Ariège, la Loire, le Lot-et-Garonne, la Moselle, le Bas-Rhin et le Tarn-et-Garonne.
 - **Médias en double**, un nouvel outil, trouve les images présentes plusieurs fois dans l'arbre et n'en garde qu'une. Les actes, eux, restent distincts, même sur une seule vue : chacun garde sa page, son numéro, son cadre et sa transcription. Saga vous montre les images côte à côte, fait une copie de l'arbre avant, et ne supprime aucun fichier.
 - **Les images restées sur le web s'affichent de nouveau.** Avec Saga en français, certaines images d'un arbre importé, connues seulement par une adresse web, restaient vides dans **Media**, et **Télécharger les images web** ne les proposait pas. C'est corrigé.
+- **Importer une trace** remplace l'outil des images de l'arbre en ligne, et crée maintenant les personnes que vous n'avez pas, avec leurs dates, leurs lieux et leurs liens de famille. Pour chaque personne que Saga ne reconnaît pas, il propose celles de votre arbre qui lui ressemblent, même sous un autre nom, comme une épouse. Vous pouvez aussi chercher quelqu'un d'autre, créer sa fiche ou ne rien ajouter. Tout s'ajoute, et s'annule, en une fois.
 
 ## 0.3.3 (décembre 2026)
 
