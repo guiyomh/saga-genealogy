@@ -32,7 +32,7 @@ fn form(
         confidence: Citation::CONF_NORMAL,
         note: String::new(),
         images,
-        frame: None,
+        frames: Vec::new(),
     }
 }
 
@@ -74,7 +74,7 @@ fn a_record_is_added_at_once_and_another_on_its_image() {
     let source = RecordSource::Title("Register of Valbrune".to_owned());
     let mut first = form(&one, RecordEvent::Known(birth.clone()), source, images);
     first.note = "Read with care".to_owned();
-    first.frame = Some((0, [10, 20, 60, 50]));
+    first.frames = vec![(0, [10, 20, 60, 50])];
     let added = add(&mut db, &first, &Wording::default()).unwrap().unwrap();
     assert_eq!(
         count(&db),
@@ -107,7 +107,7 @@ fn a_record_is_added_at_once_and_another_on_its_image() {
         let events = events_of(&db, &two).len();
         let kind = RecordEvent::New(EventType::BURIAL);
         let mut second = form(&two, kind, RecordSource::Tree(source.clone()), images);
-        second.frame = Some((0, [10, 55, 60, 90]));
+        second.frames = vec![(0, [10, 55, 60, 90])];
         let added = add(&mut db, &second, &Wording::default()).unwrap().unwrap();
         assert_eq!(added.media, std::slice::from_ref(&media));
         assert_eq!(events_of(&db, &two).len(), events + 1);
@@ -121,6 +121,35 @@ fn a_record_is_added_at_once_and_another_on_its_image() {
     db.undo().unwrap();
     assert_eq!(count(&db), before);
     assert!(Path::new(&file).is_file());
+}
+
+/// A record over two images: each keeps its frame, on the record and on the person, whichever order they were drawn in; a place without an image is left out.
+#[test]
+fn a_record_is_framed_on_each_of_its_images() {
+    let dir = TempDir::new("record-frames");
+    let mut db = example_db();
+    db.set_mediapath(Some(&dir.0.to_string_lossy()));
+    let (person, birth) = people(&db).remove(0);
+    let files = ["one", "two"].map(|name| {
+        let file = dir.file(&format!("{name}.jpg"));
+        std::fs::write(&file, [b"\xFF\xD8\xFF", name.as_bytes()].concat()).unwrap();
+        RecordFile::Chosen(file)
+    });
+    let source = RecordSource::Title("Register of Valbrune".to_owned());
+    let images = RecordImages::Files(files.to_vec());
+    let mut record = form(&person, RecordEvent::Known(birth), source, images);
+    let (first, second) = ([50, 60, 100, 95], [0, 5, 45, 25]);
+    record.frames = vec![(1, second), (0, first), (2, [1, 1, 9, 9])];
+    let added = add(&mut db, &record, &Wording::default()).unwrap().unwrap();
+    let citation = db.get_citation_from_handle(&added.citation).unwrap();
+    let on_record: Vec<_> = citation.media_list.iter().map(|r| r.rect).collect();
+    assert_eq!(on_record, [Some(first), Some(second)]);
+    let on_person = frames(&db, &person);
+    assert_eq!(on_person.len(), 2);
+    for framed in [(0, first), (1, second)] {
+        let framed = (added.media[framed.0].clone(), Some(framed.1));
+        assert!(on_person.contains(&framed));
+    }
 }
 
 /// A record by its web address: the register it names, the view it gives unless the user wrote another page, and the address as a note, whatever the source chosen.

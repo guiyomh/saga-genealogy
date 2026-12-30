@@ -273,7 +273,8 @@ impl AddRecord {
         }
         let picture = self.picture.read(cx);
         let (count, shown) = (picture.files().len(), picture.index());
-        let text = if self.frame.is_some() {
+        let here = self.frames.contains_key(&shown);
+        let text = if here {
             tr("The record is framed")
         } else {
             tr("The record is not framed yet")
@@ -284,6 +285,7 @@ impl AddRecord {
                 (i + 1).to_string(),
                 i == shown,
             )
+            .debug_selector(move || format!("add-record-view-{i}"))
             .on_click(cx.listener(move |this, _, _, cx| {
                 this.picture.update(cx, |p, cx| p.show(i, cx));
                 cx.notify();
@@ -294,14 +296,15 @@ impl AddRecord {
             .child(div().flex_1().child(text))
             .children(views)
             .when(!framing, |d| {
-                let text = if self.frame.is_some() {
+                let text = if here {
                     tr("Frame again")
                 } else {
                     tr("Frame the record")
                 };
                 d.child(
                     link("add-record-frame", text)
-                        .on_click(cx.listener(|this, _, _, cx| this.frame_again(cx))),
+                        .debug_selector(|| "add-record-frame".to_owned())
+                        .on_click(cx.listener(|this, _, _, cx| this.frame_shown(cx))),
                 )
             })
     }

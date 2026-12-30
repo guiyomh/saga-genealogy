@@ -84,7 +84,7 @@ Un seul écran suffit pour la source, l'image, le cadre, la page et le numéro.
    - ou collez **l'adresse de l'acte aux archives** : Saga reconnaît le registre et télécharge l'image, si le site le permet ;
    - ou **Choisir dans l'arbre** une image que vous avez déjà ;
    - ou continuez **Sans image**, avec la source seulement.
-3. Tracez un cadre autour de l'acte sur l'image. Vous pouvez aussi le faire plus tard.
+3. Tracez un cadre autour de l'acte sur l'image. Si l'acte a plusieurs images, passez à la suivante avec son numéro, cliquez sur **Encadrer l'acte** et tracez : chaque image garde son cadre. Vous pouvez aussi le faire plus tard.
 4. Vérifiez la source que Saga propose, puis la page ou la vue et le numéro de l'acte. **Plus de détails** ouvre les autres champs.
 5. Cliquez sur **Enregistrer**. **Annuler**, dans le message qui s'affiche, défait le tout.
 

@@ -694,14 +694,14 @@ fn two_records_of_one_person() {
         confidence: Citation::CONF_NORMAL,
         note: String::new(),
         images: RecordImages::Files(vec![RecordFile::Chosen(file)]),
-        frame: Some((0, [50, 0, 100, 30])),
+        frames: vec![(0, [50, 0, 100, 30])],
     };
     let first = add(&mut db, &form, &Wording::default()).unwrap().unwrap();
     let image = first.media[0].clone();
     form.images = RecordImages::Tree(first.media);
     form.event = RecordEvent::New(EventType::BAPTISM);
     form.page = "page 3, record no. 3".to_owned();
-    form.frame = Some((0, [0, 40, 50, 60]));
+    form.frames = vec![(0, [0, 40, 50, 60])];
     let second = add(&mut db, &form, &Wording::default()).unwrap().unwrap();
     let frame = |db: &DbGeneric, record: &str| {
         let document = Document::build(db, &MediaPaths::of(db), &image).unwrap();
@@ -717,6 +717,95 @@ fn two_records_of_one_person() {
     save_region(&mut db, &person, &image, Some(index), Some(wider), None).unwrap();
     assert_eq!(frame(&db, &second.citation), (index, wider));
     assert_eq!(frame(&db, &first.citation).1, [50, 0, 100, 30]);
+}
+
+/// A record over two images has a frame on each: framing the second one leaves the first, before the record is saved and after.
+#[gpui::test]
+async fn a_record_is_framed_on_each_of_its_images(cx: &mut TestAppContext) {
+    let dir = TempDir::new("two-frames");
+    let files = [("one.png", 200), ("two.png", 210)].map(|(n, w)| image_file(&dir, n, w));
+    let mut wedding = None;
+    let (workspace, mut cx) = open(cx, &dir, |db| {
+        // A wedding both spouses are in, as the record of a union.
+        let family = db.iter_families().filter_map(Result::ok).find_map(|f| {
+            let spouse = f.father_handle.clone()?;
+            f.mother_handle.as_ref()?;
+            let (event, _) = saga_usecases::record_form::events_of(db, &spouse)
+                .into_iter()
+                .find(|(_, of)| of.as_ref() == f.handle.as_ref())?;
+            Some((spouse, event.handle?))
+        });
+        wedding = family;
+    })
+    .await;
+    let (spouse, event) = wedding.expect("a union with an event");
+    let (first, second) = ([50, 60, 100, 95], [0, 5, 45, 25]);
+    let add = |frames: &[(usize, [i32; 4])], cx: &mut VisualTestContext| {
+        workspace.update_in(cx, |ws, window, cx| {
+            ws.add_record(&spouse, &event, window, cx)
+        });
+        cx.run_until_parked();
+        let view = screen(&workspace, cx);
+        view.update_in(cx, |v, window, cx| {
+            v.choose_files(files.to_vec(), window, cx);
+            v.type_fields(
+                Some("Register of Valbrune"),
+                "views 5 and 6",
+                "8",
+                window,
+                cx,
+            );
+        });
+        let picture = view.read_with(cx, |v, _| v.picture.clone());
+        for (index, rect) in frames {
+            click(["add-record-view-0", "add-record-view-1"][*index], cx);
+            if !picture.read_with(cx, |p, _| p.is_framing()) {
+                click("add-record-frame", cx);
+            }
+            picture.update(cx, |p, cx| {
+                assert_eq!(p.index(), *index);
+                p.stop_framing(cx);
+                cx.emit(PictureEvent::Framed(*index, *rect));
+            });
+            cx.run_until_parked();
+        }
+        click("add-record-save", cx);
+        with_db(&workspace, cx, |db| citations(db, &event).pop().unwrap())
+    };
+    let framed = |record: &Citation, cx: &VisualTestContext| {
+        with_db(&workspace, cx, |db| {
+            let record = db.get_citation_from_handle(record.handle.as_ref().unwrap());
+            let record = record.unwrap();
+            let images: Vec<_> = record
+                .media_list
+                .iter()
+                .map(|r| r.r#ref.clone().unwrap())
+                .collect();
+            let shown = images.iter().map(|image| {
+                let document = Document::build(db, &MediaPaths::of(db), image).unwrap();
+                let at = document.records().next().unwrap().0;
+                document.frames_of(at)
+            });
+            (images.clone(), shown.collect::<Vec<_>>())
+        })
+    };
+
+    let record = add(&[(0, first), (1, second)], &mut cx);
+    assert_eq!(framed(&record, &cx).1, [vec![first], vec![second]]);
+    click("record-toast-undo", &mut cx);
+
+    // Only the first one is framed: the second one is, later, from its card beside the image.
+    let record = add(&[(0, first)], &mut cx);
+    let (images, frames) = framed(&record, &cx);
+    assert_eq!(frames, [vec![first], vec![]]);
+    viewer(&workspace, &images[0], &mut cx);
+    click("document-part-0-1", &mut cx);
+    let view = workspace.read_with(&cx, |ws, _| ws.document().cloned().unwrap());
+    view.read_with(&cx, |v, _| assert_eq!(v.document.handle, images[1]));
+    click("document-record-frame-0", &mut cx);
+    view.update(&mut cx, |v, cx| v.drag_percent((0, 5), (45, 25), cx));
+    cx.run_until_parked();
+    assert_eq!(framed(&record, &cx).1, [vec![first], vec![second]]);
 }
 
 /// An image put by mistake on the source that names someone else's tree: that source is not a record of the image, does not take the frame, and the image is taken off it in one click.
