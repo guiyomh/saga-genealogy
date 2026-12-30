@@ -8,6 +8,7 @@
 //! - "Find duplicate records", a Saga addition (`saga_calc::tool::duplicaterecords`): the citations that are surely one record, those to check and those of a view without a number, side by side, each with a tick box; Merge merges those ticked in one undoable transaction;
 //! - "Duplicate media", a Saga addition, in `crate::tools::view::duplicate_media_screen`;
 //! - "Compare with another tree", a Saga addition, in `crate::tools::view::compare_screen`;
+//! - "Import a trace", a Saga addition, in `crate::tools::view::trace_screen`;
 //! - "Link the browser", a Saga addition, in `crate::tools::browser` and `crate::tools::view::browser_screen`;
 //! - "Normalise sources from web links", a Saga addition (`saga_calc::tool::normalizesources`): the preview of what a run creates, changes and removes, repository by repository and register by register, each with a tick box; Apply writes what is ticked in one undoable transaction;
 //! - "Correct the names", a Saga addition (`saga_calc::tool::normalizenames`): how to write the surnames and the given names, then each writing that changes with what it becomes, with a tick box; Apply writes what is ticked in one undoable transaction;
@@ -22,13 +23,12 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 
 use gpui::{
-    App, ClickEvent, ClipboardItem, Context, EventEmitter, FontWeight, PathPromptOptions, Role,
-    SharedString, UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
+    App, ClickEvent, ClipboardItem, Context, EventEmitter, FontWeight, Role, SharedString,
+    UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use saga_calc::tool::check::{Checked, Finding};
 use saga_calc::tool::duplicaterecords::{self, GroupKind};
 use saga_calc::tool::findloop::LoopRow;
-use saga_calc::tool::geneanet::{Action, Place};
 use saga_calc::tool::normalizenames::{self as names, Case, Part};
 use saga_calc::tool::normalizeplaces::{self as places, Collected, NodeKind, Resolution};
 use saga_calc::tool::verify::VerifyOptions;
@@ -46,7 +46,6 @@ use crate::tools::components::parts::row;
 use crate::tools::components::progress::history_progress;
 use crate::tools::lookup::{LookupMaker, wikidata_maker};
 use crate::tools::model::duplicate_media::{Done as MediaDone, DuplicateMediaModel};
-use crate::tools::model::geneanet::{GeneanetModel, GeneanetRow};
 use crate::tools::model::names::NamesModel;
 use crate::tools::model::places::{
     PlacesModel, PlacesRow, PlacesTab, lookup_progress, places_options,
@@ -61,6 +60,7 @@ use crate::tools::repair;
 use crate::tools::steps::ToolRequest;
 use crate::tools::view::browser_state::BrowserState;
 use crate::tools::view::compare_screen::CompareState;
+use crate::tools::view::trace_screen::TraceState;
 use crate::ui::checkbox::checkbox;
 use crate::ui::form::{button, chip, label};
 use crate::ui::text::muted;
@@ -72,7 +72,6 @@ mod check_screen;
 pub(crate) mod compare_screen;
 mod duplicate_media_screen;
 mod files_screen;
-mod geneanet_screen;
 mod history_screen;
 mod names_screen;
 mod overview;
@@ -80,6 +79,7 @@ mod places_screen;
 mod records_screen;
 pub(crate) mod runner;
 mod sources_screen;
+pub(crate) mod trace_screen;
 mod transcriptions_screen;
 mod unused_screen;
 mod verify_screen;
@@ -195,9 +195,8 @@ pub struct ToolsView {
     pub duplicate_media: Option<DuplicateMediaModel>,
     pub media_done: Option<MediaDone>,
     media_search: usize,
-    /// The file of "Add the images from Geneanet".
-    pub geneanet: Option<GeneanetModel>,
-    geneanet_scroll: UniformListScrollHandle,
+    /// "Import a trace".
+    pub trace: TraceState,
     /// "Link the browser".
     pub browser: BrowserState,
     /// "Compare with another tree".
@@ -271,8 +270,7 @@ impl ToolsView {
             duplicate_media: None,
             media_done: None,
             media_search: 0,
-            geneanet: None,
-            geneanet_scroll: UniformListScrollHandle::new(),
+            trace: TraceState::new(window, cx),
             browser: BrowserState::new(window, cx),
             compare: CompareState::new(window, cx),
             normalize: None,
@@ -316,7 +314,7 @@ impl ToolsView {
         self.duplicate_media = None;
         self.media_done = None;
         self.media_search += 1;
-        self.geneanet = None;
+        self.trace.reset();
         self.browser.reset();
         self.compare.reset();
         self.normalize = None;
@@ -576,18 +574,6 @@ pub(crate) struct TreeInfo {
     pub(crate) path: PathBuf,
 }
 
-/// "Jean Durand (1872–1939)", with the years that are known.
-fn with_years(name: String, (birth, death): (i64, i64)) -> String {
-    let year = |year: i64| match year {
-        0 => String::new(),
-        year => year.to_string(),
-    };
-    match (birth, death) {
-        (0, 0) => name,
-        _ => format!("{name} ({}–{})", year(birth), year(death)),
-    }
-}
-
 /// The button that looks for the problems, and changes nothing.
 fn verify_button(
     msgid: &str,
@@ -619,7 +605,7 @@ impl Render for ToolsView {
                 ToolId::RemoveUnused => self.render_unused(info, cx),
                 ToolId::NormalizeNames => self.render_names(info, cx),
                 ToolId::NormalizeSources => self.render_normalize(info, cx),
-                ToolId::Geneanet => self.render_geneanet(info, cx),
+                ToolId::Trace => self.render_trace(info, window, cx),
                 ToolId::History => self.render_history(cx),
                 ToolId::Transcriptions => self.render_transcriptions(info, cx),
                 ToolId::Files => self.render_files(info, cx),

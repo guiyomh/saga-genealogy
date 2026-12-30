@@ -1,7 +1,7 @@
 //! The parts the screens of the tools are drawn with: cards, titles, banners, small buttons, the header of a table.
 
 use gpui::prelude::*;
-use gpui::{FontWeight, SharedString, div, px, rgb};
+use gpui::{FontWeight, Role, SharedString, div, px, rgb};
 use saga_calc::tool::check::Checked;
 
 use crate::i18n::tr;
@@ -9,6 +9,9 @@ use crate::tools::repair;
 pub(crate) use crate::ui::form::small_button as small;
 use crate::ui::text::muted;
 use crate::ui::{fonts, theme};
+
+/// The colour of what the user should look at.
+pub(crate) const WARNING: u32 = 0x9a3412;
 
 pub(crate) fn card(id: impl Into<SharedString>) -> gpui::Stateful<gpui::Div> {
     let id = id.into();
@@ -158,4 +161,60 @@ pub(crate) fn id_text(text: String) -> gpui::Div {
         .text_size(px(12.))
         .text_color(rgb(theme::MUTED))
         .child(text)
+}
+
+/// One of the answers to a question, with what is said under it, and what the user should look at.
+pub(crate) fn radio(
+    id: impl Into<SharedString>,
+    text: String,
+    under: Vec<String>,
+    warning: String,
+    on: bool,
+) -> gpui::Stateful<gpui::Div> {
+    let id = id.into();
+    let selector = id.to_string();
+    let ring = if on { theme::ACCENT } else { 0xb9c2bd };
+    let said = |text: &&String| !text.is_empty();
+    let all: Vec<&str> = std::iter::once(&text)
+        .chain(&under)
+        .chain([&warning])
+        .filter(said)
+        .map(String::as_str)
+        .collect();
+    let label = all.join(". ");
+    div()
+        .id(gpui::ElementId::Name(id))
+        .debug_selector(move || selector.clone())
+        .role(Role::RadioButton)
+        .aria_selected(on)
+        .aria_label(label)
+        .flex()
+        .items_start()
+        .gap_3()
+        .max_w_full()
+        .cursor_pointer()
+        .child(
+            div()
+                .mt(px(2.))
+                .size(px(18.))
+                .flex_none()
+                .flex()
+                .items_center()
+                .justify_center()
+                .rounded_full()
+                .border_1()
+                .border_color(rgb(ring))
+                .when(on, |d| {
+                    d.child(div().size(px(9.)).rounded_full().bg(rgb(theme::ACCENT)))
+                }),
+        )
+        .child(
+            div()
+                .min_w_0()
+                .child(div().text_size(px(15.)).child(text))
+                .children(under.into_iter().filter(|text| !text.is_empty()).map(muted))
+                .when(!warning.is_empty(), |d| {
+                    d.child(muted(warning).text_color(rgb(WARNING)))
+                }),
+        )
 }

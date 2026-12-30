@@ -122,11 +122,13 @@ fn fanchart_drawing_matches_gramps() {
                 calls.len()
             ));
         }
-        // Saga's drawing: one size per generation, at most the theme's.
+        // Saga's drawing: a text for each wedge, at most of the theme's size.
         let chart = fanchart::chart(&fan, &opts.menu, None);
-        let sizes = saga_chart::fan::ring_sizes(&chart, &theme, 20.0);
-        if sizes.len() != fan.max_generations || sizes.iter().any(|s| *s > theme.typography.name.1)
-        {
+        let sizes: Vec<f32> = saga_chart::fan::text_layouts(&chart, &theme, 20.0)
+            .into_iter()
+            .map(|(_, size)| size)
+            .collect();
+        if sizes.len() != chart.wedges.len() || sizes.iter().any(|s| *s > theme.typography.name.1) {
             failures.push(format!("{name}: text sizes {sizes:?}"));
         }
         let scene = saga_chart::fan::render(&chart, &theme, 20.0);

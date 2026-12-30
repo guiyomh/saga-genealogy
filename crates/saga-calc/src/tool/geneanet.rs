@@ -1,6 +1,6 @@
-//! "Add the images from Geneanet": the people and the images that Saga's browser extension (`extension/geneanet/`) recorded from a tree on Geneanet, a Saga addition (`port/notes.md`, M9).
+//! "Import a trace": the people and the images that Saga's browser extension (`extension/geneanet/`) recorded from a tree on Geneanet, a Saga addition (`port/notes.md`, M9).
 //!
-//! Geneanet's GEDCOM export names one image per person at most, and its export of images does not say who is on which. The extension writes a tar archive: `geneanet.json`, which says so, and the images. [`Recording::read`] reads it; [`plan`] finds each person in the tree and says where each image would go, and writes nothing. `saga_usecases::geneanet` adds the images chosen.
+//! Geneanet's GEDCOM export names one image per person at most, and its export of images does not say who is on which. The extension writes a tar archive: `geneanet.json`, which says so, and the images. [`Recording::read`] reads it; [`plan`] finds each person in the tree and says where each image would go, and writes nothing. `saga_usecases::trace` adds what the user chose.
 
 use std::collections::{HashMap, HashSet};
 use std::ops::Range;
@@ -83,6 +83,16 @@ pub struct SeenPerson {
 impl SeenPerson {
     pub fn name(&self) -> String {
         format!("{} {}", self.given, self.surname).trim().to_owned()
+    }
+
+    /// The image that shows them best: their portrait, else a photo, else a record.
+    pub fn main_image(&self) -> Option<&SeenImage> {
+        let is_portrait = |image: &SeenImage| {
+            let at = self.portrait.as_deref();
+            at.is_some_and(|at| same_image(at, &image.url))
+        };
+        let images = self.images.iter().filter(|image| image.file.is_some());
+        images.min_by_key(|image| (!is_portrait(image), image.record))
     }
 }
 
@@ -200,6 +210,12 @@ impl Recording {
             files,
             checksums,
         })
+    }
+
+    /// Whether it says what the pages do of the people: an extension older than 0.2.0 kept only the images.
+    pub fn has_facts(&self) -> bool {
+        let people = list(&self.about["people"]);
+        people.iter().all(|person| person["events"].is_array())
     }
 
     /// Whether the user asked for the relatives of the person too.
@@ -623,7 +639,22 @@ pub fn images_there(db: &dyn ReadDb, recording: &Recording, person: &Handle) -> 
     seen.images.iter().filter(is_there).count()
 }
 
-/// Find the people of a recording in the tree, and where their images go. The people without images are left out.
+/// Where the images of people of a recording go: each is given by their rank in it and by who they are in the tree.
+pub fn images_of(
+    db: &dyn ReadDb,
+    recording: &Recording,
+    people: &[(usize, Handle)],
+) -> Vec<Vec<PlannedImage>> {
+    let known = Known::of(db);
+    let of = |(seen, person): &(usize, Handle)| {
+        let seen = recording.people.get(*seen)?;
+        let person = db.get_person_from_handle(person).ok()?;
+        Some(planned(db, recording, seen, &person, &known))
+    };
+    people.iter().map(|p| of(p).unwrap_or_default()).collect()
+}
+
+/// Find the people of a recording in the tree, and where their images go.
 pub fn plan(db: &dyn ReadDb, recording: &Recording) -> Vec<PlannedPerson> {
     let known = Known::of(db);
     let wanted: HashSet<String> = recording.people.iter().map(|p| key(&p.name())).collect();
@@ -642,7 +673,6 @@ pub fn plan(db: &dyn ReadDb, recording: &Recording) -> Vec<PlannedPerson> {
         .people
         .iter()
         .enumerate()
-        .filter(|(_, seen)| !seen.images.is_empty())
         .map(|(index, seen)| {
             let people = by_name.get(&key(&seen.name())).unwrap_or(&none);
             let mut possible: Vec<(usize, &Person)> = people

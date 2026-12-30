@@ -184,17 +184,21 @@ Saga reads the pages written in French and in English. In another language, a pe
 
 The extension waits 1 to 5 seconds between two images and stops at the first refusal. Geneanet's terms forbid automatic tools and mass download: your account could be closed. Take few people at a time. The image of a record may show its first page only: check the records that have several.
 
-**The trace in Saga, for the images of people you have already**
+**Import the trace into Saga**
 
-1. Open **Tools**, then **Add the images from Geneanet**, and click **Choose the file…**.
-2. Check the people found. When several have the same name, say who it is.
-3. Untick what you do not want, then click **Add**.
+1. Open **Tools**, then **Import a trace**, and click **Choose the file…**.
+2. Answer for the people who wait, at the top. Saga offers those of your tree who look like them, says why, and shows in orange what differs: a wife may be in your tree under another name. Say **It is…**, **Choose someone else in my tree…** (search by name, year or ID), **Create their record** or **Add nothing**.
+3. Under **Create their record**, untick what you do not want. Their parents, spouse and children already in your tree are linked to them; tick the others to create their records too. Without the record of the spouse, the marriage is noted without their name. A warning tells you when someone very close is already in your tree.
+4. Check the people Saga recognised, further down. **Change…** corrects a mistake.
+5. Click **Add to my tree**. Nothing is written before, and **Undo** takes the whole addition back at once.
 
-A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. **Undo** takes the whole addition back.
+**Create the one who looks like nobody**, at the top (or **Create the…** when there are several), answers for all those people at once. Those left without an answer are put aside: open the same trace later to go on.
 
-**In Saga, for the people and what is said of them**
+A record goes to the source of its birth, marriage or death, a photograph to the person. An image already in the tree is not added twice. Saga leaves unticked what you should check: a record that has another image already, or whose year is not the one in your tree. A trace recorded by an old version of the extension gives the images only.
 
-Open **Tools**, then **Compare with another tree**, and choose the same file. Saga shows what Geneanet says more and the people you do not have. On Geneanet, also click a person you have already: Saga links the others from them. The rest is in [Compare with another tree](compare.md).
+**Complete the records you have already**
+
+Open **Tools**, then **Compare with another tree**, and choose the same file: Saga shows what the online tree says more than yours. The rest is in [Compare with another tree](compare.md).
 
 ## Add your photographs and documents
 

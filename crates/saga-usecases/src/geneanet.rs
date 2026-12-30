@@ -1,6 +1,6 @@
-//! Adding the images that Saga's browser extension recorded from a tree on Geneanet: a Saga addition (`port/notes.md`, M9).
+//! The images that Saga's browser extension recorded, added to people of the tree: a Saga addition (`port/notes.md`, M9), used by `crate::trace`.
 //!
-//! `saga_calc::tool::geneanet` reads the recording and says where each image would go; [`add`] writes the ones the user chose, in one transaction. No request is made to Geneanet.
+//! `saga_calc::tool::geneanet` reads the recording and says where each image would go; [`prepare`] and [`Written::add`] write the ones the user chose. No request is made to the site.
 
 use std::collections::HashMap;
 
@@ -9,6 +9,7 @@ use saga_calc::tool::geneanet::{
     Action, Place, PlannedImage, ReadError, Recording, SeenImage, SeenPerson,
 };
 use saga_db::generic::DbGeneric;
+use saga_db::txn::DbTxn;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::baseobj::Handle;
 use saga_model::datebase::DateBase;
@@ -20,12 +21,12 @@ use saga_model::tagbase::TagBase;
 use crate::edit::SaveError;
 use crate::i18n::tr;
 use crate::media::{MediaPaths, media_for_file};
-use crate::media_files::{with_files, write_aside};
+use crate::media_files::write_aside;
 use crate::record_image;
 
 /// An image to add: whose it is in the recording, who they are in the tree, and where it goes.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Choice {
+pub(crate) struct Choice {
     /// The person's rank in [`Recording::people`].
     pub seen: usize,
     pub person: Handle,
@@ -33,9 +34,9 @@ pub struct Choice {
 }
 
 /// Why a recording cannot be read, for the user.
-pub fn unreadable(error: ReadError) -> String {
+pub(crate) fn unreadable(error: ReadError) -> String {
     tr(match error {
-        ReadError::NotARecording => "This is not a file of Saga's Geneanet extension.",
+        ReadError::NotARecording => "This is not a trace of Saga's browser extension.",
         ReadError::Damaged => {
             "The file is damaged or incomplete: save it again from the extension."
         }
@@ -43,7 +44,7 @@ pub fn unreadable(error: ReadError) -> String {
     })
 }
 
-/// The title of an image: the one it has on Geneanet, with the person's name when it is a record's ("Acte de naissance, Jean Durand"), or their name alone.
+/// The title of an image: the one it has on the site, with the person's name when it is a record's ("Acte de naissance, Jean Durand"), or their name alone.
 fn title(seen: &SeenPerson, image: &SeenImage) -> String {
     match (image.title.as_str(), image.record) {
         ("", _) => seen.name(),
@@ -108,13 +109,15 @@ fn refer(owner: &mut impl MediaBase, media: &Handle) -> bool {
     true
 }
 
-/// Add the images chosen: their files in the media folder, their media objects, those of records with the tag "Record", and the references, in one transaction. An image on several people is one media object. The number of images added, and the transaction's name; `None` when nothing was to add.
-pub fn add(
-    db: &mut DbGeneric,
-    recording: &Recording,
-    choices: &[Choice],
-) -> Result<Option<(usize, String)>, SaveError> {
-    let paths = MediaPaths::of(db);
+/// The images chosen, their files written aside, before the transaction that adds them.
+pub(crate) struct Written<'a>(Vec<(&'a Choice, &'a SeenImage, Media)>);
+
+/// Write aside the files of the images chosen.
+pub(crate) fn prepare<'a>(
+    paths: &MediaPaths,
+    recording: &'a Recording,
+    choices: &'a [Choice],
+) -> Result<Written<'a>, SaveError> {
     let mut written: Vec<(&Choice, &SeenImage, Media)> = Vec::new();
     for choice in choices.iter().filter(|c| c.image.is_open()) {
         let Some(seen) = recording.people.get(choice.seen) else {
@@ -127,18 +130,26 @@ pub fn add(
         let same = written.iter().find(|(_, other, _)| other.id == image.id);
         let media = match same.map(|(.., media)| media.clone()) {
             Some(media) => Some(media),
-            None => write(&paths, recording, seen, image)?,
+            None => write(paths, recording, seen, image)?,
         };
         written.extend(media.map(|media| (choice, image, media)));
     }
-    if written.is_empty() {
-        return Ok(None);
+    Ok(Written(written))
+}
+
+impl Written<'_> {
+    pub(crate) fn count(&self) -> usize {
+        self.0.len()
     }
-    let count = written.len();
-    let msg = tr("Add the images from Geneanet (%d)").replace("%d", &count.to_string());
-    with_files(db, &msg, |db, trans| {
+
+    /// Add them: their media objects, those of records with the tag "Record", and the references. An image on several people is one media object. The media objects, by the checksum of their file.
+    pub(crate) fn add(
+        self,
+        db: &mut DbGeneric,
+        trans: &mut DbTxn,
+    ) -> Result<HashMap<String, Handle>, SaveError> {
         let mut done: HashMap<String, Handle> = HashMap::new();
-        for (choice, image, mut media) in written {
+        for (choice, image, mut media) in self.0 {
             let tag = if image.record {
                 record_image::ensure_record_tag(db, trans)?
             } else {
@@ -187,6 +198,6 @@ pub fn add(
                 }
             }
         }
-        Ok(Some((count, msg.clone())))
-    })
+        Ok(done)
+    }
 }

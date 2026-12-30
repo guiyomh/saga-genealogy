@@ -18,7 +18,7 @@ use crate::tools::compare::{
     CompareModel, CompareSource, CompareTab, Reply, alike_label, category_label, field_label,
     relation_label, tab_label, years_label,
 };
-use crate::tools::components::parts::{banner, card, small};
+use crate::tools::components::parts::{WARNING, banner, card, small};
 use crate::tools::model::ToolId;
 use crate::tools::steps::ToolRequest;
 use crate::tools::view::{ToolsEvent, ToolsView, TreeInfo};
@@ -31,7 +31,6 @@ use crate::ui::{fonts, theme};
 /// The height of a person in the list.
 const PERSON: f32 = 52.;
 /// What the user should look at before ticking.
-pub(crate) const WARNING: u32 = 0x9a3412;
 pub(crate) const RULE: u32 = 0xeef0ed;
 
 /// The state of the tool.

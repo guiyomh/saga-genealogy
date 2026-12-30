@@ -27,7 +27,7 @@ const SAME_YEAR: i32 = 2;
 
 /// How close two names are.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
-enum Names {
+pub(super) enum Names {
     Other,
     /// The same first given name, and surnames written nearly the same: "Lamber" and "Lambert". It tells nothing alone, only of two people who have the same place beside someone known.
     Alike,
@@ -38,8 +38,8 @@ enum Names {
 
 /// A date, for comparing: whole or not, and whether it is only about right.
 #[derive(Debug, Clone, Copy)]
-struct Day {
-    ymd: (i64, i64, i64),
+pub(super) struct Day {
+    pub ymd: (i64, i64, i64),
     loose: bool,
 }
 
@@ -56,9 +56,11 @@ pub(super) struct Facts {
     short: HashSet<String>,
     /// The first given name, and the surname.
     spelled: Vec<(String, String)>,
-    gender: Gender,
-    birth: Option<Day>,
-    death: Option<Day>,
+    /// Every given name.
+    given: HashSet<String>,
+    pub gender: Gender,
+    pub birth: Option<Day>,
+    pub death: Option<Day>,
     pub father: Option<Handle>,
     pub mother: Option<Handle>,
     pub spouses: Vec<Handle>,
@@ -90,6 +92,8 @@ fn facts(db: &dyn ReadDb, person: &Person) -> Facts {
         ..Facts::default()
     };
     for name in names(person) {
+        let all = name.first_name.split([' ', '-']).map(key);
+        facts.given.extend(all.filter(|given| !given.is_empty()));
         let given = name
             .first_name
             .split(|c: char| c.is_whitespace() || c == '-')
@@ -157,7 +161,7 @@ pub(super) fn read(db: &dyn ReadDb) -> People {
         .collect()
 }
 
-fn names_agree(one: &Facts, other: &Facts) -> Names {
+pub(super) fn names_agree(one: &Facts, other: &Facts) -> Names {
     if !one.whole.is_disjoint(&other.whole) {
         Names::Same
     } else if !one.short.is_disjoint(&other.short) {
@@ -170,6 +174,11 @@ fn names_agree(one: &Facts, other: &Facts) -> Names {
     } else {
         Names::Other
     }
+}
+
+/// Whether two people share a given name, whatever their surnames.
+pub(super) fn share_a_given_name(one: &Facts, other: &Facts) -> bool {
+    !one.given.is_disjoint(&other.given)
 }
 
 /// Whether two surnames may be one, written by two people: a letter apart, two for a long one, or with one soundex value ("Renaudin" and "Renaudineau").

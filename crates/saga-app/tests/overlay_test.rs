@@ -7,8 +7,9 @@ use std::rc::Rc;
 
 use common::{TempDir, example_saga};
 use gpui::{
-    AppContext, Context, Entity, EventEmitter, IntoElement, Modifiers, ParentElement, Render,
-    Styled, TestAppContext, VisualTestContext, Window, div, prelude::*,
+    AppContext, Context, Entity, EventEmitter, IntoElement, Modifiers, ParentElement, PinchEvent,
+    Render, ScrollDelta, ScrollEvent, Styled, TestAppContext, TouchPhase, VisualTestContext,
+    Window, div, point, prelude::*, px,
 };
 use saga_app::records::editor::frame::{EditorEvent, frame};
 use saga_app::search::model::Kind;
@@ -16,7 +17,7 @@ use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_app::shell::section::Section;
 use saga_app::tree::pedigree::Pedigree;
-use saga_app::tree::tree_view::TreeEvent;
+use saga_app::tree::tree_view::{MAX_ZOOM, MIN_ZOOM, TreeEvent};
 use saga_usecases::edit::EventTarget;
 
 fn init(cx: &mut TestAppContext) {
@@ -1368,6 +1369,83 @@ async fn the_tree_stands_upright(cx: &mut TestAppContext) {
     });
     cx.run_until_parked();
     in_sight(&mut cx);
+}
+
+/// A pinch, or Ctrl and Cmd with the mouse's wheel, zooms the tree and the wheel about the pointer, within the limits of the zoom; two fingers sliding still move the view.
+#[gpui::test]
+async fn the_tree_zooms_where_the_fingers_are(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) = open(cx, "overlay-tree-pinch").await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Tree, cx));
+    cx.run_until_parked();
+    let tree_view = workspace.read_with(&cx, |ws, _| ws.tree_view().clone());
+    let zoom = |cx: &VisualTestContext| tree_view.read_with(cx, |view, _| view.zoom());
+    for (mode, mark) in [("tree-mode-tree", "box-1"), ("tree-mode-wheel", "wedge-1")] {
+        click(&mut cx, mode);
+        tree_view.update(&mut cx, |view, cx| view.reset_view(cx));
+        cx.run_until_parked();
+        let pointer = cx.debug_bounds(mark).unwrap().center();
+        let pinch = |cx: &mut VisualTestContext, delta: f32| {
+            cx.simulate_event(PinchEvent {
+                position: pointer,
+                delta,
+                modifiers: Modifiers::default(),
+                phase: TouchPhase::Moved,
+            });
+            cx.run_until_parked();
+        };
+        let scroll = |cx: &mut VisualTestContext, x: f32, y: f32, platform: bool| {
+            cx.simulate_event(ScrollEvent {
+                position: pointer,
+                delta: ScrollDelta::Pixels(point(px(x), px(y))),
+                modifiers: Modifiers {
+                    platform,
+                    ..Modifiers::default()
+                },
+                ..ScrollEvent::default()
+            });
+            cx.run_until_parked();
+        };
+        // The person under the pointer has not moved.
+        let still = |cx: &mut VisualTestContext| {
+            let off = cx.debug_bounds(mark).unwrap().center() - pointer;
+            assert!(
+                off.x.abs() < px(1.) && off.y.abs() < px(1.),
+                "{mark}: {off:?}"
+            );
+        };
+
+        let before = zoom(&cx);
+        pinch(&mut cx, 0.2);
+        assert!((zoom(&cx) / before - 1.2).abs() < 1e-3);
+        still(&mut cx);
+        pinch(&mut cx, -0.1);
+        assert!((zoom(&cx) / before - 1.08).abs() < 1e-3);
+        still(&mut cx);
+        let pinched = zoom(&cx);
+        scroll(&mut cx, 0., 10., true);
+        assert!(zoom(&cx) > pinched);
+        still(&mut cx);
+
+        for _ in 0..8 {
+            pinch(&mut cx, 0.5);
+        }
+        assert_eq!(zoom(&cx), MAX_ZOOM);
+        still(&mut cx);
+        for _ in 0..8 {
+            pinch(&mut cx, -0.5);
+        }
+        assert_eq!(zoom(&cx), MIN_ZOOM);
+        still(&mut cx);
+
+        // Without a key, the same zoom, elsewhere.
+        scroll(&mut cx, 30., -20., false);
+        assert_eq!(zoom(&cx), MIN_ZOOM);
+        let off = cx.debug_bounds(mark).unwrap().center() - pointer;
+        assert!(
+            (off.x - px(30.)).abs() < px(1.) && (off.y + px(20.)).abs() < px(1.),
+            "{mark}: {off:?}"
+        );
+    }
 }
 
 /// The wheel: a click on a wedge previews its person, a double click centres on them, a right click opens the menu, and Print opens the fan chart with the same shape.
