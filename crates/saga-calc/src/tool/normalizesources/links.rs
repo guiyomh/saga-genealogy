@@ -105,9 +105,17 @@ const SHARED_HOSTS: &[&str] = &["archinoe.net", "archinoe.fr"];
 
 /// The hosts the archives of a department had before the one of the table, by its key, without `www.`: the links of a tree may still have them.
 const FORMER_HOSTS: &[(&str, &str)] = &[
+    ("ad09", "archives.minisite.ariege.inovawork.net"),
     ("ad25", "recherche-archives.doubs.fr"),
+    ("ad42", "loire.fr"),
+    ("ad45", "consultation.archives-loiret.fr"),
+    ("ad49", "archives49.fr"),
     ("ad53", "chercher-archives.lamayenne.fr"),
+    ("ad54", "archivesenligne.archives.cg54.fr"),
+    ("ad54", "archivesenligne.meurthe-et-moselle.fr"),
     ("ad63", "archivesdepartementales.puydedome.fr"),
+    ("ad67", "archives.bas-rhin.fr"),
+    ("ad82", "archives82.fr"),
 ];
 
 /// A host without its `www.`: the archives of the departments answer with and without it.
