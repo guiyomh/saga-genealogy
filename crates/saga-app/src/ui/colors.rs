@@ -25,3 +25,6 @@ pub fn parse_color(text: &str) -> Option<u32> {
     };
     Some((channel(0, width)? << 16) | (channel(1, width)? << 8) | channel(2, width)?)
 }
+/// The border and the ground of a zone where a photo is dropped.
+pub(crate) const ZONE_BORDER: u32 = 0x9fb8b2;
+pub(crate) const ZONE: u32 = 0xe8f1ef;

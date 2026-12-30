@@ -12,13 +12,13 @@ use crate::person::person_editor::{BIRTH, DEATH, PersonEditor};
 use crate::records::form_page::FormPage;
 use crate::records::form_page::blocks::{render_block, render_note};
 use crate::records::form_page::parts::{
-    action, column, field, folded_title, hint, row, small_field, wrap,
+    NARROW, action, column, field, folded_title, hint, row, small_field, wrap,
 };
 use crate::ui::form::{chip, value};
 use crate::ui::text::title_of_size;
 
 impl PersonEditor {
-    fn render_civil_status(&self, cx: &mut Context<Self>) -> AnyElement {
+    fn render_civil_status(&self, stacked: bool, cx: &mut Context<Self>) -> AnyElement {
         let genders = [
             (Person::MALE, tr("Man")),
             (Person::FEMALE, tr("Woman")),
@@ -75,8 +75,9 @@ impl PersonEditor {
         } else {
             tr("+ Nickname, other name, title, particle")
         };
-        column()
-            .child(title_of_size(tr("Civil status"), 19., Vec::new()))
+        let fields = column()
+            .flex_1()
+            .min_w_0()
             .child(row(tr("Sex"), wrap().children(genders)))
             .child(row(gramps("Surname"), field(&self.surname, 420.)))
             .child(row(
@@ -100,7 +101,18 @@ impl PersonEditor {
                         cx.notify();
                     },
                 )),
-            ))
+            ));
+        let portrait = div().flex_none().child(self.portrait.clone());
+        let body = div().flex().gap_x_8().gap_y_5();
+        // In a narrow window, the portrait goes over the fields.
+        let body = if stacked {
+            body.flex_col().child(portrait).child(fields.flex_none())
+        } else {
+            body.items_start().child(fields).child(portrait)
+        };
+        column()
+            .child(title_of_size(tr("Civil status"), 19., Vec::new()))
+            .child(body)
             .into_any_element()
     }
 
@@ -207,8 +219,8 @@ impl PersonEditor {
     }
 
     /// The parts of the form, in the order of `crate::person::person_editor`'s section numbers.
-    fn sections(&self, cx: &mut Context<Self>) -> Vec<AnyElement> {
-        let mut parts = vec![self.render_civil_status(cx)];
+    fn sections(&self, stacked: bool, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let mut parts = vec![self.render_civil_status(stacked, cx)];
         parts.extend((0..self.blocks.len()).map(|i| render_block(self, i, cx)));
         parts.push(self.render_notes(cx));
         parts.push(self.render_attributes(cx));
@@ -223,7 +235,15 @@ impl Render for PersonEditor {
             let note = self.date_note(i, cx);
             self.blocks[i].date.update(cx, |date, _| date.note = note);
         }
-        self.render_page(self.sections(cx), window, cx)
+        let stacked = window.viewport_size().width < px(NARROW);
+        self.portrait
+            .update(cx, |portrait, _| portrait.on_the_left = stacked);
+        let page = self.render_page(self.sections(stacked, cx), window, cx);
+        div()
+            .relative()
+            .size_full()
+            .child(page)
+            .children(self.portrait.read(cx).crop.clone())
             .into_any_element()
     }
 }

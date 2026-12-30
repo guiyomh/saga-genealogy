@@ -9,7 +9,7 @@ use saga_model::baseobj::Handle;
 
 use crate::person::history;
 use crate::person::sheet::components::todo::TodoFrame;
-use crate::ui::click::{MouseDownOut, Navigate};
+use crate::ui::click::{DropFiles, MouseDownOut, Navigate};
 use crate::ui::tags::TagMarks;
 
 /// The editing actions of the sheet, when the tree can be changed: open the D7 editor on an event (or a new one), open the person editor.
@@ -34,6 +34,9 @@ pub struct SheetEdit<'a> {
     pub delete: &'a dyn Fn() -> Navigate,
     /// "+ Document": files added to the person's gallery.
     pub add_media: &'a dyn Fn() -> Navigate,
+    /// The photo of someone without one: choose a file, or drop it.
+    pub add_portrait: &'a dyn Fn() -> Navigate,
+    pub drop_portrait: &'a dyn Fn() -> DropFiles,
     /// Whether the menu of "Add…" is open, what opens or closes it, and what closes it on a click outside.
     pub add_open: bool,
     pub toggle_add: &'a dyn Fn() -> Navigate,

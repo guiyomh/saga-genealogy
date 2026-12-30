@@ -73,6 +73,27 @@ impl DocumentView {
                     ),
             )
             .child(div().flex_1())
+            .when(
+                self.writable && self.portrait.as_ref() == Some(&self.document.handle),
+                |d| {
+                    d.child(
+                        Self::tool(
+                            "document-change-portrait",
+                            tr("Change the portrait"),
+                            tr("Change the portrait"),
+                            false,
+                        )
+                        .debug_selector(|| "document-change-portrait".to_owned())
+                        .flex_none()
+                        .border_1()
+                        .border_color(rgb(GROUND_LINE))
+                        .text_size(px(13.))
+                        .on_click(cx.listener(|this, _, _, cx| {
+                            this.leave(DocumentEvent::ChangePortrait, cx)
+                        })),
+                    )
+                },
+            )
             .when(matches!(self.drawing, Some(DrawTarget::Rest(_))), |d| {
                 d.child(
                     div()

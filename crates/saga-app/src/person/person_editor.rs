@@ -6,7 +6,7 @@
 //!
 //! The drawing is in `crate::person::person_editor_view`.
 
-use gpui::{App, Context, Entity, EventEmitter, FocusHandle, ScrollHandle, Window};
+use gpui::{App, AppContext, Context, Entity, EventEmitter, FocusHandle, ScrollHandle, Window};
 use gpui_component::input::{InputEvent, InputState};
 use saga_db::generic::DbGeneric;
 use saga_model::attrbase::AttributeRootBase;
@@ -31,6 +31,9 @@ use saga_usecases::event_form::EventForm;
 use saga_usecases::person_form::{self, PersonForm};
 
 use crate::i18n::{gramps, tr};
+use crate::media::thumbnails::Thumbnails;
+use crate::open_tree::OpenTree;
+use crate::person::portrait::view::PortraitBox;
 use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
     AddBlockImages, Choices, DeathState, EventBlock, EventPage, OpenEvent, OpenNote, blank_event,
@@ -115,6 +118,7 @@ pub struct PersonEditor {
     /// The tree's first-name statistics, for the guess; `None` once the guess no longer applies.
     stats: Option<GenderStats>,
     pub blocks: Vec<EventBlock>,
+    pub portrait: Entity<PortraitBox>,
     pub(crate) choices: Choices,
     pub(crate) attributes: Vec<AttributeRow>,
     pub(crate) notes: Vec<NoteRow>,
@@ -232,6 +236,7 @@ impl PersonEditor {
         mut person: Person,
         people: Vec<(Handle, String)>,
         title: String,
+        pictures: (OpenTree, Thumbnails),
         window: &mut Window,
         cx: &mut Context<Self>,
     ) -> Self {
@@ -293,7 +298,11 @@ impl PersonEditor {
         blocks[BIRTH].open |= added;
         let notes = note_rows(db, person.note_list(), window, cx);
         let focus = cx.focus_handle();
+        let portrait = cx.new(|cx| PortraitBox::new(db, &person, pictures, window, cx));
+        // What it frames is over the page, and its photo is part of what the page changes.
+        cx.observe(&portrait, |_, _, cx| cx.notify()).detach();
         let mut editor = PersonEditor {
+            portrait,
             choices: Choices::new(db, people),
             surname: text_input(window, cx, primary.get_surname(), gramps("Surname")),
             prefix: text_input(window, cx, primary.get_prefix(), tr("de, van…")),
@@ -546,8 +555,10 @@ impl PersonEditor {
     }
 
     /// A media object was deleted from the tree: saving must not refer to it again.
-    pub(crate) fn forget_media(&mut self, media: &str, cx: &App) {
+    pub(crate) fn forget_media(&mut self, media: &str, cx: &mut Context<Self>) {
         let changed = self.is_changed(cx);
+        self.portrait
+            .update(cx, |portrait, cx| portrait.forget_media(media, cx));
         forget_media(&mut self.base.media_list, media);
         for block in &mut self.blocks {
             block.forget_media(media);
@@ -557,6 +568,14 @@ impl PersonEditor {
         }
         if !changed {
             self.opened = self.state(cx);
+        }
+    }
+
+    /// The media the person has now in the tree: a file added on their sheet while the page waited stays.
+    pub(crate) fn refresh_media(&mut self, db: &DbGeneric) {
+        let handle = self.base.handle.as_deref();
+        if let Some(stored) = handle.and_then(|h| db.get_person_from_handle(h).ok()) {
+            self.base.media_list = stored.media_list;
         }
     }
 
@@ -677,6 +696,7 @@ impl PersonEditor {
             person: self.person(cx),
             events,
             notes: self.notes.iter().filter_map(|n| n.form(cx)).collect(),
+            portrait: self.portrait.read(cx).change(),
             wording: crate::tools::model::sources::normalize_wording(),
         }
     }

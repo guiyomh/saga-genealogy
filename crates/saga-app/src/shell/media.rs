@@ -154,15 +154,20 @@ impl Workspace {
             .iter()
             .map(|line| document::thumb(&paths, &self.thumbs, line))
             .collect();
+        let mut portrait = None;
         let context = person.and_then(|h| {
             let p = tree.db.get_person_from_handle(&h).ok()?;
+            portrait = crate::media::record_media::portrait(&tree.db, &p).map(|line| line.handle);
             Some((h, crate::person::card::card(&tree.db, &p).name))
         });
         let writable = !tree.readonly;
         let view =
             cx.new(|cx| DocumentView::new(document, lines, index, thumbs, context, writable, cx));
         let known = transcription::known(&tree.db, &view.read(cx).document.handle);
-        view.update(cx, |view, _| view.known = known);
+        view.update(cx, |view, _| {
+            view.known = known;
+            view.portrait = portrait;
+        });
         cx.subscribe_in(
             &view,
             window,
@@ -322,6 +327,16 @@ impl Workspace {
                     let result =
                         saga_usecases::media::take_off_citation(&mut tree.db, citation, &media);
                     self.saved(result, window, cx);
+                }
+            }
+            DocumentEvent::ChangePortrait => {
+                let person = self
+                    .document
+                    .as_ref()
+                    .and_then(|view| view.read(cx).context_person.clone());
+                if let Some((person, _)) = person {
+                    self.close_document(cx);
+                    self.change_portrait(&person, window, cx);
                 }
             }
             DocumentEvent::TidyTranscriptions => {

@@ -203,6 +203,7 @@ Open **Tools**, then **Compare with another tree**, and choose the same file: Sa
 ## Add your photographs and documents
 
 - **To a person**: on their sheet, under **Photos and records**, click **+ Document**.
+- **As a portrait**: on their sheet, click the square **Photo**, beside the name, or drop an image on it. When the person already has a portrait, a click opens it large, and **Change the portrait** chooses another one. The image of a record is not used as a portrait. To crop the portrait or take it off, see [Edit a person](first-steps.md#edit-a-person).
 - **To a record**: open the citation with **Edit**, then **+ Add an image**. You can add several, and choose the PDF an archive gives: Saga takes the image out of it, and tells you when it finds none. **+ Image**, in the window of an event, does the same.
 - **To a marriage or another union**: on the sheet of either spouse, on the line of the union, click **+ Record**, or the pencil when it has a source already, then **+ Image**. The image appears on both sheets.
 - **To the tree**: in **Media**, click **+ Add files**. You attach them afterwards.

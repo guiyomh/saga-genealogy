@@ -153,8 +153,9 @@ impl Workspace {
             _ if person.handle.is_some() => self.back_label(),
             _ => tr("‹ Back"),
         };
+        let pictures = (Self::open_tree(cx), self.thumbs.clone());
         let entity = cx.new(|cx| {
-            let mut editor = PersonEditor::new(db, person, people, title, window, cx);
+            let mut editor = PersonEditor::new(db, person, people, title, pictures, window, cx);
             editor.another = another;
             editor.back = back_label;
             // Escape and ⌘↵ reach the page as soon as it opens.
@@ -187,6 +188,7 @@ impl Workspace {
         )
         .detach();
         self.follow_images(&entity, window, cx);
+        self.follow_portrait(&entity, window, cx);
         cx.subscribe_in(
             &entity,
             window,
@@ -267,6 +269,7 @@ impl Workspace {
         let Some(tree) = &mut self.tree else {
             return;
         };
+        editor.update(cx, |editor, _| editor.refresh_media(&tree.db));
         let form = editor.read(cx).form(cx);
         let (handle, result) = saga_usecases::person_form::save(&mut tree.db, form);
         if let Err(error) = result {

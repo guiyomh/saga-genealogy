@@ -62,18 +62,9 @@ fn join_pages(records: Vec<RecordMedia>) -> Vec<RecordMedia> {
         .collect()
 }
 
-/// Whether a media object is the image of a record: a citation refers to it.
-fn is_record(db: &dyn ReadDb, media: &str) -> bool {
-    !db.find_backlink_handles(media, Some(&["Citation"]))
-        .is_empty()
-}
-
-/// The photo that stands for a person: their first media, when it is an image, as in Gramps' relationship view (`write_person`); the images of records are passed over, a frame drawn on one does not make it a portrait (a Saga addition).
+/// The photo that stands for a person: the first of those that may ([`saga_calc::portrait::candidates`]), when it is an image, as in Gramps' relationship view (`write_person`).
 pub fn portrait(db: &dyn ReadDb, person: &Person) -> Option<MediaLine> {
-    person
-        .media_list
-        .iter()
-        .filter(|r| r.r#ref.as_deref().is_some_and(|h| !is_record(db, h)))
+    saga_calc::portrait::candidates(db, person)
         .find_map(|r| crate::records::lines::media_line(db, r))
         .filter(crate::records::lines::is_image)
 }
@@ -134,7 +125,9 @@ pub(crate) fn split_media(
     add_union_media(db, families, person, &mut records);
     records.retain_mut(|record| {
         let at = |line: &&MediaLine| line.handle == record.line.handle;
-        if own.iter().any(|line| at(&line)) && !is_record(db, &record.line.handle) {
+        if own.iter().any(|line| at(&line))
+            && !saga_calc::portrait::is_record(db, &record.line.handle)
+        {
             return false;
         }
         // The frame the citation says is the one of its record, else the first of the person's.

@@ -50,6 +50,7 @@ fn form(person: Person, events: Vec<EventForm>) -> PersonForm {
         person,
         events,
         notes: Vec::new(),
+        portrait: None,
         wording: Wording::default(),
     }
 }

@@ -19,6 +19,7 @@ use crate::event_form::{
 };
 use crate::i18n::tr;
 use crate::media_files::with_files;
+use crate::portrait::{self, PortraitChange};
 
 /// The types of a vital event of the form: the first is that of a new one, the others stand for it.
 pub const BIRTH_TYPES: &[i32] = &[EventType::BIRTH];
@@ -32,6 +33,8 @@ pub struct PersonForm {
     pub person: Person,
     pub events: Vec<EventForm>,
     pub notes: Vec<NoteForm>,
+    /// The portrait chosen, framed or taken off; `None` leaves it.
+    pub portrait: Option<PortraitChange>,
     /// The words written in the tree for a link.
     pub wording: Wording,
 }
@@ -74,6 +77,7 @@ pub fn save(db: &mut DbGeneric, form: PersonForm) -> (Option<Handle>, Saved) {
         mut person,
         events,
         notes,
+        portrait,
         wording,
     } = form;
     if let Err(error) = check_person(db, &mut person) {
@@ -87,7 +91,12 @@ pub fn save(db: &mut DbGeneric, form: PersonForm) -> (Option<Handle>, Saved) {
         .into_iter()
         .filter(|form| event_changes(db, form))
         .collect();
-    if known && events.is_empty() && !notes_change(db, &notes) && !differs(db, &person) {
+    if known
+        && portrait.is_none()
+        && events.is_empty()
+        && !notes_change(db, &notes)
+        && !differs(db, &person)
+    {
         return (person.handle, Ok(None));
     }
     let msg = if known {
@@ -108,6 +117,9 @@ pub fn save(db: &mut DbGeneric, form: PersonForm) -> (Option<Handle>, Saved) {
             )?;
         }
         write_notes(db, &mut person.note_list, notes, trans)?;
+        if let Some(change) = portrait {
+            portrait::apply(db, &mut person, &change, trans)?;
+        }
         db.set_birth_death_index(&mut person)?;
         if !known {
             db.add_person(&mut person, trans, true)?;
