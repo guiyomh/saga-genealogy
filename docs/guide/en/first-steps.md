@@ -116,6 +116,8 @@ In the tree, a click shows a preview, a double click centres on the person, and 
 
 The gear opens the **Layout**: there the tree becomes **Vertical**, with the ancestors above and the children below, and you choose what is shown. The **⟲** button shows the whole tree in the window.
 
+To zoom in, spread two fingers on the trackpad, and bring them together to zoom out: the place under the pointer stays where it is. With a mouse, turn the wheel while holding ⌘ (Ctrl on Windows and Linux). Slide two fingers to move around. The same gestures work in the wheel of ancestors.
+
 **Wheel**, beside **Tree**, puts the ancestors in rings around the person. Clicks do the same there as in the tree. The gear then offers a half or a full circle, and the colours: one for each line, one for each generation, or those of men and women. **Print this wheel…** opens the report of the wheel with the same shape.
 
 ![The wheel of ancestors](../images/en/wheel.webp)

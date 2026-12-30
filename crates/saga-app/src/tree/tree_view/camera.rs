@@ -2,8 +2,9 @@
 
 use std::time::{Duration, Instant};
 
-use gpui::{Context, Pixels, Point, Window, point, px};
+use gpui::{Context, PinchEvent, Pixels, Point, ScrollEvent, Window, point, px};
 
+use crate::media::selection;
 use crate::tree::tree_view::{HINT_H, MAX_ZOOM, MIN_ZOOM, Pending, TreeView};
 
 /// The largest zoom that shows the whole tree by itself: the text keeps its size, the wheel's grows a little.
@@ -117,16 +118,44 @@ impl TreeView {
         self.zoom
     }
 
-    /// Zoom in (`factor` > 1) or out, within [`MIN_ZOOM`] and [`MAX_ZOOM`].
+    /// Zoom in (`factor` > 1) or out, about the middle of the surface.
     pub fn zoom_by(&mut self, factor: f32, cx: &mut Context<Self>) {
+        self.zoom_about(factor, self.surface.get().center(), cx);
+    }
+
+    /// Zoom within [`MIN_ZOOM`] and [`MAX_ZOOM`]; what is drawn at `anchor`, a point of the window, stays there.
+    fn zoom_about(&mut self, factor: f32, anchor: Point<Pixels>, cx: &mut Context<Self>) {
         let before = self.zoom;
         self.zoom = (before * factor).clamp(MIN_ZOOM, MAX_ZOOM);
-        // The middle of the surface stays where it is.
-        let size = self.surface.get().size;
-        let centre = point(size.width / 2., size.height / 2.);
+        let anchor = anchor - self.surface.get().origin;
         self.slide = None;
-        self.pan = centre - (centre - self.pan) * (self.zoom / before);
+        // A drag under way would take the view back to where it started.
+        self.drag = None;
+        self.pan = anchor - (anchor - self.pan) * (self.zoom / before);
         cx.notify();
+    }
+
+    /// Two fingers sliding, or the mouse's wheel: move the view, or zoom with Ctrl or Cmd.
+    pub(super) fn scroll(&mut self, event: &ScrollEvent, cx: &mut Context<Self>) {
+        let delta = event.delta.pixel_delta(px(20.));
+        if event.modifiers.platform || event.modifiers.control {
+            if delta.y != px(0.) {
+                let ratio = selection::wheel_ratio(delta.y.into());
+                self.zoom_about(ratio as f32, event.position, cx);
+            }
+        } else {
+            self.slide = None;
+            self.pan += delta;
+            cx.notify();
+        }
+    }
+
+    /// Two fingers spread or brought together on a trackpad.
+    pub(super) fn pinch(&mut self, event: &PinchEvent, cx: &mut Context<Self>) {
+        if event.delta != 0. {
+            let ratio = selection::pinch_ratio(event.delta);
+            self.zoom_about(ratio as f32, event.position, cx);
+        }
     }
 
     /// Show the whole tree.
