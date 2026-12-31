@@ -97,14 +97,14 @@ records = ["Martin, Jean", "Martin, Jean", "Martin, Jean"]
 pairs = ["1 and 2", "1 and 3", "2 and 3"]
 
 [[list]]
-name = "Known, to correct: each person keeps only one other record, the least alike. Here the two Jean, identical, are not proposed together"
+name = "Every pair that reaches the threshold is proposed, the two Jean as well as each of them with Jean Paul"
 records = ["Martin, Jean", "Martin, Jean", "Martin, Jean Paul"]
-pairs = ["1 and 3", "2 and 3"]
+pairs = ["1 and 2", "1 and 3", "2 and 3"]
 
 [[list]]
-name = "Known, to correct: for the same reason, pairs are missing when four records are identical"
+name = "Four identical records give the six pairs"
 records = ["Martin, Jean", "Martin, Jean", "Martin, Jean", "Martin, Jean"]
-pairs = ["1 and 2", "1 and 3", "1 and 4", "2 and 3"]
+pairs = ["1 and 2", "1 and 3", "1 and 4", "2 and 3", "2 and 4", "3 and 4"]
 
 # The places of the tree, and the groups that Saga proposes to unite.
 [[places]]

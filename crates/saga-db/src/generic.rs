@@ -1035,8 +1035,11 @@ impl DbGeneric {
         let written = self.write_transaction(transaction);
         self.tell_watch(change.as_ref(), written.is_ok());
         written?;
-        let msg = transaction.get_description().to_owned();
-        self.undodb.commit(transaction.clone(), &msg);
+        // A transaction that changed no record has nothing to take back: Undo would offer it and do nothing. A batch keeps no record of what it changed.
+        if transaction.batch || !transaction.records.is_empty() {
+            let msg = transaction.get_description().to_owned();
+            self.undodb.commit(transaction.clone(), &msg);
+        }
         self.forget_stale_redo();
         transaction.clear();
         Ok(())

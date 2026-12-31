@@ -2,6 +2,7 @@
 
 mod common;
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use saga_calc::dbread::ReadDb;
@@ -60,7 +61,7 @@ fn find_loop_matches_gramps() {
 }
 
 #[test]
-fn find_duplicates_matches_gramps() {
+fn find_duplicates_finds_all_that_gramps_does() {
     let record = common::fixture("tool_oracle.json");
     let db = common::shared_example_db();
     for run in record["finddupes"].as_array().unwrap() {
@@ -68,26 +69,21 @@ fn find_duplicates_matches_gramps() {
         tool.use_soundex = run["soundex"].as_bool().unwrap();
         tool.find_potentials(run["threshold"].as_f64().unwrap())
             .unwrap();
-        // Python's scores are ints or floats: compare them as floats.
-        let map: Vec<(String, String, f64)> = tool
-            .map
-            .iter()
-            .map(|(p1, (p2, c))| (p1.clone(), p2.clone(), *c))
-            .collect();
-        let expected: Vec<(String, String, f64)> = run["map"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|e| {
-                (
-                    e[0].as_str().unwrap().to_owned(),
-                    e[1].as_str().unwrap().to_owned(),
-                    e[2].as_f64().unwrap(),
-                )
-            })
-            .collect();
-        assert_eq!(map, expected, "{} {}", run["threshold"], run["soundex"]);
-        assert_eq!(json!(tool.list), run["list"]);
+        // Gramps keeps one match only for each person, the one of the lowest score; Saga keeps every pair that reaches the threshold (`docs/specs/doublons.md`). So each pair of Gramps is one of Saga's, with the same score.
+        let mut pairs: HashMap<[&str; 2], f64> = HashMap::new();
+        for (score, one, other) in &tool.pairs {
+            let mut pair = [one.as_str(), other.as_str()];
+            pair.sort_unstable();
+            assert_eq!(pairs.insert(pair, *score), None, "{pair:?} twice");
+        }
+        let expected = run["map"].as_array().unwrap();
+        assert!(!expected.is_empty() && pairs.len() >= expected.len());
+        for e in expected {
+            let mut pair = [e[0].as_str().unwrap(), e[1].as_str().unwrap()];
+            pair.sort_unstable();
+            // Python's scores are ints or floats: compare them as floats.
+            assert_eq!(pairs.get(&pair), e[2].as_f64().as_ref(), "{pair:?}");
+        }
     }
 }
 

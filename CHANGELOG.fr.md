@@ -11,6 +11,13 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Un export ne montre plus le mariage d'une personne vivante et privée.** Avec les deux cases cochées, le mariage et sa date pouvaient rester dans le fichier.
 - **Comparer avec un autre arbre** garde privé ce que l'autre personne a marqué privé. Une date privée qui complète un de vos événements rend cet événement privé ; vous pouvez le rendre public ensuite.
 - **Rétablir n'efface plus ce que vous avez fait depuis.** Si vous modifiez une personne après une annulation, Saga ne propose plus de rétablir ce qui écrirait par-dessus.
+- **Une date comme « 12/03/1850 » est lue le jour d'abord** à l'import d'un fichier GEDCOM : le 12 mars, et non le 3 décembre. Les arbres déjà importés ne changent pas.
+- **Une date du calendrier islamique ou persan** revient telle quelle d'un fichier GEDCOM, au lieu de devenir une date de notre calendrier, à des siècles de là.
+- **La recherche des doublons montre toutes les paires qui se ressemblent assez**, la plus ressemblante en premier. Elle ne gardait pour chacun qu'une seule autre personne, la moins ressemblante, et de vrais doublons pouvaient manquer. La liste peut être plus longue qu'avant.
+- **« Utérin » et « consanguin » ne sont plus inversés** : un demi-frère est consanguin par le père, utérin par la mère.
+- **Réparer l'arbre s'annule**, comme le reste. Saga proposait de l'annuler, et rien ne changeait.
+- **À plusieurs sur un arbre, votre fiche s'enregistre** même si quelqu'un vient d'y supprimer une profession ou un autre évènement. Un message d'erreur refusait tout ce que vous aviez tapé.
+- **Chercher les incohérences signale trop d'enfants**, selon les deux limites de l'outil, qui n'avaient aucun effet.
 
 ## 0.4.0 (décembre 2026)
 

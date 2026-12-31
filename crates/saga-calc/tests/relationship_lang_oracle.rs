@@ -162,11 +162,24 @@ fn none_as_empty(value: &Value) -> Value {
     }
 }
 
+/// The French fixture with "utérin" and "consanguin" the right way round: Gramps swaps them, Saga does not (`docs/specs/parente.md`).
+fn half_siblings_put_right(value: &Value) -> Value {
+    let text = value.to_string();
+    let text = text
+        .replace("consanguin", "\u{0}")
+        .replace("utérin", "consanguin")
+        .replace('\u{0}', "utérin");
+    serde_json::from_str(&text).unwrap()
+}
+
 /// Check the calculator registered under `id` against the fixture.
 fn check(id: &str) {
     let normalized;
     let want = if NONE_AS_EMPTY.contains(&id) {
         normalized = none_as_empty(&record()[id]);
+        &normalized
+    } else if id == "relcalc_fr" {
+        normalized = half_siblings_put_right(&record()[id]);
         &normalized
     } else {
         &record()[id]

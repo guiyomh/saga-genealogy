@@ -15,7 +15,7 @@ use saga_model::person::Person;
 use saga_model::placebase::PlaceBase;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
-use saga_usecases::edit::{SaveError, empty_person};
+use saga_usecases::edit::{SaveError, delete_event, empty_person};
 use saga_usecases::event_form::{
     DetachedMedia, EventForm, NewCitation, NewParticipant, NoteForm, Who, participants, split_name,
 };
@@ -500,4 +500,37 @@ fn an_image_of_a_shared_source_stays_on_the_other_event() {
         (old.source_handle, &old.page)
     );
     assert_ne!(new.saga_id, old.saga_id);
+}
+
+/// A sheet still open when an event it shows is deleted, on the same computer: it is saved, without a link to what is no longer in the tree.
+#[test]
+fn an_event_deleted_meanwhile_leaves_no_broken_link() {
+    let mut db = DbGeneric::new();
+    let person = saved(
+        &mut db,
+        form(
+            named("Jean", "Martin"),
+            vec![
+                event(EventType::OCCUPATION, "1880"),
+                event(EventType::BIRTH, "1850"),
+            ],
+        ),
+    );
+    let gone = person
+        .event_ref_list
+        .iter()
+        .filter_map(|r| r.r#ref.clone())
+        .find(|h| {
+            let event = db.get_event_from_handle(h).unwrap();
+            event.get_type().value() == EventType::OCCUPATION
+        })
+        .unwrap();
+    delete_event(&mut db, &gone).unwrap();
+    let mut sheet = person;
+    sheet.primary_name.set_nick_name("Jeannot".to_owned());
+    let person = saved(&mut db, form(sheet, Vec::new()));
+    assert_eq!(person.primary_name.nick, "Jeannot");
+    assert_eq!(person.event_ref_list.len(), 1);
+    let birth = find_event(&db, &person, BIRTH_TYPES).expect("the birth");
+    assert_ne!(birth.handle, Some(gone));
 }

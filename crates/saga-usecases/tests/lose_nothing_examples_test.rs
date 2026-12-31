@@ -158,7 +158,7 @@ fn gedcom_gives_everyone_back_but_not_everything() {
         assert_eq!(after.private, person.private, "{id}");
         private += usize::from(person.private);
         let after = describe(&back, after.handle.as_ref().unwrap());
-        for key in ["birth", "death", "marriage"] {
+        for key in ["birth", "baptism", "death", "burial", "marriage"] {
             let dates = |about: &Table| -> Vec<String> {
                 let date = |text: &str| text.split(", ").next().unwrap().to_owned();
                 texts(about, key).into_iter().map(date).collect()
@@ -193,17 +193,12 @@ fn gedcom_gives_everyone_back_but_not_everything() {
     assert_eq!(renamed, expected);
     let expected = [
         "24 April 1826/7 (Julian) -> 24 April 1827 (Julian)",
+        "5 February 1916 (Mar25) -> 5 February 1916",
         "estimated from 1800 to 1805 -> from 1800 to 1805",
-        "Rabi`al-Awwal 164 (Islamic) -> March 164",
-        "12 Rabi`al-Awwal 241 (Islamic) -> 12 March 241",
-        "234 (Islamic) -> 234",
-        "213 (Islamic) -> 213",
-        "290 (Islamic) -> 290",
-        "203 (Islamic) -> 203",
         "estimated about 1850 -> about 1850",
     ];
     assert_eq!(redated, expected);
-    // A nickname said twice, an address and an adoption that become events, places whose names have a comma, and dates of the Islamic calendar.
+    // A nickname said twice, an address and an adoption that become events, and places whose names have a comma.
     let expected = [
         r#"I0044, attribute: ["Nickname: Big Louie", "Social Security Number: 123-456-7890", "Description: 10 fingers, 10 toes."] -> ["Social Security Number: 123-456-7890", "Description: 10 fingers, 10 toes."]"#,
         r#"I0044, other_event: [] -> ["Residence: 2 January 2000, 1600 Pennsylvania Ave., Washington DC, District of Columbia, USA"]"#,
@@ -216,8 +211,6 @@ fn gedcom_gives_everyone_back_but_not_everything() {
         r#"I1199, death: [", St. Marys, St, Marys, PA (Death of Swanson, Richard)"] -> [", St, Marys, St, Marys, PA, USA (Death of Swanson, Richard)"]"#,
         r#"I0200, burial: [", St. George, St, George, UT (Burial of Marín, Thomas Willis)"] -> [", St, George, UT, USA (Burial of Marín, Thomas Willis)"]"#,
         r#"I0555, death: ["1771, St. Petersburg, St, Petersburg, FL (Death of Злобин, Col. Joseph)"] -> ["1771, St, FL, USA (Death of Злобин, Col. Joseph)"]"#,
-        r#"I2111, other_event: ["Marriage: 204 (Islamic)"] -> ["Marriage: 204"]"#,
-        r#"I2112, other_event: ["Marriage: 204 (Islamic)"] -> ["Marriage: 204"]"#,
     ];
     assert_eq!(others, expected);
     assert_eq!(private, 1);

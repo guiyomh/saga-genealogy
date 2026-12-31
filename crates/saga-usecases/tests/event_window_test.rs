@@ -84,8 +84,8 @@ fn a_new_event_with_its_source_note_and_witness() {
         None
     );
 
-    // One Undo for each save: the empty one, the role, then the whole event.
-    for _ in 0..3 {
+    // One Undo for each save that wrote something: the role, then the whole event.
+    for _ in 0..2 {
         assert!(db.undo().unwrap());
     }
     assert_eq!(

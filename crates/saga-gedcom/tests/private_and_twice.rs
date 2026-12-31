@@ -15,6 +15,20 @@ fn import(name: &str, lines: &str) -> (DbGeneric, String) {
     (db, outcome.report.expect("a report").errors)
 }
 
+fn export(name: &str, db: &DbGeneric) -> String {
+    let file = std::env::temp_dir().join(format!("saga-{name}-out-{}.ged", std::process::id()));
+    assert!(export_data(db, &file.to_string_lossy()).ok);
+    let text = std::fs::read_to_string(&file).unwrap();
+    std::fs::remove_file(&file).unwrap();
+    text
+}
+
+/// The records of an exported file, without its header and its submitter.
+fn records(text: &str) -> &str {
+    let start = text.find("0 @").unwrap();
+    text[start..].trim_end().strip_suffix("0 TRLR").unwrap()
+}
+
 #[test]
 fn a_private_reference_number_stays_private() {
     let lines = "0 @I1@ INDI\n1 NAME A /B/\n1 REFN 1\n2 TYPE kind\n2 _PRIV Y\n1 REFN 2\n0 @F1@ FAM\n1 HUSB @I1@\n1 REFN 3\n2 _PRIV Y\n1 REFN 4\n";
@@ -72,10 +86,7 @@ fn a_private_nickname_is_not_said_by_the_name() {
     let (db, _) = import("nick", lines);
     let person = db.iter_people().next().unwrap().unwrap();
     assert!(person.attribute_list.len() == 1 && person.attribute_list[0].private);
-    let file = std::env::temp_dir().join(format!("saga-nick-out-{}.ged", std::process::id()));
-    assert!(export_data(&db, &file.to_string_lossy()).ok);
-    let text = std::fs::read_to_string(&file).unwrap();
-    std::fs::remove_file(&file).unwrap();
+    let text = export("nick", &db);
     assert!(!text.contains("NICK Lili"), "{text}");
     assert!(
         text.contains("1 FACT Lili") && text.contains("2 _PRIV Y"),
@@ -128,4 +139,60 @@ fn a_witness_named_twice_is_private_once_marked() {
     let witness = witness.expect("the witness");
     let marks: Vec<bool> = witness.event_ref_list.iter().map(|r| r.private).collect();
     assert_eq!(marks, [true]);
+}
+
+/// A nickname anyone may read, beside a name that is private: it is not hidden with the name.
+#[test]
+fn a_public_nickname_is_not_hidden_with_a_private_name() {
+    let lines = "0 @I1@ INDI\n1 NAME A /B/\n2 _PRIV Y\n1 FACT Lili\n2 TYPE Nickname\n";
+    let (db, _) = import("public-nick", lines);
+    let text = export("public-nick", &db);
+    let (db, _) = import("public-nick-back", records(&text));
+    let person = db.iter_people().next().unwrap().unwrap();
+    assert!(person.primary_name.private && person.primary_name.nick.is_empty());
+    let nicknames: Vec<(&str, bool)> = person
+        .attribute_list
+        .iter()
+        .map(|a| (a.value.as_str(), a.private))
+        .collect();
+    assert_eq!(nicknames, [("Lili", false)], "{text}");
+}
+
+/// The same place name, public under one event and private under the other: two places, whatever comes first.
+#[test]
+fn a_private_place_does_not_hide_a_public_one() {
+    let public = "0 @I1@ INDI\n1 NAME A /B/\n1 BIRT\n2 PLAC Town\n";
+    let private = "0 @I2@ INDI\n1 NAME C /D/\n1 BIRT\n2 PLAC Town\n3 _PRIV Y\n";
+    for lines in [format!("{public}{private}"), format!("{private}{public}")] {
+        let (db, report) = import("place", &lines);
+        let mut places: Vec<bool> = db.iter_places().map(|p| p.unwrap().private).collect();
+        places.sort_unstable();
+        assert_eq!(places, [false, true], "{lines}{report}");
+    }
+}
+
+/// The telephone number of a private address of a repository, with or without the address itself, stays with it.
+#[test]
+fn a_private_telephone_does_not_go_to_a_public_address() {
+    for (lines, street) in [
+        ("1 ADDR 2 Secret Road\n", "2 Secret Road"),
+        ("1 ADDR\n", ""),
+    ] {
+        let lines = format!(
+            "0 @R1@ REPO\n1 NAME Archives\n1 ADDR 1 Public Road\n{lines}2 _PRIV Y\n1 PHON 0102\n"
+        );
+        let (db, _) = import("phone", &lines);
+        let text = export("phone", &db);
+        let (back, report) = import("phone-back", records(&text));
+        for db in [&db, &back] {
+            let repo = db.iter_repositories().next().unwrap().unwrap();
+            let addresses: Vec<(&str, &str, bool)> = repo
+                .address_list
+                .iter()
+                .map(|a| (a.street.as_str(), a.phone.as_str(), a.private))
+                .collect();
+            let expected = [("1 Public Road", "", false), (street, "0102", true)];
+            assert_eq!(addresses, expected, "{text}{report}");
+        }
+    }
 }

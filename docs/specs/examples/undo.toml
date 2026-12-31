@@ -208,12 +208,23 @@ after = [
 undo = "Undo Delete Person (Martin, Jean)"
 
 [[example]]
-name = "Known, to correct: after a repair, Undo offers to take it back, and changes nothing"
+name = "A repair is undone too"
 tree = [
   { name = "Martin, Jean", note = "" },
 ]
 do = ["repair", "undo"]
 after = [
-  { name = "Martin, Jean", note = "Unknown, created to replace a missing note object." },
+  { name = "Martin, Jean", note = "" },
 ]
 redo = "Redo Check Integrity"
+
+[[example]]
+name = "A repair undone, then done again"
+tree = [
+  { name = "Martin, Jean", note = "" },
+]
+do = ["repair", "undo", "redo"]
+after = [
+  { name = "Martin, Jean", note = "Unknown, created to replace a missing note object." },
+]
+undo = "Undo Check Integrity"

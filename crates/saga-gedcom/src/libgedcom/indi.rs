@@ -715,7 +715,13 @@ impl GedcomParser<'_> {
     /// `__person_fact_type`.
     pub fn person_fact_type(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         if let Some(attr) = &state.attr {
-            attr.borrow_mut().r#type = AttributeType::from_string(&line.data.to_str());
+            // The name in the language of Saga, else in English, which its own files are written in.
+            let name = line.data.to_str();
+            let mut kind = AttributeType::from_string(&name);
+            if kind.value() == AttributeType::CUSTOM {
+                kind = AttributeType::from_xml_str(&name);
+            }
+            attr.borrow_mut().r#type = kind;
         }
         Ok(())
     }

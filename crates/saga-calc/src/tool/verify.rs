@@ -2,10 +2,10 @@
 //!
 //! "Verify the Data": the research tool, which checks people and families against the user's limits (ages, spans, orders of events). `Verify.run_the_tool` gives the results, `add_results_cli` the line Gramps prints for one of them; the windows, the list of results and the file of ignored warnings (`VerifyResults`) are left to the interface.
 //!
-//! Gramps keeps `VerifyPerson` and `VerifyFamily` objects in LRU caches; they only memoize what the database holds, so Saga reads every person and family once, before the rules run. Kept from Gramps (`port/notes.md`, M6): `TooManyChildren` never fires (it compares the method `get_gender`, not its value, with a gender), and the checks `if not family` and `mother and father` are always true (the `Verify*` objects are always truthy).
+//! Gramps keeps `VerifyPerson` and `VerifyFamily` objects in LRU caches; they only memoize what the database holds, so Saga reads every person and family once, before the rules run. In Gramps `TooManyChildren` never fires (it compares the method `get_gender`, not its value, with a gender); here it does. Kept from Gramps (`port/notes.md`, M6): the checks `if not family` and `mother and father` are always true (the `Verify*` objects are always truthy).
 
 use saga_model::person::Gender;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use saga_db::DbError;
 use saga_model::baseobj::Handle;
@@ -590,13 +590,14 @@ impl Verify {
         Ok(dates)
     }
 
-    /// `get_n_children`.
+    /// `get_n_children`, each child once, even in two unions.
     fn n_children(&self, person: &VerifyPerson) -> Result<usize, ToolError> {
-        let mut number = 0;
+        let mut children = HashSet::new();
         for family_handle in &person.family_handle_list {
-            number += self.find_family(family_handle)?.child_ref_list.len();
+            let refs = &self.find_family(family_handle)?.child_ref_list;
+            children.extend(refs.iter().filter_map(|r| r.r#ref.clone()));
         }
-        Ok(number)
+        Ok(children.len())
     }
 
     /// `report_itself` of each broken rule `(message, ID, parameters, severity)`, for an object.
@@ -899,8 +900,22 @@ impl Verify {
         if years(age_at_death) > o.oldunm as f64 && p.family_handle_list.is_empty() {
             broken.push(("Old and unmarried", 11, vec![o.oldunm, e], WARNING));
         }
-        // TooManyChildren: never broken in Gramps (see the module header); the count still reads the families.
-        self.n_children(p)?;
+        // TooManyChildren: the children of all the unions. A person of another gender, or of none, has no limit.
+        let limit = match p.gender {
+            Person::MALE => Some(o.mxchilddad),
+            Person::FEMALE => Some(o.mxchildmom),
+            _ => None,
+        };
+        if let Some(limit) = limit
+            && self.n_children(p)? as i64 > limit
+        {
+            broken.push((
+                "Too many children",
+                12,
+                vec![o.mxchilddad, o.mxchildmom],
+                WARNING,
+            ));
+        }
         // Disconnected
         if p.parent_family_handle_list.is_empty() && p.family_handle_list.is_empty() {
             broken.push(("Disconnected individual", 28, vec![], WARNING));

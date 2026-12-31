@@ -5920,8 +5920,8 @@ msgid "This tree is open for reading only: Saga cannot correct it."
 msgstr "Cet arbre est ouvert en lecture seule : Saga ne peut pas le corriger."
 
 #. Saga: "Repair the tree"
-msgid "A copy of the tree is made just before. The undo history of this session is erased."
-msgstr "Une copie de l'arbre est faite juste avant. L'historique d'annulation de cette session est effacé."
+msgid "A copy of the tree is made just before, and Undo takes the correction back."
+msgstr "Une copie de l'arbre est faite juste avant, et Annuler défait la correction."
 
 #. Saga: "Repair the tree"
 msgid "Open the record"

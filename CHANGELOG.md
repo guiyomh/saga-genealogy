@@ -11,6 +11,13 @@ What changes for you from one version to the next, the latest first. The files t
 - **An export no longer shows the wedding of someone living and private.** With both boxes ticked, the wedding and its date could still be in the file.
 - **Compare with another tree** keeps private what the other person marked as private. A private date that completes one of your events makes that event private; you can make it public again.
 - **Redo no longer erases what you did since.** If you change a person after an undo, Saga no longer offers to redo what would write over that change.
+- **A date such as "12/03/1850" is read with the day first** when a GEDCOM file is imported: 12 March, no longer 3 December. The trees already imported do not change.
+- **A date of the Islamic or Persian calendar** comes back as it was from a GEDCOM file, instead of becoming a date of our calendar, centuries away.
+- **The search for duplicates shows every pair that is alike enough**, the most alike first. It kept only one other person for each, the least alike, and real duplicates could be missing. The list may be longer than before.
+- **In French, "utérin" and "consanguin" are no longer swapped**: a half brother is "consanguin" through the father, "utérin" through the mother.
+- **Repairing the tree can be undone**, like everything else. Saga offered to undo it, and nothing changed.
+- **When several people edit a tree, your sheet is saved** even if someone has just deleted an occupation or another event from it. An error message refused all you had typed.
+- **Find inconsistencies reports too many children**, by the two limits of the tool, which had no effect.
 
 ## 0.4.0 (December 2026)
 

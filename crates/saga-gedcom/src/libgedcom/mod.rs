@@ -1,6 +1,7 @@
 //! Port of gramps/plugins/lib/libgedcom.py: the GEDCOM lexer, the first pass and the parser.
 
 mod common;
+pub mod dates;
 pub mod dispatch;
 mod event;
 mod fam;

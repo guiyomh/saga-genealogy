@@ -207,11 +207,12 @@ impl GedcomParser<'_> {
         if self.addr_is_detail
             && let Some(state_place) = state.place.clone()
         {
-            let (sp_title, sp_refs) = {
+            let (sp_title, sp_refs, private) = {
                 let sp = state_place.borrow();
-                (sp.get_title().to_owned(), sp.get_placeref_list().clone())
+                let refs = sp.get_placeref_list().clone();
+                (sp.get_title().to_owned(), refs, Some(sp.private))
             };
-            let mut place = match self.find_place(&sp_title, None, Some(&sp_refs), None)? {
+            let mut place = match self.find_place(&sp_title, None, Some(&sp_refs), private)? {
                 None => {
                     let mut place = state_place.borrow().clone();
                     self.dbase.add_place(&mut place, &mut self.trans, true)?;

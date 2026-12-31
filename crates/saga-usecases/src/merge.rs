@@ -246,7 +246,7 @@ pub fn find_duplicates(
     tool.use_soundex = use_soundex;
     tool.find_potentials(thresh)?;
     let mut pairs = Vec::new();
-    for (score, p1key, p2key) in tool.matches() {
+    for (score, p1key, p2key) in tool.pairs {
         if removed.contains(&p1key) || removed.contains(&p2key) {
             continue;
         }

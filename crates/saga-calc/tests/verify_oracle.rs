@@ -5,7 +5,7 @@ mod common;
 use std::path::Path;
 
 use saga_calc::dbread::ReadDb;
-use saga_calc::tool::verify::{Verify, VerifyOptions};
+use saga_calc::tool::verify::{Verify, VerifyOptions, VerifyResult};
 use saga_db::generic::DbGeneric;
 use saga_xml::importxml::{ImportOptions, import_data};
 use serde_json::{Value, json};
@@ -38,8 +38,15 @@ fn options(record: &Value) -> VerifyOptions {
 fn check(db: &dyn ReadDb, record: &Value, tree: &str) {
     for name in ["default", "tight"] {
         let results = Verify::run_the_tool(db, options(&record["options"][name])).unwrap();
+        // Saga says when there are too many children; in Gramps this rule never fires (`docs/specs/verifier.md`).
+        let too_many = |r: &&VerifyResult| r.rule_id.0 == 12;
+        assert!(
+            name == "default" || results.iter().any(|r| too_many(&r)),
+            "{tree} {name}: rule 12"
+        );
         let ours: Vec<Value> = results
             .iter()
+            .filter(|r| !too_many(r))
             .map(|r| {
                 json!([
                     r.msg,

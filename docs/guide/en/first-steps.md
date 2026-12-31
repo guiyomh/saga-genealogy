@@ -132,7 +132,7 @@ The filter at the top of each list (people, events, places, sources…) reads a 
 
 ## Make mistakes safely
 
-Every change can be undone, a merge or a deletion included, as long as the tree stays open. There are two exceptions: an import into the open tree cannot be undone, and a few repair tools clear the history, after warning you.
+Every change can be undone, a merge or a deletion included, as long as the tree stays open. There is one exception: an import into the open tree cannot be undone.
 
 Before it deletes anything, Saga asks a single question: it names what you delete, for example **Delete “Register of Rosult”?**, and says what uses it in the tree.
 

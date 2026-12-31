@@ -650,7 +650,8 @@ impl GedcomParser<'_> {
     /// `__repo_phon`.
     pub fn repo_phon(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         let repo = Self::repo(state);
-        let has_phone = match repo.borrow().get_address_list().first() {
+        // That of the address above it, which may be the private one.
+        let has_phone = match repo.borrow().get_address_list().last() {
             Some(addr) => !addr.get_phone().is_empty(),
             None => return Ok(()),
         };
@@ -660,7 +661,7 @@ impl GedcomParser<'_> {
                 Some(line),
                 Some(state),
             );
-        } else if let Some(addr) = repo.borrow_mut().address_list_mut().first_mut() {
+        } else if let Some(addr) = repo.borrow_mut().address_list_mut().last_mut() {
             addr.set_phone(line.data.to_str());
         }
         Ok(())

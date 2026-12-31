@@ -75,7 +75,10 @@ async fn find_compare_and_merge(cx: &mut TestAppContext) {
         let pairs = d.pairs.as_ref().unwrap();
         (pairs.len(), pairs[0].clone())
     });
-    assert!(count > 0);
+    // The rows out of sight are not drawn: a large tree gives thousands of pairs.
+    assert!(count > 100, "{count}");
+    assert!(cx.debug_bounds("dupes-compare-0").is_some());
+    assert!(cx.debug_bounds("dupes-compare-100").is_none());
     click(&mut cx, "dupes-compare-0");
     let dialog = workspace.read_with(&cx, |ws, _| ws.merge_dialog().cloned().expect("D11"));
     assert!(dialog.read_with(&cx, |d, _| d.pair.as_ref().map(|p| p.total)) == Some(count));
@@ -103,6 +106,24 @@ async fn find_compare_and_merge(cx: &mut TestAppContext) {
                 .has_handle(ObjKey::Person, &first.second.handle)
         );
     });
+}
+
+/// A long name or birth place does not run over the next pair nor push the columns: every row has the same size.
+#[gpui::test]
+async fn long_names_keep_the_rows_apart(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir) = open(cx, "merge-long-names").await;
+    workspace.update_in(&mut cx, |ws, window, cx| ws.open_duplicates(window, cx));
+    click(&mut cx, "dupes-run");
+    let dupes = workspace.read_with(&cx, |ws, _| ws.duplicates().unwrap().clone());
+    dupes.update(&mut cx, |d, cx| {
+        let mut pairs = d.pairs.clone().unwrap();
+        pairs[1].first.name = "Marie Joséphine ".repeat(20);
+        pairs[1].first.summary = "Saint-Germain-des-Champs ".repeat(20);
+        d.set_pairs(pairs, String::new(), cx);
+    });
+    cx.run_until_parked();
+    let mut size = |selector| cx.debug_bounds(selector).expect(selector).size;
+    assert_eq!(size("dupes-first-1"), size("dupes-first-0"));
 }
 
 /// "Merge with…" on the person sheet: the search, a person chosen, the merge dialog with a birth chosen and an item left, then Cancel; and from the family view, the search for a family.

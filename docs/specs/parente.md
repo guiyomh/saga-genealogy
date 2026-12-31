@@ -1,6 +1,6 @@
 # Liens de parenté
 
-État : décrit ce que Saga fait aujourd'hui. Aucun changement de comportement.
+État : décrit ce que Saga fait aujourd'hui. Les changements de comportement sont dans « Évolutions ».
 
 ## Besoin
 
@@ -9,6 +9,7 @@ Saga dit ce qu'une personne est pour une autre sur sa fiche, dans l'arbre et dan
 ## Comportement
 
 - Saga nomme les ancêtres, les descendants, les frères et sœurs, les oncles et tantes, les cousins et les conjoints.
+- Un demi-frère est « consanguin » quand le père est le même, « utérin » quand c'est la mère.
 - Il passe par l'ancêtre commun le plus proche. Le chemin est le même vu de chacune des deux personnes.
 - Il cherche sur quinze générations, sauf autre choix dans les préférences.
 - Quand deux personnes ont plusieurs liens, il les donne tous, le plus proche d'abord.
@@ -18,7 +19,6 @@ Les exemples sont dans [examples/kinship.toml](examples/kinship.toml), sur une f
 
 ## Cas limites
 
-- **À corriger** : « utérin » et « consanguin » sont inversés. Deux enfants du même père et de mères différentes sont dits « utérins », ce qui veut dire de la même mère.
 - Un enfant adopté est « la fille » de ses parents, mais « la demi-sœur » de leurs autres enfants.
 - Une union libre donne « la conjointe », un pacs « le compagnon », une union dont on ne sait rien « le concubin ». Les époux sont « mari » et « femme », sans article.
 - Un cousin germain est « le premier cousin », et un arrière-arrière-petit-fils « le descendant lointain (5ème génération) ».
@@ -27,6 +27,10 @@ Les exemples sont dans [examples/kinship.toml](examples/kinship.toml), sur une f
 
 - [x] Étant donné deux personnes de `kinship.toml`, quand Saga nomme leur lien, alors le mot est celui attendu.
 - [x] Étant donné une famille tirée au hasard, quand deux personnes ne forment pas un couple, alors Saga leur trouve un lien si et seulement si elles ont un ancêtre commun ou que l'une descend de l'autre, par le plus court chemin, le même des deux côtés.
+
+## Évolutions
+
+- 31 décembre 2026 : « utérin » et « consanguin » ne sont plus inversés.
 
 ## Hors sujet
 
