@@ -1,6 +1,6 @@
 # Personnes vivantes et données privées
 
-État : décrit ce que Saga fait aujourd'hui. Aucun changement de comportement.
+État : décrit ce que Saga fait aujourd'hui. Les changements de comportement sont dans « Évolutions ».
 
 ## Besoin
 
@@ -26,7 +26,7 @@ Les exemples sont dans [examples/living-person.toml](examples/living-person.toml
 
 ### Ce qui sort d'un export
 
-- **« Ne pas inclure les individus vivants »** retire la personne, les liens vers elle et ce qui ne menait qu'à elle. L'union d'une personne vivante perd ses événements.
+- **« Ne pas inclure les individus vivants »** retire la personne, les liens vers elle et ce qui ne menait qu'à elle. L'union d'une personne vivante perd ses événements, même si cette personne est aussi privée et que les deux cases sont cochées.
 - **« Ne pas inclure les données privées »** retire chaque fiche privée, chaque partie privée d'une fiche publique et les liens vers elles.
 - Le reste de l'arbre sort entier.
 
@@ -38,7 +38,6 @@ Comportements connus, laissés tels quels. Les premiers sont écrits dans le fic
 - Les événements de la personne autres que la naissance et le décès, un métier daté par exemple, ne comptent pas. Un mariage ne compte que si le conjoint est dans l'arbre.
 - Une personne sans date dont seul un ancêtre lointain est daté peut être dite décédée alors qu'elle vit peut-être.
 - La note, l'image, l'attribut et la source de l'union d'une personne vivante restent dans l'export si l'autre membre du couple ou un enfant est montré.
-- Avec les deux cases cochées, l'union d'une personne à la fois vivante et privée garde ses événements, un mariage et sa date par exemple, si l'autre membre du couple, décédé, ou un enfant est montré. Si l'autre membre est vivant et n'est pas privé, elle les perd. Avec la seule case des vivants, elle les perd.
 - Le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, n'est pas reconnu. Le guide le dit déjà.
 
 ## Critères de réussite
@@ -61,3 +60,4 @@ Tout changement de ces règles. Les livres, qui contiennent tout l'arbre.
 ## Évolutions
 
 - 2026-12-31 : première version, qui décrit l'existant.
+- 2026-12-31 : avec les deux cases cochées, l'union d'une personne à la fois vivante et privée perd ses événements. Son mariage et sa date sortaient de l'arbre.

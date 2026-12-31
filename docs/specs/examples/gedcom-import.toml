@@ -342,7 +342,7 @@ gedcom = """
 2 RESN confidential
 """
 [example.people]
-I0001 = { name = "Martin, Jean", occupation = "baker [private]" }
+I0001 = { name = "Martin, Jean", occupation = "(baker) [private]" }
 
 [[example]]
 name = "Two people with the same number in the file are both kept, the second under a new number, and the report says so"
@@ -360,7 +360,7 @@ errors = 2
 report = ["Number @I1@ used twice, read as I0000", "does not refer back to the family"]
 [example.people]
 I0000 = { name = "Petit, Paul" }
-I0001 = { name = "Martin, Jean" }
+I0001 = { name = "Martin, Jean", spouse = "nobody" }
 
 [[example]]
 name = "Known, left as is: a family that people name but that the file does not describe is lost for the parents, and empty for the children"

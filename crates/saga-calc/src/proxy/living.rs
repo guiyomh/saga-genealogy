@@ -18,6 +18,7 @@ use saga_model::surnamebase::SurnameBase;
 use crate::alive::{AliveError, probably_alive};
 use crate::config::config;
 use crate::dbread::{DbIter, ReadDb};
+use crate::proxy::basedb;
 use crate::proxy::proxybase::{ProxyDbBase, hidden};
 use crate::sagalocale::SagaLocale;
 
@@ -98,9 +99,14 @@ impl<'a> LivingProxyDb<'a> {
     fn is_living(&self, person: &Person) -> Result<bool, DbError> {
         let handle = person.handle.as_deref().unwrap_or_default();
         let unfil_person = ProxyDbBase::get_unfiltered_person(self, handle)?;
+        self.is_living_in(&unfil_person, self.db)
+    }
+
+    /// Whether the person is probably alive, as far as `db` tells.
+    fn is_living_in(&self, person: &Person, db: &dyn ReadDb) -> Result<bool, DbError> {
         match probably_alive(
-            &unfil_person,
-            self.db,
+            person,
+            db,
             self.current_date.as_ref(),
             self.years_after_death,
             None,
@@ -137,6 +143,26 @@ impl<'a> LivingProxyDb<'a> {
         Ok(Some((person, living)))
     }
 
+    /// Whether a parent of the family is living and hidden by the wrapped proxy, a private person for example: the family no longer names them, but its events are still theirs. No Gramps counterpart: Gramps keeps the wedding of someone both private and living.
+    fn hidden_parent_is_living(&self, handle: &str) -> Result<bool, DbError> {
+        let base = basedb(self.db);
+        let Ok(family) = base.get_family_from_handle(handle) else {
+            return Ok(false);
+        };
+        for parent in [&family.father_handle, &family.mother_handle] {
+            let Some(parent) = parent.as_deref().filter(|h| !h.is_empty()) else {
+                continue;
+            };
+            if self.person_living(parent)?.is_none()
+                && let Ok(person) = base.get_person_from_handle(parent)
+                && self.is_living_in(&person, base)?
+            {
+                return Ok(true);
+            }
+        }
+        Ok(false)
+    }
+
     /// `__remove_living_from_family`.
     fn remove_living_from_family(&self, mut family: Family) -> Result<Family, DbError> {
         let mut parent_is_living = false;
@@ -156,7 +182,8 @@ impl<'a> LivingProxyDb<'a> {
                 family.mother_handle = None;
             }
         }
-        if parent_is_living {
+        let handle = family.handle.as_deref().unwrap_or_default();
+        if parent_is_living || self.hidden_parent_is_living(handle)? {
             // Clear all events for families where a parent is living.
             family.event_ref_list = Vec::new();
         }
@@ -229,6 +256,9 @@ impl<'a> LivingProxyDb<'a> {
     /// Whether `find_backlink_handles` keeps a family.
     fn family_backlink(&self, handle: &str) -> Result<bool, DbError> {
         let family = self.db.get_family_from_handle(handle)?;
+        if self.hidden_parent_is_living(handle)? {
+            return Ok(false);
+        }
         let parent = |handle: &Option<Handle>| -> Result<Option<bool>, DbError> {
             match handle.as_deref().filter(|h| !h.is_empty()) {
                 Some(h) => Ok(self.person_living(h)?.map(|(_, living)| !living)),
