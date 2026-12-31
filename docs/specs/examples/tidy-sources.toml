@@ -1,0 +1,107 @@
+# What does Saga do when it tidies the sources? The examples of docs/specs/rangement.md, which crates/saga-calc/tests/tidy_examples_test.rs reads.
+# The links are invented: nothing is asked of any site. To change an expected answer is to ask Saga to change.
+
+# What Saga reads in a link: the site, the register, and the page it writes in the citation.
+
+[[link]]
+name = "An address of departmental archives gives the register and the view; two addresses of one site give the same register"
+examples = [
+  { url = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13", site = "Archives départementales du Morbihan", register = "ark:/15049/vta0000000000a1", page = "view 13" },
+  { url = "https://recherche.archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/27", site = "Archives départementales du Morbihan", register = "ark:/15049/vta0000000000a1", page = "view 27" },
+  { url = "https://www.archivesdepartementales76.net/ark:/50278/c0000/dao/0/11", site = "Archives départementales de la Seine-Maritime", register = "ark:/50278/c0000", page = "view 11" },
+  { url = "https://ressources.archives.oise.fr/v2/ark:/44803/c0000/88", site = "Archives départementales de l'Oise", register = "ark:/44803/c0000", page = "view 88" },
+  { url = "https://archives.aisne.fr/ark:/63271/vta0000000000/daogrp/0/5", site = "Archives départementales de l'Aisne", register = "ark:/63271/vta0000000000", page = "view 5" },
+  { url = "https://https://archives.aisne.fr/ark:/63271/vta0000000000/daogrp/0/5", site = "Archives départementales de l'Aisne", register = "ark:/63271/vta0000000000", page = "view 5" },
+]
+
+[[link]]
+name = "A register of Geneanet gives its view, a tree of Geneanet the person"
+examples = [
+  { url = "https://www.geneanet.org/registres/view/1000001/146", site = "Geneanet", register = "geneanet:registres/1000001", page = "view 146" },
+  { url = "https://gw.geneanet.org/someuser?n=martin&p=jean+louis&oc=0", site = "Geneanet", register = "geneanet:someuser", page = "jean louis martin" },
+]
+
+[[link]]
+name = "The Belgian archives give a register, or a record without a register"
+examples = [
+  { url = "https://agatha.arch.be/data/images/513/513_9999_999_1000001_000/0_0099", site = "Archives de l'État en Belgique", register = "agatha:513_9999_999_1000001_000", page = "view 99" },
+  { url = "https://agatha.arch.be/data/acts/ABC_00000001", site = "Archives de l'État en Belgique", register = "agatha:records", page = "ABC_00000001" },
+]
+
+[[link]]
+name = "A register without a view that Saga can read"
+examples = [
+  { url = "https://etatcivil-archives.vendee.fr/ark:/22574/s0000/5e03", site = "Archives départementales de la Vendée", register = "ark:/22574/s0000" },
+]
+
+[[link]]
+name = "Known, left as is: links of these sites are not recognised, and only their host is known"
+examples = [
+  { url = "https://www.familysearch.org/ark:/61903/1:1:ABCD-123", site = "www.familysearch.org" },
+  { url = "https://gallica.bnf.fr/ark:/12148/bpt6k0000000/f12.item", site = "gallica.bnf.fr" },
+  { url = "https://www.filae.com/v4/acte/1000", site = "www.filae.com" },
+  { url = "https://example.org/record/12", site = "example.org" },
+]
+
+# The citations of a tree: 'source' is the title of their source, 'page' their page, 'link' the link in their note. Two of the same source title share the source. 'after' reads 'site > source > page'; a citation of two links becomes two.
+
+[[tree]]
+name = "A source that is a link becomes a register, cited with its view"
+before = [{ source = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13" }]
+after = [
+  "Archives départementales du Morbihan > Archives départementales du Morbihan, register ark:/15049/vta0000000000a1 > view 13",
+]
+
+[[tree]]
+name = "Two views of one register, on two addresses of one site, are one source"
+before = [
+  { source = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13" },
+  { source = "https://recherche.archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/27" },
+]
+after = [
+  "Archives départementales du Morbihan > Archives départementales du Morbihan, register ark:/15049/vta0000000000a1 > view 13",
+  "Archives départementales du Morbihan > Archives départementales du Morbihan, register ark:/15049/vta0000000000a1 > view 27",
+]
+
+[[tree]]
+name = "A title with two links gives a citation of each"
+before = [{ source = "Jean Martin (https://gw.geneanet.org/someuser?n=martin&p=jean) ; https://www.geneanet.org/registres/view/1000001/146" }]
+after = [
+  "Geneanet > Geneanet, tree of someuser > jean martin",
+  "Geneanet > Geneanet, register geneanet:registres/1000001 > view 146",
+]
+
+[[tree]]
+name = "A source without a link, or with a link that is not recognised, is left"
+before = [{ source = "Parish register" }, { source = "https://example.org/record/12" }]
+after = [
+  "Parish register",
+  "https://example.org/record/12",
+]
+
+[[tree]]
+name = "A source named after a site: each citation follows the link of its own notes, and keeps its page"
+before = [
+  { source = "www.geneanet.org", page = "page 3, acte n° 8", link = "https://www.geneanet.org/registres/view/1000001/146" },
+  { source = "www.geneanet.org", link = "https://www.geneanet.org/registres/view/1000002/7" },
+  { source = "www.geneanet.org", page = "No link here" },
+]
+after = [
+  "Geneanet > Geneanet, register geneanet:registres/1000001 > page 3, acte n° 8",
+  "Geneanet > Geneanet, register geneanet:registres/1000002 > view 7",
+  "www.geneanet.org > No link here",
+]
+
+[[tree]]
+name = "A source with a title of its own keeps its citations, whatever their links"
+before = [{ source = "Registers of a village", link = "https://www.geneanet.org/registres/view/1000001/146" }]
+after = [
+  "Registers of a village",
+]
+
+[[tree]]
+name = "A page already written stays: the view is then only in the link, which a note keeps"
+before = [{ source = "https://www.geneanet.org/registres/view/1000001/146", page = "acte n° 8" }]
+after = [
+  "Geneanet > Geneanet, register geneanet:registres/1000001 > acte n° 8",
+]

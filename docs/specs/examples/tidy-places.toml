@@ -1,0 +1,163 @@
+# What does Saga do when it tidies the places? The examples of docs/specs/rangement.md, which crates/saga-calc/tests/tidy_examples_test.rs reads.
+# To change an expected answer is to ask Saga to change.
+
+# What Saga reads in the title of a place, before it looks anything up.
+
+[[title]]
+name = "Fields between commas: the commune, its codes, then what encloses it"
+examples = [
+  { typed = "Villeneuve, 99001, Dept X, Région Y, Pays Z", commune = "Villeneuve", codes = ["99001"], around = ["Dept X", "Région Y", "Pays Z"] },
+  { typed = "Villeneuve", commune = "Villeneuve" },
+  { typed = "Villeneuve 99001", commune = "Villeneuve", codes = ["99001"] },
+  { typed = "Villeneuve (Dept X)", commune = "Villeneuve", around = ["Dept X"] },
+  { typed = "Villeneuve; Dept X; Pays Z", commune = "Villeneuve", around = ["Dept X", "Pays Z"] },
+  { typed = "Villeneuve, Dept X, 99", commune = "Villeneuve", codes = ["99"], around = ["Dept X"] },
+]
+
+[[title]]
+name = "A hamlet or a street comes before the commune, with a dash between spaces, or a comma when a code follows the commune"
+examples = [
+  { typed = "Le Moulin - Villeneuve, 99001, Dept X", localities = ["Le Moulin"], commune = "Villeneuve", codes = ["99001"], around = ["Dept X"] },
+  { typed = "La Cour - Le Moulin - Villeneuve", localities = ["La Cour", "Le Moulin"], commune = "Villeneuve" },
+  { typed = "Kerbras, Plouvent, 99123, Dept X", localities = ["Kerbras"], commune = "Plouvent", codes = ["99123"], around = ["Dept X"] },
+  { typed = "Saint-Jean-du-Bois, 99680", commune = "Saint-Jean-du-Bois", codes = ["99680"] },
+]
+
+[[title]]
+name = "Known, left as is: without a code, a hamlet before a comma is read as the commune at first"
+examples = [
+  { typed = "Kerbras, Plouvent, Dept X", commune = "Kerbras", around = ["Plouvent", "Dept X"] },
+  { typed = "12 rue Haute, Villeneuve", commune = "12 rue Haute", around = ["Villeneuve"] },
+]
+
+# The places that the invented gazetteer of these tests knows, in the place of Wikidata.
+
+[[known]]
+name = "Pays Z"
+kind = "country"
+
+[[known]]
+name = "Région Y"
+kind = "region"
+inside = "Pays Z"
+
+[[known]]
+name = "Dept X"
+kind = "department"
+inside = "Région Y"
+
+[[known]]
+name = "Dept W"
+kind = "department"
+inside = "Région Y"
+
+[[known]]
+name = "Villeneuve"
+kind = "commune"
+inside = "Dept X"
+insee = "99001"
+postal = "99500"
+
+[[known]]
+name = "Autreville"
+kind = "commune"
+inside = "Dept X"
+insee = "99002"
+postal = "99500"
+
+[[known]]
+name = "Plouvent"
+kind = "commune"
+inside = "Dept X"
+insee = "99123"
+
+[[known]]
+name = "Marnay"
+kind = "commune"
+inside = "Dept X"
+insee = "99007"
+
+[[known]]
+name = "Marnay"
+kind = "commune"
+inside = "Dept W"
+insee = "98007"
+
+# The places of a tree, and what they become with all that Saga ticks by itself: 'Le Moulin < Villeneuve' is Le Moulin inside Villeneuve. 'left' are those it leaves as they are, 'doubtful' those it shows without ticking them.
+
+[[tree]]
+name = "A flat place becomes a hierarchy"
+before = ["Villeneuve, 99001, Dept X, Région Y, Pays Z"]
+after = ["Villeneuve < Dept X < Région Y < Pays Z"]
+
+[[tree]]
+name = "The ways of writing one commune are merged"
+before = ["Villeneuve, 99001, Dept X", "VILLENEUVE (Dept X)", "Villeneuve, 99500, Pays Z"]
+after = ["Villeneuve < Dept X < Région Y < Pays Z", "Villeneuve < Dept X < Région Y < Pays Z", "Villeneuve < Dept X < Région Y < Pays Z"]
+
+[[tree]]
+name = "Two communes share a postal code: the name tells"
+before = ["Villeneuve, 99500", "Autreville, 99500"]
+after = ["Villeneuve < Dept X < Région Y < Pays Z", "Autreville < Dept X < Région Y < Pays Z"]
+
+[[tree]]
+name = "A hamlet goes into its commune, and its ways of writing are merged"
+before = ["Le Moulin - Villeneuve, 99001", "le moulin, Villeneuve, 99001, Dept X"]
+after = ["Le Moulin < Villeneuve < Dept X < Région Y < Pays Z", "Le Moulin < Villeneuve < Dept X < Région Y < Pays Z"]
+
+[[tree]]
+name = "Without a code, a first name that is no commune is a hamlet of the next"
+before = ["Kerbras, Plouvent, Dept X"]
+after = ["Kerbras < Plouvent < Dept X < Région Y < Pays Z"]
+
+[[tree]]
+name = "Two communes of one name: the department tells"
+before = ["Marnay, Dept X", "Marnay, Dept W"]
+after = ["Marnay < Dept X < Région Y < Pays Z", "Marnay < Dept W < Région Y < Pays Z"]
+
+[[tree]]
+name = "Two communes of one name and nothing to choose: the place is left"
+before = ["Marnay"]
+after = ["Marnay"]
+left = ["Marnay"]
+
+[[tree]]
+name = "A place that is not known is left"
+before = ["Nulle Part"]
+after = ["Nulle Part"]
+left = ["Nulle Part"]
+
+[[tree]]
+name = "A commune that is not known is doubtful when its department is that of another place of the tree"
+before = ["Villeneuve, 99001", "Inconnu, Dept X"]
+after = ["Villeneuve < Dept X < Région Y < Pays Z", "Inconnu, Dept X"]
+doubtful = ["Inconnu, Dept X"]
+
+[[tree]]
+name = "Known, left as is: alone in its department, the same commune is left"
+before = ["Inconnu, Dept X"]
+after = ["Inconnu, Dept X"]
+left = ["Inconnu, Dept X"]
+
+[[tree]]
+name = "A hamlet one letter apart from another is doubtful: only one of the two is moved"
+before = ["La Fontenelle - Villeneuve, 99001", "La Fontenele - Villeneuve, 99001"]
+after = ["La Fontenelle - Villeneuve, 99001", "La Fontenele < Villeneuve < Dept X < Région Y < Pays Z"]
+doubtful = ["La Fontenelle - Villeneuve, 99001"]
+
+[[tree]]
+name = "An address is read as a hamlet is"
+before = ["12 rue Haute, Villeneuve, 99001"]
+after = ["12 rue Haute < Villeneuve < Dept X < Région Y < Pays Z"]
+
+[[tree]]
+name = "A code that contradicts the name: the place is left"
+before = ["Marnay, 99001"]
+after = ["Marnay, 99001"]
+left = ["Marnay, 99001"]
+
+[[tree]]
+name = "Known, left as is: a department alone is left, since Saga looks for communes"
+before = ["Dept X"]
+after = ["Dept X"]
+left = ["Dept X"]
