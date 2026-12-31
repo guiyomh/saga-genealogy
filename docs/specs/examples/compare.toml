@@ -1,0 +1,308 @@
+# What does another tree say more than mine? The examples of docs/specs/comparer.md, which crates/saga-usecases/tests/compare_examples_test.rs reads.
+# 'in_both' is the number of people whom Saga finds in both trees. 'says' is all that Saga then shows: of the people whom both trees have, what theirs says more, with what is ticked at first, then the new people, then those it is not sure of. 'after' is my tree once what is ticked is taken, with the new people that 'add' names: 'the same', or all that is said of everyone, sorted by name. The other tree is Paul Girard's. The dates of 'says' are as Saga writes them before any setting. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "The same tree: nothing to say"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon" },
+]
+in_both = 1
+says = []
+after = "the same"
+
+[[example]]
+name = "A birth that I do not have"
+mine = [
+  { name = "Martin, Jean", death = "1911", parents = "Martin, Luc + Petit, Anne" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", death = "1911", parents = "Martin, Luc + Petit, Anne" },
+]
+in_both = 3
+says = [
+  "Jean Martin, Birth, date: 1850-03-12 (ticked)",
+  "Jean Martin, Birth, place: Laon (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", death = "1911", birth_source = "Family tree of Paul Girard, Jean Martin (1850–1911)", parents = "Martin, Luc + Petit, Anne" },
+  { name = "Martin, Luc", children = "Martin, Jean", spouse = "Petit, Anne" },
+  { name = "Petit, Anne", sex = "woman", children = "Martin, Jean", spouse = "Martin, Luc" },
+]
+
+[[example]]
+name = "A more exact date takes the place of mine"
+mine = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", death = "1911" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Birth, date: 1850 -> more exact: 1850-03-12 (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850", death = "1911", birth_source = "Family tree of Paul Girard, Jean Martin (1850–1911)" },
+]
+
+[[example]]
+name = "A less exact date: nothing to say"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+in_both = 1
+says = []
+after = "the same"
+
+[[example]]
+name = "Another day in the same year: not ticked"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "14 March 1850", death = "1911" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Birth, date: 1850-03-12 -> 1850-03-14 (not ticked)",
+]
+after = "the same"
+
+[[example]]
+name = "Another place: not ticked"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850, Soissons" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Birth, place: Laon -> Soissons (not ticked)",
+]
+after = "the same"
+
+[[example]]
+name = "A place that I do not have"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Birth, place: Laon (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", birth_source = "Family tree of Paul Girard, Jean Martin (1850–?)" },
+]
+
+[[example]]
+name = "A note, an occupation and a source"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", birth_source = "Register", occupation = "1880", note = "He came from Laon" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Birth, source: Register (ticked)",
+  "Jean Martin, Occupation, date: 1880 (ticked)",
+  "Jean Martin, note: He came from Laon (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850", birth_source = ["Register", "Family tree of Paul Girard, Jean Martin (1850–?)"], note = "He came from Laon", occupation = "1880", occupation_source = "Family tree of Paul Girard, Jean Martin (1850–?)", source = "Family tree of Paul Girard, Jean Martin (1850–?)" },
+]
+
+[[example]]
+name = "A child that I do not have, taken"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose", children = "Martin, Paul" },
+]
+in_both = 2
+says = [
+  "new: Paul Martin, child of Jean Martin",
+]
+add = ["Paul Martin"]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850", children = "Martin, Paul", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", children = "Martin, Paul", spouse = "Martin, Jean" },
+  { name = "Martin, Paul", sex = "unknown", parents = "Martin, Jean + Durand, Rose", source = "Family tree of Paul Girard, Paul Martin" },
+]
+
+[[example]]
+name = "The same child, left"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose", children = "Martin, Paul" },
+]
+in_both = 2
+says = [
+  "new: Paul Martin, child of Jean Martin",
+]
+after = "the same"
+
+[[example]]
+name = "Parents that I do not have, taken"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", parents = "Martin, Luc + Petit, Anne" },
+]
+in_both = 1
+says = [
+  "Jean Martin, father: Luc Martin (to add)",
+  "Jean Martin, mother: Anne Petit (to add)",
+  "new: Luc Martin, father of Jean Martin",
+  "new: Anne Petit, mother of Jean Martin",
+]
+add = ["Luc Martin", "Anne Petit"]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850", parents = "Martin, Luc + Petit, Anne" },
+  { name = "Martin, Luc", children = "Martin, Jean", source = "Family tree of Paul Girard, Luc Martin", spouse = "Petit, Anne" },
+  { name = "Petit, Anne", sex = "woman", children = "Martin, Jean", source = "Family tree of Paul Girard, Anne Petit", spouse = "Martin, Luc" },
+]
+
+[[example]]
+name = "Another father: not offered"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", parents = "Martin, Luc + Petit, Anne" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", parents = "Martin, Marc + Petit, Anne" },
+]
+in_both = 2
+says = [
+  "new: Marc Martin, spouse of Anne Petit",
+]
+after = "the same"
+
+[[example]]
+name = "Two people of the same name, fifty years apart, are two people"
+mine = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1900" },
+]
+in_both = 0
+says = []
+after = "the same"
+
+[[example]]
+name = "Known, left as is: only a name in common, two people for Saga, and it does not ask"
+mine = [
+  { name = "Martin, Jean" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+in_both = 0
+says = []
+after = "the same"
+
+[[example]]
+name = "A surname written another way, with the same spouse and the same birth"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 1852", death = "3 May 1920" },
+]
+theirs = [
+  { name = "Martain, Jean", birth = "12 March 1850", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 1852", death = "3 May 1920" },
+]
+in_both = 2
+says = [
+  "Jean Martin, other name: Jean Martin -> Jean Martain (not ticked)",
+]
+after = "the same"
+
+[[example]]
+name = "Known, left as is: someone whom nothing links to my people is not shown"
+mine = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+  { name = "Roux, Marc" },
+]
+in_both = 1
+says = []
+after = "the same"
+
+[[example]]
+name = "What is mine and not theirs: nothing to say"
+mine = [
+  { name = "Martin, Jean", birth = "1850", death = "1911", note = "A note" },
+  { name = "Roux, Marc" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+in_both = 1
+says = []
+after = "the same"
+
+[[example]]
+name = "What they marked as private stays private in my tree"
+mine = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1850", death = "1911", private = "yes", occupation = "1880", occupation_private = "yes" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Occupation, date: 1880 (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", death = "1911", occupation = "1880 [private]", occupation_source = "Family tree of Paul Girard, Jean Martin (1850–1911)" },
+]
+
+[[example]]
+name = "The same name and only the same year of birth: Saga asks"
+mine = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850" },
+]
+in_both = 0
+says = [
+  "the same person? Jean Martin, Jean Martin",
+]
+after = "the same"
+
+[[example]]
+name = "A new person whom they marked as private"
+mine = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850", spouse = "Durand, Rose", children = "Martin, Paul" },
+  { name = "Martin, Paul", private = "yes", birth = "1880" },
+]
+in_both = 2
+says = [
+  "new: Paul Martin, child of Jean Martin",
+]
+add = ["Paul Martin"]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850", children = "Martin, Paul", spouse = "Durand, Rose" },
+  { name = "Martin, Paul", birth = "1880", birth_source = "Family tree of Paul Girard, Paul Martin (1880–?)", parents = "Martin, Jean + Durand, Rose", private = "yes", source = "Family tree of Paul Girard, Paul Martin (1880–?)" },
+  { name = "Durand, Rose", sex = "woman", children = "Martin, Paul", spouse = "Martin, Jean" },
+]
