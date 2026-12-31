@@ -1,0 +1,154 @@
+# What does Saga keep when two people are merged? The examples of docs/specs/fusion-personnes.md, which crates/saga-usecases/tests/merge_examples_test.rs reads.
+# 'kept' is the record that stays, 'gone' the other, 'after' all that the record kept says once merged. 'choice' is what is changed in the window before merging; without it, the merge is as Saga proposes it.
+# A name followed by '(bis)' is a second record of the same name. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "Everything is gathered: what one record has and the other has not is kept"
+kept = { name = "Martin, Jean", birth = "12 March 1850, Laon", note = "First note", source = "Census 1872" }
+gone = { name = "Martin, Jean", death = "1911, Soissons", occupation = "1880", note = "Second note", source = "Census 1881" }
+after = { name = "Martin, Jean", birth = "12 March 1850, Laon", occupation = "1880", death = "1911, Soissons", note = ["First note", "Second note"], source = ["Census 1872", "Census 1881"] }
+
+[[example]]
+name = "The name of the record that goes becomes another name"
+kept = { name = "Martin, Jean" }
+gone = { name = "Martin, Jean Baptiste" }
+after = { name = "Martin, Jean", other_name = "Martin, Jean Baptiste" }
+
+[[example]]
+name = "Two births become one: the most precise date stays, and what it lacks comes from the other"
+kept = { name = "Martin, Jean", birth = "1850, Laon", birth_source = "Census 1872" }
+gone = { name = "Martin, Jean", birth = "12 March 1850", birth_source = "Register 1850" }
+after = { name = "Martin, Jean", birth = "12 March 1850, Laon", birth_source = ["Register 1850", "Census 1872"] }
+
+[[example]]
+name = "Of two births as precise as each other, that of the record kept stays, even if the other contradicts it"
+kept = { name = "Martin, Jean", birth = "12 March 1850, Laon" }
+gone = { name = "Martin, Jean", birth = "14 March 1850, Soissons" }
+after = { name = "Martin, Jean", birth = "12 March 1850, Laon" }
+
+[[example]]
+name = "An exact year is more precise than 'about'"
+kept = { name = "Martin, Jean", birth = "about 1850" }
+gone = { name = "Martin, Jean", birth = "1852" }
+after = { name = "Martin, Jean", birth = "1852" }
+
+[[example]]
+name = "Two deaths become one, in the same way"
+kept = { name = "Martin, Jean", death = "1911, Laon", death_source = "Census 1911" }
+gone = { name = "Martin, Jean", death = "3 May 1911", death_source = "Register 1911" }
+after = { name = "Martin, Jean", death = "3 May 1911, Laon", death_source = ["Register 1911", "Census 1911"] }
+
+[[example]]
+name = "One may choose to keep both births"
+kept = { name = "Martin, Jean", birth = "12 March 1850, Laon" }
+gone = { name = "Martin, Jean", birth = "14 March 1850, Soissons" }
+choice = { birth = "both" }
+after = { name = "Martin, Jean", birth = "12 March 1850, Laon", other_birth = "14 March 1850, Soissons" }
+
+[[example]]
+name = "One may choose the birth, the name and the sex of the record that goes"
+kept = { name = "Martin, Dominique", birth = "12 March 1850" }
+gone = { name = "Martain, Dominique", sex = "woman", birth = "14 March 1850" }
+choice = { birth = "gone", name = "gone", sex = "gone" }
+after = { name = "Martain, Dominique", other_name = "Martin, Dominique", sex = "woman", birth = "14 March 1850" }
+
+[[example]]
+name = "One may leave out a note, a source or an event of the record that goes"
+kept = { name = "Martin, Jean" }
+gone = { name = "Martin, Jean", occupation = "1880", note = "To leave out", source = "Census 1881" }
+choice = { leave_out = ["occupation", "note", "source"] }
+after = { name = "Martin, Jean" }
+
+[[example]]
+name = "An event that the other record repeats is not kept twice"
+kept = { name = "Martin, Jean", occupation = "12 March 1880, Laon" }
+gone = { name = "Martin, Jean", occupation = "1880, Laon" }
+after = { name = "Martin, Jean", occupation = "12 March 1880, Laon" }
+
+[[example]]
+name = "It is kept if it has a source, a note or a private mark that the other lacks"
+kept = { name = "Martin, Jean", occupation = "1880, Laon", occupation_source = "Census 1881" }
+gone = { name = "Martin, Jean", occupation = "1880, Laon", occupation_source = "List of voters" }
+after = { name = "Martin, Jean", occupation = ["1880, Laon", "1880, Laon"], occupation_source = ["Census 1881", "List of voters"] }
+
+[[example]]
+name = "The same, for a note"
+kept = { name = "Martin, Jean", occupation = "1880, Laon" }
+gone = { name = "Martin, Jean", occupation = "1880, Laon", occupation_note = "From a letter" }
+after = { name = "Martin, Jean", occupation = ["1880, Laon", "1880, Laon [Note: From a letter]"] }
+
+[[example]]
+name = "The same, for a private mark"
+kept = { name = "Martin, Jean", occupation = "1880, Laon" }
+gone = { name = "Martin, Jean", occupation = "1880, Laon", occupation_private = "yes" }
+after = { name = "Martin, Jean", occupation = ["1880, Laon", "1880, Laon [private]"] }
+
+[[example]]
+name = "An event of the same kind at another date is kept"
+kept = { name = "Martin, Jean", occupation = "1880, Laon" }
+gone = { name = "Martin, Jean", occupation = "1890, Laon" }
+after = { name = "Martin, Jean", occupation = ["1880, Laon", "1890, Laon"] }
+
+[[example]]
+name = "The same spouse: the two unions become one, with all the children"
+kept = { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875", children = "Martin, Paul" }
+gone = { name = "Martin, Jean", spouse = "Durand, Rose", children = ["Martin, Louise", "Martin, Paul"] }
+after = { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875", children = ["Martin, Paul", "Martin, Louise"] }
+
+[[example]]
+name = "Two records of the spouse: both unions stay, to unite by merging the spouse"
+kept = { name = "Martin, Jean", spouse = "Durand, Rose", children = "Martin, Paul" }
+gone = { name = "Martin, Jean", spouse = "Durand, Rose (bis)", children = "Martin, Louise" }
+after = { name = "Martin, Jean", spouse = ["Durand, Rose", "Durand, Rose"], children = ["Martin, Paul", "Martin, Louise"] }
+
+[[example]]
+name = "Two different spouses: both unions stay"
+kept = { name = "Martin, Jean", spouse = "Durand, Rose" }
+gone = { name = "Martin, Jean", spouse = "Petit, Anne" }
+after = { name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne"] }
+
+[[example]]
+name = "Parents known on one side only are kept"
+kept = { name = "Martin, Jean" }
+gone = { name = "Martin, Jean", parents = "Martin, Paul + Durand, Rose" }
+after = { name = "Martin, Jean", parents = "Martin, Paul + Durand, Rose" }
+
+[[example]]
+name = "The same parents are not doubled"
+kept = { name = "Martin, Jean", parents = "Martin, Paul + Durand, Rose" }
+gone = { name = "Martin, Jean", parents = "Martin, Paul + Durand, Rose" }
+after = { name = "Martin, Jean", parents = "Martin, Paul + Durand, Rose" }
+
+[[example]]
+name = "Known, left as is: two records of the parents give two couples of parents"
+kept = { name = "Martin, Jean", parents = "Martin, Paul + Durand, Rose" }
+gone = { name = "Martin, Jean", parents = "Martin, Paul (bis) + Durand, Rose (bis)" }
+after = { name = "Martin, Jean", parents = ["Martin, Paul + Durand, Rose", "Martin, Paul + Durand, Rose"] }
+
+[[example]]
+name = "Known, left as is: the same marriage, written on both unions, is kept twice"
+kept = { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875" }
+gone = { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875" }
+after = { name = "Martin, Jean", spouse = "Durand, Rose", marriage = ["1875", "1875"] }
+
+[[example]]
+name = "Known, left as is: the unknown sex of the record kept stays, even if the other one knows it, unless it is chosen"
+kept = { name = "Martin, Dominique", sex = "unknown" }
+gone = { name = "Martin, Dominique", sex = "woman" }
+after = { name = "Martin, Dominique", sex = "unknown" }
+
+[[example]]
+name = "Known, left as is: the same note and the same source, entered twice, are kept twice"
+kept = { name = "Martin, Jean", note = "A note", source = "Census" }
+gone = { name = "Martin, Jean", note = "A note", source = "Census" }
+after = { name = "Martin, Jean", note = ["A note", "A note"], source = ["Census", "Census"] }
+
+[[refused]]
+name = "Two spouses cannot be merged"
+person = { name = "Martin, Jean", spouse = "Durand, Rose" }
+with = "Durand, Rose"
+
+[[refused]]
+name = "A parent and their child cannot be merged"
+person = { name = "Martin, Jean", spouse = "Durand, Rose", children = "Martin, Paul" }
+with = "Martin, Paul"

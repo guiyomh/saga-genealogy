@@ -39,3 +39,5 @@ saga-xml = { path = "../saga-xml", features = ["test-example"] }
 saga-date = { path = "../saga-date" }
 # Trees drawn at random.
 proptest = { version = "1", default-features = false, features = ["std"] }
+# The examples of `docs/specs/examples/`.
+toml = "1"

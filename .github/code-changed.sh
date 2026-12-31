@@ -27,6 +27,8 @@ tests_read() {
     .github/workflows/ci.yml | .github/workflows/tests.yml | .github/run-tests.py) return 0 ;;
     # Gramps' files, which the tests read: the script fetches the version that the other names.
     port/tools/fetch-upstream.sh | port/upstream.md) return 0 ;;
+    # The examples that say what the engine answers.
+    docs/specs/examples/*) return 0 ;;
     # The icon and the name of the program on Windows (crates/saga-app/build.rs).
     packaging/windows/*.rc | packaging/windows/*.ico) return 0 ;;
     # Texts for people and for agents.

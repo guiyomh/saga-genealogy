@@ -38,7 +38,7 @@ Comportements connus, laissés tels quels. Les premiers sont écrits dans le fic
 - Les événements de la personne autres que la naissance et le décès, un métier daté par exemple, ne comptent pas. Un mariage ne compte que si le conjoint est dans l'arbre.
 - Une personne sans date dont seul un ancêtre lointain est daté peut être dite décédée alors qu'elle vit peut-être.
 - La note, l'image, l'attribut et la source de l'union d'une personne vivante restent dans l'export si l'autre membre du couple ou un enfant est montré.
-- Avec les deux cases cochées, l'union d'une personne à la fois vivante et privée garde ses événements, un mariage et sa date par exemple, si l'autre membre du couple ou un enfant est montré. Avec la seule case des vivants, elle les perd.
+- Avec les deux cases cochées, l'union d'une personne à la fois vivante et privée garde ses événements, un mariage et sa date par exemple, si l'autre membre du couple, décédé, ou un enfant est montré. Si l'autre membre est vivant et n'est pas privé, elle les perd. Avec la seule case des vivants, elle les perd.
 - Le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, n'est pas reconnu. Le guide le dit déjà.
 
 ## Critères de réussite
