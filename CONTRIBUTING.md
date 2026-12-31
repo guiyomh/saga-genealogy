@@ -82,6 +82,7 @@ python3 port/tools/app-check.py
 | CI | `ci.yml` | Each push to a pull request or to `main`. A new push to a pull request stops the run of the last one |
 | Three systems | `platforms.yml` | Each night when `main` has changed since the last night that passed, or by hand |
 | Coverage | `coverage.yml` | Each night when `main` has changed since the last night that passed, on a pull request that changes this file, or by hand |
+| CodeQL | `codeql.yml` | Each week, on a pull request that changes this file, or by hand |
 | Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand, for one system or all |
 | Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
 | Retry without a machine | `retry.yml` | After "Packages", "Release" or "Three systems", when GitHub had no machine for a job, often a Mac: it runs the stopped jobs again, three times at most. A run with a test that failed is left alone |
@@ -91,6 +92,10 @@ A pull request is tested on Linux only, on an ARM machine, the fastest GitHub gi
 The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`). The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
 
 "Coverage" measures which lines of the Rust code the tests run, on Linux, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), and sends the result to [Codecov](https://app.codecov.io/gh/guiyomh/saga-genealogy). It builds everything again, so it does not run for each pull request, and `main` does not require it. `codecov.yml` keeps Codecov from commenting on pull requests. To measure one crate on your machine: `cargo llvm-cov -p saga-date --open`.
+
+"CodeQL" looks for security faults in the Rust code, the browser extension, the scripts and the workflows. It shows them to the maintainer in the Security tab of the repository, and `main` does not require it.
+
+Dependabot (`.github/dependabot.yml`) opens pull requests that update the dependencies each month: one for the crates, one for GPUI and what is pinned to its version, and one for the actions of the workflows. The correction of a known vulnerability comes on its own, without waiting for the month. These pull requests are tested and merged like the others.
 
 ![The steps of the tests](docs/images/ci-tests.png)
 

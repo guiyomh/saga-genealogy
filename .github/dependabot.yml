@@ -1,0 +1,33 @@
+# Each month, Dependabot proposes the updates of the dependencies, grouped to keep the pull requests few. The corrections of known vulnerabilities do not wait: once "Dependabot security updates" is on in the settings of the repository, each comes as soon as it is known, on its own.
+version: 2
+
+updates:
+  # The crates that the Cargo.toml files name. Those they bring with them change only when one of these needs it, or for a vulnerability.
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: monthly
+    # A version just out may be withdrawn, or be an attack: others find out first.
+    cooldown:
+      default-days: 7
+    groups:
+      # GPUI, and what is pinned to the version it uses (crates/saga-app/Cargo.toml): they move together, and often ask for changes in the code. Apart, they do not hold back the others. A crate goes to the first group that matches it.
+      gpui:
+        patterns:
+          - "gpui*"
+          - "image"
+      crates:
+        patterns:
+          - "*"
+
+  # The actions of .github/workflows/.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns:
+          - "*"
