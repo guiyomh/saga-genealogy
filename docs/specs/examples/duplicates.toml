@@ -1,0 +1,225 @@
+# What does Saga propose as duplicates? The examples of docs/specs/doublons.md, which crates/saga-usecases/tests/duplicates_examples_test.rs reads.
+# Saga proposes, and never merges by itself. A name followed by '(bis)' is a second record of the same name. To change an expected answer is to ask Saga to change.
+
+# Two people, and how much they are alike. The threshold 'Low' proposes from 0.25, 'Medium' from 1 and 'High' from 2; 0 means that Saga never proposes the pair. 'Use soundex codes' is ticked, as it is at first.
+
+[[people]]
+name = "The same name, or a name that sounds the same"
+examples = [
+  { a = { name = "Martin, Jean" }, b = { name = "Martin, Jean" }, score = 3 },
+  { a = { name = "Martin, Jean" }, b = { name = "MARTIN, Jean" }, score = 3 },
+  { a = { name = "Martin, Jean" }, b = { name = "Martain, Jean" }, score = 3 },
+  { a = { name = "Lefèvre, Jean" }, b = { name = "Lefebvre, Jean" }, score = 3 },
+  { a = { name = "Martin, Jean" }, b = { name = "Marin, Jean" }, score = 0 },
+  { a = { name = "Martin, Jean" }, b = { name = "Durand, Jean" }, score = 0 },
+]
+
+[[people]]
+name = "One first name in common, or an initial, is enough"
+examples = [
+  { a = { name = "Martin, Jean Baptiste" }, b = { name = "Martin, Jean" }, score = 2.5 },
+  { a = { name = "Martin, Jean" }, b = { name = "Martin, J." }, score = 2.25 },
+  { a = { name = "Martin, Jean" }, b = { name = "Martin, Paul" }, score = 0 },
+]
+
+[[people]]
+name = "Dates bring two people closer, or rule them out as soon as they contradict each other"
+examples = [
+  { a = { name = "Martin, Jean", birth = "12 March 1850" }, b = { name = "Martin, Jean", birth = "12 March 1850" }, score = 4 },
+  { a = { name = "Martin, Jean", birth = "12 March 1850" }, b = { name = "Martin, Jean", birth = "1850" }, score = 3.75 },
+  { a = { name = "Martin, Jean", birth = "about 1850" }, b = { name = "Martin, Jean", birth = "1850" }, score = 3.75 },
+  { a = { name = "Martin, Jean", birth = "between 1850 and 1855" }, b = { name = "Martin, Jean", birth = "1851" }, score = 3.5 },
+  { a = { name = "Martin, Jean", birth = "between 1850 and 1855" }, b = { name = "Martin, Jean", birth = "1860" }, score = 0 },
+  { a = { name = "Martin, Jean", birth = "1850" }, b = { name = "Martin, Jean" }, score = 3 },
+  { a = { name = "Martin, Jean", birth = "12 March 1850" }, b = { name = "Martin, Jean", birth = "12 April 1850" }, score = 0 },
+  { a = { name = "Martin, Jean", birth = "1850" }, b = { name = "Martin, Jean", birth = "1851" }, score = 0 },
+  { a = { name = "Martin, Jean", death = "1900" }, b = { name = "Martin, Jean", death = "1901" }, score = 0 },
+]
+
+[[people]]
+name = "Places bring two people closer, or rule them out as soon as they have no word in common"
+examples = [
+  { a = { name = "Martin, Jean", birth = "1850, Laon" }, b = { name = "Martin, Jean", birth = "1850, Laon" }, score = 4 },
+  { a = { name = "Martin, Jean", birth = "1850, Laon" }, b = { name = "Martin, Jean", birth = "1850, Laon (Aisne)" }, score = 3.5 },
+  { a = { name = "Martin, Jean", birth = "1850, Laon" }, b = { name = "Martin, Jean", birth = "1850, Soissons" }, score = 0 },
+]
+
+[[people]]
+name = "Parents and spouses are compared by name; other parents rule out, another spouse does not"
+examples = [
+  { a = { name = "Martin, Jean", parents = "Martin, Paul + Petit, Anne" }, b = { name = "Martin, Jean", parents = "Martin, Paul (bis) + Petit, Anne (bis)" }, score = 5 },
+  { a = { name = "Martin, Jean", parents = "Martin, Paul + Petit, Anne" }, b = { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne (bis)" }, score = 0 },
+  { a = { name = "Martin, Jean", spouse = "Durand, Rose" }, b = { name = "Martin, Jean", spouse = "Durand, Rose (bis)" }, score = 4 },
+  { a = { name = "Martin, Jean", spouse = "Durand, Rose" }, b = { name = "Martin, Jean", spouse = "Morel, Lise" }, score = 3 },
+]
+
+[[people]]
+name = "Known, left as is: two missing places count as two identical places. Two namesakes of whom nothing is known score 3, and a pair where only one has places scores less"
+examples = [
+  { a = { name = "Martin, Jean" }, b = { name = "Martin, Jean", birth = ", Laon", death = ", Laon" }, score = 1 },
+  { a = { name = "Martin, J." }, b = { name = "Martin, Jean", birth = ", Laon", death = ", Laon" }, score = 0.25 },
+]
+
+[[people]]
+name = "Known, left as is: the accent, the hyphen or the small letter of a first name is enough to rule out"
+examples = [
+  { a = { name = "Martin, Élise", sex = "woman" }, b = { name = "Martin, Elise", sex = "woman" }, score = 0 },
+  { a = { name = "Martin, Jean-Baptiste" }, b = { name = "Martin, Jean Baptiste" }, score = 0 },
+  { a = { name = "Martin, Jean" }, b = { name = "Martin, jean" }, score = 0 },
+]
+
+[[people]]
+name = "Known, left as is: a date close to an uncertain date rules out"
+examples = [
+  { a = { name = "Martin, Jean", birth = "about 1850" }, b = { name = "Martin, Jean", birth = "1851" }, score = 0 },
+  { a = { name = "Martin, Jean", birth = "before 1850" }, b = { name = "Martin, Jean", birth = "1840" }, score = 0 },
+]
+
+[[people]]
+name = "Known, left as is: a baptism is not compared, nor the birth of one with the death of the other"
+examples = [
+  { a = { name = "Martin, Jean", baptism = "1850" }, b = { name = "Martin, Jean", birth = "1700" }, score = 3 },
+  { a = { name = "Martin, Jean", death = "1900" }, b = { name = "Martin, Jean", birth = "1950" }, score = 3 },
+]
+
+[[people]]
+name = "Known, left as is: a record of unknown sex is compared with the women, never with the men"
+examples = [
+  { a = { name = "Martin, Dominique" }, b = { name = "Martin, Dominique", sex = "woman" }, score = 0 },
+  { a = { name = "Martin, Dominique", sex = "unknown" }, b = { name = "Martin, Dominique", sex = "woman" }, score = 3 },
+  { a = { name = "Martin, Dominique", sex = "unknown" }, b = { name = "Martin, Dominique" }, score = 0 },
+]
+
+# More than two people: the pairs proposed, each person being named by their rank.
+[[list]]
+name = "Three identical records give the three pairs"
+records = ["Martin, Jean", "Martin, Jean", "Martin, Jean"]
+pairs = ["1 and 2", "1 and 3", "2 and 3"]
+
+[[list]]
+name = "Known, to correct: Saga keeps one pair for each person, the least alike. Here the two Jean, identical, are not proposed together"
+records = ["Martin, Jean", "Martin, Jean", "Martin, Jean Paul"]
+pairs = ["1 and 3", "2 and 3"]
+
+[[list]]
+name = "Known, to correct: for the same reason, pairs are missing when four records are identical"
+records = ["Martin, Jean", "Martin, Jean", "Martin, Jean", "Martin, Jean"]
+pairs = ["1 and 2", "1 and 3", "1 and 4", "2 and 3"]
+
+# The places of the tree, and the groups that Saga proposes to unite.
+[[places]]
+name = "Capitals, accents, dashes, brackets, 'St' and what follows the name do not make two places"
+records = ["Valbrune, 88104, Haute-Vière, France", "VALBRUNE (Haute-Viere)", "Valbrune (88)", "Montelle, Haute-Vière"]
+groups = [["Valbrune, 88104, Haute-Vière, France", "VALBRUNE (Haute-Viere)", "Valbrune (88)"]]
+
+[[places]]
+name = "'Saint' and 'St' are the same word"
+records = ["Saint-Orlin-des-Prés, Haute-Vière", "St Orlin des Prés"]
+groups = [["Saint-Orlin-des-Prés, Haute-Vière", "St Orlin des Prés"]]
+
+[[places]]
+name = "The same name in two departments is two places"
+records = ["Marnay, 86", "Marnay, 70150", "Marnay, Vienne, France", "Marnay, Haute-Saône, France"]
+groups = []
+
+[[places]]
+name = "The same, when the country is all that is written around them"
+records = ["Marnay, 86, France", "Marnay, 70150, France"]
+groups = []
+
+[[places]]
+name = "A name alone that could be either is proposed with neither"
+records = ["Marnay, Vienne", "Marnay, Haute-Saône", "Marnay"]
+groups = []
+
+[[places]]
+name = "One letter of difference is proposed for a long name, if the rest agrees"
+records = ["Valbrune, 88, Haute-Vière, France", "Valbrunne, France"]
+groups = [["Valbrune, 88, Haute-Vière, France", "Valbrunne, France"]]
+
+[[places]]
+name = "One letter of difference is not proposed for a short name, nor is another street number"
+records = ["Rouans, France", "Rouens, France", "12 rue Haute, Valbrune", "13 rue Haute, Valbrune"]
+groups = []
+
+# Citations of one source, and why Saga proposes them together; 'nothing' if it does not. The same event written twice is one event of the tree.
+[[records]]
+name = "The same view, the same number, the same kind of record and the same year"
+citations = [
+  { page = "vue 122, acte n° 3", proves = "birth 1912 of Jean" },
+  { page = "vue 122, acte 3", proves = "baptism 1912 of Jean" },
+]
+expected = "same record"
+
+[[records]]
+name = "The same view and number for a birth and a death: a typing error, perhaps"
+citations = [
+  { page = "vue 122, acte n° 3", proves = "birth 1912 of Jean" },
+  { page = "vue 122, acte n° 3", proves = "death 1912 of Paul" },
+]
+expected = "doubtful"
+
+[[records]]
+name = "The numbers start again each year and for each kind of record"
+citations = [
+  { page = "vue 122, acte n° 3", proves = "birth 1912 of Jean" },
+  { page = "vue 300, acte n° 3", proves = "death 1912 of Paul" },
+  { page = "vue 140, acte n° 3", proves = "birth 1913 of Louis" },
+]
+expected = "nothing"
+
+[[records]]
+name = "Two numbers on the same view are two records"
+citations = [
+  { page = "vue 122, acte n° 3", proves = "birth 1912 of Jean" },
+  { page = "vue 122, acte n° 4", proves = "birth 1912 of Marc" },
+]
+expected = "nothing"
+
+[[records]]
+name = "The same view, and a missing number"
+citations = [
+  { page = "vue 122, acte n° 3", proves = "birth 1912 of Jean" },
+  { page = "Vue 122", proves = "birth 1912 of Marc" },
+]
+expected = "missing number"
+
+[[records]]
+name = "Two views that follow each other for the same event are one record over two pages"
+citations = [
+  { page = "vue 62, acte n° 5", proves = "marriage 1880 of Jean" },
+  { page = "vue 63", proves = "marriage 1880 of Jean" },
+]
+expected = "one record over several pages"
+
+[[records]]
+name = "Two views that do not follow each other are not"
+citations = [
+  { page = "vue 62", proves = "marriage 1880 of Jean" },
+  { page = "vue 65", proves = "marriage 1880 of Jean" },
+]
+expected = "nothing"
+
+[[records]]
+name = "The same page of a web site, by its link"
+citations = [
+  { page = "jean martin", proves = "birth 1912 of Jean", link = "https://example.org/12" },
+  { page = "jean martin", proves = "death 1980 of Jean", link = "https://example.org/12" },
+]
+expected = "same link"
+
+[[records]]
+name = "Two namesakes on a site, each with their link"
+citations = [
+  { page = "jean martin", proves = "birth 1912 of Jean", link = "https://example.org/12" },
+  { page = "jean martin", proves = "birth 1850 of Jean", link = "https://example.org/99" },
+]
+expected = "nothing"
+
+[[records]]
+name = "Citations without a page are never proposed"
+citations = [
+  { page = "", proves = "birth 1912 of Jean" },
+  { page = "", proves = "birth 1912 of Jean" },
+]
+expected = "nothing"
