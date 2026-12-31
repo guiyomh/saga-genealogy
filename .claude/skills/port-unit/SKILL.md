@@ -15,4 +15,4 @@ Follow the rules in `AGENTS.md` and `.claude/rules/` (`porting.md`, `ledger.md`,
 4. Record every deviation from Gramps in `port/notes.md` under the unit's milestone. If Gramps loses, exposes, or misreads data, tell the user and propose the fix as a recorded deviation.
 5. Update the unit's line in `port/ledger/units/` in the same change: status (`verified` only if the proof test exists and passes), deviations pointing to `port/notes.md`, and the most precise passing test as proof. Never mark a unit `removed` without a user decision in `port/notes.md`.
 6. If the set of tracked Gramps units changed, run `just ledger-gen` then `just ledger-check`.
-7. Run targeted tests while iterating (`cargo test -p <crate> --test <name>`), and run `just check` once before reporting or committing.
+7. Run targeted tests while iterating (`cargo test -p <crate> --test <name>`), then go on with the screens, the review, the one `just check` and the pull request, as in steps 5 to 7 of the `production-flow` skill.

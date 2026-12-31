@@ -15,7 +15,8 @@ Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 1. For anything larger than a small correction, open an issue first, so that you do not work for nothing: Saga follows Gramps wherever nobody decided otherwise, and some parts are already in work.
 2. Fork the repository, make a branch, and keep one subject per pull request.
 3. [Set up](#set-up) and [check your changes](#check-your-changes). A correction comes with a test that fails without it.
-4. Open the pull request against `main`. You can write it in English or in French; the code, the comments and the commit messages are in English.
+4. The maintainer's own work goes through a specification approved before the code (`docs/specs/`, in French). You need not write one: the issue takes its place.
+5. Open the pull request against `main`. You can write it in English or in French; the code, the comments and the commit messages are in English.
 
 `main` is protected: a change enters it through a pull request, once the check "CI passed" is green. For your first pull request, continuous integration may wait for the maintainer to start it. Only the maintainer merges.
 
@@ -126,6 +127,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. 
 | `docs/guide/` | The guide for users, in English and in French |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
 | `docs/cadrage.md` | The project framing (vision, method, architecture and roadmap), in French |
+| `docs/specs/` | One specification per screen or feature, kept up to date and approved before its code, in French |
 | `port/upstream.md` | The pinned Gramps version |
 | `port/ledger.md`, `port/ledger/units/` | The port ledger: one line per Gramps unit |
 | `port/notes.md` | Decisions, pitfalls and every deviation from Gramps |
