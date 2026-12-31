@@ -200,6 +200,11 @@ impl<'db> GeneWebParser<'db> {
 
     /// Report the line just read, or what is left of it, as not understood.
     fn ignore(&mut self, text: &str) {
+        // The whole line may be reported already.
+        let last = self.outcome.ignored.last();
+        if last.is_some_and(|(pos, said)| *pos == self.pos && said.contains(text)) {
+            return;
+        }
         self.outcome.ignored.push((self.pos, text.to_owned()));
     }
 
@@ -224,7 +229,7 @@ impl<'db> GeneWebParser<'db> {
             if RECORDS.contains(&fields[0].as_str()) {
                 self.current = None;
             }
-            if ["src", "cbp", "csrc"].contains(&fields[0].as_str()) {
+            if self.current.is_some() && ["src", "cbp", "csrc"].contains(&fields[0].as_str()) {
                 self.ignore_from(&fields, 2);
             }
             match (fields[0].as_str(), value) {
@@ -347,7 +352,10 @@ impl<'db> GeneWebParser<'db> {
         };
         let (idx, person) = self.parse_person(line, 1, sex, Written::Parent)?;
         self.ignore_from(line, idx);
-        let mut person = person.unwrap_or_default();
+        let Some(mut person) = person else {
+            while self.line_until("end").is_some() {}
+            return Ok(());
+        };
         while let Some(line) = self.line_until("end") {
             let fields = fields(&line);
             if line == "beg" {
@@ -438,8 +446,10 @@ impl<'db> GeneWebParser<'db> {
     fn read_person_notes(&mut self, fields: &[String]) -> GwResult {
         let (idx, person) = self.parse_person(fields, 1, Person::UNKNOWN, Written::Parent)?;
         self.ignore_from(fields, idx);
-        let mut person = person.unwrap_or_default();
         let text = self.text_until("end notes");
+        let Some(mut person) = person else {
+            return Ok(());
+        };
         let text = text.strip_prefix("beg").map_or(text.as_str(), |rest| {
             if rest.is_empty() || rest.starts_with('\n') {
                 rest.trim_start_matches('\n')
@@ -501,11 +511,15 @@ impl<'db> GeneWebParser<'db> {
                         if field == "#nsck" {
                             union = Union::NotMarried;
                         }
-                        value();
+                        if next.is_some_and(|next| next.len() == 2) {
+                            value();
+                        }
                     }
                     kind if told_union(kind).is_some() => {
                         union = told_union(kind).map_or(union, Union::Told);
-                        value();
+                        if next.is_some_and(|next| next.len() == 2) {
+                            value();
+                        }
                     }
                     // Never the name of the mother.
                     unknown if unknown.starts_with('#') => self.ignore(unknown),
@@ -639,9 +653,8 @@ impl<'db> GeneWebParser<'db> {
     ) -> GwResult<(usize, Option<Person>)> {
         let (mut idx, person, firstname, surname) = self.parse_name(fields, idx, &written)?;
         let Some(mut person) = person else {
-            // The line says so: nothing is left of it to report but itself.
             self.ignore(&fields.join(" "));
-            return Ok((fields.len(), None));
+            return Ok((idx, None));
         };
         if person.gender == Person::UNKNOWN {
             person.set_gender(sex);
@@ -716,7 +729,8 @@ impl<'db> GeneWebParser<'db> {
                         _ => &mut life.cremation,
                     };
                     if known.is_some() {
-                        self.ignore(field);
+                        let again = date.map(|date| format!("{field} {date}"));
+                        self.ignore(again.as_ref().unwrap_or(field));
                     } else {
                         *known = Some(fact);
                     }
@@ -981,8 +995,10 @@ fn union_type(union: Union, translate: Translate) -> EventType {
 fn sexes_of_couple(fields: &[String]) -> [Gender; 2] {
     let says = |f: &String| f == "#nsck" || f == "#nsckm" || told_union(f).is_some();
     let at = fields.iter().position(says);
-    let letters = at.and_then(|at| fields.get(at + 1)).map(String::as_str);
-    let mut letters = letters.unwrap_or("mf").chars();
+    let letters = at
+        .and_then(|at| fields.get(at + 1))
+        .filter(|next| next.len() == 2);
+    let mut letters = letters.map_or("mf", String::as_str).chars();
     [(); 2].map(|()| match letters.next() {
         Some('m') => Person::MALE,
         Some('f') => Person::FEMALE,

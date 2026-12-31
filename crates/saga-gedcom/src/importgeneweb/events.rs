@@ -240,7 +240,10 @@ impl GeneWebParser<'_> {
     pub(super) fn read_person_events(&mut self, line: &[String]) -> GwResult {
         let (idx, person) = self.parse_person(line, 1, Person::UNKNOWN, Written::Parent)?;
         self.ignore_from(line, idx);
-        let mut person = person.unwrap_or_default();
+        let Some(mut person) = person else {
+            self.told_until("end pevt");
+            return Ok(());
+        };
         let handle = person.handle.clone().unwrap_or_default();
         let mut taken = Vec::new();
         for told in self.told_until("end pevt") {

@@ -568,6 +568,8 @@ geneweb = """
 fam Martin Jean +2005 #pacs mf Durand Rose
 
 fam Petit Luc +2005 #other Blanc Anne
+
+fam Petit Paul +2005 #pacs Blanc Louise
 """
 report = ["Some of the file was not understood, and is not in the tree: Line 3: #other"]
 [example.people]
@@ -575,6 +577,8 @@ I0000 = { name = "Martin, Jean", other_event = "PACS: 2005", spouse = "Durand, R
 I0001 = { name = "Durand, Rose", other_event = "PACS: 2005", sex = "woman", spouse = "Martin, Jean", union = "Civil Union" }
 I0002 = { marriage = "2005", name = "Petit, Luc", spouse = "Blanc, Anne" }
 I0003 = { marriage = "2005", name = "Blanc, Anne", sex = "woman", spouse = "Petit, Luc" }
+I0004 = { name = "Petit, Paul", other_event = "PACS: 2005", spouse = "Blanc, Louise", union = "Civil Union" }
+I0005 = { name = "Blanc, Louise", other_event = "PACS: 2005", sex = "woman", spouse = "Petit, Paul", union = "Civil Union" }
 
 [[example]]
 name = "Lines that lack a name, or say something twice"
@@ -592,12 +596,33 @@ beg
 A note
 end notes
 src Lost
+
+fam + Blanc Zoe
+beg
+- h Marc
+end
+
+pevt +x
+#birt 1850
+end pevt
+
+rel +x
+beg
+- godp: Petit Louis
+end
+
+notes _ _
+beg
+Of nobody
+end notes
 """
-report = ["Some of the file was not understood, and is not in the tree: Line 1: 1910", "Line 1: fam Martin Jean 1850 1900 1910", "Line 4: of 1901", "Line 6: - h", "Line 13: src Lost"]
+report = ["Some of the file was not understood, and is not in the tree: Line 1: 1910", "Line 1: fam Martin Jean 1850 1900 1910", "Line 4: of 1901", "Line 6: - h", "Line 13: src Lost", "Line 15: fam + Blanc Zoe", "Line 20: pevt +x", "Line 24: rel +x", "Line 29: notes _ _"]
 [example.people]
 I0000 = { birth = "1850", death = "1900", name = "Martin, Jean", spouse = "nobody" }
 I0001 = { family_source = "Census", name = "Petit, Luc", note = "A note", spouse = "Blanc, Anne" }
 I0002 = { family_source = "Census", name = "Blanc, Anne", sex = "woman", spouse = "Petit, Luc" }
+I0003 = { children = ", Marc", name = "Blanc, Zoe", sex = "woman", spouse = "nobody" }
+I0004 = { name = ", Marc", parents = "nobody + Blanc, Zoe" }
 
 # Whole files that Saga refuses, leaving the tree as it was.
 [[refused]]
