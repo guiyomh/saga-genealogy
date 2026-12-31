@@ -5,11 +5,11 @@ description: Take a request of the user from its analysis to its pull request - 
 
 # From a request to a pull request
 
-One main agent keeps the request from beginning to end, tests and code included. It calls the agents of `.claude/agents/` for the side jobs named below, and nobody else. When a session does not list them, start a general agent on the model named in the file, and tell it to read `.claude/agents/<name>.md` and follow it. A tool without agents does these jobs itself, the review in a new session.
+One main agent keeps the request from beginning to end, tests and code included. It calls the agents of `.claude/agents/` for the side jobs named below, and nobody else. When a session does not list them, start a general agent on the model named in the file, and tell it to read `.claude/agents/<name>.md` and follow it. A tool without agents does these jobs itself, but for the review: ask the user to open a new session, and give them the text to paste there (the path of `reviewer.md`, the specification, the base, the pictures). Where the models named here do not exist, take the closest in strength.
 
 ## Choose the path
 
-- **Short path**, steps 3 to 7: a bug, or a small change to something that exists. Say in one line what you take the request to mean, and start.
+- **Short path**, steps 3 to 7: a bug whose right behaviour is known, even when it touches the data of a tree, or a small change to something that exists. Say in one line what you take the request to mean, and start.
 - **Full path**, steps 1 to 7: a new feature, a new screen or one arranged differently, a change to what is written in a tree or to a file format, or a request that can be read in several ways.
 
 When in doubt, or when a short path turns out larger than it looked, take the full path and tell the user. A Gramps unit follows the `port-unit` skill for steps 1 to 4, then steps 5 to 7 here.
@@ -17,23 +17,23 @@ When in doubt, or when a short path turns out larger than it looked, take the fu
 ## Steps
 
 1. **Analyse.** Read the code concerned, `port/notes.md` and the open issues; send `scout` when the answer is spread over many files. Copy [spec-template.md](spec-template.md) to `docs/specs/<subject>.md` and fill it in, in French, on one page if possible. Ask the user only what the code and the notes cannot answer, all in one go.
-2. **Draw the mock-up**, only when what users see changes: an invented family, light and dark themes if the colours change. Link it in the specification.
+2. **Draw the mock-up**, only when what users see changes: an invented family, light and dark themes if the colours change. Make it an artifact when the tool has them, otherwise an HTML page, with one board per state. Link it in the specification, and keep a picture of each board where the session that codes will find it (the shared folder of the project, if there is one).
 
    **The user approves the specification and the mock-up together, once.** Write no code before. What they change goes back into the specification, which then says "Validée" with the date. If the work later shows that an approved point must change, ask again for that point alone.
-3. **Write the tests** from the acceptance criteria, or the test that reproduces the bug. Run them and see them fail for the expected reason, not because they do not compile. A criterion that no test can check is checked by eye in the application: say so in the specification, or in the pull request on the short path.
+3. **Write the tests** from the acceptance criteria, or the test that reproduces the bug. Add the signatures and empty bodies they need to compile, run them, and see them fail on what they assert. A criterion that no test can check is checked by eye in the application: say so in the specification, or in the pull request on the short path.
 4. **Write the code** until these tests pass. While working, build and test only what changed (`cargo test -p <crate> --test <name>`): no workspace clippy, no tests of other crates. Update the guide and the changelog in both languages when users see the change (`.claude/rules/writing.md`).
 5. **Compare the screens with the mock-up**, when there is one.
-   1. Build the application (`cargo build -p saga-app`, not the one `cargo test` builds) and open it on an invented family, in the state each board of the mock-up shows. On a machine without a screen, Xvfb gives one.
+   1. Build the application (`cargo build -p saga-app`, not the one `cargo test` builds) and open it in the state each board of the mock-up shows. **Never on the user's own profile**: set `SAGAHOME` to a new temporary folder and give the invented tree as an argument, otherwise Saga lists, or opens, their real trees. On a machine without a screen, Xvfb gives one.
    2. Take a picture of each state, in the size and language of its board, and one of the board itself. Keep the pairs outside the repository.
    3. Look at each pair: what is there or missing, texts, order, alignment, spacing, sizes, colours, and the states the mock-up shows (empty, chosen, several ticked). Then try what a picture does not show: clicks, a narrow window, long names, the other language and the other theme.
    4. Fix each difference. What GPUI cannot do, or what is better otherwise, is a deviation: list it for the user with its picture, never pass it over in silence.
 
-   Without a mock-up, a change of what users see is still looked at once in the running application. If it cannot run, say so instead of calling the screens checked.
+   Without a mock-up, a change of what users see is still looked at once in the running application, with the same temporary profile. In both cases, name the states and clicks you could not reach as "not checked", instead of calling the screens checked.
 6. **Review locally, before any pull request.**
-   1. Commit on the branch. Pushing it to keep the work safe starts no pipeline as long as it has no pull request.
+   1. Commit on the branch of the request: it needs no approval of its own. Pushing it to keep the work safe starts no pipeline as long as it has no pull request.
    2. Call `reviewer` with the path of the specification (or the request, on the short path) and the base, `origin/main` after a fetch, and the pairs of pictures of step 5 with the deviations you know of. Do not tell it what you think of the code. Ask for the `fable` model when the change writes, merges, deletes, imports, exports or shares the data of a tree, or decides what is private; otherwise leave its own model.
    3. Check each finding in the code, then fix it, with a test when it is a bug, or note why it is not one. If the fixes are more than small ones, have those fixes alone reviewed once more. Two reviews at most: what is still open after that goes to the user.
-   4. If a fix changed a screen, take its picture again. Run `just check` once, on the final code; `test-runner` can do it. If something fails, run again only what failed. Say in the pull request what could not run.
+   4. If a fix changed a screen, take its picture again. Run `just check` once, on the final code; `test-runner` can do it. If something fails, fix it, then run again only what failed and what the fix can have broken: formatting, clippy and the targeted tests of the crates it changed, and the Python checks. Say in the pull request what could not run.
 7. **Open the pull request**, ready for review, with the headings of `.github/pull_request_template.md`, a link to the specification, and what the review found and changed. Continuous integration then checks it once on a clean machine. Give the user the link, what to try and, when there is a mock-up, the pictures beside it with the deviations left. **Merging waits for their yes.** Once merged, remove the worktree and the `target/` made for it.
 
 ## Keep it honest
