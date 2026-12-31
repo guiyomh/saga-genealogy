@@ -36,7 +36,7 @@ examples = [
   { file = '<dateval val="1850-13-01"/>', shown = '<dateval val="1850-13-01"/>' },
 ]
 
-# The records of a file, between its header and its end, and all that the tree then says of each person, by their number. 'spouse' and 'parents' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'report' is what the import report says, nothing without it, and 'home' the home person of the tree. 'already' is what the tree held before.
+# The records of a file, between its header and its end, and all that the tree then says of each person, by their number. 'spouse' and 'parents' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'report' is every line of the import report, nothing without it, and 'home' the home person of the tree. 'already' is what the tree held before.
 
 [[example]]
 name = "A person, with their names, their facts, their note and their source"
@@ -121,7 +121,7 @@ gramps = """
 </people>
 <families><family handle="_f1" id="F0001"><rel type="Married"/><father hlink="_i1"/><childref hlink="_i2"/></family></families>
 """
-report = ["father 'I0001' does not refer back to the family. Reference added.", "child 'I0002' does not refer back to the family. Reference added."]
+report = ["Error: family 'F0001' father 'I0001' does not refer back to the family. Reference added.", "Error: family 'F0001' child 'I0002' does not refer back to the family. Reference added."]
 [example.people]
 I0001 = { children = "Martin, Paul", name = "Martin, Jean", spouse = "nobody" }
 I0002 = { name = "Martin, Paul", parents = "Martin, Jean + nobody" }

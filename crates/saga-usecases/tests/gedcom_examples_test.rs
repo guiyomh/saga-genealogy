@@ -4,7 +4,7 @@ mod common;
 
 use common::TempDir;
 use common::imported::{by_number, unexpected};
-use common::invented::{one_line, table, tables, texts};
+use common::invented::{one_line, stored, table, tables, texts};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::user::NoUser;
@@ -161,12 +161,12 @@ fn a_file_that_is_refused_changes_nothing() {
     for example in examples("refused") {
         let mut db = DbGeneric::new();
         assert!(import(&dir, &mut db, &before).done);
-        let people = by_number(&db);
+        let before_it = stored(&db);
         let imported = import(&dir, &mut db, texts(&example, "file")[0]);
         assert!(!imported.done, "{}", example["name"]);
         let says = texts(&example, "says")[0];
         let said = |(_, text): &(String, String)| text.contains(says);
         assert!(imported.errors.iter().any(said), "{:?}", imported.errors);
-        assert_eq!(by_number(&db), people, "{}", example["name"]);
+        assert_eq!(stored(&db), before_it, "{}", example["name"]);
     }
 }

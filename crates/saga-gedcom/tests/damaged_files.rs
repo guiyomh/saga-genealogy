@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use saga_db::DbGeneric;
+use saga_db::dbconst::ALL_KEYS;
 use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
 use saga_gedcom::importgeneweb;
 
@@ -102,7 +103,9 @@ fn a_damaged_geneweb_file_never_stops_saga() {
         let outcome = importgeneweb::import_data(&mut db, &file.to_string_lossy());
         // Read, or refused and then nothing is left of it.
         if outcome.info.is_none() {
-            assert_eq!(db.get_number_of_people(), 0);
+            for key in ALL_KEYS {
+                assert_eq!(db.get_number_of(key), 0, "{key:?}");
+            }
         }
     }
     std::fs::remove_dir_all(&dir).unwrap();

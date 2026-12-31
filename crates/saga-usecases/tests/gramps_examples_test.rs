@@ -6,7 +6,7 @@ use common::TempDir;
 use common::imported::{
     by_number, check_dates, check_nobody, import, only_birth, said, unexpected,
 };
-use common::invented::{tables, texts, unused};
+use common::invented::{stored, tables, texts, unused};
 use saga_db::DbGeneric;
 use toml::Table;
 
@@ -66,11 +66,9 @@ fn each_file_gives_the_people_expected() {
         let file = whole(texts(&example, "gramps")[0]);
         let result = import(&dir, &mut db, FILE, file.as_bytes());
         assert!(result.is_ok(), "{name}");
-        let (said, report) = (said(&result), texts(&example, "report"));
-        assert_eq!(said.is_empty(), report.is_empty(), "{name}: {said}");
-        for expected in report {
-            assert!(said.contains(expected), "{name}: {said}");
-        }
+        let messages = result.unwrap().messages;
+        let lines: Vec<&str> = messages.iter().flat_map(|m| m.detail.lines()).collect();
+        assert_eq!(lines, texts(&example, "report"), "{name}");
         let home = db.get_default_person().unwrap();
         let home = home.and_then(|person| person.saga_id);
         let home: Vec<&str> = home.as_deref().into_iter().collect();
@@ -89,8 +87,8 @@ fn a_file_that_is_refused_changes_nothing() {
         let name = &example["name"];
         let mut db = DbGeneric::new();
         import(&dir, &mut db, FILE, read.as_bytes()).unwrap();
-        let people = by_number(&db);
-        assert_eq!(people.len(), 1);
+        let before_it = stored(&db);
+        assert_eq!(by_number(&db).len(), 1);
         let file = match (&*texts(&example, "cut_at"), &*texts(&example, "replace")) {
             ([at], []) => read[..read.find(at).expect("a place to cut")].to_owned(),
             ([], [from, to]) => read.replace(from, to),
@@ -101,7 +99,7 @@ fn a_file_that_is_refused_changes_nothing() {
         assert!(result.is_err(), "{name}");
         let says = texts(&example, "says")[0];
         assert!(said(&result).contains(says), "{name}: {}", said(&result));
-        assert_eq!(by_number(&db), people, "{name}");
+        assert_eq!(stored(&db), before_it, "{name}");
     }
 }
 

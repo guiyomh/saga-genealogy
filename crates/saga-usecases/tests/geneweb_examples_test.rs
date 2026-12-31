@@ -3,10 +3,8 @@
 mod common;
 
 use common::TempDir;
-use common::imported::{
-    by_number, check_dates, check_nobody, import, only_birth, said, unexpected,
-};
-use common::invented::{tables, texts, unused};
+use common::imported::{check_dates, check_nobody, import, only_birth, said, unexpected};
+use common::invented::{stored, tables, texts, unused};
 use saga_db::DbGeneric;
 use toml::Table;
 
@@ -66,14 +64,14 @@ fn a_file_that_is_refused_changes_nothing() {
         let mut db = DbGeneric::new();
         let before = "fam Martin Jean + Durand Rose\n";
         import(&dir, &mut db, FILE, before.as_bytes()).unwrap();
-        let people = by_number(&db);
+        let before_it = stored(&db);
         let text = texts(&example, "latin1")[0].chars();
         let latin1: Vec<u8> = text.map(|c| u8::try_from(c).unwrap()).collect();
         let result = import(&dir, &mut db, FILE, &latin1);
         assert!(result.is_err(), "{}", example["name"]);
         let says = texts(&example, "says")[0];
         assert!(said(&result).contains(says), "{}", said(&result));
-        assert_eq!(by_number(&db), people, "{}", example["name"]);
+        assert_eq!(stored(&db), before_it, "{}", example["name"]);
     }
 }
 
