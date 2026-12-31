@@ -150,8 +150,10 @@ impl DupesView {
             )
     }
 
-    fn render_person(c: &merge::Candidate) -> impl IntoElement {
+    /// Each text stays on one line: the list gives every row the height of the first. The panel beside it shows the names in full.
+    fn render_person(c: &merge::Candidate, selector: String) -> impl IntoElement {
         div()
+            .debug_selector(move || selector)
             .flex_1()
             .min_w_0()
             .flex()
@@ -161,12 +163,14 @@ impl DupesView {
                     .text_size(px(14.))
                     .font_weight(FontWeight::SEMIBOLD)
                     .text_color(rgb(theme::INK))
+                    .truncate()
                     .child(c.name.clone()),
             )
             .child(
                 div()
                     .text_size(px(12.))
                     .text_color(rgb(colors::MUTED_2))
+                    .truncate()
                     .child(
                         [c.summary.clone(), c.saga_id.clone()]
                             .into_iter()
@@ -192,6 +196,7 @@ impl DupesView {
             .id(SharedString::from(format!("dupes-pair-{i}")))
             .role(Role::ListItem)
             .aria_label(format!("{} – {}", pair.first.name, pair.second.name))
+            .w_full()
             .flex()
             .items_center()
             .gap_4()
@@ -216,11 +221,16 @@ impl DupesView {
                     .text_color(rgb(theme::ACCENT))
                     .child(pair.rating()),
             )
-            .child(Self::render_person(&pair.first))
-            .child(Self::render_person(&pair.second))
+            .child(Self::render_person(&pair.first, format!("dupes-first-{i}")))
+            .child(Self::render_person(
+                &pair.second,
+                format!("dupes-second-{i}"),
+            ))
             .child(
                 crate::ui::form::link(format!("dupes-compare-{i}"), tr("Compare and merge…"))
                     .debug_selector(move || format!("dupes-compare-{i}"))
+                    .flex_none()
+                    .whitespace_nowrap()
                     .on_click(cx.listener(move |this, _, _, cx| {
                         this.selected = i;
                         cx.emit(DupesEvent::Compare(i));
