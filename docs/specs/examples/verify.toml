@@ -1,0 +1,390 @@
+# What does Saga find when it verifies a tree? The examples of docs/specs/verifier.md, which crates/saga-usecases/tests/verify_examples_test.rs reads.
+# 'says' is all that the tool finds in the tree, sorted: an error or a warning, whose it is, and its text. The limits are those that the tool proposes, unless 'limits' changes one. Everyone has a relative, or Saga would say each time that they are alone. We are on 31 December 2026. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "An ordinary life: nothing to say"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1850", baptism = "14 March 1850", death = "3 May 1911", burial = "5 May 1911" },
+]
+says = []
+
+[[example]]
+name = "Baptised before being born"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1850", baptism = "10 March 1850" },
+]
+says = [
+  "error: Martin, Jean: Baptism before birth",
+  "error: Martin, Jean: Person events are not in chronological order",
+  "warning: Martin, Jean: Old age but no death",
+]
+
+[[example]]
+name = "Dead before being born"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1850", death = "3 May 1849" },
+]
+says = [
+  "error: Martin, Jean: Death before birth",
+  "error: Martin, Jean: Person events are not in chronological order",
+]
+
+[[example]]
+name = "Buried before dying"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", death = "3 May 1911", burial = "1 May 1911" },
+]
+says = [
+  "error: Martin, Jean: Burial before death",
+  "error: Martin, Jean: Person events are not in chronological order",
+]
+
+[[example]]
+name = "Buried more than two weeks after dying"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", death = "3 May 1911", burial = "20 May 1911" },
+]
+says = ["warning: Martin, Jean: Burial too late"]
+
+[[example]]
+name = "Dead on the day of birth"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1850", death = "12 March 1850" },
+]
+says = ["warning: Martin, Jean: Birth date equals death date"]
+
+[[example]]
+name = "Died at 91"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1820", death = "3 May 1911" },
+]
+says = ["warning: Martin, Jean: Old age at death"]
+
+[[example]]
+name = "Died at 91, when the limit is 95"
+limits = { oldage = 95 }
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1820", death = "3 May 1911" },
+]
+says = []
+
+[[example]]
+name = "Born 176 years ago, and no death is known"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "12 March 1850" },
+]
+says = ["warning: Martin, Jean: Old age but no death"]
+
+[[example]]
+name = "Known, left as is: dates that are only years are not compared, unless the tool is asked to"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "1840" },
+]
+says = []
+
+[[example]]
+name = "Known, left as is: a death before a birth with only the years, not found even so"
+limits = { estimate_age = 1 }
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "1840" },
+]
+says = []
+
+[[example]]
+name = "Died at 150, with only the years"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1700", death = "1850" },
+]
+says = []
+
+[[example]]
+name = "Died at 150, with only the years, when estimated dates are asked for"
+limits = { estimate_age = 1 }
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1700", death = "1850" },
+]
+says = [
+  "warning: Martin, Jean: Old age at death",
+  "warning: Martin, Jean: Old and unmarried",
+]
+
+[[example]]
+name = "A birth date that cannot be read"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "the year of the great cold" },
+]
+says = ["error: Martin, Jean: Invalid birth date"]
+
+[[example]]
+name = "Alone in the tree"
+tree = [
+  { name = "Martin, Jean" },
+]
+says = ["warning: Martin, Jean: Disconnected individual"]
+
+[[example]]
+name = "Sex unknown"
+tree = [
+  { name = "Martin, Jean", sex = "unknown", parents = "Martin, Luc + Petit, Anne" },
+]
+says = ["warning: Martin, Jean: Unknown gender"]
+
+[[example]]
+name = "Two couples of parents"
+tree = [
+  { name = "Martin, Jean", parents = ["Martin, Luc + Petit, Anne", "Durand, Luc + Durand, Rose"] },
+]
+says = [
+  "warning: Durand, Luc and Durand, Rose: Husband and wife with the same surname",
+  "warning: Martin, Jean: Multiple parents",
+]
+
+[[example]]
+name = "Married four times"
+tree = [
+  { name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne", "Roux, Lise", "Blanc, Marie"] },
+]
+says = ["warning: Martin, Jean: Married often"]
+
+[[example]]
+name = "Events written out of order"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", occupation = ["12 March 1880", "12 March 1870"] },
+]
+says = ["error: Martin, Jean: Person events are not in chronological order"]
+
+[[example]]
+name = "An ordinary family: nothing to say"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1980", marriage = "4 June 2005", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 1982" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 April 2006" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose", birth = "2 April 2009" },
+]
+says = []
+
+[[example]]
+name = "Husband and wife of the same surname"
+tree = [
+  { name = "Martin, Jean", spouse = "Martin, Rose" },
+]
+says = ["warning: Martin, Jean and Martin, Rose: Husband and wife with the same surname"]
+
+[[example]]
+name = "Two men married to each other"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Luc" },
+  { name = "Durand, Luc" },
+]
+says = [
+  "warning: Martin, Jean and Durand, Luc: Male wife",
+  "warning: Martin, Jean and Durand, Luc: Same sex marriage",
+]
+
+[[example]]
+name = "Thirty-one years between the spouses"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1950", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 1981" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Large age difference between spouses"]
+
+[[example]]
+name = "Married before being born"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1980", marriage = "4 June 1979", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+]
+says = ["error: Martin, Jean and Durand, Rose: Marriage before birth"]
+
+[[example]]
+name = "Known, left as is: married the year of a birth known to the day, 2005 counts as 1 January"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 2005", marriage = "2005", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+]
+says = ["error: Martin, Jean and Durand, Rose: Marriage before birth"]
+
+[[example]]
+name = "Married after dying"
+tree = [
+  { name = "Martin, Jean", death = "3 May 2000", marriage = "4 June 2005", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+]
+says = ["error: Martin, Jean and Durand, Rose: Marriage after death"]
+
+[[example]]
+name = "Married at 16"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1989", marriage = "4 June 2005", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Early marriage"]
+
+[[example]]
+name = "Married at 51"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1954", marriage = "4 June 2005", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Late marriage"]
+
+[[example]]
+name = "Married and dead on the same day"
+tree = [
+  { name = "Martin, Jean", death = "4 June 2005", marriage = "4 June 2005", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+]
+says = ["warning: Martin, Jean: Death date equals marriage date"]
+
+[[example]]
+name = "A wedding, but nothing says that they are married"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "4 June 2005", union = "unknown" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Marriage date but not married"]
+
+[[example]]
+name = "A father of 66, a mother of 49"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1940", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 1956" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2006" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Old father"]
+
+[[example]]
+name = "A mother of 49"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 1956" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2005" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Old mother"]
+
+[[example]]
+name = "A father of 17"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1989", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2006" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Young father"]
+
+[[example]]
+name = "A mother born after her child"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "1 May 2010" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2006" },
+]
+says = [
+  "error: Martin, Jean and Durand, Rose: Unborn mother",
+  "warning: Martin, Jean and Durand, Rose: Young mother",
+]
+
+[[example]]
+name = "A father dead 295 days before the birth"
+tree = [
+  { name = "Martin, Jean", death = "3 May 2000", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "22 February 2001" },
+]
+says = ["error: Martin, Jean and Durand, Rose: Dead father"]
+
+[[example]]
+name = "A father dead 294 days before the birth"
+tree = [
+  { name = "Martin, Jean", death = "3 May 2000", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "21 February 2001" },
+]
+says = []
+
+[[example]]
+name = "A mother dead the day before the birth"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", death = "1 June 2006" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2006" },
+]
+says = ["error: Martin, Jean and Durand, Rose: Dead mother"]
+
+[[example]]
+name = "Nine years between two children"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2000" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose", birth = "2 July 2009" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Large age differences between children"]
+
+[[example]]
+name = "Twenty-six years between the first child and the last"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 1980" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose", birth = "2 June 1987" },
+  { name = "Martin, Marc", parents = "Martin, Jean + Durand, Rose", birth = "2 June 1994" },
+  { name = "Martin, Louis", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2001" },
+  { name = "Martin, Yves", parents = "Martin, Jean + Durand, Rose", birth = "2 July 2006" },
+]
+says = ["warning: Martin, Jean and Durand, Rose: Large year span for all children"]
+
+[[example]]
+name = "Children who are not in the order of their births"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2006" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2003" },
+]
+says = ["error: Martin, Jean and Durand, Rose: Children are not in chronological order"]
+
+[[example]]
+name = "Baptised much later than the brothers"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2000", baptism = "4 June 2000" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose", birth = "2 June 2003", baptism = "2 December 2003" },
+]
+says = ["warning: Martin, Luc: Baptism too late according to family tradition"]
+
+[[example]]
+name = "Known, to correct: sixteen children, more than both limits of the tool, and nothing is said"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Martin, Child 1", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 2", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 3", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 4", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 5", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 6", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 7", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 8", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 9", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 10", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 11", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 12", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 13", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 14", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 15", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Child 16", parents = "Martin, Jean + Durand, Rose" },
+]
+says = []
+
+[[example]]
+name = "A mother born after her child, with only the years, when estimated dates are asked for"
+limits = { estimate_age = 1 }
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", birth = "2010" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", birth = "2006" },
+]
+says = [
+  "error: Martin, Jean and Durand, Rose: Unborn mother",
+  "warning: Martin, Jean and Durand, Rose: Young mother",
+]

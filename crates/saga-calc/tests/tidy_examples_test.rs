@@ -292,9 +292,15 @@ fn the_sources_are_tidied_as_expected() {
         normalizesources::apply(&mut db, &plan, "tidy").unwrap();
         let mut after = Vec::new();
         let mut kept = String::new();
+        // Two citations of a register lead to one source, not to two of the same title.
+        let mut registers: BTreeMap<String, String> = BTreeMap::new();
         for event in &events {
             for citation in db.get_event_from_handle(event).unwrap().citation_list {
                 let citation = db.get_citation_from_handle(&citation).unwrap();
+                let source = citation.source_handle.clone().unwrap();
+                let title = db.get_source_from_handle(&source).unwrap().title;
+                let known = registers.entry(title).or_insert(source.clone());
+                assert_eq!(*known, source, "{name}");
                 after.push(cited(&db, &citation));
                 kept.push_str(after.last().unwrap());
                 for note in &citation.note_list {

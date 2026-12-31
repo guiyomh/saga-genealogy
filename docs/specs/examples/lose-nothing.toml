@@ -1,0 +1,91 @@
+# Does a tree come back as it was? The examples of docs/specs/ne-rien-perdre.md, which crates/saga-usecases/tests/lose_nothing_examples_test.rs reads.
+# Each tree is saved and opened again, exported to .gramps and imported in a new tree, then the same with GEDCOM. The first two always give back the same tree. 'gedcom' is what GEDCOM gives back: 'the same', or all that is said of everyone, sorted by name. The people are invented. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "A person, with their facts, their note and their source"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", baptism = "14 March 1850, Laon", occupation = "1880, Laon", death = "1911, Soissons", burial = "1911", note = "A note", source = "Census 1872", birth_source = "Register 1850" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "A family: the couple, their wedding and their children"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875, Laon", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Durand, Rose", sex = "woman", parents = "Durand, Luc + Petit, Anne" },
+  { name = "Martin, Louise", sex = "woman", birth = "1880" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "Uncertain dates"
+tree = [
+  { name = "Martin, Jean", birth = "about 1850", occupation = ["from 1870 to 1875", "between 1880 and 1885", "after 1890", "estimated 1895"], death = "before 1911" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "Dates of another calendar"
+tree = [
+  { name = "Martin, Jean", birth = "12 Brumaire 3 (French Republican)", death = "12 March 1580 (Julian)" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "Known, to correct: GEDCOM loses the private marks, and nothing says so"
+tree = [
+  { name = "Martin, Jean", private = "yes", occupation = "1880", occupation_private = "yes" },
+]
+gedcom = [
+  { name = "Martin, Jean", occupation = "1880" },
+]
+
+[[example]]
+name = "Accents, long notes, notes of several lines and signs of the format"
+tree = [
+  { name = "Lefèvre, Élise-Noëlle", sex = "woman", note = ["Née à Œuilly, « chez elle » & au n° 3 <bis> @ home", "First line\nSecond line"], source = "Registre d'Œuilly" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "Two spouses, a child of each, and a person of unknown sex"
+tree = [
+  { name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne"] },
+  { name = "Martin, Paul", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Louise", sex = "woman", parents = "Martin, Jean + Petit, Anne" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "A place without a date, and a note on an event"
+tree = [
+  { name = "Martin, Jean", birth = ", Laon", occupation_note = "From a letter", occupation = "1880" },
+]
+gedcom = "the same"
+
+[[example]]
+name = "Known, to correct: a date of the Islamic calendar becomes, through GEDCOM, the same figures in today's calendar, centuries away"
+tree = [
+  { name = "Martin, Jean", birth = "12 Rabi`al-Awwal 241 (Islamic)" },
+]
+gedcom = [
+  { name = "Martin, Jean", birth = "12 March 241" },
+]
+
+[[example]]
+name = "Known, left as is: GEDCOM keeps only one word of 'estimated about', and one year of a double year"
+tree = [
+  { name = "Martin, Jean", birth = "estimated about 1850", death = "24 April 1826/7 (Julian)" },
+]
+gedcom = [
+  { name = "Martin, Jean", birth = "about 1850", death = "24 April 1827 (Julian)" },
+]
+
+[[example]]
+name = "Known, to correct: the same with a date of the Persian calendar"
+tree = [
+  { name = "Martin, Jean", birth = "12 Khordad 1230 (Persian)" },
+]
+gedcom = [
+  { name = "Martin, Jean", birth = "12 March 1230" },
+]

@@ -1,0 +1,163 @@
+# What goes and what stays when something is deleted? The examples of docs/specs/supprimer.md, which crates/saga-usecases/tests/delete_examples_test.rs reads.
+# 'delete' names what is deleted, one after the other when there are several. 'after' is all that is then said of everyone, sorted by name, and 'unused' the records that stay in the tree though nothing uses them any more. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "A person: their relatives stay, with the union and the children, and what was said of them stays in the tree, unused"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", note = "A note", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Durand, Rose", sex = "woman" },
+]
+delete = "person Martin, Jean"
+after = [
+  { name = "Durand, Rose", sex = "woman", children = ["Martin, Paul", "Martin, Louise"], marriage = "1875", spouse = "nobody" },
+  { name = "Martin, Louise", sex = "unknown", parents = "nobody + Durand, Rose" },
+  { name = "Martin, Paul", sex = "unknown", parents = "nobody + Durand, Rose" },
+]
+unused = ["citation of Census", "event Birth: 1850, Laon", "note A note"]
+
+[[example]]
+name = "One of a couple without children: the union stays, with nobody"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875" },
+]
+delete = "person Durand, Rose"
+after = [
+  { name = "Martin, Jean", marriage = "1875", spouse = "nobody" },
+]
+
+[[example]]
+name = "A child: the family stays"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", note = "A note", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Durand, Rose", sex = "woman" },
+]
+delete = "person Martin, Paul"
+after = [
+  { name = "Martin, Jean", birth = "1850, Laon", children = "Martin, Louise", marriage = "1875", note = "A note", source = "Census", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", children = "Martin, Louise", marriage = "1875", spouse = "Martin, Jean" },
+  { name = "Martin, Louise", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+]
+
+[[example]]
+name = "An only child of one known parent"
+tree = [
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" },
+]
+delete = "person Martin, Paul"
+after = [
+  { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" },
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+]
+
+[[example]]
+name = "A family: the people stay, without the links between them"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", note = "A note", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Durand, Rose", sex = "woman" },
+]
+delete = "family of Martin, Jean"
+after = [
+  { name = "Martin, Jean", birth = "1850, Laon", note = "A note", source = "Census" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Louise", sex = "unknown" },
+  { name = "Martin, Paul", sex = "unknown" },
+]
+unused = ["event Marriage: 1875"]
+
+[[example]]
+name = "An event"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", note = "A note", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Durand, Rose", sex = "woman" },
+]
+delete = "event Birth: 1850, Laon"
+after = [
+  { name = "Durand, Rose", sex = "woman", children = ["Martin, Paul", "Martin, Louise"], marriage = "1875", spouse = "Martin, Jean" },
+  { name = "Martin, Jean", children = ["Martin, Paul", "Martin, Louise"], marriage = "1875", note = "A note", source = "Census", spouse = "Durand, Rose" },
+  { name = "Martin, Louise", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Paul", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+]
+unused = ["place Laon"]
+
+[[example]]
+name = "A death"
+tree = [
+  { name = "Martin, Jean", birth = "1850", death = "1911", burial = "1911" },
+]
+delete = "event Death: 1911"
+after = [
+  { name = "Martin, Jean", birth = "1850", burial = "1911" },
+]
+
+[[example]]
+name = "A note"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", note = "A note", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Durand, Rose", sex = "woman" },
+]
+delete = "note A note"
+after = [
+  { name = "Martin, Jean", birth = "1850, Laon", children = ["Martin, Paul", "Martin, Louise"], marriage = "1875", source = "Census", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", children = ["Martin, Paul", "Martin, Louise"], marriage = "1875", spouse = "Martin, Jean" },
+  { name = "Martin, Louise", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Paul", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+]
+
+[[example]]
+name = "A source goes with its citations"
+tree = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Census", source = "Register" },
+]
+delete = "source Census"
+after = [
+  { name = "Martin, Jean", birth = "1850", source = "Register" },
+]
+
+[[example]]
+name = "A citation: its source stays"
+tree = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Census" },
+]
+delete = "citation of Census"
+after = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+unused = ["source Census"]
+
+[[example]]
+name = "A place: the events that happened there stay, without it"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", death = ", Laon" },
+]
+delete = "place Laon"
+after = [
+  { name = "Martin, Jean", birth = "1850", death = "" },
+]
+
+[[example]]
+name = "Both of a couple without children: the union goes with the second one"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875" },
+]
+delete = ["person Martin, Jean", "person Durand, Rose"]
+after = [
+]
+unused = ["event Marriage: 1875"]
+
+[[example]]
+name = "A place that holds others is not deleted"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon < Aisne" },
+]
+delete = "place Aisne"
+refused = "First remove the places it contains."
+
+[[example]]
+name = "An image is taken off the sheet"
+tree = [
+  { name = "Martin, Jean", birth = "1850", media = "portrait.jpg" },
+]
+delete = "media portrait.jpg"
+after = [
+  { name = "Martin, Jean", birth = "1850" },
+]

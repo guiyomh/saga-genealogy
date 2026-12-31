@@ -1,5 +1,5 @@
 # What does Saga keep when two people are merged? The examples of docs/specs/fusion-personnes.md, which crates/saga-usecases/tests/merge_examples_test.rs reads.
-# 'kept' is the record that stays, 'gone' the other, 'after' all that the record kept says once merged. 'choice' is what is changed in the window before merging; without it, the merge is as Saga proposes it.
+# 'kept' is the record that stays, 'gone' the other, 'after' all that the record kept says once merged. 'choice' is what is changed in the window before merging; without it, the merge is as Saga proposes it. 'warning' is what Saga says after the merge, when it does.
 # A name followed by '(bis)' is a second record of the same name. To change an expected answer is to ask Saga to change.
 
 [[example]]
@@ -100,6 +100,13 @@ name = "Two records of the spouse: both unions stay, to unite by merging the spo
 kept = { name = "Martin, Jean", spouse = "Durand, Rose", children = "Martin, Paul" }
 gone = { name = "Martin, Jean", spouse = "Durand, Rose (bis)", children = "Martin, Louise" }
 after = { name = "Martin, Jean", spouse = ["Durand, Rose", "Durand, Rose"], children = ["Martin, Paul", "Martin, Louise"] }
+
+[[example]]
+name = "Two spouses in common: only the unions with the first one become one, and Saga says to look at the others"
+kept = { name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne"] }
+gone = { name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne"] }
+warning = "the families for this merge were too complex to automatically handle"
+after = { name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne", "Petit, Anne"] }
 
 [[example]]
 name = "Two different spouses: both unions stay"

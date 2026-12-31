@@ -2,6 +2,8 @@
 
 #![allow(dead_code)]
 
+pub(crate) mod actions;
+pub(crate) mod drawn;
 pub(crate) mod invented;
 pub(crate) mod written;
 
