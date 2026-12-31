@@ -53,6 +53,27 @@ examples = ["(au printemps)", "INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1
 name = "Known, left as is: French words are not understood, whatever the language of Saga"
 examples = ["12 MARS 1850", "12 AVR 1850", "vers 1850"]
 
+# How the accents of a file are read: 'says' is what its header says of its encoding (nothing when empty), 'written' how it is truly written. The file has one person, "Lefèvre, Jean", whose name is then 'shown' so.
+[[encoding]]
+name = "The accents are read in the encoding that the file says"
+examples = [
+  { says = "UTF-8", written = "UTF-8", shown = "Lefèvre, Jean" },
+  { says = "UTF-8", written = "UTF-8 with a mark at the start", shown = "Lefèvre, Jean" },
+  { says = "UNICODE", written = "UTF-16", shown = "Lefèvre, Jean" },
+  { says = "ANSI", written = "Latin-1", shown = "Lefèvre, Jean" },
+  { says = "ANSEL", written = "ANSEL", shown = "Lefèvre, Jean" },
+  # Without a word on it, Saga takes the file for one of the older encoding.
+  { says = "", written = "Latin-1", shown = "Lefèvre, Jean" },
+]
+
+[[encoding]]
+name = "Known, left as is: when a UTF-8 file does not say so, or when a file is wrong about its encoding, the accents are spoilt and the report does not say so"
+examples = [
+  { says = "", written = "UTF-8", shown = "LefÃ¨vre, Jean" },
+  { says = "ANSI", written = "UTF-8", shown = "LefÃ¨vre, Jean" },
+  { says = "UTF-8", written = "Latin-1", shown = "Lef\uFFFDvre, Jean" },
+]
+
 # Lines of a file, between its header and its end, and all that the tree then says of each person, by the number Saga gives them. 'parents' and 'spouse' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'errors' is how many errors the import report counts, none without it, and 'report' what it says among others. 'already' is what the tree held before.
 
 [[example]]
@@ -386,6 +407,161 @@ report = ["Family reference removed from person"]
 [example.people]
 I0001 = { name = "Martin, Jean" }
 I0002 = { name = "Martin, Paul", parents = "nobody + nobody" }
+
+[[example]]
+name = "Two unions of one person, each with its wedding and its child"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+1 FAMS @F2@
+0 @I2@ INDI
+1 NAME Rose /Durand/
+1 SEX F
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Anne /Petit/
+1 SEX F
+1 FAMS @F2@
+0 @I4@ INDI
+1 NAME Paul /Martin/
+1 SEX M
+1 FAMC @F1@
+0 @I5@ INDI
+1 NAME Luc /Martin/
+1 SEX M
+1 FAMC @F2@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I4@
+1 MARR
+2 DATE 1875
+0 @F2@ FAM
+1 HUSB @I1@
+1 WIFE @I3@
+1 CHIL @I5@
+1 MARR
+2 DATE 1885
+"""
+[example.people]
+I0001 = { children = ["Martin, Paul", "Martin, Luc"], marriage = ["1875", "1885"], name = "Martin, Jean", spouse = ["Durand, Rose", "Petit, Anne"] }
+I0002 = { children = "Martin, Paul", marriage = "1875", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0003 = { children = "Martin, Luc", marriage = "1885", name = "Petit, Anne", sex = "woman", spouse = "Martin, Jean" }
+I0004 = { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+I0005 = { name = "Martin, Luc", parents = "Martin, Jean + Petit, Anne" }
+
+[[example]]
+name = "A couple of two men"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Luc /Petit/
+1 SEX M
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", spouse = "Petit, Luc" }
+I0002 = { name = "Petit, Luc", spouse = "Martin, Jean" }
+
+[[example]]
+name = "The witness of a wedding, as Geneanet writes them"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Luc /Petit/
+1 SEX M
+1 ASSO @F1@
+2 TYPE FAM
+2 RELA Witness
+0 @F1@ FAM
+1 HUSB @I1@
+1 MARR
+2 DATE 1875
+"""
+[example.people]
+I0001 = { marriage = "1875", name = "Martin, Jean", spouse = "nobody" }
+I0002 = { guest = "Witness, Marriage: 1875", name = "Petit, Luc" }
+
+[[example]]
+name = "Someone dead at an unknown date is dead, whichever way the file says so"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 DEAT Y
+0 @I2@ INDI
+1 NAME Luc /Martin/
+1 SEX M
+1 DEAT
+2 PLAC Laon
+0 @I3@ INDI
+1 NAME Paul /Martin/
+1 SEX M
+1 DEAT
+"""
+[example.people]
+I0001 = { death = "", name = "Martin, Jean" }
+I0002 = { death = ", Laon", name = "Martin, Luc" }
+I0003 = { death = "", name = "Martin, Paul" }
+
+[[example]]
+name = "Known, left as is: the street of a home is only in a note, and the report says so; its town becomes a place"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 RESI
+2 DATE 1880
+2 ADDR 3 rue Haute
+3 CITY Laon
+3 CTRY France
+"""
+errors = 1
+report = ["ADDR element ignored '3 rue Haute'"]
+[example.people]
+I0001 = { name = "Martin, Jean", note = "Records not imported into INDI (individual) Gramps ID I0001: / ADDR element ignored '3 rue Haute' Line 12: 2 ADDR 3 rue Haute", other_event = "Residence: 1880, Laon, France" }
+
+[[example]]
+name = "Known, left as is: words of the format in small letters are not understood, and the name becomes an event, without a word in the report"
+gedcom = """
+0 @I1@ INDI
+1 name Jean /Martin/
+1 sex M
+"""
+[example.people]
+I0001 = { name = ", ", other_event = ["name: (Jean /Martin/)", "sex: (M)"], sex = "unknown" }
+
+[[example]]
+name = "A place that the tree has already is used again"
+already = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 BIRT
+2 PLAC Laon
+"""
+gedcom = """
+0 @I2@ INDI
+1 NAME Luc /Petit/
+1 SEX M
+1 BIRT
+2 PLAC Laon
+"""
+places = 1
+[example.people]
+I0001 = { birth = ", Laon", name = "Martin, Jean" }
+I0002 = { birth = ", Laon", name = "Petit, Luc" }
 
 # Whole files that Saga refuses, leaving the tree as it was.
 [[refused]]

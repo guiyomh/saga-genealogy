@@ -15,7 +15,9 @@ Un import mal lu abîme l'arbre dès le départ, et l'utilisateur ne compare pas
 - Deux personnes de même numéro dans le fichier sont gardées toutes les deux, la seconde sous un nouveau numéro, et le rapport le dit. Ce qui cite ce numéro désigne la première. Il en va de même des familles, des sources, des notes, des médias et des dépôts.
 - Une rubrique inconnue sur une personne devient un événement, sans que le rapport le dise. Une ligne inconnue plus loin est gardée dans une note, et le rapport le dit. Une ligne qui n'est pas du GEDCOM est passée.
 - Un lien que la famille est seule à écrire est réparé, une personne absente du fichier est créée ; le rapport le dit.
-- Un import dans un arbre ajoute, sans fusionner personne.
+- Les accents sont lus dans l'encodage que le fichier annonce : UTF-8, UTF-16, ANSI ou ANSEL.
+- Une personne dite décédée sans date est décédée.
+- Un import dans un arbre ajoute, sans fusionner personne. Un lieu de même nom est repris.
 - Un fichier vide, coupé ou qui n'est pas un GEDCOM est refusé, et l'arbre ne change pas.
 
 Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml). En changer une réponse, c'est demander un changement de comportement.
@@ -25,11 +27,15 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 - Une date en chiffres d'un fichier américain (« 03/12/1850 » pour le 12 mars) est lue le jour d'abord, donc le 3 décembre : rien dans le fichier ne dit l'ordre.
 - « 12 MARS 1850 » et « vers 1850 » ne sont pas compris.
 - Un nom sans barres obliques (`Jean Martin`) devient un prénom.
+- Quand un fichier UTF-8 n'annonce pas son encodage, ou quand un fichier se trompe sur le sien, les accents sont abîmés (« LefÃ¨vre »), sans que le rapport le dise.
+- La rue d'une adresse ne va que dans une note ; le rapport le dit.
+- Les mots du format écrits en minuscules (`name`) ne sont pas compris : le nom de la personne devient un événement.
 - Une famille que les personnes nomment et que le fichier ne décrit pas est perdue ; le rapport ne le dit que pour les parents.
 
 ## Critères de réussite
 
 - [x] Étant donné une date de `gedcom-import.toml`, quand Saga l'importe, alors il la montre comme attendu, ou garde le texte sans année.
+- [x] Étant donné un encodage annoncé et un encodage réel de `gedcom-import.toml`, quand Saga importe le fichier, alors les accents sont lus comme attendu.
 - [x] Étant donné un fichier des exemples, quand Saga l'importe, alors chaque personne dit exactement ce qui est attendu, et le rapport compte les erreurs attendues.
 - [x] Étant donné un fichier refusé, quand Saga l'importe, alors l'arbre ne change pas.
 
@@ -41,7 +47,7 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 
 ## Hors sujet
 
-L'encodage des fichiers et les exports de chaque logiciel, vérifiés par comparaison.
+Les exports de chaque logiciel, vérifiés par comparaison.
 
 ## Choix techniques
 

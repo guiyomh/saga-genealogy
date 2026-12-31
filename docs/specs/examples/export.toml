@@ -1,0 +1,319 @@
+# What does Saga write in the files it exports? The examples of docs/specs/exporter.md, which crates/saga-usecases/tests/export_examples_test.rs reads.
+# The people are invented. To change an expected answer is to ask Saga to change.
+
+# A tree, in the words of the other examples, and the records written for it: every line between the header and the end of the file. Left out here: when each record was last changed, which Saga writes too ('CHAN' in GEDCOM, 'change' in Gramps).
+
+[[example]]
+name = "A person, with their facts, their note and their source"
+tree = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", birth_source = "Register", death = "before 1911", note = "First line\nSecond line" },
+]
+gedcom = '''
+0 @H001@ INDI
+1 NAME Jean /Martin/
+2 TYPE birth
+2 GIVN Jean
+2 SURN Martin
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1850
+2 PLAC Laon
+2 SOUR @H004@
+1 DEAT
+2 DATE BEF 1911
+1 NOTE @H007@
+0 @H004@ SOUR
+1 TITL Register
+0 @H007@ NOTE First line
+1 CONT Second line
+'''
+gramps = '''
+  <events>
+    <event handle="_H002" id="H002">
+      <type>Birth</type>
+      <dateval val="1850-03-12"/>
+      <place hlink="_H003"/>
+      <citationref hlink="_H005"/>
+    </event>
+    <event handle="_H006" id="H006">
+      <type>Death</type>
+      <dateval val="1911" type="before"/>
+    </event>
+  </events>
+  <people>
+    <person handle="_H001" id="H001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Jean</first>
+        <surname>Martin</surname>
+      </name>
+      <eventref hlink="_H002" role="Primary"/>
+      <eventref hlink="_H006" role="Primary"/>
+      <noteref hlink="_H007"/>
+    </person>
+  </people>
+  <citations>
+    <citation handle="_H005" id="H005">
+      <confidence>2</confidence>
+      <sourceref hlink="_H004"/>
+    </citation>
+  </citations>
+  <sources>
+    <source handle="_H004" id="H004">
+      <stitle>Register</stitle>
+    </source>
+  </sources>
+  <places>
+    <placeobj handle="_H003" id="H003" type="Unknown">
+      <ptitle>Laon</ptitle>
+      <pname value="Laon"/>
+    </placeobj>
+  </places>
+  <notes>
+    <note handle="_H007" id="H007" type="General">
+      <text>First line
+Second line</text>
+    </note>
+  </notes>
+'''
+
+[[example]]
+name = "A family: the couple, their wedding and their children"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "3 May 1875, Laon", children = "Martin, Paul" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", sex = "unknown" },
+]
+gedcom = '''
+0 @H001@ INDI
+1 NAME Jean /Martin/
+2 TYPE birth
+2 GIVN Jean
+2 SURN Martin
+1 SEX M
+1 FAMS @H004@
+0 @H002@ INDI
+1 NAME Rose /Durand/
+2 TYPE birth
+2 GIVN Rose
+2 SURN Durand
+1 SEX F
+1 FAMS @H004@
+0 @H003@ INDI
+1 NAME Paul /Martin/
+2 TYPE birth
+2 GIVN Paul
+2 SURN Martin
+1 FAMC @H004@
+2 PEDI birth
+0 @H004@ FAM
+1 HUSB @H001@
+1 WIFE @H002@
+1 MARR
+2 DATE 3 MAY 1875
+2 PLAC Laon
+1 CHIL @H003@
+'''
+gramps = '''
+  <events>
+    <event handle="_H005" id="H005">
+      <type>Marriage</type>
+      <dateval val="1875-05-03"/>
+      <place hlink="_H006"/>
+    </event>
+  </events>
+  <people>
+    <person handle="_H001" id="H001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Jean</first>
+        <surname>Martin</surname>
+      </name>
+      <parentin hlink="_H004"/>
+    </person>
+    <person handle="_H002" id="H002">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Rose</first>
+        <surname>Durand</surname>
+      </name>
+      <parentin hlink="_H004"/>
+    </person>
+    <person handle="_H003" id="H003">
+      <gender>U</gender>
+      <name type="Birth Name">
+        <first>Paul</first>
+        <surname>Martin</surname>
+      </name>
+      <childof hlink="_H004"/>
+    </person>
+  </people>
+  <families>
+    <family handle="_H004" id="H004">
+      <rel type="Married"/>
+      <father hlink="_H001"/>
+      <mother hlink="_H002"/>
+      <eventref hlink="_H005" role="Family"/>
+      <childref hlink="_H003"/>
+    </family>
+  </families>
+  <places>
+    <placeobj handle="_H006" id="H006" type="Unknown">
+      <ptitle>Laon</ptitle>
+      <pname value="Laon"/>
+    </placeobj>
+  </places>
+'''
+
+[[example]]
+name = "What is private is written as private"
+tree = [
+  { name = "Martin, Jean", private = "yes" },
+  { name = "Martin, Paul", occupation = "1880", occupation_private = "yes" },
+]
+gedcom = '''
+0 @H001@ INDI
+1 RESN confidential
+1 NAME Jean /Martin/
+2 TYPE birth
+2 GIVN Jean
+2 SURN Martin
+1 SEX M
+0 @H002@ INDI
+1 NAME Paul /Martin/
+2 TYPE birth
+2 GIVN Paul
+2 SURN Martin
+1 SEX M
+1 OCCU
+2 RESN confidential
+2 DATE 1880
+'''
+gramps = '''
+  <events>
+    <event handle="_H003" id="H003" priv="1">
+      <type>Occupation</type>
+      <dateval val="1880"/>
+    </event>
+  </events>
+  <people>
+    <person handle="_H001" id="H001" priv="1">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Jean</first>
+        <surname>Martin</surname>
+      </name>
+    </person>
+    <person handle="_H002" id="H002">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Paul</first>
+        <surname>Martin</surname>
+      </name>
+      <eventref hlink="_H003" role="Primary"/>
+    </person>
+  </people>
+'''
+
+[[example]]
+name = "The signs of the format are protected in a text"
+tree = [
+  { name = "Lefèvre, Élise", sex = "woman", note = "Tom & <Ann> @ home" },
+]
+gedcom = '''
+0 @H001@ INDI
+1 NAME Élise /Lefèvre/
+2 TYPE birth
+2 GIVN Élise
+2 SURN Lefèvre
+1 SEX F
+1 NOTE @H002@
+0 @H002@ NOTE Tom & <Ann> @@ home
+'''
+gramps = '''
+  <people>
+    <person handle="_H001" id="H001">
+      <gender>F</gender>
+      <name type="Birth Name">
+        <first>Élise</first>
+        <surname>Lefèvre</surname>
+      </name>
+      <noteref hlink="_H002"/>
+    </person>
+  </people>
+  <notes>
+    <note handle="_H002" id="H002" type="General">
+      <text>Tom &amp; &lt;Ann&gt; @ home</text>
+    </note>
+  </notes>
+'''
+
+[[example]]
+name = "Known, left as is: with '@#' in a text, its '@' are not protected in GEDCOM"
+tree = [
+  { name = "Martin, Jean", note = "Tom @ home, see @#3" },
+]
+gedcom = '''
+0 @H001@ INDI
+1 NAME Jean /Martin/
+2 TYPE birth
+2 GIVN Jean
+2 SURN Martin
+1 SEX M
+1 NOTE @H002@
+0 @H002@ NOTE Tom @ home, see @#3
+'''
+gramps = '''
+  <people>
+    <person handle="_H001" id="H001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Jean</first>
+        <surname>Martin</surname>
+      </name>
+      <noteref hlink="_H002"/>
+    </person>
+  </people>
+  <notes>
+    <note handle="_H002" id="H002" type="General">
+      <text>Tom @ home, see @#3</text>
+    </note>
+  </notes>
+'''
+
+# A date of the tree, and how each format writes it.
+
+[[date]]
+name = "Dates, exact, uncertain or of another calendar"
+examples = [
+  { tree = "12 March 1850", gedcom = "12 MAR 1850", gramps = '<dateval val="1850-03-12"/>' },
+  { tree = "March 1850", gedcom = "MAR 1850", gramps = '<dateval val="1850-03"/>' },
+  { tree = "1850", gedcom = "1850", gramps = '<dateval val="1850"/>' },
+  { tree = "about 1850", gedcom = "ABT 1850", gramps = '<dateval val="1850" type="about"/>' },
+  { tree = "before 1850", gedcom = "BEF 1850", gramps = '<dateval val="1850" type="before"/>' },
+  { tree = "after 1850", gedcom = "AFT 1850", gramps = '<dateval val="1850" type="after"/>' },
+  { tree = "between 1850 and 1855", gedcom = "BET 1850 AND 1855", gramps = '<daterange start="1850" stop="1855"/>' },
+  { tree = "from 1850 to 1855", gedcom = "FROM 1850 TO 1855", gramps = '<datespan start="1850" stop="1855"/>' },
+  { tree = "estimated 1850", gedcom = "EST 1850", gramps = '<dateval val="1850" quality="estimated"/>' },
+  { tree = "12 Brumaire 3 (French Republican)", gedcom = "@#DFRENCH R@ 12 BRUM 3", gramps = '<dateval val="0003-02-12" cformat="French Republican"/>' },
+  { tree = "12 March 1580 (Julian)", gedcom = "@#DJULIAN@ 12 MAR 1580", gramps = '<dateval val="1580-03-12" cformat="Julian"/>' },
+]
+
+[[date]]
+name = "Known, left as is: GEDCOM has only one word for 'estimated about', and no Persian calendar, whose date is written in full"
+examples = [
+  { tree = "estimated about 1850", gedcom = "ABT 1850", gramps = '<dateval val="1850" type="about" quality="estimated"/>' },
+  { tree = "12 Khordad 1230 (Persian)", gedcom = "(12 Khordad 1230 (Persian))", gramps = '<dateval val="1230-03-12" cformat="Persian"/>' },
+]
+
+# "Ancestors of": of a tree, whom the export writes, in both formats.
+
+[[ancestors]]
+name = "The person, their parents and their grandparents, without brothers, sisters nor spouse"
+tree = [
+  { name = "Martin, Luc", spouse = "Petit, Anne", children = ["Martin, Jean", "Martin, Marie"] },
+  { name = "Martin, Jean", spouse = "Durand, Rose", children = ["Martin, Paul", "Martin, Louise"] },
+  { name = "Martin, Paul", spouse = "Blanc, Julie" },
+]
+of = "Martin, Paul"
+written = ["Durand, Rose", "Martin, Jean", "Martin, Luc", "Martin, Paul", "Petit, Anne"]

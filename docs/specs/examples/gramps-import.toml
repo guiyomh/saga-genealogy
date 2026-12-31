@@ -1,0 +1,191 @@
+# What does Saga read in a Gramps file (.gramps)? The examples of docs/specs/import-gramps.md, which crates/saga-usecases/tests/gramps_examples_test.rs reads.
+# The people are invented. To change an expected answer is to ask Saga to change.
+# "Known, left as is" marks what Saga reads badly today.
+
+# The date of a birth as the file has it, and as Saga then shows it in English.
+
+[[date]]
+name = "The dates of Gramps, exact, uncertain or of another calendar"
+examples = [
+  { file = '<dateval val="1850-03-12"/>', shown = "12 March 1850" },
+  { file = '<dateval val="1850-03"/>', shown = "March 1850" },
+  { file = '<dateval val="1850"/>', shown = "1850" },
+  { file = '<dateval val="1850" type="about"/>', shown = "about 1850" },
+  { file = '<dateval val="1850" type="before"/>', shown = "before 1850" },
+  { file = '<dateval val="1850" type="after"/>', shown = "after 1850" },
+  { file = '<dateval val="1850" type="from"/>', shown = "from 1850" },
+  { file = '<dateval val="1850" type="to"/>', shown = "to 1850" },
+  { file = '<dateval val="1850" quality="estimated"/>', shown = "estimated 1850" },
+  { file = '<dateval val="1850" type="about" quality="calculated"/>', shown = "calculated about 1850" },
+  { file = '<daterange start="1850" stop="1855"/>', shown = "between 1850 and 1855" },
+  { file = '<datespan start="1850-01" stop="1855-02-03"/>', shown = "from January 1850 to 3 February 1855" },
+  { file = '<dateval val="0003-02-12" cformat="French Republican"/>', shown = "12 Brumaire 3 (French Republican)" },
+  { file = '<dateval val="1580-03-12" cformat="Julian"/>', shown = "12 March 1580 (Julian)" },
+  { file = '<dateval val="-0044"/>', shown = "44 B.C.E." },
+]
+
+# These dates stay as the file has them, but Saga draws no day and no year from them.
+[[text]]
+name = "A date in words is kept as written"
+examples = [{ file = '<datestr val="in spring"/>', shown = "in spring" }]
+
+[[text]]
+name = "Known, left as is: a date that does not exist is kept with the code of the file"
+examples = [
+  { file = '<dateval val="1850-02-31"/>', shown = '<dateval val="1850-02-31"/>' },
+  { file = '<dateval val="1850-13-01"/>', shown = '<dateval val="1850-13-01"/>' },
+]
+
+# The records of a file, between its header and its end, and all that the tree then says of each person, by their number. 'spouse' and 'parents' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'report' is what the import report says, nothing without it, and 'home' the home person of the tree. 'already' is what the tree held before.
+
+[[example]]
+name = "A person, with their names, their facts, their note and their source"
+gramps = """
+<events>
+  <event handle="_e1" id="E0001"><type>Birth</type><dateval val="1850-03-12"/><place hlink="_p1"/><description>At home</description></event>
+  <event handle="_e2" id="E0002"><type>Death</type><dateval val="1911" type="before"/></event>
+</events>
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender>
+    <name type="Birth Name"><first>Jean</first><surname prefix="de">Martin</surname><suffix>fils</suffix><nick>Jeannot</nick></name>
+    <name alt="1" type="Also Known As"><first>Jehan</first><surname>Martain</surname></name>
+    <eventref hlink="_e1" role="Primary"/><eventref hlink="_e2" role="Primary"/>
+    <attribute type="Description" value="tall"/>
+    <noteref hlink="_n1"/><citationref hlink="_c1"/>
+  </person>
+</people>
+<citations><citation handle="_c1" id="C0001"><page>vue 12</page><confidence>2</confidence><sourceref hlink="_s1"/></citation></citations>
+<sources><source handle="_s1" id="S0001"><stitle>Census</stitle></source></sources>
+<places><placeobj handle="_p1" id="P0001" type="City"><ptitle>Laon</ptitle><pname value="Laon"/></placeobj></places>
+<notes><note handle="_n1" id="N0001" type="Person Note"><text>First line
+Second line</text></note></notes>
+"""
+[example.people]
+I0001 = { attribute = "Description: tall", birth = "12 March 1850, Laon (At home)", death = "before 1911", name = "de Martin, Jean (suffix fils) (nickname Jeannot)", note = "First line / Second line", other_name = "Martain, Jehan", source = "Census, vue 12" }
+
+[[example]]
+name = "A family, an adopted child, a witness who is also a friend, and the home person"
+gramps = """
+<events>
+  <event handle="_e1" id="E0001"><type>Marriage</type><dateval val="1875-05-03"/></event>
+</events>
+<people home="_i1">
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name><parentin hlink="_f1"/></person>
+  <person handle="_i2" id="I0002"><gender>F</gender><name><first>Rose</first><surname>Durand</surname></name><parentin hlink="_f1"/></person>
+  <person handle="_i3" id="I0003"><gender>M</gender><name><first>Paul</first><surname>Martin</surname></name><childof hlink="_f1"/></person>
+  <person handle="_i4" id="I0004"><gender>U</gender><name><first>Luc</first><surname>Petit</surname></name><eventref hlink="_e1" role="Witness"/><personref hlink="_i1" rel="Friend"/></person>
+</people>
+<families>
+  <family handle="_f1" id="F0001"><rel type="Married"/><father hlink="_i1"/><mother hlink="_i2"/><eventref hlink="_e1" role="Family"/><childref hlink="_i3" mrel="Adopted" frel="Adopted"/></family>
+</families>
+"""
+home = "I0001"
+[example.people]
+I0001 = { children = "Martin, Paul", marriage = "3 May 1875", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0002 = { children = "Martin, Paul", marriage = "3 May 1875", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0003 = { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose (Adopted, Adopted)" }
+I0004 = { association = "Friend: Martin, Jean", guest = "Witness, Marriage: 3 May 1875", name = "Petit, Luc", sex = "unknown" }
+
+[[example]]
+name = "What is private in the file stays private"
+gramps = """
+<events>
+  <event handle="_e1" id="E0001" priv="1"><type>Occupation</type><dateval val="1880"/></event>
+</events>
+<people>
+  <person handle="_i1" id="I0001" priv="1"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name></person>
+  <person handle="_i2" id="I0002"><gender>M</gender><name><first>Paul</first><surname>Martin</surname></name><eventref hlink="_e1" role="Primary"/></person>
+</people>
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", private = "yes" }
+I0002 = { name = "Martin, Paul", occupation = "1880 [private]" }
+
+[[example]]
+name = "An image keeps its path, even when it is not on the computer"
+gramps = """
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name><objref hlink="_o1"/></person>
+</people>
+<objects><object handle="_o1" id="O0001"><file src="photos/jean.jpg" mime="image/jpeg" description="Jean"/></object></objects>
+"""
+[example.people]
+I0001 = { media = "photos/jean.jpg", name = "Martin, Jean" }
+
+[[example]]
+name = "A family whose people do not name it: the links are repaired, and the report says so"
+gramps = """
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name></person>
+  <person handle="_i2" id="I0002"><gender>M</gender><name><first>Paul</first><surname>Martin</surname></name></person>
+</people>
+<families><family handle="_f1" id="F0001"><rel type="Married"/><father hlink="_i1"/><childref hlink="_i2"/></family></families>
+"""
+report = ["father 'I0001' does not refer back to the family. Reference added.", "child 'I0002' does not refer back to the family. Reference added."]
+[example.people]
+I0001 = { children = "Martin, Paul", name = "Martin, Jean", spouse = "nobody" }
+I0002 = { name = "Martin, Paul", parents = "Martin, Jean + nobody" }
+
+[[example]]
+name = "What the file names without describing it is created as unknown, and the report says so"
+gramps = """
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name><citationref hlink="_c9"/></person>
+</people>
+"""
+report = ["2 objects were created with the type 'Unknown'."]
+[example.people]
+I0001 = { name = "Martin, Jean", source = "Unknown" }
+
+[[example]]
+name = "An import into a tree adds, and merges nobody: the same file twice gives everyone twice, with another number"
+already = """
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name></person>
+</people>
+"""
+gramps = """
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name></person>
+</people>
+"""
+[example.people]
+I0000 = { name = "Martin, Jean" }
+I0001 = { name = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: what Saga does not know in the file is lost, and the report does not say so"
+gramps = """
+<people>
+  <person handle="_i1" id="I0001"><gender>M</gender><name><first>Jean</first><surname>Martin</surname></name><weather>rain</weather></person>
+</people>
+<something/>
+"""
+[example.people]
+I0001 = { name = "Martin, Jean" }
+
+# Whole files that Saga refuses, leaving the tree as it was. Each is a file that Saga reads, of one person, with one change: 'cut_at' drops the rest from that text on, 'replace' puts a text in place of another.
+[[refused]]
+name = "A file cut short"
+cut_at = "</people>"
+says = "The file is probably either corrupt or not a valid Gramps database."
+
+[[refused]]
+name = "A file of a later format than Saga knows"
+replace = ["xml/1.7.2/", "xml/1.9.0/"]
+says = "Please upgrade to the latest version of Gramps and try again."
+
+[[refused]]
+name = "A file that does not say which version wrote it"
+replace = [" version=\"6.0.8\"", ""]
+says = "The file will not be imported."
+
+[[refused]]
+name = "A link that says nothing of what it leads to"
+replace = ["</person>", "<eventref role=\"Primary\"/></person>"]
+says = "Any event reference must have a 'hlink' attribute."
+
+# Whole files in which Saga finds nobody, without saying that anything is wrong.
+[[nobody]]
+name = "Known, left as is: an empty file and one that is not of Gramps are 'imported' without a word"
+files = ["", "hello", "<html><body>Error</body></html>", "0 HEAD\n1 CHAR UTF-8\n0 TRLR\n"]

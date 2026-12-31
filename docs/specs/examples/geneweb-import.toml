@@ -1,0 +1,422 @@
+# What does Saga read in a GeneWeb file (.gw)? The examples of docs/specs/import-geneweb.md, which crates/saga-usecases/tests/geneweb_examples_test.rs reads.
+# The people are invented. To change an expected answer is to ask Saga to change.
+# "Known, left as is" marks what Saga reads badly today.
+
+# The date of a birth as the file has it, and as Saga then shows it in English.
+
+[[date]]
+name = "The dates of GeneWeb: day, month and year, a sign before when it is uncertain, a letter after for another calendar"
+examples = [
+  { file = "12/3/1850", shown = "12 March 1850" },
+  { file = "3/1850", shown = "March 1850" },
+  { file = "1850", shown = "1850" },
+  { file = "~1850", shown = "about 1850" },
+  { file = "<1850", shown = "before 1850" },
+  { file = ">1850", shown = "after 1850" },
+  { file = "~12/3/1850", shown = "about 12 March 1850" },
+  { file = "12/2/3F", shown = "12 Brumaire 3 (French Republican)" },
+  { file = "12/3/1580J", shown = "12 March 1580 (Julian)" },
+]
+
+[[date]]
+name = "Known, left as is: 'between' becomes 'from … to', and of 'one year or another' only the first is kept"
+examples = [
+  { file = "1850..1855", shown = "from 1850 to 1855" },
+  { file = "1850|1851", shown = "1850" },
+]
+
+# These dates stay as the file has them, but Saga draws no day and no year from them.
+[[text]]
+name = "A date in words, and one that does not exist, are kept as written"
+examples = [
+  { file = "0(au_printemps)", shown = "au printemps" },
+  { file = "29/2/1875", shown = "29/2/1875" },
+]
+
+[[text]]
+name = "Known, left as is: a Hebrew date is not understood"
+examples = [{ file = "5/7/5610H", shown = "5/7/5610H" }]
+
+# The lines of a file, and all that the tree then says of each person, by the number Saga gives them, in the order of the file. 'spouse' and 'parents' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'union' is what a couple is when they are not married. 'unused' is what the tree holds without a link to anyone.
+
+[[example]]
+name = "A family: the couple, their wedding and their children, who have the name of their father unless the file gives another"
+geneweb = """
+fam Martin Jean 12/3/1850 #bp Laon 1911 #dp Soissons +3/5/1875 #mp Laon Durand Rose 1855
+beg
+- h Paul 1876
+- f Louise 1880
+- Claude Petit 1882
+end
+"""
+[example.people]
+I0000 = { birth = "12 March 1850, Laon", children = ["Martin, Paul", "Martin, Louise", "Petit, Claude"], death = "1911, Soissons", marriage = "3 May 1875, Laon", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { birth = "1855", children = ["Martin, Paul", "Martin, Louise", "Petit, Claude"], marriage = "3 May 1875, Laon", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1876", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+I0003 = { birth = "1880", name = "Martin, Louise", parents = "Martin, Jean + Durand, Rose", sex = "woman" }
+I0004 = { birth = "1882", name = "Petit, Claude", parents = "Martin, Jean + Durand, Rose", sex = "unknown" }
+
+[[example]]
+name = "The facts of a person, with their places and their sources"
+geneweb = """
+fam Martin Jean #occu Charron #src Census 12/3/1850 #bp Laon #bs Register !14/3/1850 #pp Laon #ps Register 3/5/1911 #dp Soissons #ds Register #buri 5/5/1911 #rp Soissons #rs Tomb + Durand Rose 1855 1920 #crem 1920 #rp Laon
+"""
+[example.people]
+I0000 = { baptism = "14 March 1850, Laon", baptism_source = "Register", birth = "12 March 1850, Laon", birth_source = "Register", burial = "5 May 1911, Soissons", burial_source = "Tomb", death = "3 May 1911, Soissons", death_source = "Register", name = "Martin, Jean", occupation = "(Charron)", source = "Census", spouse = "Durand, Rose" }
+I0001 = { birth = "1855", death = "1920", name = "Durand, Rose", other_event = "Cremation: 1920, Laon", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Spaces are written '_' and accents may be written as in a web page"
+geneweb = """
+fam de_La_Tour Jean_Baptiste 1850 #bp Saint-L&#244;,_Manche + Lef&egrave;vre &#xC9;lise
+"""
+[example.people]
+I0000 = { birth = "1850, Saint-Lô, Manche", name = "de La Tour, Jean Baptiste", spouse = "Lefèvre, Élise" }
+I0001 = { name = "Lefèvre, Élise", sex = "woman", spouse = "de La Tour, Jean Baptiste" }
+
+[[example]]
+name = "A public name comes first, the name at birth and the others beside it; a title becomes an event"
+geneweb = """
+fam Martin Jean (Jean_le_Grand) {Jehan} #nick Jeannot #alias Petit_Jean #salias Martain [*:Comte:Laon:1880::3] 1850 + Durand Rose
+"""
+[example.people]
+I0000 = { attribute = "Nickname: Jeannot", birth = "1850", name = "Martin, Jean le Grand", other_event = "Nobility Title: 1880, Laon (Comte, 3)", other_name = ["Martin, Jean", "Martin, Jehan", "Martin, Petit Jean", "Martain, Jean le Grand"], spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean le Grand" }
+
+[[example]]
+name = "The place and the source said once for all the children"
+geneweb = """
+fam Martin Jean + Durand Rose
+csrc Register
+cbp Laon
+beg
+- h Paul 1876
+- f Louise
+end
+"""
+[example.people]
+I0000 = { children = ["Martin, Paul", "Martin, Louise"], name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = ["Martin, Paul", "Martin, Louise"], name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1876, Laon", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", source = "Register" }
+I0003 = { birth = ", Laon", name = "Martin, Louise", parents = "Martin, Jean + Durand, Rose", sex = "woman", source = "Register" }
+
+[[example]]
+name = "The witnesses of a wedding, and the notes of a person"
+geneweb = """
+fam Martin Jean +1875 Durand Rose
+wit m: Petit Luc
+wit f: Petit Anne
+wit: Petit Claude
+
+notes Martin Jean
+beg
+First line
+Second line
+end notes
+"""
+[example.people]
+I0000 = { marriage = "1875", name = "Martin, Jean", note = "First line / Second line", spouse = "Durand, Rose" }
+I0001 = { marriage = "1875", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { guest = "Witness, Marriage: 1875", name = "Petit, Luc" }
+I0003 = { guest = "Witness, Marriage: 1875", name = "Petit, Anne", sex = "woman" }
+I0004 = { guest = "Witness, Marriage: 1875", name = "Petit, Claude", sex = "unknown" }
+
+[[example]]
+name = "The source of a family, and a note on it. Known, left as is: the note starts with 'comm', a word of the format"
+geneweb = """
+fam Martin Jean + Durand Rose
+src Census
+comm They lived in Laon
+"""
+[example.people]
+I0000 = { family_note = "comm They lived in Laon", family_source = "Census", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { family_note = "comm They lived in Laon", family_source = "Census", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "A note on the whole tree is kept, linked to nobody"
+geneweb = """
+fam Martin Jean + Durand Rose
+
+notes-db
+About this tree
+end notes-db
+"""
+unused = ["note About this tree"]
+[example.people]
+I0000 = { name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Godparents and other people linked"
+geneweb = """
+fam Martin Jean + Durand Rose
+
+rel Martin Jean
+beg
+- godp: Petit Luc
+end
+"""
+[example.people]
+I0000 = { association = "godp: Petit, Luc", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { name = "Petit, Luc", sex = "unknown" }
+
+[[example]]
+name = "Several unions of one person: married, divorced, not married"
+geneweb = """
+fam Martin Jean +1880 -1885 Durand Rose
+
+fam Martin Jean + #nm Blanc Louise
+"""
+[example.people]
+I0000 = { marriage = "1880", name = "Martin, Jean", other_event = "Divorce: 1885", spouse = ["Durand, Rose", "Blanc, Louise"], union = "Unmarried" }
+I0001 = { marriage = "1880", name = "Durand, Rose", other_event = "Divorce: 1885", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { name = "Blanc, Louise", sex = "woman", spouse = "Martin, Jean", union = "Unmarried" }
+
+[[example]]
+name = "What is private in the file comes in as private"
+geneweb = """
+fam Martin Jean #apriv 1850 + Durand Rose #apubl 1855
+beg
+- h Paul #h 1880
+end
+"""
+[example.people]
+I0000 = { birth = "1850", children = "Martin, Paul", name = "Martin, Jean", private = "yes", spouse = "Durand, Rose" }
+I0001 = { birth = "1855", children = "Martin, Paul", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1880", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose", private = "yes" }
+
+[[example]]
+name = "How someone died: killed, murdered, executed, or young (Saga writes 'joung', a slip)"
+geneweb = """
+fam Martin Jean + Durand Rose
+beg
+- h Paul 1850 k1870
+- h Luc 1851 m1871
+- h Louis 1852 e1872
+- h Marc 1853 mj
+end
+"""
+[example.people]
+I0000 = { children = ["Martin, Paul", "Martin, Luc", "Martin, Louis", "Martin, Marc"], name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = ["Martin, Paul", "Martin, Luc", "Martin, Louis", "Martin, Marc"], name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1850", death = "1870 (Killed)", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+I0003 = { birth = "1851", death = "1871 (Murdered)", name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose" }
+I0004 = { birth = "1852", death = "1872 (Executed)", name = "Martin, Louis", parents = "Martin, Jean + Durand, Rose" }
+I0005 = { birth = "1853", death = "(Died joung)", name = "Martin, Marc", parents = "Martin, Jean + Durand, Rose" }
+
+[[example]]
+name = "Unknown parents are people named '?', one for each family"
+geneweb = """
+fam Martin Jean + ? ?
+beg
+- h Paul
+end
+
+fam ? ? + Petit Anne
+beg
+- h Luc Blanc
+end
+"""
+[example.people]
+I0000 = { children = "Martin, Paul", name = "Martin, Jean", spouse = "?, ?" }
+I0001 = { children = "Martin, Paul", name = "?, ?", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { name = "Martin, Paul", parents = "Martin, Jean + ?, ?" }
+I0003 = { children = "Blanc, Luc", name = "?, ?", spouse = "Petit, Anne" }
+I0004 = { children = "Blanc, Luc", name = "Petit, Anne", sex = "woman", spouse = "?, ?" }
+I0005 = { name = "Blanc, Luc", parents = "?, ? + Petit, Anne" }
+
+[[example]]
+name = "An import into a tree adds, and merges nobody"
+already = """
+fam Martin Jean 1850 + Durand Rose
+"""
+geneweb = """
+fam Martin Jean 1850 + Durand Rose
+"""
+[example.people]
+I0000 = { birth = "1850", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1850", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0003 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: a file cut short is read as far as it goes, without a word"
+geneweb = """
+fam Martin Jean + Durand Rose
+beg
+- h Paul"""
+[example.people]
+I0000 = { children = "Martin, Paul", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = "Martin, Paul", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+
+[[example]]
+name = "Known, left as is: someone dead at an unknown date ('0') has no death, and Saga may take them for living"
+geneweb = """
+fam Martin Jean 1950 0 + Durand Rose
+"""
+[example.people]
+I0000 = { birth = "1950", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: after a sign that Saga does not read ('?' for maybe, 'od' for surely dead), the rest about the person is lost"
+geneweb = """
+fam Martin Jean ?1850 #bp Laon 1911 + Durand Rose
+beg
+- h Paul 1876 od #occu Charron
+end
+"""
+[example.people]
+I0000 = { children = "Martin, Paul", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = "Martin, Paul", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1876", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+
+[[example]]
+name = "Known, left as is: someone who disappeared is only dead"
+geneweb = """
+fam Martin Jean 1850 s1870 + Durand Rose
+"""
+[example.people]
+I0000 = { birth = "1850", death = "1870", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: the place of a burial or of a cremation without a date is lost"
+geneweb = """
+fam Martin Jean 1850 1911 #buri #rp Laon + Durand Rose 1855 1920 #crem #rp Laon
+"""
+unused = ["place Laon"]
+[example.people]
+I0000 = { birth = "1850", death = "1911", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { birth = "1855", death = "1920", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: the date of an engagement, or of a union without marriage, becomes that of a wedding"
+geneweb = """
+fam Martin Jean +1890 #eng Petit Anne
+
+fam Martin Jean +1895 #nm Blanc Louise
+"""
+[example.people]
+I0000 = { marriage = ["1890", "1895"], name = "Martin, Jean", other_event = "Engagement: ", spouse = ["Petit, Anne", "Blanc, Louise"], union = "Unmarried" }
+I0001 = { marriage = "1890", name = "Petit, Anne", other_event = "Engagement: ", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { marriage = "1895", name = "Blanc, Louise", sex = "woman", spouse = "Martin, Jean", union = "Unmarried" }
+
+[[example]]
+name = "Known, left as is: a couple who separated is shown as engaged"
+geneweb = """
+fam Martin Jean +1890 #sep 1895 Durand Rose
+"""
+[example.people]
+I0000 = { marriage = "1890", name = "Martin, Jean", other_event = "Engagement: 1895", spouse = "Durand, Rose" }
+I0001 = { marriage = "1890", name = "Durand, Rose", other_event = "Engagement: 1895", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: the place said for all the children replaces that of the child born elsewhere"
+geneweb = """
+fam Martin Jean + Durand Rose
+cbp Laon
+beg
+- f Anne 1880 #bp Soissons
+end
+"""
+unused = ["place Soissons"]
+[example.people]
+I0000 = { children = "Martin, Anne", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = "Martin, Anne", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1880, Laon", name = "Martin, Anne", parents = "Martin, Jean + Durand, Rose", sex = "woman" }
+
+[[example]]
+name = "Known, left as is: the public name of a person is lost when the file names them again"
+geneweb = """
+fam Martin Luc + Petit Anne
+beg
+- h Jean (Jean_le_Grand) 1850
+end
+
+fam Martin Jean + Durand Rose
+"""
+[example.people]
+I0000 = { children = "Martin, Jean", name = "Martin, Luc", spouse = "Petit, Anne" }
+I0001 = { children = "Martin, Jean", name = "Petit, Anne", sex = "woman", spouse = "Martin, Luc" }
+I0002 = { birth = "1850", name = "Martin, Jean", other_name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", spouse = "Durand, Rose" }
+I0003 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: the number that tells two people of the same name apart stays in the first name"
+geneweb = """
+fam Martin Jean 1850 + Durand Rose
+beg
+- h Jean.1 1876
+end
+"""
+[example.people]
+I0000 = { birth = "1850", children = "Martin, Jean.1", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = "Martin, Jean.1", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1876", name = "Martin, Jean.1", parents = "Martin, Jean + Durand, Rose" }
+
+[[example]]
+name = "Known, left as is: of two adoptive parents, or of two godparents, only the first is kept"
+geneweb = """
+fam Martin Jean + Durand Rose
+
+rel Martin Jean
+beg
+- adop: Petit Louis + Blanc Anne
+- godp: Petit Luc + Blanc Marie
+end
+"""
+[example.people]
+I0000 = { association = ["adop: Petit, Louis", "godp: Petit, Luc"], name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { name = "Petit, Louis", sex = "unknown" }
+I0003 = { name = "Petit, Luc", sex = "unknown" }
+
+[[example]]
+name = "Known, left as is: the image of a person is lost"
+geneweb = """
+fam Martin Jean #image jean.jpg 1850 + Durand Rose
+"""
+[example.people]
+I0000 = { birth = "1850", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Known, left as is: in the files of recent versions ('gwplus'), the events written apart are lost, and the witness of a baptism becomes the witness of the wedding of the couple before"
+geneweb = """
+encoding: utf-8
+gwplus
+
+fam Martin Jean +1875 Durand Rose
+beg
+- h Paul 1880
+end
+
+pevt Martin Paul
+#bapt 1880 #p Laon
+wit m: Petit Luc
+#grad 1900 #p Laon
+end pevt
+"""
+[example.people]
+I0000 = { children = "Martin, Paul", marriage = "1875", name = "Martin, Jean", spouse = "Durand, Rose" }
+I0001 = { children = "Martin, Paul", marriage = "1875", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0002 = { birth = "1880", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+I0003 = { guest = "Witness, Marriage: 1875", name = "Petit, Luc" }
+
+# Whole files that Saga refuses, leaving the tree as it was.
+[[refused]]
+name = "Known, left as is: a file in the older encoding (Latin-1), even when it says so, is refused as soon as it has an accent"
+latin1 = """
+encoding: iso-8859-1
+fam Petit Luc + Blanc Anne
+fam Lefèvre Jean + Durand Rose
+"""
+says = "UnicodeDecodeError"
+
+# Whole files in which Saga finds nobody, without saying that anything is wrong.
+[[nobody]]
+name = "Known, left as is: an empty file and one that is not GeneWeb are 'imported' without a word"
+files = ["", "hello", "0 HEAD\n1 CHAR UTF-8\n0 TRLR\n"]
