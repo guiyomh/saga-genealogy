@@ -17,7 +17,7 @@ La même réponse sert à l'export, à l'assistant IA, aux rapports, à l'écran
 1. **Naissance et décès connus** : le décès décide. Une inhumation, une crémation, une cause de décès ou une succession remplacent un décès absent ; un baptême remplace une naissance absente.
 2. **Naissance connue, sans décès** : la personne est présumée vivante jusqu'à ses 110 ans. Un décès enregistré sans date la dit décédée.
 3. **Dates imprécises** : « vers » couvre 50 ans de part et d'autre, « après » 50 ans ensuite, « avant » s'arrête à la date, « entre » va jusqu'à la seconde date.
-4. **Sans naissance** : Saga l'estime, puis compte 110 ans. Il cherche d'abord du côté des parents (née au moins 13 ans après eux, et au plus tard à leur mort) et des frères et sœurs (20 ans d'écart au plus), puis du conjoint (20 ans d'écart au plus) ou du mariage, puis des descendants et des ancêtres plus lointains, à raison de 20 ans par génération.
+4. **Sans naissance** : Saga l'estime, puis compte 110 ans. Il cherche d'abord du côté des parents (née au moins 13 ans après eux, et au plus tard l'année de la mort de sa mère ou celle qui suit la mort de son père) et des frères et sœurs (20 ans d'écart au plus), puis du conjoint (20 ans d'écart au plus) ou du mariage, puis des descendants et des ancêtres plus lointains, à raison de 20 ans par génération.
 5. **Aucun indice** : la personne est présumée vivante.
 
 Ces durées (110, 50, 20 et 13 ans) sont les valeurs de départ des préférences, celles des exemples ; les changer change qui est présumé vivant.
