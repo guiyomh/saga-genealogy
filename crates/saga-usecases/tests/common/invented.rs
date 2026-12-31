@@ -85,7 +85,7 @@ fn sex(about: &Table) -> Gender {
 }
 
 /// A name written "Martin, Jean".
-fn name(text: &str) -> Name {
+pub(crate) fn name(text: &str) -> Name {
     let text = text.trim_end_matches(" (bis)");
     let (last, first) = text.split_once(", ").expect("a surname and a first name");
     let mut name = Name::new();

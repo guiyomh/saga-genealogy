@@ -1,11 +1,20 @@
 //! What a user does to a tree, in the words of the examples.
 
+use std::collections::BTreeMap;
+
 use saga_db::DbGeneric;
 use saga_db::dbconst::{ALL_KEYS, ObjKey};
-use saga_usecases::edit::{SaveError, delete_event, delete_family, delete_person};
-use saga_usecases::{delete, edit::Saved};
+use saga_db::file::FileEnv;
+use saga_model::person::{Gender, Person};
+use saga_usecases::delete;
+use saga_usecases::edit::{
+    SaveError, Saved, delete_event, delete_family, delete_person, save_person,
+};
+use saga_usecases::merge::PersonMerge;
+use saga_usecases::settings::set_home_person;
+use saga_usecases::tools::repair;
 
-use super::invented::{label, named};
+use super::invented::{label, name, named};
 
 /// Delete a record as the window of its kind does.
 pub(crate) fn delete_record(db: &mut DbGeneric, key: ObjKey, handle: &str) -> Saved {
@@ -30,6 +39,48 @@ pub(crate) fn record(db: &DbGeneric, what: &str) -> (ObjKey, String) {
     let mut all = all.flat_map(|key| db.get_handles(*key).into_iter().map(|h| (*key, h)));
     let found = all.find(|(key, handle)| label(db, *key, handle) == what);
     found.unwrap_or_else(|| panic!("no {what}"))
+}
+
+/// Do what these words say: "delete" with the words of [`record`], "add", "rename … to …", "merge … into …", "home" with a name, "repair", "undo", "redo". Whether there was something to do.
+pub(crate) fn act(db: &mut DbGeneric, what: &str) -> bool {
+    let (verb, rest) = what.split_once(' ').unwrap_or((what, ""));
+    match verb {
+        "undo" => return db.undo().unwrap(),
+        "redo" => return db.redo().unwrap(),
+        "delete" => delete(db, rest).unwrap(),
+        "add" => {
+            let mut person = Person {
+                primary_name: name(rest),
+                gender: Gender::Male,
+                ..Person::new()
+            };
+            save_person(db, &mut person).unwrap();
+        }
+        "rename" => {
+            let (from, to) = rest.split_once(" to ").expect("rename … to …");
+            let mut person = db.get_person_from_handle(&named(db, from)).unwrap();
+            person.primary_name = name(to);
+            save_person(db, &mut person).unwrap();
+        }
+        "merge" => {
+            let (gone, kept) = rest.split_once(" into ").expect("merge … into …");
+            let merge = PersonMerge::new(db, &named(db, kept), &named(db, gone));
+            merge.unwrap().execute(db).unwrap();
+        }
+        "repair" => {
+            let env = FileEnv::from_vars(BTreeMap::new());
+            assert!(repair(db, env).unwrap().is_some());
+        }
+        "home" => assert!(set_home_person(db, &named(db, rest))),
+        _ => panic!("unknown action {what}"),
+    }
+    true
+}
+
+/// A GEDCOM file with this person.
+pub(crate) fn one_person(who: &str) -> String {
+    let (last, first) = who.split_once(", ").expect("a name");
+    format!("0 HEAD\n1 SOUR Test\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME {first} /{last}/\n0 TRLR\n")
 }
 
 /// Delete what these words name; the text of the refusal, if it is.
@@ -84,4 +135,10 @@ pub(crate) fn astray(db: &DbGeneric) -> Vec<String> {
         }
     }
     astray
+}
+
+/// The name of someone.
+pub(crate) fn who(db: &DbGeneric, handle: &str) -> String {
+    let label = label(db, ObjKey::Person, handle);
+    label["person ".len()..].to_owned()
 }

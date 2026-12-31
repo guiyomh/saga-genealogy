@@ -1,0 +1,219 @@
+# What does undoing give back? The examples of docs/specs/annuler.md, which crates/saga-usecases/tests/undo_examples_test.rs reads.
+# 'do' is what the user does, in order. 'after' is all that is then said of everyone, sorted by name, and 'home' the home person, if any. 'undo' and 'redo' are the texts of the two menus, without one when there is nothing to undo or to do again. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "A deletion undone: the person comes back, with all that was said of them"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = "Martin, Paul" },
+]
+do = ["delete person Martin, Jean", "undo"]
+after = [
+  { name = "Martin, Jean", birth = "1850, Laon", children = "Martin, Paul", marriage = "1875", source = "Census", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", children = "Martin, Paul", marriage = "1875", spouse = "Martin, Jean" },
+  { name = "Martin, Paul", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+]
+redo = "Redo Delete Person (Martin, Jean)"
+
+[[example]]
+name = "Undone, then done again"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = "Martin, Paul" },
+]
+do = ["delete family of Martin, Jean", "undo", "redo"]
+after = [
+  { name = "Martin, Jean", birth = "1850, Laon", source = "Census" },
+  { name = "Durand, Rose", sex = "woman" },
+  { name = "Martin, Paul", sex = "unknown" },
+]
+undo = "Undo Remove Family"
+
+[[example]]
+name = "The last action is undone first"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["add Martin, Paul", "add Martin, Luc", "undo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+]
+redo = "Redo Add Person (Martin, Luc)"
+undo = "Undo Add Person (Martin, Paul)"
+
+[[example]]
+name = "Undone twice, done again once"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["add Martin, Paul", "rename Martin, Paul to Martin, Paulin", "undo", "undo", "redo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+]
+redo = "Redo Edit Person (Martin, Paulin)"
+undo = "Undo Add Person (Martin, Paul)"
+
+[[example]]
+name = "Something new after an undo: what was undone can still be done again, on top of it"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["add Martin, Paul", "undo", "add Martin, Luc", "redo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Luc" },
+  { name = "Martin, Paul" },
+]
+undo = "Undo Add Person (Martin, Paul)"
+
+[[example]]
+name = "Nothing to undo: nothing happens"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["undo"]
+after = [
+  { name = "Martin, Jean" },
+]
+
+[[example]]
+name = "A merge undone: both people are back"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+  { name = "Martin, Jean-Paul", birth = "12 March 1850", spouse = "Durand, Rose" },
+]
+do = ["merge Martin, Jean-Paul into Martin, Jean", "undo"]
+after = [
+  { name = "Martin, Jean-Paul", birth = "12 March 1850", spouse = "Durand, Rose" },
+  { name = "Martin, Jean", birth = "1850" },
+  { name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean-Paul" },
+]
+redo = "Redo Merge Person"
+
+[[example]]
+name = "A source deleted with its citations, undone"
+tree = [
+  { name = "Martin, Jean", birth = "1850, Laon", source = "Census", spouse = "Durand, Rose", marriage = "1875", children = "Martin, Paul" },
+]
+do = ["delete source Census", "undo"]
+after = [
+  { name = "Martin, Jean", birth = "1850, Laon", children = "Martin, Paul", marriage = "1875", source = "Census", spouse = "Durand, Rose" },
+  { name = "Durand, Rose", sex = "woman", children = "Martin, Paul", marriage = "1875", spouse = "Martin, Jean" },
+  { name = "Martin, Paul", sex = "unknown", parents = "Martin, Jean + Durand, Rose" },
+]
+redo = "Redo Delete Source [H004]"
+
+[[example]]
+name = "An import cannot be undone"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["import Petit, Anne", "undo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Petit, Anne", sex = "unknown" },
+]
+
+[[example]]
+name = "After an import, what was done before can no longer be undone either"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["add Martin, Paul", "import Petit, Anne", "undo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+  { name = "Petit, Anne", sex = "unknown" },
+]
+
+[[example]]
+name = "The home person is not an action: undo takes back the one before"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["add Martin, Paul", "home Martin, Jean", "undo"]
+after = [
+  { name = "Martin, Jean" },
+]
+home = "Martin, Jean"
+redo = "Redo Add Person (Martin, Paul)"
+
+[[example]]
+name = "Known, left as is: the home person deleted then back is no longer the home person"
+tree = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+]
+do = ["home Martin, Jean", "delete person Martin, Jean", "undo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+]
+redo = "Redo Delete Person (Martin, Jean)"
+
+[[example]]
+name = "The home person deleted: the tree has none any more"
+tree = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+]
+do = ["home Martin, Jean", "delete person Martin, Jean"]
+after = [
+  { name = "Martin, Paul" },
+]
+undo = "Undo Delete Person (Martin, Jean)"
+
+[[example]]
+name = "Closed and opened again: nothing can be undone any more"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["add Martin, Paul", "close and open again", "undo"]
+after = [
+  { name = "Martin, Jean" },
+  { name = "Martin, Paul" },
+]
+
+[[example]]
+name = "Saved without a change: there is nothing to undo"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["rename Martin, Jean to Martin, Jean"]
+after = [
+  { name = "Martin, Jean" },
+]
+
+[[example]]
+name = "Known, to correct: done again on top of a newer change of the same person, it erases the newer one"
+tree = [
+  { name = "Martin, Jean" },
+]
+do = ["rename Martin, Jean to Martin, Luc", "undo", "rename Martin, Jean to Martin, Paul", "redo"]
+after = [
+  { name = "Martin, Luc" },
+]
+undo = "Undo Edit Person (Martin, Luc)"
+
+[[example]]
+name = "Known, to correct: a merge done again after a deletion brings the deleted person back"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+  { name = "Martin, Jean-Paul", occupation = "1880" },
+]
+do = ["merge Martin, Jean-Paul into Martin, Jean", "undo", "delete person Martin, Jean", "redo"]
+after = [
+  { name = "Martin, Jean", birth = "1850", attribute = "Merged Gramps ID: H002", occupation = "1880", other_name = "Martin, Jean-Paul" },
+]
+undo = "Undo Merge Person"
+
+[[example]]
+name = "Known, to correct: after a repair, Undo offers to take it back, and changes nothing"
+tree = [
+  { name = "Martin, Jean", note = "" },
+]
+do = ["repair", "undo"]
+after = [
+  { name = "Martin, Jean", note = "Unknown, created to replace a missing note object." },
+]
+redo = "Redo Check Integrity"
