@@ -24,9 +24,11 @@ fi
 tests_read() {
   case $1 in
     # What the tests run on, and with what.
-    .github/workflows/ci.yml | .github/workflows/tests.yml | .github/run-tests.py | port/tools/fetch-upstream.sh) return 0 ;;
+    .github/workflows/ci.yml | .github/workflows/tests.yml | .github/run-tests.py) return 0 ;;
+    # Gramps' files, which the tests read: the script fetches the version that the other names.
+    port/tools/fetch-upstream.sh | port/upstream.md) return 0 ;;
     # The icon and the name of the program on Windows (crates/saga-app/build.rs).
-    packaging/windows/*) return 0 ;;
+    packaging/windows/*.rc | packaging/windows/*.ico) return 0 ;;
     # Texts for people and for agents.
     *.md | docs/* | .claude/* | .agents/*) return 1 ;;
     # Checked by other jobs, or by hand.
@@ -34,9 +36,9 @@ tests_read() {
   esac
 }
 
-# A file of the commit given, without the versions of the actions.
+# A file of the commit given, without the versions of the actions: "v7", or a commit. Another name after the @ is not one: "dtolnay/rust-toolchain@stable" chooses the compiler.
 without_versions() {
-  git show "$1:$2" | sed -E 's/^( *(- )?uses: [^@ ]+)@.*$/\1/'
+  git show "$1:$2" | sed -E 's/^( *(- )?uses: [^@ ]+)@(v[0-9.]+|[0-9a-f]{40})( *#.*)?$/\1/'
 }
 
 only_versions() {
