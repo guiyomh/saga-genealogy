@@ -14,7 +14,7 @@ One main agent keeps the request from beginning to end, tests and code included.
 
 When in doubt, or when a short path turns out larger than it looked, take the full path and tell the user. A Gramps unit follows the `port-unit` skill for steps 1 to 4, then steps 5 to 7 here.
 
-For a contributor other than the maintainer, the issue replaces the specification in every step below, and the maintainer's agreement on the issue replaces the approval.
+For a contributor other than the maintainer, the issue replaces the specification in every step below, and the maintainer's agreement on the issue replaces the approval. If they change a feature that has a specification, the maintainer updates it.
 
 ## Steps
 
@@ -22,12 +22,18 @@ For a contributor other than the maintainer, the issue replaces the specificatio
    A specification belongs to a screen or a feature (`ecran-media.md`), not to a request, and describes what Saga does once the request is done:
    - Rewrite what changes in place, and remove what no longer holds, criteria included. Never add a second file for the same subject, nor a list of corrections at the end. Git keeps the old text.
    - Add one line to "Évolutions": the date, what changes and why. The pull request is not named there: its number comes too late, and writing it would run the pipeline again; `git log` on the file finds it.
-   - Show the user only what changes, before and after, not the whole page again.
    - A feature older than these specifications gets its own the first time a request changes it: describe what it does today, limited to the part concerned, then the change.
    - On the short path, look for the specification too, and update it if the change makes it wrong or incomplete. Do not write a new one for a small change.
 2. **Draw the mock-up**, only when what users see changes: an invented family, light and dark themes if the colours change. Make it an artifact when the tool has them, otherwise an HTML page, with one board per state. Link it in the specification, and keep a picture of each board where the session that codes will find it (the shared folder of the project, if there is one).
 
-   **The user approves the specification and the mock-up together, once.** Write no code before. What they change goes back into the specification, which then says "Validée" with the date. For an existing screen, start from a picture of it as it is today, taken on the temporary profile and invented tree of step 5; the link to the new mock-up replaces the old one. If the work later shows that an approved point must change, ask again for that point alone.
+   **The user approves the specification and the mock-up together, once.** Write no code before. Ask for it in the conversation, in a message that can be read on a phone, without opening a file or Git:
+   - a table "Aujourd'hui / Après" with only what changes, in the words of the screen (for a new feature, what it will do);
+   - what does not change, in one line;
+   - the mock-up, beside a picture of the screen as it is today;
+   - what they have to decide, each with a recommendation;
+   - for those who want more, a link to the whole specification on the pushed branch, and one to GitHub's comparison (`compare/main...<branch>`), which needs no pull request.
+
+   After a remark, show again only the point that changed. What they change goes back into the specification, which then says "Validée" with the date. For an existing screen, start from a picture of it as it is today, taken on the temporary profile and invented tree of step 5; the link to the new mock-up replaces the old one. If the work later shows that an approved point must change, ask again for that point alone.
 3. **Write the tests** from the acceptance criteria that are new or changed, or the test that reproduces the bug. Add the signatures and empty bodies they need to compile, run them, and see them fail on what they assert. A criterion that no test can check is checked by eye in the application: say so in the specification, or in the pull request on the short path.
 4. **Write the code** until these tests pass. While working, build and test only what changed (`cargo test -p <crate> --test <name>`): no workspace clippy, no tests of other crates. Update the guide and the changelog in both languages when users see the change (`.claude/rules/writing.md`).
 5. **Compare the screens with the mock-up**, when there is one.
