@@ -82,15 +82,15 @@ python3 port/tools/app-check.py
 |---|---|---|
 | CI | `ci.yml` | Each push to a pull request or to `main`. A new push to a pull request stops the run of the last one |
 | Three systems | `platforms.yml` | Each night when `main` has changed since the last night that passed, or by hand |
-| Coverage | `coverage.yml` | Each night when `main` has changed since the last night that passed, on a pull request that changes this file, or by hand |
-| CodeQL | `codeql.yml` | Each week, on a pull request that changes this file, or by hand |
-| Packages | `package.yml` | On a pull request that changes `packaging/` or this file, or by hand, for one system or all |
+| Coverage | `coverage.yml` | Each night when `main` has changed since the last night that passed, on a pull request that changes this file (new versions of actions aside), or by hand |
+| CodeQL | `codeql.yml` | Each week, on a pull request that changes this file (new versions of actions aside), or by hand |
+| Packages | `package.yml` | By hand, for one system or all, and as a part of "Release" |
 | Release | `release.yml` | By hand only. Publishing the draft it makes is done on GitHub's page |
 | Retry without a machine | `retry.yml` | After "Packages", "Release" or "Three systems", when GitHub had no machine for a job, often a Mac: it runs the stopped jobs again, three times at most. A run with a test that failed is left alone |
 
-A pull request is tested on Linux only, on an ARM machine, the fastest GitHub gives for free; "Three systems" and "Release" test Linux on x64. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`.
+A pull request is tested on Linux only, on an ARM machine, the fastest GitHub gives for free; "Three systems" and "Release" test Linux on x64. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`. In the same way, no pull request makes the packages: when a change touches `packaging/`, run "Packages" by hand on its branch, for the systems concerned (`gh workflow run package.yml --ref <branch> -f system=linux`).
 
-The tests are skipped when only Markdown files and `docs/` change (`.github/code-changed.sh`). The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
+The tests are skipped when only files that they do not depend on change: texts, `docs/`, the browser extension, the packaging of macOS and Linux, the tools of `port/`, the other workflows. `.github/code-changed.sh` holds the list, to be changed when a crate starts to read one of these files; a file it does not name is tested. A pull request that only gives the actions of the workflows a new version, as Dependabot does, builds and tests nothing: the quick checks run with the new versions, "Three systems" tests with them the next night, and "Packages" uses them at the next release. The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
 
 "Coverage" measures which lines of the Rust code the tests run, on Linux, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), and sends the result to [Codecov](https://app.codecov.io/gh/guiyomh/saga-genealogy). It builds everything again, so it does not run for each pull request, and `main` does not require it. `codecov.yml` keeps Codecov from commenting on pull requests. To measure one crate on your machine: `cargo llvm-cov -p saga-date --open`.
 

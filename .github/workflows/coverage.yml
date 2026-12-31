@@ -1,6 +1,6 @@
 name: Coverage
 
-# Measures which lines the tests run and sends the result to Codecov: each night when main has changed, or by hand on any branch. It builds Saga again with counters in the code, too long for each pull request: only one that changes this file runs it, and "CI passed" does not wait for it.
+# Measures which lines the tests run and sends the result to Codecov: each night when main has changed, or by hand on any branch. It builds Saga again with counters in the code, too long for each pull request: only one that changes this file, for more than the version of an action, runs it, and "CI passed" does not wait for it.
 on:
   schedule:
     # Not on the hour, when GitHub is busiest, and after "Three systems" has started.
@@ -39,7 +39,12 @@ jobs:
       - id: filter
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/changed-since-last-night.sh coverage.yml >> "$GITHUB_OUTPUT"
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            .github/code-changed.sh --but-versions HEAD^1 .github/workflows/coverage.yml
+          else
+            .github/changed-since-last-night.sh coverage.yml
+          fi >> "$GITHUB_OUTPUT"
 
   coverage:
     name: Coverage

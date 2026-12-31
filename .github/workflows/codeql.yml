@@ -1,6 +1,6 @@
 name: CodeQL
 
-# Looks for security faults in the code and shows them in the Security tab of the repository, which only those who can write to it see. Each week, or by hand: too long for each pull request, so only one that changes this file runs it, and "CI passed" does not wait for it.
+# Looks for security faults in the code and shows them in the Security tab of the repository, which only those who can write to it see. Each week, or by hand: too long for each pull request, so only one that changes this file, for more than the version of an action, runs it, and "CI passed" does not wait for it.
 on:
   schedule:
     # Monday, not on the hour, when GitHub is busiest.
@@ -19,8 +19,25 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: What changed
+    runs-on: ubuntu-latest
+    outputs:
+      code: ${{ steps.filter.outputs.code }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      # Without a commit to compare with, each week or by hand, it always runs.
+      - id: filter
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
+        run: .github/code-changed.sh --but-versions "$BASE" .github/workflows/codeql.yml >> "$GITHUB_OUTPUT"
+
   analyze:
     name: ${{ matrix.language }}
+    needs: changes
+    if: needs.changes.outputs.code != 'false'
     runs-on: ubuntu-latest
     permissions:
       contents: read

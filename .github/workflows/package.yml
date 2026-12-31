@@ -1,6 +1,6 @@
 name: Packages
 
-# Makes the packages and tries them, without publishing them. It takes long: only when the packaging changes, by hand, or for a release (release.yml).
+# Makes the packages and tries them, without publishing them. It takes long, and often waits for a Mac: only for a release (release.yml), or by hand on the branch that changes the packaging.
 on:
   workflow_dispatch:
     inputs:
@@ -23,12 +23,8 @@ on:
         description: One system only, "all", or "all but macos"
         type: string
         default: all
-  pull_request:
-    paths:
-      - "packaging/**"
-      - ".github/workflows/package.yml"
 
-# A new push makes the packages of the last one useless.
+# Run again on a branch, it makes the packages of the last run useless.
 concurrency:
   group: package-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -39,11 +35,10 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
-# The input `system` is empty for a pull request, which makes them all.
 jobs:
   macos:
     name: macOS bundle
-    if: (inputs.system || 'all') == 'all' || inputs.system == 'macos'
+    if: inputs.system == 'all' || inputs.system == 'macos'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -99,7 +94,7 @@ jobs:
 
   linux:
     name: Debian package
-    if: (inputs.system || 'all') == 'all' || inputs.system == 'linux' || inputs.system == 'all but macos'
+    if: inputs.system == 'all' || inputs.system == 'linux' || inputs.system == 'all but macos'
     # Not the latest: a program needs the C library of the system it was built on, or a later one. This one opens it to Ubuntu 24.04 and Debian 13.
     runs-on: ubuntu-24.04
     steps:
@@ -135,7 +130,7 @@ jobs:
 
   windows:
     name: Windows installer
-    if: (inputs.system || 'all') == 'all' || inputs.system == 'windows' || inputs.system == 'all but macos'
+    if: inputs.system == 'all' || inputs.system == 'windows' || inputs.system == 'all but macos'
     runs-on: windows-latest
     defaults:
       run:
