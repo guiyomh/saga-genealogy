@@ -1,0 +1,394 @@
+# What does Saga read in a GEDCOM file? The examples of docs/specs/import-gedcom.md, which crates/saga-usecases/tests/gedcom_examples_test.rs reads.
+# The people are invented. To change an expected answer is to ask Saga to change.
+
+# A date as the file has it, and as Saga then shows it in English.
+
+[[date]]
+name = "The dates of the standard"
+examples = [
+  { file = "12 MAR 1850", shown = "12 March 1850" },
+  { file = "MAR 1850", shown = "March 1850" },
+  { file = "1850", shown = "1850" },
+  { file = "ABT 1850", shown = "about 1850" },
+  { file = "EST 1850", shown = "estimated 1850" },
+  { file = "CAL 1850", shown = "calculated 1850" },
+  { file = "BEF 1850", shown = "before 1850" },
+  { file = "AFT MAR 1850", shown = "after March 1850" },
+  { file = "BET 1850 AND 1855", shown = "between 1850 and 1855" },
+  { file = "FROM 1850 TO 1855", shown = "from 1850 to 1855" },
+  { file = "FROM 1850", shown = "from 1850" },
+  { file = "TO 1850", shown = "to 1850" },
+  { file = "44 B.C.", shown = "44 B.C.E." },
+  { file = "@#DFRENCH R@ 12 BRUM 3", shown = "12 Brumaire 3 (French Republican)" },
+  { file = "@#DJULIAN@ 12 MAR 1580", shown = "12 March 1580 (Julian)" },
+]
+
+[[date]]
+name = "Some dates out of the standard are read too"
+examples = [
+  { file = "12 mar 1850", shown = "12 March 1850" },
+  { file = "ABOUT 1850", shown = "about 1850" },
+  { file = "1850-03-12", shown = "12 March 1850" },
+]
+
+[[date]]
+name = "Known, to correct: a date in figures is read with the month first, the American way, and nothing says so"
+examples = [
+  { file = "12/03/1850", shown = "3 December 1850" },
+]
+
+# These dates stay as the file has them, but Saga draws no day and no year from them.
+[[text]]
+name = "What is not a date of the standard is kept as written"
+examples = ["(au printemps)", "INCONNUE", "32 MAR 1850", "30 FEB 1850"]
+
+[[text]]
+name = "Known, left as is: French words are not understood, whatever the language of Saga, nor is the date beside an interpreted one"
+examples = ["12 MARS 1850", "12 AVR 1850", "vers 1850"]
+
+# Lines of a file, between its header and its end, and all that the tree then says of each person, by the number Saga gives them. 'parents' and 'spouse' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'errors' is how many errors the import report counts, none without it, and 'report' what it says among others. 'already' is what the tree held before.
+
+[[example]]
+name = "A person, with their facts and a note written over several lines"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1850
+2 PLAC Laon, Aisne, France
+1 OCCU Charron
+2 DATE 1880
+1 DEAT Y
+1 NOTE Une note
+2 CONC  suivie
+2 CONT et une ligne
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", birth = "12 March 1850, Laon, Aisne, France", occupation = "1880 (Charron)", death = "", note = "Une note suivie / et une ligne" }
+
+[[example]]
+name = "The surname is between slashes; another name is kept beside the first"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean Baptiste /de La Tour/ fils
+1 NAME Jehan /Latour/
+0 @I2@ INDI
+1 NAME Jean /Martin/
+2 GIVN Jean Paul
+2 SURN Martain
+2 NICK Jeannot
+"""
+[example.people]
+I0001 = { name = "de La Tour, Jean Baptiste (suffix fils)", other_name = "Latour, Jehan", sex = "unknown" }
+I0002 = { name = "Martain, Jean Paul (nickname Jeannot)", sex = "unknown" }
+
+[[example]]
+name = "Known, left as is: without slashes, the whole name is a first name"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean Martin
+"""
+[example.people]
+I0001 = { name = ", Jean Martin", sex = "unknown" }
+
+[[example]]
+name = "A family: the couple, their wedding and their children"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Rose /Durand/
+1 SEX F
+1 FAMS @F1@
+0 @I3@ INDI
+1 NAME Paul /Martin/
+1 SEX M
+1 FAMC @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I2@
+1 CHIL @I3@
+1 MARB
+2 DATE 1 APR 1875
+1 MARR
+2 DATE 3 MAY 1875
+2 PLAC Laon
+1 DIV
+2 DATE 1880
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", other_event = ["Marriage Banns: 1 April 1875", "Divorce: 1880"], spouse = "Durand, Rose", marriage = "3 May 1875, Laon", children = "Martin, Paul" }
+I0002 = { name = "Durand, Rose", sex = "woman", other_event = ["Marriage Banns: 1 April 1875", "Divorce: 1880"], spouse = "Martin, Jean", marriage = "3 May 1875, Laon", children = "Martin, Paul" }
+I0003 = { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+
+[[example]]
+name = "An adopted child"
+gedcom = """
+0 @I1@ INDI
+1 NAME Paul /Martin/
+1 SEX M
+1 FAMC @F1@
+2 PEDI adopted
+0 @I2@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I2@
+1 CHIL @I1@
+"""
+[example.people]
+I0001 = { name = "Martin, Paul", parents = "Martin, Jean + nobody (Adopted, Adopted)" }
+I0002 = { name = "Martin, Jean", spouse = "nobody", children = "Martin, Paul" }
+
+[[example]]
+name = "A family whose people do not name it: the links are repaired, and the report says so"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+0 @I2@ INDI
+1 NAME Paul /Martin/
+1 SEX M
+0 @F1@ FAM
+1 HUSB @I1@
+1 CHIL @I2@
+"""
+errors = 2
+report = ["father 'I0001' (input as 'I1') does not refer back to the family. Reference added.", "child 'I0002' (input as 'I2') does not refer back to the family. Reference added."]
+[example.people]
+I0001 = { name = "Martin, Jean", spouse = "nobody", children = "Martin, Paul" }
+I0002 = { name = "Martin, Paul", parents = "Martin, Jean + nobody" }
+
+[[example]]
+name = "Someone whom the file names without describing them: Saga creates them, and the report says so"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+0 @F1@ FAM
+1 HUSB @I1@
+1 WIFE @I9@
+"""
+errors = 2
+report = ["INDI 'I0009' (input as @I9@) not in input GEDCOM."]
+[example.people]
+I0001 = { name = "Martin, Jean", spouse = "Unknown, " }
+I0009 = { name = "Unknown, ", sex = "unknown", note = "Objects referenced by this note were missing in a file imported", spouse = "Martin, Jean" }
+
+[[example]]
+name = "Sources, shared or written in place, and a shared note"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 SOUR @S1@
+2 PAGE vue 12
+1 BIRT
+2 DATE 1850
+2 SOUR @S1@
+2 SOUR Registre de Laon
+1 NOTE @N1@
+0 @S1@ SOUR
+1 TITL Recensement
+0 @N1@ NOTE Note commune
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", birth = "1850", birth_source = ["Recensement", "Registre de Laon"], note = "Note commune", source = "Recensement, vue 12" }
+
+[[example]]
+name = "Every kind of event; the first birth is the one that counts"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 BIRT
+2 DATE 1850
+2 NOTE Note de naissance
+1 BIRT
+2 DATE 1851
+1 CHR
+2 DATE 1850
+1 BAPM
+2 DATE 1850
+1 RESI
+2 DATE 1880
+2 PLAC Laon
+1 EVEN Texte
+2 TYPE Conscription
+2 DATE 1870
+1 EMIG
+2 DATE 1885
+1 RELI catholique
+1 DSCR grand
+1 IDNO 123
+1 DEAT
+2 DATE 1911
+2 CAUS Fièvre
+1 BURI
+2 DATE 1911
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", birth = "1850 [Note: Note de naissance]", other_birth = "1851", baptism = "1850", death = "1911 [Cause: Fièvre]", burial = "1911", other_event = ["Christening: 1850", "Residence: 1880, Laon", "Conscription: 1870 (Texte)", "Emigration: 1885", "Religion: (catholique)"], attribute = ["Description: grand", "Identification Number: 123"] }
+
+[[example]]
+name = "Witnesses and other people linked"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 BIRT
+2 DATE 1850
+2 ASSO @I2@
+3 RELA Witness
+1 ASSO @I2@
+2 RELA Parrain
+0 @I2@ INDI
+1 NAME Luc /Petit/
+1 SEX M
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", birth = "1850", association = "Parrain: Petit, Luc" }
+I0002 = { name = "Petit, Luc", guest = "Witness, Birth: 1850" }
+
+[[example]]
+name = "What Saga does not know is kept as an event or in a note, and the report says so"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 _COLOR blue
+1 BIRT
+2 DATE 1850
+2 _WEATHER rain
+"""
+errors = 1
+report = ["Line ignored as not understood"]
+[example.people]
+I0001 = { name = "Martin, Jean", birth = "1850", other_event = "_COLOR: (blue)", note = "Records not imported into INDI (individual) Gramps ID I0001: / Line ignored as not understood Line 13: 2 _WEATHER rain" }
+
+[[example]]
+name = "An image that is not beside the file: its path is kept"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 OBJE
+2 FILE photos/jean.jpg
+2 FORM jpg
+"""
+errors = 1
+report = ["Could not import photos/jean.jpg"]
+[example.people]
+I0001 = { name = "Martin, Jean", note = "Records not imported into INDI (individual) Gramps ID I0001: / Could not import photos/jean.jpg Line 10: 1 OBJE", media = "photos/jean.jpg" }
+
+[[example]]
+name = "Lines that are not GEDCOM are passed over, spaces at the start of a line too"
+gedcom = """
+0 @I1@ INDI
+  1 NAME Jean /Martin/
+  1 SEX M
+this is not a line
+  1 BIRT
+    2 DATE 1850
+"""
+errors = 1
+report = ["Line ignored this is not a line"]
+[example.people]
+I0001 = { name = "Martin, Jean", birth = "1850" }
+
+[[example]]
+name = "An import into a tree adds, and merges nobody: the same person comes twice, with another number"
+already = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 BIRT
+2 DATE 12 MAR 1850
+"""
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 BIRT
+2 DATE 1850
+"""
+[example.people]
+I0000 = { name = "Martin, Jean", birth = "1850" }
+I0001 = { name = "Martin, Jean", birth = "12 March 1850" }
+
+[[example]]
+name = "Known, to correct: a person that the file says is confidential comes in as public, and the word is lost"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 RESN confidential
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", attribute = "RESN: " }
+
+[[example]]
+name = "Known, to correct: of two people with the same number in the file, only the last is kept, and the report says nothing"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+0 @I1@ INDI
+1 NAME Paul /Petit/
+1 SEX M
+"""
+[example.people]
+I0001 = { name = "Petit, Paul" }
+
+[[example]]
+name = "Known, left as is: a family that people name but that the file does not describe is lost for the parents, and empty for the children"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 FAMS @F1@
+0 @I2@ INDI
+1 NAME Paul /Martin/
+1 SEX M
+1 FAMC @F1@
+"""
+errors = 1
+report = ["Family reference removed from person"]
+[example.people]
+I0001 = { name = "Martin, Jean" }
+I0002 = { name = "Martin, Paul", parents = "nobody + nobody" }
+
+# Whole files that Saga refuses, leaving the tree as it was.
+[[refused]]
+name = "An empty file"
+file = ""
+says = "Your GEDCOM file is empty."
+
+[[refused]]
+name = "A file that is not GEDCOM"
+file = "hello"
+says = "Your GEDCOM file is corrupted."
+
+[[refused]]
+name = "A file without its header"
+file = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+0 TRLR
+"""
+says = "is not a GEDCOM file"
+
+[[refused]]
+name = "A file cut short, without its last line"
+file = """
+0 HEAD
+1 CHAR UTF-8
+0 @I1@ INDI
+1 NAME Jean /Martin/
+"""
+says = "It appears to have been truncated."
