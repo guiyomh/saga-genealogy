@@ -41,7 +41,7 @@ jobs:
     if: inputs.system == 'all' || inputs.system == 'macos'
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Saga shows the branch it was built from; a release has none.
       - if: inputs.keep && github.ref == 'refs/heads/main'
         run: git checkout --detach
@@ -84,7 +84,7 @@ jobs:
           answer=$(printf '%s\n' "$request" | /Applications/Saga.app/Contents/MacOS/saga mcp "$RUNNER_TEMP/Un arbre.saga")
           echo "$answer"
           grep -q '"serverInfo"' <<< "$answer"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.keep
         with:
           name: package-macos
@@ -98,7 +98,7 @@ jobs:
     # Not the latest: a program needs the C library of the system it was built on, or a later one. This one opens it to Ubuntu 24.04 and Debian 13.
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Saga shows the branch it was built from; a release has none.
       - if: inputs.keep && github.ref == 'refs/heads/main'
         run: git checkout --detach
@@ -120,7 +120,7 @@ jobs:
           touch "$RUNNER_TEMP/tree.saga"
           test "$(xdg-mime query filetype "$RUNNER_TEMP/tree.saga")" = application/x-saga-tree
           test "$(xdg-mime query default application/x-saga-tree)" = io.github.guiyomh.saga.desktop
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.keep
         with:
           name: package-linux
@@ -140,7 +140,7 @@ jobs:
       - run: |
           git config --global core.autocrlf false
           git config --global core.longpaths true
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       # Saga shows the branch it was built from; a release has none.
       - if: inputs.keep && github.ref == 'refs/heads/main'
         run: git checkout --detach
@@ -205,14 +205,14 @@ jobs:
           if (Test-Path $saga) { Get-ChildItem $saga; throw "files are left" }
           if (Test-Path "HKCU:\Software\Classes\.saga") { throw "the file type is left" }
           if (Get-NetFirewallRule -DisplayName "Saga (*" -ErrorAction SilentlyContinue) { throw "the rule of the firewall is left" }
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always() && !inputs.keep
         with:
           name: windows-screen
           path: ${{ runner.temp }}/screen.png
           if-no-files-found: ignore
           retention-days: 3
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: inputs.keep
         with:
           name: package-windows
