@@ -9,6 +9,7 @@ use saga_date::Date;
 use saga_date::datedisplay::DateDisplay;
 use saga_date::datehandler::{make_displayer, make_parser};
 use saga_date::dateparser::DateParser;
+use saga_db::dbconst::{ALL_KEYS, ObjKey};
 use saga_db::{DbGeneric, DbObject, DbTxn};
 use saga_i18n::English;
 use saga_model::childref::ChildRef;
@@ -23,6 +24,7 @@ use saga_model::note::Note;
 use saga_model::person::{Gender, Person};
 use saga_model::place::Place;
 use saga_model::placename::PlaceName;
+use saga_model::placeref::PlaceRef;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::surname::Surname;
@@ -73,6 +75,15 @@ pub(crate) fn table<'a>(value: &'a Table, key: &str) -> &'a Table {
     value[key].as_table().expect("a table")
 }
 
+fn sex(about: &Table) -> Gender {
+    match about.get("sex").and_then(Value::as_str) {
+        None | Some("man") => Gender::Male,
+        Some("woman") => Gender::Female,
+        Some("unknown") => Gender::Unknown,
+        Some(other) => panic!("unknown sex {other}"),
+    }
+}
+
 /// A name written "Martin, Jean".
 fn name(text: &str) -> Name {
     let text = text.trim_end_matches(" (bis)");
@@ -110,7 +121,11 @@ pub(crate) struct Invented {
 
 impl Invented {
     pub(crate) fn new() -> Self {
-        let mut db = DbGeneric::new();
+        Self::on(DbGeneric::new())
+    }
+
+    /// Write in this tree.
+    pub(crate) fn on(mut db: DbGeneric) -> Self {
         let txn = db.transaction_begin("", true);
         Invented {
             db,
@@ -131,22 +146,32 @@ impl Invented {
         self.db.commit(&mut object, &mut self.txn, None);
     }
 
-    fn place(&mut self, name: &str) -> String {
-        if let Some(handle) = self.places.get(name) {
+    /// "Laon", or "Laon < Aisne" when it is in another place.
+    fn place(&mut self, path: &str) -> String {
+        if let Some(handle) = self.places.get(path) {
             return handle.clone();
         }
+        let (name, around) = match path.split_once(" < ") {
+            Some((name, around)) => (name, Some(self.place(around))),
+            None => (path, None),
+        };
         let id = self.id();
+        let placeref_list = around.map(|around| PlaceRef {
+            r#ref: Some(around),
+            ..PlaceRef::new()
+        });
         self.add(Place {
             handle: Some(id.clone()),
             saga_id: Some(id.clone()),
             title: name.to_owned(),
+            placeref_list: placeref_list.into_iter().collect(),
             name: PlaceName {
                 value: name.to_owned(),
                 ..PlaceName::new()
             },
             ..Place::new()
         });
-        self.places.insert(name.to_owned(), id.clone());
+        self.places.insert(path.to_owned(), id.clone());
         id
     }
 
@@ -227,23 +252,87 @@ impl Invented {
 
     /// Write the person that `about` describes, with this handle.
     pub(crate) fn person(&mut self, handle: &str, about: &Table) {
-        let gender = match about.get("sex").and_then(Value::as_str) {
-            None | Some("man") => Gender::Male,
-            Some("woman") => Gender::Female,
-            Some("unknown") => Gender::Unknown,
-            Some(other) => panic!("unknown sex {other}"),
-        };
         let mut person = Person {
             handle: Some(handle.to_owned()),
             saga_id: Some(handle.to_owned()),
-            gender,
+            gender: sex(about),
             primary_name: name(texts(about, "name")[0]),
             ..Person::new()
         };
+        self.facts(&mut person, about);
+        for couple in texts(about, "parents") {
+            let family = self.parents(couple);
+            let family = self.families.get_mut(&family).expect("just added");
+            family.child_ref_list.push(child(handle));
+            person
+                .parent_family_list
+                .push(family.handle.clone().unwrap());
+        }
+        for spouse in texts(about, "spouse") {
+            self.couple(&mut person, spouse, about);
+        }
+        self.add(person);
+    }
+
+    /// The people of a tree, each named once in the list. A relative named by one of them is the person of that name, in the list or not; a couple is one family, whoever says it.
+    pub(crate) fn people(&mut self, people: &[Table]) {
+        for about in people {
+            self.relative(texts(about, "name")[0], sex(about));
+        }
+        for about in people {
+            let who = texts(about, "name")[0];
+            let mut person = Person::new();
+            self.facts(&mut person, about);
+            let known = self.relatives.get_mut(who).expect("in the list");
+            known.private = person.private;
+            known.event_ref_list = person.event_ref_list;
+            known.birth_ref_index = person.birth_ref_index;
+            known.death_ref_index = person.death_ref_index;
+            known.note_list = person.note_list;
+            known.citation_list = person.citation_list;
+            let gender = known.gender;
+            for couple in texts(about, "parents") {
+                self.child(couple, who);
+            }
+            for spouse in texts(about, "spouse") {
+                let couple = match gender {
+                    Gender::Female => format!("{spouse} + {who}"),
+                    _ => format!("{who} + {spouse}"),
+                };
+                self.parents(&couple);
+                for date in texts(about, "marriage") {
+                    let reference = self.event(EventType::MARRIAGE, date, &[], Vec::new(), false);
+                    let family = self.families.get_mut(&couple).expect("just added");
+                    family.event_ref_list.push(reference);
+                }
+                for who in texts(about, "children") {
+                    self.child(&couple, who);
+                }
+            }
+        }
+    }
+
+    /// Make `who` a child of a couple, once.
+    fn child(&mut self, couple: &str, who: &str) {
+        self.parents(couple);
+        let id = self.families[couple].handle.clone().expect("a handle");
+        let person = self.relative(who, Gender::Unknown);
+        if person.parent_family_list.contains(&id) {
+            return;
+        }
+        person.parent_family_list.push(id);
+        let handle = person.handle.clone().expect("a handle");
+        let family = self.families.get_mut(couple).expect("just added");
+        family.child_ref_list.push(child(&handle));
+    }
+
+    /// The events, the notes and the sources of `about`.
+    fn facts(&mut self, person: &mut Person, about: &Table) {
         for key in about.keys() {
             let known = [
                 "name",
                 "sex",
+                "private",
                 "note",
                 "source",
                 "occupation_note",
@@ -253,14 +342,13 @@ impl Invented {
                 "marriage",
                 "children",
             ];
+            let sourced = key.trim_end_matches("_source");
             assert!(
-                known.contains(&key.as_str())
-                    || FACTS
-                        .iter()
-                        .any(|(fact, _)| *fact == key.trim_end_matches("_source")),
+                known.contains(&key.as_str()) || FACTS.iter().any(|(fact, _)| *fact == sourced),
                 "unknown key {key}"
             );
         }
+        person.private = about.contains_key("private");
         for (key, r#type) in FACTS {
             for fact in texts(about, key) {
                 let sources = texts(about, &format!("{key}_source"));
@@ -289,18 +377,6 @@ impl Invented {
             let citation = self.citation(title);
             person.citation_list.push(citation);
         }
-        for couple in texts(about, "parents") {
-            let family = self.parents(couple);
-            let family = self.families.get_mut(&family).expect("just added");
-            family.child_ref_list.push(child(handle));
-            person
-                .parent_family_list
-                .push(family.handle.clone().unwrap());
-        }
-        for spouse in texts(about, "spouse") {
-            self.couple(&mut person, spouse, about);
-        }
-        self.add(person);
     }
 
     /// The family of a couple written "Martin, Paul + Durand, Rose": one for the same couple.
@@ -425,6 +501,91 @@ fn fact_text(db: &DbGeneric, event: &Event) -> String {
         text.push_str(" [private]");
     }
     text.trim_start().to_owned()
+}
+
+/// The tree of a list of people.
+pub(crate) fn tree(people: &[Table]) -> DbGeneric {
+    let mut tree = Invented::new();
+    tree.people(people);
+    tree.done()
+}
+
+/// The tables of a list.
+pub(crate) fn tables(value: &Table, key: &str) -> Vec<Table> {
+    let table = |value: &Value| value.as_table().expect("a table").clone();
+    let list = value.get(key).map(|list| list.as_array().expect("a list"));
+    list.into_iter().flatten().map(table).collect()
+}
+
+/// All that the tree says of everyone, sorted by name.
+pub(crate) fn everyone(db: &DbGeneric) -> Vec<Table> {
+    let handles = db.get_person_handles();
+    let mut people: Vec<Table> = handles.iter().map(|h| describe(db, h)).collect();
+    people.sort_by_cached_key(ToString::to_string);
+    people
+}
+
+/// The person of this name.
+pub(crate) fn named(db: &DbGeneric, name: &str) -> String {
+    let people = db.iter_people().map(Result::unwrap);
+    let mut found = people.filter(|p| name_text(&p.primary_name) == name);
+    let person = found.next().unwrap_or_else(|| panic!("no {name}"));
+    person.handle.expect("a handle")
+}
+
+/// "event Birth: 1850", "note A note": the kind of a record and what it says.
+pub(crate) fn label(db: &DbGeneric, key: ObjKey, handle: &str) -> String {
+    let who = |handle: &Option<String>| match handle {
+        Some(handle) => name_text(&db.get_person_from_handle(handle).unwrap().primary_name),
+        None => "nobody".to_owned(),
+    };
+    match key {
+        ObjKey::Person => format!("person {}", who(&Some(handle.to_owned()))),
+        ObjKey::Family => {
+            let family = db.get_family_from_handle(handle).unwrap();
+            let couple = [&family.father_handle, &family.mother_handle].map(who);
+            format!("family {}", couple.join(" + "))
+        }
+        ObjKey::Event => {
+            let event = db.get_event_from_handle(handle).unwrap();
+            format!(
+                "event {}: {}",
+                event.r#type.xml_str(),
+                fact_text(db, &event)
+            )
+        }
+        ObjKey::Note => format!("note {}", db.get_note_from_handle(handle).unwrap().get()),
+        ObjKey::Source => format!(
+            "source {}",
+            db.get_source_from_handle(handle).unwrap().title
+        ),
+        ObjKey::Citation => format!("citation of {}", source_titles(db, &[handle.to_owned()])[0]),
+        ObjKey::Place => format!("place {}", db.get_place_from_handle(handle).unwrap().title),
+        ObjKey::Media => format!("media {}", db.get_media_from_handle(handle).unwrap().path),
+        _ => format!("{key:?} {handle}"),
+    }
+}
+
+/// The records but the people that nothing uses, by their labels.
+pub(crate) fn unused(db: &DbGeneric) -> Vec<String> {
+    let keys = ALL_KEYS.into_iter();
+    let keys = keys.filter(|key| ![ObjKey::Person, ObjKey::Family].contains(key));
+    let all = keys.flat_map(|key| db.get_handles(key).into_iter().map(move |h| (key, h)));
+    let mut unused: Vec<String> = all
+        .filter(|(_, handle)| db.find_backlink_handles(handle, None).is_empty())
+        .map(|(key, handle)| label(db, key, &handle))
+        .collect();
+    unused.sort();
+    unused
+}
+
+/// Every record of a tree as it is stored, by its handle.
+pub(crate) fn stored(db: &DbGeneric) -> BTreeMap<String, serde_json::Value> {
+    let keys = ALL_KEYS;
+    keys.iter()
+        .flat_map(|key| db.iter_raw_data(*key))
+        .map(Result::unwrap)
+        .collect()
 }
 
 /// All that the tree says of someone, in the words of the examples. The births and the deaths beyond the one that counts are under `other_birth` and `other_death`; the spouses, the children and the weddings are those of all the families.
