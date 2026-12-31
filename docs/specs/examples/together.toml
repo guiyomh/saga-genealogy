@@ -1,5 +1,5 @@
 # What do two people who change one tree at the same time get? The examples of docs/specs/plusieurs.md, which crates/saga-usecases/tests/together_examples_test.rs reads.
-# Both open the sheet of Jean Martin in the tree. 'theirs' is what the other one types and saves first, 'mine' what I type and save after. 'asks' is what Saga then asks me to choose, field by field, and 'keep' my answers, in the same order. 'refused' says that my save is refused and changes nothing. 'after' is all that is said of everyone in the end, sorted by name. To change an expected answer is to ask Saga to change.
+# Both open the sheet of Jean Martin in the tree. 'theirs' is what the other one types and saves first, 'mine' what I type and save after. 'asks' is what Saga then asks me to choose, field by field, and 'keep' my answers, in the same order. 'crossed' says that I saved before what the other one did had reached my computer. 'refused' says that my save is refused and changes nothing. 'after' is all that is said of everyone in the end, sorted by name. To change an expected answer is to ask Saga to change.
 
 [[save]]
 name = "Each changes something else: both changes are kept"
@@ -155,28 +155,27 @@ after = [
 refused = "changed on another computer since"
 
 [[save]]
-name = "They changed the person, I delete them"
+name = "Known, left as is: their change has reached me, I delete the person, and Saga does not say that they have just changed"
 tree = [
   { name = "Martin, Jean", birth = "1850", note = "A note" },
 ]
 theirs = ["nickname: Jeannot"]
 mine = ["delete"]
 after = [
-  { name = "Martin, Jean (nickname Jeannot)", birth = "1850", note = "A note" },
 ]
-refused = "changed on another computer since"
 
 [[save]]
-name = "They changed only the birth, I delete the person"
+name = "They changed the person while I deleted them, before their change reached me"
 tree = [
   { name = "Martin, Jean", birth = "1850", note = "A note" },
 ]
-theirs = ["birth: 12 March 1850"]
+theirs = ["nickname: Jeannot"]
 mine = ["delete"]
+crossed = "yes"
 after = [
+  { name = "Martin, Jean (nickname Jeannot)", birth = "1850", note = "A note" },
 ]
-
-# I save 'mine'; then the other one, on another computer, opens the sheet of the first name of 'theirs', types the rest and saves; then I undo my change. 'refused' says that the undo is refused.
+refused = "changed on another computer since"
 
 [[undo]]
 name = "Nobody else changed anything: my change is taken back"

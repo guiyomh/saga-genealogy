@@ -5,6 +5,7 @@ mod common;
 use common::invented::{everyone, tables, texts, tree, unused};
 use common::{actions, drawn};
 use proptest::prelude::*;
+use saga_calc::tool::removeunused::collect_unused;
 use saga_db::dbconst::ALL_KEYS;
 use toml::{Table, Value};
 
@@ -35,6 +36,9 @@ fn each_deletion_leaves_what_is_expected() {
             continue;
         }
         let found = (everyone(&db), unused(&db));
+        // The tool that removes what is unused finds them all.
+        let rows = collect_unused(&db, [true; 7]).unwrap();
+        assert_eq!(rows.len(), found.1.len(), "{name}: {rows:?}");
         if found != (tables(&example, "after"), own(&texts(&example, "unused"))) {
             let people: Vec<String> = found.0.iter().map(ToString::to_string).collect();
             let unused = Value::from(found.1);

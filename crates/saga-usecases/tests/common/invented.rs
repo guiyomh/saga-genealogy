@@ -20,6 +20,8 @@ use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
+use saga_model::media::Media;
+use saga_model::mediaref::MediaRef;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::person::{Gender, Person};
@@ -291,6 +293,7 @@ impl Invented {
             known.death_ref_index = person.death_ref_index;
             known.note_list = person.note_list;
             known.citation_list = person.citation_list;
+            known.media_list = person.media_list;
             let gender = known.gender;
             for couple in texts(about, "parents") {
                 self.child(couple, who);
@@ -341,6 +344,8 @@ impl Invented {
                 "source",
                 "occupation_note",
                 "occupation_private",
+                "birth_private",
+                "media",
                 "parents",
                 "spouse",
                 "marriage",
@@ -358,11 +363,10 @@ impl Invented {
             for fact in texts(about, key) {
                 let sources = texts(about, &format!("{key}_source"));
                 let mut notes = Vec::new();
-                let mut private = false;
+                let private = about.contains_key(&format!("{key}_private"));
                 if key == "occupation" {
                     let texts = texts(about, "occupation_note");
                     notes = texts.into_iter().map(|text| self.note(text)).collect();
-                    private = about.contains_key("occupation_private");
                 }
                 let reference = self.event(r#type, fact, &sources, notes, private);
                 let index = i64::try_from(person.event_ref_list.len()).unwrap();
@@ -381,6 +385,20 @@ impl Invented {
         for title in texts(about, "source") {
             let citation = self.citation(title);
             person.citation_list.push(citation);
+        }
+        for path in texts(about, "media") {
+            let id = self.id();
+            self.add(Media {
+                handle: Some(id.clone()),
+                saga_id: Some(id.clone()),
+                path: path.to_owned(),
+                mime: "image/jpeg".to_owned(),
+                ..Media::default()
+            });
+            person.media_list.push(MediaRef {
+                r#ref: Some(id),
+                ..MediaRef::default()
+            });
         }
     }
 

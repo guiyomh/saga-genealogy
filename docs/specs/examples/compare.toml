@@ -258,12 +258,12 @@ says = []
 after = "the same"
 
 [[example]]
-name = "What they marked as private stays private in my tree"
+name = "A new event that they marked as private stays private"
 mine = [
   { name = "Martin, Jean", birth = "1850", death = "1911" },
 ]
 theirs = [
-  { name = "Martin, Jean", birth = "1850", death = "1911", private = "yes", occupation = "1880", occupation_private = "yes" },
+  { name = "Martin, Jean", birth = "1850", death = "1911", occupation = "1880", occupation_private = "yes" },
 ]
 in_both = 1
 says = [
@@ -321,3 +321,37 @@ says = [
   "the same person? Jean Martin, Jean Martin",
 ]
 after = "the same"
+
+[[example]]
+name = "Known, to correct: their private date, on a birth that I have without a date, becomes public"
+mine = [
+  { name = "Martin, Jean", birth = ", Laon", death = "1911", parents = "Martin, Luc + Petit, Anne" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", birth_private = "yes", death = "1911", parents = "Martin, Luc + Petit, Anne" },
+]
+in_both = 3
+says = [
+  "Jean Martin, Birth, date: 1850-03-12 (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "12 March 1850, Laon", death = "1911", birth_source = "Family tree of Paul Girard, Jean Martin (1850–1911)", parents = "Martin, Luc + Petit, Anne" },
+  { name = "Martin, Luc", children = "Martin, Jean", spouse = "Petit, Anne" },
+  { name = "Petit, Anne", sex = "woman", children = "Martin, Jean", spouse = "Martin, Luc" },
+]
+
+[[example]]
+name = "Known, to correct: what is taken from a person whom they marked as private becomes public"
+mine = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", private = "yes", birth = "1850", death = "1911", occupation = "1880" },
+]
+in_both = 1
+says = [
+  "Jean Martin, Occupation, date: 1880 (ticked)",
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", death = "1911", occupation = "1880", occupation_source = "Family tree of Paul Girard, Jean Martin (1850–1911)" },
+]

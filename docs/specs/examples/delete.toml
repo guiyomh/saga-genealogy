@@ -151,3 +151,13 @@ tree = [
 ]
 delete = "place Aisne"
 refused = "First remove the places it contains."
+
+[[example]]
+name = "An image is taken off the sheet"
+tree = [
+  { name = "Martin, Jean", birth = "1850", media = "portrait.jpg" },
+]
+delete = "media portrait.jpg"
+after = [
+  { name = "Martin, Jean", birth = "1850" },
+]

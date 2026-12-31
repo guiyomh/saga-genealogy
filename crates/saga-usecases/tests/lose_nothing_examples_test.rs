@@ -101,7 +101,7 @@ fn each_tree_comes_back_as_expected() {
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
 
-/// Gramps' example has every kind of record, 2,157 people: each comes back as it was stored.
+/// Gramps' example has every kind of record, 2,128 people: each comes back as it was stored.
 #[test]
 fn every_kind_of_record_comes_back() {
     let dir = TempDir::new("lose-nothing-example");

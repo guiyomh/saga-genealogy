@@ -18,7 +18,7 @@ Les exemples sont dans [examples/verify.toml](examples/verify.toml). En changer 
 ## Cas limites
 
 - **À corriger** : les deux limites du nombre d'enfants n'ont aucun effet. Trop d'enfants n'est jamais signalé.
-- Une date sans jour ni mois n'est pas comparée. Avec l'option des dates estimées, l'âge l'est, mais pas l'ordre : un décès en 1840 pour une naissance en 1850 n'est jamais signalé.
+- Une date sans jour ni mois n'est pas comparée. L'option des dates estimées compare les âges et les dates d'une famille, mais pas les événements d'une même personne : un décès en 1840 pour une naissance en 1850 n'est jamais signalé.
 - Un mariage dont on ne sait que l'année compte au 1er janvier.
 - Un enfant né jusqu'à 294 jours après la mort de son père est normal.
 - Une même contradiction peut être dite deux fois : un décès avant la naissance est aussi un ordre d'événements incorrect.

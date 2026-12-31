@@ -106,7 +106,6 @@ fn ticked(found: &Comparison, new: impl Fn(&Side) -> bool) -> Choice {
     Choice {
         rows: rows.collect(),
         people: new.iter().map(|side| side.theirs.clone()).collect(),
-        ..Choice::default()
     }
 }
 
@@ -166,6 +165,9 @@ fn a_tree_says_nothing_more_than_itself() {
             let found = sent(&dir, &people).compare(&tree(&people), &Answers::default());
             prop_assert_eq!((found.common.len(), found.absent.len()), (0, 0));
             // Those it is not sure of are the ones of whom too little is known.
+            for (theirs, mine) in &found.pairs {
+                prop_assert_eq!(theirs, mine);
+            }
             for doubt in &found.doubts {
                 prop_assert_eq!(&doubt.names.0, &doubt.names.1);
             }

@@ -17,7 +17,7 @@ Les exemples sont dans [examples/lose-nothing.toml](examples/lose-nothing.toml).
 ## Cas limites
 
 - **À corriger** : l'export GEDCOM oublie les marques « privé », sans le dire. Une fiche privée revient publique.
-- **À corriger** : une date du calendrier islamique passée par GEDCOM revient avec les mêmes chiffres dans notre calendrier.
+- **À corriger** : une date du calendrier islamique ou persan passée par GEDCOM revient avec les mêmes chiffres dans notre calendrier.
 - GEDCOM perd aussi la personne principale, les étiquettes, la particule du deuxième nom de famille, « estimé » devant « vers » ou « de … à », et l'année double (1826/7).
 
 ## Critères de réussite

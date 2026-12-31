@@ -80,3 +80,12 @@ tree = [
 gedcom = [
   { name = "Martin, Jean", birth = "about 1850", death = "24 April 1827 (Julian)" },
 ]
+
+[[example]]
+name = "Known, to correct: the same with a date of the Persian calendar"
+tree = [
+  { name = "Martin, Jean", birth = "12 Khordad 1230 (Persian)" },
+]
+gedcom = [
+  { name = "Martin, Jean", birth = "12 March 1230" },
+]

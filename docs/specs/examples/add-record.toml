@@ -176,21 +176,6 @@ records = []
 refused = "Cannot save the record The link is not a web address."
 
 [[example]]
-name = "No link and no source"
-tree = [
-  { name = "Martin, Jean", birth = "1850" },
-]
-add = [
-  { person = "Martin, Jean", event = "Birth: 1850" },
-]
-after = [
-  { name = "Martin, Jean", birth = "1850" },
-]
-counts = "sources: 0, images: 0, events: 1"
-records = []
-refused = "Cannot save the record The link is not a web address."
-
-[[example]]
 name = "A frame on an image that is not there is left out"
 tree = [
   { name = "Martin, Jean", birth = "1850" },

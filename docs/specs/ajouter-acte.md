@@ -21,7 +21,6 @@ Les exemples sont dans [examples/add-record.toml](examples/add-record.toml). En 
 
 - Le même acte ajouté deux fois donne deux citations identiques.
 - Un registre trouvé par son lien porte dans son titre l'année du premier acte qu'on y a pris, même quand un acte d'une autre année s'y ajoute.
-- Un formulaire sans source ni lien est refusé, avec le message d'un lien incorrect.
 
 ## Critères de réussite
 

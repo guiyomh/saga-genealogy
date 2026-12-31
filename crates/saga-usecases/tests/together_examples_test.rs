@@ -32,7 +32,7 @@ fn examples(kind: &str) -> Vec<Table> {
 
 /// The sheet of someone, open, with what was typed on it.
 enum Sheet {
-    Save(PersonForm),
+    Save(Box<PersonForm>),
     Delete(String),
 }
 
@@ -92,19 +92,19 @@ fn typed(db: &DbGeneric, handle: &str, edits: &[&str]) -> Sheet {
             }
         }
     }
-    Sheet::Save(PersonForm {
+    Sheet::Save(Box::new(PersonForm {
         person,
         events,
         notes,
         portrait: None,
         wording: Wording::default(),
-    })
+    }))
 }
 
 /// Save the sheet as its editor does.
 fn save(db: &mut DbGeneric, sheet: &Sheet) -> Result<(), DbError> {
     let saved = match sheet {
-        Sheet::Save(form) => person_form::save(db, form.clone()).1,
+        Sheet::Save(form) => person_form::save(db, (**form).clone()).1,
         Sheet::Delete(handle) => delete_person(db, handle),
     };
     match saved {
@@ -124,11 +124,12 @@ fn conflict(conflict: &Conflict) -> String {
 
 #[test]
 fn each_save_keeps_what_is_expected() {
+    saga_db::clock::set_fixed(Some(1_798_675_200.0));
     let mut wrong = Vec::new();
     for example in examples("save") {
         for key in example.keys() {
             let known = [
-                "name", "tree", "theirs", "mine", "after", "asks", "keep", "refused",
+                "name", "tree", "theirs", "mine", "after", "asks", "keep", "refused", "crossed",
             ];
             assert!(known.contains(&key.as_str()), "unknown key {key}");
         }
@@ -145,8 +146,20 @@ fn each_save_keeps_what_is_expected() {
         let before = stored(&db);
 
         let mut said = Table::new();
-        db.save_since(Some(since.clone()));
-        let mut done = save(&mut db, &mine);
+        let mut done = if example.contains_key("crossed") {
+            // Written on my computer alone, then proposed to the tree.
+            let mut here = tree(&tables(&example, "tree"));
+            let heard: Rc<RefCell<Vec<Change>>> = Rc::default();
+            shared::watch(&mut here, Some(Box::new(Ear(Rc::clone(&heard)))));
+            save(&mut here, &mine).unwrap();
+            shared::write_proposal(&mut db, &heard.borrow()[0])
+        } else {
+            // Only a sheet is saved from where it was opened, not a deletion.
+            if matches!(mine, Sheet::Save(_)) {
+                db.save_since(Some(since.clone()));
+            }
+            save(&mut db, &mine)
+        };
         if let Err(DbError::Conflict(conflicts)) = &done {
             // Nothing is written until the user has chosen.
             assert_eq!(stored(&db), before, "{name}");
