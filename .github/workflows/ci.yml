@@ -14,7 +14,7 @@ permissions:
   contents: read
 
 jobs:
-  # Whether anything but texts for people changed: building and testing Saga takes half an hour, and no source or test reads these files.
+  # Whether the tests can give another result: they are long, and most of the files that are not Rust change nothing for them. New versions of the actions wait for the night (platforms.yml), which tests with them.
   changes:
     name: What changed
     runs-on: ubuntu-latest
@@ -28,7 +28,7 @@ jobs:
         env:
           # The merge commit of a pull request against its base; on main, what the push added.
           BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || github.event.before }}
-        run: .github/code-changed.sh "$BASE" >> "$GITHUB_OUTPUT"
+        run: .github/code-changed.sh --but-versions "$BASE" >> "$GITHUB_OUTPUT"
 
   # Linux only: the Mac and Windows tests take up to twice as long and rarely find anything more. They run each night and before a release (platforms.yml, release.yml), with those of Linux on x64, for which its package is made. Here it is Linux on ARM, whose free machine runs the same tests in two thirds of the time; it has no "latest" name.
   rust:
@@ -65,7 +65,7 @@ jobs:
       - run: python3 port/tools/size-check.py
       - run: python3 port/tools/app-check.py
 
-  # The one check that main asks of a pull request. The tests can't be it: skipped for a change of texts, they never report under their own name, and the pull request would wait for ever.
+  # The one check that main asks of a pull request. The tests can't be it: skipped for a change that does not concern them, they never report under their own name, and the pull request would wait for ever.
   passed:
     name: CI passed
     if: always()

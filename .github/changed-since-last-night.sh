@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# For a workflow that runs each night, given by its file name: write "code=false" when nothing but texts for people changed since its last night that passed, and "code=true" otherwise. A night that failed is so run again the next one. Any other event than the schedule always runs.
+# For a workflow that runs each night, given by its file name: write "code=false" when nothing that the tests depend on changed since its last night that passed, and "code=true" otherwise. A night that failed is so run again the next one. Any other event than the schedule always runs.
 set -euo pipefail
 
 if [ "$GITHUB_EVENT_NAME" != schedule ]; then
