@@ -1,0 +1,77 @@
+# Qui est présumé vivant ? Les exemples de docs/specs/confidentialite.md.
+# Chaque exemple est une personne inventée, « jugée » le jour indiqué ici. Les tests lisent ce fichier : en changer une ligne change ce que Saga doit faire.
+# « aujourd_hui » est ce que Saga répondait le 31 décembre 2026, avant cette spécification ; il n'est écrit que si la réponse change.
+
+date_du_jour = "2026-12-31"
+
+[[regle]]
+nom = "Un décès enregistré suffit, avec ou sans date"
+exemples = [
+  { deces = "1890", attendu = "décédée" },
+  { deces = "sans date", attendu = "décédée", aujourd_hui = "vivante" },
+  { deces = "sans date", enfant = "1980", attendu = "décédée", aujourd_hui = "vivante" },
+  { naissance = "1900", deces = "après 1990", attendu = "décédée", aujourd_hui = "vivante" },
+  { naissance = "1950", deces = "vers 2026", attendu = "décédée", aujourd_hui = "vivante" },
+  { inhumation = "sans date", attendu = "décédée", aujourd_hui = "vivante" },
+]
+
+[[regle]]
+nom = "Sans décès, une personne est présumée vivante jusqu'à ses 110 ans"
+exemples = [
+  { naissance = "12 mars 1950", attendu = "vivante" },
+  { naissance = "1 janvier 1917", attendu = "vivante" },
+  { naissance = "31 décembre 1916", attendu = "décédée" },
+  { bapteme = "1850", attendu = "décédée" },
+  { naissance = "2030", attendu = "vivante", aujourd_hui = "décédée" },
+]
+
+[[regle]]
+nom = "Une naissance imprécise compte à sa date la plus tardive ; « vers » veut dire à 10 ans près"
+exemples = [
+  { naissance = "vers 1880", attendu = "décédée", aujourd_hui = "vivante" },
+  { naissance = "vers 1905", attendu = "décédée", aujourd_hui = "vivante" },
+  { naissance = "vers 1910", attendu = "vivante" },
+  { naissance = "entre 1900 et 1930", attendu = "vivante" },
+  { naissance = "avant 1900", attendu = "décédée" },
+  { naissance = "après 1900", attendu = "vivante" },
+]
+
+[[regle]]
+nom = "Sans naissance, un événement daté prouve que la personne était déjà née"
+exemples = [
+  { profession = "1820", attendu = "décédée", aujourd_hui = "vivante" },
+  { mariage = "1700", attendu = "décédée", aujourd_hui = "vivante" },
+  { profession = "2020", attendu = "vivante" },
+]
+
+[[regle]]
+nom = "Sans aucune date, la famille donne la naissance la plus tardive possible"
+exemples = [
+  { enfant = "1890", attendu = "décédée", aujourd_hui = "vivante" },
+  { enfant = "1940", attendu = "vivante" },
+  { frere = "1880", attendu = "décédée" },
+  { frere = "1910", attendu = "vivante" },
+  { conjoint = "1880", attendu = "décédée" },
+  { conjoint = "1910", attendu = "vivante" },
+  { pere = "1850", attendu = "décédée" },
+  { pere = "1880", attendu = "vivante" },
+  { grand_pere = "1800", attendu = "décédée" },
+  { grand_pere = "1850", attendu = "vivante", aujourd_hui = "décédée" },
+  { grand_pere = "1990", attendu = "vivante", aujourd_hui = "décédée" },
+  { arriere_grand_pere = "1750", attendu = "décédée" },
+  { arriere_grand_pere = "1850", attendu = "vivante", aujourd_hui = "décédée" },
+]
+
+[[regle]]
+nom = "Une supposition ne l'emporte jamais sur un événement plus récent de la personne"
+exemples = [
+  { arriere_grand_pere = "1850", profession = "2020", attendu = "vivante", aujourd_hui = "décédée" },
+  { arriere_grand_pere = "1750", profession = "2020", attendu = "vivante", aujourd_hui = "décédée" },
+]
+
+[[regle]]
+nom = "Quand rien ne permet de juger, la personne est présumée vivante"
+exemples = [
+  { attendu = "vivante" },
+  { naissance = "pendant la guerre", attendu = "vivante" },
+]
