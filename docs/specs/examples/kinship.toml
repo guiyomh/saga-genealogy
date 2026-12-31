@@ -1,0 +1,163 @@
+# What does Saga call a relationship? The examples of docs/specs/parente.md, which crates/saga-calc/tests/kinship_examples_test.rs reads.
+# The family below is invented. The answers are in French, since the French words are what is tested. An example reads 'who is, for someone, expected': Gaston is, for Alice, 'le grand-père'. To change an expected answer is to ask Saga to change.
+
+# Alice's great-grandparents.
+[[family]]
+father = "Adam"
+mother = "Berthe"
+sons = ["Gaston"]
+daughters = ["Louise"]
+
+[[family]]
+father = "Gaston"
+mother = "Hélène"
+sons = ["Jean", "Luc"]
+daughters = ["Rose"]
+
+[[family]]
+father = "Octave"
+mother = "Irma"
+daughters = ["Marie", "Denise"]
+
+# Alice's parents, who also adopted Lina.
+[[family]]
+father = "Jean"
+mother = "Marie"
+sons = ["Hugo"]
+daughters = ["Alice"]
+adopted_daughters = ["Lina"]
+
+# Jean had Victor with Sylvie, Marie had Carole with Denis.
+[[family]]
+father = "Jean"
+mother = "Sylvie"
+union = "unmarried"
+sons = ["Victor"]
+
+[[family]]
+father = "Denis"
+mother = "Marie"
+union = "civil union"
+daughters = ["Carole"]
+
+[[family]]
+father = "René"
+mother = "Rose"
+union = "divorced"
+daughters = ["Emma"]
+
+[[family]]
+father = "Paul"
+mother = "Louise"
+sons = ["Marc"]
+
+[[family]]
+father = "Marc"
+mother = "Nora"
+daughters = ["Zoé"]
+
+[[family]]
+father = "Karim"
+mother = "Alice"
+union = "unknown"
+sons = ["Tom"]
+
+# Hugo and Emma are first cousins.
+[[family]]
+father = "Hugo"
+mother = "Emma"
+daughters = ["Nina"]
+
+[[rule]]
+name = "Ancestors and descendants"
+examples = [
+  { who = "Jean", for = "Alice", expected = "le père" },
+  { who = "Marie", for = "Alice", expected = "la mère" },
+  { who = "Gaston", for = "Alice", expected = "le grand-père" },
+  { who = "Irma", for = "Alice", expected = "la grand-mère" },
+  { who = "Berthe", for = "Alice", expected = "l'arrière-grand-mère" },
+  { who = "Adam", for = "Tom", expected = "le trisaïeul" },
+  { who = "Tom", for = "Alice", expected = "le fils" },
+  { who = "Tom", for = "Jean", expected = "le petit-fils" },
+  { who = "Alice", for = "Adam", expected = "l'arrière-petite-fille" },
+  { who = "Tom", for = "Adam", expected = "le descendant lointain (5ème génération)" },
+]
+
+[[rule]]
+name = "Brothers and sisters, uncles and aunts, nephews and nieces"
+examples = [
+  { who = "Hugo", for = "Alice", expected = "le frère (germain)" },
+  { who = "Alice", for = "Hugo", expected = "la sœur (germaine)" },
+  { who = "Luc", for = "Alice", expected = "l'oncle" },
+  { who = "Denise", for = "Alice", expected = "la tante" },
+  { who = "Louise", for = "Alice", expected = "la grand-tante" },
+  { who = "Louise", for = "Tom", expected = "l'arrière-grand-tante" },
+  { who = "Alice", for = "Luc", expected = "la nièce" },
+  { who = "Tom", for = "Luc", expected = "le petit-neveu" },
+]
+
+[[rule]]
+name = "Cousins: 'premier' means a first cousin, 'à la mode de Bretagne' a cousin of another generation"
+examples = [
+  { who = "Emma", for = "Alice", expected = "la première cousine" },
+  { who = "Zoé", for = "Alice", expected = "la deuxième cousine" },
+  { who = "Marc", for = "Alice", expected = "l'oncle à la mode de Bretagne (cousin germain d'un parent)" },
+  { who = "Alice", for = "Marc", expected = "la nièce à la mode de Bretagne (cousins issus d'un germain)" },
+  { who = "Marc", for = "Tom", expected = "l'oncle du troisième au cinquième degré (canon) et au huitième degré (civil)" },
+]
+
+[[rule]]
+name = "Partners, by their union"
+examples = [
+  { who = "Marie", for = "Jean", expected = "femme" },
+  { who = "Jean", for = "Marie", expected = "mari" },
+  { who = "René", for = "Rose", expected = "l'ancien époux" },
+  { who = "Rose", for = "René", expected = "l'ancienne épouse" },
+]
+
+[[rule]]
+name = "No link: relationships by marriage have no name"
+examples = [
+  { who = "Alice", for = "Alice", expected = "" },
+  { who = "Denise", for = "Gaston", expected = "" },
+  { who = "Irma", for = "Jean", expected = "" },
+  { who = "Marie", for = "Luc", expected = "" },
+  { who = "Sylvie", for = "Alice", expected = "" },
+]
+
+[[rule]]
+name = "Known, left as is: an adopted child has parents, but half brothers and half sisters"
+examples = [
+  { who = "Marie", for = "Lina", expected = "la mère" },
+  { who = "Lina", for = "Jean", expected = "la fille" },
+  { who = "Gaston", for = "Lina", expected = "le grand-père" },
+  { who = "Lina", for = "Alice", expected = "la demi-sœur" },
+]
+
+[[rule]]
+name = "Known, to correct: 'utérin' (same mother) and 'consanguin' (same father) are swapped. Victor and Alice have the same father, Carole and Alice the same mother"
+examples = [
+  { who = "Victor", for = "Alice", expected = "le demi-frère utérin" },
+  { who = "Alice", for = "Victor", expected = "la demi-sœur utérine" },
+  { who = "Carole", for = "Alice", expected = "la demi-sœur consanguine" },
+  { who = "Hugo", for = "Carole", expected = "le demi-frère consanguin" },
+]
+
+[[rule]]
+name = "Known, left as is: an unmarried partner is 'la conjointe', a civil union gives 'le compagnon', an unknown union 'le concubin'"
+examples = [
+  { who = "Sylvie", for = "Jean", expected = "la conjointe" },
+  { who = "Denis", for = "Marie", expected = "le compagnon" },
+  { who = "Karim", for = "Alice", expected = "le concubin" },
+]
+
+# When two people are related in several ways, Saga gives them all. The first is the closest.
+[[several]]
+name = "Nina's parents are cousins: she has several links with their family"
+examples = [
+  { who = "Jean", for = "Nina", expected = ["le grand-père", "le grand-oncle"] },
+  { who = "Emma", for = "Nina", expected = ["la mère", "la tante à la mode de Bretagne (cousine germaine d'un parent)"] },
+  { who = "Alice", for = "Nina", expected = ["la tante", "la tante à la mode de Bretagne (cousine germaine d'un parent)"] },
+  { who = "Tom", for = "Nina", expected = ["le premier cousin", "le deuxième cousin"] },
+  { who = "Zoé", for = "Alice", expected = ["la deuxième cousine"] },
+]
