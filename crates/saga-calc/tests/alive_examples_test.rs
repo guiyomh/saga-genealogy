@@ -1,6 +1,8 @@
-//! Who is presumed living: the examples of `docs/specs/exemples/personne-vivante.toml`, which the user reads, and birth dates drawn at random. The specification is `docs/specs/confidentialite.md`.
+//! Who is presumed living: the examples of `docs/specs/examples/living-person.toml`, which the user reads, and birth dates drawn at random. The specification is `docs/specs/confidentialite.md`.
 //!
 //! The day, the language and the draw are fixed: the answers are the same on every run.
+
+use std::sync::Arc;
 
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
@@ -8,7 +10,7 @@ use saga_calc::alive::probably_alive;
 use saga_date::date::Date;
 use saga_date::datehandler;
 use saga_db::{DbGeneric, DbObject, DbTxn};
-use saga_i18n::Catalogue;
+use saga_i18n::English;
 use saga_model::childref::ChildRef;
 use saga_model::event::Event;
 use saga_model::eventref::EventRef;
@@ -18,34 +20,33 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use toml::{Table, Value};
 
-const EXAMPLES: &str = include_str!("../../../docs/specs/exemples/personne-vivante.toml");
+const EXAMPLES: &str = include_str!("../../../docs/specs/examples/living-person.toml");
 
 /// The keys of an example that are events of the person themselves.
 const OWN: [(&str, i32); 5] = [
-    ("naissance", EventType::BIRTH),
-    ("bapteme", EventType::BAPTISM),
-    ("profession", EventType::OCCUPATION),
-    ("deces", EventType::DEATH),
-    ("inhumation", EventType::BURIAL),
+    ("birth", EventType::BIRTH),
+    ("baptism", EventType::BAPTISM),
+    ("occupation", EventType::OCCUPATION),
+    ("death", EventType::DEATH),
+    ("burial", EventType::BURIAL),
 ];
 
 /// The keys that are the birth of a relative.
 const RELATIVES: [&str; 6] = [
-    "enfant",
-    "frere",
-    "conjoint",
-    "pere",
-    "grand_pere",
-    "arriere_grand_pere",
+    "child",
+    "brother",
+    "spouse",
+    "father",
+    "grandfather",
+    "great_grandfather",
 ];
 
-/// The date an example writes: in French, or none for "sans date".
-fn french(text: &str) -> Date {
-    if text == "sans date" {
+/// The date an example writes: in English, or none for "undated".
+fn written(text: &str) -> Date {
+    if text == "undated" {
         return Date::new();
     }
-    let words = Catalogue::for_language("fr").expect("the French catalogue");
-    let date = datehandler::make_parser("fr_FR", words).parse(text);
+    let date = datehandler::make_parser("en_GB", Arc::new(English)).parse(text);
     // A date misread would leave the person without a clue, so presumed living, and the example could pass for a wrong reason.
     let has_year = text.chars().any(|c| c.is_ascii_digit());
     assert_eq!(date.is_valid(), has_year, "{text}: {date:?}");
@@ -158,40 +159,40 @@ fn alive(example: &Table, day: &Date) -> bool {
     let mut b = Builder::new();
     let own = OWN
         .iter()
-        .filter_map(|(key, r#type)| Some((*r#type, french(text(key)?))))
+        .filter_map(|(key, r#type)| Some((*r#type, written(text(key)?))))
         .collect();
     let mut person = b.person(own);
     let mut others = Vec::new();
     let relative = |b: &mut Builder, key: &str| {
-        let date = french(text(key)?);
+        let date = written(text(key)?);
         Some(b.person(vec![(EventType::BIRTH, date)]))
     };
 
-    if let Some(mut child) = relative(&mut b, "enfant") {
+    if let Some(mut child) = relative(&mut b, "child") {
         b.family(&mut person, None, &mut [&mut child], Vec::new());
         others.push(child);
     }
-    let mut spouse = relative(&mut b, "conjoint");
-    let marriage = text("mariage").map(|date| b.event(EventType::MARRIAGE, french(date)));
+    let mut spouse = relative(&mut b, "spouse");
+    let marriage = text("marriage").map(|date| b.event(EventType::MARRIAGE, written(date)));
     if spouse.is_some() || marriage.is_some() {
         let events = marriage.into_iter().collect();
         b.family(&mut person, spouse.as_mut(), &mut [], events);
         others.extend(spouse);
     }
     // One family of parents: an example has a brother or one ancestor, not both.
-    let parents = ["frere", "pere", "grand_pere", "arriere_grand_pere"];
+    let parents = ["brother", "father", "grandfather", "great_grandfather"];
     let given = parents.iter().filter(|key| example.contains_key(**key));
     assert!(
         given.count() <= 1,
         "more than one of {parents:?}: {example}"
     );
-    if let Some(mut brother) = relative(&mut b, "frere") {
+    if let Some(mut brother) = relative(&mut b, "brother") {
         let mut father = b.person(Vec::new());
         b.family(&mut father, None, &mut [&mut person, &mut brother], vec![]);
         others.extend([father, brother]);
     }
     // The ancestors between the person and the dated one have no date.
-    for (key, between) in [("pere", 0), ("grand_pere", 1), ("arriere_grand_pere", 2)] {
+    for (key, between) in [("father", 0), ("grandfather", 1), ("great_grandfather", 2)] {
         let Some(ancestor) = relative(&mut b, key) else {
             continue;
         };
@@ -226,7 +227,7 @@ fn day_seconds(day: &Date) -> f64 {
 #[test]
 fn the_examples_of_the_specification() {
     let file: Table = EXAMPLES.parse().unwrap();
-    let day = file["date_du_jour"].as_str().unwrap();
+    let day = file["today"].as_str().unwrap();
     let ymd: Vec<i64> = day.split('-').map(|n| n.parse().unwrap()).collect();
     let day = Date::from_ymd(ymd[0], ymd[1], ymd[2]);
     // The estimate of an undated death reads the clock, whatever day is asked about.
@@ -234,23 +235,23 @@ fn the_examples_of_the_specification() {
     assert!(saga_calc::alive::today().is_equal(&day));
     let mut wrong = Vec::new();
     let mut read = 0;
-    for rule in file["regle"].as_array().unwrap() {
-        let name = rule["nom"].as_str().unwrap();
-        for example in rule["exemples"].as_array().unwrap() {
+    for rule in file["rule"].as_array().unwrap() {
+        let name = rule["name"].as_str().unwrap();
+        for example in rule["examples"].as_array().unwrap() {
             let example = example.as_table().unwrap();
             // A misspelt key would be ignored, and its example would check something else.
             for key in example.keys() {
                 assert!(
-                    ["attendu", "mariage"].contains(&key.as_str())
+                    ["expected", "marriage"].contains(&key.as_str())
                         || RELATIVES.contains(&key.as_str())
                         || OWN.iter().any(|(own, _)| own == key),
                     "{name}: unknown key {key}"
                 );
             }
-            let expected = match example["attendu"].as_str().unwrap() {
-                "vivante" => true,
-                "décédée" => false,
-                other => panic!("{name}: neither \"vivante\" nor \"décédée\": {other}"),
+            let expected = match example["expected"].as_str().unwrap() {
+                "living" => true,
+                "deceased" => false,
+                other => panic!("{name}: neither \"living\" nor \"deceased\": {other}"),
             };
             if alive(example, &day) != expected {
                 wrong.push(format!("{name}: {example}"));

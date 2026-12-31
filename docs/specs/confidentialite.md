@@ -22,7 +22,7 @@ La même réponse sert à l'export, à l'assistant IA, aux rapports, à l'écran
 
 Ces durées (110, 50, 20 et 13 ans) sont les valeurs de départ des préférences, celles des exemples ; les changer change qui est présumé vivant.
 
-Les exemples sont dans [exemples/personne-vivante.toml](exemples/personne-vivante.toml), que les tests lisent. En changer une réponse, c'est demander un changement de comportement.
+Les exemples sont dans [examples/living-person.toml](examples/living-person.toml), que les tests lisent. En changer une réponse, c'est demander un changement de comportement.
 
 ### Ce qui sort d'un export
 
@@ -32,7 +32,7 @@ Les exemples sont dans [exemples/personne-vivante.toml](exemples/personne-vivant
 
 ## Cas limites
 
-Comportements connus, laissés tels quels. Les premiers sont écrits dans le fichier d'exemples, sous « Connu, laissé tel quel ».
+Comportements connus, laissés tels quels. Les premiers sont écrits dans le fichier d'exemples, sous « Known, left as is ».
 
 - Un décès sans date, ne suffit pas quand la naissance est inconnue aussi, sauf si la date d'un parent, d'un frère ou d'une sœur permet de l'estimer : la personne est présumée vivante. De même pour un décès récent et imprécis (« après 1990 »).
 - Les événements de la personne autres que la naissance et le décès, un métier daté par exemple, ne comptent pas. Un mariage ne compte que si le conjoint est dans l'arbre.
@@ -43,7 +43,7 @@ Comportements connus, laissés tels quels. Les premiers sont écrits dans le fic
 
 ## Critères de réussite
 
-- [x] Étant donné une personne de `personne-vivante.toml`, quand Saga la juge à la date du fichier, alors la réponse est celle attendue.
+- [x] Étant donné une personne de `living-person.toml`, quand Saga la juge à la date du fichier, alors la réponse est celle attendue.
 - [x] Étant donné une naissance quelconque, quand il n'y a pas de décès, alors la personne est vivante jusqu'à la veille de ses 110 ans et décédée ensuite ; avec un décès, daté ou non, elle est décédée.
 - [x] Étant donné un arbre inventé au hasard, quand on exporte sans les vivants, sans les données privées ou sans les deux, alors, hors cas limites ci-dessus, aucun texte caché n'est dans le fichier, aucun lien ne mène à une fiche absente et aucune personne à montrer ne manque, en GEDCOM comme en `.gramps`.
 

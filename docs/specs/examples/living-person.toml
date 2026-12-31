@@ -1,0 +1,87 @@
+# Who is presumed living? The examples of docs/specs/confidentialite.md, which crates/saga-calc/tests/alive_examples_test.rs reads.
+# Each example is an invented person, judged on the day below. To change an expected answer is to ask Saga to change.
+
+today = "2026-12-31"
+
+[[rule]]
+name = "A dated death decides"
+examples = [
+  { death = "1890", expected = "deceased" },
+  { birth = "1950", death = "1 May 2020", expected = "deceased" },
+  { birth = "1950", burial = "1990", expected = "deceased" },
+]
+
+[[rule]]
+name = "Without a death, a person is presumed living until they turn 110"
+examples = [
+  { birth = "12 March 1950", expected = "living" },
+  { birth = "1 January 1917", expected = "living" },
+  { birth = "31 December 1916", expected = "deceased" },
+  { baptism = "1850", expected = "deceased" },
+]
+
+[[rule]]
+name = "An undated death is enough when the birth is known"
+examples = [
+  { birth = "1950", death = "undated", expected = "deceased" },
+  { birth = "1950", burial = "undated", expected = "deceased" },
+]
+
+[[rule]]
+name = "An imprecise birth: 'about' and 'after' add 50 years, 'before' adds nothing, 'between' goes to the second date"
+examples = [
+  { birth = "about 1866", expected = "deceased" },
+  { birth = "about 1880", expected = "living" },
+  { birth = "after 1860", expected = "deceased" },
+  { birth = "after 1900", expected = "living" },
+  { birth = "before 1900", expected = "deceased" },
+  { birth = "between 1900 and 1930", expected = "living" },
+]
+
+[[rule]]
+name = "Without a birth, the close family gives an estimate of it"
+examples = [
+  { child = "1880", expected = "deceased" },
+  { child = "1890", expected = "living" },
+  { brother = "1880", expected = "deceased" },
+  { brother = "1910", expected = "living" },
+  { spouse = "1880", expected = "deceased" },
+  { spouse = "1910", expected = "living" },
+  { spouse = "undated", marriage = "1700", expected = "deceased" },
+  { spouse = "undated", marriage = "1990", expected = "living" },
+  { father = "1853", expected = "deceased" },
+  { father = "1854", expected = "living" },
+  { father = "1930", death = "undated", expected = "deceased" },
+  { brother = "1950", death = "undated", expected = "deceased" },
+]
+
+[[rule]]
+name = "Failing that, a more distant ancestor does, at 20 years a generation"
+examples = [
+  { grandfather = "1850", expected = "deceased" },
+  { grandfather = "1880", expected = "living" },
+  { great_grandfather = "1850", expected = "deceased" },
+  { great_grandfather = "1880", expected = "living" },
+]
+
+[[rule]]
+name = "Without any clue, the person is presumed living"
+examples = [
+  { expected = "living" },
+  { birth = "during the war", expected = "living" },
+]
+
+[[rule]]
+name = "Known, left as is: these answers are surprising and may change one day"
+examples = [
+  { death = "undated", expected = "living" },
+  { death = "undated", child = "1980", expected = "living" },
+  { death = "undated", spouse = "1950", expected = "living" },
+  { burial = "undated", expected = "living" },
+  { birth = "1900", death = "after 1990", expected = "living" },
+  { occupation = "1820", expected = "living" },
+  { marriage = "1700", expected = "living" },
+  { great_grandfather = "1850", occupation = "2020", expected = "deceased" },
+  { grandfather = "1990", expected = "deceased" },
+  { birth = "2030", expected = "deceased" },
+]

@@ -1,6 +1,6 @@
 //! What a filtered export writes of trees drawn at random (`saga_usecases::exchange::export_tree`): nothing that is hidden, no reference to it, and everyone else. `export_privacy_test.rs` checks every part of a record on one tree; here the shapes of the families vary. The specification is `docs/specs/confidentialite.md`.
 //!
-//! Every birth is known, so that who is living needs no estimate: `personne-vivante.toml` has the examples of those. The day, the language and the draw are fixed: the trees are the same on every run.
+//! Every birth is known, so that who is living needs no estimate: `living-person.toml` has the examples of those. The day, the language and the draw are fixed: the trees are the same on every run.
 
 mod common;
 
