@@ -12,6 +12,10 @@ The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `port
 @[writing](.claude/rules/writing.md)
 @[subagents](.claude/rules/subagents.md)
 
+## How a request becomes a pull request
+
+Every feature, change of behaviour or bug fix follows the `production-flow` skill: `.claude/skills/production-flow/SKILL.md`. Read it before writing code. In short: a specification and a mock-up that the user approves together, then the tests, the code, a comparison of the screens with the mock-up, a review on this computer, and only then the pull request, which the user alone decides to merge. A bug or a small change goes straight to the tests.
+
 ## Where things are
 
 | Path | What it is |
@@ -21,6 +25,7 @@ The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `port
 | `CONTRIBUTING.md` | How to build Saga and take part |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
 | `upstream/` | Gramps 6.0.8, the specification. Read only; recreate with `just fetch-upstream` |
+| `docs/specs/` | The specification of each feature, approved by the user before its code (in French) |
 | `port/upstream.md` | The pinned Gramps version and commit |
 | `port/ledger.md`, `port/ledger/units/` | The ledger: one line per Gramps unit, with milestone, status, deviations and proof |
 | `port/notes.md` | Decisions, pitfalls and every deviation from Gramps, by milestone |
@@ -30,7 +35,7 @@ The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `port
 
 ## Commands
 
-Run `just check` before committing. It runs, in order:
+While working, run only the tests of what changed. Run `just check` once, on the final code, before opening the pull request. It runs, in order:
 
 ```bash
 cargo fmt --all --check
