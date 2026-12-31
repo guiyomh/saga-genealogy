@@ -15,7 +15,7 @@ path = "src/main.rs"
 
 [dependencies]
 # The images an assistant asks for (`saga mcp`), reduced and sent as text. The version and formats of `saga-app`.
-base64 = "0.22"
+base64 = "0.23"
 # Reads Saga's own commands (`src/commands.rs`); Gramps' options keep the port of `getopt`.
 clap = { version = "4.6", default-features = false, features = ["std", "derive", "help", "usage", "error-context", "suggestions"] }
 # Writes the completion scripts of these commands (`saga completions`).

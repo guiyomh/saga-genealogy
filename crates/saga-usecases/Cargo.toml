@@ -28,7 +28,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 # The language and the region of the system (`system_locale.rs`); `saga-app` has these crates already.
 [target.'cfg(windows)'.dependencies]
 sys-locale = "0.3"
-windows-registry = "0.6"
+windows-registry = "0.101"
 
 [dev-dependencies]
 # Tests read their own empty preferences, never the user's (`config::user_dirs`).

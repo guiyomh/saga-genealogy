@@ -28,4 +28,4 @@ saga-xml = { path = "../saga-xml", features = ["test-example"] }
 
 # The user's pictures folder, which OneDrive may have moved; Saga had this version already, through GPUI.
 [target.'cfg(windows)'.dependencies]
-windows-registry = "0.6"
+windows-registry = "0.101"
