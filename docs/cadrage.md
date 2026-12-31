@@ -28,6 +28,8 @@ Décision (2026-12-22) : il n'y aura pas de version web. Saga reste une applicat
 
 ## Ce qui est porté 1:1 depuis Gramps
 
+Décision (2026-12-31) : le portage est terminé, et Saga ne suit plus Gramps. En cas de doute, c'est le porteur du projet qui décide, pas Gramps (`.claude/rules/porting.md`). L'échange de fichiers sans perte avec Gramps, la licence et le crédit à ses auteurs restent. Cette partie et « La méthode » décrivent comment le cœur de Saga a été construit.
+
 « Porter 1:1 » veut dire réécrire en Rust le comportement de Gramps à l'identique, module par module, en reprenant ses cas de test. Le code Python de Gramps est la spécification : quand on se demande comment un cas doit se comporter, la réponse est dans Gramps.
 
 - Le modèle de données : personnes, familles, événements, lieux (avec leur hiérarchie), sources, citations, dépôts, médias, notes, étiquettes, et les attributs, associations et niveaux de confiance qui les accompagnent (`gramps/gen/lib`).

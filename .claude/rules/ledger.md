@@ -5,8 +5,6 @@ paths:
 
 # Ledger and notes
 
-- The ledger (`port/ledger.md` and `port/ledger/units/`) is the only source of truth for progress. Update the unit's line in the same change as the code.
-- A unit is `verified` only if the test named in its proof column exists and passes.
-- Never mark a unit `removed` without a decision of the user recorded in `port/notes.md`.
-- After a change to the Gramps units to track, run `just ledger-gen`: it adds missing lines and never overwrites the milestone, status, deviations or proof of an existing line. Then run `just ledger-check`.
-- `port/notes.md` groups decisions, pitfalls and deviations by milestone; each non-conforming ledger line points to it.
+- The ledger (`port/ledger.md` and `port/ledger/units/`) is the record of the port of Gramps, closed on 2026-12-31. No unit is left to port, and new work does not go there: ideas are GitHub issues, features have their specification in `docs/specs/`.
+- It still says where each part of the core comes from and which test proves it. When a test named as a proof is moved, renamed or replaced, correct the line in the same change; `just ledger-check` checks the form of the lines, not that the test exists.
+- `port/notes.md` groups decisions and pitfalls by milestone.

@@ -141,4 +141,4 @@ Gramps' objects are records: a family names its children and each child names th
 
 ## Saga and Gramps
 
-Most modules port a Gramps file, named in their header, and are checked against it. Gramps is the starting point, not the goal: a part whose port is done can be detached, by a decision of the user ("Leaving Gramps" in `port/plans/usecases.md`).
+The modules of the core were ported from a Gramps file, named in their header, and their tests still compare many of their answers with those of Gramps. Since 2026-12-31 Saga no longer follows Gramps: a behaviour changes when the user wants it to, and the test then expects Saga's answer (`.claude/rules/porting.md`).

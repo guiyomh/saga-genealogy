@@ -2,7 +2,7 @@
 
 This page is for those who want to build Saga from its source code or take part in it. To use Saga, read the [README](README.md) and the [guide](docs/guide/en/README.md).
 
-Saga ports the core of Gramps 6.0.8 (data model, file formats, calculations and tests) to Rust, unchanged in behaviour but for recorded decisions, and gives it a new user interface.
+Saga is written in Rust. Its core (data model, file formats, calculations and tests) was ported from Gramps 6.0.8. Saga now follows its own way: Gramps is where it comes from, no longer the model it follows.
 
 ## Report a problem
 
@@ -12,7 +12,7 @@ Everyone who takes part follows the [code of conduct](CODE_OF_CONDUCT.md).
 
 ## Propose a change
 
-1. For anything larger than a small correction, open an issue first, so that you do not work for nothing: Saga follows Gramps wherever nobody decided otherwise, and some parts are already in work.
+1. For anything larger than a small correction, open an issue first, so that you do not work for nothing: the maintainer decides how Saga behaves, and some parts are already in work.
 2. Fork the repository, make a branch, and keep one subject per pull request.
 3. [Set up](#set-up) and [check your changes](#check-your-changes). A correction comes with a test that fails without it.
 4. The maintainer's own work goes through a specification approved before the code (`docs/specs/`, in French). You need not write one: the issue takes its place.
@@ -134,9 +134,9 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. 
 | `docs/cadrage.md` | The project framing (vision, method, architecture and roadmap), in French |
 | `docs/specs/` | One specification per screen or feature, kept up to date and approved before its code, in French |
 | `port/upstream.md` | The pinned Gramps version |
-| `port/ledger.md`, `port/ledger/units/` | The port ledger: one line per Gramps unit |
-| `port/notes.md` | Decisions, pitfalls and every deviation from Gramps |
-| `port/tools/` | Scripts that fetch `upstream/` and maintain the ledger |
+| `port/ledger.md`, `port/ledger/units/` | The record of the port, closed: one line per Gramps unit |
+| `port/notes.md` | Decisions and pitfalls |
+| `port/tools/` | Scripts that fetch `upstream/` and check the repository |
 | `port/plans/` | Work plans of each stage |
 | `upstream/` | Gramps 6.0.8, fetched locally, never modified |
 
