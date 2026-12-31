@@ -43,6 +43,8 @@ fn pairs(db: &DbGeneric, threshold: f64) -> Vec<DuplicatePair> {
 #[test]
 fn two_people_look_alike_as_much_as_expected() {
     let thresholds = thresholds();
+    let values: Vec<f64> = thresholds.iter().map(|(value, _)| *value).collect();
+    assert_eq!(values, [0.25, 1.0, 2.0]);
     let mut wrong = Vec::new();
     for rule in examples("people") {
         for example in tables(&rule, "examples") {

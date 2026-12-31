@@ -19,6 +19,7 @@ Les exemples sont dans [examples/person-merge.toml](examples/person-merge.toml).
 ## Cas limites
 
 - Une naissance contredite par l'autre fiche disparaît, avec sa date et son lieu, si on ne choisit pas de garder les deux.
+- Si les deux fiches ont deux conjoints en commun, seules les unions avec le premier n'en font qu'une. Les autres restent en double, et Saga conseille de les regarder.
 - Le même mariage, écrit sur les deux unions, est gardé deux fois ; de même pour une note ou une source saisie deux fois.
 - Le sexe inconnu de la fiche gardée reste, même si l'autre fiche le connaît.
 - Deux fiches des parents donnent deux couples de parents : il faut fusionner les parents aussi.

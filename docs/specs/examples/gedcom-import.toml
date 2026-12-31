@@ -390,5 +390,7 @@ file = """
 1 CHAR UTF-8
 0 @I1@ INDI
 1 NAME Jean /Martin/
+0 @I2@ INDI
+1 NAME Paul /Martin/
 """
 says = "It appears to have been truncated."
