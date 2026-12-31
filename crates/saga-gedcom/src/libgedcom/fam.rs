@@ -1,5 +1,6 @@
 //! Port of the FAM record of `GedcomParser` in gramps/plugins/lib/libgedcom.py (`__parse_fam`, the `__family_*` handlers) and of the media links (`__obje`, `__media_ref_*`).
 
+use saga_db::dbconst::ObjKey;
 use saga_model::addressbase::AddressBase;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
@@ -88,7 +89,7 @@ impl GedcomParser<'_> {
 
     /// `__parse_fam`.
     pub fn parse_fam(&mut self, line: &GedLine) -> PResult {
-        let gid = self.fid(&line.token_text)?;
+        let gid = self.record_id(line, ObjKey::Family)?;
         let family = shared(self.find_or_create_family(&gid)?);
         let mut state = CurrentState::new(1);
         state.family = Some(family.clone());
@@ -252,6 +253,7 @@ impl GedcomParser<'_> {
                 if let Some(mrel) = &sub_state.mrel {
                     r.set_mother_relation(mrel.clone());
                 }
+                r.private |= sub_state.private;
                 // `set_child_ref_order`.
                 let at = (state.child_ref_count.max(0) as usize).min(f.child_ref_list.len());
                 f.child_ref_list.insert(at, r);
@@ -260,6 +262,7 @@ impl GedcomParser<'_> {
             None => {
                 let mut r = ChildRef::new();
                 r.set_reference_handle(child.handle.clone());
+                r.private = sub_state.private;
                 if let Some(frel) = &sub_state.frel {
                     r.set_father_relation(frel.clone());
                 }
@@ -378,6 +381,7 @@ impl GedcomParser<'_> {
         if data.starts_with('@') {
             let saga_id = self.oid(&data)?;
             let handle = self.find_media_handle(&saga_id);
+            state.private = false;
             if let Some(sub) = self.chk_subordinate(state.level + 1, state, TOKEN__PRIM)?
                 && sub.data.to_str() == "Y"
             {
@@ -385,6 +389,7 @@ impl GedcomParser<'_> {
             }
             let mut oref = MediaRef::new();
             oref.set_reference_handle(Some(handle));
+            oref.private = std::mem::take(&mut state.private);
             pri_obj.add_media_reference(oref);
             return Ok(());
         }
@@ -406,6 +411,7 @@ impl GedcomParser<'_> {
             url.set_path(sub_state.filename.clone());
             url.set_description(sub_state.title.clone());
             url.set_type(UrlType::from_value(UrlType::WEB_HOME));
+            url.private = sub_state.private;
             if !pri_obj.add_url(url) {
                 let mut new_note = Note::new(&sub_state.filename);
                 let nid = self.nid("")?;
@@ -414,6 +420,7 @@ impl GedcomParser<'_> {
                 new_note.set_type(NoteType::from_value(
                     get(OBJ_NOTETYPE, pri_obj.class_name()).unwrap_or(NoteType::GENERAL),
                 ));
+                new_note.private = sub_state.private;
                 let change = new_note.change;
                 self.dbase
                     .commit_note(&mut new_note, &mut self.trans, Some(change as f64));
@@ -463,6 +470,7 @@ impl GedcomParser<'_> {
         }
         let mut oref = MediaRef::new();
         oref.set_reference_handle(photo.handle.clone());
+        oref.private = sub_state.private;
         pri_obj.add_media_reference(oref);
         Ok(())
     }

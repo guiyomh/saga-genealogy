@@ -141,7 +141,7 @@ fn same_event(before: &str, after: &str) -> bool {
     rest == now && was.iter().all(|place| is.any(|p| p == place))
 }
 
-/// What GEDCOM gives back of the same tree: everyone, their dates and their relatives. It loses the home person, a nickname said twice, the tags, the private marks, the particle of a second surname, and what it cannot say of a date.
+/// What GEDCOM gives back of the same tree: everyone, their dates and their relatives. It loses the home person, a nickname said twice, the tags, the particle of a second surname, and what it cannot say of a date.
 #[test]
 fn gedcom_gives_everyone_back_but_not_everything() {
     let dir = TempDir::new("lose-nothing-gedcom");
@@ -155,7 +155,7 @@ fn gedcom_gives_everyone_back_but_not_everything() {
         let before = describe(&db, person.handle.as_ref().unwrap());
         let id = person.saga_id.as_ref().unwrap();
         let after = back.get_person_from_saga_id(id).unwrap().expect("someone");
-        assert!(!after.private);
+        assert_eq!(after.private, person.private, "{id}");
         private += usize::from(person.private);
         let after = describe(&back, after.handle.as_ref().unwrap());
         for key in ["birth", "death", "marriage"] {
@@ -172,7 +172,6 @@ fn gedcom_gives_everyone_back_but_not_everything() {
             let [was, is] = [&before, &after].map(|about| texts(about, key));
             let was: Vec<String> = was.into_iter().map(without_known_losses).collect();
             let same = match key.as_str() {
-                "private" => is.is_empty(),
                 "birth" | "death" | "burial" | "baptism" | "marriage" => {
                     was.len() == is.len()
                         && was.iter().zip(&is).all(|(was, is)| same_event(was, is))
@@ -241,17 +240,13 @@ fn whatever_the_tree_it_comes_back() {
         .run(&drawn::people(), |people| {
             count.set(count.get() + 1);
             let db = tree(&people);
-            let mut before = everyone(&db);
+            let before = everyone(&db);
             let path = dir.file(&format!("{}.saga", count.get()));
             prop_assert_eq!(stored(&saved(&path, &people)), stored(&db));
             let gramps = stored(&sent(&dir, &db, ExportFormat::GrampsXml));
             let mut records = stored(&db);
             records.values_mut().for_each(without_typed_dates);
             prop_assert_eq!(differences(&records, &gramps), Vec::<String>::new());
-            // The private marks are lost.
-            before.iter_mut().for_each(|about| {
-                about.remove("private");
-            });
             prop_assert_eq!(everyone(&sent(&dir, &db, ExportFormat::Gedcom)), before);
             Ok(())
         })

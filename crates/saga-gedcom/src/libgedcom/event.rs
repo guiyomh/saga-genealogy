@@ -18,7 +18,6 @@ use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
-use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
 use saga_model::sagatype::SagaType;
 use saga_model::secondaryobj::SecondaryObject;
@@ -26,6 +25,7 @@ use saga_model::secondaryobj::SecondaryObject;
 use super::dispatch::Tbl;
 use super::lexer::{GedData, GedLine, get};
 use super::parser::{GedcomParser, PResult};
+use super::privacy::says_private;
 use super::state::{CurrentState, LocObj, Obj, PlaceParser, Shared, shared};
 use super::tables::*;
 use crate::libmixin::DbMixin;
@@ -211,7 +211,7 @@ impl GedcomParser<'_> {
                 let sp = state_place.borrow();
                 (sp.get_title().to_owned(), sp.get_placeref_list().clone())
             };
-            let mut place = match self.find_place(&sp_title, None, Some(&sp_refs))? {
+            let mut place = match self.find_place(&sp_title, None, Some(&sp_refs), None)? {
                 None => {
                     let mut place = state_place.borrow().clone();
                     self.dbase.add_place(&mut place, &mut self.trans, true)?;
@@ -299,8 +299,9 @@ impl GedcomParser<'_> {
     }
 
     /// `__event_privacy`.
-    pub fn event_privacy(&mut self, _line: &mut GedLine, state: &mut CurrentState) -> PResult {
-        Self::event(state).borrow_mut().set_privacy(true);
+    pub fn event_privacy(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
+        let private = super::privacy::says_private(line);
+        Self::event(state).borrow_mut().private |= private;
         Ok(())
     }
 
@@ -444,6 +445,8 @@ impl GedcomParser<'_> {
                 break;
             } else if line.token == TOKEN_AGE {
                 Self::add_event_ref_attr(state, AttributeType::FATHER_AGE, line.data.to_str());
+            } else if says_private(&line) {
+                Self::mark_last_age(state);
             } else if line.token == TOKEN_WIFE {
                 self.event_wife(&mut line, state)?;
                 break;
@@ -460,6 +463,8 @@ impl GedcomParser<'_> {
                 break;
             } else if line.token == TOKEN_AGE {
                 Self::add_event_ref_attr(state, AttributeType::MOTHER_AGE, line.data.to_str());
+            } else if says_private(&line) {
+                Self::mark_last_age(state);
             } else if line.token == TOKEN_HUSB {
                 self.event_husb(&mut line, state)?;
                 break;

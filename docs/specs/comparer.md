@@ -1,6 +1,6 @@
 # Comparer avec un autre arbre
 
-État : décrit ce que Saga fait aujourd'hui. Aucun changement de comportement.
+État : décrit ce que Saga fait aujourd'hui. Les changements de comportement sont dans « Évolutions ».
 
 ## Besoin
 
@@ -13,14 +13,15 @@ Un cousin envoie son arbre. Saga dit ce qu'il a de plus, et n'en prend que ce qu
 - Est coché d'avance ce qui remplit un vide ou précise une date. N'est pas coché ce qui contredit mon arbre, ni un nom écrit autrement.
 - Une date plus précise prend la place de la mienne.
 - Une personne nouvelle est proposée quand elle est proche de quelqu'un que j'ai. Elle est reliée à sa famille quand je la prends.
-- Ce que je prends cite l'arbre d'où il vient. Un événement nouveau ou une personne nouvelle que l'autre avait marqués « privé » le restent.
+- Ce que je prends cite l'arbre d'où il vient. Ce que l'autre avait marqué « privé » le reste.
+- Une date, un lieu ou une description privés qui complètent un événement que j'ai déjà rendent cet événement privé. Je peux le rendre public ensuite.
+- Quand l'autre a marqué « privée » une personne que j'ai comme publique, chaque chose que je prends d'elle est privée : événement, note, image, nom, lien de parenté. Ce que j'avais ne change pas.
 
 Les exemples sont dans [examples/compare.toml](examples/compare.toml). En changer une réponse, c'est demander un changement de comportement.
 
 ## Cas limites
 
-- **À corriger** : une date privée de l'autre arbre qui complète un événement que j'ai déjà devient publique, sans rien dire.
-- **À corriger** : quand l'autre a marqué « privée » une personne que j'ai aussi, ce que je prends d'elle devient public.
+- Un parent que l'autre arbre a marqué « privé » et que j'ai comme public peut être ajouté à une famille que j'ai déjà : ce lien-là ne porte pas de marque « privé ».
 - Deux personnes du même nom, sans aucune date ni proche en commun, sont deux personnes, et Saga ne pose pas la question.
 - Une personne que rien ne relie aux miennes n'est pas montrée du tout.
 - Un autre père ou une autre mère que les miens n'est pas proposé sur la fiche de l'enfant ; il apparaît seulement comme nouveau conjoint de l'autre parent.
@@ -29,7 +30,11 @@ Les exemples sont dans [examples/compare.toml](examples/compare.toml). En change
 
 - [x] Étant donné deux arbres de `compare.toml`, quand on les compare, alors Saga dit exactement ce qui est attendu, et l'arbre où l'on a pris ce qui est coché dit exactement ce qui est attendu.
 - [x] Étant donné un arbre tiré au hasard, quand on le compare avec lui-même, alors il n'a rien à apprendre, et chacun est reconnu ou fait l'objet d'une question, jamais pris pour un autre.
-- [x] Étant donné deux arbres tirés au hasard, quand on prend tout ce qui est coché et toutes les personnes nouvelles, alors rien du mien n'est perdu, sauf une date devenue plus précise, et une deuxième comparaison n'a plus rien de coché.
+- [x] Étant donné deux arbres tirés au hasard, quand on prend tout ce qui est coché et toutes les personnes nouvelles, alors rien du mien n'est perdu, sauf une date devenue plus précise, et une deuxième comparaison n'a plus rien de coché, et ce qui vient d'une personne privée est privé.
+
+## Évolutions
+
+- 31 décembre 2026 : ce que l'autre arbre a marqué « privé » le reste quand je le prends. Une date privée qui complétait un de mes événements, et ce que je prenais d'une personne privée, devenaient publics.
 
 ## Hors sujet
 

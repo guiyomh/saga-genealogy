@@ -2,6 +2,7 @@
 //!
 //! The handlers of the records live in the sibling modules (`indi`, `fam`, `source`, `media`, `header`, `misc`), each an `impl GedcomParser` block; the parse tables are in [`super::dispatch`].
 
+use std::collections::HashSet;
 use std::path::Path;
 
 use indexmap::IndexMap;
@@ -33,6 +34,7 @@ use saga_model::tag::Tag;
 
 use super::dispatch::{Tbl, lookup};
 use super::lexer::{GedData, GedLine, Lexer};
+use super::privacy::says_private;
 use super::readers::{Reader, ReaderKind, ljust_cut};
 use super::stageone::{GedcomError, GedcomStageOne};
 use super::state::{CurrentState, IdFinder, IdMapper, Obj, PlaceParser};
@@ -146,6 +148,8 @@ pub struct GedcomParser<'db> {
     pub oid_map: IdMapper,
     pub rid_map: IdMapper,
     pub nid_map: IdMapper,
+    /// The records already read, by kind and number in the file ([`Self::record_id`]).
+    pub records_read: HashSet<(ObjKey, String)>,
     pub gid2id: IndexMap<String, String>,
     pub oid2id: IndexMap<String, String>,
     pub sid2id: IndexMap<String, String>,
@@ -292,6 +296,7 @@ impl<'db> GedcomParser<'db> {
             oid_map: IdMapper::new(ObjKey::Media),
             rid_map: IdMapper::new(ObjKey::Repository),
             nid_map: IdMapper::new(ObjKey::Note),
+            records_read: HashSet::new(),
             gid2id: IndexMap::new(),
             oid2id: IndexMap::new(),
             sid2id: IndexMap::new(),
@@ -347,6 +352,29 @@ impl<'db> GedcomParser<'db> {
     /// `self.nid_map[gid]`.
     pub fn nid(&mut self, gid: &str) -> PResult<String> {
         Ok(self.nid_map.get(self.dbase, gid)?)
+    }
+
+    /// The ID of the record that `line` begins, a new one when an earlier record of the same kind has the same number in the file: reading both into one object would lose the first.
+    pub fn record_id(&mut self, line: &GedLine, key: ObjKey) -> PResult<String> {
+        let xref = IdMapper::clean(&line.token_text);
+        let map = match key {
+            ObjKey::Person => &mut self.pid_map,
+            ObjKey::Family => &mut self.fid_map,
+            ObjKey::Source => &mut self.sid_map,
+            ObjKey::Media => &mut self.oid_map,
+            ObjKey::Repository => &mut self.rid_map,
+            _ => &mut self.nid_map,
+        };
+        if xref.is_empty() || self.records_read.insert((key, xref.clone())) {
+            return Ok(map.get(self.dbase, &line.token_text)?);
+        }
+        let id = map.another(self.dbase, &xref)?;
+        self.add_msg(
+            &format!("Number @{xref}@ used twice, read as {id}"),
+            Some(line),
+            None,
+        );
+        Ok(id)
     }
 
     /// `parse_gedcom_file`.
@@ -521,11 +549,13 @@ impl<'db> GedcomParser<'db> {
     }
 
     /// `__find_place`: an existing place with the title, the first location and the enclosing places. Gramps compares the list of enclosing places to `None` for an LDS place, which never matches.
+    /// Saga: `private`, when given, is the privacy that the place must have.
     pub fn find_place(
         &self,
         title: &str,
         location: Option<&Location>,
         placeref_list: Option<&[saga_model::placeref::PlaceRef]>,
+        private: Option<bool>,
     ) -> PResult<Option<Place>> {
         let handles = self.place_names.get(title).cloned().unwrap_or_default();
         for place_handle in handles {
@@ -539,6 +569,9 @@ impl<'db> GedcomParser<'db> {
                         .as_ref()
                         .zip(location)
                         .is_some_and(|(f, l)| f.is_equivalent(l) == Equivalence::Identical);
+                if private.is_some_and(|private| private != place.private) {
+                    continue;
+                }
                 if (both_empty || identical)
                     && Self::same_placerefs(place.get_placeref_list(), placeref_list)
                 {
@@ -583,7 +616,16 @@ impl<'db> GedcomParser<'db> {
             .pf
             .clone()
             .unwrap_or_else(|| self.place_parser.clone());
-        match self.find_place(&title, first.as_ref(), Some(&placerefs))? {
+        // The place made from a private address says as much as the address. It is not that of the same address said publicly, whose notes and location anyone may read.
+        {
+            let mut place = sub_place.borrow_mut();
+            place.private |= event.private && place.place_type.string() == tr("Address");
+        }
+        let private = first
+            .as_ref()
+            .filter(|location| !location.is_empty())
+            .map(|_| sub_place.borrow().private);
+        match self.find_place(&title, first.as_ref(), Some(&placerefs), private)? {
             None => {
                 let mut place = sub_place.borrow().clone();
                 let place_title = self.pd.display(&*self.dbase, Some(&place), None, None)?;
@@ -675,7 +717,7 @@ impl<'db> GedcomParser<'db> {
         Ok(self.groups.clone().unwrap_or_else(|| unreachable!()))
     }
 
-    /// `__chk_subordinate`: the one subordinate line with `token`, the others reported.
+    /// `__chk_subordinate`: the one subordinate line with `token`, the others reported. A line that says it is private is kept in `state.private`, for the caller to take.
     pub fn chk_subordinate(
         &mut self,
         level: i64,
@@ -694,6 +736,8 @@ impl<'db> GedcomParser<'db> {
             }
             if line.token == token {
                 got_line = Some(line);
+            } else if says_private(&line) {
+                state.private = true;
             } else {
                 self.add_msg(
                     &tr("Line ignored as not understood"),
@@ -847,12 +891,17 @@ impl<'db> GedcomParser<'db> {
         map: Tbl,
         default: Handler<'db>,
     ) -> PResult {
+        let mut last = TOKEN_UNKNOWN;
         loop {
             let mut line = self.get_next_line()?;
             if line.level < state.level {
                 self.backoff = true;
                 return Ok(());
             }
+            if says_private(&line) && self.mark_private(&line, last, map, state)? {
+                continue;
+            }
+            last = line.token;
             let func = lookup(map, line.token).unwrap_or(default);
             func(self, &mut line, state)?;
         }
@@ -902,7 +951,7 @@ impl<'db> GedcomParser<'db> {
                 self.skip_subordinate_levels(1, &mut state)?;
                 self.check_msgs(&tr("Top Level"), &state, None)?;
             } else if key == "SOUR" || key == "SOURCE" {
-                self.parse_source(&line.token_text.clone(), 1)?;
+                self.parse_source(&line, 1)?;
             } else if key.starts_with("SOUR ") || key.starts_with("SOURCE ") {
                 let sid = self.sid(&key)?;
                 let mut source = self.find_or_create_source(&sid)?;

@@ -17,6 +17,7 @@ use saga_model::sagatype::SagaType;
 use super::dispatch::Tbl;
 use super::lexer::GedLine;
 use super::parser::{GedcomParser, PResult};
+use super::privacy::says_private;
 use super::state::{CurrentState, shared};
 use super::tables::*;
 use crate::tr;
@@ -30,6 +31,7 @@ pub struct FamilyWitness {
     pub family: String,
     /// The role, from `RELA`.
     pub role: EventRoleType,
+    pub private: bool,
     /// The `ASSO` line, for the report.
     pub line: GedLine,
 }
@@ -55,7 +57,7 @@ impl GedcomParser<'_> {
         if !self.witnesses || !data.starts_with('@') {
             return self.ignore(line, state);
         }
-        let (mut rela, mut record_type) = (None, None);
+        let (mut rela, mut record_type, mut private) = (None, None, false);
         loop {
             let sub = self.get_next_line()?;
             if self.level_is_finished(&sub, state.level + 1) {
@@ -65,6 +67,8 @@ impl GedcomParser<'_> {
                 rela = Some(sub.data.to_str());
             } else if sub.level == state.level + 1 && sub.token == TOKEN_TYPE {
                 record_type = Some(sub.data.to_str());
+            } else if says_private(&sub) {
+                private = true;
             } else {
                 self.add_msg(&tr("Skipped subordinate line"), Some(&sub), Some(state));
             }
@@ -81,6 +85,7 @@ impl GedcomParser<'_> {
         let mut event_ref = EventRef::new();
         event_ref.set_reference_handle(event_handle);
         event_ref.set_role(role_from_rela(rela.as_deref()));
+        event_ref.private = private;
         let pid = self.pid(&data)?;
         let intid = self.gid2id.get(&pid).cloned();
         // The person of the record being read is committed at its end: give them the reference in memory.
@@ -131,6 +136,7 @@ impl GedcomParser<'_> {
                 person,
                 family,
                 role: role_from_rela(Some(&relation)),
+                private: r.borrow().private,
                 line: line.clone(),
             });
             return Ok(());
@@ -159,11 +165,16 @@ impl GedcomParser<'_> {
                 .filter_map(|r| r.get_reference_handle().cloned())
                 .collect();
             let mut person = self.dbase.get_person_from_handle(&w.person)?;
-            let already = person.event_ref_list.iter().any(|r| {
+            let already = person.event_ref_list.iter_mut().find(|r| {
                 r.get_role().value() != EventRoleType::PRIMARY
                     && r.get_reference_handle().is_some_and(|h| events.contains(h))
             });
-            if already {
+            if let Some(event_ref) = already {
+                // Said twice, once as private: it is private.
+                if w.private && !event_ref.private {
+                    event_ref.private = true;
+                    self.dbase.commit_person(&mut person, &mut self.trans, None);
+                }
                 continue;
             }
             let mut target = None;
@@ -185,6 +196,7 @@ impl GedcomParser<'_> {
             let mut event_ref = EventRef::new();
             event_ref.set_reference_handle(Some(target));
             event_ref.set_role(w.role);
+            event_ref.private = w.private;
             person.add_event_ref(event_ref);
             self.dbase.commit_person(&mut person, &mut self.trans, None);
         }

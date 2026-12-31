@@ -1037,6 +1037,7 @@ impl DbGeneric {
         written?;
         let msg = transaction.get_description().to_owned();
         self.undodb.commit(transaction.clone(), &msg);
+        self.forget_stale_redo();
         transaction.clear();
         Ok(())
     }
@@ -1232,7 +1233,10 @@ impl DbGeneric {
         let result = self.replay(&txn, false);
         self.tell_watch(change.as_ref(), result.is_ok());
         match result {
-            Ok(()) => self.undodb.undoq.push_back(txn),
+            Ok(()) => {
+                self.undodb.undoq.push_back(txn);
+                self.forget_stale_redo();
+            }
             // Nothing was redone: the transaction is still the next one to redo.
             Err(_) => self.undodb.redoq.push_back(txn),
         }

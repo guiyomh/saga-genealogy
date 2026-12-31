@@ -2,6 +2,7 @@
 //!
 //! Gramps adds a name, an attribute or an LDS ordinance to the person before it parses the lines below it, and the handlers change the shared object. Saga parses into a shared copy and writes it back into the person at the same place afterwards.
 
+use saga_db::dbconst::ObjKey;
 use saga_model::address::Address;
 use saga_model::addressbase::AddressBase;
 use saga_model::attrbase::AttributeRootBase;
@@ -64,7 +65,7 @@ impl GedcomParser<'_> {
 
     /// `__parse_indi`.
     pub fn parse_indi(&mut self, line: &GedLine) -> PResult {
-        let real_id = self.pid(&line.token_text)?;
+        let real_id = self.record_id(line, ObjKey::Person)?;
         let person = shared(self.find_or_create_person(&real_id)?);
         let mut state = CurrentState::with_person(Some(person.clone()), 1);
         self.parse_level(&mut state, Tbl::IndiParseTbl, Self::person_event)?;
@@ -181,6 +182,11 @@ impl GedcomParser<'_> {
         state: &mut CurrentState,
     ) -> PResult {
         let person = Self::person(state);
+        // The names and the nicknames that the lines below the name add to the person (`_MARNM`, `_AKA`…).
+        let before = {
+            let p = person.borrow();
+            (p.alternate_names.len(), p.attribute_list.len())
+        };
         let name = shared(name);
         let mut sub_state = CurrentState::with_person(Some(person.clone()), state.level + 1);
         sub_state.name = Some(name.clone());
@@ -189,6 +195,14 @@ impl GedcomParser<'_> {
         state.msg += &sub_state.msg;
         let name = name.borrow().clone();
         let mut p = person.borrow_mut();
+        if name.private {
+            for added in p.alternate_names.iter_mut().skip(before.0) {
+                added.private = true;
+            }
+            for added in p.attribute_list.iter_mut().skip(before.1) {
+                added.private = true;
+            }
+        }
         match slot {
             NameSlot::Primary => p.primary_name = name,
             NameSlot::Alternate(index) => p.alternate_names[index] = name,
@@ -806,7 +820,7 @@ impl GedcomParser<'_> {
     pub fn lds_plac(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         use saga_model::placebase::PlaceBase;
         let title = line.data.to_str();
-        let handle = match self.find_place(&title, None, None)? {
+        let handle = match self.find_place(&title, None, None, None)? {
             Some(place) => place.handle.clone(),
             None => {
                 let mut place = Place::new();
@@ -884,6 +898,7 @@ impl GedcomParser<'_> {
                 }
             };
             let r = &mut family.child_ref_list[index];
+            r.private |= sub_state.private;
             if let Some(ftype) = &sub_state.ftype {
                 r.set_mother_relation(ftype.clone());
                 r.set_father_relation(ftype.clone());
@@ -894,6 +909,14 @@ impl GedcomParser<'_> {
                 if let Some(mrel) = &sub_state.mrel {
                     r.set_mother_relation(mrel.clone());
                 }
+            }
+            self.dbase.commit_family(&mut family, &mut self.trans, None);
+        } else if sub_state.private {
+            // The adoption has already named the family.
+            let mut family = self.find_or_create_family(&gid)?;
+            let person_handle = person.borrow().handle.clone();
+            for r in &mut family.child_ref_list {
+                r.private |= r.get_reference_handle() == person_handle.as_ref();
             }
             self.dbase.commit_family(&mut family, &mut self.trans, None);
         }

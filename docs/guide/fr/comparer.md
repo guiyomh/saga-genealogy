@@ -29,6 +29,8 @@ En haut, **Pour tout le monde, reprendre** coche ou décoche d'un coup les dates
 
 Saga écrit les dates et les lieux à votre façon : « VERTOU (44) » devient votre lieu Vertou s'il existe déjà.
 
+Ce que l'autre personne a marqué privé reste privé chez vous. Une date privée qui complète un de vos événements rend cet événement privé.
+
 ## Vérifier
 
 Chaque ajout cite « Arbre de… » comme source, avec une confiance faible : un arbre n'est pas un acte. Cherchez l'acte, puis remplacez cette source. **Annuler** défait tout l'ajout.

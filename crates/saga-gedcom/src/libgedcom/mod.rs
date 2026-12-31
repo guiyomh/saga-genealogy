@@ -8,6 +8,7 @@ mod header;
 mod indi;
 pub mod lexer;
 pub mod parser;
+mod privacy;
 pub mod readers;
 mod source;
 pub mod stageone;

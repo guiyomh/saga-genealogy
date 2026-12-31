@@ -190,13 +190,19 @@ fn facts(db: &DbGeneric) -> BTreeSet<String> {
     facts
 }
 
-/// Taking all that another tree offers loses nothing of mine but a date said more exactly, and a second comparison has nothing more to tick.
+/// Taking all that another tree offers loses nothing of mine but a date said more exactly, shows nothing that is taken from someone they have as private, and a second comparison has nothing more to tick.
 #[test]
 fn taking_loses_nothing_and_leaves_nothing() {
     let dir = TempDir::new("compare-drawn");
     drawn::runner(60)
         .run(&(drawn::people(), drawn::people()), |(mine, theirs)| {
             let mut db = tree(&mine);
+            // Those whom they have as private.
+            let hidden: Vec<String> = theirs
+                .iter()
+                .filter(|about| about.contains_key("private"))
+                .map(|about| format!("{}, ", texts(about, "name")[0]))
+                .collect();
             let theirs = sent(&dir, &theirs);
             let before = facts(&db);
             let found = theirs.compare(&db, &Answers::default());
@@ -222,6 +228,19 @@ fn taking_loses_nothing_and_leaves_nothing() {
             )
             .unwrap();
             let after = facts(&db);
+            for of in &hidden {
+                if after.contains(&format!("{of}private: yes")) {
+                    continue;
+                }
+                let new = after
+                    .difference(&before)
+                    .filter(|fact| fact.starts_with(of));
+                for fact in new {
+                    let key = fact[of.len()..].split(": ").next().unwrap();
+                    let is_said = FACTS.iter().any(|(k, _)| *k == key) || key == "marriage";
+                    prop_assert!(!is_said || fact.contains("[private]"), "{fact}");
+                }
+            }
             for lost in before.difference(&after) {
                 let event = more_exact.iter().position(|event| lost.starts_with(event));
                 prop_assert!(event.is_some(), "{lost}");

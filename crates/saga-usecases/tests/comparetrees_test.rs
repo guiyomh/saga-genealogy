@@ -475,3 +475,86 @@ fn a_relative_written_another_way_is_recognised() {
     let theirs = tree("years.ged", "Rose Marie /Lamber/", ("1790", "1850"));
     assert_eq!(found(&theirs, &mine), (1, 1, 0));
 }
+
+/// Their tree may have links to nothing: what it has more is taken all the same.
+#[test]
+fn a_damaged_tree_is_still_taken_from() {
+    let dir = TempDir::new("compare-damaged");
+    let mut db = tree(&dir);
+    let mut theirs = theirs(&dir);
+    let events: Vec<Event> = theirs.db.iter_objects().map(Result::unwrap).collect();
+    theirs
+        .db
+        .with_txn("damage", |db, trans| -> Result<(), saga_db::DbError> {
+            for mut event in events {
+                event.citation_list.push("nothing".to_owned());
+                db.commit(&mut event, trans, None);
+            }
+            Ok(())
+        })
+        .unwrap();
+    let found = theirs.compare(&db, &Answers::default());
+    let rows = found.common.iter().flat_map(|side| &side.rows);
+    let rows = rows.filter_map(|row| match &row.offer {
+        Offer::Take(id) => Some(id.clone()),
+        _ => None,
+    });
+    let choice = Choice {
+        rows: rows.collect(),
+        ..Choice::default()
+    };
+    let (added, _) = add(&mut db, &theirs, &found, &choice, "Paul")
+        .unwrap()
+        .unwrap();
+    assert!(added.facts > 0);
+}
+
+/// A private event and a public one of theirs cite the same record: each gets its own citation, and the public one keeps a public proof.
+#[test]
+fn a_public_event_keeps_a_public_source() {
+    let dir = TempDir::new("compare-shared-source");
+    let mut db = tree(&dir);
+    let mut theirs = theirs(&dir);
+    let mut events: Vec<Event> = theirs.db.iter_objects().map(Result::unwrap).collect();
+    events.sort_by_key(|e| e.saga_id.clone());
+    theirs
+        .db
+        .with_txn("mark", |db, trans| -> Result<(), saga_db::DbError> {
+            let mut source = Source::new();
+            source.title = "Shared register".to_owned();
+            let mut citation = Citation::new();
+            citation.source_handle = Some(db.add(&mut source, trans, true)?);
+            let shared = db.add(&mut citation, trans, true)?;
+            for (i, event) in events.iter_mut().enumerate() {
+                event.private = i % 2 == 0;
+                event.citation_list = vec![shared.clone()];
+                db.commit(event, trans, None);
+            }
+            Ok(())
+        })
+        .unwrap();
+    let known: Vec<_> = db
+        .iter_objects::<Event>()
+        .map(|e| e.unwrap().handle)
+        .collect();
+    let found = theirs.compare(&db, &Answers::default());
+    let news: Vec<&str> = names(&found.absent);
+    let choice = choice(&found, &news);
+    add(&mut db, &theirs, &found, &choice, "Paul")
+        .unwrap()
+        .unwrap();
+    let mut counts = [0, 0];
+    for event in db.iter_objects::<Event>().map(Result::unwrap) {
+        if known.contains(&event.handle) || event.citation_list.is_empty() {
+            continue;
+        }
+        counts[usize::from(event.private)] += 1;
+        let cited = event.citation_list.iter();
+        let marks: Vec<bool> = cited
+            .map(|c| db.get_from_handle::<Citation>(c).unwrap().private)
+            .collect();
+        assert!(event.private || marks.contains(&false), "{event:?}");
+        assert!(!event.private || !marks.contains(&false), "{event:?}");
+    }
+    assert!(counts[0] > 0 && counts[1] > 0, "{counts:?}");
+}

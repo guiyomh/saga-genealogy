@@ -36,6 +36,6 @@ Après un import, deux pages vous aideront : [Mettre de l'ordre après un import
 3. Choisissez le contenu : tout l'arbre, ou seulement les ascendants de la personne affichée.
 4. Cliquez sur **Exporter…**.
 
-**Avant de publier ou d'envoyer un arbre**, cochez **Ne pas inclure les individus vivants** et **Ne pas inclure les données privées**. Ces cases ne sont pas cochées au départ : sans elles, le fichier contient tout le monde, vivants compris.
+**Avant de publier ou d'envoyer un arbre**, cochez **Ne pas inclure les individus vivants** et **Ne pas inclure les données privées**. Ces cases ne sont pas cochées au départ : sans elles, le fichier contient tout le monde, vivants compris. Ce qui est privé y est alors marqué comme tel, mais tout logiciel qui ouvre le fichier peut le lire.
 
 Pour Geneanet, choisissez GEDCOM 5.5.1, gardez les témoins en associations et excluez les personnes vivantes.

@@ -377,6 +377,8 @@ pub struct CurrentState {
     /// Whether `name` is the person's primary name: Gramps shares the object, so `__name_marnm` sees the changes made so far.
     pub name_is_primary: bool,
     pub ignore: bool,
+    /// Whether the file says that the reference being read is private (`privacy.rs`).
+    pub private: bool,
     pub repo_ref: Option<Shared<RepoRef>>,
     pub place: Option<Shared<Place>>,
     pub media: Option<Shared<Media>>,
@@ -590,6 +592,18 @@ impl IdMapper {
         };
         self.swap.insert(gid, new_val.clone());
         Ok(new_val)
+    }
+
+    /// A new ID for a record of the file whose cross-reference another record of its kind already has, kept under a name that no cross-reference can have ("I1@ (2)"): what refers to `gid` keeps meaning the first one. No Gramps counterpart: Gramps reads both into one object.
+    pub fn another(&mut self, db: &mut saga_db::DbGeneric, gid: &str) -> Result<String, DbError> {
+        let gid = Self::clean(gid);
+        let name = (2..)
+            .map(|n| format!("{gid}@ ({n})"))
+            .find(|name| !self.swap.contains_key(name))
+            .expect("numbers have no end");
+        let id = self.get(db, "")?;
+        self.swap.insert(name, id.clone());
+        Ok(id)
     }
 
     /// `clean`: the cross-reference without its `@`.

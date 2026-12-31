@@ -271,11 +271,9 @@ fn expected(tree: &Tree, choice: &ExportChoice) -> (BTreeSet<String>, BTreeSet<S
         let who = |n: &usize| &tree.people[*n];
         let gone = choice.private && family.private
             || parents.iter().chain(&children).all(|n| out(who(n)));
-        // Known, left as it is (`docs/specs/confidentialite.md`): with both filters, the private one hides a parent who is private and living, and the wedding stays.
-        let living = |parent: &Someone| parent.living() && !(choice.private && parent.private);
-        let of_the_living = choice.hide_living && parents.iter().any(|n| living(who(n)));
+        let of_the_living = choice.hide_living && parents.iter().any(|n| who(n).living());
         sort(format!("F{n}xwedding"), gone || of_the_living);
-        // Known too: only the events of a living person's union are left out, not its notes.
+        // Known, left as it is (`docs/specs/confidentialite.md`): only the events of a living person's union are left out, not its notes.
         sort(format!("F{n}xnote"), gone);
     }
     (shown, hidden)

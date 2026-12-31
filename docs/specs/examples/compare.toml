@@ -323,7 +323,7 @@ says = [
 after = "the same"
 
 [[example]]
-name = "Known, to correct: their private date, on a birth that I have without a date, becomes public"
+name = "Their private date, on a birth that I have without a date: my birth becomes private with it"
 mine = [
   { name = "Martin, Jean", birth = ", Laon", death = "1911", parents = "Martin, Luc + Petit, Anne" },
 ]
@@ -335,13 +335,13 @@ says = [
   "Jean Martin, Birth, date: 1850-03-12 (ticked)",
 ]
 after = [
-  { name = "Martin, Jean", birth = "12 March 1850, Laon", death = "1911", birth_source = "Family tree of Paul Girard, Jean Martin (1850–1911)", parents = "Martin, Luc + Petit, Anne" },
+  { name = "Martin, Jean", birth = "12 March 1850, Laon [private]", death = "1911", birth_source = "Family tree of Paul Girard, Jean Martin (1850–1911)", parents = "Martin, Luc + Petit, Anne" },
   { name = "Martin, Luc", children = "Martin, Jean", spouse = "Petit, Anne" },
   { name = "Petit, Anne", sex = "woman", children = "Martin, Jean", spouse = "Martin, Luc" },
 ]
 
 [[example]]
-name = "Known, to correct: what is taken from a person whom they marked as private becomes public"
+name = "What is taken from a person whom they marked as private is private"
 mine = [
   { name = "Martin, Jean", birth = "1850", death = "1911" },
 ]
@@ -353,5 +353,5 @@ says = [
   "Jean Martin, Occupation, date: 1880 (ticked)",
 ]
 after = [
-  { name = "Martin, Jean", birth = "1850", death = "1911", occupation = "1880", occupation_source = "Family tree of Paul Girard, Jean Martin (1850–1911)" },
+  { name = "Martin, Jean", birth = "1850", death = "1911", occupation = "1880 [private]", occupation_source = "Family tree of Paul Girard, Jean Martin (1850–1911)" },
 ]

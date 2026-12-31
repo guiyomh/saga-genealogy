@@ -36,6 +36,6 @@ After an import, two pages will help: [Tidy up after an import](tidy-after-impor
 3. Choose the content: the whole tree, or only the ancestors of the person shown.
 4. Click **Export…**.
 
-**Before you publish or send a tree**, tick **Do not include living people** and **Do not include records marked private**. These boxes are not ticked at first: without them, the file holds everyone, the living included.
+**Before you publish or send a tree**, tick **Do not include living people** and **Do not include records marked private**. These boxes are not ticked at first: without them, the file holds everyone, the living included. What is private is then marked as such, but any program that opens the file can read it.
 
 For Geneanet, choose GEDCOM 5.5.1, keep the witnesses as associations and leave out living people.

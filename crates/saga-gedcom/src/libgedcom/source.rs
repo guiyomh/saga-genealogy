@@ -1,5 +1,6 @@
 //! Port of the SOUR, OBJE and REPO records of `GedcomParser` in gramps/plugins/lib/libgedcom.py, with the citations (`__citation_*`) and the attributes of a person (`__person_attr_*`).
 
+use saga_db::dbconst::ObjKey;
 use saga_model::addressbase::AddressBase;
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
@@ -230,8 +231,8 @@ impl GedcomParser<'_> {
     }
 
     /// `__parse_source`.
-    pub fn parse_source(&mut self, name: &str, level: i64) -> PResult {
-        let sid = self.sid(name)?;
+    pub fn parse_source(&mut self, line: &GedLine, level: i64) -> PResult {
+        let sid = self.record_id(line, ObjKey::Source)?;
         let mut source = self.find_or_create_source(&sid)?;
         let title =
             tr("No title - ID %s").replacen("%s", source.saga_id.as_deref().unwrap_or(""), 1);
@@ -393,8 +394,7 @@ impl GedcomParser<'_> {
 
     /// `__parse_obje`: a level 0 media record.
     pub fn parse_obje(&mut self, line: &GedLine) -> PResult {
-        let gid = py_strip(&line.token_text).to_owned();
-        let oid = self.oid(&gid)?;
+        let oid = self.record_id(line, ObjKey::Media)?;
         let media = shared(self.find_or_create_media(&oid)?);
         let mut state = CurrentState::new(1);
         state.media = Some(media.clone());
@@ -603,7 +603,7 @@ impl GedcomParser<'_> {
 
     /// `__parse_repo`.
     pub fn parse_repo(&mut self, line: &GedLine) -> PResult {
-        let rid = self.rid(&line.token_text)?;
+        let rid = self.record_id(line, ObjKey::Repository)?;
         let repo = shared(self.find_or_create_repository(&rid)?);
         let mut state = CurrentState::new(1);
         state.repo = Some(repo.clone());

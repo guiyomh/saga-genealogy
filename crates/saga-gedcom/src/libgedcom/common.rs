@@ -1,5 +1,6 @@
 //! Port of the helpers of `GedcomParser` in gramps/plugins/lib/libgedcom.py that several records share: names, sources, notes, change dates, events, photos, temples, default source and tag, and the submitter.
 
+use saga_db::dbconst::ObjKey;
 use std::sync::LazyLock;
 
 use regex::Regex;
@@ -219,7 +220,10 @@ impl GedcomParser<'_> {
         let mut attr = Attribute::new();
         attr.r#type = AttributeType::from_string(&line.token_text);
         attr.value = line.data.to_str();
-        if let Some(sub) = self.chk_subordinate(state.level + 1, state, TOKEN_TYPE)? {
+        state.private = false;
+        let sub = self.chk_subordinate(state.level + 1, state, TOKEN_TYPE)?;
+        attr.private = std::mem::take(&mut state.private);
+        if let Some(sub) = sub {
             let mut new_note = Note::new(&sub.data.to_str());
             let nid = self.nid("")?;
             new_note.set_saga_id(Some(nid));
@@ -424,7 +428,7 @@ impl GedcomParser<'_> {
             self.add_msg(&tr("Empty note ignored"), Some(line), None);
             self.skip_subordinate_levels(level, &mut state)?;
         } else {
-            let gid = self.nid(&line.token_text)?;
+            let gid = self.record_id(line, ObjKey::Note)?;
             let handle = self.find_note_handle(&gid);
             let mut new_note = Note::new(&data);
             new_note.set_handle(Some(handle.clone()));

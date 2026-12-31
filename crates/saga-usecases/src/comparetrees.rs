@@ -12,6 +12,7 @@ use saga_calc::tool::normalizeplaces::{self, Level, NodeKind, key};
 use saga_db::generic::DbGeneric;
 use saga_db::txn::DbTxn;
 use saga_db::user::User;
+use saga_db::{DbError, DbObject};
 use saga_gedcom::exportgedcom::gedcom_date;
 use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
@@ -202,11 +203,11 @@ struct Adding<'a> {
     choice: &'a Choice,
     owner: &'a str,
     source: Option<Handle>,
-    /// The citations of the other tree, by the person of theirs and their page: people of one name have each their own.
-    citations: HashMap<(Handle, String), Handle>,
+    /// The citations of the other tree, by the person of theirs, their page and whether it is private: people of one name have each their own.
+    citations: HashMap<(Handle, String, bool), Handle>,
     /// The sources of the user's tree, by title and author.
     sources: Option<HashMap<(String, String), Handle>>,
-    copied_citations: HashMap<Handle, Handle>,
+    copied_citations: HashMap<(Handle, bool), Handle>,
     places: HashMap<Handle, Handle>,
     /// The places created, by the place around them and their name.
     new_places: HashMap<(Option<Handle>, String), Handle>,
@@ -240,12 +241,19 @@ fn cite(list: &mut Vec<Handle>, citation: Handle) {
     }
 }
 
-fn refer(list: &mut Vec<MediaRef>, media: Handle) {
+fn refer(list: &mut Vec<MediaRef>, media: Handle, private: bool) {
     if !list.iter().any(|r| r.r#ref.as_ref() == Some(&media)) {
         let mut reference = MediaRef::new();
         reference.r#ref = Some(media);
+        reference.private = private;
         list.push(reference);
     }
+}
+
+/// Whether the reference of theirs to one of their images is private.
+fn image_is_private(list: &[MediaRef], media: &Handle) -> bool {
+    list.iter()
+        .any(|r| r.private && r.r#ref.as_ref() == Some(media))
 }
 
 /// A name of theirs as the user writes names, without what it cites, which stays in their tree.
@@ -261,6 +269,80 @@ impl Adding<'_> {
         self.choice.rows.contains(&(owner.clone(), part.clone()))
     }
 
+    /// An object of their tree; `None` for a link to nothing, which a damaged tree may have.
+    fn of_theirs<T: DbObject>(&self, handle: &str) -> Done<Option<T>> {
+        match self.theirs.db.get_from_handle(handle) {
+            Ok(object) => Ok(Some(object)),
+            Err(DbError::Handle(_)) => Ok(None),
+            Err(error) => Err(error.into()),
+        }
+    }
+
+    /// Whether they marked as private a person whom the user has as public: what is taken of the person must say so itself.
+    fn hides_more(&self, db: &DbGeneric, theirs: &Handle) -> Done<bool> {
+        let other: Person = self.theirs.db.get_from_handle(theirs)?;
+        if !other.private {
+            return Ok(false);
+        }
+        match self.people.get(theirs) {
+            Some(mine) => Ok(!db.get_from_handle::<Person>(mine)?.private),
+            None => Ok(true),
+        }
+    }
+
+    /// Whether an event of theirs is private, itself or by what it is of: the person, the family, one of the couple.
+    fn event_is_private(&self, db: &DbGeneric, side: &Side, event: &Event) -> Done<bool> {
+        let handle = event.handle.clone().unwrap_or_default();
+        let reference_is_private = |list: &[EventRef]| {
+            list.iter()
+                .any(|r| r.private && r.r#ref.as_ref() == Some(&handle))
+        };
+        let person: Person = self.theirs.db.get_from_handle(&side.theirs)?;
+        if event.private
+            || reference_is_private(&person.event_ref_list)
+            || self.hides_more(db, &side.theirs)?
+        {
+            return Ok(true);
+        }
+        let of = self
+            .theirs
+            .db
+            .find_backlink_handles(&handle, Some(&["Family"]));
+        for (_, family) in of {
+            let Some(family) = self.of_theirs::<Family>(&family)? else {
+                continue;
+            };
+            if family.private || reference_is_private(&family.event_ref_list) {
+                return Ok(true);
+            }
+            for parent in [&family.father_handle, &family.mother_handle] {
+                let parent = parent.as_ref().filter(|h| !h.is_empty());
+                if let Some(parent) = parent
+                    && self.of_theirs::<Person>(parent)?.is_some_and(|p| p.private)
+                {
+                    return Ok(true);
+                }
+            }
+        }
+        Ok(false)
+    }
+
+    /// Whether the name and the years of a person of theirs, which the citations say, tell something private.
+    fn years_are_private(&self, side: &Side) -> Done<bool> {
+        let person: Person = self.theirs.db.get_from_handle(&side.theirs)?;
+        let mut private = person.private || person.primary_name.private;
+        for index in [person.birth_ref_index, person.death_ref_index] {
+            let reference = usize::try_from(index).ok();
+            let Some(reference) = reference.and_then(|i| person.event_ref_list.get(i)) else {
+                continue;
+            };
+            let event = reference.r#ref.as_deref().unwrap_or_default();
+            private |=
+                reference.private || self.of_theirs::<Event>(event)?.is_some_and(|e| e.private);
+        }
+        Ok(private)
+    }
+
     /// The citation of the other tree that says `page` of a person, created the first time.
     fn citation(
         &mut self,
@@ -268,8 +350,10 @@ impl Adding<'_> {
         trans: &mut DbTxn,
         side: &Side,
         page: &str,
+        private: bool,
     ) -> Done<Handle> {
-        let key = (side.theirs.clone(), page.to_owned());
+        let private = private || self.years_are_private(side)?;
+        let key = (side.theirs.clone(), page.to_owned(), private);
         if let Some(handle) = self.citations.get(&key) {
             return Ok(handle.clone());
         }
@@ -297,6 +381,7 @@ impl Adding<'_> {
         citation.source_handle = Some(source);
         citation.page = page.to_owned();
         citation.confidence = Citation::CONF_LOW;
+        citation.private = private;
         let handle = db.add(&mut citation, trans, true)?;
         self.citations.insert(key, handle.clone());
         Ok(handle)
@@ -308,13 +393,16 @@ impl Adding<'_> {
         db: &mut DbGeneric,
         trans: &mut DbTxn,
         handle: &Handle,
+        private: bool,
     ) -> Done<Option<Handle>> {
-        if let Some(done) = self.copied_citations.get(handle) {
-            return Ok(Some(done.clone()));
-        }
         let Ok(theirs) = self.theirs.db.get_from_handle::<Citation>(handle) else {
             return Ok(None);
         };
+        // A private record and a public one that share a citation have each their own.
+        let known = (handle.clone(), private || theirs.private);
+        if let Some(done) = self.copied_citations.get(&known) {
+            return Ok(Some(done.clone()));
+        }
         let of = theirs.source_handle.as_deref().unwrap_or_default();
         let Ok(source) = self.theirs.db.get_from_handle::<Source>(of) else {
             return Ok(None);
@@ -345,14 +433,14 @@ impl Adding<'_> {
         citation.page = theirs.page.clone();
         citation.date = theirs.date.clone();
         citation.confidence = theirs.confidence;
-        citation.private = theirs.private;
+        citation.private = private || theirs.private;
         citation.attribute_list = theirs.attribute_list.clone();
         for note in &theirs.note_list {
-            let note = self.copy_note(db, trans, note)?;
+            let note = self.copy_note(db, trans, note, false)?;
             citation.note_list.extend(note);
         }
         let done = db.add(&mut citation, trans, true)?;
-        self.copied_citations.insert(handle.clone(), done.clone());
+        self.copied_citations.insert(known, done.clone());
         Ok(Some(done))
     }
 
@@ -361,6 +449,7 @@ impl Adding<'_> {
         db: &mut DbGeneric,
         trans: &mut DbTxn,
         handle: &Handle,
+        private: bool,
     ) -> Done<Option<Handle>> {
         let Ok(theirs) = self.theirs.db.get_from_handle::<Note>(handle) else {
             return Ok(None);
@@ -369,7 +458,7 @@ impl Adding<'_> {
         let mut note = Note::new(&theirs.get());
         note.format = theirs.format;
         note.r#type = theirs.r#type.clone();
-        note.private = theirs.private;
+        note.private = private || theirs.private;
         Ok(Some(db.add(&mut note, trans, true)?))
     }
 
@@ -415,6 +504,7 @@ impl Adding<'_> {
                     {
                         place.lat = theirs.lat;
                         place.long = theirs.long;
+                        place.private = theirs.private;
                     }
                     place.placeref_list = around
                         .iter()
@@ -528,7 +618,7 @@ impl Adding<'_> {
                 .collect();
             person.gender = theirs.gender;
             person.private = theirs.private;
-            let citation = self.citation(db, trans, side, &name_and_years(side))?;
+            let citation = self.citation(db, trans, side, &name_and_years(side), false)?;
             person.citation_list.push(citation);
             let handle = db.add(&mut person, trans, true)?;
             self.people.insert(side.theirs.clone(), handle);
@@ -554,6 +644,11 @@ impl Adding<'_> {
         let mut family = Family::new();
         family.r#type = theirs.r#type.clone();
         family.private = theirs.private;
+        for parent in [&theirs.father_handle, &theirs.mother_handle] {
+            if let Some(parent) = parent.as_ref().filter(|h| self.people.contains_key(*h)) {
+                family.private |= self.hides_more(db, parent)?;
+            }
+        }
         family.father_handle = father.clone();
         family.mother_handle = mother.clone();
         let handle = db.add(&mut family, trans, true)?;
@@ -660,6 +755,8 @@ impl Adding<'_> {
                 child_ref.r#ref = Some(mine.clone());
                 child_ref.frel = reference.frel;
                 child_ref.mrel = reference.mrel;
+                child_ref.private =
+                    reference.private || theirs.private || self.hides_more(db, &child)?;
                 family.add_child_ref(child_ref);
                 person.add_parent_family_handle(handle.clone());
                 db.commit(&mut person, trans, None);
@@ -707,7 +804,13 @@ impl Adding<'_> {
             .map(|r| r.source.clone())
             .find(|text| !text.is_empty())
             .unwrap_or_else(|| name_and_years(side));
-        let citation = self.citation(db, trans, side, &page)?;
+        let private = self.event_is_private(db, side, &event)?;
+        let mut source_is_private = private;
+        for citation in &event.citation_list {
+            let citation = self.of_theirs::<Citation>(citation)?;
+            source_is_private |= citation.is_some_and(|c| c.private);
+        }
+        let citation = self.citation(db, trans, side, &page, source_is_private)?;
         self.added.facts += [date, place, what].iter().flatten().count();
         // What says something else goes into an event apart: what the user wrote stays.
         let differ = |change: Option<Change>| change == Some(Change::Differ);
@@ -742,13 +845,15 @@ impl Adding<'_> {
             }
             if handle.is_none() {
                 target.r#type = event.r#type.clone();
-                target.private = event.private;
+                target.private = private;
             }
+            // Something private in an event of the user's: the event says more than they wanted to show.
+            target.private |= private && [date, place, what].into_iter().any(here);
             // The first event takes the rest: the source, the notes, the images.
             if first.is_none() {
                 if self.wants(theirs, &Part::Source) {
                     for citation in &event.citation_list {
-                        if let Some(copy) = self.copy_citation(db, trans, citation)? {
+                        if let Some(copy) = self.copy_citation(db, trans, citation, private)? {
                             cite(&mut target.citation_list, copy);
                         }
                     }
@@ -756,13 +861,15 @@ impl Adding<'_> {
                 }
                 for note in &event.note_list {
                     if self.wants(theirs, &Part::Note(note.clone())) {
-                        target.note_list.extend(self.copy_note(db, trans, note)?);
+                        let note = self.copy_note(db, trans, note, private)?;
+                        target.note_list.extend(note);
                         self.added.facts += 1;
                     }
                 }
                 for media in self.images_of(theirs) {
+                    let private = private || image_is_private(&event.media_list, &media);
                     if let Some(media) = self.media(db, trans, &media)? {
-                        refer(&mut target.media_list, media);
+                        refer(&mut target.media_list, media, private);
                         self.added.images += 1;
                     }
                 }
@@ -789,13 +896,15 @@ impl Adding<'_> {
             let mut owner: Person = db.get_from_handle(&person)?;
             for note in &event.note_list {
                 if self.wants(theirs, &Part::Note(note.clone())) {
-                    owner.note_list.extend(self.copy_note(db, trans, note)?);
+                    let note = self.copy_note(db, trans, note, private)?;
+                    owner.note_list.extend(note);
                     self.added.facts += 1;
                 }
             }
             for media in self.images_of(theirs) {
+                let private = private || image_is_private(&event.media_list, &media);
                 if let Some(media) = self.media(db, trans, &media)? {
-                    refer(&mut owner.media_list, media);
+                    refer(&mut owner.media_list, media, private);
                     self.added.images += 1;
                 }
             }
@@ -860,10 +969,11 @@ impl Adding<'_> {
         let handle = self.people.get(&side.theirs).cloned().unwrap_or_default();
         let mut person: Person = db.get_from_handle(&handle)?;
         let before = person.clone();
+        let private = self.hides_more(db, &side.theirs)?;
         if self.wants(&side.theirs, &Part::Name) {
-            person
-                .alternate_names
-                .push(own_name(&theirs.primary_name, self.comparison.surnames));
+            let mut name = own_name(&theirs.primary_name, self.comparison.surnames);
+            name.private |= private;
+            person.alternate_names.push(name);
             self.added.facts += 1;
         }
         for (index, attribute) in theirs.attribute_list.iter().enumerate() {
@@ -871,24 +981,27 @@ impl Adding<'_> {
                 let mut attribute = attribute.clone();
                 attribute.citation_list.clear();
                 attribute.note_list.clear();
+                attribute.private |= private;
                 person.attribute_list.push(attribute);
                 self.added.facts += 1;
             }
         }
         for note in &theirs.note_list {
             if self.wants(&side.theirs, &Part::Note(note.clone())) {
-                person.note_list.extend(self.copy_note(db, trans, note)?);
+                let note = self.copy_note(db, trans, note, private)?;
+                person.note_list.extend(note);
                 self.added.facts += 1;
             }
         }
         for media in self.images_of(&side.theirs) {
+            let private = private || image_is_private(&theirs.media_list, &media);
             if let Some(media) = self.media(db, trans, &media)? {
-                refer(person.media_list_mut(), media);
+                refer(person.media_list_mut(), media, private);
                 self.added.images += 1;
             }
         }
         if person != before {
-            let citation = self.citation(db, trans, side, &name_and_years(side))?;
+            let citation = self.citation(db, trans, side, &name_and_years(side), false)?;
             cite(&mut person.citation_list, citation);
             db.commit(&mut person, trans, None);
         }
