@@ -211,7 +211,7 @@ impl GedcomParser<'_> {
                 let sp = state_place.borrow();
                 (sp.get_title().to_owned(), sp.get_placeref_list().clone())
             };
-            let mut place = match self.find_place(&sp_title, None, Some(&sp_refs))? {
+            let mut place = match self.find_place(&sp_title, None, Some(&sp_refs), None)? {
                 None => {
                     let mut place = state_place.borrow().clone();
                     self.dbase.add_place(&mut place, &mut self.trans, true)?;

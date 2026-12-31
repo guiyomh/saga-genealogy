@@ -58,7 +58,7 @@ impl GedcomParser<'_> {
             Tbl::ObjeFunc => mark!(state.media),
             Tbl::NoteParseTbl => mark!(state.note),
             Tbl::ParseAddrTbl => mark!(state.addr),
-            Tbl::EventPlaceMap => mark!(state.place),
+            Tbl::EventPlaceMap | Tbl::ParseLocTbl => mark!(state.place),
             // The caller marks the reference, which it makes afterwards.
             Tbl::FamcParseTbl | Tbl::FamilyRelTbl | Tbl::MediaParseTbl => state.private = true,
             _ => return Ok(false),

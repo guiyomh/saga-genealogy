@@ -182,6 +182,11 @@ impl GedcomParser<'_> {
         state: &mut CurrentState,
     ) -> PResult {
         let person = Self::person(state);
+        // The names and the nicknames that the lines below the name add to the person (`_MARNM`, `_AKA`…).
+        let before = {
+            let p = person.borrow();
+            (p.alternate_names.len(), p.attribute_list.len())
+        };
         let name = shared(name);
         let mut sub_state = CurrentState::with_person(Some(person.clone()), state.level + 1);
         sub_state.name = Some(name.clone());
@@ -190,6 +195,14 @@ impl GedcomParser<'_> {
         state.msg += &sub_state.msg;
         let name = name.borrow().clone();
         let mut p = person.borrow_mut();
+        if name.private {
+            for added in p.alternate_names.iter_mut().skip(before.0) {
+                added.private = true;
+            }
+            for added in p.attribute_list.iter_mut().skip(before.1) {
+                added.private = true;
+            }
+        }
         match slot {
             NameSlot::Primary => p.primary_name = name,
             NameSlot::Alternate(index) => p.alternate_names[index] = name,
@@ -807,7 +820,7 @@ impl GedcomParser<'_> {
     pub fn lds_plac(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         use saga_model::placebase::PlaceBase;
         let title = line.data.to_str();
-        let handle = match self.find_place(&title, None, None)? {
+        let handle = match self.find_place(&title, None, None, None)? {
             Some(place) => place.handle.clone(),
             None => {
                 let mut place = Place::new();

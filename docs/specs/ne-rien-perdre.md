@@ -18,7 +18,7 @@ Les exemples sont dans [examples/lose-nothing.toml](examples/lose-nothing.toml).
 
 - **À corriger** : une date du calendrier islamique ou persan passée par GEDCOM revient avec les mêmes chiffres dans notre calendrier.
 - GEDCOM perd aussi la personne principale, les étiquettes, la particule du deuxième nom de famille, « estimé » devant « vers » ou « de … à », et l'année double (1826/7).
-- GEDCOM n'a pas de marque « privé » pour le lien vers un événement : c'est l'événement qui devient privé. Les attributs d'une source, d'une citation ou d'un média n'y sont pas écrits du tout, qu'ils soient privés ou non.
+- GEDCOM n'a pas de marque « privé » pour le lien vers un événement : c'est l'événement qui devient privé. Les attributs d'une source, d'une citation ou d'un média n'y sont pas écrits, privés ou non, sauf quelques numéros d'autres logiciels (`_APID`, `RIN`, `RFN`, `REFN`), écrits sans leur marque « privé ».
 - Au retour d'un GEDCOM, l'adresse d'une personne et une adoption deviennent aussi des événements, et un lieu dont le nom contient une virgule est coupé en deux.
 
 ## Critères de réussite

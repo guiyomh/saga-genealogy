@@ -549,11 +549,13 @@ impl<'db> GedcomParser<'db> {
     }
 
     /// `__find_place`: an existing place with the title, the first location and the enclosing places. Gramps compares the list of enclosing places to `None` for an LDS place, which never matches.
+    /// Saga: `private`, when given, is the privacy that the place must have.
     pub fn find_place(
         &self,
         title: &str,
         location: Option<&Location>,
         placeref_list: Option<&[saga_model::placeref::PlaceRef]>,
+        private: Option<bool>,
     ) -> PResult<Option<Place>> {
         let handles = self.place_names.get(title).cloned().unwrap_or_default();
         for place_handle in handles {
@@ -567,6 +569,9 @@ impl<'db> GedcomParser<'db> {
                         .as_ref()
                         .zip(location)
                         .is_some_and(|(f, l)| f.is_equivalent(l) == Equivalence::Identical);
+                if private.is_some_and(|private| private != place.private) {
+                    continue;
+                }
                 if (both_empty || identical)
                     && Self::same_placerefs(place.get_placeref_list(), placeref_list)
                 {
@@ -611,11 +616,18 @@ impl<'db> GedcomParser<'db> {
             .pf
             .clone()
             .unwrap_or_else(|| self.place_parser.clone());
-        match self.find_place(&title, first.as_ref(), Some(&placerefs))? {
+        // The place made from a private address says as much as the address. It is not that of the same address said publicly, whose notes and location anyone may read.
+        {
+            let mut place = sub_place.borrow_mut();
+            place.private |= event.private && place.place_type.string() == tr("Address");
+        }
+        let private = first
+            .as_ref()
+            .filter(|location| !location.is_empty())
+            .map(|_| sub_place.borrow().private);
+        match self.find_place(&title, first.as_ref(), Some(&placerefs), private)? {
             None => {
                 let mut place = sub_place.borrow().clone();
-                // The place made from a private address says as much as the address.
-                place.private |= event.private && place.place_type.string() == tr("Address");
                 let place_title = self.pd.display(&*self.dbase, Some(&place), None, None)?;
                 let location =
                     pf.borrow()

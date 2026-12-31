@@ -1243,18 +1243,6 @@ impl DbGeneric {
         result.map(|()| true)
     }
 
-    /// Forget what was undone when it can no longer be done again on the tree as it is: something newer has changed the same objects, and doing it again would erase that. What was undone before it goes too, as it came after. No Gramps counterpart: Gramps writes over the newer change.
-    fn forget_stale_redo(&mut self) {
-        let stale = self.undodb.diverged
-            && self.undodb.last_redo().is_some_and(|txn| {
-                self.check_change(&crate::changes::Change::of(txn, false))
-                    .is_err()
-            });
-        if stale {
-            self.undodb.redoq.clear();
-        }
-    }
-
     /// On a tree edited from several computers, what another one changed since is not undone: the transaction is then forgotten ([`DbError::Changed`]).
     fn may_replay(&mut self, change: Option<&crate::changes::Change>) -> Result<(), DbError> {
         if let Some(change) = change {
