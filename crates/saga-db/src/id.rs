@@ -168,7 +168,9 @@ mod tests {
             let uid = create_uid(handle);
             assert_eq!(uid.len(), 32);
             assert_eq!(&uid[12..13], "4");
-            assert!("89AB".contains(&uid[16..17]), "{uid}");
+            // The variant is the two high bits of this digit, `10`: 8, 9, A or B.
+            let digit = u8::from_str_radix(&uid[16..17], 16).unwrap();
+            assert_eq!(digit & 0b1100, 0b1000);
             assert_ne!(uid, create_uid(None));
         }
     }
