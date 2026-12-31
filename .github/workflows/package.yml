@@ -1,6 +1,6 @@
 name: Packages
 
-# Makes the packages and tries them, without publishing them. It takes long: only when the packaging changes, and then for the systems concerned, by hand, or for a release (release.yml).
+# Makes the packages and tries them, without publishing them. It takes long, and often waits for a Mac: only for a release (release.yml), or by hand on the branch that changes the packaging.
 on:
   workflow_dispatch:
     inputs:
@@ -23,14 +23,8 @@ on:
         description: One system only, "all", or "all but macos"
         type: string
         default: all
-  pull_request:
-    paths:
-      - "packaging/**"
-      # The text of the release, which release.yml alone reads.
-      - "!packaging/release-notes*"
-      - ".github/workflows/package.yml"
 
-# A new push makes the packages of the last one useless.
+# Run again on a branch, it makes the packages of the last run useless.
 concurrency:
   group: package-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
@@ -41,36 +35,10 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
 
-# The input `system` is empty for a pull request, which makes the packages of the systems whose files changed: all of them for what they share (icons, licences) or for this file.
 jobs:
-  changes:
-    name: What changed
-    runs-on: ubuntu-latest
-    outputs:
-      macos: ${{ steps.filter.outputs.macos }}
-      linux: ${{ steps.filter.outputs.linux }}
-      windows: ${{ steps.filter.outputs.windows }}
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 2
-      # Without a commit to compare with, by hand or for a release, every answer is "true".
-      - id: filter
-        env:
-          BASE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
-        run: |
-          changed() {
-            .github/code-changed.sh --but-versions "$BASE" .github/workflows/package.yml packaging ':!packaging/release-notes*' "$@"
-          }
-          macos=$(changed ':!packaging/linux' ':!packaging/windows')
-          linux=$(changed ':!packaging/macos' ':!packaging/windows')
-          windows=$(changed ':!packaging/linux' ':!packaging/macos')
-          printf '%s\n' "macos=${macos#code=}" "linux=${linux#code=}" "windows=${windows#code=}" | tee -a "$GITHUB_OUTPUT"
-
   macos:
     name: macOS bundle
-    needs: changes
-    if: needs.changes.outputs.macos != 'false' && ((inputs.system || 'all') == 'all' || inputs.system == 'macos')
+    if: inputs.system == 'all' || inputs.system == 'macos'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -126,8 +94,7 @@ jobs:
 
   linux:
     name: Debian package
-    needs: changes
-    if: needs.changes.outputs.linux != 'false' && ((inputs.system || 'all') == 'all' || inputs.system == 'linux' || inputs.system == 'all but macos')
+    if: inputs.system == 'all' || inputs.system == 'linux' || inputs.system == 'all but macos'
     # Not the latest: a program needs the C library of the system it was built on, or a later one. This one opens it to Ubuntu 24.04 and Debian 13.
     runs-on: ubuntu-24.04
     steps:
@@ -163,8 +130,7 @@ jobs:
 
   windows:
     name: Windows installer
-    needs: changes
-    if: needs.changes.outputs.windows != 'false' && ((inputs.system || 'all') == 'all' || inputs.system == 'windows' || inputs.system == 'all but macos')
+    if: inputs.system == 'all' || inputs.system == 'windows' || inputs.system == 'all but macos'
     runs-on: windows-latest
     defaults:
       run:
