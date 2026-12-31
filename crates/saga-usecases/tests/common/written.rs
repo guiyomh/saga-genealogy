@@ -33,8 +33,11 @@ pub(crate) fn dangling(text: &str, format: ExportFormat) -> Vec<String> {
             let pointer = |line: &'_ str| {
                 let (_, rest) = line.split_once(" @")?;
                 let (id, _) = rest.split_once('@')?;
-                // A text writes its own @ twice.
-                Some(id.to_owned()).filter(|id| !id.is_empty())
+                // A text writes its own @ twice; a link to nothing is "1 FAMS @@".
+                let words: Vec<&str> = line.split(' ').collect();
+                let link =
+                    matches!(words[..], [_, tag, "@@"] if !["NOTE", "CONT", "CONC"].contains(&tag));
+                (link || !id.is_empty()).then(|| id.to_owned())
             };
             let (records, lines): (Vec<_>, Vec<_>) =
                 text.lines().partition(|line| line.starts_with("0 @"));

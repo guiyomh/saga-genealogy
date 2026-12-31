@@ -3,6 +3,7 @@
 use std::path::PathBuf;
 
 use saga_db::DbGeneric;
+use saga_db::dbconst::ALL_KEYS;
 use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
 use saga_gedcom::importgeneweb;
 
@@ -14,9 +15,16 @@ src Registre
 comm A comment
 csrc Census
 cbp Laon
+fevt
+#marr 3/5/1875 #p Laon #s Registre
+wit f: Petit Anne
+note A fine day
+#sep
+end fevt
 beg
 - h Paul #occu Charron 12/2/3F
-- f Louise Durand 29/2/1875
+- f Louise Durand 29/2/1875 9223372036854775807
+- f Anne 1/1/-9223372036854775808H
 end
 
 rel Martin Jean
@@ -28,6 +36,17 @@ notes Martin Jean
 beg
 A note
 end notes
+
+pevt Martin Paul.1
+#bapt 1850|1851 #c Unknown
+wit m: #godp Petit Luc ?1820 od
+#Own_event 5/7/5610H..6/7/5610H
+note A note
+end pevt
+
+page-ext Laon
+A page
+end page-ext
 ";
 
 /// xorshift64: enough to draw the changes, and the same on every run.
@@ -102,7 +121,9 @@ fn a_damaged_geneweb_file_never_stops_saga() {
         let outcome = importgeneweb::import_data(&mut db, &file.to_string_lossy());
         // Read, or refused and then nothing is left of it.
         if outcome.info.is_none() {
-            assert_eq!(db.get_number_of_people(), 0);
+            for key in ALL_KEYS {
+                assert_eq!(db.get_number_of(key), 0, "{key:?}");
+            }
         }
     }
     std::fs::remove_dir_all(&dir).unwrap();

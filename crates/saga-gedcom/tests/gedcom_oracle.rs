@@ -248,14 +248,15 @@ fn check_gedcom(store: Store) {
     );
 }
 
+/// The answers for GeneWeb are Saga's own since it reads what Gramps lost or misread (docs/specs/import-geneweb.md): the numbers of people of one name are not in their names, the deaths without a date are kept, and the file in Latin-1 is read. `SAGA_DUMP_DIR` writes them again.
 #[test]
-fn geneweb_imports_match_gramps() {
+fn geneweb_imports_match_the_recorded_answers() {
     check_geneweb(Store::Memory);
 }
 
 /// The storage oracle for GeneWeb, through a `.saga` file closed and opened again.
 #[test]
-fn geneweb_imports_saved_match_gramps() {
+fn geneweb_imports_saved_match_the_recorded_answers() {
     check_geneweb(Store::Saga);
 }
 
@@ -298,14 +299,19 @@ fn check_geneweb(store: Store) {
                 .replace(&root, "$ROOT"),
         )
         .expect("dump");
-        if let Ok(dir) = std::env::var("SAGA_DUMP_DIR") {
-            let text = serde_json::to_string_pretty(&got).expect("dump");
-            std::fs::write(PathBuf::from(dir).join(&name), text).expect("write dump");
-        }
         if let Some(d) = diff("dump", &got, &case["dump"]) {
             failures.push(format!("{name}: {d}"));
         }
         let export = export_text(&db, &name).replace(&root, "$ROOT");
+        if let Ok(dir) = std::env::var("SAGA_DUMP_DIR") {
+            let mut case = case.clone();
+            case["result"] = result.unwrap_or_default();
+            case["exception"] = outcome.exception.into();
+            case["dump"] = got.clone();
+            case["export"] = export.clone().into();
+            let text = serde_json::to_string(&case).expect("case");
+            std::fs::write(PathBuf::from(dir).join(&name), text).expect("write case");
+        }
         if let Some(d) = first_line_diff(&export, case["export"].as_str().expect("export")) {
             failures.push(format!("{name}: export {d}"));
         }
