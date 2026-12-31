@@ -32,7 +32,7 @@ use saga_model::surname::Surname;
 use toml::{Table, Value};
 
 /// The facts of a person, by their key.
-const FACTS: [(&str, i32); 5] = [
+pub(crate) const FACTS: [(&str, i32); 5] = [
     ("birth", EventType::BIRTH),
     ("baptism", EventType::BAPTISM),
     ("occupation", EventType::OCCUPATION),
@@ -97,7 +97,7 @@ pub(crate) fn name(text: &str) -> Name {
     name
 }
 
-fn name_text(name: &Name) -> String {
+pub(crate) fn name_text(name: &Name) -> String {
     let surnames = name.surname_list.iter();
     let surnames = surnames.flat_map(|s| [s.prefix.as_str(), s.surname.as_str()]);
     let surnames: Vec<&str> = surnames.filter(|s| !s.is_empty()).collect();

@@ -1,0 +1,222 @@
+# What does adding a record write? The examples of docs/specs/ajouter-acte.md, which crates/saga-usecases/tests/record_examples_test.rs reads.
+# 'add' is what is typed in the form, once for each record. A frame is the number of the image, then left, top, right and bottom in percent. 'after' is all that is then said of everyone, sorted by name, 'records' each citation of the tree and each image on a sheet, and 'counts' what the tree holds. Each record is taken back by one undo. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "On an event of the tree, with a new source"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", page = "page 3, record no. 8" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Register of Laon, page 3, record no. 8" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Register of Laon, page 3, record no. 8"]
+
+[[example]]
+name = "With a source of the tree: it is used again"
+tree = [
+  { name = "Martin, Jean", birth = "1850", source = "Register of Laon" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", page = "page 3, record no. 8" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Register of Laon, page 3, record no. 8", source = "Register of Laon" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Register of Laon", "Register of Laon, page 3, record no. 8"]
+
+[[example]]
+name = "On a new event of the person"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", new_event = "burial", source = "Register of Laon", page = "page 4" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", burial = "", burial_source = "Register of Laon, page 4" },
+]
+counts = "sources: 1, images: 0, events: 2"
+records = ["Register of Laon, page 4"]
+
+[[example]]
+name = "On the wedding of a couple"
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose", marriage = "1875" },
+]
+add = [
+  { person = "Martin, Jean", event = "Marriage: 1875", source = "Register of Laon" },
+]
+after = [
+  { name = "Durand, Rose", sex = "woman", marriage = "1875", spouse = "Martin, Jean" },
+  { name = "Martin, Jean", marriage = "1875", spouse = "Durand, Rose" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Register of Laon"]
+
+[[example]]
+name = "With an image, the frame of the person on it, and a note"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", page = "page 3", note = "Read with care", images = "a view", frames = [[1, 10, 20, 60, 50]] },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Register of Laon, page 3", media = "Records/MARTIN/MARTIN Jean (H001) - 1850 birth - O0000.jpg" },
+]
+counts = "sources: 1, images: 1, events: 1"
+records = ["Register of Laon, page 3; note: Read with care; image: MARTIN Jean (H001) - 1850 birth - O0000, framed 10 20 60 50", "on the sheet of Martin, Jean; image: MARTIN Jean (H001) - 1850 birth - O0000, framed 10 20 60 50"]
+
+[[example]]
+name = "Two records on one image, given twice: one image"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+  { name = "Martin, Paul", birth = "1852" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", page = "record no. 8", images = "a view" },
+  { person = "Martin, Paul", event = "Birth: 1852", source = "Register of Laon", page = "record no. 9", images = "a view copy 2" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Register of Laon, record no. 8" },
+  { name = "Martin, Paul", birth = "1852", birth_source = "Register of Laon, record no. 9" },
+]
+counts = "sources: 1, images: 1, events: 2"
+records = ["Register of Laon, record no. 8; image: MARTIN Jean (H001) - 1850 birth - O0000", "Register of Laon, record no. 9; image: MARTIN Jean (H001) - 1850 birth - O0000"]
+
+[[example]]
+name = "The same record added twice: two citations"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", page = "page 3" },
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", page = "page 3" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = ["Register of Laon, page 3", "Register of Laon, page 3"] },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Register of Laon, page 3", "Register of Laon, page 3"]
+
+[[example]]
+name = "A link to a register: the site and the register become the source"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", link = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Archives départementales du Morbihan — 1850, view 13" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Archives départementales du Morbihan — 1850, view 13; note: https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13"]
+
+[[example]]
+name = "A link, with the page typed: what is typed wins"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", link = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13", page = "view 13, record no. 8" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Archives départementales du Morbihan — 1850, view 13, record no. 8" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Archives départementales du Morbihan — 1850, view 13, record no. 8; note: https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13"]
+
+[[example]]
+name = "A link with a source: it goes in a note"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", link = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Register of Laon" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["Register of Laon; note: https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13"]
+
+[[example]]
+name = "A link to a site that Saga does not know"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", link = "https://www.example.org/registers/12" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "www.example.org" },
+]
+counts = "sources: 1, images: 0, events: 1"
+records = ["www.example.org; note: https://www.example.org/registers/12"]
+
+[[example]]
+name = "A link that is not one"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", link = "the register of Laon" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+counts = "sources: 0, images: 0, events: 1"
+records = []
+refused = "Cannot save the record The link is not a web address."
+
+[[example]]
+name = "No link and no source"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+counts = "sources: 0, images: 0, events: 1"
+records = []
+refused = "Cannot save the record The link is not a web address."
+
+[[example]]
+name = "A frame on an image that is not there is left out"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", source = "Register of Laon", images = "a view", frames = [[2, 10, 20, 60, 50]] },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Register of Laon" },
+]
+counts = "sources: 1, images: 1, events: 1"
+records = ["Register of Laon; image: MARTIN Jean (H001) - 1850 birth - O0000"]
+
+[[example]]
+name = "Known, left as is: a register found by its link keeps in its title the year of the first record taken from it"
+tree = [
+  { name = "Martin, Jean", birth = "1850" },
+  { name = "Martin, Paul", birth = "1852" },
+]
+add = [
+  { person = "Martin, Jean", event = "Birth: 1850", link = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13" },
+  { person = "Martin, Paul", event = "Birth: 1852", link = "https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/27" },
+]
+after = [
+  { name = "Martin, Jean", birth = "1850", birth_source = "Archives départementales du Morbihan — 1850, view 13" },
+  { name = "Martin, Paul", birth = "1852", birth_source = "Archives départementales du Morbihan — 1850, view 27" },
+]
+counts = "sources: 1, images: 0, events: 2"
+records = ["Archives départementales du Morbihan — 1850, view 13; note: https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/13", "Archives départementales du Morbihan — 1850, view 27; note: https://rechercher.patrimoines-archives.morbihan.fr/ark:/15049/vta0000000000a1/daogrp/0/27"]
