@@ -19,6 +19,7 @@ Les exemples sont dans [examples/lose-nothing.toml](examples/lose-nothing.toml).
 - **À corriger** : l'export GEDCOM oublie les marques « privé », sans le dire. Une fiche privée revient publique.
 - **À corriger** : une date du calendrier islamique ou persan passée par GEDCOM revient avec les mêmes chiffres dans notre calendrier.
 - GEDCOM perd aussi la personne principale, les étiquettes, la particule du deuxième nom de famille, « estimé » devant « vers » ou « de … à », et l'année double (1826/7).
+- Au retour d'un GEDCOM, l'adresse d'une personne et une adoption deviennent aussi des événements, et un lieu dont le nom contient une virgule est coupé en deux.
 
 ## Critères de réussite
 

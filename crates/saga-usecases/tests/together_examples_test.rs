@@ -6,7 +6,7 @@ use std::cell::RefCell;
 use std::rc::Rc;
 
 use common::drawn;
-use common::invented::{FACTS, dated, everyone, name, named, stored, tables, texts, tree};
+use common::invented::{FACTS, dated, everyone, name, named, stored, tables, texts, tree, unused};
 use proptest::prelude::*;
 use saga_calc::tool::normalizesources::Wording;
 use saga_db::changes::{Change, Refused, Watch};
@@ -18,7 +18,9 @@ use saga_model::person::Gender;
 use saga_model::sagatype::SagaType;
 use saga_usecases::edit::{SaveError, delete_person};
 use saga_usecases::event_form::{EventForm, NoteForm};
-use saga_usecases::person_form::{self, PersonForm};
+use saga_usecases::person_form::{
+    self, BAPTISM_TYPES, BIRTH_TYPES, BURIAL_TYPES, DEATH_TYPES, PersonForm, find_event,
+};
 use saga_usecases::shared;
 use toml::{Table, Value};
 
@@ -42,11 +44,17 @@ fn typed(db: &DbGeneric, handle: &str, edits: &[&str]) -> Sheet {
         return Sheet::Delete(handle.to_owned());
     }
     let mut person = db.get_person_from_handle(handle).unwrap();
-    let birth = person.get_birth_ref().and_then(|r| r.r#ref.clone());
-    let birth = || EventForm {
-        event: db.get_event_from_handle(birth.as_ref().unwrap()).unwrap(),
+    let fact = |what: &str| {
+        let fact = FACTS.iter().find(|(fact, _)| *fact == what);
+        fact.unwrap_or_else(|| panic!("unknown change {what}")).1
+    };
+    let known = |what: &str| EventForm {
+        event: find_event(db, &person, &[fact(what)]).expect("a known event"),
         ..EventForm::default()
     };
+    let birth = edits.iter().any(|edit| edit.contains("birth"));
+    let birth = birth.then(|| known("birth"));
+    let occupation = (edits == ["no occupation"]).then(|| known("occupation"));
     let mut events = Vec::new();
     let mut notes = Vec::new();
     for edit in edits {
@@ -65,23 +73,25 @@ fn typed(db: &DbGeneric, handle: &str, edits: &[&str]) -> Sheet {
             }
             "private" => person.private = true,
             "birth" => {
-                let mut form = birth();
+                let mut form = birth.clone().unwrap();
                 form.event.date = dated(text);
                 events.push(form);
             }
             "no birth" => events.push(EventForm {
                 remove: true,
-                ..birth()
+                ..birth.clone().unwrap()
+            }),
+            "no occupation" => events.push(EventForm {
+                remove: true,
+                ..occupation.clone().unwrap()
             }),
             "note" => notes.push(NoteForm {
                 handle: None,
                 text: text.to_owned(),
             }),
             _ => {
-                let fact = FACTS.iter().find(|(fact, _)| *fact == what);
-                let (_, kind) = fact.unwrap_or_else(|| panic!("unknown change {what}"));
                 let event = Event {
-                    r#type: EventType::from_value(*kind),
+                    r#type: EventType::from_value(fact(what)),
                     date: dated(text),
                     ..Event::new()
                 };
@@ -92,6 +102,17 @@ fn typed(db: &DbGeneric, handle: &str, edits: &[&str]) -> Sheet {
             }
         }
     }
+    // The editor sends each event that it shows, changed or not.
+    let shown: Vec<EventForm> = [BIRTH_TYPES, BAPTISM_TYPES, DEATH_TYPES, BURIAL_TYPES]
+        .into_iter()
+        .filter_map(|types| find_event(db, &person, types))
+        .filter(|event| events.iter().all(|form| form.event.handle != event.handle))
+        .map(|event| EventForm {
+            event,
+            ..EventForm::default()
+        })
+        .collect();
+    events.splice(0..0, shown);
     Sheet::Save(Box::new(PersonForm {
         person,
         events,
@@ -130,6 +151,7 @@ fn each_save_keeps_what_is_expected() {
         for key in example.keys() {
             let known = [
                 "name", "tree", "theirs", "mine", "after", "asks", "keep", "refused", "crossed",
+                "unused",
             ];
             assert!(known.contains(&key.as_str()), "unknown key {key}");
         }
@@ -178,8 +200,12 @@ fn each_save_keeps_what_is_expected() {
             assert_eq!(stored(&db), before, "{name}");
             said.insert("refused".to_owned(), Value::from(error.to_string()));
         }
+        let left = unused(&db);
+        if !left.is_empty() {
+            said.insert("unused".to_owned(), Value::from(left));
+        }
         let mut expected = example.clone();
-        expected.retain(|key, _| ["asks", "refused"].contains(&key));
+        expected.retain(|key, _| ["asks", "refused", "unused"].contains(&key));
         let people = everyone(&db);
         if (&people, &said) != (&tables(&example, "after"), &expected) {
             let people: Vec<String> = people.iter().map(ToString::to_string).collect();

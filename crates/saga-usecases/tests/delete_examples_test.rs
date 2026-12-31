@@ -74,6 +74,7 @@ fn nothing_leads_to_what_is_deleted() {
                 prop_assert!(!db.has_handle(key, &handle));
                 prop_assert!(db.find_backlink_handles(&handle, None).is_empty());
                 prop_assert_eq!(actions::astray(&db), Vec::<String>::new());
+                prop_assert_eq!(actions::one_way(&db), Vec::<String>::new());
                 let gone = usize::from(key == saga_db::dbconst::ObjKey::Person);
                 prop_assert_eq!(db.get_number_of_people(), known - gone);
                 Ok(())

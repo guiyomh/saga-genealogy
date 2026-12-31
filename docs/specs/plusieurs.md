@@ -12,13 +12,13 @@ Deux personnes changent le même arbre en même temps. Le travail de l'une ne do
 - Quand elles changent la même chose de la même façon, il n'y a rien à demander.
 - Quand elles changent la même chose autrement, la deuxième qui enregistre choisit, point par point. Rien n'est écrit avant son choix, et le reste des deux est gardé.
 - Ce qu'une personne a supprimé ne revient pas quand l'autre enregistre, et une fiche que l'autre a changée au même moment n'est pas supprimée : l'enregistrement est refusé, et l'arbre reste comme il est.
-- Annuler ne défait que son propre changement. Si l'autre a changé la même fiche depuis, l'annulation est refusée.
+- Annuler ne défait que son propre changement. Elle est refusée si l'autre a changé depuis ce qu'elle devrait remettre. Un autre changement sur la même page ne la bloque pas toujours : la personne et chacun de ses événements sont enregistrés à part.
 
 Les exemples sont dans [examples/together.toml](examples/together.toml). En changer une réponse, c'est demander un changement de comportement.
 
 ## Cas limites
 
-- **À corriger** : quand l'autre a supprimé un événement de la fiche ouverte, plus rien de ce qu'on y a tapé ne peut être enregistré, avec un message d'erreur technique.
+- **À corriger** : quand l'autre a supprimé une profession, ou un autre événement que la naissance, le baptême, le décès et l'inhumation, sur la fiche ouverte, plus rien de ce qu'on y a tapé ne peut être enregistré, avec un message d'erreur technique.
 - Quand le changement de l'autre est déjà arrivé sur mon ordinateur, supprimer la personne est accepté, sans dire qu'elle vient de changer.
 - La même note ajoutée par les deux est là deux fois.
 

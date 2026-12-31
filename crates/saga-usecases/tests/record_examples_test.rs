@@ -159,7 +159,11 @@ fn each_record_is_written_as_expected() {
         let mut refused = String::new();
         for record in tables(&example, "add") {
             match fill(&mut db, &dir, &record) {
-                Ok(_) => steps.push(stored(&db)),
+                Ok(added) => {
+                    let event = db.get_event_from_handle(&added.event).unwrap();
+                    assert!(event.citation_list.contains(&added.citation), "{name}");
+                    steps.push(stored(&db));
+                }
                 Err(text) => {
                     refused = text;
                     assert_eq!(Some(&stored(&db)), steps.last(), "{name}");
@@ -206,10 +210,11 @@ fn a_record_changes_only_its_event() {
                 None => record.insert("new_event".to_owned(), "burial".into()),
             };
             let before = stored(&db);
+            let new = record.contains_key("new_event");
             let added = fill(&mut db, &dir, &record).unwrap();
             let person = named(&db, &who);
             for (handle, record) in &before {
-                let own = *handle == added.event || *handle == person;
+                let own = *handle == added.event || (new && *handle == person);
                 prop_assert!(own || stored(&db)[handle] == *record, "{handle}");
             }
             Ok(())

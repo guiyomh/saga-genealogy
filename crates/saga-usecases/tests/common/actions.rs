@@ -137,6 +137,39 @@ pub(crate) fn astray(db: &DbGeneric) -> Vec<String> {
     astray
 }
 
+/// The people and the families of whom only one leads to the other.
+pub(crate) fn one_way(db: &DbGeneric) -> Vec<String> {
+    let mut from_people = Vec::new();
+    for person in db.iter_people().map(Result::unwrap) {
+        let who = person.handle.unwrap();
+        let parents = person.parent_family_list.iter();
+        from_people.extend(parents.map(|f| format!("{who} is a child of {f}")));
+        let couples = person.family_list.iter();
+        from_people.extend(couples.map(|f| format!("{who} is a parent of {f}")));
+    }
+    let mut from_families = Vec::new();
+    for family in db.iter_families().map(Result::unwrap) {
+        let handle = family.handle.unwrap();
+        let children = family.child_ref_list.iter();
+        let children = children.filter_map(|c| c.r#ref.as_ref());
+        from_families.extend(children.map(|c| format!("{c} is a child of {handle}")));
+        let parents = [&family.father_handle, &family.mother_handle];
+        let parents = parents.into_iter().flatten();
+        from_families.extend(parents.map(|p| format!("{p} is a parent of {handle}")));
+    }
+    from_people.sort();
+    from_families.sort();
+    let alone = |list: &[String], other: &[String]| -> Vec<String> {
+        let alone = list.iter().filter(|link| !other.contains(link));
+        alone.cloned().collect()
+    };
+    [
+        alone(&from_people, &from_families),
+        alone(&from_families, &from_people),
+    ]
+    .concat()
+}
+
 /// The name of someone.
 pub(crate) fn who(db: &DbGeneric, handle: &str) -> String {
     let label = label(db, ObjKey::Person, handle);

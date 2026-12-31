@@ -4,7 +4,7 @@ mod common;
 
 use std::collections::BTreeSet;
 
-use common::invented::{everyone, tables, texts, tree};
+use common::invented::{FACTS, describe, everyone, tables, texts, tree};
 use common::{TempDir, drawn};
 use proptest::prelude::*;
 use saga_calc::tool::comparetrees::{Answers, Change, Comparison, Field, Link, Offer, Row, Side};
@@ -180,9 +180,10 @@ fn a_tree_says_nothing_more_than_itself() {
 fn facts(db: &DbGeneric) -> BTreeSet<String> {
     let mut facts = BTreeSet::new();
     for about in everyone(db) {
+        let name = texts(&about, "name")[0];
         for key in about.keys() {
             for text in texts(&about, key) {
-                facts.insert(format!("{}, {key}: {text}", about["name"]));
+                facts.insert(format!("{name}, {key}: {text}"));
             }
         }
     }
@@ -199,13 +200,19 @@ fn taking_loses_nothing_and_leaves_nothing() {
             let theirs = sent(&dir, &theirs);
             let before = facts(&db);
             let found = theirs.compare(&db, &Answers::default());
-            let more_exact: Vec<String> = found
-                .common
-                .iter()
-                .flat_map(|side| &side.rows)
-                .filter(|row| row.default && row.change == Change::Refine)
-                .map(|row| row.mine.clone())
-                .collect();
+            // The events whose date is said more exactly: "Martin, A, birth: ".
+            let mut more_exact = Vec::new();
+            for side in &found.common {
+                let me = describe(&db, side.mine.as_ref().unwrap());
+                let rows = side.rows.iter();
+                for row in rows.filter(|row| row.default && row.change == Change::Refine) {
+                    let Field::Date(kind, _) = &row.field else {
+                        panic!("{row:?}");
+                    };
+                    let fact = FACTS.iter().find(|(_, k)| k == kind).expect("a fact").0;
+                    more_exact.push(format!("{}, {fact}: ", texts(&me, "name")[0]));
+                }
+            }
             add(
                 &mut db,
                 &theirs,
@@ -216,7 +223,13 @@ fn taking_loses_nothing_and_leaves_nothing() {
             .unwrap();
             let after = facts(&db);
             for lost in before.difference(&after) {
-                prop_assert!(more_exact.iter().any(|date| lost.contains(date)), "{lost}");
+                let event = more_exact.iter().position(|event| lost.starts_with(event));
+                prop_assert!(event.is_some(), "{lost}");
+                // Each allows for one loss, and the place is still there.
+                let event = more_exact.remove(event.unwrap());
+                let place = lost[event.len()..].split_once(", ").map_or("", |(_, p)| p);
+                let mut now = after.iter().filter(|fact| fact.starts_with(&event));
+                prop_assert!(now.any(|fact| fact.ends_with(place)), "{lost}");
             }
             let again = theirs.compare(&db, &Answers::default());
             prop_assert_eq!(ticked(&again, |_| true).rows.len(), 0, "{:?}", said(&again));
