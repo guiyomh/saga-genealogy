@@ -19,6 +19,7 @@ use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::NAME_KEY;
 use saga_db::user::User;
+use saga_gedcom::importgeneweb::GwOutcome;
 use saga_gedcom::options::GedcomOptions;
 use saga_model::baseobj::Handle;
 use saga_xml::importxml::{ImportError, ImportInfo, ImportOptions};
@@ -403,15 +404,54 @@ pub fn import_data(
         Format::GeneWeb => {
             // Gramps' GeneWeb importer reports no progress.
             drop(user);
-            let outcome = saga_gedcom::importgeneweb::import_data(db, filename);
+            let outcome = saga_gedcom::importgeneweb::import_data_with(db, filename, tr);
+            let warnings = geneweb_warnings(&outcome);
+            let mut errors = outcome.notify_error;
+            if outcome.not_geneweb {
+                errors.push((
+                    tr("This is not a GeneWeb file, or it is empty"),
+                    tr("Saga found nobody in it. Nothing was added to the tree."),
+                ));
+            }
             Imported {
                 done: outcome.info.is_some(),
-                errors: outcome.notify_error,
+                warnings,
+                errors,
                 exception: outcome.exception,
                 ..Imported::default()
             }
         }
     }
+}
+
+/// What a GeneWeb file holds that did not reach the tree: titles, then texts.
+fn geneweb_warnings(outcome: &GwOutcome) -> Vec<(String, String)> {
+    let mut warnings = Vec::new();
+    if !outcome.unfinished.is_empty() {
+        warnings.push((
+            tr("The file seems to have been cut"),
+            tr("These lines are missing: %s. What they closed was read as far as it goes.")
+                .replace("%s", &outcome.unfinished.join(", ")),
+        ));
+    }
+    if !outcome.ignored.is_empty() {
+        let lines = outcome.ignored.iter().map(|(number, text)| {
+            tr("Line %d: %s")
+                .replacen("%d", &number.to_string(), 1)
+                .replacen("%s", text, 1)
+        });
+        warnings.push((
+            tr("Some of the file was not understood, and is not in the tree"),
+            lines.collect::<Vec<_>>().join("\n"),
+        ));
+    }
+    if !outcome.missing_images.is_empty() {
+        warnings.push((
+            tr("Images not found: put them beside the tree’s other images"),
+            outcome.missing_images.join("\n"),
+        ));
+    }
+    warnings
 }
 
 /// `DbLoader.import_file`, once the file is chosen: run the importer of `file` on `db`, reporting progress to `user`, who may cancel. `save_path` is the tree's file, for relative media paths. On failure or cancel the importer has rolled the transaction back.

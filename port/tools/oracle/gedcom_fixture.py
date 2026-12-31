@@ -79,6 +79,8 @@ def main():
     latin1 = (gramps_cli.UPSTREAM / "data" / "tests" / "exp_sample.gw").read_bytes().decode("latin-1")
     GW_UTF8.write_bytes(latin1.encode("utf-8"))
     for path in FILES:
+        if path.suffix == ".gw" and "--out" not in args:
+            continue  # The recorded answers for GeneWeb are Saga's own: see crates/saga-gedcom/tests/gedcom_oracle.rs.
         REPORT.clear()
         gramps_id.set_det_id(None, True)
         db = gramps_cli.open_db()

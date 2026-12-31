@@ -10362,3 +10362,93 @@ msgstr "Changer de portrait"
 
 msgid "Open the photo"
 msgstr "Ouvrir la photo"
+
+msgid "Died young"
+msgstr "Mort jeune"
+
+msgid "Murdered"
+msgstr "Assassiné"
+
+msgid "Executed"
+msgstr "Exécuté"
+
+msgid "Disappeared"
+msgstr "Disparu"
+
+msgid "Adoptive father"
+msgstr "Père adoptif"
+
+msgid "Adoptive mother"
+msgstr "Mère adoptive"
+
+msgid "Father by recognition"
+msgstr "Père par reconnaissance"
+
+msgid "Mother by recognition"
+msgstr "Mère par reconnaissance"
+
+msgid "Possible father"
+msgstr "Père possible"
+
+msgid "Possible mother"
+msgstr "Mère possible"
+
+msgid "Foster father"
+msgstr "Père nourricier"
+
+msgid "Foster mother"
+msgstr "Mère nourricière"
+
+msgid "Decoration"
+msgstr "Décoration"
+
+msgid "Baptism (LDS)"
+msgstr "Baptême (SDJ)"
+
+msgid "Confirmation (LDS)"
+msgstr "Confirmation (SDJ)"
+
+msgid "Distinction"
+msgstr "Distinction"
+
+msgid "Endowment (LDS)"
+msgstr "Dotation (SDJ)"
+
+msgid "Family link (LDS)"
+msgstr "Lien familial (SDJ)"
+
+msgid "Passenger list"
+msgstr "Liste de passagers"
+
+msgid "Military mobilisation"
+msgstr "Mobilisation militaire"
+
+msgid "Sealing to a child (LDS)"
+msgstr "Scellement à un enfant (SDJ)"
+
+msgid "Sealing to the parents (LDS)"
+msgstr "Scellement aux parents (SDJ)"
+
+msgid "Sealing to the spouse (LDS)"
+msgstr "Scellement au conjoint (SDJ)"
+
+msgid "This is not a GeneWeb file, or it is empty"
+msgstr "Ce n'est pas un fichier GeneWeb, ou il est vide"
+
+msgid "Saga found nobody in it. Nothing was added to the tree."
+msgstr "Saga n'y a trouvé personne. Rien n'a été ajouté à l'arbre."
+
+msgid "The file seems to have been cut"
+msgstr "Le fichier semble coupé"
+
+msgid "These lines are missing: %s. What they closed was read as far as it goes."
+msgstr "Il manque ces lignes : %s. Ce qu'elles fermaient est lu jusqu'où il va."
+
+msgid "Line %d: %s"
+msgstr "Ligne %d : %s"
+
+msgid "Some of the file was not understood, and is not in the tree"
+msgstr "Une partie du fichier n'a pas été comprise, et n'est pas dans l'arbre"
+
+msgid "Images not found: put them beside the tree’s other images"
+msgstr "Images introuvables : rangez-les avec les autres images de l'arbre"

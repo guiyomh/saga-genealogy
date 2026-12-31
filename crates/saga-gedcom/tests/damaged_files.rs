@@ -15,6 +15,12 @@ src Registre
 comm A comment
 csrc Census
 cbp Laon
+fevt
+#marr 3/5/1875 #p Laon #s Registre
+wit f: Petit Anne
+note A fine day
+#sep
+end fevt
 beg
 - h Paul #occu Charron 12/2/3F
 - f Louise Durand 29/2/1875
@@ -29,6 +35,17 @@ notes Martin Jean
 beg
 A note
 end notes
+
+pevt Martin Paul.1
+#bapt 1850|1851 #c Unknown
+wit m: #godp Petit Luc ?1820 od
+#Own_event 5/7/5610H..6/7/5610H
+note A note
+end pevt
+
+page-ext Laon
+A page
+end page-ext
 ";
 
 /// xorshift64: enough to draw the changes, and the same on every run.

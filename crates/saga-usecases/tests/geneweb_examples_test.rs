@@ -3,8 +3,10 @@
 mod common;
 
 use common::TempDir;
-use common::imported::{check_dates, check_nobody, import, only_birth, said, unexpected};
+use common::imported::{check_dates, import, only_birth, said, unexpected};
 use common::invented::{stored, tables, texts, unused};
+use saga_calc::alive::probably_alive;
+use saga_date::date::Date;
 use saga_db::DbGeneric;
 use toml::Table;
 
@@ -13,7 +15,7 @@ const FILE: &str = "import.gw";
 
 fn examples() -> Table {
     let file: Table = EXAMPLES.parse().expect("the examples are TOML");
-    assert_eq!(file.len(), 5, "date, text, example, refused and nobody");
+    assert_eq!(file.len(), 4, "date, text, example and refused");
     file
 }
 
@@ -35,23 +37,32 @@ fn each_file_gives_the_people_expected() {
     let mut wrong = Vec::new();
     for example in tables(&examples(), "example") {
         for key in example.keys() {
-            let known = ["name", "geneweb", "already", "people", "unused"];
+            let known = [
+                "name", "geneweb", "latin1", "already", "people", "unused", "report",
+            ];
             assert!(known.contains(&key.as_str()), "unknown key {key}");
         }
         let mut db = DbGeneric::new();
-        for key in ["already", "geneweb"] {
+        let mut report = String::new();
+        for key in ["already", "geneweb", "latin1"] {
             for lines in texts(&example, key) {
-                let result = import(&dir, &mut db, FILE, lines.as_bytes());
+                let file = match key {
+                    "latin1" => lines.chars().map(|c| u8::try_from(c).unwrap()).collect(),
+                    _ => lines.as_bytes().to_vec(),
+                };
+                let result = import(&dir, &mut db, FILE, &file);
                 assert!(result.is_ok(), "{}", example["name"]);
-                assert_eq!(said(&result), "", "{}", example["name"]);
+                report.push_str(&said(&result));
             }
         }
-        assert_eq!(
-            unused(&db),
-            texts(&example, "unused"),
-            "{}",
-            example["name"]
-        );
+        let report: Vec<&str> = report.lines().collect();
+        if report != texts(&example, "report") {
+            wrong.push(format!("## {}\nreport = {report:?}", example["name"]));
+        }
+        let unused = unused(&db);
+        if unused != texts(&example, "unused") {
+            wrong.push(format!("## {}\nunused = {unused:?}", example["name"]));
+        }
         wrong.extend(unexpected(&example, &db));
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
@@ -61,21 +72,39 @@ fn each_file_gives_the_people_expected() {
 fn a_file_that_is_refused_changes_nothing() {
     let dir = TempDir::new("geneweb-refused");
     for example in tables(&examples(), "refused") {
-        let mut db = DbGeneric::new();
-        let before = "fam Martin Jean + Durand Rose\n";
-        import(&dir, &mut db, FILE, before.as_bytes()).unwrap();
-        let before_it = stored(&db);
-        let text = texts(&example, "latin1")[0].chars();
-        let latin1: Vec<u8> = text.map(|c| u8::try_from(c).unwrap()).collect();
-        let result = import(&dir, &mut db, FILE, &latin1);
-        assert!(result.is_err(), "{}", example["name"]);
-        let says = texts(&example, "says")[0];
-        assert!(said(&result).contains(says), "{}", said(&result));
-        assert_eq!(stored(&db), before_it, "{}", example["name"]);
+        for content in texts(&example, "files") {
+            let mut db = DbGeneric::new();
+            let before = "fam Martin Jean + Durand Rose\n";
+            import(&dir, &mut db, FILE, before.as_bytes()).unwrap();
+            let before_it = stored(&db);
+            let result = import(&dir, &mut db, FILE, content.as_bytes());
+            assert!(result.is_err(), "{content}");
+            let says = texts(&example, "says")[0];
+            assert!(said(&result).contains(says), "{}", said(&result));
+            assert_eq!(stored(&db), before_it, "{content}");
+        }
     }
 }
 
+/// The export and the shared tree hide the living: someone born in 1950 whom the file says dead, whenever it was, is not one of them.
 #[test]
-fn a_file_that_says_nobody_is_taken_without_a_word() {
-    check_nobody(&examples(), &TempDir::new("geneweb-nobody"), FILE);
+fn someone_dead_at_an_unknown_date_is_not_living() {
+    let dir = TempDir::new("geneweb-living");
+    for (said, living) in [
+        ("1950", true),
+        ("1950 ?", true),
+        ("1950 0", false),
+        ("1950 od", false),
+    ] {
+        let mut db = DbGeneric::new();
+        let file = format!("fam Martin Jean {said} + ? ?\n");
+        import(&dir, &mut db, FILE, file.as_bytes()).unwrap();
+        let people = db.iter_people().map(Result::unwrap);
+        let jean = people
+            .into_iter()
+            .find(|p| p.primary_name.first_name == "Jean");
+        let today = Date::from_ymd(2026, 12, 31);
+        let alive = probably_alive(&jean.unwrap(), &db, Some(&today), 0, None, None, None);
+        assert_eq!(alive.unwrap().alive, living, "{said}");
+    }
 }
