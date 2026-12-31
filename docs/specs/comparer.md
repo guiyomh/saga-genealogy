@@ -13,7 +13,7 @@ Un cousin envoie son arbre. Saga dit ce qu'il a de plus, et n'en prend que ce qu
 - Est coché d'avance ce qui remplit un vide ou précise une date. N'est pas coché ce qui contredit mon arbre, ni un nom écrit autrement.
 - Une date plus précise prend la place de la mienne.
 - Une personne nouvelle est proposée quand elle est proche de quelqu'un que j'ai. Elle est reliée à sa famille quand je la prends.
-- Ce que je prends cite l'arbre d'où il vient. Ce que l'autre avait marqué « privé » le reste.
+- Ce que je prends cite l'arbre d'où il vient. Ce que l'autre avait marqué « privé » le reste. Un lieu dont le texte nomme un lieu privé de l'autre arbre (« Le Port, Atlantis ») est privé aussi.
 - Une date, un lieu ou une description privés qui complètent un événement que j'ai déjà rendent cet événement privé. Je peux le rendre public ensuite.
 - Quand l'autre a marqué « privée » une personne que j'ai comme publique, chaque chose que je prends d'elle est privée : événement, note, image, nom, lien de parenté. Ce que j'avais ne change pas.
 

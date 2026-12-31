@@ -558,3 +558,92 @@ fn a_public_event_keeps_a_public_source() {
     }
     assert!(counts[0] > 0 && counts[1] > 0, "{counts:?}");
 }
+
+/// Two places of theirs with one name, one of them private: the public event keeps a public place, and the private one is not said.
+#[test]
+fn a_public_event_keeps_a_public_place() {
+    for private_first in [true, false] {
+        let dir = TempDir::new("compare-shared-place");
+        let mut db = tree(&dir);
+        let mut theirs = theirs(&dir);
+        let mut events: Vec<Event> = theirs.db.iter_objects().map(Result::unwrap).collect();
+        events.sort_by_key(|e| e.saga_id.clone());
+        theirs
+            .db
+            .with_txn("mark", |db, trans| -> Result<(), saga_db::DbError> {
+                let mut places = Vec::new();
+                for private in [false, true] {
+                    let mut place = Place::new();
+                    place.name.value = "Atlantis".to_owned();
+                    place.private = private;
+                    places.push(db.add(&mut place, trans, true)?);
+                }
+                for (i, event) in events.iter_mut().enumerate() {
+                    event.private = (i % 2 == 0) == private_first;
+                    event.place = places[usize::from(event.private)].clone();
+                    db.commit(event, trans, None);
+                }
+                Ok(())
+            })
+            .unwrap();
+        let found = theirs.compare(&db, &Answers::default());
+        let news: Vec<&str> = names(&found.absent);
+        let choice = choice(&found, &news);
+        add(&mut db, &theirs, &found, &choice, "Paul")
+            .unwrap()
+            .unwrap();
+        let mut counts = [0, 0];
+        for event in db.iter_objects::<Event>().map(Result::unwrap) {
+            let Ok(place) = db.get_from_handle::<Place>(&event.place) else {
+                continue;
+            };
+            if place.name.value == "Atlantis" {
+                counts[usize::from(event.private)] += 1;
+                assert_eq!(place.private, event.private, "{event:?}");
+            }
+        }
+        assert!(counts[0] > 0 && counts[1] > 0, "{counts:?}");
+    }
+}
+
+/// A public hamlet inside a private town of theirs, which Saga keeps as one text: the text names the town, so it is private.
+#[test]
+fn a_text_that_names_a_private_town_is_private() {
+    let dir = TempDir::new("compare-private-town");
+    let mut db = tree(&dir);
+    let mut theirs = theirs(&dir);
+    let mut events: Vec<Event> = theirs.db.iter_objects().map(Result::unwrap).collect();
+    theirs
+        .db
+        .with_txn("mark", |db, trans| -> Result<(), saga_db::DbError> {
+            let mut town = Place::new();
+            town.name.value = "Atlantis".to_owned();
+            town.private = true;
+            let mut hamlet = Place::new();
+            hamlet.name.value = "Le Port".to_owned();
+            hamlet.placeref_list = vec![PlaceRef {
+                r#ref: Some(db.add(&mut town, trans, true)?),
+                ..PlaceRef::default()
+            }];
+            let hamlet = db.add(&mut hamlet, trans, true)?;
+            for event in &mut events {
+                event.place = hamlet.clone();
+                db.commit(event, trans, None);
+            }
+            Ok(())
+        })
+        .unwrap();
+    let found = theirs.compare(&db, &Answers::default());
+    let news: Vec<&str> = names(&found.absent);
+    let choice = choice(&found, &news);
+    add(&mut db, &theirs, &found, &choice, "Paul")
+        .unwrap()
+        .unwrap();
+    let made: Vec<(String, bool)> = db
+        .iter_objects::<Place>()
+        .map(|p| p.unwrap())
+        .filter(|p| p.name.value.contains("Atlantis") || p.name.value.contains("Le Port"))
+        .map(|p| (p.name.value, p.private))
+        .collect();
+    assert_eq!(made, [("Le Port, Atlantis".to_owned(), true)]);
+}

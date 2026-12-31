@@ -621,10 +621,7 @@ impl<'db> GedcomParser<'db> {
             let mut place = sub_place.borrow_mut();
             place.private |= event.private && place.place_type.string() == tr("Address");
         }
-        let private = first
-            .as_ref()
-            .filter(|location| !location.is_empty())
-            .map(|_| sub_place.borrow().private);
+        let private = Some(sub_place.borrow().private);
         match self.find_place(&title, first.as_ref(), Some(&placerefs), private)? {
             None => {
                 let mut place = sub_place.borrow().clone();

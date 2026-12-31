@@ -437,12 +437,19 @@ impl<'a> GedcomWriter<'a> {
         }
     }
 
+    /// A nickname goes in the name, but one that is not as private as the name: the name would make it public, or hide it.
+    fn goes_with_name(&self, person: &Person, attr: &Attribute) -> bool {
+        attr.r#type.value() == AttributeType::NICKNAME
+            && !attr.private
+            && !(self.private_marks && person.primary_name.private)
+    }
+
     /// `_names`.
     fn names(&mut self, person: &Person) {
         let nickname = person
             .attribute_list
             .iter()
-            .find(|attr| attr.r#type.value() == AttributeType::NICKNAME && !attr.private)
+            .find(|attr| self.goes_with_name(person, attr))
             .map(|attr| attr.value.clone())
             .unwrap_or_default();
         self.person_name(&person.primary_name, &nickname);
@@ -578,8 +585,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_attributes`.
     fn attributes(&mut self, person: &Person) {
         for attr in &person.attribute_list {
-            // A nickname goes with the name, but a private one, which the name would make public.
-            if attr.r#type.value() == AttributeType::NICKNAME && !attr.private {
+            if self.goes_with_name(person, attr) {
                 continue;
             }
             let name = lookup(PERSONALCONSTANTATTRIBUTES, attr.r#type.value());
@@ -919,8 +925,13 @@ impl<'a> GedcomWriter<'a> {
                 self.w(1, "NAME", &repo.name);
             }
             for addr in &repo.address_list {
+                // A telephone number belongs to the address above it.
+                if addr.get_address_lines().is_empty() && !addr.phone.is_empty() {
+                    self.w(1, "ADDR", "");
+                }
                 self.write_addr(1, addr);
-                self.private(2, addr.private && !addr.get_address_lines().is_empty());
+                let written = !addr.get_address_lines().is_empty() || !addr.phone.is_empty();
+                self.private(2, addr.private && written);
                 if !addr.phone.is_empty() {
                     self.w(1, "PHON", &addr.phone);
                 }

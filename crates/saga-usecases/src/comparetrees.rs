@@ -209,8 +209,8 @@ struct Adding<'a> {
     sources: Option<HashMap<(String, String), Handle>>,
     copied_citations: HashMap<(Handle, bool), Handle>,
     places: HashMap<Handle, Handle>,
-    /// The places created, by the place around them and their name.
-    new_places: HashMap<(Option<Handle>, String), Handle>,
+    /// The places created, by the place around them, their name and whether they are private.
+    new_places: HashMap<(Option<Handle>, String, bool), Handle>,
     media: HashMap<Handle, Media>,
     /// The media of theirs in the user's tree.
     done_media: HashMap<Handle, Handle>,
@@ -462,6 +462,29 @@ impl Adding<'_> {
         Ok(Some(db.add(&mut note, trans, true)?))
     }
 
+    /// The names of the private places around a place of theirs.
+    fn private_around(&self, place: Option<&Place>) -> HashSet<String> {
+        let mut names = HashSet::new();
+        let mut seen = HashSet::new();
+        let outer = |place: &Place| -> Vec<Handle> {
+            let refs = place.placeref_list.iter();
+            refs.filter_map(|r| r.r#ref.clone()).collect()
+        };
+        let mut next = place.map(outer).unwrap_or_default();
+        while let Some(handle) = next.pop() {
+            if !seen.insert(handle.clone()) {
+                continue;
+            }
+            if let Ok(place) = self.theirs.db.get_from_handle::<Place>(&handle) {
+                if place.private && !place.name.value.trim().is_empty() {
+                    names.insert(key(&place.name.value));
+                }
+                next.extend(outer(&place));
+            }
+        }
+        names
+    }
+
     fn place(
         &mut self,
         db: &mut DbGeneric,
@@ -480,8 +503,18 @@ impl Adding<'_> {
                 commune,
             }) => {
                 let mut around = parent.clone();
+                let itself = self.theirs.db.get_from_handle::<Place>(theirs).ok();
+                let hidden = self.private_around(itself.as_ref());
                 for (rank, name) in names.iter().enumerate() {
-                    let at = (around.clone(), key(name));
+                    // A place kept as one text, "Le Port, Atlantis", also names the places around it.
+                    let private = itself.as_ref().is_some_and(|itself| {
+                        let (name, own) = (key(name), key(&itself.name.value));
+                        (itself.private && rank + 1 == names.len())
+                            || hidden
+                                .iter()
+                                .any(|h| name.contains(h.as_str()) && !own.contains(h.as_str()))
+                    });
+                    let at = (around.clone(), key(name), private);
                     if let Some(known) = self.new_places.get(&at) {
                         around = Some(known.clone());
                         continue;
@@ -500,12 +533,12 @@ impl Adding<'_> {
                     };
                     place.place_type = normalizeplaces::place_type(kind, &Default::default());
                     if rank + 1 == names.len()
-                        && let Ok(theirs) = self.theirs.db.get_from_handle::<Place>(theirs)
+                        && let Some(itself) = &itself
                     {
-                        place.lat = theirs.lat;
-                        place.long = theirs.long;
-                        place.private = theirs.private;
+                        place.lat = itself.lat.clone();
+                        place.long = itself.long.clone();
                     }
+                    place.private = private;
                     place.placeref_list = around
                         .iter()
                         .map(|outer| PlaceRef {
