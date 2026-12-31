@@ -17,7 +17,7 @@ Les exemples sont dans [examples/lose-nothing.toml](examples/lose-nothing.toml).
 ## Cas limites
 
 - GEDCOM ne connaît ni le calendrier islamique ni le calendrier persan : une telle date y est écrite en toutes lettres, « (12 Khordad 1230 (Persian)) ». Saga la relit ; un autre logiciel n'y voit qu'un texte.
-- GEDCOM perd aussi la personne principale, les étiquettes, la particule du deuxième nom de famille, « estimé » devant « vers » ou « de … à », et l'année double (1826/7).
+- GEDCOM perd aussi la personne principale, les étiquettes, la particule du deuxième nom de famille, « estimé » devant « vers » ou « de … à », l'année double (1826/7) et le jour où l'année commençait (25 mars).
 - GEDCOM n'a pas de marque « privé » pour le lien vers un événement : c'est l'événement qui devient privé. Les attributs d'une source, d'une citation ou d'un média n'y sont pas écrits du tout, qu'ils soient privés ou non.
 - Au retour d'un GEDCOM, l'adresse d'une personne et une adoption deviennent aussi des événements, et un lieu dont le nom contient une virgule est coupé en deux.
 

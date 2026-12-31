@@ -57,14 +57,14 @@ fn duplicates_found_at_each_threshold() {
         );
         counts.push(pairs.len());
     }
-    assert_eq!(counts, vec![255, 222, 146]);
+    assert_eq!(counts, vec![384, 330, 202]);
     let plain = merge::find_duplicates(&db, 0.25, false, &HashSet::new()).unwrap();
-    assert_eq!(plain.len(), 97);
+    assert_eq!(plain.len(), 121);
     assert!(plain.iter().all(|p| p.why.len() == 5), "no soundex line");
     // The people merged away leave the list (Gramps' `dellist`).
     let gone: HashSet<String> = [counts_first(&db)].into_iter().collect();
     let left = merge::find_duplicates(&db, 0.25, true, &gone).unwrap();
-    assert!(left.len() < 255);
+    assert!(left.len() < 384);
     assert!(
         left.iter()
             .all(|p| !gone.contains(&p.first.handle) && !gone.contains(&p.second.handle))

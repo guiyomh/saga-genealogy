@@ -193,6 +193,7 @@ fn gedcom_gives_everyone_back_but_not_everything() {
     assert_eq!(renamed, expected);
     let expected = [
         "24 April 1826/7 (Julian) -> 24 April 1827 (Julian)",
+        "5 February 1916 (Mar25) -> 5 February 1916",
         "estimated from 1800 to 1805 -> from 1800 to 1805",
         "estimated about 1850 -> about 1850",
     ];
