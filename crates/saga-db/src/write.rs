@@ -214,12 +214,11 @@ impl DbGeneric {
     /// `set_birth_death_index`: the first primary birth and death of the person's events. The reference to an event that is no longer in the tree goes first: the event may have been deleted, here or on another computer, while the person was being edited, and what was typed must still be saved, without a broken link.
     pub fn set_birth_death_index(&self, person: &mut Person) -> Result<(), DbError> {
         let mut kept = Vec::new();
-        for event_ref in std::mem::take(&mut person.event_ref_list) {
-            if self.has_handle(
-                ObjKey::Event,
-                event_ref.r#ref.as_deref().unwrap_or_default(),
-            ) {
-                kept.push(event_ref);
+        for event_ref in &person.event_ref_list {
+            let handle = event_ref.r#ref.as_deref().unwrap_or_default();
+            // A failed reading is an error, not a missing event.
+            if self.storage.has_handle(ObjKey::Event, handle)? {
+                kept.push(event_ref.clone());
             }
         }
         person.event_ref_list = kept;

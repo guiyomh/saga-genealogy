@@ -609,6 +609,18 @@ fn a_public_event_keeps_a_public_place() {
 /// A public hamlet inside a private town of theirs, which Saga keeps as one text: the text names the town, so it is private.
 #[test]
 fn a_text_that_names_a_private_town_is_private() {
+    // The hamlet, the places around it, whether they are private, and what is made.
+    let made = made_from("Le Port", &[("Atlantis", true)]);
+    assert_eq!(made, [("Le Port, Atlantis".to_owned(), true)]);
+    let made = made_from("Port Atlantis", &[("Atlantis", true)]);
+    assert_eq!(made, [("Port Atlantis, Atlantis".to_owned(), true)]);
+    // A private place that the text does not name: the hamlet has two places around it, and is known by the first.
+    let made = made_from("Le Port", &[("Atlantis", false), ("Tlan", true)]);
+    assert_eq!(made, [("Le Port, Atlantis".to_owned(), false)]);
+}
+
+/// The places made in the user's tree from a public place of theirs, inside these ones.
+fn made_from(name: &str, around: &[(&str, bool)]) -> Vec<(String, bool)> {
     let dir = TempDir::new("compare-private-town");
     let mut db = tree(&dir);
     let mut theirs = theirs(&dir);
@@ -616,15 +628,17 @@ fn a_text_that_names_a_private_town_is_private() {
     theirs
         .db
         .with_txn("mark", |db, trans| -> Result<(), saga_db::DbError> {
-            let mut town = Place::new();
-            town.name.value = "Atlantis".to_owned();
-            town.private = true;
             let mut hamlet = Place::new();
-            hamlet.name.value = "Le Port".to_owned();
-            hamlet.placeref_list = vec![PlaceRef {
-                r#ref: Some(db.add(&mut town, trans, true)?),
-                ..PlaceRef::default()
-            }];
+            hamlet.name.value = name.to_owned();
+            for (name, private) in around {
+                let mut town = Place::new();
+                town.name.value = (*name).to_owned();
+                town.private = *private;
+                hamlet.placeref_list.push(PlaceRef {
+                    r#ref: Some(db.add(&mut town, trans, true)?),
+                    ..PlaceRef::default()
+                });
+            }
             let hamlet = db.add(&mut hamlet, trans, true)?;
             for event in &mut events {
                 event.place = hamlet.clone();
@@ -639,11 +653,9 @@ fn a_text_that_names_a_private_town_is_private() {
     add(&mut db, &theirs, &found, &choice, "Paul")
         .unwrap()
         .unwrap();
-    let made: Vec<(String, bool)> = db
-        .iter_objects::<Place>()
+    db.iter_objects::<Place>()
         .map(|p| p.unwrap())
-        .filter(|p| p.name.value.contains("Atlantis") || p.name.value.contains("Le Port"))
+        .filter(|p| p.name.value.contains("Atlantis"))
         .map(|p| (p.name.value, p.private))
-        .collect();
-    assert_eq!(made, [("Le Port, Atlantis".to_owned(), true)]);
+        .collect()
 }

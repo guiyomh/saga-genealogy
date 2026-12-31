@@ -3,9 +3,11 @@
 //! Saga additions (`port/notes.md`, M7, batch 12): the pairs sorted by score, highest first, with a summary of each person, and the "why this pair" panel that shows the two people side by side on what the score compares.
 
 use std::collections::HashSet;
+use std::ops::Range;
 
 use gpui::{
-    Context, EventEmitter, FontWeight, Role, SharedString, Window, div, prelude::*, px, rgb,
+    AnyElement, Context, EventEmitter, FontWeight, Role, ScrollStrategy, SharedString,
+    UniformListScrollHandle, Window, div, prelude::*, px, rgb, uniform_list,
 };
 use saga_model::baseobj::Handle;
 use saga_usecases::merge::{self, DuplicatePair};
@@ -39,6 +41,7 @@ pub struct DupesView {
     pub removed: HashSet<Handle>,
     /// "N people compared in X s".
     pub status: String,
+    scroll: UniformListScrollHandle,
 }
 
 impl EventEmitter<DupesEvent> for DupesView {}
@@ -58,6 +61,7 @@ impl DupesView {
             selected: 0,
             removed: HashSet::new(),
             status: String::new(),
+            scroll: UniformListScrollHandle::new(),
         }
     }
 
@@ -74,6 +78,7 @@ impl DupesView {
         self.pairs = Some(pairs);
         self.selected = 0;
         self.status = status;
+        self.scroll.scroll_to_item(0, ScrollStrategy::Top);
         cx.notify();
     }
 
@@ -172,17 +177,68 @@ impl DupesView {
             )
     }
 
+    /// The pairs in sight: a search can find thousands of them.
+    fn render_pair_rows(&self, range: Range<usize>, cx: &mut Context<Self>) -> Vec<AnyElement> {
+        let pairs = self.pairs.as_deref().unwrap_or_default();
+        let shown = pairs.iter().enumerate().take(range.end).skip(range.start);
+        shown
+            .map(|(i, pair)| self.render_pair(i, pair, cx))
+            .collect()
+    }
+
+    fn render_pair(&self, i: usize, pair: &DuplicatePair, cx: &mut Context<Self>) -> AnyElement {
+        let selected = i == self.selected;
+        div()
+            .id(SharedString::from(format!("dupes-pair-{i}")))
+            .role(Role::ListItem)
+            .aria_label(format!("{} – {}", pair.first.name, pair.second.name))
+            .flex()
+            .items_center()
+            .gap_4()
+            .px_4()
+            .py_3()
+            .border_b_1()
+            .border_color(rgb(colors::RULE))
+            .cursor_pointer()
+            .when(selected, |d| d.bg(rgb(theme::ACCENT_TINT)))
+            .when(!selected, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
+            .on_click(cx.listener(move |this, _, _, cx| {
+                this.selected = i;
+                cx.notify();
+            }))
+            .child(
+                div()
+                    .w(px(56.))
+                    .flex_none()
+                    .font_family(fonts::TITLE)
+                    .text_size(px(18.))
+                    .font_weight(FontWeight::SEMIBOLD)
+                    .text_color(rgb(theme::ACCENT))
+                    .child(pair.rating()),
+            )
+            .child(Self::render_person(&pair.first))
+            .child(Self::render_person(&pair.second))
+            .child(
+                crate::ui::form::link(format!("dupes-compare-{i}"), tr("Compare and merge…"))
+                    .debug_selector(move || format!("dupes-compare-{i}"))
+                    .on_click(cx.listener(move |this, _, _, cx| {
+                        this.selected = i;
+                        cx.emit(DupesEvent::Compare(i));
+                    })),
+            )
+            .into_any_element()
+    }
+
     fn render_pairs(&self, pairs: &[DuplicatePair], cx: &mut Context<Self>) -> impl IntoElement {
-        let mut list = div()
+        let list = div()
             .id("dupes-pairs")
             .role(Role::List)
             .flex_1()
             .min_h_0()
-            .overflow_y_scroll()
             .flex()
             .flex_col();
-        if pairs.is_empty() {
-            list = list.child(
+        let list = if pairs.is_empty() {
+            list.child(
                 div()
                     .p_6()
                     .flex()
@@ -198,54 +254,15 @@ impl DupesView {
                             .text_color(rgb(theme::MUTED))
                             .child(tr("No potential duplicate people were found")),
                     ),
-            );
-        }
-        for (i, pair) in pairs.iter().enumerate() {
-            let selected = i == self.selected;
-            list = list.child(
-                div()
-                    .id(SharedString::from(format!("dupes-pair-{i}")))
-                    .role(Role::ListItem)
-                    .aria_label(format!("{} – {}", pair.first.name, pair.second.name))
-                    .flex()
-                    .items_center()
-                    .gap_4()
-                    .px_4()
-                    .py_3()
-                    .border_b_1()
-                    .border_color(rgb(colors::RULE))
-                    .cursor_pointer()
-                    .when(selected, |d| d.bg(rgb(theme::ACCENT_TINT)))
-                    .when(!selected, |d| d.hover(|d| d.bg(rgb(theme::HOVER))))
-                    .on_click(cx.listener(move |this, _, _, cx| {
-                        this.selected = i;
-                        cx.notify();
-                    }))
-                    .child(
-                        div()
-                            .w(px(56.))
-                            .flex_none()
-                            .font_family(fonts::TITLE)
-                            .text_size(px(18.))
-                            .font_weight(FontWeight::SEMIBOLD)
-                            .text_color(rgb(theme::ACCENT))
-                            .child(pair.rating()),
-                    )
-                    .child(Self::render_person(&pair.first))
-                    .child(Self::render_person(&pair.second))
-                    .child(
-                        crate::ui::form::link(
-                            format!("dupes-compare-{i}"),
-                            tr("Compare and merge…"),
-                        )
-                        .debug_selector(move || format!("dupes-compare-{i}"))
-                        .on_click(cx.listener(move |this, _, _, cx| {
-                            this.selected = i;
-                            cx.emit(DupesEvent::Compare(i));
-                        })),
-                    ),
-            );
-        }
+            )
+        } else {
+            let rows = cx.processor(|this, range, _window, cx| this.render_pair_rows(range, cx));
+            list.child(
+                uniform_list("dupes-rows", pairs.len(), rows)
+                    .track_scroll(&self.scroll)
+                    .flex_1(),
+            )
+        };
         div()
             .flex_1()
             .min_w_0()
@@ -376,7 +393,6 @@ impl DupesView {
 
 impl Render for DupesView {
     fn render(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> impl IntoElement {
-        let pairs = self.pairs.clone();
         let header = div()
             .flex()
             .flex_col()
@@ -416,7 +432,7 @@ impl Render for DupesView {
                 )
             });
         let mut body = div().flex_1().min_h_0().flex().gap_5();
-        if let Some(pairs) = &pairs {
+        if let Some(pairs) = &self.pairs {
             body = body.child(self.render_pairs(pairs, cx));
             if let Some(pair) = pairs.get(self.selected) {
                 body = body.child(self.render_why(pair, cx));

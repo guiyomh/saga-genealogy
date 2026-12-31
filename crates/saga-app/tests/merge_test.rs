@@ -75,7 +75,10 @@ async fn find_compare_and_merge(cx: &mut TestAppContext) {
         let pairs = d.pairs.as_ref().unwrap();
         (pairs.len(), pairs[0].clone())
     });
-    assert!(count > 0);
+    // The rows out of sight are not drawn: a large tree gives thousands of pairs.
+    assert!(count > 100, "{count}");
+    assert!(cx.debug_bounds("dupes-compare-0").is_some());
+    assert!(cx.debug_bounds("dupes-compare-100").is_none());
     click(&mut cx, "dupes-compare-0");
     let dialog = workspace.read_with(&cx, |ws, _| ws.merge_dialog().cloned().expect("D11"));
     assert!(dialog.read_with(&cx, |d, _| d.pair.as_ref().map(|p| p.total)) == Some(count));

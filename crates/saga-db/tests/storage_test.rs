@@ -479,3 +479,36 @@ fn person_list_reads_its_covering_index() {
         "SCAN person USING COVERING INDEX person_list"
     );
 }
+
+/// The references to the events no longer in the tree leave a person; an event that cannot be read is an error, and the person keeps them all.
+#[test]
+fn a_failed_reading_is_not_a_missing_event() {
+    let dir = std::env::temp_dir().join(format!("saga-failed-reading-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let path = dir.join("tree.saga");
+    let _ = std::fs::remove_file(&path);
+    let mut db = DbGeneric::create(&path, "Events").unwrap();
+    let mut person = Person::default();
+    let kept = db
+        .with_txn("add", |db, trans| {
+            db.add(&mut saga_model::event::Event::default(), trans, true)
+        })
+        .unwrap();
+    for handle in [kept.as_str(), "deleted"] {
+        person.event_ref_list.push(saga_model::eventref::EventRef {
+            r#ref: Some(handle.to_owned()),
+            ..Default::default()
+        });
+    }
+    let mut saved = person.clone();
+    db.set_birth_death_index(&mut saved).unwrap();
+    assert_eq!(saved.event_ref_list.len(), 1);
+    rusqlite::Connection::open(&path)
+        .unwrap()
+        .execute("ALTER TABLE event RENAME TO elsewhere", [])
+        .unwrap();
+    assert!(db.set_birth_death_index(&mut person).is_err());
+    assert_eq!(person.event_ref_list.len(), 2);
+    drop(db);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

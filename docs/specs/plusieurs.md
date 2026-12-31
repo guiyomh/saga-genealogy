@@ -20,6 +20,7 @@ Les exemples sont dans [examples/together.toml](examples/together.toml). En chan
 
 - Quand le changement de l'autre est déjà arrivé sur mon ordinateur, supprimer la personne est accepté, sans dire qu'elle vient de changer.
 - La même note ajoutée par les deux est là deux fois.
+- À plusieurs, une réparation qui a retiré un lien déjà cassé ne peut pas être annulée : Saga refuse, parce que ce lien ne mène plus à rien. La copie de l'arbre faite avant la réparation reste.
 
 ## Critères de réussite
 

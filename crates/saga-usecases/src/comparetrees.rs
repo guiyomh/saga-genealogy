@@ -264,6 +264,12 @@ fn own_name(name: &Name, surnames: Surnames) -> Name {
     name
 }
 
+/// The names in the text of a place, "Le Port, Atlantis".
+fn parts(text: &str) -> Vec<String> {
+    let names = text.split(',').map(key);
+    names.filter(|name| !name.is_empty()).collect()
+}
+
 impl Adding<'_> {
     fn wants(&self, owner: &Handle, part: &Part) -> bool {
         self.choice.rows.contains(&(owner.clone(), part.clone()))
@@ -476,8 +482,9 @@ impl Adding<'_> {
                 continue;
             }
             if let Ok(place) = self.theirs.db.get_from_handle::<Place>(&handle) {
-                if place.private && !place.name.value.trim().is_empty() {
-                    names.insert(key(&place.name.value));
+                if place.private {
+                    let all = std::iter::once(&place.name).chain(&place.alt_names);
+                    names.extend(all.flat_map(|name| parts(&name.value)));
                 }
                 next.extend(outer(&place));
             }
@@ -507,12 +514,17 @@ impl Adding<'_> {
                 let hidden = self.private_around(itself.as_ref());
                 for (rank, name) in names.iter().enumerate() {
                     // A place kept as one text, "Le Port, Atlantis", also names the places around it.
+                    let last = rank + 1 == names.len();
                     let private = itself.as_ref().is_some_and(|itself| {
-                        let (name, own) = (key(name), key(&itself.name.value));
-                        (itself.private && rank + 1 == names.len())
-                            || hidden
-                                .iter()
-                                .any(|h| name.contains(h.as_str()) && !own.contains(h.as_str()))
+                        let mut named = parts(name);
+                        if last {
+                            for own in parts(&itself.name.value) {
+                                if let Some(at) = named.iter().position(|part| *part == own) {
+                                    named.remove(at);
+                                }
+                            }
+                        }
+                        (itself.private && last) || named.iter().any(|part| hidden.contains(part))
                     });
                     let at = (around.clone(), key(name), private);
                     if let Some(known) = self.new_places.get(&at) {
@@ -532,9 +544,7 @@ impl Adding<'_> {
                         ..PlaceName::new()
                     };
                     place.place_type = normalizeplaces::place_type(kind, &Default::default());
-                    if rank + 1 == names.len()
-                        && let Some(itself) = &itself
-                    {
+                    if last && let Some(itself) = &itself {
                         place.lat = itself.lat.clone();
                         place.long = itself.long.clone();
                     }
