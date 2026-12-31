@@ -1,6 +1,6 @@
 # Saga Genealogy
 
-Saga ports Gramps 6.0.8 to Rust, 1:1, and gives it a new user interface. The Gramps Python code in `upstream/gramps/` is the specification: when in doubt about a behaviour, the answer is in Gramps, except in the parts the user has decided to detach from it (`port/notes.md`).
+Saga is a genealogy program written in Rust. Its core was ported from Gramps 6.0.8; since 2026-12-31 it no longer follows Gramps, by decision of the user. When in doubt about a behaviour, the user decides, not Gramps: `.claude/rules/porting.md` says where to look first.
 
 The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `porting.md`, `ledger.md`, `rust.md`, `data.md`, `writing.md` and `subagents.md`. They apply to humans and agents alike. Claude Code loads `.claude/rules/` directly; the includes below load them for agents that read `AGENTS.md`.
 
@@ -24,11 +24,11 @@ Every feature, change of behaviour or bug fix follows the `production-flow` skil
 | `README.md`, `docs/guide/` | What the users of Saga read, in English and in French |
 | `CONTRIBUTING.md` | How to build Saga and take part |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
-| `upstream/` | Gramps 6.0.8, the specification. Read only; recreate with `just fetch-upstream` |
+| `upstream/` | Gramps 6.0.8, where the core comes from; the tests read its example files. Read only; recreate with `just fetch-upstream` |
 | `docs/specs/` | One specification per screen or feature, kept up to date with what Saga does and approved by the user before its code (in French) |
 | `port/upstream.md` | The pinned Gramps version and commit |
-| `port/ledger.md`, `port/ledger/units/` | The ledger: one line per Gramps unit, with milestone, status, deviations and proof |
-| `port/notes.md` | Decisions, pitfalls and every deviation from Gramps, by milestone |
+| `port/ledger.md`, `port/ledger/units/` | The record of the port, closed: one line per Gramps unit, with what became of it and the test that proves it |
+| `port/notes.md` | Decisions and pitfalls, by milestone |
 | `port/plans/` | The work plan of each stage |
 | `crates/` | The Rust crates |
 | `private/` | Real family trees, for local testing only. Ignored by git |

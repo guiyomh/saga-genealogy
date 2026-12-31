@@ -12,7 +12,7 @@ One main agent keeps the request from beginning to end, tests and code included.
 - **Short path**, steps 3 to 7: a bug whose right behaviour is known, even when it touches the data of a tree, or a small change to something that exists. Say in one line what you take the request to mean, and start.
 - **Full path**, steps 1 to 7: a new feature, a new screen or one arranged differently, a change to what is written in a tree or to a file format, or a request that can be read in several ways.
 
-When in doubt, or when a short path turns out larger than it looked, take the full path and tell the user. A Gramps unit follows the `port-unit` skill for steps 1 to 4, then steps 5 to 7 here.
+When in doubt, or when a short path turns out larger than it looked, take the full path and tell the user.
 
 For a contributor other than the maintainer, the issue replaces the specification in every step below, and the maintainer's agreement on the issue replaces the approval. If they change a feature that has a specification, the maintainer updates it.
 

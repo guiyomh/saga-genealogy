@@ -1,13 +1,15 @@
 # Port ledger
 
-The ledger is the only source of truth for the progress of the port of Gramps 6.0.8 (see `port/upstream.md`). It has two parts: the Work table below, for decisions and milestones, and one line per Gramps unit in `port/ledger/units/<zone>.md`.
+**Closed on 2026-12-31**: Saga no longer follows Gramps, by decision of the user (`port/notes.md`, M9), and no unit is left to port.
+
+The ledger is the record of the port of Gramps 6.0.8 (see `port/upstream.md`). It has two parts: the Work table below, for decisions and milestones, and one line per Gramps unit in `port/ledger/units/<zone>.md`.
 
 ## Status legend
 
 | Status | Meaning |
 |---|---|
 | `todo` | Not started. |
-| `partial` | Some of the unit is ported; the deviations column says what is missing. |
+| `partial` | Some of the unit is ported; the deviations column says what is missing, which is not to be ported. |
 | `ported` | Fully ported, but its Gramps test cases are not all ported and passing yet. |
 | `verified` | Ported, and the test in the proof column exists and passes. Only this status counts as done. |
 | `removed` | Deliberately not ported, by a decision of the user recorded in `port/notes.md`. |
@@ -35,7 +37,7 @@ A unit is one Gramps Python module or one coherent Gramps folder, identified by 
 
 | Item | Milestone | Status | Notes |
 |---|---|---|---|
-| Gramps is the functional reference, ported 1:1 to Rust; the user interface is new, inspired by the usability of Heredis without its code or look | M1 | decided | `port/notes.md`, Framing decisions |
+| Gramps is the functional reference, ported 1:1 to Rust; the user interface is new, inspired by the usability of Heredis without its code or look | M1 | decided | `port/notes.md`, Framing decisions; ended on 2026-12-31 (M9) |
 | Pinned upstream: Gramps 6.0.8, tag `v6.0.8`, Gramps XML 1.7.2 | M1 | decided | `port/upstream.md` |
 | License: AGPL v3, Gramps parts taken under GPL v3 (GPL v2 or later) and combined under section 13 | M1 | decided | `LICENSE`, `NOTICE` |
 | Core crates depend on no user interface; the web version comes later, its form (server or WebAssembly) is open | M1 | decided | `port/notes.md`, Framing decisions |

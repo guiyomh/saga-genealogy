@@ -76,6 +76,8 @@ The crate `saga-net` has `WikidataLookup`, `recordimage`'s `fetch` and the downl
 
 ## Leaving Gramps
 
+**Superseded on 2026-12-31**: the user decided that Saga as a whole no longer follows Gramps, not one part at a time (`port/notes.md`, M9; `.claude/rules/porting.md`). What follows is kept for its reasons.
+
 The user's direction (2026-12-23): Saga will differ from Gramps, soon, and must not keep Gramps' errors for the sake of fidelity. Gramps is the starting point and the safety net, not the goal.
 
 Until the port of a part is done, 1:1 stays the method: it says when the part is complete and catches Saga's own mistakes. After that, the part can be **detached**, by a decision of the user:
