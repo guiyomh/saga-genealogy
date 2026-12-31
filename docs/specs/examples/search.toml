@@ -1,0 +1,330 @@
+# What does Saga find when someone searches the tree? The examples of docs/specs/rechercher.md, which crates/saga-app/tests/search_examples_test.rs reads.
+# The people below are invented, and every example searches among them. 'finds' is all that the search gives, in the order of the screen: people, families, events, places, sources, notes. After a person, in brackets, the event that explains why they are found. In the tree, a place is written alone (Laon); the screen adds the larger one (Laon, Aisne). To change an expected answer is to ask Saga to change.
+
+[[person]]
+name = "Lefèvre, Jean"
+id = "I0001"
+birth = "12 March 1850, Laon < Aisne"
+occupation = "1880, Épernay < Marne"
+occupation_note = "Works at the château"
+death = "3 May 1911, Soissons < Aisne"
+death_source = "Parish of Soissons"
+spouse = "Durand, Zoé"
+marriage = "4 June 1875, Reims < Marne"
+children = ["Lefèvre, Paul", "Lefèvre, Marie-Anne"]
+
+[[person]]
+name = "Durand, Zoé"
+id = "I0002"
+sex = "woman"
+birth = "about 1855, Reims < Marne"
+
+[[person]]
+name = "Lefèvre, Paul"
+id = "I0003"
+birth = "7 July 1876, Laon < Aisne"
+note = "Left for Laon in 1899"
+
+[[person]]
+name = "Lefèvre, Marie-Anne"
+id = "I0004"
+sex = "woman"
+other_name = "Febvre, Marie"
+birth = "between 1878 and 1880"
+
+[[person]]
+name = "Œuvrard, Léonie"
+id = "I0005"
+sex = "woman"
+birth = "1861, Saint-Quentin < Aisne"
+
+[[person]]
+name = "Jeanson, Luc"
+id = "I0010"
+
+[[search]]
+name = "A name, in any case"
+text = "LEFÈVRE"
+finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul", "family Lefèvre, Jean + Durand, Zoé", "event Birth: 12 March 1850, Laon", "event Birth: 7 July 1876, Laon", "event Birth: between 1878 and 1880", "event Death: 3 May 1911, Soissons", "event Marriage: 4 June 1875, Reims", "event Occupation: 1880, Épernay [Note: Works at the château]"]
+
+[[search]]
+name = "Without its accents"
+text = "lefevre"
+finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul", "family Lefèvre, Jean + Durand, Zoé", "event Birth: 12 March 1850, Laon", "event Birth: 7 July 1876, Laon", "event Birth: between 1878 and 1880", "event Death: 3 May 1911, Soissons", "event Marriage: 4 June 1875, Reims", "event Occupation: 1880, Épernay [Note: Works at the château]"]
+
+[[search]]
+name = "The words in any order"
+text = "jean lefevre"
+finds = ["person Lefèvre, Jean", "family Lefèvre, Jean + Durand, Zoé", "event Birth: 12 March 1850, Laon", "event Death: 3 May 1911, Soissons", "event Marriage: 4 June 1875, Reims", "event Occupation: 1880, Épernay [Note: Works at the château]"]
+
+[[search]]
+name = "A part of a word"
+text = "fevr"
+finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul", "family Lefèvre, Jean + Durand, Zoé", "event Birth: 12 March 1850, Laon", "event Birth: 7 July 1876, Laon", "event Birth: between 1878 and 1880", "event Death: 3 May 1911, Soissons", "event Marriage: 4 June 1875, Reims", "event Occupation: 1880, Épernay [Note: Works at the château]"]
+
+[[search]]
+name = "A letter that stands for two"
+text = "oeuvrard"
+finds = ["person Œuvrard, Léonie", "event Birth: 1861, Saint-Quentin"]
+
+[[search]]
+name = "A name with a hyphen"
+text = "marie-anne"
+finds = ["person Lefèvre, Marie-Anne", "event Birth: between 1878 and 1880"]
+
+[[search]]
+name = "The same without the hyphen"
+text = "marie anne"
+finds = ["person Lefèvre, Marie-Anne", "event Birth: between 1878 and 1880"]
+
+[[search]]
+name = "Another name of someone"
+text = "febvre"
+finds = ["person Lefèvre, Marie-Anne"]
+
+[[search]]
+name = "A place"
+text = "laon"
+finds = ["person Lefèvre, Jean [Birth, Laon, Aisne, 1850]", "person Lefèvre, Paul [Birth, Laon, Aisne, 1876]", "event Birth: 12 March 1850, Laon", "event Birth: 7 July 1876, Laon", "place Laon", "note Left for Laon in 1899"]
+
+[[search]]
+name = "A larger place holds the smaller ones"
+text = "aisne"
+finds = ["person Lefèvre, Jean [Birth, Laon, Aisne, 1850]", "person Lefèvre, Paul [Birth, Laon, Aisne, 1876]", "person Œuvrard, Léonie [Birth, Saint-Quentin, Aisne, 1861]", "event Birth: 12 March 1850, Laon", "event Birth: 1861, Saint-Quentin", "event Birth: 7 July 1876, Laon", "event Death: 3 May 1911, Soissons", "place Aisne", "place Laon", "place Saint-Quentin", "place Soissons"]
+
+[[search]]
+name = "A name and a place"
+text = "lefevre laon"
+finds = ["person Lefèvre, Jean [Birth, Laon, Aisne, 1850]", "person Lefèvre, Paul [Birth, Laon, Aisne, 1876]", "event Birth: 12 March 1850, Laon", "event Birth: 7 July 1876, Laon"]
+
+[[search]]
+name = "A name and a year"
+text = "lefevre 1911"
+finds = ["person Lefèvre, Jean [Death, Soissons, Aisne, 1911]", "event Death: 3 May 1911, Soissons"]
+
+[[search]]
+name = "The start of a word: every year of the 1870s"
+text = "187*"
+finds = ["person Lefèvre, Marie-Anne [Birth, 1878 / 1880]", "person Lefèvre, Paul [Birth, Laon, Aisne, 1876]", "family Lefèvre, Jean + Durand, Zoé", "event Birth: 7 July 1876, Laon", "event Birth: between 1878 and 1880", "event Marriage: 4 June 1875, Reims"]
+
+[[search]]
+name = "A star after letters"
+text = "so*"
+finds = ["person Lefèvre, Jean [Death, Soissons, Aisne, 1911]", "event Death: 3 May 1911, Soissons", "place Soissons", "source Parish of Soissons"]
+
+[[search]]
+name = "A star alone is every word"
+text = "jeanson *"
+finds = ["person Jeanson, Luc"]
+
+[[search]]
+name = "A star inside a word is only a star"
+text = "le*vre"
+finds = []
+
+[[search]]
+name = "A kind of event"
+text = "death"
+finds = ["person Lefèvre, Jean [Death, Soissons, Aisne, 1911]", "event Death: 3 May 1911, Soissons"]
+
+[[search]]
+name = "A number of someone"
+text = "I0001"
+finds = ["person Lefèvre, Jean"]
+
+[[search]]
+name = "The same number in small letters"
+text = "i0001"
+finds = ["person Lefèvre, Jean"]
+
+[[search]]
+name = "The start of a number"
+text = "I000"
+finds = ["person Durand, Zoé", "person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul", "person Œuvrard, Léonie"]
+
+[[search]]
+name = "The words of a note"
+text = "château"
+finds = ["note Works at the château"]
+
+[[search]]
+name = "The title of a source"
+text = "parish"
+finds = ["source Parish of Soissons"]
+
+[[search]]
+name = "Known, left as is: the sign of an uncertain date is not a word"
+text = "about"
+finds = []
+
+[[search]]
+name = "Known, left as is: only the year of a date is searched"
+text = "12 march"
+finds = []
+
+[[search]]
+name = "Known, left as is: the words of two events of one person"
+text = "lefevre laon 1911"
+finds = ["person Lefèvre, Jean [Birth, Laon, Aisne, 1850]"]
+
+[[search]]
+name = "Something that nobody has"
+text = "lefevre paris"
+finds = []
+
+[[search]]
+name = "Nothing"
+text = "  "
+finds = []
+
+[[search]]
+name = "Without the box, a misspelt name is not found"
+text = "lefebvre"
+finds = []
+
+[[search]]
+name = "Sounds like: the other spellings of a name"
+text = "lefebvre"
+sounds_like = true
+finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul"]
+
+[[search]]
+name = "Sounds like: the first letter must be the same"
+text = "refevre"
+sounds_like = true
+finds = []
+
+[[search]]
+name = "Sounds like: a first name"
+text = "zoey"
+sounds_like = true
+finds = ["person Durand, Zoé"]
+
+[[search]]
+name = "Sounds like is only for the names of people: Laon is not found, but Léonie is"
+text = "lan"
+sounds_like = true
+finds = ["person Œuvrard, Léonie"]
+
+[[search]]
+name = "Sounds like, with a year"
+text = "lefebvre 1876"
+sounds_like = true
+finds = ["person Lefèvre, Paul [Birth, Laon, Aisne, 1876]"]
+
+[[search]]
+name = "Sounds like, with an accent"
+text = "lefébvre"
+sounds_like = true
+finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul"]
+
+# The rules of the search screen: only the people that every rule keeps are found.
+
+[[search]]
+name = "Name contains"
+rules = [["Name contains", "lefèvre"]]
+finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul"]
+
+[[search]]
+name = "Known, left as is: a rule needs the accents"
+rules = [["Name contains", "lefevre"]]
+finds = []
+
+[[search]]
+name = "Known, left as is: a rule looks in the first name or in the surname, not in both"
+rules = [["Name contains", "Jean Lefèvre"]]
+finds = []
+
+[[search]]
+name = "Name contains: another name of someone"
+rules = [["Name contains", "Febvre"]]
+finds = ["person Lefèvre, Marie-Anne"]
+
+[[search]]
+name = "An event at a place"
+rules = [["An event at", "laon"]]
+finds = ["person Lefèvre, Jean", "person Lefèvre, Paul"]
+
+[[search]]
+name = "An event at a larger place"
+rules = [["An event at", "Aisne"]]
+finds = ["person Lefèvre, Jean", "person Lefèvre, Paul", "person Œuvrard, Léonie"]
+
+[[search]]
+name = "Known, left as is: a rule does not see the weddings: Jean married at Reims, where only Zoé was born"
+rules = [["An event at", "Reims"]]
+finds = ["person Durand, Zoé"]
+
+[[search]]
+name = "Known, left as is: a rule on a place needs them too"
+rules = [["An event at", "epernay"]]
+finds = []
+
+[[search]]
+name = "Dates"
+rules = [["Date between", "1870", "1879"]]
+finds = ["person Durand, Zoé", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul"]
+
+[[search]]
+name = "Dates, the last year first"
+rules = [["Date between", "1879", "1870"]]
+finds = ["person Durand, Zoé", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul"]
+
+[[search]]
+name = "Dates: an uncertain date counts when it may be in them"
+rules = [["Date between", "1857", "1860"]]
+finds = ["person Durand, Zoé"]
+
+[[search]]
+name = "Known, left as is: the same for the year of the wedding, but 'about 1855' counts for 1875"
+rules = [["Date between", "1875", "1875"]]
+finds = ["person Durand, Zoé"]
+
+[[search]]
+name = "A place and dates may be those of two events"
+rules = [["An event at", "Laon"], ["Date between", "1911", "1911"]]
+finds = ["person Lefèvre, Jean"]
+
+[[search]]
+name = "A rule and words"
+text = "1876"
+rules = [["Name contains", "Lefèvre"]]
+finds = ["person Lefèvre, Paul [Birth, Laon, Aisne, 1876]", "event Birth: 7 July 1876, Laon"]
+
+[[search]]
+name = "Known, left as is: a rule keeps only people: the families and the events come even so"
+text = "lefevre"
+rules = [["Name contains", "Durand"]]
+finds = ["family Lefèvre, Jean + Durand, Zoé", "event Birth: 12 March 1850, Laon", "event Birth: 7 July 1876, Laon", "event Birth: between 1878 and 1880", "event Death: 3 May 1911, Soissons", "event Marriage: 4 June 1875, Reims", "event Occupation: 1880, Épernay [Note: Works at the château]"]
+
+# The box above the list of the people looks in their names and their numbers.
+
+[[list]]
+name = "The list of the people: words in any order"
+text = "paul lefevre"
+finds = ["Lefèvre, Paul"]
+
+[[list]]
+name = "The list of the people: a number"
+text = "i0010"
+finds = ["Jeanson, Luc"]
+
+[[list]]
+name = "Known, left as is: the list of the people does not look in the other names"
+text = "febvre"
+finds = []
+
+[[list]]
+name = "The list of the people: a place"
+text = "laon"
+finds = []
+
+[[list]]
+name = "The list of the people: a star"
+text = "lef*"
+finds = []
+
+[[list]]
+name = "The list of the people: nothing typed"
+text = ""
+finds = ["Durand, Zoé", "Jeanson, Luc", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie"]

@@ -1,0 +1,457 @@
+# What do the filters keep? The examples of docs/specs/filtrer.md, which crates/saga-app/tests/filter_examples_test.rs reads.
+# The records below are invented, and every example filters them. 'shows' and 'keeps' are all that stays, sorted, but for the places as a tree, which keep the order of the screen. To change an expected answer is to ask Saga to change.
+
+[[person]]
+name = "Martin, Adam"
+birth = "1790, Laon < Aisne"
+spouse = "Petit, Eve"
+children = ["Martin, Paul", "Martin, Louise"]
+
+[[person]]
+name = "Martin, Paul"
+birth = "3 May 1820, Laon < Aisne"
+birth_source = "Parish of Laon"
+spouse = ["Durand, Rose", "Blanc, Anne"]
+
+[[person]]
+name = "Durand, Rose"
+sex = "woman"
+parents = "Durand, Luc + Morel, Irma"
+
+[[person]]
+name = "Martin, Jean"
+parents = "Martin, Paul + Durand, Rose"
+birth = "12 March 1850, Épernay < Marne"
+occupation = "1880"
+death = "1911, Laon < Aisne"
+spouse = "Roux, Zoé"
+marriage = "4 June 1875, Laon < Aisne"
+children = "Martin, Alice"
+
+# Jean's half-brother, and his cousin.
+[[person]]
+name = "Martin, Marc"
+parents = "Martin, Paul + Blanc, Anne"
+
+[[person]]
+name = "Noël, Hugo"
+parents = "Noël, Karl + Martin, Louise"
+
+[[place]]
+name = "Thiérache"
+id = "P0001"
+
+[[place]]
+name = "Vervins"
+within = "Thiérache"
+type = "Town"
+coordinates = ["49.835", "3.906"]
+code = "02140"
+
+[[place]]
+name = "Reims, Marne, France"
+
+[[repository]]
+name = "Archives of the Aisne"
+type = "Archive"
+
+[[source]]
+title = "Census of Laon"
+author = "The town"
+page = "sheet 12"
+tag = "To check"
+
+[[source]]
+title = "Memories of Rose"
+author = "Léonie Martin"
+
+[[note]]
+text = "Read again the act"
+type = "Research"
+tag = "To check"
+
+[[note]]
+text = "Jean, son of Paul"
+type = "Transcript"
+
+[[note]]
+text = "He left for Épernay"
+type = "General"
+
+[[media]]
+title = "Jean in uniform"
+path = "/not/there/jean.jpg"
+type = "image/jpeg"
+date = "1870"
+of = "Martin, Jean"
+tag = "To check"
+
+[[media]]
+title = "The family book"
+path = "/not/there/book.pdf"
+type = "application/pdf"
+
+[[media]]
+title = "Rose on the web"
+path = "https://example.org/rose.jpg"
+type = "image/jpeg"
+of = "Durand, Rose"
+
+# The lists. "filter" is the button above the list, "text" what is typed beside it, and "rules" the fields of "+ Rule".
+
+[[list]]
+name = "Births"
+screen = "events"
+filter = "Births"
+shows = ["Birth: 12 March 1850, Épernay", "Birth: 1790, Laon", "Birth: 3 May 1820, Laon"]
+
+[[list]]
+name = "Marriages"
+screen = "events"
+filter = "Marriages"
+shows = ["Marriage: 4 June 1875, Laon"]
+
+[[list]]
+name = "Deaths"
+screen = "events"
+filter = "Deaths"
+shows = ["Death: 1911, Laon"]
+
+[[list]]
+name = "Events without a source"
+screen = "events"
+filter = "Without source"
+shows = ["Birth: 12 March 1850, Épernay", "Birth: 1790, Laon", "Death: 1911, Laon", "Marriage: 4 June 1875, Laon", "Occupation: 1880"]
+
+[[list]]
+name = "Words in any order, in any column, without the accents"
+screen = "events"
+text = "jean epernay"
+shows = ["Birth: 12 March 1850, Épernay"]
+
+[[list]]
+name = "A button and words"
+screen = "events"
+filter = "Births"
+text = "laon"
+shows = ["Birth: 1790, Laon", "Birth: 3 May 1820, Laon"]
+
+[[list]]
+name = "A day and a month, as the list shows them"
+screen = "events"
+text = "1850-03-12"
+shows = ["Birth: 12 March 1850, Épernay"]
+
+[[list]]
+name = "A star is only a star, unlike in the search"
+screen = "events"
+text = "lao*"
+shows = []
+
+[[list]]
+name = "A rule on the kind and one on the place"
+screen = "events"
+rules = { "Type" = "Birth", "Place" = "Laon" }
+shows = ["Birth: 1790, Laon", "Birth: 3 May 1820, Laon"]
+
+[[list]]
+name = "A rule on a larger place"
+screen = "events"
+rules = { "Place" = "Aisne" }
+shows = ["Birth: 1790, Laon", "Birth: 3 May 1820, Laon", "Death: 1911, Laon", "Marriage: 4 June 1875, Laon"]
+
+[[list]]
+name = "A rule on the people"
+screen = "events"
+rules = { "Participants" = "Martin, Jean" }
+shows = ["Birth: 12 March 1850, Épernay", "Death: 1911, Laon", "Marriage: 4 June 1875, Laon", "Occupation: 1880"]
+
+[[list]]
+name = "Events: a rule on dates"
+screen = "events"
+rules = { "Date" = "between 1850 and 1880" }
+shows = ["Birth: 12 March 1850, Épernay", "Marriage: 4 June 1875, Laon", "Occupation: 1880"]
+
+[[list]]
+name = "Events: a rule on a year"
+screen = "events"
+rules = { "Date" = "1850" }
+shows = ["Birth: 12 March 1850, Épernay"]
+
+[[list]]
+name = "Known, left as is: a rule needs the accents, though the words typed do not"
+screen = "events"
+rules = { "Place" = "epernay" }
+shows = []
+
+[[list]]
+name = "Known, left as is: a rule on a kind that does not exist keeps nothing, without saying why"
+screen = "events"
+rules = { "Type" = "Bith" }
+shows = []
+
+[[list]]
+name = "Places written on one line"
+screen = "places"
+filter = "To tidy"
+shows = ["Reims, Marne, France"]
+
+[[list]]
+name = "Places that nothing uses"
+screen = "places"
+filter = "Unused"
+shows = ["Reims, Marne, France", "Vervins"]
+
+[[list]]
+name = "Places without coordinates"
+screen = "places"
+filter = "Without coordinates"
+shows = ["Aisne", "Laon", "Marne", "Reims, Marne, France", "Thiérache", "Épernay"]
+
+[[list]]
+name = "A name without its accents"
+screen = "places"
+text = "epernay"
+shows = ["Épernay"]
+
+[[list]]
+name = "A larger place holds the smaller ones"
+screen = "places"
+text = "aisne"
+shows = ["Aisne", "Laon"]
+
+[[list]]
+name = "A rule on the kind of place"
+screen = "places"
+rules = { "Type" = "Town" }
+shows = ["Vervins"]
+
+[[list]]
+name = "A rule on the name"
+screen = "places"
+rules = { "Name" = "laon" }
+shows = ["Laon"]
+
+[[list]]
+name = "A rule on the code"
+screen = "places"
+rules = { "Code" = "02" }
+shows = ["Vervins"]
+
+[[list]]
+name = "Known, left as is: the rule on what a place is in does not understand its name"
+screen = "places"
+rules = { "Enclosed By" = "Thiérache" }
+shows = []
+
+[[list]]
+name = "It wants the number of the place"
+screen = "places"
+rules = { "Enclosed By" = "P0001" }
+shows = ["Vervins"]
+
+[[list]]
+name = "As a tree, a place found comes with the larger one"
+screen = "places as a tree"
+text = "laon"
+shows = ["Aisne", "Laon"]
+
+[[list]]
+name = "Sources that nothing cites"
+screen = "sources"
+filter = "Without citation"
+shows = ["Memories of Rose"]
+
+[[list]]
+name = "The words of a title"
+screen = "sources"
+text = "laon census"
+shows = ["Census of Laon"]
+
+[[list]]
+name = "The author"
+screen = "sources"
+text = "leonie"
+shows = ["Memories of Rose"]
+
+[[list]]
+name = "A rule on the author"
+screen = "sources"
+rules = { "Author" = "town" }
+shows = ["Census of Laon"]
+
+[[list]]
+name = "Known, left as is: the same for the author of a source"
+screen = "sources"
+rules = { "Author" = "leonie" }
+shows = []
+
+[[list]]
+name = "Sources: a rule on a tag"
+screen = "sources"
+rules = { "Tag" = "To check" }
+shows = ["Census of Laon"]
+
+[[list]]
+name = "Citations: the page"
+screen = "citations"
+text = "sheet"
+shows = ["of Census of Laon, sheet 12"]
+
+[[list]]
+name = "Citations: a rule on the source"
+screen = "citations"
+rules = { "Source: Title" = "parish" }
+shows = ["of Parish of Laon"]
+
+[[list]]
+name = "Repositories: a rule on the kind"
+screen = "repositories"
+rules = { "Type" = "Archive" }
+shows = ["Archives of the Aisne"]
+
+[[list]]
+name = "Repositories: words"
+screen = "repositories"
+text = "aisne"
+shows = ["Archives of the Aisne"]
+
+[[list]]
+name = "Research notes"
+screen = "notes"
+filter = "Research"
+shows = ["Read again the act"]
+
+[[list]]
+name = "Transcripts"
+screen = "notes"
+filter = "Transcript"
+shows = ["Jean, son of Paul"]
+
+[[list]]
+name = "Words of the text, without the accents"
+screen = "notes"
+text = "epernay left"
+shows = ["He left for Épernay"]
+
+[[list]]
+name = "A rule on the text"
+screen = "notes"
+rules = { "Text" = "SON OF" }
+shows = ["Jean, son of Paul"]
+
+[[list]]
+name = "Notes: a rule on a tag"
+screen = "notes"
+rules = { "Tag" = "To check" }
+shows = ["Read again the act"]
+
+[[list]]
+name = "Known, left as is: a rule on a tag wants its whole name"
+screen = "notes"
+rules = { "Tag" = "check" }
+shows = []
+
+[[list]]
+name = "Photos"
+screen = "media"
+filter = "Photos"
+shows = ["Jean in uniform", "Rose on the web"]
+
+[[list]]
+name = "Other documents"
+screen = "media"
+filter = "Other documents"
+shows = ["The family book"]
+
+[[list]]
+name = "Images that are only on the web"
+screen = "media"
+filter = "To fetch"
+shows = ["Rose on the web"]
+
+[[list]]
+name = "Media attached to nothing"
+screen = "media"
+filter = "Not attached"
+shows = ["The family book"]
+
+[[list]]
+name = "Media whose file is not there"
+screen = "media"
+filter = "File not found"
+shows = ["Jean in uniform", "The family book"]
+
+[[list]]
+name = "A tag"
+screen = "media"
+tags = ["To check"]
+shows = ["Jean in uniform"]
+
+[[list]]
+name = "Without a tag"
+screen = "media"
+tags = ["Without a tag"]
+shows = ["Rose on the web", "The family book"]
+
+[[list]]
+name = "A tag or without one"
+screen = "media"
+tags = ["To check", "Without a tag"]
+shows = ["Jean in uniform", "Rose on the web", "The family book"]
+
+[[list]]
+name = "A photo is found by the name of whom it is of"
+screen = "media"
+text = "martin"
+shows = ["Jean in uniform"]
+
+[[list]]
+name = "A rule on the kind of file"
+screen = "media"
+rules = { "Type" = "pdf" }
+shows = ["The family book"]
+
+[[list]]
+name = "Media: a rule on a date"
+screen = "media"
+rules = { "Date" = "1870" }
+shows = ["Jean in uniform"]
+
+# Which people a report or a book takes.
+
+[[report]]
+name = "Someone alone"
+choice = "%s alone"
+of = "Martin, Jean"
+keeps = ["Martin, Jean"]
+
+[[report]]
+name = "Everyone"
+choice = "Entire Database"
+of = "Martin, Jean"
+keeps = ["Blanc, Anne", "Durand, Luc", "Durand, Rose", "Martin, Adam", "Martin, Alice", "Martin, Jean", "Martin, Louise", "Martin, Marc", "Martin, Paul", "Morel, Irma", "Noël, Hugo", "Noël, Karl", "Petit, Eve", "Roux, Zoé"]
+
+[[report]]
+name = "The descendants, with the person"
+choice = "Descendants of %s"
+of = "Martin, Paul"
+keeps = ["Martin, Alice", "Martin, Jean", "Martin, Marc", "Martin, Paul"]
+
+[[report]]
+name = "The descendants, with their husbands and wives"
+choice = "Descendant Families of %s"
+of = "Martin, Paul"
+keeps = ["Blanc, Anne", "Durand, Rose", "Martin, Alice", "Martin, Jean", "Martin, Marc", "Martin, Paul", "Roux, Zoé"]
+
+[[report]]
+name = "The ancestors, with the person"
+choice = "Ancestors of %s"
+of = "Martin, Jean"
+keeps = ["Durand, Luc", "Durand, Rose", "Martin, Adam", "Martin, Jean", "Martin, Paul", "Morel, Irma", "Petit, Eve"]
+
+[[report]]
+name = "All who share an ancestor with someone"
+choice = "People with common ancestor with %s"
+of = "Martin, Jean"
+keeps = ["Durand, Luc", "Durand, Rose", "Martin, Adam", "Martin, Alice", "Martin, Jean", "Martin, Louise", "Martin, Marc", "Martin, Paul", "Morel, Irma", "Noël, Hugo", "Petit, Eve"]
