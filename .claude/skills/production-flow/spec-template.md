@@ -38,4 +38,4 @@ Les choix qui reviennent à la personne, chacun avec une recommandation. Vide un
 
 La plus récente en premier. Le reste de la page décrit toujours l'état actuel.
 
-- <date> : <ce qui change et pourquoi> (PR <numéro>)
+- <date> : <ce qui change et pourquoi>
