@@ -35,7 +35,8 @@ struct Someone {
     born: i64,
     /// A death is recorded, with its year or without a date.
     death: Option<Option<i64>>,
-    /// Whether their occupation is private, and their note.
+    /// Whether their name is private, their occupation and their note.
+    private_name: bool,
     private_occupation: bool,
     private_note: bool,
 }
@@ -73,12 +74,14 @@ fn someone() -> impl Strategy<Value = Someone> {
         death,
         any::<bool>(),
         any::<bool>(),
+        any::<bool>(),
     )
         .prop_map(
-            |(private, born, death, private_occupation, private_note)| Someone {
+            |(private, born, death, private_name, private_occupation, private_note)| Someone {
                 private,
                 born,
                 death: death.map(|age| age.map(|age: i64| (born + age).min(2025))),
+                private_name,
                 private_occupation,
                 private_note,
             },
@@ -172,6 +175,7 @@ fn database(tree: &Tree) -> DbGeneric {
             private: who.private,
             gender: Person::MALE,
             primary_name: Name {
+                private: who.private_name,
                 first_name: format!("TEXT{}", id("name")),
                 surname_list: vec![Surname {
                     surname: format!("TEXT{}", id("surname")),
@@ -239,8 +243,10 @@ fn expected(tree: &Tree, choice: &ExportChoice) -> (BTreeSet<String>, BTreeSet<S
     let out = |who: &Someone| choice.private && who.private || choice.hide_living && who.living();
     for (n, who) in tree.people.iter().enumerate() {
         let gone = out(who);
-        sort(format!("P{n}xname"), gone);
-        sort(format!("P{n}xsurname"), gone);
+        for name in ["name", "surname"] {
+            let is_hidden = gone || choice.private && who.private_name;
+            sort(format!("P{n}x{name}"), is_hidden);
+        }
         sort(
             format!("P{n}xwork"),
             gone || choice.private && who.private_occupation,
