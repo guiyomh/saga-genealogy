@@ -64,6 +64,10 @@ fn every_problem_is_told() {
         }
     }
     assert_eq!(repair::title(&checked.findings[0]), "Moreau, Anne (I0001)");
-    let account = repair::account(&checked);
-    assert!(account.starts_with("31 corrections faites\n"), "{account}");
+    assert_eq!(
+        repair::account(&checked)
+            .split_once('\n')
+            .map(|(first, _)| first),
+        Some("31 corrections faites")
+    );
 }

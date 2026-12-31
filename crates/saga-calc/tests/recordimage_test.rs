@@ -28,19 +28,19 @@ fn image_request_of_an_ark_link() {
 #[test]
 fn image_request_of_a_link_that_names_its_image() {
     let ark = "https://archivesdepartementales.lenord.fr/ark:/33518/zsynthetic01";
-    let uuid = "01234567-89ab-4cde-8f01-23456789abcd";
+    let image = "01234567-89ab-4cde-8f01-23456789abcd";
     let direct = Some(ImageRequest::Direct(ImageAddress {
-        url: format!("https://archivesdepartementales.lenord.fr/images/{uuid}.jpg"),
-        file_name: format!("{uuid}.jpg"),
+        url: format!("https://archivesdepartementales.lenord.fr/images/{image}.jpg"),
+        file_name: format!("{image}.jpg"),
     }));
     for end in ["", "/", "?x=1", "#zoom"] {
-        assert_eq!(image_request(&format!("{ark}/{uuid}{end}")), direct);
+        assert_eq!(image_request(&format!("{ark}/{image}{end}")), direct);
     }
     for link in [
         ark.to_owned(),
         format!("{ark}/"),
         format!("{ark}/12"),
-        format!("{ark}/{uuid}0"),
+        format!("{ark}/{image}0"),
         format!("{ark}/0123456789ab-4cde-8f01-23456789abcd-"),
         format!("{ark}/..%2F4567-89ab-4cde-8f01-23456789abcd"),
     ] {
