@@ -185,27 +185,27 @@ after = [
 ]
 
 [[example]]
-name = "Known, to correct: done again on top of a newer change of the same person, it erases the newer one"
+name = "Something new about the same person after an undo: what was undone can no longer be done again"
 tree = [
   { name = "Martin, Jean" },
 ]
 do = ["rename Martin, Jean to Martin, Luc", "undo", "rename Martin, Jean to Martin, Paul", "redo"]
 after = [
-  { name = "Martin, Luc" },
+  { name = "Martin, Paul" },
 ]
-undo = "Undo Edit Person (Martin, Luc)"
+undo = "Undo Edit Person (Martin, Paul)"
 
 [[example]]
-name = "Known, to correct: a merge done again after a deletion brings the deleted person back"
+name = "A merge undone, then one of the two people deleted: the merge can no longer be done again"
 tree = [
   { name = "Martin, Jean", birth = "1850" },
   { name = "Martin, Jean-Paul", occupation = "1880" },
 ]
 do = ["merge Martin, Jean-Paul into Martin, Jean", "undo", "delete person Martin, Jean", "redo"]
 after = [
-  { name = "Martin, Jean", birth = "1850", attribute = "Merged Gramps ID: H002", occupation = "1880", other_name = "Martin, Jean-Paul" },
+  { name = "Martin, Jean-Paul", occupation = "1880" },
 ]
-undo = "Undo Merge Person"
+undo = "Undo Delete Person (Martin, Jean)"
 
 [[example]]
 name = "Known, to correct: after a repair, Undo offers to take it back, and changes nothing"

@@ -1037,6 +1037,7 @@ impl DbGeneric {
         written?;
         let msg = transaction.get_description().to_owned();
         self.undodb.commit(transaction.clone(), &msg);
+        self.forget_stale_redo();
         transaction.clear();
         Ok(())
     }
@@ -1232,11 +1233,26 @@ impl DbGeneric {
         let result = self.replay(&txn, false);
         self.tell_watch(change.as_ref(), result.is_ok());
         match result {
-            Ok(()) => self.undodb.undoq.push_back(txn),
+            Ok(()) => {
+                self.undodb.undoq.push_back(txn);
+                self.forget_stale_redo();
+            }
             // Nothing was redone: the transaction is still the next one to redo.
             Err(_) => self.undodb.redoq.push_back(txn),
         }
         result.map(|()| true)
+    }
+
+    /// Forget what was undone when it can no longer be done again on the tree as it is: something newer has changed the same objects, and doing it again would erase that. What was undone before it goes too, as it came after. No Gramps counterpart: Gramps writes over the newer change.
+    fn forget_stale_redo(&mut self) {
+        let stale = self.undodb.diverged
+            && self.undodb.last_redo().is_some_and(|txn| {
+                self.check_change(&crate::changes::Change::of(txn, false))
+                    .is_err()
+            });
+        if stale {
+            self.undodb.redoq.clear();
+        }
     }
 
     /// On a tree edited from several computers, what another one changed since is not undone: the transaction is then forgotten ([`DbError::Changed`]).

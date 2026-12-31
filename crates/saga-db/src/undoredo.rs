@@ -14,6 +14,8 @@ use crate::txn::DbTxn;
 pub struct DbUndo {
     pub(crate) undoq: VecDeque<DbTxn>,
     pub(crate) redoq: VecDeque<DbTxn>,
+    /// Whether something new was done since what is in the redo queue was undone.
+    pub(crate) diverged: bool,
 }
 
 impl DbUndo {
@@ -32,6 +34,7 @@ impl DbUndo {
     pub fn commit(&mut self, mut txn: DbTxn, msg: &str) {
         txn.set_description(msg);
         self.undoq.push_back(txn);
+        self.diverged = !self.redoq.is_empty();
     }
 
     /// `undo_count`.
