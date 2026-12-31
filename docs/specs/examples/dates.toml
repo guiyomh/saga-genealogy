@@ -1,0 +1,125 @@
+# How does Saga read, show and sort dates? The examples of docs/specs/dates.md, which crates/saga-date/tests/date_examples_test.rs reads.
+# The dates are in French, since how Saga reads French is what is tested. 'typed' is what someone types, 'shown' what Saga shows in the format 'Jour Mois Année', 'year' what it writes when the year stands alone. To change an expected answer is to ask Saga to change.
+
+[[rule]]
+name = "A full date is written in letters or in figures, the day before the month"
+examples = [
+  { typed = "12 mars 1850", shown = "12 mars 1850", year = "1850" },
+  { typed = "12 MARS 1850", shown = "12 mars 1850", year = "1850" },
+  { typed = "12 mar 1850", shown = "12 mars 1850", year = "1850" },
+  { typed = "12 déc 1850", shown = "12 décembre 1850", year = "1850" },
+  { typed = "12/03/1850", shown = "12 mars 1850", year = "1850" },
+  { typed = "12/3/1850", shown = "12 mars 1850", year = "1850" },
+  { typed = "12.03.1850", shown = "12 mars 1850", year = "1850" },
+  { typed = "1850-03-12", shown = "12 mars 1850", year = "1850" },
+  { typed = "29 février 1904", shown = "29 février 1904", year = "1904" },
+]
+
+[[rule]]
+name = "A date may have only a month and a year, or a year alone"
+examples = [
+  { typed = "mars 1850", shown = "mars 1850", year = "1850" },
+  { typed = "03/1850", shown = "mars 1850", year = "1850" },
+  { typed = "1850", shown = "1850", year = "1850" },
+  { typed = "850", shown = "850", year = "850" },
+]
+
+[[rule]]
+name = "An uncertain date keeps its uncertainty, with a sign before the year alone"
+examples = [
+  { typed = "vers 1850", shown = "vers 1850", year = "~ 1850" },
+  { typed = "environ 1850", shown = "vers 1850", year = "~ 1850" },
+  { typed = "ca 1850", shown = "vers 1850", year = "~ 1850" },
+  { typed = "avant 1850", shown = "avant 1850", year = "< 1850" },
+  { typed = "av. 1850", shown = "avant 1850", year = "< 1850" },
+  { typed = "avant mars 1850", shown = "avant mars 1850", year = "< 1850" },
+  { typed = "après 1850", shown = "après 1850", year = "> 1850" },
+  { typed = "ap. 1850", shown = "après 1850", year = "> 1850" },
+  { typed = "estimée 1850", shown = "estimée 1850", year = "~ 1850" },
+  { typed = "calculée 1850", shown = "calculée 1850", year = "~ 1850" },
+  { typed = "estimée vers 1850", shown = "estimée vers 1850", year = "~ 1850" },
+]
+
+[[rule]]
+name = "'entre' is one unknown day between two dates, 'de... à' is a duration"
+examples = [
+  { typed = "entre 1850 et 1855", shown = "entre 1850 et 1855", year = "1850 / 1855" },
+  { typed = "entre 12 mars 1850 et 14 avril 1851", shown = "entre 12 mars 1850 et 14 avril 1851", year = "1850 / 1851" },
+  { typed = "de 1850 à 1855", shown = "de 1850 à 1855", year = "1850–1855" },
+  { typed = "de mars 1850 à avril 1850", shown = "de mars 1850 à avril 1850", year = "1850" },
+  { typed = "de 1850", shown = "de 1850", year = "1850–" },
+  { typed = "à 1850", shown = "à 1850", year = "–1850" },
+]
+
+[[rule]]
+name = "A date of another calendar says so in brackets; the year alone of a Republican date is that of today's calendar"
+examples = [
+  { typed = "12 brumaire 3 (Républicain)", shown = "Brumaire 12, 3 (Républicain)", year = "1794" },
+  { typed = "3 nivôse 12 (Républicain)", shown = "Nivôse 3, 12 (Républicain)", year = "1803" },
+  { typed = "1 vendémiaire 1 (Républicain)", shown = "Vendémiaire 1, 1 (Républicain)", year = "1792" },
+  { typed = "3 (Républicain)", shown = "3 (Républicain)", year = "1794" },
+  { typed = "12 mars 1580 (Julien)", shown = "mars 12, 1580 (Julien)", year = "1580" },
+]
+
+# These texts stay as they were typed, but Saga draws no day and no year from them.
+[[text]]
+name = "What is not a date stays written, without a year"
+examples = ["inconnue", "né au printemps", "xviiie siècle", "début 1850", "1850 ?", "12 mars"]
+
+[[text]]
+name = "A day that does not exist is not corrected"
+examples = ["31/02/1850", "30 février 1850", "29 février 1900", "13/14/1850"]
+
+[[text]]
+name = "Known, left as is: dates often written this way, which Saga does not understand"
+examples = [
+  "1er mars 1850",
+  "le 12 mars 1850",
+  "dimanche 12 mars 1850",
+  "12-03-1850",
+  "12 fevrier 1850",
+  "12 aout 1850",
+  "12 janv. 1850",
+  "12 déc. 1850",
+  "entre le 12 mars 1850 et le 14 avril 1851",
+  "1850-1855",
+  "depuis 1850",
+  "jusqu'à 1850",
+  "~1850",
+  "12 brumaire an III",
+  "12 brumaire an III (Républicain)",
+  "3 nivose 12 (Républicain)",
+]
+
+[[rule]]
+name = "Known, left as is: dates that Saga reads otherwise than expected"
+examples = [
+  { typed = "12/03/50", shown = "12 mars 50", year = "50" },
+  { typed = "12 mars 1850 (estimée)", shown = "12 mars 1850", year = "1850" },
+  { typed = "4 mars 44 av. JC", shown = "4 mars 44", year = "44" },
+  { typed = "entre 1855 et 1850", shown = "entre 1855 et 1850", year = "1855 / 1850" },
+]
+
+# From the oldest to the most recent.
+[[order]]
+name = "Dates are sorted by their start, whatever the calendar"
+examples = [
+  "3 (Républicain)",
+  "12 brumaire 3 (Républicain)",
+  "1849",
+  "1850",
+  "2 janvier 1850",
+  "février 1850",
+  "entre 12 mars 1850 et 1900",
+  "13 mars 1850",
+  "1851",
+]
+
+# These dates have the same place: the date does not decide the order between them.
+[[same_place]]
+name = "A year, uncertain or not, is sorted on 1 January"
+examples = ["1850", "vers 1850", "avant 1850", "après 1850", "de 1850 à 1855", "janvier 1850", "1 janvier 1850"]
+
+[[same_place]]
+name = "What is not understood is sorted together, before every date"
+examples = ["inconnue", "1er mars 1850", ""]

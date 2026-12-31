@@ -15,3 +15,5 @@ saga-i18n = { path = "../saga-i18n" }
 serde_json = { version = "1", features = ["preserve_order"] }
 
 [dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+toml = "1"
