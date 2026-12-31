@@ -23,7 +23,8 @@ note A fine day
 end fevt
 beg
 - h Paul #occu Charron 12/2/3F
-- f Louise Durand 29/2/1875
+- f Louise Durand 29/2/1875 9223372036854775807
+- f Anne 1/1/-9223372036854775808H
 end
 
 rel Martin Jean

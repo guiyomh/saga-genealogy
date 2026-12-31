@@ -86,11 +86,17 @@ fn calendar(letter: Option<&str>) -> Calendar {
     }
 }
 
+/// Beyond it, a number is no year.
+const FAR_YEAR: i64 = 99_999;
+
 /// Day, month and year of `12/3/1850`, `3/1850` or `1850`.
 fn day_month_year(text: &str) -> Option<[i64; 3]> {
     let mut date = [0; 3];
     for (value, part) in date.iter_mut().rev().zip(text.split('/').rev()) {
-        *value = part.parse().ok()?;
+        *value = part
+            .parse()
+            .ok()
+            .filter(|n| (-FAR_YEAR..=FAR_YEAR).contains(n))?;
     }
     Some(date)
 }

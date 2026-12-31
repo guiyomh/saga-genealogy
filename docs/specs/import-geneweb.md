@@ -28,6 +28,8 @@ Les exemples sont dans [examples/geneweb-import.toml](examples/geneweb-import.to
 ## Cas limites
 
 - Quand la ligne de la personne et un évènement écrit à part ne donnent pas la même date, Saga garde deux évènements. Quand c'est le lieu qui diffère, il garde celui de la ligne et met l'autre en note.
+- Un couple dont le fichier ne donne ni date, ni lieu, ni source garde un type d'union « inconnu », comme un couple fiancé.
+- Un parent dont le nom manque sur la ligne d'une famille reste vide, et le rapport cite la ligne.
 - Une image introuvable garde sa place dans l'arbre, avec le nom donné par le fichier.
 - Les pages de notes d'un arbre deviennent des notes, liées à personne. Ce que les utilisateurs d'un site GeneWeb écrivent sur eux-mêmes (`wizard-note`) n'est pas repris.
 - Les rôles des témoins propres aux versions récentes sont lus pour le parrain et l'officier d'état civil ; les autres deviennent « témoin ».

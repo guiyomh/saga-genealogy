@@ -70,6 +70,8 @@ enum Union {
     Engaged,
     /// `#noment`: the file does not say.
     NoMention,
+    /// `#pacs`, and the others of the recent versions, by the tag of the same event in `fevt`.
+    Told(&'static str),
 }
 
 /// The family that the lines after `fam` are about.
@@ -218,6 +220,13 @@ impl<'db> GeneWebParser<'db> {
             }
             let fields = fields(&line);
             let value = fields.get(1).map(|field| decode(field));
+            // The lines about a family end where something else begins.
+            if RECORDS.contains(&fields[0].as_str()) {
+                self.current = None;
+            }
+            if ["src", "cbp", "csrc"].contains(&fields[0].as_str()) {
+                self.ignore_from(&fields, 2);
+            }
             match (fields[0].as_str(), value) {
                 // The encoding is seen in the text itself.
                 ("gwplus" | "encoding:", _) => {}
@@ -306,21 +315,25 @@ impl<'db> GeneWebParser<'db> {
         let handle = current.family.handle.clone().unwrap_or_default();
         self.current = Some(current);
         let [father_sex, mother_sex] = sexes_of_couple(fields);
-        let (idx, mut father) = self.parse_person(fields, 1, father_sex, Written::Parent)?;
-        if let Some(current) = self.current.as_mut() {
-            current.father_surname = father.primary_name.get_surname();
+        let (idx, father) = self.parse_person(fields, 1, father_sex, Written::Parent)?;
+        if let Some(mut father) = father {
+            if let Some(current) = self.current.as_mut() {
+                current.father_surname = father.primary_name.get_surname();
+            }
+            self.family_mut().set_father_handle(father.handle.clone());
+            self.commit_family();
+            father.add_family_handle(handle.clone());
+            self.db.commit_person(&mut father, &mut self.trans, None);
         }
-        self.family_mut().set_father_handle(father.handle.clone());
-        self.commit_family();
-        father.add_family_handle(handle.clone());
-        self.db.commit_person(&mut father, &mut self.trans, None);
         let idx = self.parse_marriage(fields, idx)?;
-        let (idx, mut mother) = self.parse_person(fields, idx, mother_sex, Written::Parent)?;
+        let (idx, mother) = self.parse_person(fields, idx, mother_sex, Written::Parent)?;
         self.ignore_from(fields, idx);
-        self.family_mut().set_mother_handle(mother.handle.clone());
-        self.commit_family();
-        mother.add_family_handle(handle);
-        self.db.commit_person(&mut mother, &mut self.trans, None);
+        if let Some(mut mother) = mother {
+            self.family_mut().set_mother_handle(mother.handle.clone());
+            self.commit_family();
+            mother.add_family_handle(handle);
+            self.db.commit_person(&mut mother, &mut self.trans, None);
+        }
         Ok(())
     }
 
@@ -332,8 +345,9 @@ impl<'db> GeneWebParser<'db> {
             Some("#f") => (&line[..line.len() - 1], Person::FEMALE),
             _ => (line, Person::UNKNOWN),
         };
-        let (idx, mut person) = self.parse_person(line, 1, sex, Written::Parent)?;
+        let (idx, person) = self.parse_person(line, 1, sex, Written::Parent)?;
         self.ignore_from(line, idx);
+        let mut person = person.unwrap_or_default();
         while let Some(line) = self.line_until("end") {
             let fields = fields(&line);
             if line == "beg" {
@@ -353,10 +367,12 @@ impl<'db> GeneWebParser<'db> {
             };
             loop {
                 let (next, other) = self.parse_person(&fields, idx, sex, Written::Parent)?;
-                let mut link = PersonRef::default();
-                link.set_relation(self.relation(kind, sex));
-                link.set_reference_handle(other.handle);
-                person.add_person_ref(link);
+                if let Some(other) = other {
+                    let mut link = PersonRef::default();
+                    link.set_relation(self.relation(kind, sex));
+                    link.set_reference_handle(other.handle);
+                    person.add_person_ref(link);
+                }
                 idx = next;
                 if sex != Person::MALE || fields.get(idx).is_none_or(|field| field != "+") {
                     break;
@@ -403,8 +419,11 @@ impl<'db> GeneWebParser<'db> {
                 _ => (1, Person::UNKNOWN),
             };
             let written = Written::Child(&surname, &children);
-            let (idx, mut child) = self.parse_person(&fields, idx, sex, written)?;
+            let (idx, child) = self.parse_person(&fields, idx, sex, written)?;
             self.ignore_from(&fields, idx);
+            let Some(mut child) = child else {
+                continue;
+            };
             let mut childref = ChildRef::default();
             childref.set_reference_handle(child.handle.clone());
             self.family_mut().add_child_ref(childref);
@@ -417,8 +436,9 @@ impl<'db> GeneWebParser<'db> {
 
     /// `read_person_notes_lines`.
     fn read_person_notes(&mut self, fields: &[String]) -> GwResult {
-        let (idx, mut person) = self.parse_person(fields, 1, Person::UNKNOWN, Written::Parent)?;
+        let (idx, person) = self.parse_person(fields, 1, Person::UNKNOWN, Written::Parent)?;
         self.ignore_from(fields, idx);
+        let mut person = person.unwrap_or_default();
         let text = self.text_until("end notes");
         let text = text.strip_prefix("beg").map_or(text.as_str(), |rest| {
             if rest.is_empty() || rest.starts_with('\n') {
@@ -483,6 +503,12 @@ impl<'db> GeneWebParser<'db> {
                         }
                         value();
                     }
+                    kind if told_union(kind).is_some() => {
+                        union = told_union(kind).map_or(union, Union::Told);
+                        value();
+                    }
+                    // Never the name of the mother.
+                    unknown if unknown.starts_with('#') => self.ignore(unknown),
                     _ => break,
                 }
             }
@@ -492,7 +518,7 @@ impl<'db> GeneWebParser<'db> {
             current.union = union;
         }
         self.say_union();
-        if union == Union::Engaged || !fact.is_empty() {
+        if matches!(union, Union::Engaged | Union::Told(_)) || !fact.is_empty() {
             let event = self.write_family_event(union_type(union, self.tr), fact)?;
             if let Some(current) = self.current.as_mut() {
                 current.union_event = Some(event);
@@ -520,9 +546,12 @@ impl<'db> GeneWebParser<'db> {
 
     /// Write what the couple is, when they are not married.
     fn say_union(&mut self) {
-        if self.current.as_ref().map(|c| c.union) == Some(Union::NotMarried) {
-            self.family_mut().r#type = FamilyRelType::from_value(FamilyRelType::UNMARRIED);
-        }
+        let relation = match self.current.as_ref().map(|c| c.union) {
+            Some(Union::NotMarried) => FamilyRelType::UNMARRIED,
+            Some(Union::Told("#pacs")) => FamilyRelType::CIVIL_UNION,
+            _ => return,
+        };
+        self.family_mut().r#type = FamilyRelType::from_value(relation);
     }
 
     /// The event that the witnesses of the couple saw, written now if the file gives nothing else of it.
@@ -551,15 +580,16 @@ impl<'db> GeneWebParser<'db> {
         name
     }
 
-    /// The names of a person, which find them if the file has named them before.
+    /// The names of a person, which find them if the file has named them before; nobody when the names are missing.
     fn parse_name(
         &mut self,
         fields: &[String],
         mut idx: usize,
         written: &Written,
-    ) -> GwResult<(usize, Person, String, String)> {
+    ) -> GwResult<(usize, Option<Person>, String, String)> {
         let next = |idx: &mut usize| {
-            let text = fields.get(*idx).map(|field| decode(field));
+            let field = fields.get(*idx).filter(|field| !field.starts_with('+'));
+            let text = field.map(|field| decode(field));
             *idx += usize::from(text.is_some());
             text.unwrap_or_default()
         };
@@ -591,7 +621,11 @@ impl<'db> GeneWebParser<'db> {
             }
             _ => (first, 0),
         };
-        let person = self.get_or_create_person(&first, &surname, number)?;
+        let named = !first.is_empty() || matches!(written, Written::Parent) && !surname.is_empty();
+        let person = match named {
+            true => Some(self.get_or_create_person(&first, &surname, number)?),
+            false => None,
+        };
         Ok((idx, person, first, surname))
     }
 
@@ -602,8 +636,13 @@ impl<'db> GeneWebParser<'db> {
         idx: usize,
         sex: Gender,
         written: Written,
-    ) -> GwResult<(usize, Person)> {
-        let (mut idx, mut person, firstname, surname) = self.parse_name(fields, idx, &written)?;
+    ) -> GwResult<(usize, Option<Person>)> {
+        let (mut idx, person, firstname, surname) = self.parse_name(fields, idx, &written)?;
+        let Some(mut person) = person else {
+            // The line says so: nothing is left of it to report but itself.
+            self.ignore(&fields.join(" "));
+            return Ok((fields.len(), None));
+        };
         if person.gender == Person::UNKNOWN {
             person.set_gender(sex);
         }
@@ -672,10 +711,14 @@ impl<'db> GeneWebParser<'db> {
                         ..Fact::default()
                     };
                     idx += usize::from(date.is_some());
-                    if field == "#buri" {
-                        life.burial = Some(fact);
+                    let known = match field.as_str() {
+                        "#buri" => &mut life.burial,
+                        _ => &mut life.cremation,
+                    };
+                    if known.is_some() {
+                        self.ignore(field);
                     } else {
-                        life.cremation = Some(fact);
+                        *known = Some(fact);
                     }
                 }
                 "#apubl" => {}
@@ -697,6 +740,7 @@ impl<'db> GeneWebParser<'db> {
                         life.birth.date = parse_date(field);
                     }
                     _ => match events::death(field, self.tr) {
+                        Some(_) if life.death.is_some() => self.ignore(field),
                         Some(death) => life.death = Some(death),
                         None => break,
                     },
@@ -738,7 +782,7 @@ impl<'db> GeneWebParser<'db> {
         }
         self.write_life(&mut person, life)?;
         self.db.commit_person(&mut person, &mut self.trans, None);
-        Ok((idx, person))
+        Ok((idx, Some(person)))
     }
 
     /// Write the birth, the baptism, the death, the burial and the cremation of a person's line.
@@ -772,9 +816,15 @@ impl<'db> GeneWebParser<'db> {
             (cremation, EventType::CREMATION),
         ];
         for (fact, kind) in facts {
-            if let Some(fact) = fact {
-                self.write_person_event(person, EventType::from_value(kind), fact)?;
-            }
+            let Some(fact) = fact else {
+                continue;
+            };
+            let kind = EventType::from_value(kind);
+            // The file may have told it before this line, in `pevt`.
+            match self.same_event(&events::own_events(person), &[], &kind, &fact)? {
+                Some(event) => self.complete_event(event, fact)?,
+                None => self.write_person_event(person, kind, fact)?,
+            };
         }
         Ok(())
     }
@@ -905,18 +955,32 @@ impl<'db> GeneWebParser<'db> {
     }
 }
 
+/// The union that the recent versions say with the two letters of the sexes after it.
+fn told_union(field: &str) -> Option<&'static str> {
+    match field {
+        "#pacs" => Some("#pacs"),
+        "#banns" => Some("#marb"),
+        "#contract" => Some("#marc"),
+        "#license" => Some("#marl"),
+        "#residence" => Some("#resi"),
+        _ => None,
+    }
+}
+
 /// The kind of event that begins a union.
 fn union_type(union: Union, translate: Translate) -> EventType {
     match union {
         Union::Married => EventType::from_value(EventType::MARRIAGE),
         Union::Engaged => EventType::from_value(EventType::ENGAGEMENT),
+        Union::Told(tag) => events::family_event(tag, translate),
         Union::NotMarried | Union::NoMention => events::custom(translate("Union")),
     }
 }
 
 /// The sexes of a couple: a man and a woman, unless `#nsck` or `#nsckm` says otherwise, by "m", "f" or another letter.
 fn sexes_of_couple(fields: &[String]) -> [Gender; 2] {
-    let at = fields.iter().position(|f| f == "#nsck" || f == "#nsckm");
+    let says = |f: &String| f == "#nsck" || f == "#nsckm" || told_union(f).is_some();
+    let at = fields.iter().position(says);
     let letters = at.and_then(|at| fields.get(at + 1)).map(String::as_str);
     let mut letters = letters.unwrap_or("mf").chars();
     [(); 2].map(|()| match letters.next() {

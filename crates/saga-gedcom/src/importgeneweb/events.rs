@@ -106,7 +106,7 @@ fn person_event(tag: &str, translate: Translate) -> EventType {
         "#barm" => EventType::BAR_MITZVAH,
         "#basm" => EventType::BAS_MITZVAH,
         "#bles" => EventType::BLESS,
-        "#cens" => EventType::CENSUS,
+        "#cens" | "#reci" => EventType::CENSUS,
         "#conf" => EventType::CONFIRMATION,
         "#degr" => EventType::DEGREE,
         "#educ" => EventType::EDUCATION,
@@ -158,7 +158,7 @@ fn person_event(tag: &str, translate: Translate) -> EventType {
 }
 
 /// The event of a family that a tag of `fevt` names.
-fn family_event(tag: &str, translate: Translate) -> EventType {
+pub(super) fn family_event(tag: &str, translate: Translate) -> EventType {
     let standard = match tag {
         "#marr" => EventType::MARRIAGE,
         "#enga" => EventType::ENGAGEMENT,
@@ -193,7 +193,10 @@ impl GeneWebParser<'_> {
             let Some(first) = fields.first() else {
                 continue;
             };
-            if first.starts_with('#') && first.len() > 1 {
+            if first == "#" {
+                continue;
+            }
+            if first.starts_with('#') {
                 let (fact, idx) = fact(&fields);
                 self.ignore_from(&fields, idx);
                 told.push(Told {
@@ -235,21 +238,22 @@ impl GeneWebParser<'_> {
 
     /// `pevt surname first name`, then the events of this person.
     pub(super) fn read_person_events(&mut self, line: &[String]) -> GwResult {
-        let (idx, mut person) = self.parse_person(line, 1, Person::UNKNOWN, Written::Parent)?;
+        let (idx, person) = self.parse_person(line, 1, Person::UNKNOWN, Written::Parent)?;
         self.ignore_from(line, idx);
+        let mut person = person.unwrap_or_default();
+        let handle = person.handle.clone().unwrap_or_default();
         let mut taken = Vec::new();
         for told in self.told_until("end pevt") {
             let kind = person_event(&told.tag, self.tr);
-            let refs = &person.event_ref_list;
-            let primary = refs.iter().filter(|r| r.role.is_primary());
-            let known: Vec<String> = primary.filter_map(|r| r.r#ref.clone()).collect();
+            let known = own_events(&person);
             let event = match self.same_event(&known, &taken, &kind, &told.fact)? {
                 Some(event) => self.complete_event(event, told.fact)?,
                 None => self.write_person_event(&mut person, kind, told.fact)?,
             };
-            // Before the witnesses, who may be the person of another line.
             self.db.commit_person(&mut person, &mut self.trans, None);
             self.read_witnesses(told.witnesses, &event)?;
+            // One of the witnesses may be the person.
+            person = self.db.get_from_handle(&handle)?;
             taken.push(event);
         }
         Ok(())
@@ -289,7 +293,7 @@ impl GeneWebParser<'_> {
     }
 
     /// The event already written that this one tells again: the same kind, and no other date.
-    fn same_event(
+    pub(super) fn same_event(
         &self,
         known: &[String],
         taken: &[String],
@@ -310,21 +314,21 @@ impl GeneWebParser<'_> {
     }
 
     /// Add to an event what it lacks.
-    fn complete_event(&mut self, mut event: Event, fact: Fact) -> GwResult<String> {
+    pub(super) fn complete_event(&mut self, mut event: Event, fact: Fact) -> GwResult<String> {
+        if event.description.is_empty() {
+            event.description = fact.description;
+        }
         if let Some(date) = fact.date
             && event.date.is_empty()
         {
             event.date = date;
         }
         if let Some(place) = fact.place {
-            let place = self.get_or_create_place(&place)?;
-            let place = place.handle.unwrap_or_default();
             if event.place.is_empty() {
-                event.place = place;
-            } else if event.place != place {
+                event.place = self.get_or_create_place(&place)?.handle.unwrap_or_default();
+            } else if self.pkeys.get(&place) != Some(&event.place) {
                 // The line of the person and the event disagree: both are kept.
-                let other: saga_model::place::Place = self.db.get_from_handle(&place)?;
-                let note = self.add_note(&other.title)?;
+                let note = self.add_note(&place)?;
                 event.add_note(note);
             }
         }
@@ -352,10 +356,9 @@ impl GeneWebParser<'_> {
     }
 
     /// `create_event`: a new event, and its handle.
-    fn write_event(&mut self, kind: EventType, mut fact: Fact) -> GwResult<String> {
+    fn write_event(&mut self, kind: EventType, fact: Fact) -> GwResult<String> {
         let mut event = Event {
             r#type: kind,
-            description: std::mem::take(&mut fact.description),
             ..Event::default()
         };
         self.db.add_event(&mut event, &mut self.trans, true)?;
@@ -422,12 +425,11 @@ impl GeneWebParser<'_> {
             }
             idx += 1;
         }
-        if idx >= fields.len() {
-            self.ignore(&fields.join(" "));
-            return Ok(());
-        }
-        let (idx, mut witness) = self.parse_person(fields, idx, sex, Written::Parent)?;
+        let (idx, witness) = self.parse_person(fields, idx, sex, Written::Parent)?;
         self.ignore_from(fields, idx);
+        let Some(mut witness) = witness else {
+            return Ok(());
+        };
         let role = EventRoleType::from_value(role);
         // The recent versions name the witnesses of a wedding on two lines.
         let refs = &witness.event_ref_list;
@@ -444,6 +446,13 @@ impl GeneWebParser<'_> {
         self.db.commit_person(&mut witness, &mut self.trans, None);
         Ok(())
     }
+}
+
+/// The events that are those of a person, not the ones they only saw.
+pub(super) fn own_events(person: &Person) -> Vec<String> {
+    let refs = person.event_ref_list.iter();
+    let own = refs.filter(|r| r.role.is_primary());
+    own.filter_map(|r| r.r#ref.clone()).collect()
 }
 
 /// `#tag date #p place #c cause #s source`, and the field after.

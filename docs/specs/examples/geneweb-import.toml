@@ -530,6 +530,75 @@ I0000 = { birth = "1850", children = "Martin, Paul", name = "Martin, Jean", spou
 I0001 = { children = "Martin, Paul", name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
 I0002 = { birth = "1876", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
 
+[[example]]
+name = "An event written apart that disagrees with the line of the person: another date is another event, another place is kept as a note; one told before the line is not doubled"
+geneweb = """
+pevt Martin Paul
+#birt 1880 #p Laon
+#deat 1916 #c War
+end pevt
+
+fam Martin Jean + Durand Rose
+beg
+- h Paul 1880 #bp Laon k1916
+- h Luc 1882 #bp Laon
+end
+
+pevt Martin Luc
+# a comment
+#birt 1882 #p Soissons
+#bapt 1883
+wit m: Martin Luc
+#bapt 1884
+end pevt
+
+pevt Martin Luc
+#birt 1881
+end pevt
+"""
+[example.people]
+I0000 = { birth = "1880, Laon", death = "1916 (Killed) [Cause: War]", name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" }
+I0001 = { children = ["Martin, Paul", "Martin, Luc"], name = "Martin, Jean", spouse = "Durand, Rose" }
+I0002 = { children = ["Martin, Paul", "Martin, Luc"], name = "Durand, Rose", sex = "woman", spouse = "Martin, Jean" }
+I0003 = { baptism = ["1883", "1884"], birth = "1882, Laon [Note: Soissons]", guest = "Witness, Baptism: 1883", name = "Martin, Luc", other_birth = "1881", parents = "Martin, Jean + Durand, Rose" }
+
+[[example]]
+name = "The unions of the recent versions; a sign that Saga does not know is not the name of the wife"
+geneweb = """
+fam Martin Jean +2005 #pacs mf Durand Rose
+
+fam Petit Luc +2005 #other Blanc Anne
+"""
+report = ["Some of the file was not understood, and is not in the tree: Line 3: #other"]
+[example.people]
+I0000 = { name = "Martin, Jean", other_event = "PACS: 2005", spouse = "Durand, Rose", union = "Civil Union" }
+I0001 = { name = "Durand, Rose", other_event = "PACS: 2005", sex = "woman", spouse = "Martin, Jean", union = "Civil Union" }
+I0002 = { marriage = "2005", name = "Petit, Luc", spouse = "Blanc, Anne" }
+I0003 = { marriage = "2005", name = "Blanc, Anne", sex = "woman", spouse = "Petit, Luc" }
+
+[[example]]
+name = "Lines that lack a name, or say something twice"
+geneweb = """
+fam Martin Jean 1850 1900 1910
+
+fam Petit Luc + Blanc Anne
+src Census of 1901
+beg
+- h
+end
+
+notes Petit Luc
+beg
+A note
+end notes
+src Lost
+"""
+report = ["Some of the file was not understood, and is not in the tree: Line 1: 1910", "Line 1: fam Martin Jean 1850 1900 1910", "Line 4: of 1901", "Line 6: - h", "Line 13: src Lost"]
+[example.people]
+I0000 = { birth = "1850", death = "1900", name = "Martin, Jean", spouse = "nobody" }
+I0001 = { family_source = "Census", name = "Petit, Luc", note = "A note", spouse = "Blanc, Anne" }
+I0002 = { family_source = "Census", name = "Blanc, Anne", sex = "woman", spouse = "Petit, Luc" }
+
 # Whole files that Saga refuses, leaving the tree as it was.
 [[refused]]
 name = "An empty file, and one that is not GeneWeb"
