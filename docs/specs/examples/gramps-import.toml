@@ -26,9 +26,12 @@ examples = [
 
 # These dates stay as the file has them, but Saga draws no day and no year from them.
 [[text]]
-name = "A date in words is kept as written; one that does not exist is kept with the line of the file"
+name = "A date in words is kept as written"
+examples = [{ file = '<datestr val="in spring"/>', shown = "in spring" }]
+
+[[text]]
+name = "Known, left as is: a date that does not exist is kept with the code of the file"
 examples = [
-  { file = '<datestr val="in spring"/>', shown = "in spring" },
   { file = '<dateval val="1850-02-31"/>', shown = '<dateval val="1850-02-31"/>' },
   { file = '<dateval val="1850-13-01"/>', shown = '<dateval val="1850-13-01"/>' },
 ]

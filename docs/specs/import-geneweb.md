@@ -11,6 +11,7 @@ Un arbre tenu dans GeneWeb, le logiciel derrière Geneanet, arrive dans Saga par
 - Les couples, leurs enfants, les naissances, baptêmes, décès, inhumations, crémations, professions, titres, surnoms, notes et sources du fichier arrivent dans l'arbre, avec les témoins des mariages et les parrains.
 - Un enfant porte le nom de son père, sauf si le fichier en donne un autre. Le lieu et la source écrits une fois pour tous les enfants vont à chacun.
 - Les dates sont comprises, avec « vers », « avant » et « après », et dans les calendriers républicain et julien.
+- Un parent inconnu devient une personne nommée « ? ».
 - Ce que le fichier dit privé arrive privé.
 - Un import dans un arbre ajoute, sans fusionner personne.
 
@@ -25,18 +26,20 @@ Ce qui est perdu :
 - le décès sans date (`0`) : la personne peut passer pour vivante ;
 - tout ce qui suit, sur la même personne, un signe que Saga ne lit pas : `?1850` (peut-être) ou `od` (sûrement décédé) ;
 - les événements des versions récentes de GeneWeb (`gwplus`), écrits à part ;
-- le lieu d'une inhumation ou d'une crémation sans date, l'image d'une personne, le second parent adoptif, et le nom public d'une personne que le fichier nomme deux fois.
+- le lieu d'une inhumation ou d'une crémation sans date, l'image d'une personne, le second parent adoptif, le second parrain, et le nom public d'une personne que le fichier nomme deux fois.
 
 Ce qui est mal lu :
 
 - dans un fichier `gwplus`, le témoin d'un baptême devient témoin du mariage du couple précédent ;
+- la date des fiançailles, ou d'une union sans mariage, devient celle d'un mariage ;
 - une séparation devient des fiançailles ;
 - le lieu écrit pour tous les enfants remplace celui de l'enfant né ailleurs ;
 - « entre 1850 et 1855 » devient « de 1850 à 1855 », et « 1850 ou 1851 » devient « 1850 » ;
 - une date du calendrier hébraïque reste un texte ;
+- la note d'une famille commence par « comm », un mot du format, et la mort d'un enfant jeune s'écrit « Died joung » ;
 - le numéro qui distingue deux homonymes reste dans le prénom (« Jean.1 »).
 
-Un fichier dans l'ancien encodage (Latin-1) est refusé dès qu'il contient un accent, même s'il annonce cet encodage. Un fichier vide, ou qui n'est pas un fichier GeneWeb, est « importé » sans rien ajouter et sans rien dire.
+Un fichier dans l'ancien encodage (Latin-1) est refusé dès qu'il contient un accent, même s'il annonce cet encodage. Un fichier vide, ou qui n'est pas un fichier GeneWeb, est « importé » sans rien ajouter et sans rien dire. Un fichier coupé est lu jusqu'où il va, sans le dire non plus.
 
 ## Critères de réussite
 

@@ -48,10 +48,12 @@ fn each_file_gives_the_people_expected() {
                 assert_eq!(said(&result), "", "{}", example["name"]);
             }
         }
-        // The note on the whole tree is linked to nobody, whatever the example.
-        let mut lost = unused(&db);
-        lost.retain(|label| label != "note About this tree");
-        assert_eq!(lost, texts(&example, "unused"), "{}", example["name"]);
+        assert_eq!(
+            unused(&db),
+            texts(&example, "unused"),
+            "{}",
+            example["name"]
+        );
         wrong.extend(unexpected(&example, &db));
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));

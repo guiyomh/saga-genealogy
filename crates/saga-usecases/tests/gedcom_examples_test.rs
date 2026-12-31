@@ -6,6 +6,7 @@ use common::TempDir;
 use common::imported::{by_number, unexpected};
 use common::invented::{one_line, table, tables, texts};
 use saga_db::DbGeneric;
+use saga_db::dbconst::ObjKey;
 use saga_db::user::NoUser;
 use saga_gedcom::importgedcom::GedcomOptions;
 use saga_usecases::exchange::{Format, Imported, import_data};
@@ -122,7 +123,9 @@ fn each_file_gives_the_people_expected() {
     let dir = TempDir::new("gedcom-people");
     let mut wrong = Vec::new();
     for example in examples("example") {
-        let known = ["name", "gedcom", "already", "errors", "report", "people"];
+        let known = [
+            "name", "gedcom", "already", "errors", "report", "places", "people",
+        ];
         for key in example.keys() {
             assert!(known.contains(&key.as_str()), "unknown key {key}");
         }
@@ -141,6 +144,10 @@ fn each_file_gives_the_people_expected() {
         assert_eq!(message, format!("GEDCOM import report: {errors}"), "{name}");
         for expected in texts(&example, "report") {
             assert!(one_line(&lines).contains(expected), "{name}: {lines}");
+        }
+        if let Some(places) = example.get("places").and_then(Value::as_integer) {
+            let found = db.get_number_of(ObjKey::Place);
+            assert_eq!(i64::try_from(found).unwrap(), places, "{name}");
         }
         wrong.extend(unexpected(&example, &db));
     }

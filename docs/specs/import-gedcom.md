@@ -17,7 +17,7 @@ Un import mal lu abîme l'arbre dès le départ, et l'utilisateur ne compare pas
 - Un lien que la famille est seule à écrire est réparé, une personne absente du fichier est créée ; le rapport le dit.
 - Les accents sont lus dans l'encodage que le fichier annonce : UTF-8, UTF-16, ANSI ou ANSEL.
 - Une personne dite décédée sans date est décédée.
-- Un import dans un arbre ajoute, sans fusionner personne. Un lieu de même nom est repris, sans être changé.
+- Un import dans un arbre ajoute, sans fusionner personne. Un lieu de même nom est repris.
 - Un fichier vide, coupé ou qui n'est pas un GEDCOM est refusé, et l'arbre ne change pas.
 
 Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml). En changer une réponse, c'est demander un changement de comportement.
@@ -27,7 +27,7 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 - Une date en chiffres d'un fichier américain (« 03/12/1850 » pour le 12 mars) est lue le jour d'abord, donc le 3 décembre : rien dans le fichier ne dit l'ordre.
 - « 12 MARS 1850 » et « vers 1850 » ne sont pas compris.
 - Un nom sans barres obliques (`Jean Martin`) devient un prénom.
-- Quand le fichier n'annonce pas son encodage, ou se trompe, les accents sont abîmés (« LefÃ¨vre »), et le rapport ne le dit pas toujours.
+- Quand un fichier UTF-8 n'annonce pas son encodage, ou quand un fichier se trompe sur le sien, les accents sont abîmés (« LefÃ¨vre »), sans que le rapport le dise.
 - La rue d'une adresse ne va que dans une note ; le rapport le dit.
 - Les mots du format écrits en minuscules (`name`) ne sont pas compris : le nom de la personne devient un événement.
 - Une famille que les personnes nomment et que le fichier ne décrit pas est perdue ; le rapport ne le dit que pour les parents.

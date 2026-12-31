@@ -17,6 +17,7 @@ use saga_model::childreftype::ChildRefType;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
 use saga_model::eventref::EventRef;
+use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
@@ -237,6 +238,13 @@ impl Invented {
         }
     }
 
+    /// The wedding of a couple, "3 May 1875, Laon".
+    fn wedding(&mut self, date: &str) -> EventRef {
+        let mut reference = self.event(EventType::MARRIAGE, date, &[], Vec::new(), false);
+        reference.role = EventRoleType::from_value(EventRoleType::FAMILY);
+        reference
+    }
+
     /// Someone who is only a name: the same record for the same name.
     fn relative(&mut self, who: &str, gender: Gender) -> &mut Person {
         if !self.relatives.contains_key(who) {
@@ -305,7 +313,7 @@ impl Invented {
                 };
                 self.parents(&couple);
                 for date in texts(about, "marriage") {
-                    let reference = self.event(EventType::MARRIAGE, date, &[], Vec::new(), false);
+                    let reference = self.wedding(date);
                     let family = self.families.get_mut(&couple).expect("just added");
                     family.event_ref_list.push(reference);
                     if !about.contains_key("union") {
@@ -445,7 +453,7 @@ impl Invented {
             ..Family::new()
         };
         for date in texts(about, "marriage") {
-            let reference = self.event(EventType::MARRIAGE, date, &[], Vec::new(), false);
+            let reference = self.wedding(date);
             family.event_ref_list.push(reference);
         }
         for who in texts(about, "children") {
@@ -611,7 +619,7 @@ pub(crate) fn stored(db: &DbGeneric) -> BTreeMap<String, serde_json::Value> {
         .collect()
 }
 
-/// All that the tree says of someone, in the words of the examples. The births and the deaths beyond the one that counts are under `other_birth` and `other_death`; the spouses, the children and the weddings are those of all the families.
+/// All that the tree says of someone, in the words of the examples. The births and the deaths beyond the one that counts are under `other_birth` and `other_death`; the spouses, the children, the weddings, the notes and the sources (`family_note`, `family_source`) are those of all the families, and `union` is what a couple is when they are not married.
 pub(crate) fn describe(db: &DbGeneric, handle: &str) -> Table {
     let person = db.get_person_from_handle(handle).unwrap();
     let mut found: BTreeMap<&str, Vec<String>> = BTreeMap::new();
@@ -714,6 +722,16 @@ pub(crate) fn describe(db: &DbGeneric, handle: &str) -> Table {
             family.father_handle
         };
         say("spouse", who(spouse.as_ref()));
+        let union = family.r#type.value();
+        if ![FamilyRelType::MARRIED, FamilyRelType::UNKNOWN].contains(&union) {
+            say("union", family.r#type.xml_str().to_string());
+        }
+        for note in &family.note_list {
+            say("family_note", db.get_note_from_handle(note).unwrap().get());
+        }
+        for title in source_titles(db, &family.citation_list) {
+            say("family_source", title);
+        }
         for reference in &family.event_ref_list {
             let event = db.get_event_from_handle(reference.r#ref.as_ref().unwrap());
             let event = event.unwrap();

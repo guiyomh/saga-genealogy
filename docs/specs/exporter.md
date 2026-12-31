@@ -11,10 +11,10 @@ Le fichier exporté est lu par un autre programme, ou gardé comme sauvegarde. I
 - Saga écrit deux formats : Gramps (`.gramps`) et GEDCOM 5.5.1 (`.ged`). Il n'écrit pas de fichier GeneWeb.
 - Chaque personne, famille, fait, note et source est écrit dans les mots du format, avec ses liens et sa marque « privé ». Les dates incertaines et celles des autres calendriers aussi.
 - Avec « Ancêtres de », seuls la personne, ses parents et leurs ascendants sont écrits.
-- Un fichier Gramps est compressé, sauf si on demande le contraire.
+- Un fichier Gramps est compressé, sauf si on demande le contraire. Un GEDCOM ne l'est jamais.
 - Le fichier prend l'extension de son format, et remplace celui du même nom.
 - Quand le dossier n'existe pas, Saga le dit et n'écrit rien.
-- Quel que soit l'arbre, aucun lien du fichier ne mène nulle part et chaque ligne d'un GEDCOM est bien formée (255 caractères au plus). Réimporté dans l'arbre d'où il vient, le fichier ajoute tout le monde et ne change personne.
+- Quel que soit l'arbre, aucun lien du fichier ne mène nulle part et chaque ligne d'un GEDCOM est bien formée (255 caractères au plus, sauf un très long chemin de fichier). Réimporté dans l'arbre d'où il vient, le fichier ajoute tout le monde et ne change personne.
 
 Les exemples sont dans [examples/export.toml](examples/export.toml). En changer une réponse, c'est demander un changement de comportement.
 
@@ -23,6 +23,7 @@ Les exemples sont dans [examples/export.toml](examples/export.toml). En changer 
 Comportements connus, laissés tels quels.
 
 - L'en-tête d'un GEDCOM donne le dossier de l'ordinateur où il a été écrit, et chaque image son chemin complet. Ces chemins contiennent souvent le nom de l'utilisateur de l'ordinateur.
+- Dans une note qui contient « @# », les « @ » ne sont pas protégés comme le veut GEDCOM ; un autre programme peut mal la lire.
 - La page d'une citation est coupée à 248 caractères dans un GEDCOM.
 - GEDCOM n'a qu'un mot pour « estimé vers » et ne connaît pas le calendrier persan : voir [ne-rien-perdre.md](ne-rien-perdre.md).
 

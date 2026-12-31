@@ -189,6 +189,12 @@ fn a_file_of_gramps_is_compressed_unless_asked_otherwise() {
     let mut back = DbGeneric::new();
     import(&dir, &mut back, "back.gramps", &bytes).unwrap();
     assert_eq!(everyone(&back), everyone(&db));
+    // GEDCOM is never compressed.
+    let choice = ExportChoice {
+        format: ExportFormat::Gedcom,
+        ..choice
+    };
+    assert!(written(&dir, &db, &choice).starts_with("0 HEAD\n"));
 }
 
 #[test]
@@ -211,6 +217,43 @@ fn a_gedcom_says_where_it_was_written() {
     let [gedcom, gramps] = FORMATS.map(|(_, format)| written(&dir, &db, &whole(format)));
     assert!(gedcom.contains(&format!("\n1 FILE {folder}")));
     assert!(!gramps.contains(&folder));
+}
+
+/// Known, left as it is: a GEDCOM gives the whole path of an image on the computer, where Gramps' file keeps the path of the tree.
+#[test]
+fn a_gedcom_gives_the_whole_path_of_an_image() {
+    let dir = TempDir::new("export-image");
+    let mut about = Table::new();
+    about.insert("name".to_owned(), "Martin, Jean".into());
+    about.insert("media".to_owned(), "photos/jean.jpg".into());
+    let db = tree(&[about]);
+    let [gedcom, gramps] = FORMATS.map(|(_, format)| written(&dir, &db, &whole(format)));
+    assert!(gramps.contains("<file src=\"photos/jean.jpg\""));
+    let (_, image) = gedcom.split_once(" OBJE\n1 FILE ").expect("an image");
+    let path = Path::new(image.lines().next().unwrap());
+    assert!(
+        path.is_absolute() && path.ends_with("photos/jean.jpg"),
+        "{path:?}"
+    );
+}
+
+/// Known, left as it is: a GEDCOM cuts the page of a citation at 248 characters.
+#[test]
+fn a_gedcom_cuts_a_long_page_of_a_citation() {
+    let dir = TempDir::new("export-page");
+    let (kept, lost) = ("k".repeat(248), "lost");
+    let mut db = tree(&[Table::from_iter([
+        ("name".to_owned(), Value::from("Martin, Jean")),
+        ("source".to_owned(), Value::from("Census")),
+    ])]);
+    let mut citation = db.iter_citations().next().unwrap().unwrap();
+    citation.page = format!("{kept}{lost}");
+    let mut txn = db.transaction_begin("", true);
+    db.commit(&mut citation, &mut txn, None);
+    db.transaction_commit(&mut txn).unwrap();
+    let [gedcom, gramps] = FORMATS.map(|(_, format)| written(&dir, &db, &whole(format)));
+    assert!(gedcom.contains(&format!("2 PAGE {kept}\n")));
+    assert!(gramps.contains(&format!("<page>{kept}{lost}</page>")));
 }
 
 /// The lines that are not GEDCOM: a level, one more than the line before at most, a word in capitals, 255 characters at most.

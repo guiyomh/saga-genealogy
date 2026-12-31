@@ -153,7 +153,7 @@ gramps = '''
       <rel type="Married"/>
       <father hlink="_H001"/>
       <mother hlink="_H002"/>
-      <eventref hlink="_H005" role="Primary"/>
+      <eventref hlink="_H005" role="Family"/>
       <childref hlink="_H003"/>
     </family>
   </families>
@@ -244,6 +244,39 @@ gramps = '''
   <notes>
     <note handle="_H002" id="H002" type="General">
       <text>Tom &amp; &lt;Ann&gt; @ home</text>
+    </note>
+  </notes>
+'''
+
+[[example]]
+name = "Known, left as is: with '@#' in a text, its '@' are not protected in GEDCOM"
+tree = [
+  { name = "Martin, Jean", note = "Tom @ home, see @#3" },
+]
+gedcom = '''
+0 @H001@ INDI
+1 NAME Jean /Martin/
+2 TYPE birth
+2 GIVN Jean
+2 SURN Martin
+1 SEX M
+1 NOTE @H002@
+0 @H002@ NOTE Tom @ home, see @#3
+'''
+gramps = '''
+  <people>
+    <person handle="_H001" id="H001">
+      <gender>M</gender>
+      <name type="Birth Name">
+        <first>Jean</first>
+        <surname>Martin</surname>
+      </name>
+      <noteref hlink="_H002"/>
+    </person>
+  </people>
+  <notes>
+    <note handle="_H002" id="H002" type="General">
+      <text>Tom @ home, see @#3</text>
     </note>
   </notes>
 '''
