@@ -42,10 +42,11 @@ fn everyone(db: &DbGeneric) -> Table {
         .map(|person| {
             let mut about = describe(db, person.handle.as_deref().unwrap());
             // The note that Saga adds says when the import was made.
-            if let Some(Value::String(note)) = about.get_mut("note") {
-                if let Some(at) = note.find(" on ").filter(|_| note.starts_with("Objects")) {
-                    note.truncate(at);
-                }
+            if let Some(Value::String(note)) = about.get_mut("note")
+                && note.starts_with("Objects")
+                && let Some(at) = note.find(" on ")
+            {
+                note.truncate(at);
             }
             (person.saga_id.unwrap(), Value::Table(about))
         })
@@ -56,7 +57,12 @@ fn everyone(db: &DbGeneric) -> Table {
 fn birth(dir: &TempDir, date: &str) -> (String, bool) {
     let mut db = DbGeneric::new();
     let lines = format!("0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n2 DATE {date}");
-    assert!(import(dir, &mut db, &whole(&lines)).done, "{date}");
+    let imported = import(dir, &mut db, &whole(&lines));
+    let (message, _) = imported.report.expect("a report");
+    assert_eq!(
+        message, "GEDCOM import report: No errors detected",
+        "{date}"
+    );
     let event = db.iter_events().next().expect("a birth").unwrap();
     let people = everyone(&db);
     let shown = texts(table(&people, "I0001"), "birth")[0].to_owned();

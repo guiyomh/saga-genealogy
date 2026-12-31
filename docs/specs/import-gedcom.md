@@ -9,8 +9,9 @@ Un import mal lu abîme l'arbre dès le départ, et l'utilisateur ne compare pas
 ## Comportement
 
 - Les personnes, familles, événements, notes, sources et témoins du fichier arrivent dans l'arbre.
-- Une date hors de la norme reste telle qu'écrite, sans année.
-- Ce que Saga ne connaît pas est gardé dans un événement ou une note, et le rapport le dit. Un lien écrit d'un seul côté est réparé, une personne absente du fichier est créée ; le rapport le dit aussi.
+- Les dates de la norme sont comprises, ainsi que « ABOUT 1850 » et « 1850-03-12 ». Celles que Saga ne comprend pas restent telles qu'écrites, sans année.
+- Une rubrique inconnue sur une personne devient un événement, sans que le rapport le dise. Une ligne inconnue plus loin est gardée dans une note, et le rapport le dit. Une ligne qui n'est pas du GEDCOM est passée.
+- Un lien que la famille est seule à écrire est réparé, une personne absente du fichier est créée ; le rapport le dit.
 - Un import dans un arbre ajoute, sans fusionner personne.
 - Un fichier vide, coupé ou qui n'est pas un GEDCOM est refusé, et l'arbre ne change pas.
 

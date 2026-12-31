@@ -10,7 +10,7 @@ Une fusion efface une fiche. Rien de ce qu'elle disait ne doit disparaître sans
 
 - La fiche gardée reçoit ce que l'autre a de plus : événements, notes, sources, parents, unions. Le nom de l'autre devient un autre nom, et son numéro un attribut.
 - Deux naissances n'en font qu'une, de même pour deux décès : la date la plus précise reste, sinon celle de la fiche gardée ; ce qui lui manque et ses sources viennent de l'autre. On peut choisir l'autre, ou garder les deux.
-- Un événement que l'autre fiche répète n'est pas gardé deux fois, sauf s'il porte une source, une note ou une marque « privé » que l'autre n'a pas. On peut laisser de côté chaque élément de la fiche qui disparaît.
+- Un événement que l'autre fiche répète n'est pas gardé deux fois, sauf s'il porte une source, une note ou une marque « privé » que l'autre n'a pas. On peut laisser de côté un événement, une note, une source ou une image de la fiche qui disparaît, mais pas ses parents ni ses unions.
 - Deux unions avec la même fiche de conjoint n'en font qu'une, avec tous les enfants.
 - Deux conjoints, ou un parent et son enfant, ne se fusionnent pas.
 
@@ -27,7 +27,7 @@ Les exemples sont dans [examples/person-merge.toml](examples/person-merge.toml).
 
 - [x] Étant donné deux fiches de `person-merge.toml`, quand on les fusionne, alors la fiche gardée dit exactement ce qui est attendu.
 - [x] Étant donné deux conjoints, ou un parent et son enfant, quand on les fusionne, alors Saga refuse et rien ne change.
-- [x] Étant donné deux fiches tirées au hasard, quand on les fusionne comme Saga le propose, alors rien n'est perdu, sauf l'une des deux naissances et l'un des deux décès, et plus rien ne mène à la fiche disparue.
+- [x] Étant donné deux fiches tirées au hasard, quand on les fusionne comme Saga le propose, alors rien n'est perdu, sauf l'une des deux naissances et l'un des deux décès (le sexe, lui, est celui de la fiche gardée), et plus rien ne mène à la fiche disparue.
 
 ## Hors sujet
 

@@ -10,6 +10,7 @@ Saga dit ce qu'une personne est pour une autre sur sa fiche, dans l'arbre et dan
 
 - Saga nomme les ancêtres, les descendants, les frères et sœurs, les oncles et tantes, les cousins et les conjoints.
 - Il passe par l'ancêtre commun le plus proche. Le chemin est le même vu de chacune des deux personnes.
+- Il cherche sur quinze générations, sauf autre choix dans les préférences.
 - Quand deux personnes ont plusieurs liens, il les donne tous, le plus proche d'abord.
 - La parenté par alliance (beau-père, belle-sœur) n'est pas nommée.
 

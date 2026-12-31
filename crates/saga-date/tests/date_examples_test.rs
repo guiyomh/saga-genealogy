@@ -73,7 +73,9 @@ fn each_date_is_read_and_shown_as_expected() {
             let example = example.as_table().expect("an example");
             assert_eq!(example.len(), 3, "typed, shown and year: {example}");
             let date = read(text(example, "typed"));
-            assert!(date.is_valid(), "{rule}: {example} is not read");
+            // Without a year, the text is one that Saga does not understand.
+            let has_year = !text(example, "year").is_empty();
+            assert_eq!(date.is_valid(), has_year, "{rule}: {example}");
             let found = (
                 shown.display(&date),
                 // The space that no line break splits, as the file cannot show it.
@@ -95,9 +97,7 @@ fn what_is_not_a_date_stays_as_written_without_a_year() {
         for written in texts {
             let date = read(&written);
             assert!(!date.is_valid(), "{rule}: {written} is read as {date:?}");
-            // "(Républicain)" is read before the rest, and is not part of the text kept.
-            let kept = written.replace(" (Républicain)", "");
-            assert_eq!(displayer(DAY_MONTH_YEAR).display(&date), kept, "{rule}");
+            assert_eq!(displayer(DAY_MONTH_YEAR).display(&date), written, "{rule}");
             assert_eq!(year_label(&date), "", "{rule}: {written}");
         }
     }

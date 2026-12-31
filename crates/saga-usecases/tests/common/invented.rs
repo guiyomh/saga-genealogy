@@ -1,6 +1,6 @@
 //! The people that the examples of `docs/specs/examples/` invent, written in a tree, and what the tree says of someone, in the same words.
 //!
-//! A person is a table: `name` ("Martin, Jean"), `sex` ("man" without it), their dated facts ("12 March 1850, Laon", either part alone, ", Laon" for a place alone), `note`, `source`, `birth_source`, `occupation_source`, `occupation_note`, `occupation_private` (on each occupation), `parents` ("Martin, Paul + Durand, Rose"), `spouse`, `marriage` and `children`. The relatives of one name are one record; "(bis)" after a name is another record of that name.
+//! A person is a table: `name` ("Martin, Jean"), `sex` ("man" without it), their dated facts ("12 March 1850, Laon", either part alone, ", Laon" for a place alone), `note`, `source`, the sources of a fact (`birth_source`, `death_source`…), `occupation_note`, `occupation_private` (on each occupation), `parents` ("Martin, Paul + Durand, Rose"), `spouse`, `marriage` and `children`. The relatives of one name are one record; "(bis)" after a name is another record of that name.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -246,8 +246,6 @@ impl Invented {
                 "sex",
                 "note",
                 "source",
-                "birth_source",
-                "occupation_source",
                 "occupation_note",
                 "occupation_private",
                 "parents",
@@ -256,17 +254,16 @@ impl Invented {
                 "children",
             ];
             assert!(
-                known.contains(&key.as_str()) || FACTS.iter().any(|(fact, _)| fact == key),
+                known.contains(&key.as_str())
+                    || FACTS
+                        .iter()
+                        .any(|(fact, _)| *fact == key.trim_end_matches("_source")),
                 "unknown key {key}"
             );
         }
         for (key, r#type) in FACTS {
             for fact in texts(about, key) {
-                let sources = match key {
-                    "birth" => texts(about, "birth_source"),
-                    "occupation" => texts(about, "occupation_source"),
-                    _ => Vec::new(),
-                };
+                let sources = texts(about, &format!("{key}_source"));
                 let mut notes = Vec::new();
                 let mut private = false;
                 if key == "occupation" {
@@ -470,8 +467,11 @@ pub(crate) fn describe(db: &DbGeneric, handle: &str) -> Table {
         say(key, fact_text(db, &event));
         let cited = match key {
             "birth" => "birth_source",
+            "baptism" => "baptism_source",
             "occupation" => "occupation_source",
-            _ => continue,
+            "death" => "death_source",
+            "burial" => "burial_source",
+            _ => "other_source",
         };
         for title in source_titles(db, &event.citation_list) {
             say(cited, title);

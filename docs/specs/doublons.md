@@ -16,7 +16,7 @@ Les exemples sont dans [examples/duplicates.toml](examples/duplicates.toml). En 
 
 ## Cas limites
 
-- **À corriger** : Saga ne garde qu'une paire par personne, et c'est la moins ressemblante. Avec « Jean », « Jean » et « Jean Paul » Martin, les deux « Jean » ne sont pas proposés ensemble.
+- **À corriger** : chaque personne ne retient qu'une autre fiche, la moins ressemblante. Avec « Jean », « Jean » et « Jean Paul » Martin, les deux « Jean » ne sont pas proposés ensemble.
 - Deux lieux absents comptent comme deux lieux identiques : deux homonymes dont on ne sait rien ont 3, au-dessus du seuil « Haut ».
 - « Élise » et « Elise », « Jean-Baptiste » et « Jean Baptiste » s'écartent.
 - « vers 1850 » et « 1851 » s'écartent, « avant 1850 » et « 1840 » aussi.

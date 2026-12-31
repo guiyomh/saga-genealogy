@@ -20,6 +20,7 @@ Les exemples sont dans [examples/dates.toml](examples/dates.toml). En changer un
 Comportements connus, laissés tels quels, écrits sous « Known, left as is ».
 
 - « 1er mars 1850 », « le 12 mars 1850 », « 12 janv. 1850 », « 12 aout 1850 », « 12-03-1850 », « depuis 1850 », « 1850-1855 » et « 12 brumaire an III » ne sont pas compris.
+- « 12 brumaire an III (Républicain) » n'est pas compris non plus, et perd « (Républicain) ».
 - « 4 mars 44 av. JC » est lu comme l'an 44 de notre ère, sans avertissement.
 - « 12 mars 1850 (estimée) » perd « estimée ». « 12/03/50 » est l'an 50. « entre 1855 et 1850 » n'est pas remis dans l'ordre.
 

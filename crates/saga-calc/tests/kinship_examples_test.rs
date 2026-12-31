@@ -60,7 +60,9 @@ fn text<'a>(table: &'a Table, key: &str) -> &'a str {
 }
 
 fn examples() -> Table {
-    EXAMPLES.parse().expect("the examples are TOML")
+    let file: Table = EXAMPLES.parse().expect("the examples are TOML");
+    assert_eq!(file.len(), 3, "family, rule and several");
+    file
 }
 
 /// The tree that the families of the file describe.

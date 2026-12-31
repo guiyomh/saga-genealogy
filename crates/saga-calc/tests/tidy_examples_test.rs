@@ -50,6 +50,7 @@ fn known_keys(table: &Table, keys: &[&str]) {
 #[test]
 fn a_title_is_read_as_expected() {
     let file: Table = PLACES.parse().expect("the examples are TOML");
+    known_keys(&file, &["known", "title", "tree"]);
     for rule in tables(&file, "title") {
         for example in tables(&rule, "examples") {
             known_keys(
@@ -155,6 +156,7 @@ fn path(db: &DbGeneric, handle: &str) -> String {
 #[test]
 fn the_places_are_tidied_as_expected() {
     let file: Table = PLACES.parse().expect("the examples are TOML");
+    known_keys(&file, &["known", "title", "tree"]);
     let mut gazetteer = Gazetteer::new(&tables(&file, "known"));
     for example in tables(&file, "tree") {
         known_keys(&example, &["name", "before", "after", "left", "doubtful"]);
@@ -216,6 +218,7 @@ fn the_places_are_tidied_as_expected() {
 #[test]
 fn a_link_is_read_as_expected() {
     let file: Table = SOURCES.parse().expect("the examples are TOML");
+    known_keys(&file, &["link", "tree"]);
     for rule in tables(&file, "link") {
         for example in tables(&rule, "examples") {
             known_keys(&example, &["url", "site", "register", "page"]);
@@ -253,6 +256,7 @@ fn cited(db: &DbGeneric, citation: &Citation) -> String {
 #[test]
 fn the_sources_are_tidied_as_expected() {
     let file: Table = SOURCES.parse().expect("the examples are TOML");
+    known_keys(&file, &["link", "tree"]);
     for example in tables(&file, "tree") {
         known_keys(&example, &["name", "before", "after"]);
         let name = text(&example, "name");

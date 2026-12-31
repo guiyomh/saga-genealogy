@@ -43,7 +43,7 @@ name = "What is not a date of the standard is kept as written"
 examples = ["(au printemps)", "INCONNUE", "32 MAR 1850", "30 FEB 1850"]
 
 [[text]]
-name = "Known, left as is: French words are not understood, whatever the language of Saga, nor is the date beside an interpreted one"
+name = "Known, left as is: French words are not understood, whatever the language of Saga"
 examples = ["12 MARS 1850", "12 AVR 1850", "vers 1850"]
 
 # Lines of a file, between its header and its end, and all that the tree then says of each person, by the number Saga gives them. 'parents' and 'spouse' say 'nobody' for one that the family lacks. A fact is 'date, place (description)'. Without 'sex', it is a man. 'errors' is how many errors the import report counts, none without it, and 'report' what it says among others. 'already' is what the tree held before.
@@ -256,7 +256,7 @@ I0001 = { name = "Martin, Jean", birth = "1850", association = "Parrain: Petit, 
 I0002 = { name = "Petit, Luc", guest = "Witness, Birth: 1850" }
 
 [[example]]
-name = "What Saga does not know is kept as an event or in a note, and the report says so"
+name = "What Saga does not know: under a person it becomes an event, and the report does not count it; further down it goes to a note, and the report says so"
 gedcom = """
 0 @I1@ INDI
 1 NAME Jean /Martin/

@@ -33,6 +33,12 @@ gone = { name = "Martin, Jean", birth = "1852" }
 after = { name = "Martin, Jean", birth = "1852" }
 
 [[example]]
+name = "Two deaths become one, in the same way"
+kept = { name = "Martin, Jean", death = "1911, Laon", death_source = "Census 1911" }
+gone = { name = "Martin, Jean", death = "3 May 1911", death_source = "Register 1911" }
+after = { name = "Martin, Jean", death = "3 May 1911, Laon", death_source = ["Register 1911", "Census 1911"] }
+
+[[example]]
 name = "One may choose to keep both births"
 kept = { name = "Martin, Jean", birth = "12 March 1850, Laon" }
 gone = { name = "Martin, Jean", birth = "14 March 1850, Soissons" }

@@ -87,8 +87,6 @@ examples = [
   "jusqu'à 1850",
   "~1850",
   "12 brumaire an III",
-  "12 brumaire an III (Républicain)",
-  "3 nivose 12 (Républicain)",
 ]
 
 [[rule]]
@@ -98,6 +96,13 @@ examples = [
   { typed = "12 mars 1850 (estimée)", shown = "12 mars 1850", year = "1850" },
   { typed = "4 mars 44 av. JC", shown = "4 mars 44", year = "44" },
   { typed = "entre 1855 et 1850", shown = "entre 1855 et 1850", year = "1855 / 1850" },
+]
+
+[[rule]]
+name = "Known, left as is: a Republican date that Saga does not understand stays written, but loses its '(Républicain)'"
+examples = [
+  { typed = "12 brumaire an III (Républicain)", shown = "12 brumaire an III", year = "" },
+  { typed = "3 nivose 12 (Républicain)", shown = "3 nivose 12", year = "" },
 ]
 
 # From the oldest to the most recent.
