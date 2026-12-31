@@ -62,6 +62,18 @@ struct Tree {
     families: Vec<Household>,
 }
 
+impl Tree {
+    /// The father, the mother and the children of a family: one person has one place in it.
+    fn members(&self, family: &Household) -> (usize, Option<usize>, BTreeSet<usize>) {
+        let place = |n: usize| n % self.people.len();
+        let father = place(family.father);
+        let mother = Some(place(family.mother)).filter(|mother| *mother != father);
+        let children = family.children.iter().map(|child| place(*child));
+        let children = children.filter(|child| *child != father && Some(*child) != mother);
+        (father, mother, children.collect())
+    }
+}
+
 fn someone() -> impl Strategy<Value = Someone> {
     let death = prop_oneof![
         2 => Just(None),
@@ -153,7 +165,6 @@ fn database(tree: &Tree) -> DbGeneric {
     let mut db = DbGeneric::new();
     let txn = db.transaction_begin("", true);
     let mut b = Builder { db, txn };
-    let place = |n: usize| n % tree.people.len();
     let mut people = Vec::new();
     for (n, who) in tree.people.iter().enumerate() {
         let id = |what: &str| format!("P{n}x{what}");
@@ -192,14 +203,7 @@ fn database(tree: &Tree) -> DbGeneric {
     }
     for (n, family) in tree.families.iter().enumerate() {
         let id = |what: &str| format!("F{n}x{what}");
-        let (father, mother) = (place(family.father), place(family.mother));
-        let mother = (mother != father).then_some(mother);
-        let children: BTreeSet<_> = family
-            .children
-            .iter()
-            .map(|child| place(*child))
-            .filter(|child| *child != father && Some(*child) != mother)
-            .collect();
+        let (father, mother, children) = tree.members(family);
         for parent in std::iter::once(father).chain(mother) {
             people[parent].family_list.push(id("family"));
         }
@@ -221,6 +225,7 @@ fn database(tree: &Tree) -> DbGeneric {
                 })
                 .collect(),
             event_ref_list: vec![wedding],
+            note_list: vec![b.note(&id("note"), false)],
             ..Family::new()
         };
         b.add(family);
@@ -247,6 +252,10 @@ fn expected(tree: &Tree, choice: &ExportChoice) -> (BTreeSet<String>, BTreeSet<S
             let is_hidden = gone || choice.private && who.private_name;
             sort(format!("P{n}x{name}"), is_hidden);
         }
+        sort(format!("P{n}xbirth"), gone);
+        if who.death.is_some() {
+            sort(format!("P{n}xdeath"), gone);
+        }
         sort(
             format!("P{n}xwork"),
             gone || choice.private && who.private_occupation,
@@ -257,20 +266,17 @@ fn expected(tree: &Tree, choice: &ExportChoice) -> (BTreeSet<String>, BTreeSet<S
         );
     }
     for (n, family) in tree.families.iter().enumerate() {
-        let parents = [family.father, family.mother].map(|n| &tree.people[n % tree.people.len()]);
-        let living = parents.iter().any(|parent| parent.living());
-        // Known, left as it is (`docs/specs/confidentialite.md`): with both filters, the private one hides the living parent first, and the wedding stays.
-        let unseen = parents
-            .iter()
-            .any(|parent| parent.living() && parent.private);
-        if choice.private && choice.hide_living && !family.private && unseen {
-            continue;
-        }
-        if choice.private && family.private || choice.hide_living && living {
-            sort(format!("F{n}xwedding"), true);
-        } else if parents.iter().any(|parent| !out(parent)) {
-            sort(format!("F{n}xwedding"), false);
-        }
+        let (father, mother, children) = tree.members(family);
+        let parents: Vec<_> = std::iter::once(father).chain(mother).collect();
+        let who = |n: &usize| &tree.people[*n];
+        let gone = choice.private && family.private
+            || parents.iter().chain(&children).all(|n| out(who(n)));
+        // Known, left as it is (`docs/specs/confidentialite.md`): with both filters, the private one hides a parent who is private and living, and the wedding stays.
+        let living = |parent: &Someone| parent.living() && !(choice.private && parent.private);
+        let of_the_living = choice.hide_living && parents.iter().any(|n| living(who(n)));
+        sort(format!("F{n}xwedding"), gone || of_the_living);
+        // Known too: only the events of a living person's union are left out, not its notes.
+        sort(format!("F{n}xnote"), gone);
     }
     (shown, hidden)
 }

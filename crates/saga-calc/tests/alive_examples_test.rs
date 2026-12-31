@@ -171,14 +171,20 @@ fn alive(example: &Table, day: &Date) -> bool {
         b.family(&mut person, None, &mut [&mut child], Vec::new());
         others.push(child);
     }
-    if let Some(mut spouse) = relative(&mut b, "conjoint") {
-        b.family(&mut person, Some(&mut spouse), &mut [], Vec::new());
-        others.push(spouse);
+    let mut spouse = relative(&mut b, "conjoint");
+    let marriage = text("mariage").map(|date| b.event(EventType::MARRIAGE, french(date)));
+    if spouse.is_some() || marriage.is_some() {
+        let events = marriage.into_iter().collect();
+        b.family(&mut person, spouse.as_mut(), &mut [], events);
+        others.extend(spouse);
     }
-    if let Some(date) = text("mariage") {
-        let marriage = b.event(EventType::MARRIAGE, french(date));
-        b.family(&mut person, None, &mut [], vec![marriage]);
-    }
+    // One family of parents: an example has a brother or one ancestor, not both.
+    let parents = ["frere", "pere", "grand_pere", "arriere_grand_pere"];
+    let given = parents.iter().filter(|key| example.contains_key(**key));
+    assert!(
+        given.count() <= 1,
+        "more than one of {parents:?}: {example}"
+    );
     if let Some(mut brother) = relative(&mut b, "frere") {
         let mut father = b.person(Vec::new());
         b.family(&mut father, None, &mut [&mut person, &mut brother], vec![]);
@@ -212,12 +218,20 @@ fn alive(example: &Table, day: &Date) -> bool {
         .alive
 }
 
+/// The start of `day`, as the clock counts it; 2440588 is the serial day number of 1970-01-01.
+fn day_seconds(day: &Date) -> f64 {
+    ((day.get_sort_value() - 2_440_588) * 86_400) as f64
+}
+
 #[test]
 fn the_examples_of_the_specification() {
     let file: Table = EXAMPLES.parse().unwrap();
     let day = file["date_du_jour"].as_str().unwrap();
     let ymd: Vec<i64> = day.split('-').map(|n| n.parse().unwrap()).collect();
     let day = Date::from_ymd(ymd[0], ymd[1], ymd[2]);
+    // The estimate of an undated death reads the clock, whatever day is asked about.
+    saga_db::clock::set_fixed(Some(day_seconds(&day)));
+    assert!(saga_calc::alive::today().is_equal(&day));
     let mut wrong = Vec::new();
     let mut read = 0;
     for rule in file["regle"].as_array().unwrap() {

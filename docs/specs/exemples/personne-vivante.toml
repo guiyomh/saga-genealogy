@@ -28,7 +28,7 @@ exemples = [
 ]
 
 [[regle]]
-nom = "Une naissance imprécise : « vers » et « après » ajoutent 50 ans, « entre » va jusqu'à la seconde date"
+nom = "Une naissance imprécise : « vers » et « après » ajoutent 50 ans, « avant » n'ajoute rien, « entre » va jusqu'à la seconde date"
 exemples = [
   { naissance = "vers 1866", attendu = "décédée" },
   { naissance = "vers 1880", attendu = "vivante" },
@@ -47,8 +47,12 @@ exemples = [
   { frere = "1910", attendu = "vivante" },
   { conjoint = "1880", attendu = "décédée" },
   { conjoint = "1910", attendu = "vivante" },
-  { pere = "1850", attendu = "décédée" },
-  { pere = "1880", attendu = "vivante" },
+  { conjoint = "sans date", mariage = "1700", attendu = "décédée" },
+  { conjoint = "sans date", mariage = "1990", attendu = "vivante" },
+  { pere = "1853", attendu = "décédée" },
+  { pere = "1854", attendu = "vivante" },
+  { pere = "1930", deces = "sans date", attendu = "décédée" },
+  { frere = "1950", deces = "sans date", attendu = "décédée" },
 ]
 
 [[regle]]
@@ -72,6 +76,7 @@ nom = "Connu, laissé tel quel : ces réponses surprennent, elles pourront chang
 exemples = [
   { deces = "sans date", attendu = "vivante" },
   { deces = "sans date", enfant = "1980", attendu = "vivante" },
+  { deces = "sans date", conjoint = "1950", attendu = "vivante" },
   { inhumation = "sans date", attendu = "vivante" },
   { naissance = "1900", deces = "après 1990", attendu = "vivante" },
   { profession = "1820", attendu = "vivante" },
