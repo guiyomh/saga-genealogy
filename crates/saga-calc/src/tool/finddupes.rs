@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/tool/finddupes.py
 //!
-//! "Find Possible Duplicate People": score each pair of people of the same gender and (soundex of the) surname, and keep for each person the lowest score that reaches the threshold. The windows (the options dialog, the list of matches, the merge it opens) are left to the interface; `DuplicatePeopleToolMatches.redraw` is `DuplicatePeople::matches`.
+//! "Find Possible Duplicate People": score each pair of people of the same gender and (soundex of the) surname, and keep those whose score reaches the threshold. Gramps keeps one match only for each person, the one of the lowest score, and so misses the best pairs. The windows (the options dialog, the list of matches, the merge it opens) are left to the interface.
 
 use indexmap::IndexMap;
 use saga_date::date::{Date, Dmy};
@@ -56,10 +56,8 @@ pub struct DuplicatePeople<'a> {
     db: &'a dyn ReadDb,
     /// `use_soundex`: compare surnames by their soundex code.
     pub use_soundex: bool,
-    /// `map`: for each person, the other person of its lowest score that reaches the threshold, and that score.
-    pub map: IndexMap<Handle, (Handle, f64)>,
-    /// `list`: the persons of `map`, sorted.
-    pub list: Vec<Handle>,
+    /// `(score, person, match)`: every pair whose score reaches the threshold, each once.
+    pub pairs: Vec<(f64, Handle, Handle)>,
 }
 
 impl<'a> DuplicatePeople<'a> {
@@ -68,8 +66,7 @@ impl<'a> DuplicatePeople<'a> {
         DuplicatePeople {
             db,
             use_soundex: true,
-            map: IndexMap::new(),
-            list: Vec::new(),
+            pairs: Vec::new(),
         }
     }
 
@@ -93,11 +90,11 @@ impl<'a> DuplicatePeople<'a> {
         Ok(())
     }
 
-    /// `find_potentials`: fill `map` and `list` for a threshold.
+    /// `find_potentials`: fill `pairs` for a threshold.
     pub fn find_potentials(&mut self, thresh: f64) -> Result<(), DbError> {
         let mut males: IndexMap<String, Vec<Handle>> = IndexMap::new();
         let mut females: IndexMap<String, Vec<Handle>> = IndexMap::new();
-        self.map = IndexMap::new();
+        self.pairs.clear();
         let handles: Vec<Handle> = self.db.iter_person_handles().collect();
         for p1_id in &handles {
             let p1 = self.db.get_person_from_handle(p1_id)?;
@@ -109,41 +106,18 @@ impl<'a> DuplicatePeople<'a> {
             };
             side.entry(key).or_default().push(p1_id.clone());
         }
-        for p1key in &handles {
-            let p1 = self.db.get_person_from_handle(p1key)?;
-            let key = self.gen_key(&get_surnames(p1.get_primary_name()));
-            let remaining = if p1.gender == Person::MALE {
-                &males[&key]
-            } else {
-                &females[&key]
-            };
-            for p2key in remaining {
-                if p1key == p2key {
-                    continue;
-                }
-                let p2 = self.db.get_person_from_handle(p2key)?;
-                if let Some((v, _)) = self.map.get(p2key)
-                    && v == p1key
-                {
-                    continue;
-                }
-                let chance = self.compare_people(&p1, &p2)?;
-                if chance >= thresh {
-                    match self.map.get(p1key) {
-                        Some(val) if val.1 > chance => {
-                            self.map.insert(p1key.clone(), (p2key.clone(), chance));
-                        }
-                        Some(_) => {}
-                        None => {
-                            self.map.insert(p1key.clone(), (p2key.clone(), chance));
-                        }
+        for people in males.values().chain(females.values()) {
+            for (i, p1_id) in people.iter().enumerate() {
+                let p1 = self.db.get_person_from_handle(p1_id)?;
+                for p2_id in &people[i + 1..] {
+                    let p2 = self.db.get_person_from_handle(p2_id)?;
+                    let chance = self.compare_people(&p1, &p2)?;
+                    if chance >= thresh {
+                        self.pairs.push((chance, p1_id.clone(), p2_id.clone()));
                     }
                 }
             }
         }
-        let mut list: Vec<Handle> = self.map.keys().cloned().collect();
-        list.sort();
-        self.list = list;
         Ok(())
     }
 
@@ -396,14 +370,5 @@ impl<'a> DuplicatePeople<'a> {
         } else {
             -1.0
         }
-    }
-
-    /// `DuplicatePeopleToolMatches.redraw`: `(score, person, match)` for each entry of `map`, in its order, without a person matched to itself.
-    pub fn matches(&self) -> Vec<(f64, Handle, Handle)> {
-        self.map
-            .iter()
-            .filter(|(p1key, (p2key, _))| p1key != &p2key)
-            .map(|(p1key, (p2key, c))| (*c, p1key.clone(), p2key.clone()))
-            .collect()
     }
 }

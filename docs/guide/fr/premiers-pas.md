@@ -132,7 +132,7 @@ Le filtre en haut de chaque liste (personnes, évènements, lieux, sources…) l
 
 ## Se tromper sans crainte
 
-Chaque changement s'annule, y compris une fusion ou une suppression, tant que l'arbre reste ouvert. Deux exceptions : un import dans l'arbre ouvert ne s'annule pas, et quelques outils de réparation effacent l'historique, après vous avoir prévenu.
+Chaque changement s'annule, y compris une fusion ou une suppression, tant que l'arbre reste ouvert. Une seule exception : un import dans l'arbre ouvert ne s'annule pas.
 
 Avant de supprimer quoi que ce soit, Saga pose une seule question : elle nomme ce que vous supprimez, par exemple **Supprimer « Registre de Rosult » ?**, et dit ce qui l'utilise dans l'arbre.
 

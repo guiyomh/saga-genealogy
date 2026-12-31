@@ -211,13 +211,16 @@ impl DbGeneric {
         Ok(())
     }
 
-    /// `set_birth_death_index`: the first primary birth and death of the person's events.
+    /// `set_birth_death_index`: the first primary birth and death of the person's events. An event that is no longer in the tree is neither: someone else may have deleted it while the person was being edited, and what was typed must still be saved.
     pub fn set_birth_death_index(&self, person: &mut Person) -> Result<(), DbError> {
         let mut birth_ref_index = -1;
         let mut death_ref_index = -1;
         for (index, event_ref) in person.get_event_ref_list().iter().enumerate() {
-            let event: saga_model::event::Event =
-                self.get_from_handle(event_ref.r#ref.as_deref().unwrap_or_default())?;
+            let handle = event_ref.r#ref.as_deref().unwrap_or_default();
+            let event: saga_model::event::Event = match self.get_from_handle(handle) {
+                Err(DbError::Handle(_)) => continue,
+                event => event?,
+            };
             let primary = event_ref.get_role().is_primary();
             if event.get_type().is_birth() && primary && birth_ref_index == -1 {
                 birth_ref_index = index as i64;

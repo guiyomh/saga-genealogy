@@ -36,6 +36,7 @@ use saga_model::src::Source;
 use saga_model::urltype::UrlType;
 
 use crate::displayplace::PlaceDisplay;
+use crate::libgedcom::dates::to_phrase;
 use crate::libgedcom::stageone::make_gedcom_date;
 use crate::libgedcom::tables::{
     FAMILYCONSTANTATTRIBUTES, FAMILYCONSTANTEVENTS, MONTH, PERSONALCONSTANTATTRIBUTES,
@@ -1435,6 +1436,9 @@ pub fn gedcom_date(date: &Date) -> Option<String> {
     let start = date.get_start_date();
     if start == Date::EMPTY {
         return Some(date.get_text().to_owned()).filter(|text| !text.is_empty());
+    }
+    if let Some(phrase) = to_phrase(date) {
+        return Some(phrase);
     }
     let cal = date.get_calendar().code();
     let modifier = date.get_modifier();

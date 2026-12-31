@@ -32,15 +32,21 @@ examples = [
 ]
 
 [[date]]
-name = "Known, to correct: a date in figures is read with the month first, the American way, and nothing says so"
+name = "A date in figures is read with the day first, and the month first only when the day cannot be"
 examples = [
-  { file = "12/03/1850", shown = "3 December 1850" },
+  { file = "12/03/1850", shown = "12 March 1850" },
+  { file = "12.3.1850", shown = "12 March 1850" },
+  { file = "25/03/1850", shown = "25 March 1850" },
+  { file = "03/25/1850", shown = "25 March 1850" },
+  { file = "03/1850", shown = "March 1850" },
+  { file = "ABT 12/03/1850", shown = "about 12 March 1850" },
+  { file = "BET 12/03/1850 AND 01/04/1850", shown = "between 12 March 1850 and 1 April 1850" },
 ]
 
 # These dates stay as the file has them, but Saga draws no day and no year from them.
 [[text]]
 name = "What is not a date of the standard is kept as written"
-examples = ["(au printemps)", "INCONNUE", "32 MAR 1850", "30 FEB 1850"]
+examples = ["(au printemps)", "INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850"]
 
 [[text]]
 name = "Known, left as is: French words are not understood, whatever the language of Saga"

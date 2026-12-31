@@ -131,16 +131,15 @@ after = [
 ]
 
 [[save]]
-name = "Known, to correct: they took an occupation off, and nothing that I typed on the sheet can be saved"
+name = "They took an occupation off, I had typed something else: both changes are kept"
 tree = [
   { name = "Martin, Jean", birth = "1850", occupation = "1880" },
 ]
 theirs = ["no occupation"]
 mine = ["nickname: Jeannot"]
 after = [
-  { name = "Martin, Jean", birth = "1850" },
+  { name = "Martin, Jean (nickname Jeannot)", birth = "1850" },
 ]
-refused = "HandleError: Handle H003 not found"
 
 [[save]]
 name = "They took the birth off, I changed its date"

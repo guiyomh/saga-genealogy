@@ -47,7 +47,7 @@ fn duplicates_found_at_each_threshold() {
         let pairs = merge::find_duplicates(&db, thresh, true, &HashSet::new()).unwrap();
         let mut tool = DuplicatePeople::new(&db);
         tool.find_potentials(thresh).unwrap();
-        assert_eq!(pairs.len(), tool.matches().len(), "threshold {thresh}");
+        assert_eq!(pairs.len(), tool.pairs.len(), "threshold {thresh}");
         assert!(pairs.windows(2).all(|w| w[0].score >= w[1].score));
         assert!(pairs.iter().all(|p| p.score >= thresh));
         assert!(

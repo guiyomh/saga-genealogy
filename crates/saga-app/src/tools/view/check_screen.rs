@@ -146,7 +146,7 @@ impl ToolsView {
             ))
         } else {
             Some(tr(
-                "A copy of the tree is made just before. The undo history of this session is erased.",
+                "A copy of the tree is made just before, and Undo takes the correction back.",
             ))
         };
         card("check-result")

@@ -688,12 +688,13 @@ impl Language for RelationshipCalculator {
                 "la belle-sœur",
                 "le beau-frère ou la belle-sœur",
             ),
-            HALF_SIB_MOTHER => by_gender(
+            // Gramps swaps the two words: "utérin" is of the same mother, "consanguin" of the same father.
+            HALF_SIB_FATHER => by_gender(
                 "le demi-frère consanguin",
                 "la demi-sœur consanguine",
                 "le demi-frère ou la demi-sœur consanguin(e)",
             ),
-            HALF_SIB_FATHER => by_gender(
+            HALF_SIB_MOTHER => by_gender(
                 "le demi-frère utérin",
                 "la demi-sœur utérine",
                 "le demi-frère ou la demi-sœur utérin(e)",

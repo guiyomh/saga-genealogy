@@ -62,13 +62,11 @@ tree = [
 gedcom = "the same"
 
 [[example]]
-name = "Known, to correct: a date of the Islamic calendar becomes, through GEDCOM, the same figures in today's calendar, centuries away"
+name = "A date of the Islamic calendar comes back through GEDCOM, written there as a text"
 tree = [
   { name = "Martin, Jean", birth = "12 Rabi`al-Awwal 241 (Islamic)" },
 ]
-gedcom = [
-  { name = "Martin, Jean", birth = "12 March 241" },
-]
+gedcom = "the same"
 
 [[example]]
 name = "Known, left as is: GEDCOM keeps only one word of 'estimated about', and one year of a double year"
@@ -80,10 +78,8 @@ gedcom = [
 ]
 
 [[example]]
-name = "Known, to correct: the same with a date of the Persian calendar"
+name = "The same with a date of the Persian calendar, however uncertain"
 tree = [
-  { name = "Martin, Jean", birth = "12 Khordad 1230 (Persian)" },
+  { name = "Martin, Jean", birth = "12 Khordad 1230 (Persian)", occupation = ["1250 (Persian)", "between 1252 and 1255 (Persian)"], death = "about Khordad 1290 (Persian)" },
 ]
-gedcom = [
-  { name = "Martin, Jean", birth = "12 March 1230" },
-]
+gedcom = "the same"

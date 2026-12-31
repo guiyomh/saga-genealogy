@@ -354,7 +354,7 @@ tree = [
 says = ["warning: Martin, Luc: Baptism too late according to family tradition"]
 
 [[example]]
-name = "Known, to correct: sixteen children, more than both limits of the tool, and nothing is said"
+name = "Sixteen children, more than the limit of a father and that of a mother"
 tree = [
   { name = "Martin, Jean", spouse = "Durand, Rose" },
   { name = "Martin, Child 1", parents = "Martin, Jean + Durand, Rose" },
@@ -374,7 +374,32 @@ tree = [
   { name = "Martin, Child 15", parents = "Martin, Jean + Durand, Rose" },
   { name = "Martin, Child 16", parents = "Martin, Jean + Durand, Rose" },
 ]
-says = []
+says = [
+  "warning: Durand, Rose: Too many children",
+  "warning: Martin, Jean: Too many children",
+]
+
+[[example]]
+name = "The limits of the father and of the mother are apart, and a number equal to the limit is not too many"
+limits = { mxchilddad = 2, mxchildmom = 3 }
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Louis", parents = "Martin, Jean + Durand, Rose" },
+]
+says = ["warning: Martin, Jean: Too many children"]
+
+[[example]]
+name = "The children of all the unions count together"
+limits = { mxchilddad = 2 }
+tree = [
+  { name = "Martin, Jean", spouse = "Durand, Rose" },
+  { name = "Martin, Paul", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Luc", parents = "Martin, Jean + Durand, Rose" },
+  { name = "Martin, Louis", parents = "Martin, Jean + Petit, Anne" },
+]
+says = ["warning: Martin, Jean: Too many children"]
 
 [[example]]
 name = "A mother born after her child, with only the years, when estimated dates are asked for"

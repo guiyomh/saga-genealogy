@@ -135,12 +135,12 @@ examples = [
 ]
 
 [[rule]]
-name = "Known, to correct: 'utérin' (same mother) and 'consanguin' (same father) are swapped. Victor and Alice have the same father, Carole and Alice the same mother"
+name = "Half brothers and sisters: 'utérin' is of the same mother, 'consanguin' of the same father. Victor and Alice have the same father, Carole and Alice the same mother"
 examples = [
-  { who = "Victor", for = "Alice", expected = "le demi-frère utérin" },
-  { who = "Alice", for = "Victor", expected = "la demi-sœur utérine" },
-  { who = "Carole", for = "Alice", expected = "la demi-sœur consanguine" },
-  { who = "Hugo", for = "Carole", expected = "le demi-frère consanguin" },
+  { who = "Victor", for = "Alice", expected = "le demi-frère consanguin" },
+  { who = "Alice", for = "Victor", expected = "la demi-sœur consanguine" },
+  { who = "Carole", for = "Alice", expected = "la demi-sœur utérine" },
+  { who = "Hugo", for = "Carole", expected = "le demi-frère utérin" },
 ]
 
 [[rule]]

@@ -13,6 +13,7 @@ use saga_model::eventtype::EventType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
+use super::dates;
 use super::readers::{MsgSink, Reader, ljust_cut};
 use super::tables::*;
 
@@ -126,8 +127,22 @@ fn int_table(table: &[(i64, &'static str)], key: i64) -> &'static str {
 #[derive(Debug, Clone, PartialEq)]
 pub struct LineError(pub String);
 
-/// `GedLine.__extract_date`.
+/// The date of a `DATE` line: what Saga itself wrote for a calendar without a name in GEDCOM, a date in figures with the day first, or `GedLine.__extract_date`. A date in figures that is not one of the calendar stays as written.
 pub fn extract_date(text: &str) -> Result<Date, LineError> {
+    if let Some(date) = dates::of_phrase(text) {
+        return Ok(date);
+    }
+    if let Some(day_first) = dates::day_first(text) {
+        let date = extract_standard_date(&day_first)?;
+        if date.get_modifier() != Modifier::TextOnly {
+            return Ok(date);
+        }
+    }
+    extract_standard_date(text)
+}
+
+/// `GedLine.__extract_date`.
+fn extract_standard_date(text: &str) -> Result<Date, LineError> {
     let mut dateobj = Date::new();
     let mut text = text.replace("BET ABT", "EST BET");
     let mut mod_ = String::new();
