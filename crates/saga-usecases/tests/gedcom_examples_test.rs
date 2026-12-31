@@ -3,7 +3,8 @@
 mod common;
 
 use common::TempDir;
-use common::invented::{describe, one_line, table, texts};
+use common::imported::{by_number, unexpected};
+use common::invented::{one_line, table, tables, texts};
 use saga_db::DbGeneric;
 use saga_db::user::NoUser;
 use saga_gedcom::importgedcom::GedcomOptions;
@@ -14,14 +15,14 @@ const EXAMPLES: &str = include_str!("../../../docs/specs/examples/gedcom-import.
 
 fn examples(kind: &str) -> Vec<Table> {
     let file: Table = EXAMPLES.parse().expect("the examples are TOML");
-    assert_eq!(file.len(), 4, "date, text, example and refused");
+    assert_eq!(file.len(), 5, "date, text, encoding, example and refused");
     let examples = file[kind].as_array().expect("a list");
     assert!(!examples.is_empty(), "{kind} is empty");
     let table = |value: &Value| value.as_table().expect("a table").clone();
     examples.iter().map(table).collect()
 }
 
-fn import(dir: &TempDir, db: &mut DbGeneric, text: &str) -> Imported {
+fn import(dir: &TempDir, db: &mut DbGeneric, text: impl AsRef<[u8]>) -> Imported {
     let file = dir.file("import.ged");
     std::fs::write(&file, text).unwrap();
     let options = GedcomOptions::default();
@@ -35,24 +36,6 @@ fn whole(lines: &str) -> String {
     format!("{header}{}\n0 TRLR\n", lines.trim_end())
 }
 
-/// Everyone in the tree, by their number.
-fn everyone(db: &DbGeneric) -> Table {
-    let people = db.iter_people().map(Result::unwrap);
-    people
-        .map(|person| {
-            let mut about = describe(db, person.handle.as_deref().unwrap());
-            // The note that Saga adds says when the import was made.
-            if let Some(Value::String(note)) = about.get_mut("note")
-                && note.starts_with("Objects")
-                && let Some(at) = note.find(" on ")
-            {
-                note.truncate(at);
-            }
-            (person.saga_id.unwrap(), Value::Table(about))
-        })
-        .collect()
-}
-
 /// How the birth of a person dated so in the file is shown, and whether it is a date for Saga.
 fn birth(dir: &TempDir, date: &str) -> (String, bool) {
     let mut db = DbGeneric::new();
@@ -64,7 +47,7 @@ fn birth(dir: &TempDir, date: &str) -> (String, bool) {
         "{date}"
     );
     let event = db.iter_events().next().expect("a birth").unwrap();
-    let people = everyone(&db);
+    let people = by_number(&db);
     let shown = texts(table(&people, "I0001"), "birth")[0].to_owned();
     (shown, event.date.is_valid())
 }
@@ -85,6 +68,51 @@ fn each_date_is_read_as_expected() {
         for date in texts(&rule, "examples") {
             let expected = (date.to_owned(), false);
             assert_eq!(birth(&dir, date), expected, "{}", rule["name"]);
+        }
+    }
+}
+
+/// The bytes of a text written so.
+fn written(text: &str, encoding: &str) -> Vec<u8> {
+    match encoding {
+        "UTF-8" => text.as_bytes().to_vec(),
+        "UTF-8 with a mark at the start" => format!("\u{feff}{text}").into_bytes(),
+        "UTF-16" => {
+            let units = format!("\u{feff}{text}");
+            units.encode_utf16().flat_map(u16::to_le_bytes).collect()
+        }
+        "Latin-1" => text.chars().map(|c| u8::try_from(c).unwrap()).collect(),
+        // The accent comes before its letter.
+        "ANSEL" => {
+            let letters = text.chars().map(|c| match c {
+                'è' => vec![0xE1, b'e'],
+                _ => vec![u8::try_from(c).unwrap()],
+            });
+            letters.flatten().collect()
+        }
+        _ => panic!("unknown encoding {encoding}"),
+    }
+}
+
+#[test]
+fn accents_are_read_as_expected() {
+    let dir = TempDir::new("gedcom-encodings");
+    for rule in examples("encoding") {
+        for example in tables(&rule, "examples") {
+            let [says, encoding, shown] =
+                ["says", "written", "shown"].map(|key| texts(&example, key)[0]);
+            let says = match says {
+                "" => String::new(),
+                says => format!("1 CHAR {says}\n"),
+            };
+            let file = whole("0 @I1@ INDI\n1 NAME Jean /Lefèvre/").replace("1 CHAR UTF-8\n", &says);
+            let mut db = DbGeneric::new();
+            let imported = import(&dir, &mut db, written(&file, encoding));
+            let (message, _) = imported.report.expect("a report");
+            assert_eq!(message, "GEDCOM import report: No errors detected");
+            let people = by_number(&db);
+            let found = texts(table(&people, "I0001"), "name");
+            assert_eq!(found, [shown], "{}: {example}", rule["name"]);
         }
     }
 }
@@ -114,10 +142,7 @@ fn each_file_gives_the_people_expected() {
         for expected in texts(&example, "report") {
             assert!(one_line(&lines).contains(expected), "{name}: {lines}");
         }
-        let (found, expected) = (everyone(&db), table(&example, "people"));
-        if &found != expected {
-            wrong.push(format!("## {name}\n{found}"));
-        }
+        wrong.extend(unexpected(&example, &db));
     }
     assert!(wrong.is_empty(), "{}", wrong.join("\n"));
 }
@@ -129,12 +154,12 @@ fn a_file_that_is_refused_changes_nothing() {
     for example in examples("refused") {
         let mut db = DbGeneric::new();
         assert!(import(&dir, &mut db, &before).done);
-        let people = everyone(&db);
+        let people = by_number(&db);
         let imported = import(&dir, &mut db, texts(&example, "file")[0]);
         assert!(!imported.done, "{}", example["name"]);
         let says = texts(&example, "says")[0];
         let said = |(_, text): &(String, String)| text.contains(says);
         assert!(imported.errors.iter().any(said), "{:?}", imported.errors);
-        assert_eq!(everyone(&db), people, "{}", example["name"]);
+        assert_eq!(by_number(&db), people, "{}", example["name"]);
     }
 }

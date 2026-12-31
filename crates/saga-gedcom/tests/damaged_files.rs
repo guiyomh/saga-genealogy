@@ -4,6 +4,31 @@ use std::path::PathBuf;
 
 use saga_db::DbGeneric;
 use saga_gedcom::importgedcom::{GedcomOptions, import_data_with};
+use saga_gedcom::importgeneweb;
+
+/// A GeneWeb file with every kind of line that Saga reads.
+const GENEWEB: &str = "encoding: utf-8
+fam Martin Jean (Jean_le_Grand) {Jehan} #nick Jeannot [*:Comte:Laon:1880::3] 12/3/1850 #bp Laon 1850..1911 #buri 1911 #rp Laon +3/5/1875 #mp Laon Lef&egrave;vre &#xC9;lise 0(printemps) k1911
+wit m: Petit Luc
+src Registre
+comm A comment
+csrc Census
+cbp Laon
+beg
+- h Paul #occu Charron 12/2/3F
+- f Louise Durand 29/2/1875
+end
+
+rel Martin Jean
+beg
+- godp: Petit Luc
+end
+
+notes Martin Jean
+beg
+A note
+end notes
+";
 
 /// xorshift64: enough to draw the changes, and the same on every run.
 struct Draw(u64);
@@ -60,6 +85,24 @@ fn a_damaged_gedcom_file_never_stops_saga() {
             let mut db = DbGeneric::new();
             // Read or refused: both are answers.
             let _ = import_data_with(&mut db, &file.to_string_lossy(), GedcomOptions::default());
+        }
+    }
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
+#[test]
+fn a_damaged_geneweb_file_never_stops_saga() {
+    let dir = std::env::temp_dir().join(format!("saga-damaged-geneweb-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("damaged.gw");
+    let mut draw = Draw(0x5A6A_2026_1231_0001);
+    for _ in 0..300 {
+        std::fs::write(&file, damaged(GENEWEB.as_bytes(), &mut draw)).unwrap();
+        let mut db = DbGeneric::new();
+        let outcome = importgeneweb::import_data(&mut db, &file.to_string_lossy());
+        // Read, or refused and then nothing is left of it.
+        if outcome.info.is_none() {
+            assert_eq!(db.get_number_of_people(), 0);
         }
     }
     std::fs::remove_dir_all(&dir).unwrap();

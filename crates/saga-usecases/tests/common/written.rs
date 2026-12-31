@@ -33,7 +33,8 @@ pub(crate) fn dangling(text: &str, format: ExportFormat) -> Vec<String> {
             let pointer = |line: &'_ str| {
                 let (_, rest) = line.split_once(" @")?;
                 let (id, _) = rest.split_once('@')?;
-                Some(id.to_owned())
+                // A text writes its own @ twice.
+                Some(id.to_owned()).filter(|id| !id.is_empty())
             };
             let (records, lines): (Vec<_>, Vec<_>) =
                 text.lines().partition(|line| line.starts_with("0 @"));
