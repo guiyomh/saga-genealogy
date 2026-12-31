@@ -511,13 +511,13 @@ impl<'db> GeneWebParser<'db> {
                         if field == "#nsck" {
                             union = Union::NotMarried;
                         }
-                        if next.is_some_and(|next| next.len() == 2) {
+                        if next.is_some_and(|next| are_sexes(field, next)) {
                             value();
                         }
                     }
                     kind if told_union(kind).is_some() => {
                         union = told_union(kind).map_or(union, Union::Told);
-                        if next.is_some_and(|next| next.len() == 2) {
+                        if next.is_some_and(|next| are_sexes(field, next)) {
                             value();
                         }
                     }
@@ -689,7 +689,11 @@ impl<'db> GeneWebParser<'db> {
                             ..Fact::default()
                         };
                         let kind = EventType::from_value(EventType::OCCUPATION);
-                        self.write_person_event(&mut person, kind, fact)?;
+                        // The file may have told it before this line, in `pevt`.
+                        match self.same_event(&events::own_events(&person), &[], &kind, &fact)? {
+                            Some(event) => self.complete_event(event, fact)?,
+                            None => self.write_person_event(&mut person, kind, fact)?,
+                        };
                     }
                 }
                 "#image" | "#photo" => {
@@ -830,13 +834,24 @@ impl<'db> GeneWebParser<'db> {
             (cremation, EventType::CREMATION),
         ];
         for (fact, kind) in facts {
-            let Some(fact) = fact else {
+            let Some(mut fact) = fact else {
                 continue;
             };
             let kind = EventType::from_value(kind);
             // The file may have told it before this line, in `pevt`.
             match self.same_event(&events::own_events(person), &[], &kind, &fact)? {
-                Some(event) => self.complete_event(event, fact)?,
+                Some(mut event) => {
+                    // The place of this line comes first, and the other becomes the note.
+                    let mut places = self.pkeys.iter();
+                    let told = places.find(|(_, handle)| **handle == event.place);
+                    let told = told.map(|(place, _)| place.clone());
+                    if let (Some(place), Some(told)) = (&fact.place, told) {
+                        let place = self.get_or_create_place(place)?;
+                        event.place = place.handle.unwrap_or_default();
+                        fact.place = Some(told);
+                    }
+                    self.complete_event(event, fact)?
+                }
                 None => self.write_person_event(person, kind, fact)?,
             };
         }
@@ -991,13 +1006,20 @@ fn union_type(union: Union, translate: Translate) -> EventType {
     }
 }
 
+/// Whether the field after the kind of a union says the sexes of the couple. They always follow `#nsck` and `#nsckm`; after another kind, two letters may be the name of the wife.
+fn are_sexes(kind: &str, next: &str) -> bool {
+    let always = kind.starts_with("#nsck");
+    next.len() == 2 && (always || next.chars().all(|c| "mfn?".contains(c)))
+}
+
 /// The sexes of a couple: a man and a woman, unless `#nsck` or `#nsckm` says otherwise, by "m", "f" or another letter.
 fn sexes_of_couple(fields: &[String]) -> [Gender; 2] {
     let says = |f: &String| f == "#nsck" || f == "#nsckm" || told_union(f).is_some();
     let at = fields.iter().position(says);
-    let letters = at
-        .and_then(|at| fields.get(at + 1))
-        .filter(|next| next.len() == 2);
+    let letters = at.and_then(|at| {
+        let next = fields.get(at + 1)?;
+        are_sexes(&fields[at], next).then_some(next)
+    });
     let mut letters = letters.map_or("mf", String::as_str).chars();
     [(); 2].map(|()| match letters.next() {
         Some('m') => Person::MALE,

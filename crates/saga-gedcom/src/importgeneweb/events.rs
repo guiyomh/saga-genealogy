@@ -197,7 +197,7 @@ impl GeneWebParser<'_> {
                 continue;
             }
             if first.starts_with('#') {
-                let (fact, idx) = fact(&fields);
+                let (fact, idx) = fact(&fields, self.tr);
                 self.ignore_from(&fields, idx);
                 told.push(Told {
                     tag: first.clone(),
@@ -295,7 +295,7 @@ impl GeneWebParser<'_> {
         Ok(())
     }
 
-    /// The event already written that this one tells again: the same kind, and no other date.
+    /// The event already written that this one tells again: the same kind, and no other date nor description.
     pub(super) fn same_event(
         &self,
         known: &[String],
@@ -309,7 +309,10 @@ impl GeneWebParser<'_> {
                 Some(date) => event.date.is_empty() || event.date.is_equal(date),
                 None => true,
             };
-            if event.r#type == *kind && same_date {
+            let same_description = event.description.is_empty()
+                || fact.description.is_empty()
+                || event.description == fact.description;
+            if event.r#type == *kind && same_date && same_description {
                 return Ok(Some(event));
             }
         }
@@ -459,13 +462,13 @@ pub(super) fn own_events(person: &Person) -> Vec<String> {
 }
 
 /// `#tag date #p place #c cause #s source`, and the field after.
-fn fact(fields: &[String]) -> (Fact, usize) {
+fn fact(fields: &[String], translate: Translate) -> (Fact, usize) {
     let mut fact = Fact::default();
     let mut idx = 1;
     if let Some(date) = fields.get(idx) {
         // The way someone died may come before the date, as on their line.
-        if let Some(death) = death(date, str::to_owned) {
-            fact.date = death.date;
+        if let Some(death) = death(date, translate) {
+            fact = death;
             idx += 1;
         }
     }

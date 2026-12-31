@@ -624,6 +624,43 @@ I0002 = { family_source = "Census", name = "Blanc, Anne", sex = "woman", spouse 
 I0003 = { children = ", Marc", name = "Blanc, Zoe", sex = "woman", spouse = "nobody" }
 I0004 = { name = ", Marc", parents = "nobody + Blanc, Zoe" }
 
+[[example]]
+name = "A wife whose name has two letters is not the sexes of the couple"
+geneweb = """
+fam Martin Jean +2005 #pacs Li Mei
+
+fam Petit Luc +2006 #pacs Wu Mei
+"""
+[example.people]
+I0000 = { name = "Martin, Jean", other_event = "PACS: 2005", spouse = "Li, Mei", union = "Civil Union" }
+I0001 = { name = "Li, Mei", other_event = "PACS: 2005", sex = "woman", spouse = "Martin, Jean", union = "Civil Union" }
+I0002 = { name = "Petit, Luc", other_event = "PACS: 2006", spouse = "Wu, Mei", union = "Civil Union" }
+I0003 = { name = "Wu, Mei", other_event = "PACS: 2006", sex = "woman", spouse = "Petit, Luc", union = "Civil Union" }
+
+[[example]]
+name = "What an event told before its person says is one with the line of this person, whose place comes first"
+geneweb = """
+pevt Martin Jean
+#birt 1850 #p Paris
+#occu 1870
+#deat k1916
+end pevt
+
+pevt Petit Luc
+#deat k1916
+end pevt
+
+fam Martin Jean #occu farmer 1850 #bp Lyon k1916 + Blanc Zoe
+
+fam Martin Jean #occu smith + Blanc Anne
+"""
+unused = ["place Paris"]
+[example.people]
+I0000 = { birth = "1850, Lyon [Note: Paris]", death = "1916 (Killed)", name = "Martin, Jean", occupation = ["1870 (farmer)", "(smith)"], spouse = ["Blanc, Zoe", "Blanc, Anne"] }
+I0001 = { death = "1916 (Killed)", name = "Petit, Luc", sex = "unknown" }
+I0002 = { name = "Blanc, Zoe", sex = "woman", spouse = "Martin, Jean" }
+I0003 = { name = "Blanc, Anne", sex = "woman", spouse = "Martin, Jean" }
+
 # Whole files that Saga refuses, leaving the tree as it was.
 [[refused]]
 name = "An empty file, and one that is not GeneWeb"
