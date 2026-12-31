@@ -12,6 +12,7 @@ use saga_calc::tool::normalizeplaces::{self, Level, NodeKind, key};
 use saga_db::generic::DbGeneric;
 use saga_db::txn::DbTxn;
 use saga_db::user::User;
+use saga_db::{DbError, DbObject};
 use saga_gedcom::exportgedcom::gedcom_date;
 use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
@@ -268,6 +269,15 @@ impl Adding<'_> {
         self.choice.rows.contains(&(owner.clone(), part.clone()))
     }
 
+    /// An object of their tree; `None` for a link to nothing, which a damaged tree may have.
+    fn of_theirs<T: DbObject>(&self, handle: &str) -> Done<Option<T>> {
+        match self.theirs.db.get_from_handle(handle) {
+            Ok(object) => Ok(Some(object)),
+            Err(DbError::Handle(_)) => Ok(None),
+            Err(error) => Err(error.into()),
+        }
+    }
+
     /// Whether they marked as private a person whom the user has as public: what is taken of the person must say so itself.
     fn hides_more(&self, db: &DbGeneric, theirs: &Handle) -> Done<bool> {
         let other: Person = self.theirs.db.get_from_handle(theirs)?;
@@ -299,14 +309,16 @@ impl Adding<'_> {
             .db
             .find_backlink_handles(&handle, Some(&["Family"]));
         for (_, family) in of {
-            let family: Family = self.theirs.db.get_from_handle(&family)?;
+            let Some(family) = self.of_theirs::<Family>(&family)? else {
+                continue;
+            };
             if family.private || reference_is_private(&family.event_ref_list) {
                 return Ok(true);
             }
             for parent in [&family.father_handle, &family.mother_handle] {
                 let parent = parent.as_ref().filter(|h| !h.is_empty());
                 if let Some(parent) = parent
-                    && self.theirs.db.get_from_handle::<Person>(parent)?.private
+                    && self.of_theirs::<Person>(parent)?.is_some_and(|p| p.private)
                 {
                     return Ok(true);
                 }
@@ -325,7 +337,8 @@ impl Adding<'_> {
                 continue;
             };
             let event = reference.r#ref.as_deref().unwrap_or_default();
-            private |= reference.private || self.theirs.db.get_from_handle::<Event>(event)?.private;
+            private |=
+                reference.private || self.of_theirs::<Event>(event)?.is_some_and(|e| e.private);
         }
         Ok(private)
     }
@@ -791,8 +804,8 @@ impl Adding<'_> {
         let private = self.event_is_private(db, side, &event)?;
         let mut source_is_private = private;
         for citation in &event.citation_list {
-            let citation: Citation = self.theirs.db.get_from_handle(citation)?;
-            source_is_private |= citation.private;
+            let citation = self.of_theirs::<Citation>(citation)?;
+            source_is_private |= citation.is_some_and(|c| c.private);
         }
         let citation = self.citation(db, trans, side, &page, source_is_private)?;
         self.added.facts += [date, place, what].iter().flatten().count();

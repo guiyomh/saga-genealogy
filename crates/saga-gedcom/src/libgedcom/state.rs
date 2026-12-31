@@ -594,11 +594,11 @@ impl IdMapper {
         Ok(new_val)
     }
 
-    /// A new ID for a record of the file whose cross-reference another record of its kind already has, kept under a name of its own ("I1 (2)"): what refers to `gid` keeps meaning the first one. No Gramps counterpart: Gramps reads both into one object.
+    /// A new ID for a record of the file whose cross-reference another record of its kind already has, kept under a name that no cross-reference can have ("I1@ (2)"): what refers to `gid` keeps meaning the first one. No Gramps counterpart: Gramps reads both into one object.
     pub fn another(&mut self, db: &mut saga_db::DbGeneric, gid: &str) -> Result<String, DbError> {
         let gid = Self::clean(gid);
         let name = (2..)
-            .map(|n| format!("{gid} ({n})"))
+            .map(|n| format!("{gid}@ ({n})"))
             .find(|name| !self.swap.contains_key(name))
             .expect("numbers have no end");
         let id = self.get(db, "")?;

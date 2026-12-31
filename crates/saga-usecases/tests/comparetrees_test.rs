@@ -475,3 +475,36 @@ fn a_relative_written_another_way_is_recognised() {
     let theirs = tree("years.ged", "Rose Marie /Lamber/", ("1790", "1850"));
     assert_eq!(found(&theirs, &mine), (1, 1, 0));
 }
+
+/// Their tree may have links to nothing: what it has more is taken all the same.
+#[test]
+fn a_damaged_tree_is_still_taken_from() {
+    let dir = TempDir::new("compare-damaged");
+    let mut db = tree(&dir);
+    let mut theirs = theirs(&dir);
+    let events: Vec<Event> = theirs.db.iter_objects().map(Result::unwrap).collect();
+    theirs
+        .db
+        .with_txn("damage", |db, trans| -> Result<(), saga_db::DbError> {
+            for mut event in events {
+                event.citation_list.push("nothing".to_owned());
+                db.commit(&mut event, trans, None);
+            }
+            Ok(())
+        })
+        .unwrap();
+    let found = theirs.compare(&db, &Answers::default());
+    let rows = found.common.iter().flat_map(|side| &side.rows);
+    let rows = rows.filter_map(|row| match &row.offer {
+        Offer::Take(id) => Some(id.clone()),
+        _ => None,
+    });
+    let choice = Choice {
+        rows: rows.collect(),
+        ..Choice::default()
+    };
+    let (added, _) = add(&mut db, &theirs, &found, &choice, "Paul")
+        .unwrap()
+        .unwrap();
+    assert!(added.facts > 0);
+}

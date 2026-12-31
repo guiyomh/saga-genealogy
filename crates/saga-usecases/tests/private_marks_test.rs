@@ -41,7 +41,7 @@ fn counts(db: &DbGeneric) -> Counts {
         for row in db.iter_raw_data(key) {
             visit(&mut row.unwrap().1, "", &mut |kind, private| {
                 let count = counts.entry(kind.to_owned()).or_default();
-                count.0 += usize::from(*private == Value::from(true));
+                count.0 += usize::from(private.as_bool() == Some(true));
                 count.1 += 1;
             });
         }

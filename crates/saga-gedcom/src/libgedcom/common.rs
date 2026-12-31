@@ -220,7 +220,10 @@ impl GedcomParser<'_> {
         let mut attr = Attribute::new();
         attr.r#type = AttributeType::from_string(&line.token_text);
         attr.value = line.data.to_str();
-        if let Some(sub) = self.chk_subordinate(state.level + 1, state, TOKEN_TYPE)? {
+        state.private = false;
+        let sub = self.chk_subordinate(state.level + 1, state, TOKEN_TYPE)?;
+        attr.private = std::mem::take(&mut state.private);
+        if let Some(sub) = sub {
             let mut new_note = Note::new(&sub.data.to_str());
             let nid = self.nid("")?;
             new_note.set_saga_id(Some(nid));

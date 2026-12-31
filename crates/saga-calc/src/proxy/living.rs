@@ -146,18 +146,22 @@ impl<'a> LivingProxyDb<'a> {
     /// Whether a parent of the family is living and hidden by the wrapped proxy, a private person for example: the family no longer names them, but its events are still theirs. No Gramps counterpart: Gramps keeps the wedding of someone both private and living.
     fn hidden_parent_is_living(&self, handle: &str) -> Result<bool, DbError> {
         let base = basedb(self.db);
-        let Ok(family) = base.get_family_from_handle(handle) else {
-            return Ok(false);
+        let family = match base.get_family_from_handle(handle) {
+            Ok(family) => family,
+            Err(DbError::Handle(_)) => return Ok(false),
+            Err(err) => return Err(err),
         };
         for parent in [&family.father_handle, &family.mother_handle] {
             let Some(parent) = parent.as_deref().filter(|h| !h.is_empty()) else {
                 continue;
             };
-            if self.person_living(parent)?.is_none()
-                && let Ok(person) = base.get_person_from_handle(parent)
-                && self.is_living_in(&person, base)?
-            {
-                return Ok(true);
+            if self.person_living(parent)?.is_some() {
+                continue;
+            }
+            match base.get_person_from_handle(parent) {
+                Ok(person) if self.is_living_in(&person, base)? => return Ok(true),
+                Ok(_) | Err(DbError::Handle(_)) => {}
+                Err(err) => return Err(err),
             }
         }
         Ok(false)

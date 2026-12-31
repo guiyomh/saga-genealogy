@@ -300,8 +300,9 @@ impl GedcomParser<'_> {
     }
 
     /// `__event_privacy`.
-    pub fn event_privacy(&mut self, _line: &mut GedLine, state: &mut CurrentState) -> PResult {
-        Self::event(state).borrow_mut().set_privacy(true);
+    pub fn event_privacy(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
+        let private = super::privacy::says_private(line);
+        Self::event(state).borrow_mut().private |= private;
         Ok(())
     }
 
