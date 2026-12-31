@@ -306,3 +306,18 @@ after = [
   { name = "Martin, Paul", birth = "1880", birth_source = "Family tree of Paul Girard, Paul Martin (1880–?)", parents = "Martin, Jean + Durand, Rose", private = "yes", source = "Family tree of Paul Girard, Paul Martin (1880–?)" },
   { name = "Durand, Rose", sex = "woman", children = "Martin, Paul", spouse = "Martin, Jean" },
 ]
+
+[[example]]
+name = "Two of mine are as close to one of theirs: Saga asks"
+mine = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+  { name = "Martin, Jean (bis)", birth = "1850", death = "1911" },
+]
+theirs = [
+  { name = "Martin, Jean", birth = "1850", death = "1911" },
+]
+in_both = 0
+says = [
+  "the same person? Jean Martin, Jean Martin",
+]
+after = "the same"
