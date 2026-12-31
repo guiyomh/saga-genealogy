@@ -2,6 +2,7 @@
 
 #![allow(dead_code)]
 
+pub(crate) mod invented;
 pub(crate) mod written;
 
 use std::path::{Path, PathBuf};
