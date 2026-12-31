@@ -14,7 +14,7 @@ The rules live in `.claude/rules/`, one file per topic: `architecture.md`, `port
 
 ## How a request becomes a pull request
 
-Every feature, change of behaviour or bug fix follows the `production-flow` skill: `.claude/skills/production-flow/SKILL.md`. Read it before writing code. In short: a specification and a mock-up that the user approves together, then the tests, the code, a comparison of the screens with the mock-up, a review on this computer, and only then the pull request, which the user alone decides to merge. A bug or a small change goes straight to the tests.
+Every feature, change of behaviour or bug fix follows the `production-flow` skill: `.claude/skills/production-flow/SKILL.md`. Read it before writing code. In short: a specification and a mock-up that the user approves together, then the tests, the code, a comparison of the screens with the mock-up, a review on this computer, and only then the pull request, which the user alone decides to merge. A bug or a small change goes straight to the tests. For a contributor other than the maintainer, the issue takes the place of the specification.
 
 ## Where things are
 
