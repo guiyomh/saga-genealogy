@@ -5,7 +5,7 @@ description: Take a request of the user from its analysis to its pull request - 
 
 # From a request to a pull request
 
-One main agent keeps the request from beginning to end, tests and code included. It calls the agents of `.claude/agents/` for the side jobs named below, and nobody else. A tool that has no such agents does these jobs itself, the review in a new session.
+One main agent keeps the request from beginning to end, tests and code included. It calls the agents of `.claude/agents/` for the side jobs named below, and nobody else. When a session does not list them, start a general agent on the model named in the file, and tell it to read `.claude/agents/<name>.md` and follow it. A tool without agents does these jobs itself, the review in a new session.
 
 ## Choose the path
 
