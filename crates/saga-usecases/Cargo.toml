@@ -37,3 +37,5 @@ saga-calc = { path = "../saga-calc", features = ["test-home"] }
 saga-xml = { path = "../saga-xml", features = ["test-example"] }
 # The dates the tests write in the objects they save.
 saga-date = { path = "../saga-date" }
+# Trees drawn at random.
+proptest = { version = "1", default-features = false, features = ["std"] }
