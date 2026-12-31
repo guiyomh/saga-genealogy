@@ -165,11 +165,16 @@ impl GedcomParser<'_> {
                 .filter_map(|r| r.get_reference_handle().cloned())
                 .collect();
             let mut person = self.dbase.get_person_from_handle(&w.person)?;
-            let already = person.event_ref_list.iter().any(|r| {
+            let already = person.event_ref_list.iter_mut().find(|r| {
                 r.get_role().value() != EventRoleType::PRIMARY
                     && r.get_reference_handle().is_some_and(|h| events.contains(h))
             });
-            if already {
+            if let Some(event_ref) = already {
+                // Said twice, once as private: it is private.
+                if w.private && !event_ref.private {
+                    event_ref.private = true;
+                    self.dbase.commit_person(&mut person, &mut self.trans, None);
+                }
                 continue;
             }
             let mut target = None;

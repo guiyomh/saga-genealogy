@@ -540,3 +540,29 @@ fn test_gender_stats() {
         assert_eq!(saved["Mary"], (1, 3, 1));
     });
 }
+
+/// An action that records an object without changing it, as a merge does with the one it keeps: once undone, it is not done again over a newer change of that object.
+#[test]
+fn redo_does_not_write_back_an_object_left_as_it_was() {
+    saga_db::clock::set_fixed(Some(1_798_675_200.0));
+    let mut db = DbGeneric::new();
+    let mut kept = Note::new("kept");
+    let handle = db
+        .with_txn("add", |db, trans| db.add_note(&mut kept, trans, true))
+        .unwrap();
+    db.with_txn("merge", |db, trans| {
+        db.commit_note(&mut kept.clone(), trans, None);
+        db.add_note(&mut Note::new("other"), trans, true)
+    })
+    .unwrap();
+    assert!(db.undo().unwrap());
+    db.with_txn("edit", |db, trans| -> Result<(), saga_db::DbError> {
+        let mut note = db.get_note_from_handle(&handle)?;
+        note.set("newer");
+        db.commit_note(&mut note, trans, None);
+        Ok(())
+    })
+    .unwrap();
+    assert_eq!(db.get_undodb().redo_count(), 0);
+    assert_eq!(db.get_note_from_handle(&handle).unwrap().get(), "newer");
+}

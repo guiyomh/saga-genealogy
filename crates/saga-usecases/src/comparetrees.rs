@@ -203,11 +203,11 @@ struct Adding<'a> {
     choice: &'a Choice,
     owner: &'a str,
     source: Option<Handle>,
-    /// The citations of the other tree, by the person of theirs and their page: people of one name have each their own.
-    citations: HashMap<(Handle, String), Handle>,
+    /// The citations of the other tree, by the person of theirs, their page and whether it is private: people of one name have each their own.
+    citations: HashMap<(Handle, String, bool), Handle>,
     /// The sources of the user's tree, by title and author.
     sources: Option<HashMap<(String, String), Handle>>,
-    copied_citations: HashMap<Handle, Handle>,
+    copied_citations: HashMap<(Handle, bool), Handle>,
     places: HashMap<Handle, Handle>,
     /// The places created, by the place around them and their name.
     new_places: HashMap<(Option<Handle>, String), Handle>,
@@ -352,7 +352,8 @@ impl Adding<'_> {
         page: &str,
         private: bool,
     ) -> Done<Handle> {
-        let key = (side.theirs.clone(), page.to_owned());
+        let private = private || self.years_are_private(side)?;
+        let key = (side.theirs.clone(), page.to_owned(), private);
         if let Some(handle) = self.citations.get(&key) {
             return Ok(handle.clone());
         }
@@ -380,7 +381,7 @@ impl Adding<'_> {
         citation.source_handle = Some(source);
         citation.page = page.to_owned();
         citation.confidence = Citation::CONF_LOW;
-        citation.private = private || self.years_are_private(side)?;
+        citation.private = private;
         let handle = db.add(&mut citation, trans, true)?;
         self.citations.insert(key, handle.clone());
         Ok(handle)
@@ -394,12 +395,14 @@ impl Adding<'_> {
         handle: &Handle,
         private: bool,
     ) -> Done<Option<Handle>> {
-        if let Some(done) = self.copied_citations.get(handle) {
-            return Ok(Some(done.clone()));
-        }
         let Ok(theirs) = self.theirs.db.get_from_handle::<Citation>(handle) else {
             return Ok(None);
         };
+        // A private record and a public one that share a citation have each their own.
+        let known = (handle.clone(), private || theirs.private);
+        if let Some(done) = self.copied_citations.get(&known) {
+            return Ok(Some(done.clone()));
+        }
         let of = theirs.source_handle.as_deref().unwrap_or_default();
         let Ok(source) = self.theirs.db.get_from_handle::<Source>(of) else {
             return Ok(None);
@@ -437,7 +440,7 @@ impl Adding<'_> {
             citation.note_list.extend(note);
         }
         let done = db.add(&mut citation, trans, true)?;
-        self.copied_citations.insert(handle.clone(), done.clone());
+        self.copied_citations.insert(known, done.clone());
         Ok(Some(done))
     }
 

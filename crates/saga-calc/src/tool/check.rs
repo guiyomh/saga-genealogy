@@ -310,7 +310,6 @@ fn run(db: &mut DbGeneric, env: FileEnv, as_gramps: bool) -> Result<Option<Check
     if db.readonly {
         return Ok(None);
     }
-    // Not a batch, unlike Gramps: a batch keeps no record of what it changed, and Undo would then offer to take the repair back and change nothing.
     let trans = db.transaction_begin(&tr("Check Integrity"), false);
     let mut checker = CheckIntegrity::new(db, trans, env);
     checker.as_gramps = as_gramps;

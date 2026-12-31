@@ -442,7 +442,7 @@ impl<'a> GedcomWriter<'a> {
         let nickname = person
             .attribute_list
             .iter()
-            .find(|attr| attr.r#type.value() == AttributeType::NICKNAME)
+            .find(|attr| attr.r#type.value() == AttributeType::NICKNAME && !attr.private)
             .map(|attr| attr.value.clone())
             .unwrap_or_default();
         self.person_name(&person.primary_name, &nickname);
@@ -578,7 +578,8 @@ impl<'a> GedcomWriter<'a> {
     /// `_attributes`.
     fn attributes(&mut self, person: &Person) {
         for attr in &person.attribute_list {
-            if attr.r#type.value() == AttributeType::NICKNAME {
+            // A nickname goes with the name, but a private one, which the name would make public.
+            if attr.r#type.value() == AttributeType::NICKNAME && !attr.private {
                 continue;
             }
             let name = lookup(PERSONALCONSTANTATTRIBUTES, attr.r#type.value());
