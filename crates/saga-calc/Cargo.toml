@@ -31,3 +31,6 @@ test-home = []
 saga-calc = { path = ".", features = ["test-home"] }
 saga-xml = { path = "../saga-xml", features = ["test-example"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+# The examples of `docs/specs/exemples/`, and dates drawn at random.
+proptest = { version = "1", default-features = false, features = ["std"] }
+toml = "1"

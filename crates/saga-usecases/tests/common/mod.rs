@@ -2,6 +2,8 @@
 
 #![allow(dead_code)]
 
+pub(crate) mod written;
+
 use std::path::{Path, PathBuf};
 
 use saga_db::DbGeneric;

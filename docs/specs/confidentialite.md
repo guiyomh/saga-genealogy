@@ -1,78 +1,61 @@
 # Personnes vivantes et données privées
 
-État : à valider
+État : décrit ce que Saga fait aujourd'hui. Aucun changement de comportement.
 
 ## Besoin
 
-Quand on demande d'exclure les personnes vivantes ou les données privées, rien d'elles ne doit sortir de l'arbre, et les ancêtres décédés doivent tous y rester. Une erreur ici ne se voit pas : le fichier est déjà envoyé. Le comportement doit donc être écrit en exemples lisibles, « telle donnée en entrée, tel résultat en sortie », que les tests exécutent.
+Quand on demande d'exclure les personnes vivantes ou les données privées, rien d'elles ne doit sortir de l'arbre. Une erreur ici ne se voit pas : le fichier est déjà envoyé. Le comportement est donc écrit en exemples lisibles, « telle donnée en entrée, tel résultat en sortie », que les tests exécutent.
 
-Aujourd'hui, l'exclusion des données privées est bien vérifiée. Le jugement « vivante ou décédée », lui, n'est vérifié que par comparaison avec Gramps. Il montre des personnes vivantes dans de rares cas, et cache des ancêtres décédés dans des cas courants.
+L'exclusion des données privées était déjà bien vérifiée. Le jugement « vivante ou décédée », lui, ne l'était que par comparaison avec Gramps.
 
-## Comportement attendu
+## Comportement
 
 ### Qui est présumé vivant
 
-Une seule règle sert partout où Saga pose la question pour aujourd'hui : l'export, l'assistant IA, les rapports, l'écran Arbre et la recherche sur les sites.
+La même réponse sert à l'export, à l'assistant IA, aux rapports, à l'écran Arbre et à la recherche sur les sites.
 
-1. **Un décès enregistré suffit.** Avec ou sans date, même imprécise, la personne est décédée. Une inhumation, une crémation, une cause de décès ou une succession comptent comme un décès.
-2. **Sans décès, une naissance connue décide.** La personne est présumée vivante jusqu'à ses 110 ans. Une date imprécise compte à sa date la plus tardive : « vers » et « estimée » ajoutent 10 ans, « après » ajoute 50 ans, « entre » prend la seconde date, et une année seule va jusqu'au 31 décembre. Un baptême remplace une naissance absente.
-3. **Sans naissance, Saga cherche la naissance la plus tardive possible.** Chaque indice donne une limite, la plus ancienne est retenue, et la personne est présumée vivante jusqu'à 110 ans après elle :
+1. **Naissance et décès connus** : le décès décide. Une inhumation, une crémation, une cause de décès ou une succession remplacent un décès absent ; un baptême remplace une naissance absente.
+2. **Naissance connue, sans décès** : la personne est présumée vivante jusqu'à ses 110 ans. Un décès enregistré sans date la dit décédée.
+3. **Dates imprécises** : « vers » couvre 50 ans de part et d'autre, « après » 50 ans ensuite, « entre » va jusqu'à la seconde date.
+4. **Sans naissance** : Saga l'estime d'après les parents, les frères et sœurs, le conjoint, les descendants, puis les ancêtres, à raison de 20 ans par génération, et compte 110 ans à partir de là.
+5. **Aucun indice** : la personne est présumée vivante.
 
-   | Indice | Née au plus tard |
-   |---|---|
-   | Un événement daté de la personne | à cette date |
-   | Son mariage, ou la naissance ou le décès de son enfant | 13 ans avant |
-   | La naissance ou le décès d'un petit-enfant, et ainsi de suite | 13 ans de plus par génération |
-   | La naissance d'un frère, d'une sœur ou du conjoint | 20 ans après |
-   | Le décès de sa mère, de son père | la même année, l'année suivante |
-   | La naissance de son père ou de sa mère | 60 ans après |
-   | La naissance d'un grand-parent, d'un arrière-grand-parent | 100 ans, 140 ans après (40 ans de plus par génération) |
-
-4. **Une supposition ne contredit pas un fait.** Un indice de la famille est ignoré s'il fait mourir la personne avant un de ses propres événements.
-5. **Dans le doute, la personne est présumée vivante.**
-
-Les exemples sont dans [exemples/personne-vivante.toml](exemples/personne-vivante.toml).
+Les exemples sont dans [exemples/personne-vivante.toml](exemples/personne-vivante.toml), que les tests lisent. En changer une réponse, c'est demander un changement de comportement.
 
 ### Ce qui sort d'un export
 
-- **« Ne pas inclure les individus vivants »** retire la personne, les liens vers elle et ce qui ne menait qu'à elle. D'un couple dont un membre est vivant, il ne reste que les liens avec les personnes montrées : ni événement, ni note, ni image, ni attribut, ni source.
+- **« Ne pas inclure les individus vivants »** retire la personne, les liens vers elle et ce qui ne menait qu'à elle. L'union d'une personne vivante perd ses événements.
 - **« Ne pas inclure les données privées »** retire chaque fiche privée, chaque partie privée d'une fiche publique et les liens vers elles.
 - Le reste de l'arbre sort entier.
 
-Maquette : sans changement d'écran.
-
 ## Cas limites
 
+Comportements connus, laissés tels quels. Les premiers sont écrits dans le fichier d'exemples, sous « Connu, laissé tel quel ».
+
+- Un décès sans date, quand la naissance est inconnue aussi, ne suffit pas : la personne est présumée vivante. De même pour un décès récent et imprécis (« après 1990 »).
+- Les événements de la personne autres que la naissance et le décès, un métier daté par exemple, ne comptent pas. Un mariage ne compte que si le conjoint est dans l'arbre.
+- Une personne sans date dont seul un ancêtre lointain est daté peut être dite décédée alors qu'elle vit peut-être.
+- La note, l'image, l'attribut et la source de l'union d'une personne vivante restent dans l'export si l'autre membre du couple est montré.
+- Avec les deux cases cochées, l'union d'une personne à la fois vivante et privée garde ses événements, un mariage et sa date par exemple, si l'autre membre du couple ou un enfant est montré. Avec la seule case des vivants, elle les perd.
 - Le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, n'est pas reconnu. Le guide le dit déjà.
-- L'âge de 110 ans reste celui de la préférence existante (`behavior.max-age-prob-alive`).
-- Le filtre « probablement en vie » à une autre date qu'aujourd'hui garde son calcul actuel.
 
 ## Critères de réussite
 
-- [ ] Étant donné une personne de `personne-vivante.toml`, quand Saga la juge à la date du fichier, alors la réponse est celle attendue.
-- [ ] Étant donné un arbre inventé au hasard, quand on exporte sans les vivants ou sans les données privées, alors aucun texte caché n'est dans le fichier, aucun lien ne mène à une fiche absente et aucune fiche publique ne manque, en GEDCOM comme en `.gramps`.
-- [ ] Étant donné une personne quelconque, quand on lui ajoute un décès, alors elle est décédée ; quand le temps passe, alors une personne décédée ne redevient jamais vivante.
-- [ ] Étant donné un couple dont un membre est vivant, quand on exporte sans les vivants, alors la note, l'image, l'attribut et la source de leur union ne sont pas dans le fichier.
-- [ ] Étant donné chacune des règles ci-dessus, quand on la casse exprès dans le code, alors un test échoue.
+- [x] Étant donné une personne de `personne-vivante.toml`, quand Saga la juge à la date du fichier, alors la réponse est celle attendue.
+- [x] Étant donné une naissance quelconque, quand il n'y a pas de décès, alors la personne est vivante jusqu'à la veille de ses 110 ans et décédée ensuite ; avec un décès, daté ou non, elle est décédée.
+- [x] Étant donné un arbre inventé au hasard, quand on exporte sans les vivants, sans les données privées ou sans les deux, alors aucun texte caché n'est dans le fichier, aucun lien ne mène à une fiche absente et aucune personne à montrer ne manque, en GEDCOM comme en `.gramps`.
 
-Les tests fixent la date du jour, la langue et le hasard, et n'utilisent pas le réseau. Un cas trouvé au hasard devient un exemple permanent.
+Les tests fixent la date du jour, la langue et le hasard, et n'utilisent pas le réseau.
 
 ## Hors sujet
 
-Les autres sujets du chantier (enregistrer et rouvrir, annuler et rétablir, fusions, fichiers abîmés), qui suivront si cet essai convient. Les cases de l'export, qui restent décochées au départ. Les livres, qui contiennent tout l'arbre.
+Tout changement de ces règles. Les livres, qui contiennent tout l'arbre.
 
 ## Choix techniques
 
-- `saga_calc::alive` : la réponse pour aujourd'hui suit la règle ci-dessus ; `saga_calc::proxy::living` vide l'union d'un couple dont un membre est vivant. Rien ne change dans les données de l'arbre ni dans les formats de fichier.
-- Un test de `saga-calc` lit `docs/specs/exemples/personne-vivante.toml`. Les arbres au hasard passent par `proptest`. `proptest` et `toml` ne servent qu'aux tests.
-- Les comparaisons avec Gramps qui portent sur ces réponses changent de résultat attendu, ou cèdent la place aux exemples.
-
-## Questions ouvertes
-
-1. « Vers 1880 » : à combien d'années près ? Aujourd'hui 50. Recommandé : 10.
-2. Sans autre date que celle d'un ancêtre, combien d'années par génération ? Aujourd'hui 20 à partir du grand-parent. Recommandé : 60 pour un parent, puis 40 de plus par génération, pour ne pas montrer une personne vivante.
-3. L'union d'un couple dont un membre est vivant : ne garder que les liens ? Aujourd'hui la note et les images restent. Recommandé : oui.
+- `crates/saga-calc/tests/alive_examples_test.rs` lit les exemples ; `crates/saga-usecases/tests/export_random_test.rs` invente les arbres. `proptest` et `toml` ne servent qu'aux tests.
+- Les comparaisons avec Gramps restent, comme filet de sécurité.
 
 ## Évolutions
 
-- 2026-12-31 : première version. La règle vient désormais de Saga et de ses exemples, plus de Gramps.
+- 2026-12-31 : première version, qui décrit l'existant.

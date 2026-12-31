@@ -1,0 +1,307 @@
+//! Who is presumed living: the examples of `docs/specs/exemples/personne-vivante.toml`, which the user reads, and birth dates drawn at random. The specification is `docs/specs/confidentialite.md`.
+//!
+//! The day, the language and the draw are fixed: the answers are the same on every run.
+
+use proptest::prelude::*;
+use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
+use saga_calc::alive::probably_alive;
+use saga_date::date::Date;
+use saga_date::datehandler;
+use saga_db::{DbGeneric, DbObject, DbTxn};
+use saga_i18n::Catalogue;
+use saga_model::childref::ChildRef;
+use saga_model::event::Event;
+use saga_model::eventref::EventRef;
+use saga_model::eventtype::EventType;
+use saga_model::family::Family;
+use saga_model::person::Person;
+use saga_model::sagatype::SagaType;
+use toml::{Table, Value};
+
+const EXAMPLES: &str = include_str!("../../../docs/specs/exemples/personne-vivante.toml");
+
+/// The keys of an example that are events of the person themselves.
+const OWN: [(&str, i32); 5] = [
+    ("naissance", EventType::BIRTH),
+    ("bapteme", EventType::BAPTISM),
+    ("profession", EventType::OCCUPATION),
+    ("deces", EventType::DEATH),
+    ("inhumation", EventType::BURIAL),
+];
+
+/// The keys that are the birth of a relative.
+const RELATIVES: [&str; 6] = [
+    "enfant",
+    "frere",
+    "conjoint",
+    "pere",
+    "grand_pere",
+    "arriere_grand_pere",
+];
+
+/// The date an example writes: in French, or none for "sans date".
+fn french(text: &str) -> Date {
+    if text == "sans date" {
+        return Date::new();
+    }
+    let words = Catalogue::for_language("fr").expect("the French catalogue");
+    let date = datehandler::make_parser("fr_FR", words).parse(text);
+    // A date misread would leave the person without a clue, so presumed living, and the example could pass for a wrong reason.
+    let has_year = text.chars().any(|c| c.is_ascii_digit());
+    assert_eq!(date.is_valid(), has_year, "{text}: {date:?}");
+    date
+}
+
+struct Builder {
+    db: DbGeneric,
+    txn: DbTxn,
+    count: usize,
+}
+
+impl Builder {
+    fn new() -> Self {
+        let mut db = DbGeneric::new();
+        let txn = db.transaction_begin("", true);
+        Builder { db, txn, count: 0 }
+    }
+
+    fn add<T: DbObject>(&mut self, mut object: T) {
+        self.db.commit(&mut object, &mut self.txn, Some(1.0));
+    }
+
+    fn id(&mut self) -> String {
+        self.count += 1;
+        format!("H{}", self.count)
+    }
+
+    fn event(&mut self, r#type: i32, date: Date) -> EventRef {
+        let id = self.id();
+        self.add(Event {
+            handle: Some(id.clone()),
+            saga_id: Some(id.clone()),
+            r#type: EventType::from_value(r#type),
+            date,
+            ..Event::new()
+        });
+        EventRef {
+            r#ref: Some(id),
+            ..EventRef::default()
+        }
+    }
+
+    fn person(&mut self, events: Vec<(i32, Date)>) -> Person {
+        let id = self.id();
+        let mut person = Person {
+            handle: Some(id.clone()),
+            saga_id: Some(id),
+            ..Person::new()
+        };
+        for (index, (r#type, date)) in (0..).zip(events) {
+            let reference = self.event(r#type, date);
+            person.event_ref_list.push(reference);
+            match r#type {
+                EventType::BIRTH => person.birth_ref_index = index,
+                EventType::DEATH => person.death_ref_index = index,
+                _ => {}
+            }
+        }
+        person
+    }
+
+    /// A family, written on its members, which are to be added afterwards.
+    fn family(
+        &mut self,
+        father: &mut Person,
+        mother: Option<&mut Person>,
+        children: &mut [&mut Person],
+        events: Vec<EventRef>,
+    ) {
+        let id = self.id();
+        father.family_list.push(id.clone());
+        let mother_handle = mother.and_then(|mother| {
+            mother.family_list.push(id.clone());
+            mother.handle.clone()
+        });
+        let child_ref_list = children
+            .iter_mut()
+            .map(|child| {
+                child.parent_family_list.push(id.clone());
+                ChildRef {
+                    r#ref: child.handle.clone(),
+                    ..ChildRef::default()
+                }
+            })
+            .collect();
+        self.add(Family {
+            handle: Some(id.clone()),
+            saga_id: Some(id),
+            father_handle: father.handle.clone(),
+            mother_handle,
+            child_ref_list,
+            event_ref_list: events,
+            ..Family::new()
+        });
+    }
+
+    fn done(self) -> DbGeneric {
+        let Builder {
+            mut db, mut txn, ..
+        } = self;
+        db.transaction_commit(&mut txn).unwrap();
+        db
+    }
+}
+
+/// Whether Saga takes for living, on `day`, the person that `example` describes.
+fn alive(example: &Table, day: &Date) -> bool {
+    let text = |key: &str| example.get(key).and_then(Value::as_str);
+    let mut b = Builder::new();
+    let own = OWN
+        .iter()
+        .filter_map(|(key, r#type)| Some((*r#type, french(text(key)?))))
+        .collect();
+    let mut person = b.person(own);
+    let mut others = Vec::new();
+    let relative = |b: &mut Builder, key: &str| {
+        let date = french(text(key)?);
+        Some(b.person(vec![(EventType::BIRTH, date)]))
+    };
+
+    if let Some(mut child) = relative(&mut b, "enfant") {
+        b.family(&mut person, None, &mut [&mut child], Vec::new());
+        others.push(child);
+    }
+    if let Some(mut spouse) = relative(&mut b, "conjoint") {
+        b.family(&mut person, Some(&mut spouse), &mut [], Vec::new());
+        others.push(spouse);
+    }
+    if let Some(date) = text("mariage") {
+        let marriage = b.event(EventType::MARRIAGE, french(date));
+        b.family(&mut person, None, &mut [], vec![marriage]);
+    }
+    if let Some(mut brother) = relative(&mut b, "frere") {
+        let mut father = b.person(Vec::new());
+        b.family(&mut father, None, &mut [&mut person, &mut brother], vec![]);
+        others.extend([father, brother]);
+    }
+    // The ancestors between the person and the dated one have no date.
+    for (key, between) in [("pere", 0), ("grand_pere", 1), ("arriere_grand_pere", 2)] {
+        let Some(ancestor) = relative(&mut b, key) else {
+            continue;
+        };
+        let mut line = vec![ancestor];
+        line.extend((0..between).map(|_| b.person(Vec::new())));
+        for i in 1..line.len() {
+            let (fathers, children) = line.split_at_mut(i);
+            b.family(&mut fathers[i - 1], None, &mut [&mut children[0]], vec![]);
+        }
+        let father = line.last_mut().unwrap();
+        b.family(father, None, &mut [&mut person], vec![]);
+        others.append(&mut line);
+    }
+
+    let handle = person.handle.clone().unwrap();
+    b.add(person);
+    for other in others {
+        b.add(other);
+    }
+    let db = b.done();
+    let person = db.get_person_from_handle(&handle).unwrap();
+    probably_alive(&person, &db, Some(day), 0, None, None, None)
+        .unwrap()
+        .alive
+}
+
+#[test]
+fn the_examples_of_the_specification() {
+    let file: Table = EXAMPLES.parse().unwrap();
+    let day = file["date_du_jour"].as_str().unwrap();
+    let ymd: Vec<i64> = day.split('-').map(|n| n.parse().unwrap()).collect();
+    let day = Date::from_ymd(ymd[0], ymd[1], ymd[2]);
+    let mut wrong = Vec::new();
+    let mut read = 0;
+    for rule in file["regle"].as_array().unwrap() {
+        let name = rule["nom"].as_str().unwrap();
+        for example in rule["exemples"].as_array().unwrap() {
+            let example = example.as_table().unwrap();
+            // A misspelt key would be ignored, and its example would check something else.
+            for key in example.keys() {
+                assert!(
+                    ["attendu", "mariage"].contains(&key.as_str())
+                        || RELATIVES.contains(&key.as_str())
+                        || OWN.iter().any(|(own, _)| own == key),
+                    "{name}: unknown key {key}"
+                );
+            }
+            let expected = match example["attendu"].as_str().unwrap() {
+                "vivante" => true,
+                "décédée" => false,
+                other => panic!("{name}: neither \"vivante\" nor \"décédée\": {other}"),
+            };
+            if alive(example, &day) != expected {
+                wrong.push(format!("{name}: {example}"));
+            }
+            read += 1;
+        }
+    }
+    assert!(read > 0, "no example read");
+    assert!(wrong.is_empty(), "not as expected:\n{}", wrong.join("\n"));
+}
+
+/// A runner that draws the same cases on every run, and writes no file when it fails: a case it finds becomes an example.
+fn runner() -> TestRunner {
+    TestRunner::new_with_rng(
+        Config {
+            cases: 200,
+            failure_persistence: None,
+            ..Config::default()
+        },
+        TestRng::deterministic_rng(RngAlgorithm::ChaCha),
+    )
+}
+
+/// A person born and perhaps dead on given days.
+fn alive_on(birth: &Date, death: Option<Date>, day: &Date) -> bool {
+    let mut b = Builder::new();
+    let mut events = vec![(EventType::BIRTH, birth.clone())];
+    events.extend(death.map(|date| (EventType::DEATH, date)));
+    let person = b.person(events);
+    b.add(person.clone());
+    probably_alive(&person, &b.done(), Some(day), 0, None, None, None)
+        .unwrap()
+        .alive
+}
+
+#[test]
+fn any_known_birth_gives_110_years_unless_a_death_is_recorded() {
+    let day_of_birth = (1600i64..2010, 1i64..=12, 1i64..=28);
+    runner()
+        .run(&(day_of_birth, 0i64..110), |((year, month, day), age)| {
+            let birth = Date::from_ymd(year, month, day);
+            let birthday = Date::from_ymd(year + 110, month, day);
+            let eve = birthday.copy_offset_ymd(0, 0, -1);
+            prop_assert!(alive_on(&birth, None, &birth), "at birth");
+            prop_assert!(alive_on(&birth, None, &eve), "the day before 110 years");
+            prop_assert!(!alive_on(&birth, None, &birthday), "at 110 years");
+
+            let death = Date::from_ymd(year + age, month, day);
+            let after = Date::from_ymd(year + age + 1, month, day);
+            prop_assert!(!alive_on(&birth, Some(death), &after), "after the death");
+            Ok(())
+        })
+        .unwrap();
+}
+
+#[test]
+fn a_death_without_a_date_is_a_death_when_the_birth_is_known() {
+    // 2026-12-31: an estimated death is set before today, which the clock gives.
+    saga_db::clock::set_fixed(Some(1_798_675_200.0));
+    let today = saga_calc::alive::today();
+    runner()
+        .run(&(1600i64..2026, 1i64..=12, 1i64..=28), |(y, m, d)| {
+            let birth = Date::from_ymd(y, m, d);
+            prop_assert!(!alive_on(&birth, Some(Date::new()), &today));
+            Ok(())
+        })
+        .unwrap();
+}
