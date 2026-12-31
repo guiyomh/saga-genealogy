@@ -19,6 +19,7 @@ use saga_model::event::Event;
 use saga_model::eventref::EventRef;
 use saga_model::eventtype::EventType;
 use saga_model::family::Family;
+use saga_model::familyreltype::FamilyRelType;
 use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::person::{Gender, Person};
@@ -274,7 +275,7 @@ impl Invented {
         self.add(person);
     }
 
-    /// The people of a tree, each named once in the list. A relative named by one of them is the person of that name, in the list or not; a couple is one family, whoever says it.
+    /// The people of a tree, each named once in the list. A relative named by one of them is the person of that name, in the list or not; a couple is one family, whoever says it, married when it has a wedding, unless `union` says that nothing tells it.
     pub(crate) fn people(&mut self, people: &[Table]) {
         for about in people {
             self.relative(texts(about, "name")[0], sex(about));
@@ -304,6 +305,9 @@ impl Invented {
                     let reference = self.event(EventType::MARRIAGE, date, &[], Vec::new(), false);
                     let family = self.families.get_mut(&couple).expect("just added");
                     family.event_ref_list.push(reference);
+                    if !about.contains_key("union") {
+                        family.r#type = FamilyRelType::from_value(FamilyRelType::MARRIED);
+                    }
                 }
                 for who in texts(about, "children") {
                     self.child(&couple, who);
@@ -340,6 +344,7 @@ impl Invented {
                 "parents",
                 "spouse",
                 "marriage",
+                "union",
                 "children",
             ];
             let sourced = key.trim_end_matches("_source");
