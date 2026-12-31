@@ -26,7 +26,7 @@ jobs:
       ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
     steps:
       # The default branch, never the code of the run: this job can write to the actions.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - id: why
         run: .github/no-machine.sh "$RUN" "$ATTEMPT" | tee -a "$GITHUB_OUTPUT"
       - if: steps.why.outputs.retry == 'true'

@@ -23,7 +23,7 @@ jobs:
     name: Release notes
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: packaging/release-notes.py >> "$GITHUB_STEP_SUMMARY"
 
   tests:
@@ -53,8 +53,8 @@ jobs:
       GH_REPO: ${{ github.repository }}
       MAC: ${{ inputs.mac }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
         with:
           path: packages
           merge-multiple: true
