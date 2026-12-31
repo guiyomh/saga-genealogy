@@ -10,12 +10,17 @@ updates:
     # A version just out may be withdrawn, or be an attack: others find out first.
     cooldown:
       default-days: 7
+    # Saga takes the versions that GPUI uses (crates/saga-app/Cargo.toml): alone, a later one would only add a second copy of the crate. Move them by hand with GPUI. Naming the kinds of updates leaves the corrections of vulnerabilities on.
+    ignore:
+      - dependency-name: image
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
+      - dependency-name: windows-registry
+        update-types: ["version-update:semver-major", "version-update:semver-minor", "version-update:semver-patch"]
     groups:
-      # GPUI, and what is pinned to the version it uses (crates/saga-app/Cargo.toml): they move together, and often ask for changes in the code. Apart, they do not hold back the others. A crate goes to the first group that matches it.
+      # GPUI often asks for changes in the code: apart, it does not hold back the others. A crate goes to the first group that matches it.
       gpui:
         patterns:
           - "gpui*"
-          - "image"
       crates:
         patterns:
           - "*"
