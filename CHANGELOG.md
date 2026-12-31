@@ -4,6 +4,14 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Next version
+
+- **What is private stays private in a GEDCOM file.** An export now marks what you have as private, and an import reads that mark, also when another program wrote it: a confidential person used to come in as public. To leave private records out of the file altogether, still tick **Do not include records marked private**.
+- **An import loses nobody any more when a file gives one number twice.** Of two people with the same number, Saga kept only the last. It keeps both, and the report names the one that got a new number.
+- **An export no longer shows the wedding of someone living and private.** With both boxes ticked, the wedding and its date could still be in the file.
+- **Compare with another tree** keeps private what the other person marked as private. A private date that completes one of your events makes that event private; you can make it public again.
+- **Redo no longer erases what you did since.** If you change a person after an undo, Saga no longer offers to redo what would write over that change.
+
 ## 0.4.0 (December 2026)
 
 - **You give yourself tasks about a person.** On their sheet, in the panel **To do**, **+ Task** replaces **+ Research note**: write what is to be done, choose the event concerned if you like, and tick **Done** when it is over. A task that is done is put away, not deleted. The notes you had written there become tasks.

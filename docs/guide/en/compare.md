@@ -29,6 +29,8 @@ At the top, **For everyone, take** ticks or unticks the dates, the places, the n
 
 Saga writes the dates and the places your way: “VERTOU (44)” becomes your place Vertou if you have it.
 
+What the other person marked as private stays private in your tree. A private date that completes one of your events makes that event private.
+
 ## Check
 
 Everything added cites “Family tree of…” as its source, with a low confidence: a tree is not a record. Look for the record, then replace this source. **Undo** takes it all back.

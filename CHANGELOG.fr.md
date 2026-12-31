@@ -4,6 +4,14 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
+## Prochaine version
+
+- **Ce qui est privé le reste dans un fichier GEDCOM.** Un export indique maintenant ce que vous avez marqué privé, et un import lit cette marque, même écrite par un autre logiciel : une personne confidentielle arrivait publique. Pour ne pas mettre du tout les fiches privées dans le fichier, cochez toujours **Ne pas inclure les données privées**.
+- **Un import ne perd plus personne quand un fichier donne deux fois le même numéro.** De deux personnes au même numéro, Saga ne gardait que la dernière. Il garde les deux, et le compte rendu dit laquelle a reçu un nouveau numéro.
+- **Un export ne montre plus le mariage d'une personne vivante et privée.** Avec les deux cases cochées, le mariage et sa date pouvaient rester dans le fichier.
+- **Comparer avec un autre arbre** garde privé ce que l'autre personne a marqué privé. Une date privée qui complète un de vos événements rend cet événement privé ; vous pouvez le rendre public ensuite.
+- **Rétablir n'efface plus ce que vous avez fait depuis.** Si vous modifiez une personne après une annulation, Saga ne propose plus de rétablir ce qui écrirait par-dessus.
+
 ## 0.4.0 (décembre 2026)
 
 - **Vous notez des tâches à faire sur une personne.** Sur sa fiche, dans le panneau **À faire**, **+ Tâche** remplace **+ Note de recherche** : écrivez ce qui est à faire, choisissez l'événement concerné si vous le voulez, et cochez **Fait** quand c'est fini. Une tâche faite est rangée, pas supprimée. Les notes que vous y aviez écrites deviennent des tâches.
