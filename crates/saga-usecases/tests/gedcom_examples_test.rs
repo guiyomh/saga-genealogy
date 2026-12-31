@@ -41,7 +41,7 @@ fn whole(lines: &str) -> String {
 fn birth(dir: &TempDir, date: &str) -> (String, bool) {
     let mut db = DbGeneric::new();
     let lines = format!("0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n2 DATE {date}");
-    let imported = import(dir, &mut db, &whole(&lines));
+    let imported = import(dir, &mut db, whole(&lines));
     let (message, _) = imported.report.expect("a report");
     assert_eq!(
         message, "GEDCOM import report: No errors detected",
@@ -132,9 +132,9 @@ fn each_file_gives_the_people_expected() {
         let name = texts(&example, "name")[0];
         let mut db = DbGeneric::new();
         for lines in texts(&example, "already") {
-            assert!(import(&dir, &mut db, &whole(lines)).done);
+            assert!(import(&dir, &mut db, whole(lines)).done);
         }
-        let imported = import(&dir, &mut db, &whole(texts(&example, "gedcom")[0]));
+        let imported = import(&dir, &mut db, whole(texts(&example, "gedcom")[0]));
         assert!(imported.done && imported.errors.is_empty(), "{name}");
         let (message, lines) = imported.report.expect("a report");
         let errors = match example.get("errors").and_then(Value::as_integer) {
