@@ -25,7 +25,7 @@ Every feature, change of behaviour or bug fix follows the `production-flow` skil
 | `CONTRIBUTING.md` | How to build Saga and take part |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
 | `upstream/` | Gramps 6.0.8, the specification. Read only; recreate with `just fetch-upstream` |
-| `docs/specs/` | The specification of each feature, approved by the user before its code (in French) |
+| `docs/specs/` | One specification per screen or feature, kept up to date with what Saga does and approved by the user before its code (in French) |
 | `port/upstream.md` | The pinned Gramps version and commit |
 | `port/ledger.md`, `port/ledger/units/` | The ledger: one line per Gramps unit, with milestone, status, deviations and proof |
 | `port/notes.md` | Decisions, pitfalls and every deviation from Gramps, by milestone |

@@ -127,7 +127,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. 
 | `docs/guide/` | The guide for users, in English and in French |
 | `docs/architecture.md` | The layers, the crates and where new code goes |
 | `docs/cadrage.md` | The project framing (vision, method, architecture and roadmap), in French |
-| `docs/specs/` | The specification of each feature, approved before its code, in French |
+| `docs/specs/` | One specification per screen or feature, kept up to date and approved before its code, in French |
 | `port/upstream.md` | The pinned Gramps version |
 | `port/ledger.md`, `port/ledger/units/` | The port ledger: one line per Gramps unit |
 | `port/notes.md` | Decisions, pitfalls and every deviation from Gramps |

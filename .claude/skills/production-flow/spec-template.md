@@ -1,4 +1,4 @@
-# <Sujet>
+# <Écran ou fonctionnalité>
 
 État : à valider
 
@@ -33,3 +33,9 @@ Crates et modules touchés, effet sur les données de l'arbre et sur le format d
 ## Questions ouvertes
 
 Les choix qui reviennent à la personne, chacun avec une recommandation. Vide une fois la spécification validée.
+
+## Évolutions
+
+La plus récente en premier. Le reste de la page décrit toujours l'état actuel.
+
+- <date> : <ce qui change et pourquoi> (PR <numéro>)
