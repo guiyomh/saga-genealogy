@@ -26,6 +26,7 @@ use saga_model::secondaryobj::SecondaryObject;
 use super::dispatch::Tbl;
 use super::lexer::{GedData, GedLine, get};
 use super::parser::{GedcomParser, PResult};
+use super::privacy::says_private;
 use super::state::{CurrentState, LocObj, Obj, PlaceParser, Shared, shared};
 use super::tables::*;
 use crate::libmixin::DbMixin;
@@ -444,6 +445,8 @@ impl GedcomParser<'_> {
                 break;
             } else if line.token == TOKEN_AGE {
                 Self::add_event_ref_attr(state, AttributeType::FATHER_AGE, line.data.to_str());
+            } else if says_private(&line) {
+                Self::mark_last_age(state);
             } else if line.token == TOKEN_WIFE {
                 self.event_wife(&mut line, state)?;
                 break;
@@ -460,6 +463,8 @@ impl GedcomParser<'_> {
                 break;
             } else if line.token == TOKEN_AGE {
                 Self::add_event_ref_attr(state, AttributeType::MOTHER_AGE, line.data.to_str());
+            } else if says_private(&line) {
+                Self::mark_last_age(state);
             } else if line.token == TOKEN_HUSB {
                 self.event_husb(&mut line, state)?;
                 break;

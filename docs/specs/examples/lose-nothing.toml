@@ -32,13 +32,11 @@ tree = [
 gedcom = "the same"
 
 [[example]]
-name = "Known, to correct: GEDCOM loses the private marks, and nothing says so"
+name = "What is private stays private"
 tree = [
   { name = "Martin, Jean", private = "yes", occupation = "1880", occupation_private = "yes" },
 ]
-gedcom = [
-  { name = "Martin, Jean", occupation = "1880" },
-]
+gedcom = "the same"
 
 [[example]]
 name = "Accents, long notes, notes of several lines and signs of the format"

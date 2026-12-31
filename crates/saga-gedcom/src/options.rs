@@ -7,6 +7,8 @@ pub struct GedcomOptions {
     pub witnesses: bool,
     /// The header of an export names Saga and its version (`HEAD.SOUR`, `VERS`, `NAME`), where Gramps names itself.
     pub names_saga: bool,
+    /// An export says what is private (`RESN confidential`, `_PRIV Y`), where Gramps loses it.
+    pub private_marks: bool,
 }
 
 impl Default for GedcomOptions {
@@ -14,6 +16,7 @@ impl Default for GedcomOptions {
         GedcomOptions {
             witnesses: true,
             names_saga: true,
+            private_marks: true,
         }
     }
 }
@@ -24,6 +27,7 @@ impl GedcomOptions {
         GedcomOptions {
             witnesses: false,
             names_saga: false,
+            private_marks: false,
         }
     }
 }

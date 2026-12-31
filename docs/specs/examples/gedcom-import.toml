@@ -322,7 +322,7 @@ I0000 = { name = "Martin, Jean", birth = "1850" }
 I0001 = { name = "Martin, Jean", birth = "12 March 1850" }
 
 [[example]]
-name = "Known, to correct: a person that the file says is confidential comes in as public, and the word is lost"
+name = "A person that the file says is confidential comes in as private"
 gedcom = """
 0 @I1@ INDI
 1 NAME Jean /Martin/
@@ -330,10 +330,22 @@ gedcom = """
 1 RESN confidential
 """
 [example.people]
-I0001 = { name = "Martin, Jean", attribute = "RESN: " }
+I0001 = { name = "Martin, Jean", private = "yes" }
 
 [[example]]
-name = "Known, to correct: of two people with the same number in the file, only the last is kept, and the report says nothing"
+name = "Only what the file says is confidential is private, here the occupation"
+gedcom = """
+0 @I1@ INDI
+1 NAME Jean /Martin/
+1 SEX M
+1 OCCU baker
+2 RESN confidential
+"""
+[example.people]
+I0001 = { name = "Martin, Jean", occupation = "baker [private]" }
+
+[[example]]
+name = "Two people with the same number in the file are both kept, the second under a new number, and the report says so"
 gedcom = """
 0 @I1@ INDI
 1 NAME Jean /Martin/
@@ -341,9 +353,14 @@ gedcom = """
 0 @I1@ INDI
 1 NAME Paul /Petit/
 1 SEX M
+0 @F1@ FAM
+1 HUSB @I1@
 """
+errors = 2
+report = ["Number @I1@ used twice, read as I0000", "does not refer back to the family"]
 [example.people]
-I0001 = { name = "Petit, Paul" }
+I0000 = { name = "Petit, Paul" }
+I0001 = { name = "Martin, Jean" }
 
 [[example]]
 name = "Known, left as is: a family that people name but that the file does not describe is lost for the parents, and empty for the children"

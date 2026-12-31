@@ -224,6 +224,8 @@ pub struct GedcomWriter<'a> {
     pub witnesses: bool,
     /// Saga: name Saga in the header (`GedcomOptions::names_saga`). `false` behaves as Gramps.
     pub names_saga: bool,
+    /// Saga: say what is private (`GedcomOptions::private_marks`). `false` behaves as Gramps.
+    pub private_marks: bool,
 }
 
 impl<'a> GedcomWriter<'a> {
@@ -238,6 +240,7 @@ impl<'a> GedcomWriter<'a> {
             language: "en".to_owned(),
             witnesses: false,
             names_saga: false,
+            private_marks: false,
         }
     }
 
@@ -302,6 +305,20 @@ impl<'a> GedcomWriter<'a> {
 
     fn w(&mut self, level: usize, token: &str, text: &str) {
         self.writeln(level, token, text, 72);
+    }
+
+    /// Saga: a person, a family or an event that is private, in the standard's words.
+    fn confidential(&mut self, level: usize, private: bool) {
+        if private && self.private_marks {
+            self.w(level, "RESN", "confidential");
+        }
+    }
+
+    /// Saga: anything else that is private. The standard has no word for it.
+    fn private(&mut self, level: usize, private: bool) {
+        if private && self.private_marks {
+            self.w(level, "_PRIV", "Y");
+        }
     }
 
     /// `_header`.
@@ -376,6 +393,7 @@ impl<'a> GedcomWriter<'a> {
             .unwrap_or_default()
             .to_owned();
         self.w(0, &format!("@{gid}@"), "INDI");
+        self.confidential(1, person.private);
         self.names(person);
         self.gender(person);
         self.person_event_ref("BIRT", person.get_birth_ref())?;
@@ -402,6 +420,7 @@ impl<'a> GedcomWriter<'a> {
             if let Some(gid) = self.gid::<Person>(handle) {
                 self.w(level, "ASSO", &format!("@{gid}@"));
                 self.w(level + 1, "RELA", &r.rel);
+                self.private(level + 1, r.private);
                 self.note_references(&r.note_list, level + 1);
                 self.source_references(&r.citation_list, level + 1);
             }
@@ -534,13 +553,15 @@ impl<'a> GedcomWriter<'a> {
                             .to_owned(),
                         child_ref.frel.clone(),
                         child_ref.mrel.clone(),
+                        child_ref.private,
                     ));
                 }
             }
         }
-        for (gid, frel, mrel) in adoptions {
+        for (gid, frel, mrel, private) in adoptions {
             if !adop_written {
                 self.w(1, "ADOP", "Y");
+                self.confidential(2, private);
             }
             self.w(2, "FAMC", &format!("@{gid}@"));
             if same_type(&mrel, &frel) {
@@ -564,10 +585,12 @@ impl<'a> GedcomWriter<'a> {
             let value = py_strip(&attr.value).replace('\r', " ");
             if ["AFN", "RFN", "REFN", "_UID", "_FSFTID"].contains(&key.as_str()) {
                 self.w(1, &key, &value);
+                self.private(2, attr.private);
                 continue;
             }
             if key == "Occupation" {
                 self.w(1, "OCCU", &value);
+                self.private(2, attr.private);
                 continue;
             }
             if key == "RESN" {
@@ -582,6 +605,7 @@ impl<'a> GedcomWriter<'a> {
             } else {
                 continue;
             }
+            self.private(2, attr.private);
             self.note_references(&attr.note_list, 2);
             self.source_references(&attr.citation_list, 2);
         }
@@ -598,6 +622,7 @@ impl<'a> GedcomWriter<'a> {
     fn addresses(&mut self, person: &Person) {
         for addr in &person.address_list {
             self.w(1, "RESI", "");
+            self.confidential(2, addr.private);
             self.date(2, &addr.date);
             self.write_addr(2, addr);
             if !addr.phone.is_empty() {
@@ -614,6 +639,7 @@ impl<'a> GedcomWriter<'a> {
             let Some(handle) = &photo.r#ref else { continue };
             if let Some(gid) = self.gid::<Media>(handle) {
                 self.w(level, &format!("OBJE @{gid}@"), "");
+                self.private(level + 1, photo.private);
             }
         }
     }
@@ -651,6 +677,7 @@ impl<'a> GedcomWriter<'a> {
                     self.w(2, &format!("_FREL {}", pedigree_type(&child.frel)), "");
                     self.w(2, &format!("_MREL {}", pedigree_type(&child.mrel)), "");
                 }
+                self.private(2, child.private);
             }
         }
     }
@@ -685,6 +712,7 @@ impl<'a> GedcomWriter<'a> {
                     self.writeln(level + 1, "FILE", &url.path, 255);
                 }
             }
+            self.private(level + 1, url.private);
         }
     }
 
@@ -708,6 +736,7 @@ impl<'a> GedcomWriter<'a> {
             .unwrap_or_default()
             .to_owned();
         self.w(0, &format!("@{gid}@"), "FAM");
+        self.confidential(1, family.private);
         self.family_reference("HUSB", family.father_handle.as_deref());
         self.family_reference("WIFE", family.mother_handle.as_deref());
         self.lds_ords(&family.lds_ord_list, 1)?;
@@ -778,9 +807,11 @@ impl<'a> GedcomWriter<'a> {
             if attr.r#type.value() == AttributeType::FATHER_AGE {
                 self.w(level, "HUSB", "");
                 self.w(level + 1, "AGE", &attr.value);
+                self.private(level + 2, attr.private);
             } else if attr.r#type.value() == AttributeType::MOTHER_AGE {
                 self.w(level, "WIFE", "");
                 self.w(level + 1, "AGE", &attr.value);
+                self.private(level + 2, attr.private);
             }
         }
     }
@@ -793,14 +824,17 @@ impl<'a> GedcomWriter<'a> {
             let value = attr.value.replace('\r', " ");
             if ["AFN", "RFN", "REFN", "_UID"].contains(&key.as_str()) {
                 self.w(1, &key, &value);
+                self.private(2, attr.private);
                 continue;
             }
             if let Some(name) = name.filter(|n| !n.trim().is_empty()) {
                 self.w(1, name, &value);
+                self.private(2, attr.private);
                 continue;
             }
             self.w(1, "FACT", &value);
             self.w(2, "TYPE", &key);
+            self.private(2, attr.private);
             self.note_references(&attr.note_list, level + 1);
             self.source_references(&attr.citation_list, level + 1);
         }
@@ -815,6 +849,7 @@ impl<'a> GedcomWriter<'a> {
                 continue;
             };
             self.w(0, &format!("@{source_id}@"), "SOUR");
+            self.private(1, source.private);
             if !source.title.is_empty() {
                 self.w(1, "TITL", &source.title);
             }
@@ -862,6 +897,7 @@ impl<'a> GedcomWriter<'a> {
                     .unwrap_or_default()
                     .to_owned();
                 self.w(0, &format!("@{gid}@"), &format!("NOTE {}", note.get()));
+                self.private(1, note.private);
             }
         }
         Ok(())
@@ -876,11 +912,13 @@ impl<'a> GedcomWriter<'a> {
                 continue;
             };
             self.w(0, &format!("@{repo_id}@"), "REPO");
+            self.private(1, repo.private);
             if !repo.name.is_empty() {
                 self.w(1, "NAME", &repo.name);
             }
             for addr in &repo.address_list {
                 self.write_addr(1, addr);
+                self.private(2, addr.private && !addr.get_address_lines().is_empty());
                 if !addr.phone.is_empty() {
                     self.w(1, "PHON", &addr.phone);
                 }
@@ -892,7 +930,10 @@ impl<'a> GedcomWriter<'a> {
                     self.w(1, "WWW", &url.path);
                 } else if url.r#type.eq_str(&tr("FAX")) {
                     self.w(1, "FAX", &url.path);
+                } else {
+                    continue;
                 }
+                self.private(2, url.private);
             }
             self.note_references(&repo.note_list, 1);
         }
@@ -906,6 +947,7 @@ impl<'a> GedcomWriter<'a> {
             return;
         };
         self.w(level, "REPO", &format!("@{repo_id}@"));
+        self.private(level + 1, reporef.private);
         self.note_references(&reporef.note_list, level + 1);
         if !reporef.call_number.is_empty() {
             self.w(level + 1, "CALN", &reporef.call_number);
@@ -955,6 +997,7 @@ impl<'a> GedcomWriter<'a> {
     /// `_dump_event_stats`.
     fn dump_event_stats(&mut self, event: &Event, event_ref: &EventRef) -> Result<(), DbError> {
         let dateobj = &event.date;
+        self.confidential(2, event.private || event_ref.private);
         self.date(2, dateobj);
         if self.datewritten
             && let Some(attr) = event
@@ -963,6 +1006,7 @@ impl<'a> GedcomWriter<'a> {
                 .find(|a| a.r#type.value() == AttributeType::TIME)
         {
             self.w(3, "TIME", &attr.value);
+            self.private(4, attr.private);
         }
         let mut place = None;
         if !event.place.is_empty() {
@@ -983,18 +1027,24 @@ impl<'a> GedcomWriter<'a> {
                 self.w(2, "EMAIL", &attr.value);
             } else if t.eq_str(&tr("WWW")) {
                 self.w(2, "WWW", &attr.value);
+            } else {
+                continue;
             }
+            self.private(3, attr.private);
         }
         for attr in &event_ref.attribute_list {
             let t = attr.r#type.value();
             if t == AttributeType::AGE {
                 self.w(2, "AGE", &attr.value);
+                self.private(3, attr.private);
             } else if t == AttributeType::FATHER_AGE {
                 self.w(2, "HUSB", "");
                 self.w(3, "AGE", &attr.value);
+                self.private(4, attr.private);
             } else if t == AttributeType::MOTHER_AGE {
                 self.w(2, "WIFE", "");
                 self.w(3, "AGE", &attr.value);
+                self.private(4, attr.private);
             }
         }
         self.note_references(&event.note_list, 2);
@@ -1038,6 +1088,7 @@ impl<'a> GedcomWriter<'a> {
                     role.xml_str()
                 };
                 self.w(3, "RELA", &rela);
+                self.private(3, event_ref.private);
             }
         }
     }
@@ -1045,6 +1096,7 @@ impl<'a> GedcomWriter<'a> {
     /// `write_ord`.
     fn write_ord(&mut self, lds_ord: &LdsOrd, index: usize) -> Result<(), DbError> {
         self.w(index, lds_ord_name(lds_ord.r#type), "");
+        self.private(index + 1, lds_ord.private);
         self.date(index + 1, &lds_ord.date);
         if let Some(fh) = lds_ord.famc.as_deref().filter(|h| !h.is_empty())
             && let Some(gid) = self.gid::<Family>(fh)
@@ -1101,6 +1153,7 @@ impl<'a> GedcomWriter<'a> {
             nick = attr_nick.to_owned();
         }
         self.w(1, "NAME", &gedcom_name);
+        self.private(2, name.private);
         match name.r#type.value() {
             NameType::BIRTH => self.w(2, "TYPE", "birth"),
             NameType::MARRIED => self.w(2, "TYPE", "married"),
@@ -1144,6 +1197,7 @@ impl<'a> GedcomWriter<'a> {
             return;
         };
         self.w(level, "SOUR", &format!("@{src_gid}@"));
+        self.private(level + 1, citation.private);
         if !citation.page.is_empty() {
             let page: String = citation.page.chars().take(248).collect();
             self.writeln(level + 1, "PAGE", &page, 248);
@@ -1165,14 +1219,15 @@ impl<'a> GedcomWriter<'a> {
             let ref_text = notes
                 .iter()
                 .flatten()
-                .find(|n| n.r#type.value() == NoteType::SOURCE_TEXT)
-                .map(|n| n.get())
-                .unwrap_or_default();
+                .find(|n| n.r#type.value() == NoteType::SOURCE_TEXT);
+            let is_private = ref_text.is_some_and(|n| n.private);
+            let ref_text = ref_text.map(|n| n.get()).unwrap_or_default();
             if !ref_text.is_empty() && citation.date.is_empty() {
                 self.w(level + 1, "DATA", "");
             }
             if !ref_text.is_empty() {
                 self.w(level + 2, "TEXT", &ref_text);
+                self.private(level + 3, is_private);
             }
             let others: Vec<String> = notes
                 .iter()
@@ -1228,6 +1283,7 @@ impl<'a> GedcomWriter<'a> {
             .unwrap_or_default()
             .to_owned();
         self.w(0, &format!("@{gid}@"), "OBJE");
+        self.private(1, media.private);
         let ext = splitext(&media.path).1;
         let form: String = ext.chars().skip(1).collect();
         // An invalid variable in the media path raises in Gramps; Saga writes the path as stored.
@@ -1269,6 +1325,7 @@ impl<'a> GedcomWriter<'a> {
             .pd
             .display(self.dbase, Some(place), Some(dateobj), None)?;
         self.writeln(level, "PLAC", &place_name.replace('\r', " "), 120);
+        self.private(level + 1, place.private);
         let (mut latitude, mut longitude) = (Some(place.lat.clone()), Some(place.long.clone()));
         if !place.long.is_empty() && !place.lat.is_empty() {
             (latitude, longitude) = conv_lat_lon(&place.lat, &place.long, "GEDCOM")
@@ -1351,6 +1408,7 @@ pub fn export_data_with_user(
     writer.set_user(Box::new(user));
     writer.witnesses = options.witnesses;
     writer.names_saga = options.names_saga;
+    writer.private_marks = options.private_marks;
     match writer.write_gedcom_file(filename) {
         Ok(text) => match std::fs::write(filename, text) {
             Ok(()) => ExportOutcome {
