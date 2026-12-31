@@ -96,7 +96,7 @@ The tests are skipped when only Markdown files and `docs/` change (`.github/code
 
 "CodeQL" looks for security faults in the Rust code, the browser extension, the scripts and the workflows. It shows them to the maintainer in the Security tab of the repository, and `main` does not require it.
 
-Dependabot (`.github/dependabot.yml`) opens pull requests that update the dependencies each month: one for the crates, one for GPUI and what is pinned to its version, and one for the actions of the workflows. The correction of a known vulnerability comes on its own, without waiting for the month. These pull requests are tested and merged like the others.
+Dependabot (`.github/dependabot.yml`) opens pull requests that update the dependencies each month: one for the crates, one for GPUI, and one for the actions of the workflows. `image` and `windows-registry` follow the version GPUI uses, so they are moved by hand with it. The correction of a known vulnerability comes on its own, without waiting for the month. These pull requests are tested and merged like the others.
 
 ![The steps of the tests](docs/images/ci-tests.png)
 
