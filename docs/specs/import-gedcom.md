@@ -10,7 +10,7 @@ Un import mal lu abîme l'arbre dès le départ, et l'utilisateur ne compare pas
 
 - Les personnes, familles, événements, notes, sources et témoins du fichier arrivent dans l'arbre.
 - Les dates de la norme sont comprises, ainsi que « ABOUT 1850 » et « 1850-03-12 ». Celles que Saga ne comprend pas restent telles qu'écrites, sans année.
-- Une date en chiffres, que la norme n'admet pas, est lue le jour d'abord : « 12/03/1850 » est le 12 mars 1850. Quand ce n'est pas possible, le mois vient d'abord : « 03/25/1850 » est le 25 mars.
+- Une date en chiffres, que la norme n'admet pas, est lue le jour d'abord : « 12/03/1850 » est le 12 mars 1850. Quand ce n'est pas possible, le mois vient d'abord : « 03/25/1850 » est le 25 mars, et l'autre date de la même ligne est lue de même.
 - Ce que le fichier dit confidentiel (`RESN confidential`) ou privé (`_PRIV Y`) arrive privé : une personne, une famille, un événement, une source…
 - Deux personnes de même numéro dans le fichier sont gardées toutes les deux, la seconde sous un nouveau numéro, et le rapport le dit. Ce qui cite ce numéro désigne la première. Il en va de même des familles, des sources, des notes, des médias et des dépôts.
 - Une rubrique inconnue sur une personne devient un événement, sans que le rapport le dise. Une ligne inconnue plus loin est gardée dans une note, et le rapport le dit. Une ligne qui n'est pas du GEDCOM est passée.

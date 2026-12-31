@@ -1,6 +1,6 @@
 //! Port of gramps/plugins/tool/check.py
 //!
-//! "Check and Repair Database": `CheckIntegrity` runs its passes in one batch transaction, as `Check.__init__` does, and `build_report` writes what it fixed. [`check`] is the tool run from the command line (`cli=1`): it returns what Gramps prints. The progress meter, the report window and the dialog that asks what to do with a missing media file are left to the interface; from the command line Gramps only lists missing media files (`bad_photo`), and so does Saga.
+//! "Check and Repair Database": `CheckIntegrity` runs its passes in one transaction, which Undo takes back (that of `Check.__init__` is a batch), and `build_report` writes what it fixed. [`check`] is the tool run from the command line (`cli=1`): it returns what Gramps prints. The progress meter, the report window and the dialog that asks what to do with a missing media file are left to the interface; from the command line Gramps only lists missing media files (`bad_photo`), and so does Saga.
 //!
 //! Gramps walks several Python sets (`invalid_*_references`, the deduplicated parent family list), in an order that changes from run to run; Saga walks them in sorted order (`port/notes.md`, M6). Kept from Gramps: the quirks listed in `port/notes.md`, M6 (a stale family handle in one broken-link entry, items skipped while a list shrinks under its loop, every note committed by `check_note_links`, the duplicate spouse report that lists the broken parent links, the tag line written twice).
 

@@ -49,17 +49,24 @@ const MONTHS: [&str; 12] = [
     "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
 ];
 
-/// The dates in figures of a text as the standard writes them, the day first: "12/03/1850" is "12 MAR 1850". The month comes first only where the day cannot: "03/25/1850" is "25 MAR 1850". The standard does not allow such dates, so nothing in the file says which one was meant; Gramps reads the month first (user's decision, `docs/specs/import-gedcom.md`). `None` when there is none.
+/// The dates in figures of a `DATE` line as the standard writes them, the day first: "12/03/1850" is "12 MAR 1850". The month comes first only where the day cannot, "03/25/1850" being "25 MAR 1850", and then for all the dates of the line that allow it: "BET 03/25/1850 AND 04/05/1850" ends on 5 April. The standard does not allow such dates, so nothing else in the file says which one was meant; Gramps reads the month first (user's decision, `docs/specs/import-gedcom.md`). `None` when there is none.
 pub fn day_first(text: &str) -> Option<String> {
+    let number = |figures: &str| figures.parse::<usize>().unwrap_or(0);
+    let month = |figures: &str| number(figures).checked_sub(1).and_then(|n| MONTHS.get(n));
+    // The second number is no month, the first one is.
+    let american = FIGURES
+        .captures_iter(text)
+        .any(|caps| month(&caps[2]).is_none() && month(&caps[1]).is_some());
     FIGURES.is_match(text).then(|| {
         FIGURES
             .replace_all(text, |caps: &Captures<'_>| {
-                let number = |i: usize| caps[i].parse::<usize>().unwrap_or(0);
-                let month = |i: usize| number(i).checked_sub(1).and_then(|n| MONTHS.get(n));
-                match (month(2), month(1)) {
-                    (Some(month), _) => format!("{} {month} {}", number(1), &caps[3]),
-                    (None, Some(month)) => format!("{} {month} {}", number(2), &caps[3]),
-                    (None, None) => caps[0].to_owned(),
+                let order = if american { [1, 2] } else { [2, 1] };
+                let other = |i: usize| 3 - i;
+                match order.into_iter().find_map(|i| Some((month(&caps[i])?, i))) {
+                    Some((month, i)) => {
+                        format!("{} {month} {}", number(&caps[other(i)]), &caps[3])
+                    }
+                    None => caps[0].to_owned(),
                 }
             })
             .into_owned()

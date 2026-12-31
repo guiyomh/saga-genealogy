@@ -17,7 +17,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **« Utérin » et « consanguin » ne sont plus inversés** : un demi-frère est consanguin par le père, utérin par la mère.
 - **Réparer l'arbre s'annule**, comme le reste. Saga proposait de l'annuler, et rien ne changeait.
 - **À plusieurs sur un arbre, votre fiche s'enregistre** même si quelqu'un vient d'y supprimer une profession ou un autre évènement. Un message d'erreur refusait tout ce que vous aviez tapé.
-- **Vérifier les données signale trop d'enfants**, selon les deux limites de l'outil, qui n'avaient aucun effet.
+- **Chercher les incohérences signale trop d'enfants**, selon les deux limites de l'outil, qui n'avaient aucun effet.
 
 ## 0.4.0 (décembre 2026)
 

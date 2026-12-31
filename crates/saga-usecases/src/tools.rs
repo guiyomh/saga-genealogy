@@ -13,7 +13,7 @@ use saga_db::file::FileEnv;
 use saga_db::generic::{DbError, DbGeneric};
 use saga_model::baseobj::Handle;
 
-/// "Check and Repair Database": the corrections in one batch transaction, which an error takes back. `None` when the tree is read-only.
+/// "Check and Repair Database": the corrections in one transaction, which an error takes back. `None` when the tree is read-only.
 pub fn repair(db: &mut DbGeneric, env: FileEnv) -> Result<Option<Checked>, ToolError> {
     check::repair(db, env)
 }

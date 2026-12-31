@@ -4,7 +4,7 @@
 
 ## Besoin
 
-L'outil « Vérifier les données » doit montrer les fiches qui se contredisent, sans crier au loup sur une vie ordinaire.
+L'outil « Chercher les incohérences » doit montrer les fiches qui se contredisent, sans crier au loup sur une vie ordinaire.
 
 ## Comportement
 

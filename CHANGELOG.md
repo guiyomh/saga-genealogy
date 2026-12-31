@@ -17,7 +17,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **In French, "utérin" and "consanguin" are no longer swapped**: a half brother is "consanguin" through the father, "utérin" through the mother.
 - **Repairing the tree can be undone**, like everything else. Saga offered to undo it, and nothing changed.
 - **When several people edit a tree, your sheet is saved** even if someone has just deleted an occupation or another event from it. An error message refused all you had typed.
-- **Verify the Data reports too many children**, by the two limits of the tool, which had no effect.
+- **Find inconsistencies reports too many children**, by the two limits of the tool, which had no effect.
 
 ## 0.4.0 (December 2026)
 

@@ -36,3 +36,21 @@ fn a_failed_repair_is_rolled_back() {
     db.close().unwrap();
     std::fs::remove_dir_all(&dir).unwrap();
 }
+
+/// A repair that changes no record is not offered to Undo, which would do nothing.
+#[test]
+fn a_repair_of_nothing_is_not_undone() {
+    let mut db = DbGeneric::new();
+    db.with_txn("add", |db, trans| {
+        db.add_note(&mut Note::new("kept"), trans, true)?;
+        Ok::<_, DbError>(())
+    })
+    .unwrap();
+    let env = FileEnv::from_vars(std::env::vars().collect());
+    assert!(repair(&mut db, env).unwrap().is_some());
+    assert_eq!(db.get_undodb().undo_count(), 1);
+    assert_eq!(
+        db.get_undodb().last_undo().unwrap().get_description(),
+        "add"
+    );
+}
