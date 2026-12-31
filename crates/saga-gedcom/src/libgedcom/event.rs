@@ -18,7 +18,6 @@ use saga_model::place::Place;
 use saga_model::placename::PlaceName;
 use saga_model::placeref::PlaceRef;
 use saga_model::placetype::PlaceType;
-use saga_model::privacybase::PrivacyBase;
 use saga_model::refbase::RefBase;
 use saga_model::sagatype::SagaType;
 use saga_model::secondaryobj::SecondaryObject;
