@@ -63,6 +63,7 @@ impl Workspace {
                 .filter_map(|row| Some((row.row.handle.clone(), label(&row.row.handle)?)))
                 .collect(),
             readonly: tree.readonly,
+            visited: self.collaboration.visiting().is_some(),
             records: crate::preferences::view::records::Levels::of(&tree.db),
             example: tree
                 .db
@@ -171,8 +172,8 @@ impl Workspace {
 
     /// Show the open tree as it is now in the Preferences, when they are open.
     pub(super) fn refresh_preferences(&mut self, window: &mut Window, cx: &mut Context<Self>) {
-        let info = self.preferences_tree();
         if let Some(view) = &self.preferences {
+            let info = self.preferences_tree();
             view.update(cx, |view, cx| view.set_tree(info, window, cx));
         }
     }

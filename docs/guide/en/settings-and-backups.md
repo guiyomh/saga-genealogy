@@ -4,7 +4,7 @@
 
 The Preferences open with ⌘, on a Mac and Ctrl+, on Linux.
 
-They hold eight pages: **General** (language, updates, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, records to find, researcher, ID formats), **Reading records**, **Search sites**, **Departmental archives** and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
+They hold nine pages: **General** (language, updates, backups), **Display** (how names, dates and places are written, symbols, colours), **Entry** (what Saga proposes for a new date, a child, a union), **This tree** (home person, folder of the images, records to find, researcher, ID formats), **Reading records**, **Search sites**, **Departmental archives**, **AI assistant** (connect [an assistant](ai-assistant.md) to your tree) and **Advanced** (calculation limits, replacement texts, warnings, import). Every change is saved at once.
 
 ## Back up your tree
 
@@ -74,7 +74,7 @@ Your tree stays on your computer. Saga goes to the Internet only to:
 
 **Search on other sites…** opens your browser: the site you choose then receives the name, the place and the years shown in the window, and nothing before you click **Open**.
 
-If you connect an [AI assistant](ai-assistant.md) to your tree yourself, what it reads, images included, is sent to the company that runs it.
+If you connect an [AI assistant](ai-assistant.md) to your tree yourself, what it reads, images included, is sent to the company that runs it, except with a model installed on your computer.
 
 ## A problem, an idea?
 

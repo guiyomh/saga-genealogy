@@ -18,20 +18,39 @@ Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu
 
 ## Ce que vous lui montrez
 
-Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity. Lisez leurs conditions avant de commencer.
+Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity, OpenAI pour Codex. Lisez leurs conditions avant de commencer. Avec LM Studio, le modèle fonctionne sur votre ordinateur, et ce qu'il lit de votre arbre n'est envoyé à aucune entreprise.
 
-Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, ne l'est pas.
+Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans un texte, comme la note d'un ancêtre ou le titre d'une image, ou visible sur une image, ne l'est pas.
 
 ## Ce qu'il vous faut
 
-- Un assistant qui fonctionne dans le Terminal : **Claude Code**, avec lequel cette fonction a été essayée. Suivez sa [page d'installation](https://code.claude.com/docs/en/setup) (en anglais).
-- Un compte chez Anthropic qui y donne accès. L'abonnement gratuit de Claude ne suffit pas.
+Un de ces assistants, installé sur votre ordinateur :
 
-Les applications Claude, ChatGPT et Gemini de votre téléphone ou de votre navigateur ne peuvent pas ouvrir un arbre posé sur votre ordinateur.
+- **Claude Code**, avec lequel cette fonction a été essayée. Suivez sa [page d'installation](https://code.claude.com/docs/en/setup) (en anglais). Il faut un compte chez Anthropic qui y donne accès : l'abonnement gratuit de Claude ne suffit pas.
+- **L'application Claude** pour ordinateur.
+- **Antigravity**, de Google.
+- **Codex**, d'OpenAI. L'application ChatGPT pour ordinateur partage son réglage.
+- **LM Studio**, qui fait fonctionner un modèle sur votre ordinateur. Il faut une machine puissante, et un petit modèle se trompe plus souvent.
+
+Claude, ChatGPT et Gemini ne peuvent pas ouvrir un arbre posé sur votre ordinateur quand vous les utilisez sur un téléphone ou dans un navigateur.
 
 ## Relier l'assistant à votre arbre
 
-À faire une seule fois, après avoir ouvert Saga au moins une fois.
+À faire une seule fois.
+
+1. Ouvrez votre arbre dans Saga, puis **Préférences** et **Assistant IA**.
+2. Choisissez votre assistant, et ce qu'il peut faire : **Lire seulement** ou **Lire et proposer des changements**.
+3. Suivez les étapes de la page. **Copier** prend le texte, où l'emplacement de Saga et celui de votre arbre sont déjà écrits.
+
+Saga ne change rien dans les autres programmes : c'est vous qui collez le texte.
+
+> La page **Assistant IA** arrive avec la prochaine version. Avec une version plus ancienne, suivez « À la main » ci-dessous.
+
+Les étapes des autres assistants que Claude Code viennent de leur documentation. Nous ne les avons pas encore essayées : [dites-nous](https://github.com/guiyomh/saga-genealogy/issues) si l'une ne marche pas.
+
+### À la main, avec Claude Code
+
+Ouvrez Saga au moins une fois avant.
 
 1. Ouvrez le Terminal, ou PowerShell sur Windows.
 2. Copiez la ligne qui correspond à votre ordinateur, en remplaçant `chemin/de/mon arbre.saga` par l'emplacement de votre arbre. Gardez les guillemets.
@@ -52,12 +71,12 @@ claude mcp add --scope user saga -- saga mcp --write "chemin/de/mon arbre.saga"
 **Sur Windows** :
 
 ```powershell
-claude mcp add --scope user saga -- "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "chemin\de\mon arbre.saga"
+claude mcp add --scope user saga '--' "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "chemin\de\mon arbre.saga"
 ```
 
 Pour ne pas vous tromper d'emplacement sur Mac, tapez la ligne jusqu'à `--write` suivi d'une espace, puis glissez le fichier de l'arbre dans la fenêtre du Terminal : son chemin s'écrit tout seul, sans guillemets à ajouter.
 
-**Pour que l'assistant lise sans rien pouvoir changer**, enlevez `--write` de la ligne.
+**Pour que l'assistant lise sans rien pouvoir changer**, enlevez `--write` de la ligne, ou choisissez **Lire seulement** dans les Préférences.
 
 Pour vérifier, tapez `claude`, puis `/mcp` : **saga** doit être dans la liste.
 
@@ -71,7 +90,7 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
 
-L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon : ils n'enregistrent rien.
+L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon, sauf `save_changes`, celui qui enregistre.
 
 **Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter.
 
@@ -87,24 +106,24 @@ L'assistant demande aussi la permission de se servir des outils de recherche et 
 
 Avant le premier changement de chaque séance, Saga copie votre arbre dans un fichier daté, à côté de lui ou dans le dossier de sauvegarde de vos Préférences. **Pour revenir plus loin en arrière**, par exemple après avoir fermé Saga, ouvrez cette copie dans Saga. Ces copies s'accumulent : supprimez les anciennes quand vous n'en avez plus besoin.
 
-**Ne réglez jamais l'assistant pour qu'il accepte tout sans demander** : c'est votre accord qui protège l'arbre.
+**Ne laissez jamais l'assistant enregistrer sans vous demander** : c'est votre accord qui protège l'arbre. Un assistant peut proposer d'autoriser un outil pour de bon. Ne le faites jamais pour celui qui enregistre, `save_changes`, et ne réglez pas l'assistant pour tout accepter.
 
-## Changer d'arbre, ou arrêter
+## Changer d'arbre ou de droits, ou arrêter
 
-L'assistant ne voit que l'arbre de la ligne que vous avez tapée. Pour en choisir un autre, retirez d'abord le premier, puis recommencez avec le nouvel emplacement :
+L'assistant ne voit que l'arbre que vous lui avez donné, même si vous en ouvrez un autre dans Saga. Pour en choisir un autre, ou passer de **Lire et proposer des changements** à **Lire seulement**, retirez d'abord l'ancien réglage. Sans cela, coller la nouvelle ligne peut ne rien changer :
 
-```bash
-claude mcp remove --scope user saga
-```
+- **Claude Code** : tapez `claude mcp remove --scope user saga`.
+- **Codex** : tapez `codex mcp remove saga`.
+- **Application Claude, Antigravity et LM Studio** : enlevez la partie `"saga"` du fichier où vous l'aviez collée, puis quittez complètement le programme et rouvrez-le : d'ici là, il peut garder son accès.
 
-La même ligne suffit pour arrêter. Votre arbre n'est pas touché.
+Fermez les conversations de Claude Code et de Codex qui étaient ouvertes : d'ici là, elles peuvent garder leur accès.
+
+Suivez ensuite de nouveau la page **Assistant IA**, avec l'arbre voulu ouvert, ou « À la main » avec une version plus ancienne de Saga. Pour arrêter, ne le reliez pas de nouveau. Votre arbre n'est pas touché.
 
 ## Montrer aussi les personnes vivantes ou privées
 
-Ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
+Dans la ligne copiée, ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Dans le texte d'un fichier, chacun se met entre guillemets, avec sa virgule : `"mcp", "--with-living",`. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
 
 ## Avec un autre assistant
 
-Saga suit une règle commune à plusieurs assistants, le « Model Context Protocol » (MCP). D'autres que Claude Code peuvent donc s'en servir, mais nous ne les avons pas encore essayés.
-
-Chez Google, **Antigravity CLI** a remplacé Gemini CLI pour les particuliers en juin 2026. D'après [sa documentation](https://antigravity.google/docs/mcp?tab=cli) (en anglais), la ligne est la même, en remplaçant `claude mcp add --scope user` par `agy mcp add`. Il demande votre accord avant chaque action, sauf si vous changez ce réglage.
+Saga suit une règle commune à plusieurs assistants, le « Model Context Protocol » (MCP). D'autres que ceux de la page **Assistant IA** peuvent donc s'en servir, s'ils savent lancer un programme de votre ordinateur. Ollama seul ne suffit pas : il fait fonctionner un modèle, et un autre programme doit le relier à votre arbre.

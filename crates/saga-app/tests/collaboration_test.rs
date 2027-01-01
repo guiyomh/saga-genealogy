@@ -481,12 +481,26 @@ async fn join_the_tree_of_another_computer(cx: &mut TestAppContext) {
 
     fill(cx, address, code);
     click(cx, "collaboration-ok");
+    // The Preferences, open meanwhile, follow.
+    let preferences = ws.update_in(cx, |ws, window, cx| {
+        ws.open_preferences(window, cx);
+        ws.preferences().unwrap().clone()
+    });
+    let visited = |cx: &mut VisualTestContext| {
+        preferences.read_with(cx, |view, _| view.tree.as_ref().unwrap().visited)
+    };
+    assert!(!visited(cx));
     wait_for(cx, |cx| {
         ws.read_with(cx, |ws, _| ws.collaboration().visiting().is_some())
     });
     wait_for(cx, |cx| {
         shown(&ws, cx) == Some((vec!["Henri".to_owned()], false))
     });
+    assert!(visited(cx));
+    preferences.update(cx, |_, cx| {
+        cx.emit(saga_app::preferences::view::PreferencesEvent::Close)
+    });
+    cx.run_until_parked();
     // The user's own tree is closed, and the copy is in no list.
     assert!(!session::is_locked(&own));
     assert_eq!(session::recent_trees().len(), recent);
