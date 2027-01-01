@@ -107,6 +107,12 @@ Un problème, une idée ? Écrivez sur la [page des tickets](https://github.com/
 
 Saga est écrit en Rust, et son cœur vient de [Gramps](https://gramps-project.org). Pour le construire depuis son code source ou y participer, lisez [CONTRIBUTING.md](CONTRIBUTING.md) (en anglais).
 
+## Soutenir Saga
+
+Saga est gratuit et le reste : ni version payante, ni fonction réservée. S'il vous est utile, vous pouvez soutenir le temps qui y est consacré par un don, ponctuel ou mensuel, sur [GitHub Sponsors](https://github.com/sponsors/guiyomh) (en anglais).
+
+Vous pouvez aussi aider sans payer : parlez de Saga à d'autres généalogistes, ou dites ce qui vous gêne sur la [page des tickets](https://github.com/guiyomh/saga-genealogy/issues).
+
 ## Licence
 
 Saga est un logiciel libre, sous licence GNU Affero General Public License, version 3 ([LICENSE](LICENSE)). Il dérive de Gramps, publié sous licence GNU General Public License, version 2 ou suivante ; voir [NOTICE](NOTICE).
