@@ -27,6 +27,7 @@ use saga_model::src::Source;
 use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
 use saga_model::tag::Tag;
+use std::cell::RefCell;
 use toml::{Table, Value};
 
 const EXAMPLES: &str = include_str!("../../../docs/specs/examples/repair.toml");
@@ -225,6 +226,8 @@ fn add(db: &mut DbGeneric, trans: &mut DbTxn, example: &Table) -> Result<(), DbE
 /// The records of a tree, written as an example writes them: kind after kind, by name.
 struct Shown {
     db: DbGeneric,
+    /// The events the repair made, as they are met: their names differ, so that a link to the wrong one shows.
+    made_events: RefCell<Vec<String>>,
     records: Vec<Table>,
 }
 
@@ -232,6 +235,7 @@ impl Shown {
     fn of(db: DbGeneric) -> (DbGeneric, Vec<Table>) {
         let mut shown = Shown {
             db,
+            made_events: RefCell::default(),
             records: Vec::new(),
         };
         shown.all();
@@ -239,7 +243,9 @@ impl Shown {
         shown.records.sort_by_key(|record| {
             (
                 kind(record),
-                record[KINDS[kind(record).unwrap()]].to_string(),
+                record[KINDS[kind(record).unwrap()]]
+                    .as_str()
+                    .map(str::to_owned),
                 record.to_string(),
             )
         });
@@ -259,6 +265,17 @@ impl Shown {
             handle.to_owned()
         } else if self.db.get_note_from_handle(handle).is_ok() {
             "explanation".to_owned()
+        } else if self.db.get_event_from_handle(handle).is_ok() {
+            let mut made = self.made_events.borrow_mut();
+            let index = made.iter().position(|other| other == handle);
+            let index = index.unwrap_or_else(|| {
+                made.push(handle.to_owned());
+                made.len() - 1
+            });
+            match index {
+                0 => "new".to_owned(),
+                _ => format!("new {}", index + 1),
+            }
         } else {
             "new".to_owned()
         }

@@ -31,13 +31,14 @@ Les exemples sont dans [examples/repair.toml](examples/repair.toml), sauf pour l
 - Un lien vide, qui ne cite rien, reçoit une fiche « Inconnu » pour un événement, une personne associée, un lieu englobant, la source d'une citation ou un dépôt. Il est laissé tel quel, sans rien annoncer, pour une note, une citation, un média ou une étiquette.
 - La réparation calcule à nouveau l'empreinte des fichiers des médias, sans l'annoncer. Un fichier introuvable perd la sienne.
 - Corriger le type d'une naissance ou d'un décès ajoute aussi à l'arbre la note d'origine, que rien ne cite.
+- Un même événement servant à la fois de naissance et de décès prend le type « Décès », et les deux corrections sont annoncées de nouveau à chaque vérification.
 - Une famille sans personne reste quand une ordonnance la cite.
 
 ## Critères de réussite
 
 - [x] Étant donné un arbre de `repair.toml`, quand on le vérifie, alors Saga annonce exactement ce qui est attendu et ne change rien.
 - [x] Étant donné le même arbre, quand on le répare, alors Saga corrige ce qui était annoncé et l'arbre est celui qui est attendu.
-- [x] Étant donné un arbre réparé, quand on le vérifie à nouveau, alors il ne reste rien à corriger.
+- [x] Étant donné un arbre réparé, quand on le vérifie à nouveau, alors il ne reste rien à corriger, sauf un fichier introuvable et un événement servant à la fois de naissance et de décès (« Cas limites »).
 
 ## Évolutions
 

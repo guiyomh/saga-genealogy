@@ -1,5 +1,5 @@
 # What does a repair of the tree correct? The examples of docs/specs/reparer.md, which crates/saga-calc/tests/repair_examples_test.rs reads.
-# 'tree' is a damaged tree: each record by its name, with the records it names; "gone" and what starts with it do not exist, and "" names nothing. 'found' is what Saga announces, then corrects, and 'after' the whole tree once repaired; without 'after' the tree does not change. 'left' is what a second verification still finds, normally nothing. A record Saga makes for a missing one has a note, the "explanation", which tells where it comes from. To change an expected answer is to ask Saga to change.
+# 'tree' is a damaged tree: each record by its name, with the records it names; "gone" and what starts with it do not exist, and "" names nothing. 'found' is what Saga announces, then corrects, and 'after' the whole tree once repaired; without 'after' the tree does not change. 'left' is what a second verification still finds, normally nothing. A record Saga makes for a missing one has a note, the "explanation", which tells where it comes from; the second and the third event made are "new 2" and "new 3". To change an expected answer is to ask Saga to change.
 
 [[example]]
 name = "A tree without damage stays as it is"
@@ -218,12 +218,12 @@ found = [
 ]
 after = [
   { person = "Paul", parent_in = "F1", events = "new", birth = "new" },
-  { person = "Rose", events = ["E1", "new"] },
-  { family = "F1", father = "Paul", events = "new" },
+  { person = "Rose", events = ["E1", "new 2"] },
+  { family = "F1", father = "Paul", events = "new 3" },
   { event = "E1", type = "Census" },
   { event = "new", type = "Birth", notes = "explanation" },
-  { event = "new", type = "Unknown", notes = "explanation" },
-  { event = "new", type = "Unknown", notes = "explanation" },
+  { event = "new 2", type = "Unknown", notes = "explanation" },
+  { event = "new 3", type = "Unknown", notes = "explanation" },
   { note = "explanation" },
 ]
 
@@ -241,6 +241,20 @@ after = [
   { event = "E2", type = "Death" },
   { note = "explanation" },
 ]
+
+[[example]]
+name = "One event as both the birth and the death is found again at each verification"
+tree = [
+  { person = "Paul", events = "E1", birth = "E1", death = "E1" },
+  { event = "E1", type = "Birth" },
+]
+found = ["Paul died of a Birth"]
+after = [
+  { person = "Paul", events = "E1", birth = "E1", death = "E1" },
+  { event = "E1", type = "Death" },
+  { note = "explanation" },
+]
+left = ["Paul is born of a Death", "Paul died of a Birth"]
 
 [[example]]
 name = "A person, a family or a place that does not exist is made, for who names it"
