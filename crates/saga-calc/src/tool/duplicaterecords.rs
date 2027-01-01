@@ -121,7 +121,7 @@ fn spouses(db: &dyn ReadDb, family: &str) -> Vec<Handle> {
 }
 
 /// What uses a citation: the events first, then the people, the families and the rest.
-pub fn subjects(db: &DbGeneric, citation: &str) -> Vec<Subject> {
+pub fn subjects(db: &dyn ReadDb, citation: &str) -> Vec<Subject> {
     let mut links = db.find_backlink_handles(citation, None);
     links.sort();
     links.dedup();
@@ -165,7 +165,7 @@ pub fn subjects(db: &DbGeneric, citation: &str) -> Vec<Subject> {
 }
 
 /// The people whose event it is, in a primary role: the witnesses are not who the record is about.
-fn event_people(db: &DbGeneric, event: &str) -> Vec<Handle> {
+fn event_people(db: &dyn ReadDb, event: &str) -> Vec<Handle> {
     use saga_model::eventbase::EventBase;
     let mut links = db.find_backlink_handles(event, Some(&["Person", "Family"]));
     links.sort();

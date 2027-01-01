@@ -31,6 +31,7 @@ pub mod places;
 pub mod portrait;
 pub mod received;
 pub mod record_form;
+pub mod record_frame;
 pub mod record_image;
 pub mod records;
 pub mod settings;
