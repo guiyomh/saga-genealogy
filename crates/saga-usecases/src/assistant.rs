@@ -22,7 +22,7 @@ use saga_model::family::Family;
 use saga_model::familyreltype::FamilyRelType;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
-use saga_model::mediaref::MediaRef;
+use saga_model::mediaref::{MediaRef, Rect};
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::sagatype::SagaType;
@@ -32,8 +32,9 @@ use crate::citation_links;
 use crate::edit::{self, EventTarget, SaveError, gid};
 use crate::i18n::tr;
 use crate::labels::record_page;
-use crate::media::{MediaPaths, media_for_file};
+use crate::media::{MediaPaths, media_for_file, valid_rectangle};
 use crate::person::{self, PersonEdit};
+use crate::record_frame::{ImageFrames, save_frames};
 use crate::transcription::{self, Holder};
 
 /// An object of the tree: its class and its ID.
@@ -141,6 +142,13 @@ pub enum Change {
         /// Its translation, when the record is in another language; the one there is stays without it.
         translation: Option<String>,
     },
+    /// All the frames of a record on one of its images, in the order they are read.
+    FrameRecord {
+        citation: String,
+        media: String,
+        /// In percent of the file as it is stored, not turned as its header says: as the window draws them.
+        frames: Vec<Rect>,
+    },
     /// A file of this computer, added to a person, a family, an event or a citation.
     AddMedia {
         file: String,
@@ -163,7 +171,9 @@ impl Change {
             Change::EditEvent { event, .. } | Change::AddParticipant { event, .. } => {
                 Object::new(ObjKey::Event, event)
             }
-            Change::EditCitation { citation, .. } => Object::new(ObjKey::Citation, citation),
+            Change::EditCitation { citation, .. } | Change::FrameRecord { citation, .. } => {
+                Object::new(ObjKey::Citation, citation)
+            }
             Change::EditMedia { media, .. } => Object::new(ObjKey::Media, media),
             Change::SaveTranscription { of, .. } => of.clone(),
             Change::Attach { to, .. } => to.clone(),
@@ -217,6 +227,7 @@ impl Change {
                 others
             }
             Change::AddMedia { to, .. } => vec![to.clone()],
+            Change::FrameRecord { media, .. } => vec![Object::new(ObjKey::Media, media)],
             Change::Attach { what, .. } => vec![what.clone()],
             Change::AddSource { .. }
             | Change::EditCitation { .. }
@@ -577,6 +588,14 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             };
             done(of.class, of.id.clone())
         }
+        Change::FrameRecord {
+            citation,
+            media,
+            frames,
+        } => {
+            frame(db, citation, media, frames)?;
+            done(ObjKey::Citation, citation.clone())
+        }
         Change::AddMedia { file, title, to } => {
             let mut media = new_media(db, file)?;
             if let Some(title) = title {
@@ -608,6 +627,37 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             done(to.class, to.id.clone())
         }
     }
+}
+
+/// Write the frames of a record, or say why not.
+fn frame(
+    db: &mut DbGeneric,
+    citation: &str,
+    media: &str,
+    frames: &[Rect],
+) -> Result<(), SaveError> {
+    let owner = handle_of::<Citation>(db, citation)?;
+    let image = handle_of::<Media>(db, media)?;
+    let there = ImageFrames::of(db, &image);
+    let Some(record) = there.place_of(&owner) else {
+        return Err(refused(format!(
+            "{citation} is not a record of the image {media}: attach the image to its citation first. An online tree is a source, not a record."
+        )));
+    };
+    if frames.iter().any(|f| valid_rectangle(Some(*f)).is_none()) {
+        return Err(refused(
+            "A frame is a part of the image, not the whole of it. When the record fills the image, it needs none."
+                .to_owned(),
+        ));
+    }
+    let count = there.frames_of(record).len();
+    if frames.len() < count.max(1) {
+        return Err(refused(format!(
+            "{citation} has {count} frames on {media}: give them all, in the order they are read. None is taken away here: the user does it in Saga."
+        )));
+    }
+    save_frames(db, &owner, &image, frames)?;
+    Ok(())
 }
 
 /// Keeps what is changed.

@@ -4,10 +4,17 @@
 
 use saga_calc::ReadDb;
 use saga_calc::tool::duplicaterecords::subjects;
+use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
+use saga_model::citation::Citation;
+use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
 
-use crate::media::{rest_of_record, valid_rectangle};
+use crate::edit::Saved;
+use crate::i18n::tr;
+use crate::media::{
+    add_rest, frame_record, framed_alike, refer, rest_of_record, rest_places, valid_rectangle,
+};
 use crate::transcription::records_on;
 use crate::union_record::spouse_on_record;
 
@@ -184,4 +191,93 @@ impl ImageFrames {
             None => Some((record.people.first()?.clone(), None)),
         }
     }
+}
+
+/// Who else takes the first frame of a record when it is drawn.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub struct Together {
+    /// The person the frame is for, and their reference to the image that takes it, when there is one.
+    pub person: Option<(Handle, Option<usize>)>,
+    /// The citations that take it: that of the record, and those that had the same frame.
+    pub citations: Vec<Citation>,
+}
+
+/// Who takes the first frame of a record with it, as when it is drawn in the window; `None` when the citation is not a record of the image.
+pub fn together(db: &DbGeneric, citation: &str, media: &str) -> Option<Together> {
+    let frames = ImageFrames::of(db, media);
+    let record = frames.place_of(citation)?;
+    let person = frames.target(record);
+    let former = frames.frame_of(record).and_then(|i| frames.people[i].rect);
+    Some(Together {
+        citations: framed_alike(db, media, former, Some(citation)),
+        person,
+    })
+}
+
+/// Write all the frames of a record on an image, in the order they are read, in one transaction: the first as `crate::media::save_region` does, the next as `crate::media::frame_rest` does. `None`, and nothing is written, when one is no frame, when they are fewer than those the record has, which would take one away, or when the citation is not a record of the image.
+pub fn save_frames(db: &mut DbGeneric, citation: &str, media: &str, frames: &[Rect]) -> Saved {
+    let there = ImageFrames::of(db, media);
+    let (Some(record), Some(together)) = (there.place_of(citation), together(db, citation, media))
+    else {
+        return Ok(None);
+    };
+    let wrong = frames.iter().any(|f| valid_rectangle(Some(*f)).is_none());
+    if wrong || frames.is_empty() || frames.len() < there.frames_of(record).len() {
+        return Ok(None);
+    }
+    // A record whose first frame was taken away still has the next ones: they are drawn again at their place.
+    let only_rest =
+        there.first_frame(record).is_none() && frames.len() == there.records[record].rest.len();
+    let (first, rest) = if only_rest {
+        (None, frames)
+    } else {
+        (frames.first().copied(), &frames[1..])
+    };
+
+    let Together {
+        person,
+        mut citations,
+    } = together;
+    let mut person = match (person, first) {
+        (Some((handle, index)), Some(rect)) => {
+            let mut person = db.get_person_from_handle(&handle)?;
+            match index.and_then(|i| person.media_list_mut().get_mut(i)) {
+                Some(media_ref) => media_ref.set_rectangle(Some(rect)),
+                None => {
+                    let mut media_ref = refer(media.to_owned());
+                    media_ref.set_rectangle(Some(rect));
+                    person.add_media_reference(media_ref);
+                }
+            }
+            Some(person)
+        }
+        _ => None,
+    };
+    let mut msg = String::new();
+    for owner in &mut citations {
+        if first.is_some() {
+            frame_record(owner, media, first);
+        }
+        if owner.handle.as_deref() == Some(citation) {
+            let places = rest_places(owner, media);
+            for (i, rect) in rest.iter().enumerate() {
+                match places.get(i) {
+                    Some(place) => owner.media_list_mut()[*place].set_rectangle(Some(*rect)),
+                    None => {
+                        add_rest(owner, media, *rect);
+                    }
+                }
+            }
+            msg = tr("Edit Citation (%s)").replace("%s", owner.get_page());
+        }
+    }
+    db.with_txn(&msg, |db, trans| {
+        if let Some(person) = &mut person {
+            db.commit_person(person, trans, None);
+        }
+        for owner in &mut citations {
+            db.commit_citation(owner, trans, None);
+        }
+        Ok(Some(msg.clone()))
+    })
 }

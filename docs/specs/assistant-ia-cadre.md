@@ -1,6 +1,6 @@
 # Encadrer un acte avec l'assistant IA
 
-État : à valider
+État : validée le 2027-01-01
 
 ## Besoin
 
@@ -33,14 +33,14 @@ Maquette : sans changement d'écran.
 
 ## Critères de réussite
 
-- [ ] Étant donné un acte sans cadre, quand l'assistant prépare un cadre, alors l'arbre n'a pas changé, et la réponse contient l'image avec le cadre dessiné.
-- [ ] Étant donné ce cadre accepté, quand on l'enregistre, alors la citation et la personne de l'acte ont le même cadre que s'il avait été tracé dans Saga.
-- [ ] Étant donné deux actes sur une image, quand on encadre le second, alors le cadre du premier ne change pas.
-- [ ] Étant donné un acte sur deux pages d'une image, quand l'assistant donne deux parties, alors les deux sont gardées, dans l'ordre, en un seul changement.
-- [ ] Étant donné un acte déjà encadré, quand l'assistant le corrige, alors le texte à accepter donne l'ancienne place et la nouvelle ; avec moins de parties, c'est refusé.
-- [ ] Étant donné une image à redresser, quand l'assistant encadre ce qu'il voit, alors le cadre entoure la même écriture dans l'application, et `get_media` lui rend la place qu'il a donnée.
-- [ ] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison.
-- [ ] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors le cadre y apparaît et s'annule d'un coup.
+- [x] Étant donné un acte sans cadre, quand l'assistant prépare un cadre, alors l'arbre n'a pas changé, et la réponse contient l'image avec le cadre dessiné.
+- [x] Étant donné ce cadre accepté, quand on l'enregistre, alors la citation et la personne de l'acte ont le même cadre que s'il avait été tracé dans Saga.
+- [x] Étant donné deux actes sur une image, quand on encadre le second, alors le cadre du premier ne change pas.
+- [x] Étant donné un acte sur deux pages d'une image, quand l'assistant donne deux parties, alors les deux sont gardées, dans l'ordre, en un seul changement.
+- [x] Étant donné un acte déjà encadré, quand l'assistant le corrige, alors le texte à accepter donne l'ancienne place et la nouvelle ; avec moins de parties, c'est refusé.
+- [x] Étant donné une image à redresser, quand l'assistant encadre ce qu'il voit, alors le cadre entoure la même écriture dans l'application, et `get_media` lui rend la place qu'il a donnée.
+- [x] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison.
+- [x] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors le cadre y apparaît et s'annule d'un coup.
 
 ## Hors sujet
 
@@ -48,12 +48,11 @@ L'outil « enregistrer un acte », qui ferait tout l'acte en un accord. Retirer 
 
 ## Choix techniques
 
-La règle qui dit à quelle personne va le cadre d'un acte est aujourd'hui dans l'application (`saga_app::media::document::Document::{frame_of, frame_target}`). Elle descend dans `saga-usecases`, pour que l'application et l'assistant s'en servent tous deux. Un changement `FrameRecord` s'ajoute à `saga_usecases::assistant::Change`, fait en une transaction. Le format des fichiers ne change pas.
+La règle qui dit à quelle personne va le cadre d'un acte est dans `saga_usecases::record_frame`, pour que l'application et l'assistant s'en servent tous deux. Le changement `saga_usecases::assistant::Change::FrameRecord` est fait en une transaction. La place dans l'image redressée ou non est convertie par `saga_cli::mcp::picture`. Le format des fichiers ne change pas.
 
 ## Questions ouvertes
 
-1. Corriger un cadre existant : permis, avec l'ancienne place affichée (conseillé), ou réservé à Saga.
-2. Montrer le cadre à la personne avant son accord : non, elle le voit dans Saga juste après et peut l'annuler (conseillé), ou donner aussi un fichier d'aperçu à ouvrir.
+Aucune. L'utilisateur a choisi, le 2027-01-01, que l'assistant puisse corriger un cadre existant, et de voir le cadre dans Saga après son accord plutôt que dans un aperçu à ouvrir avant.
 
 ## Évolutions
 

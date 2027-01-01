@@ -13,6 +13,7 @@ C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
 - **Chercher** : les personnes, les familles, les évènements, les actes et les médias. Par exemple, les actes qui n'ont pas de numéro.
 - **Lire l'image d'un acte** gardée dans votre arbre, et vous dire ce qu'il y trouve.
 - **Ajouter et corriger** : des personnes, des familles, des évènements, des sources, des citations, des médias, des transcriptions et leurs traductions.
+- **Encadrer un acte** sur son image, pour montrer où il se trouve parmi les autres. Il peut aussi corriger un cadre, mais pas le retirer. Cela arrive avec la prochaine version.
 
 Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu. Cela se fait dans Saga.
 
@@ -87,12 +88,13 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Dans Saga, quels sont les actes de naissance sans numéro ? »
 - « Lis l'image de l'acte de naissance de Jeanne Moreau et propose son numéro. »
 - « Ajoute la profession que donne cet acte. »
+- « Encadre cet acte sur son image. »
 - « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
 
 L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon, sauf `save_changes`, celui qui enregistre.
 
-**Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter.
+**Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter. Un cadre peut aussi être mal placé : regardez-le dans Saga une fois enregistré. Vous pouvez l'annuler, ou le retracer vous-même.
 
 ## Accepter un changement
 
