@@ -18,20 +18,37 @@ Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu
 
 ## Ce que vous lui montrez
 
-Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity. Lisez leurs conditions avant de commencer.
+Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity, OpenAI pour Codex. Lisez leurs conditions avant de commencer. Avec LM Studio, le modèle fonctionne sur votre ordinateur, et ce qu'il lit de votre arbre n'est envoyé à aucune entreprise.
 
 Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, ne l'est pas.
 
 ## Ce qu'il vous faut
 
-- Un assistant qui fonctionne dans le Terminal : **Claude Code**, avec lequel cette fonction a été essayée. Suivez sa [page d'installation](https://code.claude.com/docs/en/setup) (en anglais).
-- Un compte chez Anthropic qui y donne accès. L'abonnement gratuit de Claude ne suffit pas.
+Un de ces assistants, installé sur votre ordinateur :
 
-Les applications Claude, ChatGPT et Gemini de votre téléphone ou de votre navigateur ne peuvent pas ouvrir un arbre posé sur votre ordinateur.
+- **Claude Code**, avec lequel cette fonction a été essayée. Suivez sa [page d'installation](https://code.claude.com/docs/en/setup) (en anglais). Il faut un compte chez Anthropic qui y donne accès : l'abonnement gratuit de Claude ne suffit pas.
+- **L'application Claude** pour ordinateur.
+- **Antigravity**, de Google.
+- **Codex**, d'OpenAI. L'application ChatGPT pour ordinateur partage son réglage.
+- **LM Studio**, qui fait fonctionner un modèle sur votre ordinateur. Il faut une machine puissante, et un petit modèle se trompe plus souvent.
+
+Claude, ChatGPT et Gemini ne peuvent pas ouvrir un arbre posé sur votre ordinateur quand vous les utilisez sur un téléphone ou dans un navigateur.
 
 ## Relier l'assistant à votre arbre
 
-À faire une seule fois, après avoir ouvert Saga au moins une fois.
+À faire une seule fois.
+
+1. Ouvrez votre arbre dans Saga, puis **Préférences** et **Assistant IA**.
+2. Choisissez votre assistant, et ce qu'il peut faire : **Lire seulement** ou **Lire et proposer des changements**.
+3. Suivez les étapes de la page. **Copier** prend le texte, où l'emplacement de Saga et celui de votre arbre sont déjà écrits.
+
+Saga ne change rien dans les autres programmes : c'est vous qui collez le texte.
+
+> La page **Assistant IA** arrive avec la prochaine version. Avec une version plus ancienne, suivez « À la main » ci-dessous.
+
+Les étapes des autres assistants que Claude Code viennent de leur documentation. Nous ne les avons pas encore essayées : [dites-nous](https://github.com/guiyomh/saga-genealogy/issues) si l'une ne marche pas.
+
+### À la main, avec Claude Code
 
 1. Ouvrez le Terminal, ou PowerShell sur Windows.
 2. Copiez la ligne qui correspond à votre ordinateur, en remplaçant `chemin/de/mon arbre.saga` par l'emplacement de votre arbre. Gardez les guillemets.
@@ -57,7 +74,7 @@ claude mcp add --scope user saga -- "$env:LOCALAPPDATA\Programs\Saga\saga.exe" m
 
 Pour ne pas vous tromper d'emplacement sur Mac, tapez la ligne jusqu'à `--write` suivi d'une espace, puis glissez le fichier de l'arbre dans la fenêtre du Terminal : son chemin s'écrit tout seul, sans guillemets à ajouter.
 
-**Pour que l'assistant lise sans rien pouvoir changer**, enlevez `--write` de la ligne.
+**Pour que l'assistant lise sans rien pouvoir changer**, enlevez `--write` de la ligne, ou choisissez **Lire seulement** dans les Préférences.
 
 Pour vérifier, tapez `claude`, puis `/mcp` : **saga** doit être dans la liste.
 
@@ -91,20 +108,22 @@ Avant le premier changement de chaque séance, Saga copie votre arbre dans un fi
 
 ## Changer d'arbre, ou arrêter
 
-L'assistant ne voit que l'arbre de la ligne que vous avez tapée. Pour en choisir un autre, retirez d'abord le premier, puis recommencez avec le nouvel emplacement :
+L'assistant ne voit que l'arbre que vous lui avez donné, même si vous en ouvrez un autre dans Saga. Pour en choisir un autre, retirez d'abord le premier, puis recommencez avec le nouvel arbre ouvert :
+
+- **Claude Code** : tapez la ligne ci-dessous.
+- **Codex** : tapez `codex mcp remove saga`.
+- **Application Claude, Antigravity et LM Studio** : enlevez la partie `"saga"` du fichier où vous l'aviez collée.
 
 ```bash
 claude mcp remove --scope user saga
 ```
 
-La même ligne suffit pour arrêter. Votre arbre n'est pas touché.
+Cela suffit aussi pour arrêter. Votre arbre n'est pas touché.
 
 ## Montrer aussi les personnes vivantes ou privées
 
-Ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
+Dans la ligne copiée, ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
 
 ## Avec un autre assistant
 
-Saga suit une règle commune à plusieurs assistants, le « Model Context Protocol » (MCP). D'autres que Claude Code peuvent donc s'en servir, mais nous ne les avons pas encore essayés.
-
-Chez Google, **Antigravity CLI** a remplacé Gemini CLI pour les particuliers en juin 2026. D'après [sa documentation](https://antigravity.google/docs/mcp?tab=cli) (en anglais), la ligne est la même, en remplaçant `claude mcp add --scope user` par `agy mcp add`. Il demande votre accord avant chaque action, sauf si vous changez ce réglage.
+Saga suit une règle commune à plusieurs assistants, le « Model Context Protocol » (MCP). D'autres que ceux de la page **Assistant IA** peuvent donc s'en servir, s'ils savent lancer un programme de votre ordinateur. Ollama seul ne suffit pas : il fait fonctionner un modèle, et un autre programme doit le relier à votre arbre.

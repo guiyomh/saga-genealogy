@@ -26,10 +26,12 @@ pub enum Panel {
     Sites,
     /// Saga: the registers of the departments (`crate::search::web_search_archives`).
     Archives,
+    /// Saga: how to connect an AI assistant to the tree (`crate::preferences::assistant`).
+    Assistant,
 }
 
 impl Panel {
-    pub const ALL: [Panel; 17] = [
+    pub const ALL: [Panel; 18] = [
         Panel::Data,
         Panel::Input,
         Panel::General,
@@ -47,6 +49,7 @@ impl Panel {
         Panel::Reading,
         Panel::Sites,
         Panel::Archives,
+        Panel::Assistant,
     ];
 
     /// The panel's title, as each `add_*_panel` returns it.
@@ -69,6 +72,7 @@ impl Panel {
             Panel::Reading => "Reading records",
             Panel::Sites => "Search sites",
             Panel::Archives => "Departmental archives",
+            Panel::Assistant => "AI assistant",
         })
     }
 
@@ -92,6 +96,7 @@ impl Panel {
             Panel::Reading => "reading",
             Panel::Sites => "sites",
             Panel::Archives => "archives",
+            Panel::Assistant => "assistant",
         }
     }
 
@@ -295,7 +300,7 @@ pub const SURNAME_STYLES: [&str; 4] = [
 /// The first of the formats `__new_name` picks from (Gramps picks one at random): "Surname, Given Suffix (Common)".
 pub const NEW_NAME_FORMAT: &str = "Surname, Given Suffix (Common)";
 
-/// A page of the window: Saga's eight, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
+/// A page of the window: Saga's nine, each a few of Gramps' panels one under the other (`port/notes.md`, "Corrections after the audit of the screens").
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Page {
     General,
@@ -305,11 +310,12 @@ pub enum Page {
     Reading,
     Sites,
     Archives,
+    Assistant,
     Advanced,
 }
 
 impl Page {
-    pub const ALL: [Page; 8] = [
+    pub const ALL: [Page; 9] = [
         Page::General,
         Page::Display,
         Page::Entry,
@@ -317,6 +323,7 @@ impl Page {
         Page::Reading,
         Page::Sites,
         Page::Archives,
+        Page::Assistant,
         Page::Advanced,
     ];
 
@@ -329,6 +336,7 @@ impl Page {
             Page::Reading => "Reading records",
             Page::Sites => "Search sites",
             Page::Archives => "Departmental archives",
+            Page::Assistant => "AI assistant",
             Page::Advanced => "Advanced",
         })
     }
@@ -343,6 +351,7 @@ impl Page {
             Page::Reading => "reading",
             Page::Sites => "sites",
             Page::Archives => "archives",
+            Page::Assistant => "assistant",
             Page::Advanced => "advanced",
         }
     }
@@ -356,6 +365,7 @@ impl Page {
             Page::Reading => "pref-reading",
             Page::Sites => "search",
             Page::Archives => "places",
+            Page::Assistant => "pref-assistant",
             Page::Advanced => "pref-limits",
         }
     }
@@ -375,6 +385,7 @@ impl Page {
             Page::Reading => &[Panel::Reading],
             Page::Sites => &[Panel::Sites],
             Page::Archives => &[Panel::Archives],
+            Page::Assistant => &[Panel::Assistant],
             Page::Advanced => &[Panel::Limits, Panel::Text, Panel::Warnings, Panel::Import],
         }
     }

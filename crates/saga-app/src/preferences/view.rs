@@ -1,8 +1,9 @@
 //! The Preferences window (D9): after gramps/gui/configure.py, `GrampsPreferences`, as a dialog over the main window.
 //!
-//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Two more panels, Saga additions, install the model that reads records (`crate::media::reading_model`) and hold the search sites (`crate::search::web_search_sites`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
+//! Gramps' eleven panels are listed in its order (`ConfigureDialog.__init__`: Data, General, Family Tree, Import, Limits, Colors, Symbols, ID Formats, Text, Warnings, Researcher). Saga draws the settings it reads: on Data, the name, date, place and coordinates formats, the age precision, the calendars, the leap day anniversaries, the status bar, "Consider single pa/matronymic as surname", the surname guessing and the default family relationship (`add_data_panel`); on General, "Remember last Family Tree" (`add_general_panel`) and the interface language (a Saga addition: Gramps takes it from the environment); on Family Tree, the home person, the base media path (`add_famtree_panel`), where the tree is stored and the backups; the tagging of imports (`add_import_panel`), the calculation limits (`add_limits_panel`), the colours of the graphical views (`add_color_panel`), the genealogical symbols (`add_symbols_panel`), the ID formats (`add_idformats_panel`, which apply to the open tree at once, as `update_gendb` does), the replacement texts (`add_text_panel`), the warnings (`add_warnings_panel`) and the researcher (`add_researcher_panel`). Three more panels, Saga additions, install the model that reads records (`crate::media::reading_model`), hold the search sites (`crate::search::web_search_sites`) and tell how to connect an AI assistant (`crate::preferences::assistant`). Deviations: `port/notes.md`, M7. Every change is written at once, as Gramps' `config.set` callbacks do.
 
 mod appearance;
+mod assistant;
 mod data;
 mod general;
 mod name_formats;
@@ -49,6 +50,8 @@ pub struct TreeInfo {
     /// The tree's people, to change the home person.
     pub people: Vec<(Handle, String)>,
     pub readonly: bool,
+    /// The tree is that of another computer, which shares it.
+    pub visited: bool,
     pub records: records::Levels,
     /// The home person's primary name: the example of the name format editor.
     pub example: Option<saga_model::name::Name>,
@@ -127,6 +130,10 @@ pub struct Preferences {
     pub sites: Entity<crate::search::web_search_sites::SearchSites>,
     /// The registers of the departments.
     pub archives: Entity<crate::search::web_search_archives::Archives>,
+    /// What is chosen on "AI assistant".
+    pub assistant: crate::preferences::assistant::Choice,
+    /// Saga's command line, which an AI assistant starts.
+    pub command_line: Option<PathBuf>,
 }
 
 impl EventEmitter<PreferencesEvent> for Preferences {}
@@ -290,6 +297,10 @@ impl Preferences {
             sites: cx.new(|_| crate::search::web_search_sites::SearchSites::new(sites)),
             archives: cx
                 .new(|cx| crate::search::web_search_archives::Archives::new(sites, window, cx)),
+            assistant: crate::preferences::assistant::Choice::default(),
+            command_line: std::env::current_exe()
+                .ok()
+                .and_then(|exe| crate::preferences::assistant::program_beside(&exe)),
         }
     }
 
@@ -526,8 +537,11 @@ impl Render for Preferences {
                 Panel::Reading => crate::media::reading_model::panel(&self.reading, cx),
                 Panel::Sites => self.sites.clone().into_any_element(),
                 Panel::Archives => self.archives.clone().into_any_element(),
+                Panel::Assistant => self.render_assistant(cx),
             };
             let key = panel.key();
+            // Nothing is saved on the page of the assistants.
+            let says_saved = i == 0 && panel != Panel::Assistant;
             sections.push(
                 div()
                     .id(gpui::ElementId::Name(format!("pref-panel-{key}").into()))
@@ -535,7 +549,7 @@ impl Render for Preferences {
                     .flex()
                     .flex_col()
                     .when(i > 0, |d| d.pt(px(28.)))
-                    .when(i == 0 && !get_bool("behavior.immediate-warn"), |d| {
+                    .when(says_saved && !get_bool("behavior.immediate-warn"), |d| {
                         d.child(
                             div()
                                 .id("pref-immediate")

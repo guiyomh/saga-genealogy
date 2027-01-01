@@ -63,6 +63,10 @@ impl Workspace {
                 .filter_map(|row| Some((row.row.handle.clone(), label(&row.row.handle)?)))
                 .collect(),
             readonly: tree.readonly,
+            visited: matches!(
+                self.collaboration.role,
+                crate::sharing::collaboration::Role::Guest(_)
+            ),
             records: crate::preferences::view::records::Levels::of(&tree.db),
             example: tree
                 .db

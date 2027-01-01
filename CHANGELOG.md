@@ -22,6 +22,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **A GeneWeb file comes in whole.** The import lost or misread part of the file: deaths without a date, so that someone dead could pass for living, separations, engagements, the second adoptive parent, the godmother, images, the birthplace of a child born elsewhere, and the events of the recent versions, with their witnesses. An older file with accents was refused. The report now says what was not understood, and a file that is empty or of another kind is refused. Trees already imported do not change: import the file again into a new tree to benefit from it.
 - **The search finds a nickname, the first name used and every particle.** They had to be looked for with the rule **Name contains**. The list of the people finds "de la tour" too, no longer only "tour".
 - **Sounds like compares each word of a name.** "jan" now also finds Jean Paul and Marie-Jeanne, and "oevrard" finds Œuvrard.
+- **The Preferences explain how to connect an AI assistant to your tree.** A new page, **AI assistant**, gives the steps for Claude, Antigravity, OpenAI (Codex) and LM Studio, which runs the model on your computer. The text to copy already holds the location of your tree, and you choose whether the assistant only reads or also proposes changes.
 
 ## 0.4.0 (December 2026)
 

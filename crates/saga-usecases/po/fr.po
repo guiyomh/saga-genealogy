@@ -10452,3 +10452,143 @@ msgstr "Une partie du fichier n'a pas été comprise, et n'est pas dans l'arbre"
 
 msgid "Images not found: put them beside the tree’s other images"
 msgstr "Images introuvables : rangez-les avec les autres images de l'arbre"
+
+#. Saga: AI assistant
+msgid "AI assistant"
+msgstr "Assistant IA"
+
+#. Saga: AI assistant
+msgid "Claude app"
+msgstr "Application Claude"
+
+#. Saga: AI assistant
+msgid "The model works on this computer: what it reads of your tree is sent to no company."
+msgstr "Le modèle fonctionne sur cet ordinateur : ce qu'il lit de votre arbre n'est envoyé à aucune entreprise."
+
+#. Saga: AI assistant
+msgid "What the assistant reads to answer you, images included, is sent to %s."
+msgstr "Ce que l'assistant lit pour vous répondre, images comprises, est envoyé à %s."
+
+#. Saga: AI assistant
+msgid "Open the Terminal, paste this line and press Enter."
+msgstr "Ouvrez le Terminal, collez cette ligne et appuyez sur Entrée."
+
+#. Saga: AI assistant
+msgid "Open PowerShell, paste this line and press Enter."
+msgstr "Ouvrez PowerShell, collez cette ligne et appuyez sur Entrée."
+
+#. Saga: AI assistant
+msgid "Does the file already hold other tools? Add only the part **\"saga\"** beside them, in **\"mcpServers\"**."
+msgstr "Le fichier contient déjà d'autres outils ? Ajoutez seulement la partie **\"saga\"** à côté des autres, dans **\"mcpServers\"**."
+
+#. Saga: AI assistant
+msgid "Open it, paste this text and save."
+msgstr "Ouvrez-le, collez ce texte et enregistrez."
+
+#. Saga: AI assistant
+msgid "Type **claude**, then **/mcp**: **saga** must be in the list."
+msgstr "Tapez **claude**, puis **/mcp** : **saga** doit être dans la liste."
+
+#. Saga: AI assistant
+msgid "In the Claude app: **Settings › Developer › Edit Config**. The file to change appears."
+msgstr "Dans l'application Claude : **Settings › Developer › Edit Config**. Le fichier à modifier apparaît."
+
+#. Saga: AI assistant
+msgid "Quit Claude completely, then open it again."
+msgstr "Quittez Claude complètement, puis rouvrez-le."
+
+#. Saga: AI assistant
+msgid "In Antigravity, under **MCP Servers**, click **Copy Config File Path**: it is the file **~/.gemini/config/mcp_config.json**."
+msgstr "Dans Antigravity, à la rubrique **MCP Servers**, cliquez sur **Copy Config File Path** : c'est le fichier **~/.gemini/config/mcp_config.json**."
+
+#. Saga: AI assistant
+msgid "Type **codex**, then **/mcp**: **saga** must be in the list."
+msgstr "Tapez **codex**, puis **/mcp** : **saga** doit être dans la liste."
+
+#. Saga: AI assistant
+msgid "In LM Studio, open the tab **Program**, then **Install › Edit mcp.json**."
+msgstr "Dans LM Studio, ouvrez l'onglet **Program**, puis **Install › Edit mcp.json**."
+
+#. Saga: AI assistant
+msgid "Paste this text and save."
+msgstr "Collez ce texte et enregistrez."
+
+#. Saga: AI assistant
+msgid "Choose a model that can use tools, and read images for your records."
+msgstr "Choisissez un modèle qui sait se servir d'outils, et lire les images pour vos actes."
+
+#. Saga: AI assistant
+msgid "Claude Code must be installed, with an Anthropic account that gives access to it: the guide explains how. The same line serves the Code tab of the Claude app."
+msgstr "Claude Code doit être installé, avec un compte Anthropic qui y donne accès : le guide l'explique. La même ligne sert à l'onglet Code de l'application Claude."
+
+#. Saga: AI assistant
+msgid "Codex must be installed, with an OpenAI account. The ChatGPT app for computers shares this setting; ChatGPT in a browser or on a phone cannot open your tree."
+msgstr "Codex doit être installé, avec un compte OpenAI. L'application ChatGPT pour ordinateur partage ce réglage ; ChatGPT dans un navigateur ou sur un téléphone ne peut pas ouvrir votre arbre."
+
+#. Saga: AI assistant
+msgid "This takes a powerful computer. A small model is wrong more often."
+msgstr "Il faut un ordinateur puissant. Un petit modèle se trompe plus souvent."
+
+#. Saga: AI assistant
+msgid "First open the tree to show to the assistant: Saga then prepares the text to copy, with its location."
+msgstr "Ouvrez d'abord l'arbre à montrer à l'assistant : Saga prépare ensuite le texte à copier, avec son emplacement."
+
+#. Saga: AI assistant
+msgid "This tree is on another computer: connect the assistant there."
+msgstr "Cet arbre est sur un autre ordinateur : c'est là-bas qu'on le relie à un assistant."
+
+#. Saga: AI assistant
+msgid "Saga does not find its command line, which the assistant needs. Install Saga again, on a Mac in the folder Applications, then come back here."
+msgstr "Saga ne trouve pas son programme en ligne de commande, dont l'assistant a besoin. Réinstallez Saga, sur Mac dans le dossier Applications, puis revenez ici."
+
+#. Saga: AI assistant
+msgid "An assistant can search your tree, read the image of a record and prepare corrections. This is optional."
+msgstr "Un assistant peut chercher dans votre arbre, lire l'image d'un acte et préparer des corrections. C'est facultatif."
+
+#. Saga: AI assistant
+msgid "To go further"
+msgstr "Pour aller plus loin"
+
+#. Saga: AI assistant
+msgid "Open the guide"
+msgstr "Ouvrir le guide"
+
+#. Saga: AI assistant
+msgid "Your tree"
+msgstr "Votre arbre"
+
+#. Saga: AI assistant
+msgid "Read only"
+msgstr "Lire seulement"
+
+#. Saga: AI assistant
+msgid "Read and propose changes"
+msgstr "Lire et proposer des changements"
+
+#. Saga: AI assistant
+msgid "Your assistant"
+msgstr "Votre assistant"
+
+#. Saga: AI assistant
+msgid "What it may do"
+msgstr "Ce qu'il peut faire"
+
+#. Saga: AI assistant
+msgid "It prepares a change, and you accept it in the assistant before it is saved: never set the assistant to accept everything. It can neither delete nor merge."
+msgstr "Il prépare un changement, et vous l'acceptez dans l'assistant avant qu'il soit enregistré : ne réglez jamais l'assistant pour tout accepter. Il ne peut ni supprimer ni fusionner."
+
+#. Saga: AI assistant
+msgid "It searches and reads, and can change nothing."
+msgstr "Il cherche et lit, sans rien pouvoir changer."
+
+#. Saga: AI assistant
+msgid "What is sent"
+msgstr "Ce qui est envoyé"
+
+#. Saga: AI assistant
+msgid "Living people and private records stay hidden from it, except a name written in a note or visible in an image."
+msgstr "Les personnes vivantes et les fiches privées lui restent cachées, sauf un nom écrit dans une note ou visible sur une image."
+
+#. Saga: AI assistant
+msgid "To do once"
+msgstr "À faire une fois"
