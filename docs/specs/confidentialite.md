@@ -22,7 +22,7 @@ La même réponse sert à l'export, à l'assistant IA, aux rapports, à l'écran
 
 Ces durées (110, 50, 20 et 13 ans) sont les valeurs de départ des préférences, celles des exemples ; les changer change qui est présumé vivant.
 
-Les exemples sont dans [examples/living-person.toml](examples/living-person.toml), que les tests lisent. En changer une réponse, c'est demander un changement de comportement.
+Les exemples sont dans [examples/living-person.toml](examples/living-person.toml), que les tests lisent. Les tableaux « estimate » y donnent aussi la naissance et le décès que Saga estime, et pourquoi. En changer une réponse, c'est demander un changement de comportement.
 
 ### Ce qui sort d'un export
 
@@ -61,3 +61,4 @@ Tout changement de ces règles. Les livres, qui contiennent tout l'arbre.
 
 - 2026-12-31 : première version, qui décrit l'existant.
 - 2026-12-31 : avec les deux cases cochées, l'union d'une personne à la fois vivante et privée perd ses événements. Son mariage et sa date sortaient de l'arbre.
+- 2027-01-01 : les exemples disent aussi la naissance et le décès estimés, avec leur raison. Aucune réponse n'a changé.

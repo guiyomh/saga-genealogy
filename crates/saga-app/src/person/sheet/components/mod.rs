@@ -11,6 +11,7 @@ pub mod media;
 pub mod menus;
 pub mod names;
 pub mod people;
+pub mod pinned;
 pub mod places;
 pub mod sources;
 pub mod todo;

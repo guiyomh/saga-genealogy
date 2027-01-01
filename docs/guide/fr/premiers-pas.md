@@ -90,6 +90,8 @@ Un baptême vaut pour l'acte de naissance, une inhumation pour l'acte de décès
 
 Sur la fiche, une étiquette à côté du numéro Sosa dit combien d'actes sont complets, et le panneau **À faire** nomme ceux qui manquent. Un clic sur son titre le replie ou le déplie. Plus bas, **Sa vie** range les évènements par date, et **+ Acte** apparaît à côté de ceux qui n'ont pas de source. Décochez **Avec sa famille** pour masquer les naissances et les décès des proches ; cochez **Avec l'histoire** pour y voir [les guerres et les épidémies que la personne a traversées](ranger-apres-import.md#voir-lhistoire-quune-personne-a-traversée).
 
+Quand vous descendez dans la fiche, le nom de la personne et ses étiquettes restent affichés en haut, dans une barre fine.
+
 Pour copier un nom, une date, un lieu ou une note de la fiche, sélectionnez-le avec la souris, puis faites ⌘C (Ctrl+C sous Windows et Linux). Un double clic prend un mot, un triple clic toute la ligne.
 
 ## Trouver son chemin
