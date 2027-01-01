@@ -20,7 +20,7 @@ It cannot delete, merge, replace a parent or create a place. You do that in Saga
 
 Your tree stays on your computer, but **what the assistant reads to answer you, images included, is sent to the company that runs it**: Anthropic for Claude, Google for Antigravity, OpenAI for Codex. Read their terms before you start. With LM Studio, the model works on your computer, and what it reads of your tree is sent to no company.
 
-Living people and private records are hidden from it. Take care: the name of a living person written in an ancestor's note, or visible in an image, is not.
+Living people and private records are hidden from it. Take care: the name of a living person written in a text, such as an ancestor's note or the title of an image, or visible in an image, is not.
 
 ## What you need
 
@@ -50,6 +50,8 @@ The steps of the assistants other than Claude Code come from their documentation
 
 ### By hand, with Claude Code
 
+Open Saga at least once before.
+
 1. Open the Terminal, or PowerShell on Windows.
 2. Copy the line for your computer, replacing `path/to/my tree.saga` with the location of your tree. Keep the quotation marks.
 3. Press Enter.
@@ -69,7 +71,7 @@ claude mcp add --scope user saga -- saga mcp --write "path/to/my tree.saga"
 **On Windows**:
 
 ```powershell
-claude mcp add --scope user saga -- "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "path\to\my tree.saga"
+claude mcp add --scope user saga '--' "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "path\to\my tree.saga"
 ```
 
 To get the location right on a Mac, type the line up to `--write` and a space, then drag the file of the tree into the Terminal window: its path writes itself, with no quotation marks to add.
@@ -88,7 +90,7 @@ Type `claude` in the Terminal, then write as you would to a person:
 - "Add the link of the record to the citation of the 1872 census:" followed by the address of the archive's page.
 - "Which children of this family have no baptism record?"
 
-The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all: they save nothing.
+The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all, except `save_changes`, the one that saves.
 
 **Check what it reads.** An assistant is sometimes wrong with confidence, above all about names, dates and old handwriting. Compare with the image before you accept.
 
@@ -104,25 +106,21 @@ The assistant also asks for permission to use the tools that search and prepare.
 
 Before the first change of each session, Saga copies your tree to a dated file, next to it or in the backup folder of your Preferences. **To go further back**, after you have closed Saga for example, open that copy in Saga. These copies add up: delete the old ones when you no longer need them.
 
-**Never set the assistant to accept everything without asking**: your agreement is what protects the tree.
+**Never let the assistant save without asking you**: your agreement is what protects the tree. An assistant may offer to allow a tool for good. Never do it for the one that saves, `save_changes`, nor set the assistant to accept everything.
 
-## Change trees, or stop
+## Change trees or what it may do, or stop
 
-The assistant sees only the tree you gave it, even if you open another one in Saga. To choose another, first remove the current one, then start again with the new tree open:
+The assistant sees only the tree you gave it, even if you open another one in Saga. To choose another, or to go from **Read and propose changes** to **Read only**, first disconnect it. Without this, pasting the new line may change nothing:
 
-- **Claude Code**: type the line below.
+- **Claude Code**: type `claude mcp remove --scope user saga`.
 - **Codex**: type `codex mcp remove saga`.
 - **Claude app, Antigravity and LM Studio**: take the part `"saga"` out of the file where you pasted it.
 
-```bash
-claude mcp remove --scope user saga
-```
-
-This is also enough to stop. Your tree is not touched.
+Then follow the page **AI assistant** again, with the tree you want open. To stop, do not connect it again. Your tree is not touched.
 
 ## Show living or private people too
 
-In the line you copied, add `--with-living` after `mcp` for living people, `--with-private` for private records. Their information then goes to the assistant's company too: ask the people concerned for their agreement.
+In the line you copied, add `--with-living` after `mcp` for living people, `--with-private` for private records. In the text of a file, each goes between quotation marks, with its comma: `"mcp", "--with-living",`. Their information then goes to the assistant's company too: ask the people concerned for their agreement.
 
 ## With another assistant
 

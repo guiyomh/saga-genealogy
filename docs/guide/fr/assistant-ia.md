@@ -20,7 +20,7 @@ Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu
 
 Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity, OpenAI pour Codex. Lisez leurs conditions avant de commencer. Avec LM Studio, le modèle fonctionne sur votre ordinateur, et ce qu'il lit de votre arbre n'est envoyé à aucune entreprise.
 
-Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans la note d'un ancêtre, ou visible sur une image, ne l'est pas.
+Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans un texte, comme la note d'un ancêtre ou le titre d'une image, ou visible sur une image, ne l'est pas.
 
 ## Ce qu'il vous faut
 
@@ -50,6 +50,8 @@ Les étapes des autres assistants que Claude Code viennent de leur documentation
 
 ### À la main, avec Claude Code
 
+Ouvrez Saga au moins une fois avant.
+
 1. Ouvrez le Terminal, ou PowerShell sur Windows.
 2. Copiez la ligne qui correspond à votre ordinateur, en remplaçant `chemin/de/mon arbre.saga` par l'emplacement de votre arbre. Gardez les guillemets.
 3. Appuyez sur Entrée.
@@ -69,7 +71,7 @@ claude mcp add --scope user saga -- saga mcp --write "chemin/de/mon arbre.saga"
 **Sur Windows** :
 
 ```powershell
-claude mcp add --scope user saga -- "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "chemin\de\mon arbre.saga"
+claude mcp add --scope user saga '--' "$env:LOCALAPPDATA\Programs\Saga\saga.exe" mcp --write "chemin\de\mon arbre.saga"
 ```
 
 Pour ne pas vous tromper d'emplacement sur Mac, tapez la ligne jusqu'à `--write` suivi d'une espace, puis glissez le fichier de l'arbre dans la fenêtre du Terminal : son chemin s'écrit tout seul, sans guillemets à ajouter.
@@ -88,7 +90,7 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
 
-L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon : ils n'enregistrent rien.
+L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon, sauf `save_changes`, celui qui enregistre.
 
 **Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter.
 
@@ -104,25 +106,21 @@ L'assistant demande aussi la permission de se servir des outils de recherche et 
 
 Avant le premier changement de chaque séance, Saga copie votre arbre dans un fichier daté, à côté de lui ou dans le dossier de sauvegarde de vos Préférences. **Pour revenir plus loin en arrière**, par exemple après avoir fermé Saga, ouvrez cette copie dans Saga. Ces copies s'accumulent : supprimez les anciennes quand vous n'en avez plus besoin.
 
-**Ne réglez jamais l'assistant pour qu'il accepte tout sans demander** : c'est votre accord qui protège l'arbre.
+**Ne laissez jamais l'assistant enregistrer sans vous demander** : c'est votre accord qui protège l'arbre. Un assistant peut proposer d'autoriser un outil pour de bon. Ne le faites jamais pour celui qui enregistre, `save_changes`, et ne réglez pas l'assistant pour tout accepter.
 
-## Changer d'arbre, ou arrêter
+## Changer d'arbre ou de droits, ou arrêter
 
-L'assistant ne voit que l'arbre que vous lui avez donné, même si vous en ouvrez un autre dans Saga. Pour en choisir un autre, retirez d'abord le premier, puis recommencez avec le nouvel arbre ouvert :
+L'assistant ne voit que l'arbre que vous lui avez donné, même si vous en ouvrez un autre dans Saga. Pour en choisir un autre, ou passer de **Lire et proposer des changements** à **Lire seulement**, retirez d'abord l'ancien réglage. Sans cela, coller la nouvelle ligne peut ne rien changer :
 
-- **Claude Code** : tapez la ligne ci-dessous.
+- **Claude Code** : tapez `claude mcp remove --scope user saga`.
 - **Codex** : tapez `codex mcp remove saga`.
 - **Application Claude, Antigravity et LM Studio** : enlevez la partie `"saga"` du fichier où vous l'aviez collée.
 
-```bash
-claude mcp remove --scope user saga
-```
-
-Cela suffit aussi pour arrêter. Votre arbre n'est pas touché.
+Suivez ensuite de nouveau la page **Assistant IA**, avec l'arbre voulu ouvert. Pour arrêter, ne le reliez pas de nouveau. Votre arbre n'est pas touché.
 
 ## Montrer aussi les personnes vivantes ou privées
 
-Dans la ligne copiée, ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
+Dans la ligne copiée, ajoutez `--with-living` après `mcp` pour les personnes vivantes, `--with-private` pour les fiches privées. Dans le texte d'un fichier, chacun se met entre guillemets, avec sa virgule : `"mcp", "--with-living",`. Leurs informations partent alors aussi chez l'entreprise de l'assistant : demandez leur accord aux personnes concernées.
 
 ## Avec un autre assistant
 

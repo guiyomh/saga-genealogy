@@ -10478,8 +10478,12 @@ msgid "Open PowerShell, paste this line and press Enter."
 msgstr "Ouvrez PowerShell, collez cette ligne et appuyez sur Entrée."
 
 #. Saga: AI assistant
-msgid "Does the file already hold other tools? Add only the part **\"saga\"** beside them, in **\"mcpServers\"**."
-msgstr "Le fichier contient déjà d'autres outils ? Ajoutez seulement la partie **\"saga\"** à côté des autres, dans **\"mcpServers\"**."
+msgid "Does the file already hold other tools? Add only the part **\"saga\"** beside them, in **\"mcpServers\"**, in place of the one that may be there."
+msgstr "Le fichier contient déjà d'autres outils ? Ajoutez seulement la partie **\"saga\"** à côté des autres, dans **\"mcpServers\"**, à la place de celle qui y serait déjà."
+
+#. Saga: AI assistant
+msgid "Already connected? To change the tree or what it may do, first type **%s**."
+msgstr "Déjà relié ? Pour changer d'arbre ou de droits, tapez d'abord **%s**."
 
 #. Saga: AI assistant
 msgid "Open it, paste this text and save."
@@ -10574,8 +10578,8 @@ msgid "What it may do"
 msgstr "Ce qu'il peut faire"
 
 #. Saga: AI assistant
-msgid "It prepares a change, and you accept it in the assistant before it is saved: never set the assistant to accept everything. It can neither delete nor merge."
-msgstr "Il prépare un changement, et vous l'acceptez dans l'assistant avant qu'il soit enregistré : ne réglez jamais l'assistant pour tout accepter. Il ne peut ni supprimer ni fusionner."
+msgid "It prepares a change, and you accept it in the assistant before it is saved: never let the assistant save without asking you. It can neither delete nor merge."
+msgstr "Il prépare un changement, et vous l'acceptez dans l'assistant avant qu'il soit enregistré : ne laissez jamais l'assistant enregistrer sans vous demander. Il ne peut ni supprimer ni fusionner."
 
 #. Saga: AI assistant
 msgid "It searches and reads, and can change nothing."
@@ -10586,8 +10590,8 @@ msgid "What is sent"
 msgstr "Ce qui est envoyé"
 
 #. Saga: AI assistant
-msgid "Living people and private records stay hidden from it, except a name written in a note or visible in an image."
-msgstr "Les personnes vivantes et les fiches privées lui restent cachées, sauf un nom écrit dans une note ou visible sur une image."
+msgid "Living people and private records stay hidden from it, except a name written in a text, such as a note or the title of an image, or visible in an image."
+msgstr "Les personnes vivantes et les fiches privées lui restent cachées, sauf un nom écrit dans un texte, comme une note ou le titre d'une image, ou visible sur une image."
 
 #. Saga: AI assistant
 msgid "To do once"

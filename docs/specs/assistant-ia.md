@@ -24,7 +24,7 @@ Les Préférences ont une page **Assistant IA**, entre **Archives départemental
 | OpenAI (Codex) | `codex mcp add saga -- …` | le Terminal ; l'application ChatGPT pour ordinateur partage ce réglage |
 | LM Studio | le même texte JSON | Program › Install › Edit mcp.json |
 
-L'accord avant d'enregistrer est demandé par l'assistant. Codex le demande pour un outil annoncé comme destructeur, ce qu'est `save_changes` ; LM Studio le demande avant chaque outil. Dans les deux, la personne peut le donner une fois pour toutes : la page dit de ne jamais le faire.
+L'accord avant d'enregistrer est demandé par l'assistant. Codex le demande pour un outil annoncé comme destructeur, ce qu'est `save_changes` ; LM Studio le demande avant chaque outil. Dans les deux, la personne peut le donner une fois pour toutes : la page dit de ne jamais le laisser enregistrer sans demander, et le guide nomme `save_changes`. Antigravity demande avant chaque outil, sauf si la personne change ce réglage. Pour l'application Claude, c'est à vérifier à l'usage.
 
 Sources, lues le 2027-01-01 : [Claude Code](https://code.claude.com/docs/en/mcp), [son application](https://code.claude.com/docs/en/desktop), [l'application Claude](https://modelcontextprotocol.io/docs/develop/connect-local-servers), [Antigravity](https://antigravity.google/docs/mcp), [Codex](https://developers.openai.com/codex/mcp) et [son code](https://github.com/openai/codex/blob/main/codex-rs/core/src/mcp_tool_call.rs), [LM Studio](https://lmstudio.ai/docs/app/mcp).
 
@@ -36,7 +36,8 @@ Maquette : https://claude.ai/artifact/TiCoAkbBbFZBKKnWomYVDK
 - Un emplacement avec des espaces, une apostrophe, des accents ou, sur Windows, des barres obliques inverses : le texte copié reste juste, dans le Terminal, dans PowerShell et en JSON.
 - Le programme `saga` n'est pas à côté de l'application, ou macOS lance Saga depuis un dossier provisoire parce qu'il n'est pas installé : la page le dit au lieu de donner une ligne fausse.
 - Un arbre qu'un autre ordinateur partage : la page dit de relier l'assistant là-bas, et ne montre rien à copier.
-- Un autre arbre est ouvert ensuite : l'assistant garde l'ancien. La page donne l'arbre ouvert ; le guide dit comment remplacer le premier.
+- Un autre arbre est ouvert ensuite : l'assistant garde l'ancien. La page suit l'arbre ouvert, même si elle était déjà affichée.
+- L'assistant est déjà relié, à un autre arbre ou avec d'autres droits : Claude Code refuse d'ajouter deux fois `saga` et garde l'ancien réglage. La page donne la commande qui le retire, ou dit de remplacer la partie `"saga"` du fichier.
 
 ## Critères de réussite
 

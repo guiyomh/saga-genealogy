@@ -90,7 +90,7 @@ fn powershell_doubles_the_quotation_marks() {
     };
     assert_eq!(
         Assistant::ClaudeCode.to_copy(&server, Shell::PowerShell),
-        r"claude mcp add --scope user saga -- 'C:\Users\Zoé\Saga\saga.exe' mcp 'C:\Arbres\L''arbre d’’été.saga'"
+        r"claude mcp add --scope user saga '--' 'C:\Users\Zoé\Saga\saga.exe' mcp 'C:\Arbres\L''arbre d’’été.saga'"
     );
 }
 
@@ -227,6 +227,50 @@ async fn the_page_copies_the_open_tree(cx: &mut TestAppContext) {
     assert_eq!(copied(&mut cx), expected(Assistant::ClaudeCode, false));
     click(&mut cx, "pref-assistant-3");
     assert_eq!(copied(&mut cx), expected(Assistant::Codex, false));
+    // High enough for the bottom of the page to be in sight.
+    cx.simulate_resize(gpui::size(gpui::px(1400.), gpui::px(1400.)));
+    cx.run_until_parked();
+    click(&mut cx, "pref-assistant-guide");
+    assert_eq!(cx.opened_url().as_deref(), Some(guide()));
+}
+
+#[gpui::test]
+async fn the_page_follows_the_open_tree(cx: &mut TestAppContext) {
+    let _language = in_language("en_US");
+    let dir = TempDir::new("assistant-follows");
+    let first = PathBuf::from(example_saga(&dir.file("first.saga")));
+    let second = PathBuf::from(example_saga(&dir.file("second.saga")));
+    let (mut cx, _) = open_page(cx, Some(first)).await;
+    assert!(copied(&mut cx).contains("first.saga"));
+    let workspace: Entity<Workspace> = cx.update(|_, cx| {
+        let workspace = cx.global::<SagaApp>().workspace.clone();
+        workspace.unwrap().upgrade().unwrap()
+    });
+    let tree = session::open_tree(&second, false).unwrap();
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    assert!(copied(&mut cx).contains("second.saga"));
+    workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("pref-assistant-copy").is_none());
+    assert!(cx.debug_bounds("pref-assistant-nothing").is_some());
+}
+
+#[test]
+fn a_connected_assistant_is_removed_before_it_changes() {
+    let _language = in_language("en_US");
+    for (assistant, hint) in [
+        (
+            Assistant::ClaudeCode,
+            "**claude mcp remove --scope user saga**",
+        ),
+        (Assistant::Codex, "**codex mcp remove saga**"),
+        (Assistant::LmStudio, "in place of"),
+    ] {
+        let steps = assistant.steps(&server(false), Shell::Posix);
+        let step = steps.iter().find(|step| step.copy.is_some()).unwrap();
+        assert!(step.hint.as_ref().unwrap().contains(hint), "{assistant:?}");
+    }
 }
 
 #[gpui::test]

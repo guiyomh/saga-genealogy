@@ -78,10 +78,13 @@ impl Server {
 
     /// The line to type in a terminal, after `add`, the command that adds a server to an assistant.
     fn line(&self, add: &str, shell: Shell) -> String {
-        let mut line = format!(
-            "{add} -- {}",
-            shell.quoted(&self.program.display().to_string())
-        );
+        let end = match shell {
+            Shell::Posix => "--",
+            // npm installs the assistants as scripts, to which PowerShell does not pass a bare `--`.
+            Shell::PowerShell => "'--'",
+        };
+        let program = shell.quoted(&self.program.display().to_string());
+        let mut line = format!("{add} {end} {program}");
         for argument in self.arguments() {
             line.push(' ');
             line.push_str(&shell.quoted(&argument));
@@ -187,11 +190,24 @@ impl Assistant {
         }
     }
 
+    /// The command that disconnects the assistant: adding the server again changes nothing.
+    fn remove(self) -> Option<&'static str> {
+        match self {
+            Assistant::ClaudeCode => Some("claude mcp remove --scope user saga"),
+            Assistant::Codex => Some("codex mcp remove saga"),
+            Assistant::ClaudeApp | Assistant::Antigravity | Assistant::LmStudio => None,
+        }
+    }
+
     /// What to do, once.
     pub fn steps(self, server: &Server, shell: Shell) -> Vec<Step> {
         let copy = Some(self.to_copy(server, shell));
         let line = Step {
             copy: copy.clone(),
+            hint: self.remove().map(|remove| {
+                tr("Already connected? To change the tree or what it may do, first type **%s**.")
+                    .replace("%s", remove)
+            }),
             ..Step::new(match shell {
                 Shell::Posix => "Open the Terminal, paste this line and press Enter.",
                 Shell::PowerShell => "Open PowerShell, paste this line and press Enter.",
@@ -200,7 +216,7 @@ impl Assistant {
         let file = Step {
             copy,
             hint: Some(tr(
-                "Does the file already hold other tools? Add only the part **\"saga\"** beside them, in **\"mcpServers\"**.",
+                "Does the file already hold other tools? Add only the part **\"saga\"** beside them, in **\"mcpServers\"**, in place of the one that may be there.",
             )),
             ..Step::new("Open it, paste this text and save.")
         };

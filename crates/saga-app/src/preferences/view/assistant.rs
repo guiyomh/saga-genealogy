@@ -144,7 +144,7 @@ impl Preferences {
                     .gap_2()
                     .child(rights)
                     .child(hint(if server.write {
-                        tr("It prepares a change, and you accept it in the assistant before it is saved: never set the assistant to accept everything. It can neither delete nor merge.")
+                        tr("It prepares a change, and you accept it in the assistant before it is saved: never let the assistant save without asking you. It can neither delete nor merge.")
                     } else {
                         tr("It searches and reads, and can change nothing.")
                     })),
@@ -154,7 +154,7 @@ impl Preferences {
                 hint(format!(
                     "{} {}",
                     chosen.sent(),
-                    tr("Living people and private records stay hidden from it, except a name written in a note or visible in an image.")
+                    tr("Living people and private records stay hidden from it, except a name written in a text, such as a note or the title of an image, or visible in an image.")
                 )),
             ))
             .child(row(
