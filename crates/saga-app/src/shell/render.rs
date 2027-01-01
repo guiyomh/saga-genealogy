@@ -355,6 +355,7 @@ impl Workspace {
                                     offset.y += this.sheet_scroll.bounds().top()
                                         - this.sheet_associations.get().top();
                                     this.sheet_scroll.set_offset(offset);
+                                    this.sheet_pinned.clear_associations.set(true);
                                 }
                                 this.close_sheet_menus();
                                 this.open_association_form(index, window, cx)
@@ -571,6 +572,7 @@ impl Workspace {
                                 },
                                 scroll: &self.sheet_scroll,
                                 associations: &self.sheet_associations,
+                                pinned: &self.sheet_pinned,
                                 name_form,
                                 tags,
                                 association_form,

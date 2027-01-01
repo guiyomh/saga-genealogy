@@ -164,6 +164,7 @@ impl Workspace {
             self.web_search = None;
             self.todo_dialog = None;
             self.sheet_scroll.set_offset(gpui::Point::default());
+            self.sheet_pinned.passed.set(false);
         }
         if self.selected.as_deref() != Some(handle) {
             self.history_open = None;
