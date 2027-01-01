@@ -139,7 +139,13 @@ impl CheckIntegrity<'_> {
         // A copy of the list is walked: an item removed from the list itself would hide the next one.
         for parents in person.parent_family_list.clone() {
             let problem = match self.get::<Family>(&parents)? {
-                None => Problem::FamilyMissing,
+                None => {
+                    // Gramps does not count it, and may say that there was no error.
+                    self.corrected
+                        .broken_links
+                        .push((handle.clone(), parents.clone()));
+                    Problem::FamilyMissing
+                }
                 Some(family) => {
                     let mut children = family.child_ref_list.iter();
                     if children.any(|child| child.r#ref.as_ref() == Some(handle)) {

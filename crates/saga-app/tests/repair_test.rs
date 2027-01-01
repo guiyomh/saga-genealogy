@@ -32,6 +32,7 @@ fn every_problem_is_told() {
         Problem::PlaceNames,
         Problem::ControlCharacters,
         Problem::FileMissing,
+        Problem::FileChanged,
     ];
     problems.extend(saga_db::dbconst::ALL_KEYS.map(Problem::RecordMissing));
     let checked = Checked {
@@ -68,6 +69,6 @@ fn every_problem_is_told() {
         repair::account(&checked)
             .split_once('\n')
             .map(|(first, _)| first),
-        Some("31 corrections faites")
+        Some("32 corrections faites")
     );
 }

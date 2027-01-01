@@ -239,7 +239,6 @@ after = [
   { person = "Paul", events = ["E1", "E2"], birth = "E1", death = "E2" },
   { event = "E1", type = "Birth" },
   { event = "E2", type = "Death" },
-  { note = "explanation" },
 ]
 
 [[example]]
@@ -252,7 +251,6 @@ found = ["Paul died of a Birth"]
 after = [
   { person = "Paul", events = "E1", birth = "E1", death = "E1" },
   { event = "E1", type = "Death" },
-  { note = "explanation" },
 ]
 left = ["Paul is born of a Death", "Paul died of a Birth"]
 

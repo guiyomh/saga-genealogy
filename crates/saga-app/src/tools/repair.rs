@@ -100,6 +100,11 @@ const GROUPS: [Group; 4] = [
                 "Media files not found",
                 "Nothing is changed, the file is shown to you",
             ),
+            (
+                Verification::ChangedFiles,
+                "Media files changed since they were added",
+                "The record takes note of the file as it is now",
+            ),
         ],
     ),
 ];
@@ -259,6 +264,7 @@ pub fn wrong(finding: &Finding) -> String {
         Problem::PlaceNames => tr("This place has other names that are empty or repeated."),
         Problem::ControlCharacters => tr("The text holds characters that cannot be seen."),
         Problem::FileMissing => tr("The file is not in its folder."),
+        Problem::FileChanged => tr("The file is no longer the one this record knew."),
     }
 }
 
@@ -333,6 +339,10 @@ pub fn remedy(finding: &Finding, done: bool) -> String {
             let text = "Saga changes nothing: put the file back, or choose another one.";
             (text, text)
         }
+        Problem::FileChanged => (
+            "The record will take note of the file as it is now",
+            "The record took note of the file as it is now",
+        ),
     };
     let text = tr(if done { was } else { will });
     match &finding.problem {

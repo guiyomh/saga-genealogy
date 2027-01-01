@@ -31,6 +31,7 @@ Les exemples sont dans [examples/kinship.toml](examples/kinship.toml), sur une f
 ## Évolutions
 
 - 31 décembre 2026 : « utérin » et « consanguin » ne sont plus inversés.
+- 1er janvier 2027 : en néerlandais, le pluriel des cousins de générations différentes a ses mots. Le calcul s'arrêtait sur une erreur.
 
 ## Hors sujet
 

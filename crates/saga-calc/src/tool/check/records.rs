@@ -119,15 +119,22 @@ impl CheckIntegrity<'_> {
         Ok(())
     }
 
-    /// `check_checksum`: the checksum of each media file, "" when the file cannot be read.
+    /// `check_checksum`: the checksum of each media file. Where the file cannot be read, Gramps erases the one known, which tells the file when it is found again: Saga keeps it. Only a repair does it: a verification would read every photo and every film, and hold the window meanwhile.
     pub(super) fn update_checksums(&mut self) -> Result<(), ToolError> {
+        if self.verifying {
+            return Ok(());
+        }
         for handle in self.db.get_handles(ObjKey::Media) {
             let mut media: Media = self.load(&handle)?;
             let checksum = create_checksum(&self.full_path(&media)?);
-            if checksum != media.checksum {
-                media.checksum = checksum;
-                self.commit(&mut media);
+            if checksum.is_empty() || checksum == media.checksum {
+                continue;
             }
+            if !media.checksum.is_empty() {
+                self.note(Problem::FileChanged, ObjKey::Media, &handle)?;
+            }
+            media.checksum = checksum;
+            self.commit(&mut media);
         }
         Ok(())
     }

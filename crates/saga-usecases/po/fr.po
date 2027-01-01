@@ -5548,6 +5548,14 @@ msgid "Nothing is changed, the file is shown to you"
 msgstr "Rien n'est changé, le fichier vous est signalé"
 
 #. Saga: "Repair the tree"
+msgid "Media files changed since they were added"
+msgstr "Fichiers de médias modifiés depuis leur ajout"
+
+#. Saga: "Repair the tree"
+msgid "The record takes note of the file as it is now"
+msgstr "La fiche prend en compte le fichier actuel"
+
+#. Saga: "Repair the tree"
 msgid "The family names a parent who is no longer in the tree."
 msgstr "La famille cite un parent qui n'existe plus dans l'arbre."
 
@@ -5674,6 +5682,18 @@ msgstr "Le texte contient des caractères qui ne se voient pas."
 #. Saga: "Repair the tree"
 msgid "The file is not in its folder."
 msgstr "Le fichier n'est pas dans son dossier."
+
+#. Saga: "Repair the tree"
+msgid "The file is no longer the one this record knew."
+msgstr "Le fichier n'est plus celui que cette fiche connaissait."
+
+#. Saga: "Repair the tree"
+msgid "The record will take note of the file as it is now"
+msgstr "La fiche prendra en compte le fichier actuel"
+
+#. Saga: "Repair the tree"
+msgid "The record took note of the file as it is now"
+msgstr "La fiche a pris en compte le fichier actuel"
 
 #. Saga: "Repair the tree"
 msgid "The link will be removed"
