@@ -5,10 +5,9 @@
 use std::sync::Arc;
 
 use crate::date::{Modifier, Quality};
-use crate::date_ru::prepend;
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_match};
 
 /// The `register_datehandler` call of `_date_uk.py`.
 pub const HANDLER: Handler = Handler {
@@ -23,33 +22,33 @@ pub struct ParserUK;
 
 impl ParserLocale for ParserUK {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("перед", Modifier::Before as i64),
-            ("раніше", Modifier::Before as i64),
-            ("після", Modifier::After as i64),
-            ("п.", Modifier::After as i64),
-            ("за", Modifier::After as i64),
-            ("приблизно", Modifier::About as i64),
-            ("прибл.", Modifier::About as i64),
-            ("приб.", Modifier::About as i64),
-            ("близько", Modifier::About as i64),
-            ("бл.", Modifier::About as i64),
-            ("біля", Modifier::About as i64),
-            ("від", Modifier::From as i64),
-            ("до", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("перед", Modifier::Before),
+            ("раніше", Modifier::Before),
+            ("після", Modifier::After),
+            ("п.", Modifier::After),
+            ("за", Modifier::After),
+            ("приблизно", Modifier::About),
+            ("прибл.", Modifier::About),
+            ("приб.", Modifier::About),
+            ("близько", Modifier::About),
+            ("бл.", Modifier::About),
+            ("біля", Modifier::About),
+            ("від", Modifier::From),
+            ("до", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("за оцінкою", Quality::Estimated as i64),
-            ("за оц.", Quality::Estimated as i64),
-            ("оцінено", Quality::Estimated as i64),
-            ("орієнтовно", Quality::Estimated as i64),
-            ("приблизно", Quality::Estimated as i64),
-            ("прибл.", Quality::Estimated as i64),
-            ("підраховано", Quality::Calculated as i64),
-            ("підрах.", Quality::Calculated as i64),
-            ("розраховано", Quality::Calculated as i64),
-            ("розрахунково", Quality::Calculated as i64),
-            ("розрах.", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("за оцінкою", Quality::Estimated),
+            ("за оц.", Quality::Estimated),
+            ("оцінено", Quality::Estimated),
+            ("орієнтовно", Quality::Estimated),
+            ("приблизно", Quality::Estimated),
+            ("прибл.", Quality::Estimated),
+            ("підраховано", Quality::Calculated),
+            ("підрах.", Quality::Calculated),
+            ("розраховано", Quality::Calculated),
+            ("розрахунково", Quality::Calculated),
+            ("розрах.", Quality::Calculated),
         ]);
         prepend(
             &mut parser.bce,
@@ -64,14 +63,12 @@ impl ParserLocale for ParserUK {
 
     fn after_init_strings(&self, parser: &mut DateParser) {
         // Gramps adds these after `DateParser.init_strings`: the Hebrew pattern is already compiled without them.
-        for (name, month) in [
+        parser.hebrew_to_int.extend(&[
             ("мархешван", 2),
             ("ве адар", 7),
             ("адар бет", 7),
             ("авів", 8),
-        ] {
-            parser.hebrew_to_int.insert(name.to_owned(), month);
-        }
+        ]);
         // The span pattern, with its look-ahead, is `match_span_groups`.
         parser.patterns.range = re_match(r"(між)\s+(?P<start>.+)\s+(і|та)\s+(?P<stop>.+)", true);
     }

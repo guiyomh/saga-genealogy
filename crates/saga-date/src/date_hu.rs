@@ -10,7 +10,7 @@ use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
 use crate::dateparser::{
-    BaseLocale, DateParser, OrderedTable, ParseError, ParserLocale, re_longest_first, re_match,
+    BaseLocale, DateParser, Keywords, ParseError, ParserLocale, prepend, re_longest_first, re_match,
 };
 
 /// The `register_datehandler` call of `_date_hu.py`.
@@ -79,62 +79,54 @@ pub struct ParserHU;
 
 impl ParserLocale for ParserHU {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("-tól", Modifier::From as i64),
-            ("-ig", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[("-tól", Modifier::From), ("-ig", Modifier::To)]);
+        parser.modifier_after_to_int = Keywords::new(&[
+            ("előtt", Modifier::Before),
+            ("körül", Modifier::About),
+            ("után", Modifier::After),
         ]);
-        parser.modifier_after_to_int = OrderedTable::from_pairs(&[
-            ("előtt", Modifier::Before as i64),
-            ("körül", Modifier::About as i64),
-            ("után", Modifier::After as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("becsült", Quality::Estimated),
+            ("hozzávetőleg", Quality::Estimated),
+            ("becs.", Quality::Estimated),
+            ("számított", Quality::Calculated),
+            ("körülbelül", Quality::Estimated),
+            ("számolt", Quality::Calculated),
+            ("szám.", Quality::Calculated),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("becsült", Quality::Estimated as i64),
-            ("hozzávetőleg", Quality::Estimated as i64),
-            ("becs.", Quality::Estimated as i64),
-            ("számított", Quality::Calculated as i64),
-            ("körülbelül", Quality::Estimated as i64),
-            ("számolt", Quality::Calculated as i64),
-            ("szám.", Quality::Calculated as i64),
+        prepend(
+            &mut parser.bce,
+            &[
+                "időszámításunk előtt",
+                "időszámítás előtt",
+                "i. e.",
+                "Krisztus előtt",
+                "Krisztus előtti",
+                "Kr. e.",
+            ],
+        );
+        parser.calendar_to_int = Keywords::complete(&[
+            ("Gergely", Calendar::Gregorian),
+            ("Julián", Calendar::Julian),
+            ("julián", Calendar::Julian),
+            ("héber", Calendar::Hebrew),
+            ("iszlám", Calendar::Islamic),
+            ("francia köztársasági", Calendar::French),
+            ("perzsa", Calendar::Persian),
+            ("svéd", Calendar::Swedish),
         ]);
-        let mut bce: Vec<String> = [
-            "időszámításunk előtt",
-            "időszámítás előtt",
-            "i. e.",
-            "Krisztus előtt",
-            "Krisztus előtti",
-            "Kr. e.",
-        ]
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect();
-        bce.append(&mut parser.bce);
-        parser.bce = bce;
-        // A class attribute of its own, which shadows the base class dictionary.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("Gergely", Calendar::Gregorian.code()),
-            ("Julián", Calendar::Julian.code()),
-            ("julián", Calendar::Julian.code()),
-            ("héber", Calendar::Hebrew.code()),
-            ("iszlám", Calendar::Islamic.code()),
-            ("francia köztársasági", Calendar::French.code()),
-            ("perzsa", Calendar::Persian.code()),
-            ("svéd", Calendar::Swedish.code()),
-        ]));
     }
 
     fn before_init_strings(&self, parser: &mut DateParser) {
         // `month_to_int = DateParser.month_to_int` is the base class dictionary itself, so the names go to the base table, before the prefix tables.
-        for (name, month) in MONTHS {
-            parser.month_to_int.insert((*name).to_owned(), *month);
-        }
+        parser.month_to_int.extend(MONTHS);
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
         p.numeric = re_match(r"((\d+)[/\.])?\s*((\d+)[/\.])?\s*(\d+)[/\. ]?$", false);
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"((\d+)(/\d+)?\.)?\s+?{mon_str}\.?\s*(\d+\.)?\s*$"),
             true,
         );

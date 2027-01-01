@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_match};
 
 /// The `register_datehandler` call of `_date_ca.py`.
 pub const HANDLER: Handler = Handler {
@@ -24,50 +24,49 @@ pub struct ParserCA;
 
 impl ParserLocale for ParserCA {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("abans de", Modifier::Before as i64),
-            ("abans", Modifier::Before as i64),
-            ("ab.", Modifier::Before as i64),
-            ("després de", Modifier::After as i64),
-            ("després", Modifier::After as i64),
-            ("desp.", Modifier::After as i64),
-            ("desp", Modifier::After as i64),
-            ("aprox.", Modifier::About as i64),
-            ("aprox", Modifier::About as i64),
-            ("circa", Modifier::About as i64),
-            ("ca.", Modifier::About as i64),
-            ("ca", Modifier::About as i64),
-            ("c.", Modifier::About as i64),
-            ("cap a", Modifier::About as i64),
-            ("al voltant", Modifier::About as i64),
-            ("al voltant de", Modifier::About as i64),
-            ("des de", Modifier::From as i64),
-            ("fins", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("abans de", Modifier::Before),
+            ("abans", Modifier::Before),
+            ("ab.", Modifier::Before),
+            ("després de", Modifier::After),
+            ("després", Modifier::After),
+            ("desp.", Modifier::After),
+            ("desp", Modifier::After),
+            ("aprox.", Modifier::About),
+            ("aprox", Modifier::About),
+            ("circa", Modifier::About),
+            ("ca.", Modifier::About),
+            ("ca", Modifier::About),
+            ("c.", Modifier::About),
+            ("cap a", Modifier::About),
+            ("al voltant", Modifier::About),
+            ("al voltant de", Modifier::About),
+            ("des de", Modifier::From),
+            ("fins", Modifier::To),
         ]);
-        // A class attribute of its own: it shadows the base class dictionary that receives the prefix tables.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregorià", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("julià", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("hebreu", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("islàmic", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("revolucionari", Calendar::French.code()),
-            ("r", Calendar::French.code()),
-            ("persa", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("swedish", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("estimat", Quality::Estimated as i64),
-            ("est.", Quality::Estimated as i64),
-            ("est", Quality::Estimated as i64),
-            ("calc.", Quality::Calculated as i64),
-            ("calc", Quality::Calculated as i64),
-            ("calculat", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregorià", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("julià", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("hebreu", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("islàmic", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("revolucionari", Calendar::French),
+            ("r", Calendar::French),
+            ("persa", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("swedish", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("estimat", Quality::Estimated),
+            ("est.", Quality::Estimated),
+            ("est", Quality::Estimated),
+            ("calc.", Quality::Calculated),
+            ("calc", Quality::Calculated),
+            ("calculat", Quality::Calculated),
         ]);
     }
 

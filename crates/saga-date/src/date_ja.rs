@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_ja.py`.
 pub const HANDLER: Handler = Handler {
@@ -25,31 +25,29 @@ pub struct ParserJA;
 impl ParserLocale for ParserJA {
     fn class_tables(&self, parser: &mut DateParser) {
         // Modifiers after the date.
-        parser.modifier_after_to_int = OrderedTable::from_pairs(&[
-            ("以前", Modifier::Before as i64),
-            ("以降", Modifier::After as i64),
-            ("頃", Modifier::About as i64),
-            ("ごろ", Modifier::About as i64),
-            ("from", Modifier::From as i64),
-            ("to", Modifier::To as i64),
+        parser.modifier_after_to_int = Keywords::new(&[
+            ("以前", Modifier::Before),
+            ("以降", Modifier::After),
+            ("頃", Modifier::About),
+            ("ごろ", Modifier::About),
+            ("from", Modifier::From),
+            ("to", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("およそ", Quality::Estimated as i64),
-            ("ごろ", Quality::Estimated as i64),
-            ("位", Quality::Estimated as i64),
-            ("の見積り", Quality::Estimated as i64),
-            ("計算上", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("およそ", Quality::Estimated),
+            ("ごろ", Quality::Estimated),
+            ("位", Quality::Estimated),
+            ("の見積り", Quality::Estimated),
+            ("計算上", Quality::Calculated),
         ]);
-        let mut bce: Vec<String> = vec!["紀元前".to_owned(), "BC".to_owned()];
-        bce.append(&mut parser.bce);
-        parser.bce = bce;
+        prepend(&mut parser.bce, &["紀元前", "BC"]);
     }
 
     /// After `DateParser.init_strings`, `DateParserJA.init_strings` adds calendar and month names to the base class dictionaries. The regular expressions already built do not contain them, and `_cal` is rebuilt from the `_cal_str` built before; only the lookups of a matched name see them (and, in Gramps, the parsers built later in the same process).
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let cal_str = re_longest_first(parser.calendar_to_int_view().keys());
-        let qual_str = re_longest_first(parser.quality_to_int.keys());
-        let calendars: &[(&str, Calendar)] = &[
+        let cal_str = re_longest_first(parser.calendar_to_int.words());
+        let qual_str = re_longest_first(parser.quality_to_int.words());
+        parser.calendar_to_int.extend(&[
             ("グレゴリオ暦", Calendar::Gregorian),
             ("g", Calendar::Gregorian),
             ("ユリウス暦", Calendar::Julian),
@@ -65,13 +63,8 @@ impl ParserLocale for ParserJA {
             ("p", Calendar::Persian),
             ("スウェーデン暦", Calendar::Swedish),
             ("s", Calendar::Swedish),
-        ];
-        for (name, cal) in calendars {
-            parser
-                .calendar_to_int
-                .insert((*name).to_owned(), cal.code());
-        }
-        let months: &[(&str, i64)] = &[
+        ]);
+        parser.month_to_int.extend(&[
             ("一月", 1),
             ("ichigatsu", 1),
             ("睦月", 1),
@@ -134,10 +127,7 @@ impl ParserLocale for ParserJA {
             ("juunigatsu", 12),
             ("師走", 12),
             ("shiwasu", 12),
-        ];
-        for (name, month) in months {
-            parser.month_to_int.insert((*name).to_owned(), *month);
-        }
+        ]);
         let p = &mut parser.patterns;
         // The date first, then the span or range words, without spaces.
         p.span = re_match(r"(?P<start>.+)(から|~|〜)(?P<stop>.+)(まで)", true);

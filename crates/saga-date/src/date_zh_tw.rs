@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_match};
 
 /// The `register_datehandler` call of `_date_zh_TW.py`.
 pub const HANDLER: Handler = Handler {
@@ -23,15 +23,15 @@ pub struct ParserZhTw;
 impl ParserLocale for ParserZhTw {
     fn class_tables(&self, parser: &mut DateParser) {
         // Modifiers before the date.
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("以前", Modifier::Before as i64),
-            ("以後", Modifier::After as i64),
-            ("大約", Modifier::About as i64),
-            ("from", Modifier::From as i64),
-            ("to", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("以前", Modifier::Before),
+            ("以後", Modifier::After),
+            ("大約", Modifier::About),
+            ("from", Modifier::From),
+            ("to", Modifier::To),
         ]);
         // `month_to_int = DateParser.month_to_int`: the class body adds these names to the base class dictionary itself, before any prefix table is built.
-        let months: &[(&str, i64)] = &[
+        parser.month_to_int.extend(&[
             ("正", 1),
             ("一", 1),
             ("zhēngyuè", 1),
@@ -59,35 +59,29 @@ impl ParserLocale for ParserZhTw {
             ("shí'èryuè", 12),
             ("假閏", 13),
             ("jiǎ rùn yùe", 13),
-        ];
-        for (name, month) in months {
-            parser.month_to_int.insert((*name).to_owned(), *month);
-        }
-        // A class attribute of its own: it shadows the base class dictionary, which still receives the prefix table.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("陽曆", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("儒略曆", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("希伯來歷", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("伊斯蘭曆", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("法國共和歷", Calendar::French.code()),
-            ("f", Calendar::French.code()),
-            ("伊郎歷", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("瑞典歷", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("據估計", Quality::Estimated as i64),
-            ("據計算", Quality::Calculated as i64),
+        ]);
+        parser.calendar_to_int = Keywords::complete(&[
+            ("陽曆", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("儒略曆", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("希伯來歷", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("伊斯蘭曆", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("法國共和歷", Calendar::French),
+            ("f", Calendar::French),
+            ("伊郎歷", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("瑞典歷", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("據估計", Quality::Estimated),
+            ("據計算", Quality::Calculated),
         ]);
         // Gramps leaves these in English (a FIXME of its own).
-        let mut bce: Vec<String> = vec!["before calendar".to_owned(), "negative year".to_owned()];
-        bce.append(&mut parser.bce);
-        parser.bce = bce;
+        prepend(&mut parser.bce, &["before calendar", "negative year"]);
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {

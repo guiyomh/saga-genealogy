@@ -5,10 +5,9 @@
 use std::sync::Arc;
 
 use crate::date::{Modifier, Quality};
-use crate::date_ru::prepend;
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_cs.py`.
 pub const HANDLER: Handler = Handler {
@@ -23,20 +22,20 @@ pub struct ParserCZ;
 
 impl ParserLocale for ParserCZ {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("před", Modifier::Before as i64),
-            ("kolem", Modifier::About as i64),
-            ("po", Modifier::After as i64),
-            ("od", Modifier::From as i64),
-            ("do", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("před", Modifier::Before),
+            ("kolem", Modifier::About),
+            ("po", Modifier::After),
+            ("od", Modifier::From),
+            ("do", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("přibližně", Quality::Estimated as i64),
-            ("odhadem", Quality::Estimated as i64),
-            ("odh.", Quality::Estimated as i64),
-            ("vypočteno", Quality::Calculated as i64),
-            ("vypočtené", Quality::Calculated as i64),
-            ("vyp.", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("přibližně", Quality::Estimated),
+            ("odhadem", Quality::Estimated),
+            ("odh.", Quality::Estimated),
+            ("vypočteno", Quality::Calculated),
+            ("vypočtené", Quality::Calculated),
+            ("vyp.", Quality::Calculated),
         ]);
         prepend(
             &mut parser.bce,
@@ -55,9 +54,9 @@ impl ParserLocale for ParserCZ {
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"(\d+)?\.?\s+?{mon_str}\.?\s*((\d+)(/\d+)?)?\s*$"),
             true,
         );

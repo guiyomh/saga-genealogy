@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_he.py`.
 pub const HANDLER: Handler = Handler {
@@ -22,82 +22,79 @@ pub struct ParserHE;
 
 impl ParserLocale for ParserHE {
     fn class_tables(&self, parser: &mut DateParser) {
-        // A class attribute of its own: it shadows the base class dictionary, which still receives the prefix table.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("גרגוריאני", Calendar::Gregorian.code()),
-            ("אזרחי", Calendar::Gregorian.code()),
-            ("יוליאני", Calendar::Julian.code()),
-            ("י", Calendar::Julian.code()),
-            ("עברי", Calendar::Hebrew.code()),
-            ("ע", Calendar::Hebrew.code()),
-            ("מוסלמי", Calendar::Islamic.code()),
-            ("מ", Calendar::Islamic.code()),
-            ("המהפכה הצרפתית", Calendar::French.code()),
-            ("צ", Calendar::French.code()),
-            ("פרסי", Calendar::Persian.code()),
-            ("פ", Calendar::Persian.code()),
-            ("שוודי", Calendar::Swedish.code()),
-            ("ש", Calendar::Swedish.code()),
-        ]));
+        parser.calendar_to_int = Keywords::complete(&[
+            ("גרגוריאני", Calendar::Gregorian),
+            ("אזרחי", Calendar::Gregorian),
+            ("יוליאני", Calendar::Julian),
+            ("י", Calendar::Julian),
+            ("עברי", Calendar::Hebrew),
+            ("ע", Calendar::Hebrew),
+            ("מוסלמי", Calendar::Islamic),
+            ("מ", Calendar::Islamic),
+            ("המהפכה הצרפתית", Calendar::French),
+            ("צ", Calendar::French),
+            ("פרסי", Calendar::Persian),
+            ("פ", Calendar::Persian),
+            ("שוודי", Calendar::Swedish),
+            ("ש", Calendar::Swedish),
+        ]);
         // "ב" ("in") is a modifier that sets no modifier.
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("ב־", Modifier::None as i64),
-            ("ב", Modifier::None as i64),
-            ("לפני", Modifier::Before as i64),
-            ("לפני ה־", Modifier::Before as i64),
-            ("לפ.", Modifier::Before as i64),
-            ("אחרי", Modifier::After as i64),
-            ("אחרי ה־", Modifier::After as i64),
-            ("אח.", Modifier::After as i64),
-            ("בסביבות־", Modifier::About as i64),
-            ("בסביבות", Modifier::About as i64),
-            ("בערך ב־", Modifier::About as i64),
-            ("בערך ב", Modifier::About as i64),
-            ("באזור ה־", Modifier::About as i64),
-            ("באזור ה", Modifier::About as i64),
-            ("קרוב ל־", Modifier::About as i64),
-            ("קרוב ל", Modifier::About as i64),
-            ("בקרוב", Modifier::About as i64),
-            ("במקורב", Modifier::About as i64),
-            ("מיום", Modifier::From as i64),
-            ("מה־", Modifier::From as i64),
-            ("מ־", Modifier::From as i64),
-            ("מ", Modifier::From as i64),
-            ("עד ל־", Modifier::To as i64),
-            ("עד ל", Modifier::To as i64),
-            ("עד", Modifier::To as i64),
-            ("עד יום", Modifier::To as i64),
-            ("עד ה־", Modifier::To as i64),
-            ("ועד יום", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("ב־", Modifier::None),
+            ("ב", Modifier::None),
+            ("לפני", Modifier::Before),
+            ("לפני ה־", Modifier::Before),
+            ("לפ.", Modifier::Before),
+            ("אחרי", Modifier::After),
+            ("אחרי ה־", Modifier::After),
+            ("אח.", Modifier::After),
+            ("בסביבות־", Modifier::About),
+            ("בסביבות", Modifier::About),
+            ("בערך ב־", Modifier::About),
+            ("בערך ב", Modifier::About),
+            ("באזור ה־", Modifier::About),
+            ("באזור ה", Modifier::About),
+            ("קרוב ל־", Modifier::About),
+            ("קרוב ל", Modifier::About),
+            ("בקרוב", Modifier::About),
+            ("במקורב", Modifier::About),
+            ("מיום", Modifier::From),
+            ("מה־", Modifier::From),
+            ("מ־", Modifier::From),
+            ("מ", Modifier::From),
+            ("עד ל־", Modifier::To),
+            ("עד ל", Modifier::To),
+            ("עד", Modifier::To),
+            ("עד יום", Modifier::To),
+            ("עד ה־", Modifier::To),
+            ("ועד יום", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("מוערך", Quality::Estimated as i64),
-            ("משוער", Quality::Estimated as i64),
-            ("מחושב", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("מוערך", Quality::Estimated),
+            ("משוער", Quality::Estimated),
+            ("מחושב", Quality::Calculated),
         ]);
-        let mut bce: Vec<String> = [
-            "לפני הספירה",
-            "לפני עידן זה",
-            // Gramps writes 'לפנה"\\ס', with a backslash.
-            r#"לפנה"\ס"#,
-            "לפני ספירת הנוצרים",
-            "לספירתם",
-        ]
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect();
-        bce.append(&mut parser.bce);
-        parser.bce = bce;
+        prepend(
+            &mut parser.bce,
+            &[
+                "לפני הספירה",
+                "לפני עידן זה",
+                // Gramps writes 'לפנה"\\ס', with a backslash.
+                r#"לפנה"\ס"#,
+                "לפני ספירת הנוצרים",
+                "לספירתם",
+            ],
+        );
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mod_str = re_longest_first(parser.modifier_to_int.keys());
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
-        let jmon_str = re_longest_first(parser.hebrew_to_int_view().keys());
-        let fmon_str = re_longest_first(parser.french_to_int_view().keys());
-        let pmon_str = re_longest_first(parser.persian_to_int_view().keys());
-        let imon_str = re_longest_first(parser.islamic_to_int_view().keys());
-        let smon_str = re_longest_first(parser.month_to_int.keys());
+        let mod_str = re_longest_first(parser.modifier_to_int.words());
+        let mon_str = re_longest_first(parser.month_to_int.words());
+        let jmon_str = re_longest_first(parser.hebrew_to_int.words());
+        let fmon_str = re_longest_first(parser.french_to_int.words());
+        let pmon_str = re_longest_first(parser.persian_to_int.words());
+        let imon_str = re_longest_first(parser.islamic_to_int.words());
+        let smon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
         // No space needed after a modifier, which may be a prefix of the date.
         p.modifier = re_match(&format!(r"{mod_str}\s*(.*)"), true);
@@ -108,12 +105,12 @@ impl ParserLocale for ParserHE {
                 true,
             )
         };
-        p.text2 = text2(&mon_str, r"\.?");
-        p.jtext2 = text2(&jmon_str, "");
-        p.ftext2 = text2(&fmon_str, "");
-        p.ptext2 = text2(&pmon_str, "");
-        p.itext2 = text2(&imon_str, "");
-        p.stext2 = text2(&smon_str, r"\.?");
+        p.gregorian.month_within = text2(&mon_str, r"\.?");
+        p.hebrew.month_within = text2(&jmon_str, "");
+        p.french.month_within = text2(&fmon_str, "");
+        p.persian.month_within = text2(&pmon_str, "");
+        p.islamic.month_within = text2(&imon_str, "");
+        p.swedish.month_within = text2(&smon_str, r"\.?");
         p.span = re_match(r"(מ־|מ)\s*(?P<start>.+)\s+(עד)\s+(?P<stop>.+)", true);
         p.range = re_match(r"(בין)\s+(?P<start>.+)\s+(ל־|ל)\s*(?P<stop>.+)", true);
     }

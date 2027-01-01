@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_match};
 
 /// The `register_datehandler` call of `_date_sk.py`.
 pub const HANDLER: Handler = Handler {
@@ -22,37 +22,36 @@ pub struct ParserSK;
 
 impl ParserLocale for ParserSK {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("pred", Modifier::Before as i64),
-            ("po", Modifier::After as i64),
-            ("asi", Modifier::About as i64),
-            ("okolo", Modifier::About as i64),
-            ("pribl.", Modifier::About as i64),
-            ("od", Modifier::From as i64),
-            ("do", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("pred", Modifier::Before),
+            ("po", Modifier::After),
+            ("asi", Modifier::About),
+            ("okolo", Modifier::About),
+            ("pribl.", Modifier::About),
+            ("od", Modifier::From),
+            ("do", Modifier::To),
         ]);
-        // A class attribute of its own: it shadows `DateParser.calendar_to_int`, which receives the prefix table.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregoriánsky", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("juliánsky", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("hebrejský", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("islamský", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("republikánsky", Calendar::French.code()),
-            ("r", Calendar::French.code()),
-            ("perzský", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("švédsky", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("odhadovaný", Quality::Estimated as i64),
-            ("odh.", Quality::Estimated as i64),
-            ("vypočítaný", Quality::Calculated as i64),
-            ("vyp.", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregoriánsky", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("juliánsky", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("hebrejský", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("islamský", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("republikánsky", Calendar::French),
+            ("r", Calendar::French),
+            ("perzský", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("švédsky", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("odhadovaný", Quality::Estimated),
+            ("odh.", Quality::Estimated),
+            ("vypočítaný", Quality::Calculated),
+            ("vyp.", Quality::Calculated),
         ]);
     }
 

@@ -5,11 +5,11 @@
 use std::sync::Arc;
 
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
-use crate::date_ru::{month_at, prepend};
+use crate::date_ru::month_at;
 use crate::date_sk::display_words;
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_pl.py`.
 pub const HANDLER: Handler = Handler {
@@ -86,47 +86,44 @@ pub struct ParserPL;
 
 impl ParserLocale for ParserPL {
     fn class_tables(&self, parser: &mut DateParser) {
-        for &(name, month) in MONTHS {
-            parser.month_to_int.insert(name.to_owned(), month);
-        }
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("przed", Modifier::Before as i64),
-            ("po", Modifier::After as i64),
-            ("około", Modifier::About as i64),
-            ("ok.", Modifier::About as i64),
-            ("circa", Modifier::About as i64),
-            ("ca.", Modifier::About as i64),
+        parser.month_to_int.extend(MONTHS);
+        parser.modifier_to_int = Keywords::new(&[
+            ("przed", Modifier::Before),
+            ("po", Modifier::After),
+            ("około", Modifier::About),
+            ("ok.", Modifier::About),
+            ("circa", Modifier::About),
+            ("ca.", Modifier::About),
             // Without diacritics.
-            ("okolo", Modifier::About as i64),
-            ("ok", Modifier::About as i64),
-            ("od", Modifier::From as i64),
-            ("do", Modifier::To as i64),
+            ("okolo", Modifier::About),
+            ("ok", Modifier::About),
+            ("od", Modifier::From),
+            ("do", Modifier::To),
         ]);
-        // A class attribute of its own: it shadows `DateParser.calendar_to_int`.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregoriański", Calendar::Gregorian.code()),
-            ("greg.", Calendar::Gregorian.code()),
-            ("juliański", Calendar::Julian.code()),
-            ("jul.", Calendar::Julian.code()),
-            ("hebrajski", Calendar::Hebrew.code()),
-            ("hebr.", Calendar::Hebrew.code()),
-            ("islamski", Calendar::Islamic.code()),
-            ("isl.", Calendar::Islamic.code()),
-            ("francuski republikański", Calendar::French.code()),
-            ("franc.", Calendar::French.code()),
-            ("perski", Calendar::Persian.code()),
-            ("szwedzki", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregoriański", Calendar::Gregorian),
+            ("greg.", Calendar::Gregorian),
+            ("juliański", Calendar::Julian),
+            ("jul.", Calendar::Julian),
+            ("hebrajski", Calendar::Hebrew),
+            ("hebr.", Calendar::Hebrew),
+            ("islamski", Calendar::Islamic),
+            ("isl.", Calendar::Islamic),
+            ("francuski republikański", Calendar::French),
+            ("franc.", Calendar::French),
+            ("perski", Calendar::Persian),
+            ("szwedzki", Calendar::Swedish),
+            ("s", Calendar::Swedish),
             // Without diacritics.
-            ("gregorianski", Calendar::Gregorian.code()),
-            ("julianski", Calendar::Julian.code()),
-            ("francuski republikanski", Calendar::French.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("szacowany", Quality::Estimated as i64),
-            ("szac.", Quality::Estimated as i64),
-            ("obliczony", Quality::Calculated as i64),
-            ("obl.", Quality::Calculated as i64),
+            ("gregorianski", Calendar::Gregorian),
+            ("julianski", Calendar::Julian),
+            ("francuski republikanski", Calendar::French),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("szacowany", Quality::Estimated),
+            ("szac.", Quality::Estimated),
+            ("obliczony", Quality::Calculated),
+            ("obl.", Quality::Calculated),
         ]);
         prepend(
             &mut parser.bce,
@@ -135,8 +132,8 @@ impl ParserLocale for ParserPL {
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
-        let jmon_str = re_longest_first(parser.hebrew_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
+        let jmon_str = re_longest_first(parser.hebrew_to_int.words());
         let p = &mut parser.patterns;
         p.span = re_match(r"(od)\s+(?P<start>.+)\s+(do)\s+(?P<stop>.+)", true);
         p.range = re_match(
@@ -144,8 +141,10 @@ impl ParserLocale for ParserPL {
             true,
         );
         // Without an end anchor, unlike the base patterns.
-        p.text2 = re_match(&format!(r"(\d+)?.?\s+?{mon_str}\s*((\d+)(/\d+)?)?"), true);
-        p.jtext2 = re_match(&format!(r"(\d+)?.?\s+?{jmon_str}\s*((\d+)(/\d+)?)?"), true);
+        p.gregorian.month_within =
+            re_match(&format!(r"(\d+)?.?\s+?{mon_str}\s*((\d+)(/\d+)?)?"), true);
+        p.hebrew.month_within =
+            re_match(&format!(r"(\d+)?.?\s+?{jmon_str}\s*((\d+)(/\d+)?)?"), true);
     }
 }
 

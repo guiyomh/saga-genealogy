@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_match};
 
 /// The `register_datehandler` call of `_date_nb.py`.
 pub const HANDLER: Handler = Handler {
@@ -22,40 +22,39 @@ pub struct ParserNb;
 
 impl ParserLocale for ParserNb {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("før", Modifier::Before as i64),
-            ("innen", Modifier::Before as i64),
-            ("etter", Modifier::After as i64),
-            ("omkring", Modifier::About as i64),
-            ("omtrent", Modifier::About as i64),
-            ("ca", Modifier::About as i64),
-            ("fra", Modifier::From as i64),
-            ("til", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("før", Modifier::Before),
+            ("innen", Modifier::Before),
+            ("etter", Modifier::After),
+            ("omkring", Modifier::About),
+            ("omtrent", Modifier::About),
+            ("ca", Modifier::About),
+            ("fra", Modifier::From),
+            ("til", Modifier::To),
         ]);
         // Replaces the base list instead of extending it.
         parser.bce = vec!["f Kr".to_owned()];
-        // A class attribute of its own: `self.calendar_to_int` no longer reads the translated names of the prefix table.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregoriansk   ", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("juliansk", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("hebraisk", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("islamisk", Calendar::Islamic.code()),
-            ("muslimsk", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("fransk", Calendar::French.code()),
-            ("fransk republikansk", Calendar::French.code()),
-            ("f", Calendar::French.code()),
-            ("persisk", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("svensk", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("estimert", Quality::Estimated as i64),
-            ("beregnet", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregoriansk   ", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("juliansk", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("hebraisk", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("islamisk", Calendar::Islamic),
+            ("muslimsk", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("fransk", Calendar::French),
+            ("fransk republikansk", Calendar::French),
+            ("f", Calendar::French),
+            ("persisk", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("svensk", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("estimert", Quality::Estimated),
+            ("beregnet", Quality::Calculated),
         ]);
     }
 

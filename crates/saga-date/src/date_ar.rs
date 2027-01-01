@@ -11,7 +11,7 @@ use saga_i18n::lexeme::Lexeme;
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_match};
 
 /// `gramps.gen.const.ARABIC_COMMA`.
 pub const ARABIC_COMMA: &str = "،";
@@ -30,24 +30,23 @@ pub struct ParserAR;
 impl ParserLocale for ParserAR {
     fn class_tables(&self, parser: &mut DateParser) {
         // Modifiers before the date.
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("قبل", Modifier::Before as i64),
-            ("قبل", Modifier::Before as i64),
-            ("قبل.", Modifier::Before as i64),
-            ("بعد", Modifier::After as i64),
-            ("بعد", Modifier::After as i64),
-            ("بعد.", Modifier::After as i64),
-            ("حوالي", Modifier::About as i64),
-            ("حوالي.", Modifier::About as i64),
-            ("حوالي", Modifier::About as i64),
-            ("حوالي", Modifier::About as i64),
-            ("حوالي.", Modifier::About as i64),
-            ("حوالي", Modifier::About as i64),
-            ("from", Modifier::From as i64),
-            ("to", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("قبل", Modifier::Before),
+            ("قبل", Modifier::Before),
+            ("قبل.", Modifier::Before),
+            ("بعد", Modifier::After),
+            ("بعد", Modifier::After),
+            ("بعد.", Modifier::After),
+            ("حوالي", Modifier::About),
+            ("حوالي.", Modifier::About),
+            ("حوالي", Modifier::About),
+            ("حوالي", Modifier::About),
+            ("حوالي.", Modifier::About),
+            ("حوالي", Modifier::About),
+            ("from", Modifier::From),
+            ("to", Modifier::To),
         ]);
-        // A class attribute of its own: it shadows the base class dictionary, which still receives the prefix table.
-        parser.own.islamic_to_int = Some(OrderedTable::from_pairs(&[
+        parser.islamic_to_int = Keywords::complete(&[
             ("محرّم", 1),
             ("محرّم الحرام", 1),
             ("صفر", 2),
@@ -79,7 +78,7 @@ impl ParserLocale for ParserAR {
             ("ذو الحجة", 12),
             ("ذو الحجة", 12),
             ("ذو الحجة", 12),
-        ]));
+        ]);
         parser.bce = [
             "قبل الميلاد",
             "قبل الميلاد",
@@ -91,30 +90,30 @@ impl ParserLocale for ParserAR {
         .iter()
         .map(|s| (*s).to_owned())
         .collect();
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("غريغوري", Calendar::Gregorian.code()),
-            ("غريغوري", Calendar::Gregorian.code()),
-            ("يوليوسي", Calendar::Julian.code()),
-            ("يوليوسي", Calendar::Julian.code()),
-            ("عبري", Calendar::Hebrew.code()),
-            ("عبري", Calendar::Hebrew.code()),
-            ("إسلامي", Calendar::Islamic.code()),
-            ("إسلامي", Calendar::Islamic.code()),
-            ("فرنسي", Calendar::French.code()),
-            ("فرنسي جمهوري", Calendar::French.code()),
-            ("فرنسي", Calendar::French.code()),
-            ("فارسي", Calendar::Persian.code()),
-            ("فارسي", Calendar::Persian.code()),
-            ("سويدي", Calendar::Swedish.code()),
-            ("سويدي", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("متوقع", Quality::Estimated as i64),
-            ("متوقع.", Quality::Estimated as i64),
-            ("متوقع", Quality::Estimated as i64),
-            ("محسوب.", Quality::Calculated as i64),
-            ("محسوب", Quality::Calculated as i64),
-            ("محسوب", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("غريغوري", Calendar::Gregorian),
+            ("غريغوري", Calendar::Gregorian),
+            ("يوليوسي", Calendar::Julian),
+            ("يوليوسي", Calendar::Julian),
+            ("عبري", Calendar::Hebrew),
+            ("عبري", Calendar::Hebrew),
+            ("إسلامي", Calendar::Islamic),
+            ("إسلامي", Calendar::Islamic),
+            ("فرنسي", Calendar::French),
+            ("فرنسي جمهوري", Calendar::French),
+            ("فرنسي", Calendar::French),
+            ("فارسي", Calendar::Persian),
+            ("فارسي", Calendar::Persian),
+            ("سويدي", Calendar::Swedish),
+            ("سويدي", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("متوقع", Quality::Estimated),
+            ("متوقع.", Quality::Estimated),
+            ("متوقع", Quality::Estimated),
+            ("محسوب.", Quality::Calculated),
+            ("محسوب", Quality::Calculated),
+            ("محسوب", Quality::Calculated),
         ]);
     }
 

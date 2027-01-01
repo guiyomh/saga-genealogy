@@ -31,7 +31,7 @@ const OWN: [(&str, i32); 5] = [
     ("burial", EventType::BURIAL),
 ];
 
-/// The keys that are a relative: the date of their birth, or a table of their own events; a list for several of them.
+/// The keys that are a relative: the date of their birth, or a table of their own events; a list for several children or brothers.
 const RELATIVES: [&str; 7] = [
     "child",
     "brother",
@@ -179,6 +179,13 @@ fn relatives(b: &mut Builder, example: &Table, key: &str) -> Vec<Person> {
     }
 }
 
+/// The one relative an example may give under a key.
+fn relative(b: &mut Builder, example: &Table, key: &str) -> Option<Person> {
+    let mut found = relatives(b, example, key);
+    assert!(found.len() <= 1, "more than one {key}: {example}");
+    found.pop()
+}
+
 /// Whether Saga takes for living, on `day`, the person that `example` describes, and the birth and the death it reckons.
 fn judged(example: &Table, day: &Date) -> Alive {
     let mut b = Builder::new();
@@ -189,7 +196,7 @@ fn judged(example: &Table, day: &Date) -> Alive {
         b.family(&mut person, None, &mut [&mut child], Vec::new());
         others.push(child);
     }
-    let mut spouse = relatives(&mut b, example, "spouse").pop();
+    let mut spouse = relative(&mut b, example, "spouse");
     let marriage = example.get("marriage").and_then(Value::as_str);
     let marriage = marriage.map(|date| b.event(EventType::MARRIAGE, written(date)));
     if spouse.is_some() || marriage.is_some() {
@@ -204,8 +211,8 @@ fn judged(example: &Table, day: &Date) -> Alive {
     let given = given.count() + usize::from(close.iter().any(|key| example.contains_key(*key)));
     assert!(given <= 1, "more than one family of parents: {example}");
     let mut brothers = relatives(&mut b, example, "brother");
-    let father = relatives(&mut b, example, "father").pop();
-    let mut mother = relatives(&mut b, example, "mother").pop();
+    let father = relative(&mut b, example, "father");
+    let mut mother = relative(&mut b, example, "mother");
     if !brothers.is_empty() || father.is_some() || mother.is_some() {
         let mut father = father.unwrap_or_else(|| b.person(Vec::new()));
         let mut children = vec![&mut person];
@@ -216,10 +223,10 @@ fn judged(example: &Table, day: &Date) -> Alive {
         others.append(&mut brothers);
     }
     for (key, between) in [("grandfather", 1), ("great_grandfather", 2)] {
-        let mut line = relatives(&mut b, example, key);
-        if line.is_empty() {
+        let Some(eldest) = relative(&mut b, example, key) else {
             continue;
-        }
+        };
+        let mut line = vec![eldest];
         line.extend((0..between).map(|_| b.person(Vec::new())));
         for i in 1..line.len() {
             let (fathers, children) = line.split_at_mut(i);
