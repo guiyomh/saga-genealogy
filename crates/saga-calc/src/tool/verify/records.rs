@@ -94,8 +94,10 @@ pub(super) struct VerifyPerson {
     pub(super) baptism: Recorded,
     pub(super) death: Recorded,
     pub(super) burial: Recorded,
-    /// A death is recorded, dated or not.
+    /// The record of the person names a death, dated or not.
     pub(super) is_dead: bool,
+    /// A death has a date, even one so old that the rules do not know it.
+    pub(super) death_has_date: bool,
     pub(super) birth_date_invalid: bool,
     pub(super) death_date_invalid: bool,
     pub(super) has_unknown_role: bool,
@@ -144,6 +146,7 @@ impl VerifyPerson {
             }
             EventType::Death => {
                 self.death = date;
+                self.death_has_date = event.date.get_sort_value() != 0;
                 self.death_date_invalid |= !event.date.get_valid();
             }
             EventType::Baptism => self.baptism = date,

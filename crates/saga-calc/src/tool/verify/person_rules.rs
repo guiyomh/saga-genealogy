@@ -64,7 +64,7 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
         ),
         warning_if(
             !person.is_dead
-                && death.estimate.is_none()
+                && !person.death_has_date
                 && born.is_some_and(|birth| exceeds(tool.today - birth, o.oldage)),
             (32, "Old age but no death", &[o.oldage, estimate]),
         ),
