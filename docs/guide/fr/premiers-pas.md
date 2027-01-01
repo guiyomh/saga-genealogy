@@ -45,7 +45,7 @@ Sur la fiche, le bouton **Modifier** ouvre la page de la personne : son état ci
 
 Sous le nom, **+ Étiquette** range la personne sous un mot de votre choix (« À vérifier », « Branche maternelle »…) : tapez-le, puis Entrée. Saga propose les étiquettes qui existent déjà et crée les autres ; la croix d'une étiquette la retire. La page d'une union a le même bouton. Une personne marquée privée porte un cadenas.
 
-**+ Autre nom**, à côté, note un alias, un nom marital ou une autre façon d'écrire le nom, avec une date si vous le voulez. Ces noms s'affichent sous les étiquettes ; le crayon d'une ligne la modifie ou la supprime. Au-delà de trois, un lien montre la suite. Pour donner un type ou une date au nom principal, ouvrez **Modifier**, puis **+ Surnom, autre nom, titre, particule, date**.
+**+ Autre nom**, à côté, note un alias, un nom marital ou une autre façon d'écrire le nom, avec une date si vous le voulez. Ces noms s'affichent sous les étiquettes ; le crayon d'une ligne la modifie ou la supprime. Au-delà de trois, un lien montre la suite. Pour donner un type ou une date au nom principal, ouvrez **Modifier** ; si **Type de nom** n'y est pas, cliquez sur **+ Surnom, autre nom, titre, particule, date**.
 
 ![La page qui modifie une personne](../images/fr/edit-person.webp)
 

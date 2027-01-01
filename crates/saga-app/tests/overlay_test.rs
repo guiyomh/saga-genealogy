@@ -782,6 +782,27 @@ async fn the_other_names_are_under_the_tags(cx: &mut TestAppContext) {
     assert!(form.bottom() <= bounds(&mut cx, "sheet-other-name-2").top());
 }
 
+/// The name form has the width its date needs, also in the narrowest window and where the actions are beside the names.
+#[gpui::test]
+async fn the_name_form_has_room(cx: &mut TestAppContext) {
+    for width in [960., 1280., 1400., 1500.] {
+        let size = gpui::size(gpui::px(width), gpui::px(1400.));
+        let (_workspace, mut cx, _dir, _home) = open_edited(
+            cx,
+            &format!("overlay-name-form-{width}"),
+            Some(size),
+            |db, home| give_names(db, home, 2),
+        )
+        .await;
+        cx.run_until_parked();
+        click(&mut cx, "sheet-edit-name-1");
+        let form = cx.debug_bounds("name-form").expect("the form");
+        assert!(form.size.width >= gpui::px(370.), "{width}: {form:?}");
+        assert!(form.right() <= gpui::px(width), "{width}: {form:?}");
+        assert!(cx.debug_bounds("sheet-other-name-1").is_none());
+    }
+}
+
 /// A tree that cannot be changed shows the names, without what changes them.
 #[gpui::test]
 async fn the_other_names_of_a_read_only_tree(cx: &mut TestAppContext) {

@@ -22,6 +22,7 @@ Maquette : <https://claude.ai/artifact/HSZctEoCwkrN3g5RWNJEvL>, proposition A.
 - Le nom du titre n'a une ligne que s'il porte une date, une source, ou un autre type que « Nom de naissance » (un type inconnu ne compte pas). Son crayon ne propose pas **Supprimer**.
 - « Nom marital (nom de l'époux) » s'écrit « Nom marital » sur la ligne, et en entier dans le formulaire.
 - Un nom qu'on vient d'ajouter est toujours visible : la liste se déplie. Elle se replie quand on passe à une autre personne.
+- Sans assez de place à droite du portrait, le formulaire s'ouvre dessous, sur toute la largeur.
 - Arbre en lecture seule, ou fiche qu'une autre personne modifie : les noms restent, sans crayon ni **+ Autre nom**.
 - Enregistrer la page **Modifier** sans toucher au type ni à la date les laisse tels quels, même une date que Saga n'a pas comprise.
 

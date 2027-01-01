@@ -45,7 +45,7 @@ On the sheet, the **Edit** button opens the page of the person: their civil stat
 
 Under the name, **+ Tag** files the person under a word of your choice ("To check", "Mother's side"…): type it, then Enter. Saga offers the tags that already exist and creates the others; the cross of a tag takes it off. The page of a union has the same button. A person marked private bears a padlock.
 
-**+ Other name**, beside it, notes an alias, a married name or another spelling of the name, with a date if you wish. These names show under the tags; the pencil of a line changes or deletes it. Past three, a link shows the rest. To give the main name a type or a date, open **Edit**, then **+ Nickname, other name, title, particle, date**.
+**+ Other name**, beside it, notes an alias, a married name or another spelling of the name, with a date if you wish. These names show under the tags; the pencil of a line changes or deletes it. Past three, a link shows the rest. To give the main name a type or a date, open **Edit**; if **Type of name** is not there, click **+ Nickname, other name, title, particle, date**.
 
 ![The page that edits a person](../images/en/edit-person.webp)
 
