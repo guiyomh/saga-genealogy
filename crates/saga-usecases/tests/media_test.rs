@@ -489,4 +489,25 @@ fn frames_saved_at_once_are_those_drawn_one_by_one() {
         assert_eq!(rects, [rect, Some(start)]);
         assert_eq!(of_person, people);
     }
+
+    // Another citation of the same record had the same frame: it follows.
+    frame_alone(&mut db, "RECORD", &image, Some(end)).unwrap();
+    let mut other = db.get_citation_from_handle("RECORD").unwrap();
+    other.handle = Some("OTHER".into());
+    other.saga_id = Some("OTHER".into());
+    other.media_list.truncate(1);
+    db.with_txn("test", |db, trans| {
+        db.commit_citation(&mut other, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let first = |db: &DbGeneric, id: &str| {
+        let citation = db.get_citation_from_handle(id).unwrap();
+        citation.media_list[0].rect
+    };
+    frame_alone(&mut db, "RECORD", &image, Some([1, 2, 30, 40])).unwrap();
+    assert_eq!(first(&db, "OTHER"), Some([1, 2, 30, 40]));
+    save_frames(&mut db, "OTHER", &image, &[start]).unwrap();
+    assert_eq!(first(&db, "RECORD"), Some(start));
+    assert_eq!(lists(&db, &person).0, people);
 }

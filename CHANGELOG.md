@@ -30,6 +30,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **The name stays in sight on a sheet.** When you scroll down the sheet of a person, a bar at the top keeps their name, their Sosa number, their generation, the state of their records, their sex, their ID and their tags.
 - **One click is enough after a link.** On the sheet you edit, with a link just typed in the **Source** field of an event, the click on **+ Image**, **Paste a link** or **+ Witness** kept the link but did nothing else: you had to click again.
 - **The AI assistant can frame a record on its image.** Ask it for example to "frame this record": it looks at the image, checks its frame, then proposes it to you. A record over two pages of one image gets both frames at once, and a misplaced frame can be corrected. Nothing is saved without your agreement.
+- **The frame of a record that names nobody** can be drawn again and taken away from the image, like the others.
 
 ## 0.4.0 (December 2026)
 

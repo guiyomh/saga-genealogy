@@ -345,7 +345,7 @@ impl<'a> Writer<'a> {
         let (change, mut db) = if name == FRAME {
             given(name, arguments)?;
             let db = open()?;
-            let (change, drawn) = self.read(&db, |tree| frame::parse(tree, arguments))?;
+            let (change, drawn) = self.read(&db, |tree| frame::parse(tree, &db, arguments))?;
             *picture = Some(drawn);
             (change, db)
         } else {
@@ -610,7 +610,7 @@ fn not_all_saved(number: usize, why: &str, saved: Vec<Value>) -> String {
     )
 }
 
-fn said(error: SaveError) -> Refusal {
+pub(super) fn said(error: SaveError) -> Refusal {
     Refusal(match error {
         SaveError::Dialog { title, text } if text.is_empty() => title,
         SaveError::Dialog { title, text } => format!("{title} {text}"),
@@ -636,6 +636,9 @@ fn look(tree: &Tree<'_>, db: &DbGeneric, change: &Change) -> Answer {
     } = change
     {
         others.extend(frame::others(tree, db, citation, media)?);
+        // The frame was looked at on this file: not for the assistant, who is not told where it is.
+        let image = db.get_media_from_saga_id(media)?.unwrap_or_default();
+        seen["image"] = json!([image.path, image.checksum]);
     }
     seen["others"] = Value::Array(others);
     if let Change::EditPerson { person, edit } = change {

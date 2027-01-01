@@ -9,7 +9,7 @@ use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::media::Media;
 use saga_model::mediaref::{MediaRef, Rect};
-use saga_usecases::assistant::{Change, Object};
+use saga_usecases::assistant::{Change, Object, framed_with};
 use saga_usecases::record_frame::{ImageFrames, together};
 use serde_json::{Value, json};
 
@@ -93,7 +93,11 @@ pub(super) fn records(tree: &Tree<'_>, media: &Media) -> Answer {
 }
 
 /// The change `frame_record` prepares, from its arguments, and the image with the frames drawn on it.
-pub(super) fn parse(tree: &Tree<'_>, arguments: &Value) -> Result<(Change, String), Refusal> {
+pub(super) fn parse(
+    tree: &Tree<'_>,
+    db: &DbGeneric,
+    arguments: &Value,
+) -> Result<(Change, String), Refusal> {
     let id = text_of(arguments, "citation")?;
     let citation = tree.show(&Object::new(ObjKey::Citation, &id))?;
     let images: Vec<&str> = citation["media"]
@@ -142,7 +146,9 @@ pub(super) fn parse(tree: &Tree<'_>, arguments: &Value) -> Result<(Change, Strin
     let unread = |error| Refusal(format!("{media} is not an image Saga reads: {error}"));
     let turned = picture::orientation(&file).map_err(unread)?;
     let drawn = picture::framed(&file, &frames).map_err(unread)?;
+    let with = framed_with(db, &id, &media).map_err(super::write::said)?;
     let change = Change::FrameRecord {
+        with,
         citation: id,
         media,
         frames: frames
@@ -166,7 +172,7 @@ fn whole_percents([left, top, right, bottom]: [f64; 4]) -> Rect {
     ]
 }
 
-/// What takes the frame besides the citation: the person it is for, then the other citations that share it. One the assistant does not see is refused, as it would be changed unseen.
+/// What takes the frame besides the citation: the people it is for, then the other citations that share it. One the assistant does not see is refused, as it would be changed unseen.
 pub(super) fn others(
     tree: &Tree<'_>,
     db: &DbGeneric,
@@ -188,29 +194,17 @@ pub(super) fn others(
     let on_image = |r: &&MediaRef| r.r#ref.as_deref() == Some(image.as_str());
     let of_record = together.citations.iter().flat_map(|c| &c.media_list);
     let mut private = of_record.filter(on_image).any(|r| r.private);
-    let mut objects = Vec::new();
-    if let Some((person, index)) = &together.person {
+    for (person, index) in &together.people {
         let person = db.get_person_from_handle(person)?;
         let reference = index.and_then(|i| person.media_list.get(i));
         private |= reference.is_some_and(|r| r.private);
-        objects.push(Object::new(
-            ObjKey::Person,
-            &person.saga_id.unwrap_or_default(),
-        ));
-    }
-    for other in together.citations {
-        if other.handle.as_deref() != Some(record.as_str()) {
-            objects.push(Object::new(
-                ObjKey::Citation,
-                &other.saga_id.unwrap_or_default(),
-            ));
-        }
     }
     // The view leaves a private reference out of an object it shows.
     if private && !tree.shown.private {
         return Err(refused());
     }
-    let names = objects.iter().map(|object| tree.name(object));
+    let with = framed_with(db, citation, media).map_err(super::write::said)?;
+    let names = with.iter().map(|object| tree.name(object));
     names.collect::<Result<_, _>>().map_err(|_| refused())
 }
 

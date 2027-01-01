@@ -925,6 +925,27 @@ fn what_the_open_saga_refuses_is_told() {
     assert_ne!(description("E0001"), json!("Lu"));
 }
 
+/// The messages of an assistant, with a change made by someone else before the last one.
+struct Changing<'a> {
+    lines: Vec<String>,
+    change: Option<Box<dyn FnOnce() + 'a>>,
+}
+impl std::io::Read for Changing<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if self.lines.is_empty() {
+            return Ok(0);
+        }
+        if self.lines.len() == 1
+            && let Some(change) = self.change.take()
+        {
+            change();
+        }
+        let line = self.lines.remove(0);
+        buf[..line.len()].copy_from_slice(line.as_bytes());
+        Ok(line.len())
+    }
+}
+
 /// Nothing is written while the tree is open in a Saga that does not answer, when it has changed since, or when the text the user reads is not Saga's.
 #[test]
 fn a_save_that_is_not_what_was_shown_is_refused() {
@@ -973,28 +994,9 @@ fn a_save_that_is_not_what_was_shown_is_refused() {
     // Prepared before the change of another, saved after it.
     let mut stale = std::io::Cursor::new(Vec::new());
     let tree = s.tree();
-    struct Later<'a> {
-        lines: Vec<String>,
-        change: Option<Box<dyn FnOnce() + 'a>>,
-    }
-    impl std::io::Read for Later<'_> {
-        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-            if self.lines.is_empty() {
-                return Ok(0);
-            }
-            if self.lines.len() == 1
-                && let Some(change) = self.change.take()
-            {
-                change();
-            }
-            let line = self.lines.remove(0);
-            buf[..line.len()].copy_from_slice(line.as_bytes());
-            Ok(line.len())
-        }
-    }
     let edit = call("edit_event", json!({"id": "E0000", "description": "Lu"}));
     let prepared = said(&s.talk_as(ALL, true, std::slice::from_ref(&edit))[0]["result"]);
-    let later = Later {
+    let later = Changing {
         lines: vec![format!("{edit}\n"), format!("{}\n", accept(&[prepared]))],
         change: Some(Box::new(|| {
             s.change(|db, txn| {
@@ -1526,4 +1528,110 @@ fn a_record_is_framed_while_the_tree_is_open() {
     assert_eq!(frames(&s, "ZJEAN"), [first]);
     assert_eq!(frames(&s, "ZTWO"), [Some([10, 50, 40, 90])]);
     assert_eq!(frames(&s, "ZMARIE"), []);
+}
+
+/// Give a record and its person a frame on the page.
+fn draw(s: &Session, citation: &str, person: &str, of_record: [i32; 4], of_person: [i32; 4]) {
+    s.change(|db, txn| {
+        let mut record = db.get_citation_from_handle(citation).unwrap();
+        record.media_list[0].rect = Some(of_record);
+        db.commit(&mut record, txn, None);
+        let mut who = db.get_person_from_handle(person).unwrap();
+        let mut drawn = refer_to("ZPAGE");
+        drawn.rect = Some(of_person);
+        who.media_list.push(drawn);
+        db.commit(&mut who, txn, None);
+    });
+}
+
+/// What moves is what the user was told, whatever else is saved with it or is already in the tree.
+#[test]
+fn a_frame_moves_nothing_unsaid() {
+    let (one, two) = ([10, 20, 40, 50], [10, 50, 40, 90]);
+    let frame = |id: &str, region: [i32; 4]| {
+        let arguments = json!({"citation": id, "media": "ZPAGE", "regions": [region]});
+        ("frame_record", arguments)
+    };
+    let first = |s: &Session| {
+        let page = s.ask(ALL, "get_media", json!({"id": "ZPAGE"}));
+        page["record_frames"][0]["frames"].clone()
+    };
+
+    // Two records of two people with one frame: both people have the new one.
+    let s = records_to_frame("same-frame");
+    draw(&s, "ZONE", "ZJEAN", one, one);
+    draw(&s, "ZTWO", "ZMARIE", one, one);
+    let (prepared, _) = s.write(&[frame("ZONE", two)]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    for id in ["ZJEAN", "ZMARIE", "ZTWO"] {
+        assert!(
+            text.contains(&format!("the same first frame for {id}")),
+            "{text}"
+        );
+        assert_eq!(frames(&s, id), [Some(two)]);
+    }
+
+    // Two frames exchanged at once: the second change would take the first record with it.
+    let s = records_to_frame("exchanged");
+    draw(&s, "ZONE", "ZJEAN", one, one);
+    draw(&s, "ZTWO", "ZMARIE", two, two);
+    let (_, result) = s.write(&[frame("ZONE", two), frame("ZTWO", one)]);
+    let text = result["content"][0]["text"].as_str().unwrap();
+    assert_eq!(result["isError"], json!(true), "{text}");
+    assert!(text.contains("than those the user was shown"), "{text}");
+    assert_eq!(frames(&s, "ZJEAN"), frames(&s, "ZONE"));
+    assert_eq!(frames(&s, "ZTWO"), [Some(two)]);
+
+    // One person of two records, whose frame is not that of the first record: framing the second there would move the first.
+    let s = records_to_frame("disagree");
+    draw(&s, "ZONE", "ZJEAN", two, one);
+    s.change(|db, txn| {
+        let mut who = db.get_person_from_handle("ZMARIE").unwrap();
+        who.citation_list.clear();
+        db.commit(&mut who, txn, None);
+        let mut who = db.get_person_from_handle("ZJEAN").unwrap();
+        who.citation_list.push("ZTWO".to_owned());
+        db.commit(&mut who, txn, None);
+    });
+    assert_eq!(first(&s), json!([one]));
+    let (name, arguments) = frame("ZTWO", two);
+    let result = s.talk_as(ALL, true, &[call(name, arguments)])[0]["result"].clone();
+    assert!(result.to_string().contains("another record"), "{result}");
+    s.write(&[frame("ZTWO", [50, 50, 90, 90])]);
+    assert_eq!(first(&s), json!([one]));
+}
+
+/// The file of the image was changed after the frame was looked at on it: the frame is not saved.
+#[test]
+fn a_frame_looked_at_on_another_file_is_refused() {
+    let s = records_to_frame("other-file");
+    let arguments = json!({"citation": "ZTWO", "regions": [[10, 50, 40, 90]]});
+    let prepare = call("frame_record", arguments);
+    let prepared = said(&s.talk_as(ALL, true, std::slice::from_ref(&prepare))[0]["result"]);
+    assert!(!prepared.to_string().contains("page.png"), "{prepared}");
+    let mut input = Changing {
+        lines: vec![format!("{prepare}\n"), format!("{}\n", accept(&[prepared]))],
+        change: Some(Box::new(|| {
+            s.change(|db, txn| {
+                let mut media = db.get_media_from_handle("ZPAGE").unwrap();
+                media.path = s.dir.join("next.png").to_string_lossy().into_owned();
+                db.commit(&mut media, txn, None);
+            });
+        })),
+    };
+    let mut out = Vec::new();
+    serve(
+        &s.tree(),
+        ALL,
+        true,
+        &mut BufReader::new(&mut input),
+        &mut out,
+    )
+    .unwrap();
+    let out = String::from_utf8(out).unwrap();
+    assert!(
+        out.lines().last().unwrap().contains("has changed since"),
+        "{out}"
+    );
+    assert_eq!(frames(&s, "ZTWO"), [None]);
 }

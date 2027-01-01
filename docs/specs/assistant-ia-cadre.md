@@ -21,7 +21,7 @@ Maquette : sans changement d'écran.
 ## Cas limites
 
 - L'acte a déjà un cadre sur cette image : l'assistant peut le corriger, jamais le retirer. Donner moins de parties que l'acte n'en a est refusé.
-- D'autres actes sont sur la même image : leurs cadres ne bougent pas. Comme dans Saga, deux citations qui ont exactement le même cadre le gardent en commun, et le texte à accepter le dit.
+- D'autres actes sont sur la même image : leurs cadres ne bougent pas. Comme dans Saga, deux citations qui ont exactement le même cadre le gardent en commun, avec les personnes de ces actes, et le texte à accepter le dit. Si le cadre d'un autre acte devait changer sans que ce soit dit, c'est refusé.
 - L'acte a plusieurs images et l'assistant ne dit pas laquelle : refusé, avec la liste.
 - L'image n'est pas sur cet ordinateur, ou n'est pas lisible : refusé, car l'assistant ne peut pas vérifier.
 - Le cadre fait toute l'image, ou sort de l'image : refusé.

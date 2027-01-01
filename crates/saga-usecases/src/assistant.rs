@@ -34,7 +34,7 @@ use crate::i18n::tr;
 use crate::labels::record_page;
 use crate::media::{MediaPaths, media_for_file, valid_rectangle};
 use crate::person::{self, PersonEdit};
-use crate::record_frame::{ImageFrames, save_frames};
+use crate::record_frame::{ImageFrames, Together, save_frames, together};
 use crate::transcription::{self, Holder};
 
 /// An object of the tree: its class and its ID.
@@ -148,6 +148,8 @@ pub enum Change {
         media: String,
         /// In percent of the file as it is stored, not turned as its header says: as the window draws them.
         frames: Vec<Rect>,
+        /// What the user was told takes the first frame too ([`framed_with`]).
+        with: Vec<Object>,
     },
     /// A file of this computer, added to a person, a family, an event or a citation.
     AddMedia {
@@ -592,7 +594,14 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             citation,
             media,
             frames,
+            with,
         } => {
+            if framed_with(db, citation, media)? != *with {
+                return Err(refused(
+                    "Another change gives this frame to other people or records than those the user was shown. Save the changes before it, then prepare it again."
+                        .to_owned(),
+                ));
+            }
             frame(db, citation, media, frames)?;
             done(ObjKey::Citation, citation.clone())
         }
@@ -627,6 +636,25 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             done(to.class, to.id.clone())
         }
     }
+}
+
+/// The people and the other citations that take the first frame of a record with it ([`together`]).
+pub fn framed_with(db: &DbGeneric, citation: &str, media: &str) -> Result<Vec<Object>, SaveError> {
+    let record = handle_of::<Citation>(db, citation)?;
+    let image = handle_of::<Media>(db, media)?;
+    let Together { people, citations } = together(db, &record, &image).unwrap_or_default();
+    let mut with: Vec<Object> = Vec::new();
+    for (person, _) in people {
+        let person = Object::new(ObjKey::Person, &gid(&db.get_person_from_handle(&person)?));
+        if !with.contains(&person) {
+            with.push(person);
+        }
+    }
+    let others = citations
+        .iter()
+        .filter(|c| c.handle.as_ref() != Some(&record));
+    with.extend(others.map(|c| Object::new(ObjKey::Citation, &gid(c))));
+    Ok(with)
 }
 
 /// Write the frames of a record, or say why not.
