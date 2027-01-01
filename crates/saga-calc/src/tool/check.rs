@@ -2,7 +2,7 @@
 //!
 //! "Check and Repair Database": `CheckIntegrity` runs its passes in one transaction, which Undo takes back (that of `Check.__init__` is a batch), and `build_report` writes what it fixed. [`check`] is the tool run from the command line (`cli=1`): it returns what Gramps prints. The progress meter, the report window and the dialog that asks what to do with a missing media file are left to the interface; from the command line Gramps only lists missing media files (`bad_photo`), and so does Saga.
 //!
-//! Gramps walks several Python sets (`invalid_*_references`, the deduplicated parent family list), in an order that changes from run to run; Saga walks them in sorted order (`port/notes.md`, M6). Kept from Gramps: the quirks listed in `port/notes.md`, M6 (a stale family handle in one broken-link entry, items skipped while a list shrinks under its loop, every note committed by `check_note_links`, the duplicate spouse report that lists the broken parent links, the tag line written twice).
+//! Gramps walks several Python sets (`invalid_*_references`, the deduplicated parent family list), in an order that changes from run to run; Saga walks them in sorted order (`port/notes.md`, M6). Kept from Gramps: the quirks listed in `port/notes.md`, M6 (a stale family handle in one broken-link entry, the couples' families skipped while the list shrinks under its loop and seen at the next round, every note committed by `check_note_links`, the duplicate spouse report that lists the broken parent links, the tag line written twice).
 
 use saga_model::person::Gender;
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -848,11 +848,8 @@ impl<'a> CheckIntegrity<'a> {
                 person.parent_family_list = new_list;
                 commit(self.db, &mut self.trans, &mut person);
             }
-            // Gramps iterates the live list while it removes from it, which skips the item after each removal.
-            let mut i = 0;
-            while i < person.parent_family_list.len() {
-                let par_family_handle = person.parent_family_list[i].clone();
-                i += 1;
+            // A copy of the list is walked: an item removed from the list itself would hide the next one.
+            for par_family_handle in person.parent_family_list.clone() {
                 let Some(family) = self.get::<Family>(&par_family_handle)? else {
                     self.note(Problem::FamilyMissing, ObjKey::Person, &person_handle)?;
                     person.remove_parent_family_handle(&par_family_handle);
@@ -873,6 +870,7 @@ impl<'a> CheckIntegrity<'a> {
                         .push((person_handle.clone(), family_handle.clone()));
                 }
             }
+            // Gramps iterates the live list while it removes from it, which skips the item after each removal. Each removal is counted in `broken_links`, so `passes` comes back for what was skipped.
             let mut i = 0;
             while i < person.family_list.len() {
                 family_handle = person.family_list[i].clone();
