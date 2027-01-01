@@ -55,6 +55,15 @@ pub enum FamilyEdit {
     Reorder,
 }
 
+/// Where the bar of `pinned` stands, kept by the window between two drawings of the sheet.
+#[derive(Default)]
+pub struct Pinned {
+    /// Whether the name is above the top of the page: the bar is then shown.
+    pub(crate) passed: Cell<bool>,
+    /// The page was just scrolled to its associations: they must not stay under the bar.
+    pub(crate) clear_associations: Cell<bool>,
+}
+
 /// What the workspace adds around the sheet: where its menu goes, the open forms, and the width the sheet has.
 pub struct SheetFrame<'a> {
     /// "Show in the tree".
@@ -81,8 +90,8 @@ pub struct SheetFrame<'a> {
     /// Where the page is scrolled, and where its associations are drawn, which the menu "Add…" scrolls to.
     pub scroll: &'a gpui::ScrollHandle,
     pub associations: &'a Rc<Cell<Bounds<Pixels>>>,
-    /// Whether the name is above the top of the page: the bar of `pinned` is then shown.
-    pub name_passed: &'a Rc<Cell<bool>>,
+    /// The bar that keeps the name in sight.
+    pub pinned: &'a Rc<Pinned>,
     /// The open name form, with the index of the name it edits.
     pub name_form: Option<(Option<usize>, AnyElement)>,
     /// "+ Tag" and the open tag form.

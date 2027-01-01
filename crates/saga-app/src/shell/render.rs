@@ -7,7 +7,6 @@ use super::*;
 use gpui::ExternalPaths;
 use saga_calc::records::Act;
 
-use crate::person::sheet::components::pinned::pinned_room;
 use crate::ui::click::DropFiles;
 
 impl Workspace {
@@ -354,9 +353,9 @@ impl Workspace {
                                 if this.sheet_add_open {
                                     let mut offset = this.sheet_scroll.offset();
                                     offset.y += this.sheet_scroll.bounds().top()
-                                        + pinned_room(this.content_width())
                                         - this.sheet_associations.get().top();
                                     this.sheet_scroll.set_offset(offset);
+                                    this.sheet_pinned.clear_associations.set(true);
                                 }
                                 this.close_sheet_menus();
                                 this.open_association_form(index, window, cx)
@@ -573,7 +572,7 @@ impl Workspace {
                                 },
                                 scroll: &self.sheet_scroll,
                                 associations: &self.sheet_associations,
-                                name_passed: &self.sheet_name_passed,
+                                pinned: &self.sheet_pinned,
                                 name_form,
                                 tags,
                                 association_form,

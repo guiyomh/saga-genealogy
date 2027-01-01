@@ -48,7 +48,7 @@ pub fn render(
         search,
         scroll,
         associations,
-        name_passed,
+        pinned,
         ..
     } = frame;
     let identity = div()
@@ -66,7 +66,7 @@ pub fn render(
                 .child(div().flex_1().min_w_0().child(render_identity(
                     sheet,
                     tags,
-                    watch_name(scroll, name_passed),
+                    watch_name(scroll, pinned),
                 ))),
         )
         .child(
@@ -132,6 +132,8 @@ pub fn render(
         .h_full()
         .min_w_0()
         .child(selection_page("sheet-selection", page))
-        .when(name_passed.get(), |d| d.child(render_pinned(sheet)))
+        .when(pinned.passed.get(), |d| {
+            d.child(render_pinned(sheet, scroll, pinned, associations))
+        })
         .into_any_element()
 }

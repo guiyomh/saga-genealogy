@@ -11,6 +11,7 @@ use gpui::{
     Render, ScrollDelta, ScrollEvent, Styled, TestAppContext, TouchPhase, VisualTestContext,
     Window, div, point, prelude::*, px,
 };
+use saga_app::person::sheet::components::pinned::pinned_name;
 use saga_app::records::editor::frame::{EditorEvent, frame};
 use saga_app::search::model::Kind;
 use saga_app::session;
@@ -883,7 +884,13 @@ async fn the_add_menu_scrolls_to_the_association_form(cx: &mut TestAppContext) {
             "{form:?}"
         );
         let bar = cx.debug_bounds("sheet-pinned").expect("the pinned bar");
-        assert!(form.top() >= bar.bottom(), "{form:?} under {bar:?}");
+        let part = cx
+            .debug_bounds("sheet-associations")
+            .expect("the associations");
+        assert!(
+            part.top() >= bar.bottom() && form.top() > part.top(),
+            "{part:?} under {bar:?}"
+        );
         workspace.update(&mut cx, |ws, cx| ws.select(&other, cx));
         cx.run_until_parked();
         let offset = workspace.read_with(&cx, |ws, _| ws.sheet_scroll.offset().y);
@@ -915,11 +922,26 @@ async fn the_name_stays_in_sight(cx: &mut TestAppContext) {
         let bar = cx.debug_bounds("sheet-pinned").expect("the bar");
         assert_eq!(bar.origin, page.origin);
         assert_eq!(bar.size.width, page.size.width);
-        for chip in ["pinned-badges", "pinned-records-tag", "pinned-copy-id"] {
+        for chip in [
+            "pinned-name",
+            "pinned-badges",
+            "pinned-records-tag",
+            "pinned-copy-id",
+        ] {
             let chip = cx.debug_bounds(chip).expect("a chip");
             assert!(chip.left() >= bar.left() && chip.right() <= bar.right());
             assert!(chip.top() >= bar.top() && chip.bottom() <= bar.bottom());
         }
+        let name = workspace.read_with(&cx, |ws, _| {
+            let mut sheet = ws.sheet().unwrap().clone();
+            let name = pinned_name(&sheet);
+            sheet.given.clear();
+            sheet.surnames.clear();
+            sheet.suffix.clear();
+            assert_eq!(pinned_name(&sheet), sheet.card.name);
+            name
+        });
+        assert_eq!(name, "Lewis Anderson GARNER VON ZIELIŃSKI Sr");
         // The wheel over the bar moves the page under it.
         cx.simulate_event(gpui::ScrollEvent {
             position: bar.center(),

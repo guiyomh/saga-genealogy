@@ -1,6 +1,8 @@
 //! The head of the sheet: the portrait, the names, the chips, the light of the records, the tags; and the attributes.
 
-use gpui::{ExternalPaths, FontWeight, ObjectFit, Role, Stateful, div, img, prelude::*, px, rgb};
+use gpui::{
+    AnyElement, ExternalPaths, FontWeight, ObjectFit, Role, Stateful, div, img, prelude::*, px, rgb,
+};
 
 use crate::i18n::{gramps, tr};
 use crate::person::sheet::components::actions::SheetEdit;
@@ -96,7 +98,7 @@ pub(crate) fn render_identity(
         .child(div().my_1().child(render_badges(sheet, "sheet")))
         .when(
             sheet.private || !sheet.tags.is_empty() || tags.add.is_some(),
-            |d| d.child(render_marks(sheet, tags, "sheet")),
+            |d| d.child(render_marks(sheet, tags)),
         )
         .children(
             sheet
@@ -206,7 +208,7 @@ pub(crate) fn render_portrait(
 }
 
 /// The header's chips: the Sosa number and the generation, or the home person, then the gender and the ID with its copy button. `prefix` names them: the head of the sheet and the bar pinned at its top both have them.
-pub(crate) fn render_badges(sheet: &PersonSheet, prefix: &'static str) -> impl IntoElement {
+pub(crate) fn render_badges(sheet: &PersonSheet, prefix: &'static str) -> Stateful<gpui::Div> {
     let chip = |tinted: bool| {
         div()
             .flex()
@@ -299,12 +301,20 @@ pub(crate) fn render_badges(sheet: &PersonSheet, prefix: &'static str) -> impl I
         )
 }
 
+/// The line of `marks` in the head of the sheet.
+fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
+    div()
+        .id("sheet-marks")
+        .debug_selector(|| "sheet-marks".to_owned())
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap_2()
+        .children(marks(sheet, tags, "sheet"))
+}
+
 /// The padlock of a private person, then the person's tags, each in its colour. `prefix` as for `render_badges`.
-pub(crate) fn render_marks(
-    sheet: &PersonSheet,
-    tags: TagMarks,
-    prefix: &'static str,
-) -> impl IntoElement {
+pub(crate) fn marks(sheet: &PersonSheet, tags: TagMarks, prefix: &'static str) -> Vec<AnyElement> {
     let pill = || {
         div()
             .flex()
@@ -316,37 +326,34 @@ pub(crate) fn render_marks(
             .border_1()
             .text_size(px(13.))
     };
-    div()
-        .id("sheet-marks")
-        .debug_selector(move || format!("{prefix}-marks"))
-        .flex()
-        .flex_wrap()
-        .items_center()
-        .gap_2()
-        .when(sheet.private, |d| {
-            d.child(
-                pill()
-                    .id("sheet-private")
-                    .debug_selector(move || format!("{prefix}-private"))
-                    .border_color(rgb(colors::PRIVATE))
-                    .text_color(rgb(colors::PRIVATE))
-                    .child(icon("lock", 13., colors::PRIVATE))
-                    .child(tr("Private")),
-            )
-        })
-        .children(sheet.tags.iter().enumerate().map(|(i, (name, color))| {
-            let selector = format!("{prefix}-tag-{i}");
-            pill()
-                .id(gpui::ElementId::Name(selector.clone().into()))
-                .debug_selector(move || selector.clone())
-                .border_color(rgb(color.unwrap_or(theme::LINE)))
-                .text_color(rgb(colors::TEXT_2))
-                .when_some(*color, |d, color| {
-                    d.child(div().size(px(8.)).rounded_full().bg(rgb(color)))
-                })
-                .child(name.clone())
-        }))
-        .children(tags.elements("sheet"))
+    let private = sheet.private.then(|| {
+        pill()
+            .id("sheet-private")
+            .debug_selector(move || format!("{prefix}-private"))
+            .border_color(rgb(colors::PRIVATE))
+            .text_color(rgb(colors::PRIVATE))
+            .child(icon("lock", 13., colors::PRIVATE))
+            .child(tr("Private"))
+            .into_any_element()
+    });
+    let own = sheet.tags.iter().enumerate().map(|(i, (name, color))| {
+        let selector = format!("{prefix}-tag-{i}");
+        pill()
+            .id(gpui::ElementId::Name(selector.clone().into()))
+            .debug_selector(move || selector.clone())
+            .border_color(rgb(color.unwrap_or(theme::LINE)))
+            .text_color(rgb(colors::TEXT_2))
+            .when_some(*color, |d, color| {
+                d.child(div().size(px(8.)).rounded_full().bg(rgb(color)))
+            })
+            .child(name.clone())
+            .into_any_element()
+    });
+    private
+        .into_iter()
+        .chain(own)
+        .chain(tags.elements(prefix))
+        .collect()
 }
 
 /// The person's attributes, a line each: the type, the value, and whether a source backs it. `None` without attributes.

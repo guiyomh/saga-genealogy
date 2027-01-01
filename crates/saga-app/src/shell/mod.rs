@@ -206,8 +206,8 @@ pub struct Workspace {
     pub sheet_scroll: gpui::ScrollHandle,
     /// Where the associations of the sheet were last drawn, scrolled to when the menu "Add…" opens their form.
     sheet_associations: std::rc::Rc<std::cell::Cell<gpui::Bounds<gpui::Pixels>>>,
-    /// Whether the sheet is scrolled past the name: the bar that repeats it is shown.
-    sheet_name_passed: std::rc::Rc<std::cell::Cell<bool>>,
+    /// The bar that keeps the name of the sheet in sight.
+    sheet_pinned: std::rc::Rc<crate::person::sheet::components::actions::Pinned>,
     /// The sheet's name form, when open (`crate::person::name_form`).
     pub(crate) name_form: Option<crate::person::name_form::NameForm>,
     /// The tag form of the sheet or of the page of a union, when open: whose tags, and the name typed.
@@ -496,7 +496,7 @@ impl Workspace {
             history_source: crate::person::history::wikidata_source(),
             history_path: saga_calc::history::store::Store::default_path(),
             sheet_associations: Default::default(),
-            sheet_name_passed: Default::default(),
+            sheet_pinned: Default::default(),
             sheet_scroll: gpui::ScrollHandle::new(),
             name_form: None,
             tag_form: None,
