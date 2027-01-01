@@ -114,6 +114,18 @@ pub fn fold(text: &str) -> String {
     out
 }
 
+/// A surname after its particle: "de La Tour", "d'Arc".
+pub fn with_particle(particle: &str, surname: &str) -> String {
+    let joined = particle.is_empty() || particle.ends_with(joins);
+    let space = if joined { "" } else { " " };
+    format!("{particle}{space}{surname}")
+}
+
+/// Whether a character joins the parts of a name: "Marie-Anne", "O'Brien".
+pub fn joins(c: char) -> bool {
+    matches!(c, '-' | '\'' | '’')
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

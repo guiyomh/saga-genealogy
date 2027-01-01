@@ -13,8 +13,7 @@ use saga_db::{DbError, DbGeneric};
 use saga_usecases::tree::{self, OpenError, OpenedTree, load_error};
 
 use crate::failure::Failure;
-use crate::i18n::{gramps, tr};
-use crate::search::model::with_particle;
+use crate::i18n::{gramps, tr, with_particle};
 
 /// One row of the person list: the light row of `saga-db` and its sort key.
 #[derive(Debug, Clone)]

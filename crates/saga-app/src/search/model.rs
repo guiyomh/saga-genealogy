@@ -21,7 +21,7 @@ use saga_model::placebase::PlaceBase;
 use saga_model::primaryobj::BasicPrimaryObject;
 use saga_model::sagatype::SagaType;
 
-use crate::i18n::{fold, gramps, tr};
+use crate::i18n::{fold, gramps, joins, tr, with_particle};
 
 /// The kinds of objects searched, in the order the results show them.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord)]
@@ -112,12 +112,23 @@ fn names_of(person: &saga_model::person::Person) -> Names {
     let mut names = Names::default();
     for name in std::iter::once(&person.primary_name).chain(&person.alternate_names) {
         for given in [&name.first_name, &name.call, &name.nick, &name.famnick] {
-            names.add(given, false);
+            names.write(given);
+            names.add_sounds(given, &[]);
         }
         for surname in &name.surname_list {
-            names.add(&with_particle(&surname.prefix, &surname.surname), true);
-            names.add(&surname.connector, true);
-            names.sounds.push(soundex(&fold(&surname.surname)));
+            let whole = with_particle(&surname.prefix, &surname.surname);
+            names.write(&whole);
+            names.write(&surname.connector);
+            names.add_sounds(&surname.surname, &PARTICLES);
+            if !surname.surname.is_empty() {
+                names.sounds.push(soundex(&fold(&whole)));
+            }
+            for particle in [&surname.prefix, &surname.connector] {
+                let words = fold(particle);
+                let words = words.split(|c: char| !c.is_alphabetic());
+                let words = words.filter(|word| !word.is_empty());
+                names.particles.extend(words.map(str::to_owned));
+            }
         }
     }
     for known in [&mut names.sounds, &mut names.particles] {
@@ -128,37 +139,27 @@ fn names_of(person: &saga_model::person::Person) -> Names {
 }
 
 impl Names {
-    /// Add a name. It is folded first, as the words of a query are, so that "Œ" has the same code in both.
-    fn add(&mut self, name: &str, is_surname: bool) {
-        if name.is_empty() {
-            return;
+    fn write(&mut self, name: &str) {
+        if !name.is_empty() {
+            self.text.push_str(name);
+            self.text.push(' ');
         }
-        self.text.push_str(name);
-        self.text.push(' ');
+    }
+
+    /// Add the codes of a name, but for its `particles`. It is folded first, as the words of a query are, so that "Œ" has the same code in both.
+    fn add_sounds(&mut self, name: &str, particles: &[&str]) {
         let name = fold(name);
-        if !(is_surname && PARTICLES.contains(&name.as_str())) {
+        if !name.is_empty() {
             self.sounds.push(soundex(&name));
         }
         for word in name.split(|c: char| !c.is_alphabetic()) {
-            if is_surname && PARTICLES.contains(&word) {
+            if particles.contains(&word) {
                 self.particles.push(word.to_owned());
             } else if !word.is_empty() {
                 self.sounds.push(soundex(word));
             }
         }
     }
-}
-
-/// A surname after its particle: "de La Tour", "d'Arc".
-pub fn with_particle(particle: &str, surname: &str) -> String {
-    let joined = particle.is_empty() || particle.ends_with(joins);
-    let space = if joined { "" } else { " " };
-    format!("{particle}{space}{surname}")
-}
-
-/// Whether a character joins the parts of a name: "Marie-Anne", "O'Brien".
-fn joins(c: char) -> bool {
-    matches!(c, '-' | '\'' | '’')
 }
 
 /// The parts of a word of a query, each with its code; none when it is not a name, such as a year.
@@ -804,25 +805,46 @@ mod tests {
     use saga_model::person::Person;
     use saga_model::surname::Surname;
 
-    #[test]
-    fn a_family_nickname_and_a_connector_are_searched() {
-        let garcia = Surname {
-            surname: "Garcia".to_owned(),
-            connector: "y".to_owned(),
+    fn names(first: &str, famnick: &str, surname: [&str; 3]) -> Names {
+        let [prefix, surname, connector] = surname.map(str::to_owned);
+        let surname = Surname {
+            prefix,
+            surname,
+            connector,
             ..Surname::new()
         };
-        let person = Person {
+        names_of(&Person {
             primary_name: Name {
-                famnick: "Les Roux".to_owned(),
-                surname_list: vec![garcia],
+                first_name: first.to_owned(),
+                famnick: famnick.to_owned(),
+                surname_list: vec![surname],
                 ..Name::new()
             },
             ..Person::new()
-        };
-        let names = names_of(&person);
+        })
+    }
+
+    #[test]
+    fn a_family_nickname_and_a_connector_are_searched() {
+        let names = names("", "Les Roux", ["", "Garcia", "y"]);
         assert_eq!(names.text, "Les Roux Garcia y ");
         assert_eq!(names.particles, ["y"]);
         assert!(names.sounds.contains(&soundex("roux")));
         assert!(!names.sounds.contains(&soundex("y")));
+    }
+
+    #[test]
+    fn any_particle_is_left_out_of_the_sounds() {
+        let names = names("", "", ["zu", "Carmo", ""]);
+        assert_eq!(names.particles, ["zu"]);
+        assert!(!names.sounds.contains(&soundex("zoe")));
+        assert!(names.sounds.contains(&soundex("zucarmo")));
+    }
+
+    #[test]
+    fn a_missing_surname_has_no_sound() {
+        let names = names("Jean (Paul)", "", ["", "", ""]);
+        assert!(!names.sounds.contains(&soundex("zoe")));
+        assert!(names.sounds.contains(&soundex("pol")));
     }
 }
