@@ -114,9 +114,9 @@ The assistant sees only the tree you gave it, even if you open another one in Sa
 
 - **Claude Code**: type `claude mcp remove --scope user saga`.
 - **Codex**: type `codex mcp remove saga`.
-- **Claude app, Antigravity and LM Studio**: take the part `"saga"` out of the file where you pasted it.
+- **Claude app, Antigravity and LM Studio**: take the part `"saga"` out of the file where you pasted it, then quit the program completely and open it again: until then, it may keep its access.
 
-Then follow the page **AI assistant** again, with the tree you want open. To stop, do not connect it again. Your tree is not touched.
+Then follow the page **AI assistant** again, with the tree you want open, or "By hand" with an older version of Saga. To stop, do not connect it again. Your tree is not touched.
 
 ## Show living or private people too
 

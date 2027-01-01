@@ -114,9 +114,9 @@ L'assistant ne voit que l'arbre que vous lui avez donné, même si vous en ouvre
 
 - **Claude Code** : tapez `claude mcp remove --scope user saga`.
 - **Codex** : tapez `codex mcp remove saga`.
-- **Application Claude, Antigravity et LM Studio** : enlevez la partie `"saga"` du fichier où vous l'aviez collée.
+- **Application Claude, Antigravity et LM Studio** : enlevez la partie `"saga"` du fichier où vous l'aviez collée, puis quittez complètement le programme et rouvrez-le : d'ici là, il peut garder son accès.
 
-Suivez ensuite de nouveau la page **Assistant IA**, avec l'arbre voulu ouvert. Pour arrêter, ne le reliez pas de nouveau. Votre arbre n'est pas touché.
+Suivez ensuite de nouveau la page **Assistant IA**, avec l'arbre voulu ouvert, ou « À la main » avec une version plus ancienne de Saga. Pour arrêter, ne le reliez pas de nouveau. Votre arbre n'est pas touché.
 
 ## Montrer aussi les personnes vivantes ou privées
 
