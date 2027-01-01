@@ -121,8 +121,9 @@ impl<'a> DuplicatePeople<'a> {
             ancestors.insert(handle);
             if let Some(family) = person.get_main_parents_family_handle() {
                 let family = self.db.get_family_from_handle(family)?;
-                to_visit.extend(family.get_father_handle().cloned());
+                // The father is read first: the last one in is the first one out.
                 to_visit.extend(family.get_mother_handle().cloned());
+                to_visit.extend(family.get_father_handle().cloned());
             }
         }
         Ok(ancestors)
