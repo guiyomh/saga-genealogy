@@ -75,6 +75,8 @@ pub struct Entry {
     events: Vec<(String, String)>,
     /// The soundex codes of a person's names.
     soundex: Vec<String>,
+    /// The particles of a person's names.
+    particles: Vec<String>,
 }
 
 /// The index of a tree.
@@ -89,43 +91,74 @@ pub struct SearchIndex {
     pub built_in: Duration,
 }
 
-/// What the names of a person hold: the words that "Sounds like" compares, and the particles, which are only searched as they are written.
+/// The small words of a surname: searched as they are written, never by their sound, or "Léa" would find every "Le Goff".
+const PARTICLES: [&str; 17] = [
+    "a", "d", "da", "de", "del", "den", "der", "des", "di", "du", "l", "la", "le", "les", "van",
+    "von", "y",
+];
+
+/// The names of a person, as they are searched.
+#[derive(Debug, Default, PartialEq)]
 struct Names {
-    words: Vec<String>,
+    /// Every name as it is written, its particle before it.
+    text: String,
+    /// The soundex codes: of a name as a whole ("Le Goff" answers "legoff"), and of each of its words.
+    sounds: Vec<String>,
+    /// The particles, folded.
     particles: Vec<String>,
 }
 
 fn names_of(person: &saga_model::person::Person) -> Names {
-    let (mut words, mut particles) = (Vec::new(), Vec::new());
+    let mut names = Names::default();
     for name in std::iter::once(&person.primary_name).chain(&person.alternate_names) {
-        words.extend([&name.first_name, &name.call, &name.nick, &name.famnick].map(String::clone));
+        for given in [&name.first_name, &name.call, &name.nick, &name.famnick] {
+            names.add(given, false);
+        }
         for surname in &name.surname_list {
-            words.push(surname.surname.clone());
-            particles.extend([surname.prefix.clone(), surname.connector.clone()]);
+            names.add(&with_particle(&surname.prefix, &surname.surname), true);
+            names.add(&surname.connector, true);
+            names.sounds.push(soundex(&fold(&surname.surname)));
         }
     }
-    words.retain(|w| !w.is_empty());
-    particles.retain(|p| !p.is_empty());
-    Names { words, particles }
+    for known in [&mut names.sounds, &mut names.particles] {
+        known.sort();
+        known.dedup();
+    }
+    names
+}
+
+impl Names {
+    /// Add a name. It is folded first, as the words of a query are, so that "Œ" has the same code in both.
+    fn add(&mut self, name: &str, is_surname: bool) {
+        if name.is_empty() {
+            return;
+        }
+        self.text.push_str(name);
+        self.text.push(' ');
+        let name = fold(name);
+        if !(is_surname && PARTICLES.contains(&name.as_str())) {
+            self.sounds.push(soundex(&name));
+        }
+        for word in name.split(|c: char| !c.is_alphabetic()) {
+            if is_surname && PARTICLES.contains(&word) {
+                self.particles.push(word.to_owned());
+            } else if !word.is_empty() {
+                self.sounds.push(soundex(word));
+            }
+        }
+    }
+}
+
+/// A surname after its particle: "de La Tour", "d'Arc".
+pub fn with_particle(particle: &str, surname: &str) -> String {
+    let joined = particle.is_empty() || particle.ends_with(joins);
+    let space = if joined { "" } else { " " };
+    format!("{particle}{space}{surname}")
 }
 
 /// Whether a character joins the parts of a name: "Marie-Anne", "O'Brien".
 fn joins(c: char) -> bool {
     matches!(c, '-' | '\'' | '’')
-}
-
-/// The codes of a name: as a whole ("Le Goff" answers "legoff"), and of each of its words. The name is folded, as the words of a query are, so that "Œ" has the same code in both.
-fn sounds_of(name: &str) -> Vec<String> {
-    let name = fold(name);
-    let words = name.split(|c: char| c.is_whitespace() || joins(c));
-    let words = words.filter(|w| w.chars().any(char::is_alphabetic));
-    let mut codes: Vec<String> = std::iter::once(name.as_str())
-        .chain(words)
-        .map(soundex)
-        .collect();
-    codes.sort();
-    codes.dedup();
-    codes
 }
 
 /// The parts of a word of a query, each with its code; none when it is not a name, such as a year.
@@ -165,6 +198,7 @@ impl SearchIndex {
                 saga_id: id,
                 events: Vec::new(),
                 soundex: Vec::new(),
+                particles: Vec::new(),
             });
         }
 
@@ -253,12 +287,12 @@ impl SearchIndex {
                 own.push((info.line.clone(), info.text.clone()));
             }
             let id = person.get_saga_id().cloned().unwrap_or_default();
-            let Names { words, particles } = names_of(&person);
-            let mut text = fold(&format!(
-                "{name} {} {} {id}",
-                words.join(" "),
-                particles.join(" ")
-            ));
+            let Names {
+                text: written,
+                sounds,
+                particles,
+            } = names_of(&person);
+            let mut text = fold(&format!("{name} {written} {id}"));
             for (_, t) in &own {
                 text.push(' ');
                 text.push_str(t);
@@ -272,7 +306,8 @@ impl SearchIndex {
                 detail,
                 text,
                 events: own,
-                soundex: words.iter().flat_map(|w| sounds_of(w)).collect(),
+                soundex: sounds,
+                particles,
             });
         }
 
@@ -323,6 +358,7 @@ impl SearchIndex {
                 text,
                 events: Vec::new(),
                 soundex: Vec::new(),
+                particles: Vec::new(),
             });
         }
 
@@ -348,6 +384,7 @@ impl SearchIndex {
                 detail,
                 events: Vec::new(),
                 soundex: Vec::new(),
+                particles: Vec::new(),
             });
         }
 
@@ -372,6 +409,7 @@ impl SearchIndex {
                 saga_id: id,
                 events: Vec::new(),
                 soundex: Vec::new(),
+                particles: Vec::new(),
             });
         }
 
@@ -398,6 +436,7 @@ impl SearchIndex {
                 saga_id: id,
                 events: Vec::new(),
                 soundex: Vec::new(),
+                particles: Vec::new(),
             });
         }
 
@@ -475,10 +514,10 @@ impl SearchIndex {
             }
             let all = words.iter().zip(&parts).all(|(word, parts)| {
                 matches_word(&entry.text, word)
-                    || entry.kind == Kind::Person
-                        && !parts.is_empty()
+                    || !parts.is_empty()
                         && parts.iter().all(|(part, code)| {
-                            entry.soundex.contains(code) || matches_word(&entry.text, part)
+                            entry.soundex.contains(code)
+                                || entry.particles.iter().any(|p| p == part)
                         })
             });
             if !all {
@@ -756,4 +795,34 @@ pub fn save_filter(list: &FilterList, name: &str, rules: &[SearchRule]) -> Resul
     filter.set_name(name);
     list.add(Namespace::Person.name(), Arc::new(filter));
     list.save().map_err(SaveError::Io)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use saga_model::name::Name;
+    use saga_model::person::Person;
+    use saga_model::surname::Surname;
+
+    #[test]
+    fn a_family_nickname_and_a_connector_are_searched() {
+        let garcia = Surname {
+            surname: "Garcia".to_owned(),
+            connector: "y".to_owned(),
+            ..Surname::new()
+        };
+        let person = Person {
+            primary_name: Name {
+                famnick: "Les Roux".to_owned(),
+                surname_list: vec![garcia],
+                ..Name::new()
+            },
+            ..Person::new()
+        };
+        let names = names_of(&person);
+        assert_eq!(names.text, "Les Roux Garcia y ");
+        assert_eq!(names.particles, ["y"]);
+        assert!(names.sounds.contains(&soundex("roux")));
+        assert!(!names.sounds.contains(&soundex("y")));
+    }
 }

@@ -66,6 +66,15 @@ name = "Arc, Yves"
 prefix = "d'"
 id = "I0023"
 
+[[person]]
+name = "Arc, Marie-Jeanne"
+sex = "woman"
+id = "I0024"
+
+[[person]]
+name = "de La Motte, Yves"
+id = "I0025"
+
 [[search]]
 name = "A name, in any case"
 text = "LEFÈVRE"
@@ -99,7 +108,7 @@ finds = ["person Lefèvre, Marie-Anne", "event Birth: between 1878 and 1880"]
 [[search]]
 name = "The same without the hyphen"
 text = "marie anne"
-finds = ["person Lefèvre, Marie-Anne", "person Thibault, Anne Marie (nickname Nanon)", "event Birth: between 1878 and 1880"]
+finds = ["person Arc, Marie-Jeanne", "person Lefèvre, Marie-Anne", "person Thibault, Anne Marie (nickname Nanon)", "event Birth: between 1878 and 1880"]
 
 [[search]]
 name = "Another name of someone"
@@ -248,6 +257,11 @@ text = "de la tour"
 finds = ["person de La Tour, Jean Paul", "event Occupation: 1890 (Blacksmith)"]
 
 [[search]]
+name = "A surname with its particle and an apostrophe"
+text = "d'arc"
+finds = ["person d' Arc, Yves"]
+
+[[search]]
 name = "The words that describe an event, such as a trade"
 text = "blacksmith"
 finds = ["person de La Tour, Jean Paul [Occupation, 1890]", "event Occupation: 1890 (Blacksmith)"]
@@ -286,7 +300,7 @@ finds = []
 name = "Sounds like: each word of a first name"
 text = "jan"
 sounds_like = true
-finds = ["person Lefèvre, Jean", "person de La Tour, Jean Paul"]
+finds = ["person Arc, Marie-Jeanne", "person Lefèvre, Jean", "person de La Tour, Jean Paul"]
 
 [[search]]
 name = "Sounds like: each part of a name with a hyphen"
@@ -323,6 +337,12 @@ name = "Sounds like: a particle is not compared by its sound"
 text = "du"
 sounds_like = true
 finds = ["person Durand, Zoé", "family Lefèvre, Jean + Durand, Zoé", "event Birth: about 1855, Reims", "event Marriage: 4 June 1875, Reims"]
+
+[[search]]
+name = "Sounds like: the small words of a surname are not compared either"
+text = "léa"
+sounds_like = true
+finds = []
 
 [[search]]
 name = "Sounds like: the nickname"
@@ -457,12 +477,17 @@ finds = []
 [[list]]
 name = "The list of the people: nothing typed"
 text = ""
-finds = ["Arc, Yves", "Durand, Zoé", "Jeanson, Luc", "Le Goff, Yves", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie", "Thibault, Anne Marie", "Tour, Jean Paul"]
+finds = ["Arc, Marie-Jeanne", "Arc, Yves", "de La Motte, Yves", "Durand, Zoé", "Jeanson, Luc", "Le Goff, Yves", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie", "Thibault, Anne Marie", "Tour, Jean Paul"]
 
 [[list]]
 name = "The list of the people: a surname with its particle"
 text = "de la tour"
 finds = ["Tour, Jean Paul"]
+
+[[list]]
+name = "The list of the people: a particle with an apostrophe"
+text = "d'arc"
+finds = ["Arc, Yves"]
 
 [[list]]
 name = "The list of the people: the same surname without its particle"
