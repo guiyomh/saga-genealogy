@@ -1,7 +1,8 @@
 //! How far the records of a person have been found and kept: Saga's own (`port/notes.md`, "Records to find"; the user's design of 2026-12-28), Gramps has nothing like it.
 //!
-//! Three records are expected of a person: the birth or the baptism, each marriage, and the death or the burial unless they may be alive. Each reaches a [`Level`], and the tree keeps the one from which the user calls a record complete ([`wanted`]). The lights of the people ([`crate::sourcing`]), the score and the lists of what is left to do ([`score`]) all follow it, and [`search`] reads where the user has looked.
+//! Three records are expected of a person: the birth or the baptism, each marriage, and the death or the burial unless they may be alive. Each reaches a [`Level`], and the tree keeps the one from which the user calls a record complete ([`wanted`]). The lights of the people ([`crate::sourcing`]), the score and the lists of what is left to do ([`score`], [`list`]) all follow it, and [`search`] reads where the user has looked.
 
+pub mod list;
 pub mod score;
 pub mod search;
 

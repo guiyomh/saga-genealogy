@@ -4,6 +4,7 @@
 //!
 //! The tree is read from a copy in memory (`saga_usecases::tree::snapshot`), so it may be open in the application; the copy is made again when the file has changed. The living people and the private records are left out of it unless asked for ([`Shown`]), through the view the filtered exports write.
 
+mod todo;
 mod tools;
 mod write;
 
@@ -139,6 +140,7 @@ fn view(
     let mut give = |visible: &dyn ReadDb| {
         f(&tools::Tree {
             db: visible,
+            whole: db,
             paths: &paths,
             title: &title,
             shown,

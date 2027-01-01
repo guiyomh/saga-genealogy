@@ -6,17 +6,22 @@
 
 use std::path::{Path, PathBuf};
 
+use saga_calc::records::Act;
+use saga_calc::records::search::Look;
 use saga_db::DbGeneric;
 use saga_db::changes;
 use saga_db::dbconst::ObjKey;
 use saga_model::person::Person;
 use saga_net::assistant::{self as open_saga, Saved, Unreached};
-use saga_usecases::assistant::{self, Change, CitationEdit, EventEdit, FamilyEdit, Object};
+use saga_usecases::assistant::{
+    self, Change, CitationEdit, EventEdit, FamilyEdit, Object, TaskEdit,
+};
 use saga_usecases::edit::SaveError;
 use saga_usecases::person::{PersonEdit, VitalEdit};
 use saga_usecases::tree::{self, OpenError};
 use serde_json::{Map, Value, json};
 
+use super::todo::act_key;
 use super::tools::{Answer, Refusal, Tree, failure, text_of};
 use super::{Shown, view};
 
@@ -25,7 +30,7 @@ const SAVE: &str = "save_changes";
 const MOST_CHARACTERS: usize = 300;
 
 /// The tools that prepare a change, in the order of the list.
-const PREPARE: [&str; 14] = [
+const PREPARE: [&str; 17] = [
     "add_person",
     "edit_person",
     "add_family",
@@ -39,10 +44,13 @@ const PREPARE: [&str; 14] = [
     "edit_media",
     "save_transcription",
     "add_media",
+    "add_task",
+    "edit_task",
+    "note_search",
     "attach",
 ];
 
-const TITLES: [&str; 14] = [
+const TITLES: [&str; 17] = [
     "Add a person",
     "Edit a person",
     "Add a family",
@@ -56,6 +64,9 @@ const TITLES: [&str; 14] = [
     "Edit a media object",
     "Save a transcription",
     "Add a media file",
+    "Add a task",
+    "Edit a task",
+    "Note a search",
     "Attach",
 ];
 
@@ -170,12 +181,42 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             }),
             vec!["file", "to"],
         ),
+        "add_task" => (
+            json!({
+                "person": id("person it is about"),
+                "text": text("What is to be done, in the language of the user, on one line"),
+                "event": id("event it is about, one of the person or of their couple"),
+            }),
+            vec!["person", "text"],
+        ),
+        "edit_task" => (
+            json!({
+                "id": text("The ID of the task, such as N0012, from list_todo"),
+                "done": {"type": "boolean", "description": "true: the task is done, and kept among the notes; false: it is to be done again"},
+                "text": text("What is to be done, in place of what it says"),
+                "event": id("event it is about, in place of the one it has"),
+                "note": text("What was done about it; Saga adds the day"),
+            }),
+            vec!["id"],
+        ),
+        "note_search" => (
+            json!({
+                "person": id("person whose record it is"),
+                "record": {"type": "string", "enum": ACTS.map(act_key)},
+                "family": id("family, for a marriage, when the person has several"),
+                "note": text("Where it was looked for and what that gave: the register or site, the years, the result. Saga adds the day"),
+                "cannot_be_found": {"type": "boolean", "description": "true: the user gives up finding it, and it goes last in the list; false: it is to be found again"},
+            }),
+            vec!["person", "record"],
+        ),
         _ => (
             json!({"what": object(&["citation", "media"]), "to": object(&["person", "family", "event", "citation", "media"])}),
             vec!["what", "to"],
         ),
     }
 }
+
+const ACTS: [Act; 3] = [Act::Birth, Act::Marriage, Act::Death];
 
 /// The names of `Citation.confidence`, from 0.
 const CONFIDENCE: [&str; 5] = ["very_low", "low", "normal", "high", "very_high"];
@@ -215,6 +256,15 @@ fn description(name: &str) -> &'static str {
         "edit_media" => "Prepare a change of the title or the date of a media object.",
         "save_transcription" => {
             "Prepare the transcription of a record, one text for all its images, kept with its citation. Write [?] after each doubtful word: Saga shows these to the user one by one. The translation goes in its own field, never in the text."
+        }
+        "add_task" => {
+            "Prepare a task of the user about a person, kept in the “To do” list of Saga. Read list_todo first: they may have it already. A record to find is in the list by itself and needs no task."
+        }
+        "edit_task" => {
+            "Prepare a task as done or to be done again, or a change of what it says. What is not given stays. A record to find is not a task: it leaves the list once it has its source, with add_citation."
+        }
+        "note_search" => {
+            "Prepare a note of where a record still to be found was looked for, or say that it cannot be found. Write only what the user or you really looked at."
         }
         "add_media" => "Prepare an image or a document of this computer as a new media object.",
         _ => {
@@ -319,15 +369,20 @@ impl<'a> Writer<'a> {
     }
 
     fn prepare(&mut self, name: &str, arguments: &Value) -> Answer {
-        let change = parse(name, arguments)?;
+        let mut change = parse(name, arguments)?;
         let mut db = tree::rehearsal(self.path).map_err(|error| Refusal(error.message()))?;
         tree::apply_preferences(&mut db);
-        let seen = self.read(&db, |tree| look(tree, &db, &change))?;
+        let mut seen = self.read(&db, |tree| look(tree, &db, &change))?;
+        if let Change::NoteSearch { family, .. } = &mut change {
+            // The one marriage the assistant sees is told from those it does not.
+            *family = seen["before"]["family"].as_str().map(str::to_owned);
+            seen = self.read(&db, |tree| look(tree, &db, &change))?;
+        }
         let made = assistant::make(&mut db, &change).map_err(said)?;
         let is_new = change.target().is_none();
         let after = self.read(&db, |tree| {
             // Someone the assistant may not see any more, such as a person now taken as living.
-            Ok(tree.show(&made).ok())
+            Ok(state(tree, &change, &made).ok())
         })?;
         let title = PREPARE
             .iter()
@@ -591,7 +646,16 @@ fn look(tree: &Tree<'_>, db: &DbGeneric, change: &Change) -> Answer {
     let mut seen = json!({"target": null, "before": null});
     if let Some(target) = change.target() {
         seen["target"] = tree.name(&target)?;
-        seen["before"] = tree.show(&target)?;
+        seen["before"] = state(tree, change, &target)?;
+        if let Change::NoteSearch { act, family, .. } = change {
+            let name = seen["target"]["label"].as_str().unwrap_or_default();
+            let family = family.as_ref().map(|family| format!(" {family}"));
+            let record = act_key(*act);
+            seen["target"]["label"] = json!(format!(
+                "{name}, {record} record{}",
+                family.unwrap_or_default()
+            ));
+        }
     }
     let others: Result<Vec<Value>, Refusal> = change
         .others()
@@ -617,6 +681,19 @@ fn look(tree: &Tree<'_>, db: &DbGeneric, change: &Change) -> Answer {
         }
     }
     Ok(seen)
+}
+
+/// What the tree says of the object a change is about: of a record to find, where it was looked for.
+fn state(tree: &Tree<'_>, change: &Change, object: &Object) -> Answer {
+    match change {
+        Change::NoteSearch {
+            person,
+            act,
+            family,
+            ..
+        } => tree.searched(person, *act, family.as_deref()),
+        _ => tree.show(object),
+    }
 }
 
 fn without_id(value: &mut Value) {
@@ -863,6 +940,37 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
             title: given("title")?,
             to: object(&arguments["to"])?,
         },
+        "add_task" => Change::AddTask {
+            person: text_of(arguments, "person")?,
+            text: text_of(arguments, "text")?,
+            event: given("event")?,
+        },
+        "edit_task" => Change::EditTask {
+            task: id()?,
+            edit: TaskEdit {
+                text: given("text")?,
+                event: given("event")?,
+                done: yes(arguments, "done")?,
+                look: given("note")?.map(today),
+            },
+        },
+        "note_search" => {
+            let act = ACTS
+                .into_iter()
+                .find(|act| arguments["record"] == act_key(*act));
+            Change::NoteSearch {
+                person: text_of(arguments, "person")?,
+                act: act.ok_or_else(|| {
+                    Refusal(format!(
+                        "“record” is one of: {}.",
+                        ACTS.map(act_key).join(", ")
+                    ))
+                })?,
+                family: given("family")?,
+                look: given("note")?.map(today),
+                not_found: yes(arguments, "cannot_be_found")?,
+            }
+        }
         _ => Change::Attach {
             what: object(&arguments["what"])?,
             to: object(&arguments["to"])?,
@@ -888,6 +996,24 @@ fn text(arguments: &Value, key: &str) -> Result<Option<String>, Refusal> {
         Value::Null => Ok(None),
         Value::String(text) => Ok(Some(text.trim().to_owned())),
         _ => Err(Refusal(format!("“{key}” is a text."))),
+    }
+}
+
+fn yes(arguments: &Value, key: &str) -> Result<Option<bool>, Refusal> {
+    match &arguments[key] {
+        Value::Null => Ok(None),
+        value => value
+            .as_bool()
+            .map(Some)
+            .ok_or_else(|| Refusal(format!("“{key}” is true or false."))),
+    }
+}
+
+/// What was done or looked at today.
+fn today(text: String) -> Look {
+    Look {
+        date: saga_calc::alive::today_text(),
+        text,
     }
 }
 

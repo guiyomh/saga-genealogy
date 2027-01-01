@@ -43,16 +43,16 @@ Maquette : sans changement d'écran.
 
 ## Critères de réussite
 
-- [ ] Étant donné un arbre, quand l'assistant demande chaque liste, alors il reçoit les mêmes lignes que l'écran **À faire**, dans le même ordre, et le même score.
-- [ ] Étant donné une branche, une génération, ou les deux, quand il les demande, alors il ne reçoit que leurs lignes, et les totaux par branche et par génération sont ceux de l'écran.
-- [ ] Étant donné une longue liste, quand il lit les pages l'une après l'autre, alors chaque ligne vient une seule fois.
-- [ ] Étant donné une personne de départ vivante, quand il demande la liste, alors les numéros Sosa et le score sont ceux de l'écran, et aucun nom, date, lieu ou texte caché n'est dans la réponse.
-- [ ] Étant donné un acte dont la source est privée, quand il demande les actes à trouver, alors cet acte n'y est pas.
-- [ ] Étant donné une tâche ajoutée et acceptée, quand on ouvre **À faire**, alors elle y est comme si elle avait été écrite dans Saga.
-- [ ] Étant donné une tâche, quand l'assistant la coche et que la personne accepte, alors elle quitte la liste et reste dans les notes ; décochée, elle revient.
-- [ ] Étant donné un acte à trouver, quand l'assistant note une recherche ou **Introuvable**, alors les recherches déjà notées restent et l'écran montre le changement.
-- [ ] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison.
-- [ ] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors la tâche y apparaît et s'annule d'un coup.
+- [x] Étant donné un arbre, quand l'assistant demande chaque liste, alors il reçoit les mêmes lignes que l'écran **À faire**, dans le même ordre, et le même score.
+- [x] Étant donné une branche, une génération, ou les deux, quand il les demande, alors il ne reçoit que leurs lignes, et les totaux par branche et par génération sont ceux de l'écran.
+- [x] Étant donné une longue liste, quand il lit les pages l'une après l'autre, alors chaque ligne vient une seule fois.
+- [x] Étant donné une personne de départ vivante, quand il demande la liste, alors les numéros Sosa et le score sont ceux de l'écran, et aucun nom, date, lieu ou texte caché n'est dans la réponse.
+- [x] Étant donné un acte dont la source est privée, quand il demande les actes à trouver, alors cet acte n'y est pas.
+- [x] Étant donné une tâche ajoutée et acceptée, quand on ouvre **À faire**, alors elle y est comme si elle avait été écrite dans Saga.
+- [x] Étant donné une tâche, quand l'assistant la coche et que la personne accepte, alors elle quitte la liste et reste dans les notes ; décochée, elle revient.
+- [x] Étant donné un acte à trouver, quand l'assistant note une recherche ou **Introuvable**, alors les recherches déjà notées restent et l'écran montre le changement.
+- [x] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison.
+- [x] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors la tâche y apparaît et s'annule d'un coup.
 
 ## Hors sujet
 

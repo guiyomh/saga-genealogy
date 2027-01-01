@@ -11,7 +11,7 @@ use saga_usecases::records::Entry;
 use crate::i18n::tr;
 use crate::todo::model::Subject;
 use crate::ui::checkbox::checkbox;
-use crate::ui::date_input::{today, written_day};
+use crate::ui::date_input::written_day;
 use crate::ui::form::{button, chip, text_input, value};
 use crate::ui::text::text_action;
 use crate::ui::{colors, fonts, theme};
@@ -152,7 +152,7 @@ impl SearchDialog {
         let text = self.draft.read(cx).value().trim().to_owned();
         if !text.is_empty() {
             self.looks.push(Look {
-                date: today(),
+                date: saga_calc::alive::today_text(),
                 text,
             });
             self.set_draft("", window, cx);

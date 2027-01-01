@@ -36,7 +36,7 @@ use saga_usecases::person::search_people;
 use saga_usecases::transcription::{self, Holder};
 use serde_json::{Map, Value, json};
 
-use super::Shown;
+use super::{Shown, todo};
 
 /// The most items of a list in one answer, and how many unless asked.
 const MOST_ITEMS: usize = 200;
@@ -51,6 +51,8 @@ const JPEG_QUALITY: u8 = 85;
 /// What the tools read.
 pub(super) struct Tree<'a> {
     pub db: &'a dyn ReadDb,
+    /// The tree with what the assistant does not see, to count as the application does (`list_todo`): nothing read here is told.
+    pub whole: &'a dyn ReadDb,
     pub paths: &'a MediaPaths,
     pub title: &'a str,
     pub shown: Shown,
@@ -69,7 +71,7 @@ impl From<DbError> for Refusal {
 
 pub(super) type Answer = Result<Value, Refusal>;
 
-const NAMES: [&str; 12] = [
+const NAMES: [&str; 13] = [
     "tree_summary",
     "search_people",
     "get_person",
@@ -82,6 +84,7 @@ const NAMES: [&str; 12] = [
     "get_media",
     "search_places",
     "search_sources",
+    "list_todo",
 ];
 
 pub(super) fn exists(name: &str) -> bool {
@@ -214,6 +217,13 @@ pub(super) fn list() -> Vec<Value> {
             ),
             &[],
         ),
+        tool(
+            NAMES[12],
+            "List what is left to do",
+            todo::DESCRIPTION,
+            paged(todo::properties()),
+            &[],
+        ),
     ]
 }
 
@@ -238,6 +248,7 @@ pub(super) fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
         "get_media" => tree.media(arguments, &mut picture),
         "search_places" => tree.places(arguments),
         "search_sources" => tree.sources(arguments),
+        "list_todo" => tree.todo(arguments),
         _ => Err(Refusal(format!("Unknown tool: {name}"))),
     };
     match answer {
@@ -262,7 +273,7 @@ pub(super) fn text_of(arguments: &Value, key: &str) -> Result<String, Refusal> {
 }
 
 /// One of the values of `only`, `None` when it is not given.
-fn only<'a>(arguments: &'a Value, values: &[&str]) -> Result<Option<&'a str>, Refusal> {
+pub(super) fn only<'a>(arguments: &'a Value, values: &[&str]) -> Result<Option<&'a str>, Refusal> {
     match &arguments["only"] {
         Value::Null => Ok(None),
         value => value
@@ -274,7 +285,11 @@ fn only<'a>(arguments: &'a Value, values: &[&str]) -> Result<Option<&'a str>, Re
 }
 
 /// The items of one page of a list, with the count of all.
-fn page(items: &[Handle], arguments: &Value, mut item: impl FnMut(&Handle) -> Answer) -> Answer {
+pub(super) fn page<T>(
+    items: &[T],
+    arguments: &Value,
+    mut item: impl FnMut(&T) -> Answer,
+) -> Answer {
     let number = |key: &str| {
         arguments[key]
             .as_u64()
@@ -297,7 +312,7 @@ fn page(items: &[Handle], arguments: &Value, mut item: impl FnMut(&Handle) -> An
 }
 
 /// An object without its fields that say nothing: null, "" and [].
-fn object<const N: usize>(fields: [(&str, Value); N]) -> Value {
+pub(super) fn object<const N: usize>(fields: [(&str, Value); N]) -> Value {
     let says = |value: &Value| match value {
         Value::Null => false,
         Value::String(text) => !text.is_empty(),
@@ -312,7 +327,7 @@ fn object<const N: usize>(fields: [(&str, Value); N]) -> Value {
     )
 }
 
-fn id_of(id: Option<&String>) -> &str {
+pub(super) fn id_of(id: Option<&String>) -> &str {
     id.map(String::as_str).unwrap_or_default()
 }
 
@@ -366,7 +381,7 @@ impl Tree<'_> {
     }
 
     /// A person in short.
-    fn who(&self, person: &Person) -> Value {
+    pub(super) fn who(&self, person: &Person) -> Value {
         object([
             ("id", json!(id_of(person.saga_id.as_ref()))),
             ("name", json!(full_name(&person.primary_name))),
@@ -374,7 +389,7 @@ impl Tree<'_> {
         ])
     }
 
-    fn who_is(&self, handle: &str) -> Answer {
+    pub(super) fn who_is(&self, handle: &str) -> Answer {
         Ok(self.who(&self.db.get_person_from_handle(handle)?))
     }
 
@@ -549,7 +564,7 @@ impl Tree<'_> {
         ]))
     }
 
-    fn nothing(&self, what: &str, id: &str) -> Refusal {
+    pub(super) fn nothing(&self, what: &str, id: &str) -> Refusal {
         let mut message = format!("No {what} with the ID “{id}”.");
         if !(self.shown.living && self.shown.private) {
             message +=
@@ -743,6 +758,11 @@ impl Tree<'_> {
                 let media = db.get_media_from_handle(handle)?;
                 (media.saga_id, media.desc)
             }
+            "Note" => {
+                let note = db.get_note_from_handle(handle)?;
+                let (title, _) = saga_calc::records::search::parse(&note.get());
+                (note.saga_id, title)
+            }
             _ => (None, String::new()),
         };
         Ok(object([
@@ -900,6 +920,7 @@ impl Tree<'_> {
             ObjKey::Event => self.event(&arguments),
             ObjKey::Citation => self.citation(&arguments),
             ObjKey::Media => self.media(&arguments, &mut None),
+            ObjKey::Note => self.task(&what.id),
             _ => match self.db.get_source_from_saga_id(&what.id)? {
                 Some(source) => self.source(&source),
                 None => Err(self.nothing("source", &what.id)),
@@ -920,6 +941,7 @@ impl Tree<'_> {
                 "Citation",
                 db.get_citation_from_saga_id(id)?.map(|o| o.handle),
             ),
+            ObjKey::Note => ("Note", db.get_note_from_saga_id(id)?.map(|o| o.handle)),
             _ => ("Media", db.get_media_from_saga_id(id)?.map(|o| o.handle)),
         };
         match handle.flatten() {

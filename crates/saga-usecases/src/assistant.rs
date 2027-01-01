@@ -5,6 +5,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use saga_calc::records::Act;
+use saga_calc::records::list::events_of;
+use saga_calc::records::search::{self, Look, Owner};
 use saga_db::changes::{self, Refused, Watch};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::{DbError, DbGeneric, DbObject};
@@ -23,6 +26,7 @@ use saga_model::familyreltype::FamilyRelType;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::MediaRef;
+use saga_model::note::Note;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::sagatype::SagaType;
@@ -34,6 +38,7 @@ use crate::i18n::tr;
 use crate::labels::record_page;
 use crate::media::{MediaPaths, media_for_file};
 use crate::person::{self, PersonEdit};
+use crate::records::{self, Entry, NoSearch};
 use crate::transcription::{self, Holder};
 
 /// An object of the tree: its class and its ID.
@@ -82,6 +87,17 @@ pub struct FamilyEdit {
     pub mother: Option<String>,
     pub add_children: Vec<String>,
     pub relationship: Option<String>,
+}
+
+/// What to write in a task: `None` leaves it as it is.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct TaskEdit {
+    pub text: Option<String>,
+    /// The ID of an event of the person.
+    pub event: Option<String>,
+    pub done: Option<bool>,
+    /// What was done about it, added to what is noted.
+    pub look: Option<Look>,
 }
 
 /// One change of a tree.
@@ -152,6 +168,26 @@ pub enum Change {
         what: Object,
         to: Object,
     },
+    /// Something to do about a person, and the event it is about.
+    AddTask {
+        person: String,
+        text: String,
+        event: Option<String>,
+    },
+    /// A task, by the ID of its note.
+    EditTask {
+        task: String,
+        edit: TaskEdit,
+    },
+    /// Where the user looked for a record of a person that is still to be found.
+    NoteSearch {
+        person: String,
+        act: Act,
+        /// The family of a marriage; not needed when the person has one.
+        family: Option<String>,
+        look: Option<Look>,
+        not_found: Option<bool>,
+    },
 }
 
 impl Change {
@@ -167,6 +203,8 @@ impl Change {
             Change::EditMedia { media, .. } => Object::new(ObjKey::Media, media),
             Change::SaveTranscription { of, .. } => of.clone(),
             Change::Attach { to, .. } => to.clone(),
+            Change::EditTask { task, .. } => Object::new(ObjKey::Note, task),
+            Change::NoteSearch { person, .. } => Object::new(ObjKey::Person, person),
             _ => return None,
         })
     }
@@ -218,6 +256,19 @@ impl Change {
             }
             Change::AddMedia { to, .. } => vec![to.clone()],
             Change::Attach { what, .. } => vec![what.clone()],
+            Change::AddTask { person, event, .. } => {
+                let mut others = vec![Object::new(ObjKey::Person, person)];
+                others.extend(event.iter().map(|id| Object::new(ObjKey::Event, id)));
+                others
+            }
+            Change::EditTask { edit, .. } => {
+                let event = edit.event.iter();
+                event.map(|id| Object::new(ObjKey::Event, id)).collect()
+            }
+            Change::NoteSearch { family, .. } => {
+                let family = family.iter();
+                family.map(|id| Object::new(ObjKey::Family, id)).collect()
+            }
             Change::AddSource { .. }
             | Change::EditCitation { .. }
             | Change::EditMedia { .. }
@@ -607,7 +658,133 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             })?;
             done(to.class, to.id.clone())
         }
+        Change::AddTask {
+            person,
+            text,
+            event,
+        } => {
+            let owner = Owner::Person(handle_of::<Person>(db, person)?);
+            let entry = Entry {
+                act: None,
+                title: task_title(text)?,
+                looks: Vec::new(),
+                not_found: false,
+                event: task_event(db, &owner, event.as_deref())?,
+                done: false,
+                owner,
+            };
+            records::save_search(db, None, &entry)?;
+            let person: Person = find(db, person)?;
+            let note = person.note_list.last().cloned().unwrap_or_default();
+            let note = db.get_note_from_handle(&note)?;
+            done(ObjKey::Note, gid(&note))
+        }
+        Change::EditTask { task: id, edit } => {
+            let task = search::of_note(db, &handle_of::<Note>(db, id)?)
+                .ok_or_else(|| refused(format!("The note {id} is not a task.")))?;
+            if task.act.is_some() {
+                return Err(refused(format!(
+                    "{id} is about a record to find, not a task: it is over once the record has its source (add_citation). To say where it was looked for, use note_search."
+                )));
+            }
+            let mut entry = Entry::of(&task);
+            if let Some(text) = &edit.text {
+                entry.title = task_title(text)?;
+            }
+            if edit.event.is_some() {
+                entry.event = task_event(db, &task.owner, edit.event.as_deref())?;
+            }
+            entry.done = edit.done.unwrap_or(task.done);
+            entry.looks.extend(edit.look.clone());
+            records::save_search(db, Some(&task), &entry)?;
+            done(ObjKey::Note, id.clone())
+        }
+        Change::NoteSearch {
+            person: id,
+            act,
+            family,
+            look,
+            not_found,
+        } => {
+            let person: Person = find(db, id)?;
+            let family = match family {
+                Some(family) => Some(handle_of::<Family>(db, family)?),
+                None => None,
+            };
+            let record = records::to_find(db, &person, *act, family.as_deref())
+                .map_err(|why| refused(no_search(&why).to_owned()))?;
+            let mut entry = match &record.search {
+                Some(known) => Entry::of(known),
+                None => Entry {
+                    owner: match record.family {
+                        Some(family) => Owner::Family(family),
+                        None => Owner::Person(person.handle.unwrap_or_default()),
+                    },
+                    act: Some(*act),
+                    title: String::new(),
+                    looks: Vec::new(),
+                    not_found: false,
+                    event: None,
+                    done: false,
+                },
+            };
+            entry.looks.extend(look.clone());
+            entry.not_found = not_found.unwrap_or(entry.not_found);
+            records::save_search(db, record.search.as_ref(), &entry)?;
+            done(ObjKey::Person, id.clone())
+        }
     }
+}
+
+/// Why a search is refused, without what the assistant may not see: a source can be private.
+pub fn no_search(why: &NoSearch) -> &'static str {
+    match why {
+        NoSearch::NotExpected => {
+            "This record is not expected of this person: they may be alive, or the tree has no such marriage."
+        }
+        NoSearch::Which(_) => "This person has several marriages: give “family”.",
+        NoSearch::Found(_) => {
+            "This record has its source already: there is nothing to look for any more."
+        }
+    }
+}
+
+/// The words of a task. Those that name a record would be read as a search for it.
+fn task_title(text: &str) -> Result<String, SaveError> {
+    let acts = [Act::Birth, Act::Marriage, Act::Death];
+    let title = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    if acts.iter().any(|act| search::title_word(*act).is(&title)) {
+        return Err(refused(format!(
+            "“{title}” is the name of a record: Saga follows it without a task. Say what is to be done, or use note_search to say where it was looked for."
+        )));
+    }
+    Ok(title)
+}
+
+/// The event of a task, which is one of its person or of their couples.
+fn task_event(
+    db: &DbGeneric,
+    owner: &Owner,
+    event: Option<&str>,
+) -> Result<Option<Handle>, SaveError> {
+    let Some(id) = event else { return Ok(None) };
+    let event = handle_of::<Event>(db, id)?;
+    let people = match owner {
+        Owner::Person(person) => vec![person.clone()],
+        Owner::Family(family) => {
+            let family = db.get_family_from_handle(family)?;
+            let couple = [family.father_handle, family.mother_handle];
+            couple.into_iter().flatten().collect()
+        }
+    };
+    for person in people {
+        if events_of(db, &db.get_person_from_handle(&person)?).contains(&event) {
+            return Ok(Some(event));
+        }
+    }
+    Err(refused(format!(
+        "The event {id} is not one of this person, nor of their couple."
+    )))
 }
 
 /// Keeps what is changed.

@@ -19,7 +19,7 @@ use crate::failure::Failure;
 use crate::i18n::tr;
 use crate::preferences::components::form::hint;
 use crate::search::web_search_reminder::Reminder;
-use crate::ui::date_input::{today, written_day};
+use crate::ui::date_input::written_day;
 use crate::ui::form::{button, chip, label, link, text_input, value};
 use crate::ui::{fonts, theme};
 
@@ -217,7 +217,7 @@ impl WebSearch {
         cx.open_url(url);
         if let Ok(store) = &mut self.store {
             self.error = store
-                .set_opened(&self.person, site, &today())
+                .set_opened(&self.person, site, &saga_calc::alive::today_text())
                 .err()
                 .map(Failure::from);
         }

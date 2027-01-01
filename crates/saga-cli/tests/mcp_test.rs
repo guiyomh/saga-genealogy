@@ -243,7 +243,7 @@ fn every_tool_is_there_and_only_reads() {
         &[json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"})],
     );
     let tools = list[0]["result"]["tools"].as_array().unwrap().clone();
-    assert_eq!(tools.len(), 12);
+    assert_eq!(tools.len(), 13);
     let first = |tool: &str| {
         let list = s.ask(ALL, tool, json!({"limit": 1}));
         list["items"][0]["id"].clone()
@@ -615,11 +615,11 @@ fn the_tools_that_write_are_asked_for() {
     let s = Session::new("asked");
     let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
     let answers = s.talk(ALL, &[list.clone(), call("add_person", json!({}))]);
-    assert_eq!(len(&answers[0]["result"]["tools"]), 12);
+    assert_eq!(len(&answers[0]["result"]["tools"]), 13);
     assert_eq!(answers[1]["error"]["code"], json!(-32602));
     let answers = s.talk_as(ALL, true, &[list]);
     let tools = answers[0]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 27);
+    assert_eq!(tools.len(), 31);
     let writing: Vec<&Value> = tools
         .iter()
         .filter(|tool| tool["annotations"]["readOnlyHint"] != json!(true))

@@ -143,18 +143,7 @@ pub fn month_names(calendar: Calendar) -> Vec<String> {
     names
 }
 
-/// Today, as Saga keeps a day: "2026-12-27".
-pub fn today() -> String {
-    let today = saga_calc::alive::today();
-    format!(
-        "{:04}-{:02}-{:02}",
-        today.get_year(),
-        today.get_month(),
-        today.get_day()
-    )
-}
-
-/// A day kept so, in words: "27 December 2026".
+/// A day as Saga keeps it (`saga_calc::alive::today_text`), in words: "27 December 2026".
 pub fn written_day(day: &str) -> Option<String> {
     let mut numbers = day.split('-').map(|part| part.parse::<i64>().ok());
     let mut date = Date::new();

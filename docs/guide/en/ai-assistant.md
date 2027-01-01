@@ -12,6 +12,8 @@ This is optional: unless you set it up, Saga sends nothing to an assistant.
 
 - **Search**: people, families, events, records and media. For example, the records that have no number.
 - **Read the image of a record** kept in your tree, and tell you what it finds there.
+- **Read your [To do](records-and-media.md#keep-track-of-the-records-to-find) list**: the records to find or to finish, your tasks and the score, for the whole tree, a branch, a generation or a person.
+- **Keep that list**: add a task, tick it **Done**, note where you looked for a record or that it is **Not found**.
 - **Add and correct**: people, families, events, sources, citations, media, transcriptions and their translations.
 
 It cannot delete, merge, replace a parent or create a place. You do that in Saga.
@@ -20,7 +22,7 @@ It cannot delete, merge, replace a parent or create a place. You do that in Saga
 
 Your tree stays on your computer, but **what the assistant reads to answer you, images included, is sent to the company that runs it**: Anthropic for Claude, Google for Antigravity, OpenAI for Codex. Read their terms before you start. With LM Studio, the model works on your computer, and what it reads of your tree is sent to no company.
 
-Living people and private records are hidden from it. Take care: the name of a living person written in a text, such as an ancestor's note or the title of an image, or visible in an image, is not.
+Living people and private records are hidden from it. In the **To do** list, it only learns how many lines are about them; the score is the one on your screen. Take care: the name of a living person written in a text, such as an ancestor's note or the title of an image, or visible in an image, is not.
 
 ## What you need
 
@@ -87,10 +89,18 @@ Type `claude` in the Terminal, then write as you would to a person:
 - "In Saga, which birth records have no number?"
 - "Read the image of Jeanne Moreau's birth record and propose its number."
 - "Add the occupation this record gives."
+- "What is left to do in the Moreau branch?"
+- "Which records do I still need for my great-grandparents?"
+- "Add a task to Henri Moreau: ask for his military record."
+- "I looked for his death in Laon from 1900 to 1910 and found nothing: note it."
 - "Add the link of the record to the citation of the 1872 census:" followed by the address of the archive's page.
 - "Which children of this family have no baptism record?"
 
 The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all, except `save_changes`, the one that saves.
+
+A record to find is not ticked **Done**: it leaves the list once it has its source. Give the assistant the source you found, and it prepares the citation.
+
+> The **To do** list comes with the next version.
 
 **Check what it reads.** An assistant is sometimes wrong with confidence, above all about names, dates and old handwriting. Compare with the image before you accept.
 

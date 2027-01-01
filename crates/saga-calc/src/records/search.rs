@@ -178,6 +178,17 @@ pub fn of_person(db: &dyn ReadDb, person: &Person) -> Vec<Search> {
     found
 }
 
+/// What a To Do note says, with the person or the family it is on; `None` for another note, and for one that is on neither.
+pub fn of_note(db: &dyn ReadDb, note: &Handle) -> Option<Search> {
+    db.find_backlink_handles(note, Some(&["Person", "Family"]))
+        .into_iter()
+        .map(|(class, owner)| match class.as_str() {
+            "Person" => Owner::Person(owner),
+            _ => Owner::Family(owner),
+        })
+        .find_map(|owner| read(db, &owner, note))
+}
+
 /// The search about a record, among those of its person.
 pub fn about<'a>(searches: &'a [Search], act: Act, family: Option<&str>) -> Option<&'a Search> {
     searches.iter().find(|search| {
