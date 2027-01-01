@@ -17,20 +17,20 @@ use saga_model::citation::Citation;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::get_date;
 use saga_model::mediabase::MediaBase;
-use saga_model::mediaref::{MediaRef, Rect};
+use saga_model::mediaref::Rect;
 use saga_model::notebase::NoteBase;
 use saga_usecases::labels::record_title;
-use saga_usecases::media::{MediaPaths, rest_of_record, valid_rectangle};
+use saga_usecases::media::{MediaPaths, rest_of_record};
+use saga_usecases::record_frame::{ImageFrames, PersonFrame, RecordFrame, frame_on, people_on};
 use saga_usecases::transcription::{
     Holder, Known, Text, known_of_citation, records_on, text, text_in,
 };
-use saga_usecases::union_record::spouse_on_record;
 
 use crate::i18n::tr;
 use crate::media::imageutil;
 use crate::media::record_image::{image_name, images};
 use crate::media::thumbnails::{SIZE_NORMAL, SIZE_SHEET, Thumbnails};
-use crate::person::card::{PersonCard, card, card_of};
+use crate::person::card::{PersonCard, card_of};
 use crate::records::lines::{CitationLine, MediaLine, citations, is_image};
 use crate::records::list::model::{DetailLine, RecordLink};
 use crate::records::list::texts::object_line;
@@ -114,7 +114,7 @@ pub struct DocPerson {
     /// The index of the reference in the person's media list.
     pub ref_index: usize,
     pub rect: Option<Rect>,
-    /// On the record of their union, the spouse the region stands for too (`share_frames`).
+    /// On the record of their union, the spouse the region stands for too (`saga_usecases::record_frame`).
     pub spouse: Option<PersonCard>,
 }
 
@@ -133,24 +133,6 @@ impl DocPerson {
             None => self.person.name.clone(),
         }
     }
-}
-
-/// The frame drawn for one spouse on the record of their union stands for the other too, unless they have their own (`saga_usecases::union_record`): one line for both. Nothing is written in the tree.
-fn share_frames(db: &DbGeneric, media: &str, people: &mut Vec<DocPerson>) {
-    let mut shared: Vec<Handle> = Vec::new();
-    for i in 0..people.len() {
-        if people[i].rect.is_none() {
-            continue;
-        }
-        let spouse = spouse_on_record(db, media, &people[i].person.handle).filter(|spouse| {
-            !people
-                .iter()
-                .any(|p| p.rect.is_some() && p.person.handle == *spouse)
-        });
-        people[i].spouse = card_of(db, spouse.as_ref());
-        shared.extend(spouse);
-    }
-    people.retain(|p| !shared.contains(&p.person.handle));
 }
 
 /// A citation of the document: its line, and what it proves, the events, people and families that use it.
@@ -251,13 +233,6 @@ fn pages(db: &DbGeneric, citation: &Citation, people: &[Handle]) -> Vec<RecordPa
         .collect()
 }
 
-/// The frame of the first reference to a media.
-fn frame_on(references: &[MediaRef], media: &str) -> Option<Rect> {
-    let mut references = references.iter();
-    let first = references.find(|r| r.r#ref.as_deref() == Some(media))?;
-    valid_rectangle(first.get_rectangle())
-}
-
 fn record(db: &DbGeneric, handle: &str, media: &str) -> Option<DocRecord> {
     let citation = db.get_citation_from_handle(handle).ok()?;
     let subjects = subjects(db, handle);
@@ -333,45 +308,46 @@ impl Document {
         citations.filter_map(|(i, c)| Some((i, c, c.record.as_ref()?)))
     }
 
-    /// Whose frame is the one of the record at `citation`: the place in [`Document::people`]. The citation says it (`saga_usecases::media::save_region`); without that, it is one of the frames of its people that no record has, someone named by two such records having a frame for each, in the order of the records.
-    pub fn frame_of(&self, citation: usize) -> Option<usize> {
-        let record = self.citations.get(citation)?.record.as_ref()?;
-        let of = |record: &DocRecord| {
-            let frame = record.frame?;
-            self.people.iter().position(|p| {
-                p.rect == Some(frame) && p.cards().any(|c| record.people.contains(&c.handle))
-            })
+    /// The frames of the image, for the rules the AI assistant follows too (`saga_usecases::record_frame`), and the place there of the record at `citation`.
+    fn drawn(&self, citation: usize) -> Option<(ImageFrames, usize)> {
+        let asked = self.citations.get(citation)?;
+        asked.record.as_ref()?;
+        let people = self.people.iter().map(|p| PersonFrame {
+            person: p.person.handle.clone(),
+            ref_index: p.ref_index,
+            rect: p.rect,
+            spouse: p.spouse.as_ref().map(|s| s.handle.clone()),
+        });
+        let records = self.records().map(|(_, c, record)| RecordFrame {
+            citation: c.handle.clone(),
+            people: record.people.clone(),
+            frame: record.frame,
+            rest: record.rest.clone(),
+        });
+        let frames = ImageFrames {
+            people: people.collect(),
+            records: records.collect(),
         };
-        if let Some(own) = of(record) {
-            return Some(own);
-        }
-        let taken: Vec<usize> = self.records().filter_map(|(_, _, r)| of(r)).collect();
-        record.people.iter().find_map(|person| {
-            let rank = self
-                .records()
-                .take_while(|(i, _, _)| *i < citation)
-                .filter(|(_, _, r)| r.people.contains(person) && of(r).is_none())
-                .count();
-            let framed = self.people.iter().enumerate().filter(|(i, p)| {
-                p.rect.is_some()
-                    && !taken.contains(i)
-                    && p.cards().any(|card| card.handle == *person)
-            });
-            framed.map(|(i, _)| i).nth(rank)
-        })
+        let at = frames.place_of(&asked.handle)?;
+        Some((frames, at))
+    }
+
+    /// Whose frame is the one of the record at `citation`: the place in [`Document::people`].
+    pub fn frame_of(&self, citation: usize) -> Option<usize> {
+        let (frames, at) = self.drawn(citation)?;
+        frames.frame_of(at)
     }
 
     /// The first frame of the record at `citation` on this image: that of its person, else that of the record itself.
     fn first_frame(&self, citation: usize) -> Option<Rect> {
-        let own = self.frame_of(citation).and_then(|i| self.people[i].rect);
-        own.or(self.citations.get(citation)?.record.as_ref()?.frame)
+        let (frames, at) = self.drawn(citation)?;
+        frames.first_frame(at)
     }
 
     /// The frames of the record at `citation` on this image, in the order they are read.
     pub fn frames_of(&self, citation: usize) -> Vec<Rect> {
-        let record = self.citations.get(citation).and_then(|c| c.record.as_ref());
-        let rest = record.into_iter().flat_map(|r| r.rest.iter().copied());
-        self.first_frame(citation).into_iter().chain(rest).collect()
+        let drawn = self.drawn(citation);
+        drawn.map_or_else(Vec::new, |(frames, at)| frames.frames_of(at))
     }
 
     /// The place among the frames of the rest of a record (`saga_usecases::media::frame_rest`) of its frame at `part` on this image; `None` for the first one, which its person has too.
@@ -471,19 +447,8 @@ impl Document {
 
     /// Whom a new frame for the record at `citation` is for: a person of the record, on their reference to the image that has no frame, when there is one.
     pub fn frame_target(&self, citation: usize) -> Option<(Handle, Option<usize>)> {
-        if let Some(i) = self.frame_of(citation) {
-            let person = &self.people[i];
-            return Some((person.person.handle.clone(), Some(person.ref_index)));
-        }
-        let record = self.citations.get(citation)?.record.as_ref()?;
-        let free = self
-            .people
-            .iter()
-            .find(|p| p.rect.is_none() && record.people.contains(&p.person.handle));
-        match free {
-            Some(p) => Some((p.person.handle.clone(), Some(p.ref_index))),
-            None => Some((record.people.first()?.clone(), None)),
-        }
+        let (frames, at) = self.drawn(citation)?;
+        frames.target(at)
     }
 
     /// The document of a media object, or `None` when the tree has no such media.
@@ -500,7 +465,6 @@ impl Document {
             Ok(_) if paths.shared() => FileState::Absent,
             Ok(full_path) => FileState::Missing { full_path },
         };
-        let mut people = Vec::new();
         let mut citation_handles: Vec<Handle> = media.get_citation_list().clone();
         let mut image_of: Vec<Handle> = Vec::new();
         let mut used_by = Vec::new();
@@ -509,8 +473,7 @@ impl Document {
                 let Ok(person) = db.get_person_from_handle(&owner) else {
                     continue;
                 };
-                let person_card = card(db, &person);
-                for (ref_index, media_ref) in person.get_media_list().iter().enumerate() {
+                for media_ref in person.get_media_list() {
                     if media_ref.r#ref.as_deref() != Some(handle) {
                         continue;
                     }
@@ -519,12 +482,6 @@ impl Document {
                             citation_handles.push(c.clone());
                         }
                     }
-                    people.push(DocPerson {
-                        person: person_card.clone(),
-                        ref_index,
-                        rect: valid_rectangle(media_ref.get_rectangle()),
-                        spouse: None,
-                    });
                 }
             } else if class == "Citation" {
                 if !image_of.contains(&owner) {
@@ -534,7 +491,17 @@ impl Document {
                 used_by.push(object_line(db, &class, &owner));
             }
         }
-        share_frames(db, handle, &mut people);
+        let people = people_on(db, handle)
+            .into_iter()
+            .filter_map(|p| {
+                Some(DocPerson {
+                    person: card_of(db, Some(&p.person))?,
+                    ref_index: p.ref_index,
+                    rect: p.rect,
+                    spouse: card_of(db, p.spouse.as_ref()),
+                })
+            })
+            .collect();
         for handle in &image_of {
             if !citation_handles.contains(handle) {
                 citation_handles.push(handle.clone());

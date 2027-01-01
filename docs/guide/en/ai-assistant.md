@@ -13,6 +13,7 @@ This is optional: unless you set it up, Saga sends nothing to an assistant.
 - **Search**: people, families, events, records and media. For example, the records that have no number.
 - **Read the image of a record** kept in your tree, and tell you what it finds there.
 - **Add and correct**: people, families, events, sources, citations, media, transcriptions and their translations.
+- **Frame a record** on its image, to show where it is among the others. It can also correct a frame, but not take it away. This comes with the next version.
 
 It cannot delete, merge, replace a parent or create a place. You do that in Saga.
 
@@ -87,12 +88,13 @@ Type `claude` in the Terminal, then write as you would to a person:
 - "In Saga, which birth records have no number?"
 - "Read the image of Jeanne Moreau's birth record and propose its number."
 - "Add the occupation this record gives."
+- "Frame this record on its image."
 - "Add the link of the record to the citation of the 1872 census:" followed by the address of the archive's page.
 - "Which children of this family have no baptism record?"
 
 The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all, except `save_changes`, the one that saves.
 
-**Check what it reads.** An assistant is sometimes wrong with confidence, above all about names, dates and old handwriting. Compare with the image before you accept.
+**Check what it reads.** An assistant is sometimes wrong with confidence, above all about names, dates and old handwriting. Compare with the image before you accept. A frame can be misplaced too: look at it in Saga once it is saved. You can undo it, or draw it again yourself.
 
 ## Accept a change
 

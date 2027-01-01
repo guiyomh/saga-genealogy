@@ -405,3 +405,120 @@ fn a_record_over_two_pages_of_an_image() {
     media::take_off_citation(&mut db, &citation, &image).unwrap();
     assert!(frames(&db).is_empty());
 }
+
+/// The frames of a record written at once, as an AI assistant does, give the tree the window gives by drawing them one by one; one undo takes them all back.
+#[test]
+fn frames_saved_at_once_are_those_drawn_one_by_one() {
+    use saga_model::citation::Citation;
+    use saga_usecases::record_frame::{frame_alone, save_frames};
+    let prepared = || {
+        let mut db = example_db();
+        let image = db.iter_media().next().unwrap().unwrap().handle.unwrap();
+        let mut media_ref = saga_model::mediaref::MediaRef::new();
+        media_ref.r#ref = Some(image.clone());
+        let mut citation = Citation {
+            handle: Some("RECORD".into()),
+            media_list: vec![media_ref],
+            ..Default::default()
+        };
+        let mut person = db
+            .iter_people()
+            .map(Result::unwrap)
+            .find(|p| p.media_list.is_empty())
+            .unwrap();
+        person.citation_list.push("RECORD".into());
+        db.with_txn("test", |db, trans| {
+            db.commit_citation(&mut citation, trans, None);
+            db.commit_person(&mut person, trans, None);
+            Ok::<(), saga_db::DbError>(())
+        })
+        .unwrap();
+        (db, image, person.handle.unwrap())
+    };
+    let lists = |db: &DbGeneric, person: &str| {
+        let person = db.get_person_from_handle(person).unwrap();
+        let citation = db.get_citation_from_handle("RECORD").unwrap();
+        (person.media_list, citation.media_list)
+    };
+    let (start, end) = ([0, 65, 50, 100], [50, 0, 100, 30]);
+    let (mut drawn, image, person) = prepared();
+    media::save_region(
+        &mut drawn,
+        &person,
+        &image,
+        None,
+        Some(start),
+        Some("RECORD"),
+    )
+    .unwrap();
+    media::frame_rest(&mut drawn, "RECORD", &image, None, Some(end)).unwrap();
+
+    let (mut db, ..) = prepared();
+    let before = lists(&db, &person);
+    save_frames(&mut db, "RECORD", &image, &[start, end]).unwrap();
+    assert_eq!(lists(&db, &person), lists(&drawn, &person));
+    assert_eq!(db.undo().ok(), Some(true));
+    assert_eq!(lists(&db, &person), before);
+
+    // Fewer frames would take one away; the whole image is no frame; the record is on no other image.
+    save_frames(&mut db, "RECORD", &image, &[start, end]).unwrap();
+    let whole = [0, 0, 100, 100];
+    let nothing = [
+        save_frames(&mut db, "RECORD", &image, &[start]),
+        save_frames(&mut db, "RECORD", &image, &[start, whole]),
+        save_frames(&mut db, "RECORD", "other", &[start]),
+    ];
+    assert!(nothing.into_iter().all(|saved| saved.unwrap().is_none()));
+
+    // Without its first frame, taken away in the window, the next one is drawn again where it is.
+    media::save_region(&mut db, &person, &image, Some(0), None, Some("RECORD")).unwrap();
+    save_frames(&mut db, "RECORD", &image, &[start]).unwrap();
+    let (_, citation) = lists(&db, &person);
+    let rects: Vec<_> = citation.iter().map(|r| r.rect).collect();
+    assert_eq!(rects, [None, Some(start)]);
+
+    // A record that names nobody has its frame on its citation alone, drawn again or taken away in the window.
+    let mut nobody = db.get_person_from_handle(&person).unwrap();
+    nobody.citation_list.retain(|c| c != "RECORD");
+    saga_usecases::edit::save_person(&mut db, &mut nobody).unwrap();
+    let people = lists(&db, &person).0;
+    for rect in [Some(end), None] {
+        frame_alone(&mut db, "RECORD", &image, rect).unwrap();
+        let (of_person, citation) = lists(&db, &person);
+        let rects: Vec<_> = citation.iter().map(|r| r.rect).collect();
+        assert_eq!(rects, [rect, Some(start)]);
+        assert_eq!(of_person, people);
+    }
+
+    // Another citation of the same record had the same frame: it follows.
+    frame_alone(&mut db, "RECORD", &image, Some(end)).unwrap();
+    let mut other = db.get_citation_from_handle("RECORD").unwrap();
+    other.handle = Some("OTHER".into());
+    other.saga_id = Some("OTHER".into());
+    other.media_list.truncate(1);
+    db.with_txn("test", |db, trans| {
+        db.commit_citation(&mut other, trans, None);
+        Ok::<(), saga_db::DbError>(())
+    })
+    .unwrap();
+    let first = |db: &DbGeneric, id: &str| {
+        let citation = db.get_citation_from_handle(id).unwrap();
+        citation.media_list[0].rect
+    };
+    frame_alone(&mut db, "RECORD", &image, Some([1, 2, 30, 40])).unwrap();
+    assert_eq!(first(&db, "OTHER"), Some([1, 2, 30, 40]));
+    save_frames(&mut db, "OTHER", &image, &[start]).unwrap();
+    assert_eq!(first(&db, "RECORD"), Some(start));
+    assert_eq!(lists(&db, &person).0, people);
+
+    // The other citation names someone, who has that frame too: they follow, when it is drawn again and when it is taken away.
+    let mut named = db.get_person_from_handle(&person).unwrap();
+    named.citation_list.push("OTHER".into());
+    named.media_list[0].set_rectangle(Some(start));
+    saga_usecases::edit::save_person(&mut db, &mut named).unwrap();
+    for rect in [Some(end), None] {
+        frame_alone(&mut db, "RECORD", &image, rect).unwrap();
+        assert_eq!(first(&db, "OTHER"), rect);
+        assert_eq!(lists(&db, &person).0[0].rect, rect);
+    }
+}

@@ -17,7 +17,8 @@ use saga_usecases::person::{PersonEdit, VitalEdit};
 use saga_usecases::tree::{self, OpenError};
 use serde_json::{Map, Value, json};
 
-use super::tools::{Answer, Refusal, Tree, failure, text_of};
+use super::frame::{self, FRAME};
+use super::tools::{Answer, Refusal, Tree, failure, success, text_of};
 use super::{Shown, view};
 
 const SAVE: &str = "save_changes";
@@ -25,7 +26,7 @@ const SAVE: &str = "save_changes";
 const MOST_CHARACTERS: usize = 300;
 
 /// The tools that prepare a change, in the order of the list.
-const PREPARE: [&str; 14] = [
+const PREPARE: [&str; 15] = [
     "add_person",
     "edit_person",
     "add_family",
@@ -38,11 +39,12 @@ const PREPARE: [&str; 14] = [
     "edit_citation",
     "edit_media",
     "save_transcription",
+    FRAME,
     "add_media",
     "attach",
 ];
 
-const TITLES: [&str; 14] = [
+const TITLES: [&str; 15] = [
     "Add a person",
     "Edit a person",
     "Add a family",
@@ -55,6 +57,7 @@ const TITLES: [&str; 14] = [
     "Edit a citation",
     "Edit a media object",
     "Save a transcription",
+    "Frame a record",
     "Add a media file",
     "Attach",
 ];
@@ -162,6 +165,19 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             }),
             vec!["text"],
         ),
+        FRAME => (
+            json!({
+                "citation": id("citation of the record"),
+                "media": id("image; needed when the record has several"),
+                "regions": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {"type": "array", "items": {"type": "number", "minimum": 0, "maximum": 100}, "minItems": 4, "maxItems": 4},
+                    "description": "Where the record is, as [left, top, right, bottom] in percent of the whole image, as in get_media. One region, or several in the order they are read when the record goes on over the page of the same image. They take the place of the frames it has there",
+                },
+            }),
+            vec!["citation", "regions"],
+        ),
         "add_media" => (
             json!({
                 "file": text("The whole path of the file on this computer; it stays where it is"),
@@ -215,6 +231,9 @@ fn description(name: &str) -> &'static str {
         "edit_media" => "Prepare a change of the title or the date of a media object.",
         "save_transcription" => {
             "Prepare the transcription of a record, one text for all its images, kept with its citation. Write [?] after each doubtful word: Saga shows these to the user one by one. The translation goes in its own field, never in the text."
+        }
+        FRAME => {
+            "Prepare the frame of a record on its image, which shows where it is among the others. Find it with get_media: the whole image first, then the region. The answer has the image with the frame drawn on it: look at it, and prepare it again if the frame cuts the record, its margin or its signatures, or takes in another one. Show the user only a frame you have checked."
         }
         "add_media" => "Prepare an image or a document of this computer as a new media object.",
         _ => {
@@ -292,15 +311,14 @@ impl<'a> Writer<'a> {
 
     /// The result of `tools/call`.
     pub(super) fn call(&mut self, name: &str, arguments: &Value) -> Value {
+        let mut picture = None;
         let answer = if name == SAVE {
             self.save(arguments)
         } else {
-            self.prepare(name, arguments)
+            self.prepare(name, arguments, &mut picture)
         };
         match answer {
-            Ok(value) => {
-                json!({"content": [{"type": "text", "text": value.to_string()}], "isError": false})
-            }
+            Ok(value) => success(&value, picture),
             Err(Refusal(message)) => failure(&message),
         }
     }
@@ -318,10 +336,21 @@ impl<'a> Writer<'a> {
         answer.unwrap_or_else(|| Err(Refusal("The tree was not read.".to_owned())))
     }
 
-    fn prepare(&mut self, name: &str, arguments: &Value) -> Answer {
-        let change = parse(name, arguments)?;
-        let mut db = tree::rehearsal(self.path).map_err(|error| Refusal(error.message()))?;
-        tree::apply_preferences(&mut db);
+    fn prepare(&mut self, name: &str, arguments: &Value, picture: &mut Option<String>) -> Answer {
+        let open = || -> Result<DbGeneric, Refusal> {
+            let mut db = tree::rehearsal(self.path).map_err(|error| Refusal(error.message()))?;
+            tree::apply_preferences(&mut db);
+            Ok(db)
+        };
+        let (change, mut db) = if name == FRAME {
+            given(name, arguments)?;
+            let db = open()?;
+            let (change, drawn) = self.read(&db, |tree| frame::parse(tree, &db, arguments))?;
+            *picture = Some(drawn);
+            (change, db)
+        } else {
+            (parse(name, arguments)?, open()?)
+        };
         let seen = self.read(&db, |tree| look(tree, &db, &change))?;
         let made = assistant::make(&mut db, &change).map_err(said)?;
         let is_new = change.target().is_none();
@@ -350,7 +379,10 @@ impl<'a> Writer<'a> {
                 }
                 differences("", &Value::Null, &after, &mut lines);
             }
-            Some(after) => differences("", before, after, &mut lines),
+            Some(after) => match &change {
+                Change::FrameRecord { media, .. } => lines = frame::lines(media, &seen, after),
+                _ => differences("", before, after, &mut lines),
+            },
             None => {}
         }
         if after.is_some() && lines.is_empty() {
@@ -578,7 +610,7 @@ fn not_all_saved(number: usize, why: &str, saved: Vec<Value>) -> String {
     )
 }
 
-fn said(error: SaveError) -> Refusal {
+pub(super) fn said(error: SaveError) -> Refusal {
     Refusal(match error {
         SaveError::Dialog { title, text } if text.is_empty() => title,
         SaveError::Dialog { title, text } => format!("{title} {text}"),
@@ -598,7 +630,17 @@ fn look(tree: &Tree<'_>, db: &DbGeneric, change: &Change) -> Answer {
         .iter()
         .map(|object| tree.name(object))
         .collect();
-    seen["others"] = Value::Array(others?);
+    let mut others = others?;
+    if let Change::FrameRecord {
+        citation, media, ..
+    } = change
+    {
+        others.extend(frame::others(tree, db, citation, media)?);
+        // The frame was looked at on this file: not for the assistant, who is not told where it is.
+        let image = db.get_media_from_saga_id(media)?.unwrap_or_default();
+        seen["image"] = json!([image.path, image.checksum]);
+    }
+    seen["others"] = Value::Array(others);
     if let Change::EditPerson { person, edit } = change {
         // A birth or a death that is private would be changed unseen.
         let person = db.get_from_saga_id::<Person>(person)?.unwrap_or_default();
@@ -718,13 +760,19 @@ fn differences(name: &str, before: &Value, after: &Value, lines: &mut Vec<String
     }
 }
 
-/// The change a tool prepares, from its arguments. One the tool does not have is refused rather than ignored.
-fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
+/// The properties of a tool, once its arguments are checked: one it does not have is refused rather than ignored, and one it requires is there.
+fn given(name: &str, arguments: &Value) -> Result<Value, Refusal> {
     let (properties, required) = schema(name);
     check(arguments, &properties)?;
-    if let Some(key) = required.iter().find(|key| arguments[**key].is_null()) {
-        return Err(Refusal(format!("Give “{key}”.")));
+    match required.iter().find(|key| arguments[**key].is_null()) {
+        Some(key) => Err(Refusal(format!("Give “{key}”."))),
+        None => Ok(properties),
     }
+}
+
+/// The change a tool prepares, from its arguments; `frame_record` needs the tree (`frame::parse`).
+fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
+    let properties = given(name, arguments)?;
     let id = || text_of(arguments, "id");
     let given = |key: &str| text(arguments, key);
     let ids = |key: &str| -> Result<Vec<String>, Refusal> {
