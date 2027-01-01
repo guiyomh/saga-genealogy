@@ -13,8 +13,22 @@ use crate::ui::selectable::selectable;
 use crate::ui::tags::TagMarks;
 use crate::ui::{colors, fonts, theme};
 
+/// The surname in capitals, then the suffix.
+pub(crate) fn surname_line(sheet: &PersonSheet) -> String {
+    [sheet.surnames.to_uppercase(), sheet.suffix.clone()]
+        .into_iter()
+        .filter(|s| !s.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
 /// Who the person is: their names, the surname in capitals on its line, their chips, their birth, their death and their occupations.
-pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
+/// `watch` is laid over the names (`pinned::watch_name`).
+pub(crate) fn render_identity(
+    sheet: &PersonSheet,
+    tags: TagMarks,
+    watch: impl IntoElement,
+) -> impl IntoElement {
     let name = |id: &'static str, text: String| {
         div()
             .font_family(fonts::TITLE)
@@ -35,11 +49,7 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
             .child(div().mt(px(3.)).child(icon(name, 16., theme::ACCENT)))
             .child(div().flex_1().min_w_0().child(selectable(id, text)))
     };
-    let surname = [sheet.surnames.to_uppercase(), sheet.suffix.clone()]
-        .into_iter()
-        .filter(|s| !s.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ");
+    let surname = surname_line(sheet);
     let nameless = sheet.given.is_empty() && surname.is_empty();
     div()
         .flex()
@@ -60,6 +70,8 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
                 .id("sheet-name")
                 .debug_selector(|| "sheet-name".to_owned())
                 .role(Role::Heading)
+                .relative()
+                .child(watch)
                 .when(!sheet.given.is_empty(), |d| {
                     d.child(name("given", sheet.given.clone()))
                 })
@@ -81,10 +93,10 @@ pub(crate) fn render_identity(sheet: &PersonSheet, tags: TagMarks) -> impl IntoE
                     )),
             )
         })
-        .child(div().my_1().child(render_badges(sheet)))
+        .child(div().my_1().child(render_badges(sheet, "sheet")))
         .when(
             sheet.private || !sheet.tags.is_empty() || tags.add.is_some(),
-            |d| d.child(render_marks(sheet, tags)),
+            |d| d.child(render_marks(sheet, tags, "sheet")),
         )
         .children(
             sheet
@@ -193,8 +205,8 @@ pub(crate) fn render_portrait(
         )
 }
 
-/// The header's chips: the Sosa number and the generation, or the home person, then the gender and the ID with its copy button.
-fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
+/// The header's chips: the Sosa number and the generation, or the home person, then the gender and the ID with its copy button. `prefix` names them: the head of the sheet and the bar pinned at its top both have them.
+pub(crate) fn render_badges(sheet: &PersonSheet, prefix: &'static str) -> impl IntoElement {
     let chip = |tinted: bool| {
         div()
             .flex()
@@ -220,7 +232,7 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
         .items_center()
         .gap_2()
         .id("sheet-badges")
-        .debug_selector(|| "sheet-badges".to_owned());
+        .debug_selector(move || format!("{prefix}-badges"));
     if let Some(sosa) = &sheet.sosa {
         badges = badges.child(chip(true).child(format!("Sosa {}", sosa.number)));
         badges = if sosa.number == 1 {
@@ -228,7 +240,7 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
             badges.child(
                 chip(true)
                     .id("sheet-home-tag")
-                    .debug_selector(|| "sheet-home-tag".to_owned())
+                    .debug_selector(move || format!("{prefix}-home-tag"))
                     .bg(rgb(theme::ACCENT))
                     .text_color(rgb(theme::PANEL))
                     .child("⌂")
@@ -251,7 +263,7 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
         .child(
             chip(false)
                 .id("sheet-records-tag")
-                .debug_selector(|| "sheet-records-tag".to_owned())
+                .debug_selector(move || format!("{prefix}-records-tag"))
                 .role(Role::Status)
                 .aria_label(sheet.todo.label())
                 .bg(rgb(tint))
@@ -272,7 +284,7 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
                 .child(
                     div()
                         .id("sheet-copy-id")
-                        .debug_selector(|| "sheet-copy-id".to_owned())
+                        .debug_selector(move || format!("{prefix}-copy-id"))
                         .role(Role::Button)
                         .aria_label(tr("Copy the ID"))
                         .p_0p5()
@@ -287,8 +299,12 @@ fn render_badges(sheet: &PersonSheet) -> impl IntoElement {
         )
 }
 
-/// The padlock of a private person, then the person's tags, each in its colour.
-fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
+/// The padlock of a private person, then the person's tags, each in its colour. `prefix` as for `render_badges`.
+pub(crate) fn render_marks(
+    sheet: &PersonSheet,
+    tags: TagMarks,
+    prefix: &'static str,
+) -> impl IntoElement {
     let pill = || {
         div()
             .flex()
@@ -302,7 +318,7 @@ fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
     };
     div()
         .id("sheet-marks")
-        .debug_selector(|| "sheet-marks".to_owned())
+        .debug_selector(move || format!("{prefix}-marks"))
         .flex()
         .flex_wrap()
         .items_center()
@@ -311,7 +327,7 @@ fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
             d.child(
                 pill()
                     .id("sheet-private")
-                    .debug_selector(|| "sheet-private".to_owned())
+                    .debug_selector(move || format!("{prefix}-private"))
                     .border_color(rgb(colors::PRIVATE))
                     .text_color(rgb(colors::PRIVATE))
                     .child(icon("lock", 13., colors::PRIVATE))
@@ -319,7 +335,7 @@ fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
             )
         })
         .children(sheet.tags.iter().enumerate().map(|(i, (name, color))| {
-            let selector = format!("sheet-tag-{i}");
+            let selector = format!("{prefix}-tag-{i}");
             pill()
                 .id(gpui::ElementId::Name(selector.clone().into()))
                 .debug_selector(move || selector.clone())

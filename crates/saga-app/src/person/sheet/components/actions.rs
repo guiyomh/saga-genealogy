@@ -81,6 +81,8 @@ pub struct SheetFrame<'a> {
     /// Where the page is scrolled, and where its associations are drawn, which the menu "Add…" scrolls to.
     pub scroll: &'a gpui::ScrollHandle,
     pub associations: &'a Rc<Cell<Bounds<Pixels>>>,
+    /// Whether the name is above the top of the page: the bar of `pinned` is then shown.
+    pub name_passed: &'a Rc<Cell<bool>>,
     /// The open name form, with the index of the name it edits.
     pub name_form: Option<(Option<usize>, AnyElement)>,
     /// "+ Tag" and the open tag form.

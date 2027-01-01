@@ -864,25 +864,83 @@ async fn the_sheet_association_form(cx: &mut TestAppContext) {
 /// "Association" in the menu "Add…" scrolls the page to the form it opens, which is far below; another person's sheet starts at its top.
 #[gpui::test]
 async fn the_add_menu_scrolls_to_the_association_form(cx: &mut TestAppContext) {
-    let size = gpui::size(gpui::px(1440.), gpui::px(900.));
-    let (workspace, mut cx, _dir, _home) = open_sized(cx, "overlay-sheet-scroll", Some(size)).await;
-    cx.run_until_parked();
-    let (offset, other) = workspace.read_with(&cx, |ws, _| {
-        let father = ws.sheet().unwrap().parents[0].father.clone().unwrap();
-        (ws.sheet_scroll.offset().y, father.handle)
-    });
-    assert_eq!(offset, gpui::px(0.));
-    click(&mut cx, "sheet-add");
-    click(&mut cx, "sheet-menu-association");
-    let form = cx.debug_bounds("association-form").expect("the form");
-    assert!(
-        form.top() > gpui::px(0.) && form.top() < gpui::px(900.),
-        "{form:?}"
-    );
-    workspace.update(&mut cx, |ws, cx| ws.select(&other, cx));
-    cx.run_until_parked();
-    let offset = workspace.read_with(&cx, |ws, _| ws.sheet_scroll.offset().y);
-    assert_eq!(offset, gpui::px(0.));
+    // Narrow, the head of the sheet is longer: the button is in sight in a taller window.
+    for (width, height) in [(1440., 900.), (900., 1300.)] {
+        let size = gpui::size(gpui::px(width), gpui::px(height));
+        let (workspace, mut cx, _dir, _home) =
+            open_sized(cx, &format!("overlay-sheet-scroll-{width}"), Some(size)).await;
+        cx.run_until_parked();
+        let (offset, other) = workspace.read_with(&cx, |ws, _| {
+            let father = ws.sheet().unwrap().parents[0].father.clone().unwrap();
+            (ws.sheet_scroll.offset().y, father.handle)
+        });
+        assert_eq!(offset, gpui::px(0.));
+        click(&mut cx, "sheet-add");
+        click(&mut cx, "sheet-menu-association");
+        let form = cx.debug_bounds("association-form").expect("the form");
+        assert!(
+            form.top() > gpui::px(0.) && form.top() < gpui::px(height),
+            "{form:?}"
+        );
+        let bar = cx.debug_bounds("sheet-pinned").expect("the pinned bar");
+        assert!(form.top() >= bar.bottom(), "{form:?} under {bar:?}");
+        workspace.update(&mut cx, |ws, cx| ws.select(&other, cx));
+        cx.run_until_parked();
+        let offset = workspace.read_with(&cx, |ws, _| ws.sheet_scroll.offset().y);
+        assert_eq!(offset, gpui::px(0.));
+    }
+}
+
+/// Once the name has left the top of the page, a bar there repeats it with the chips; it goes when the page is back at its top, and another person's sheet starts without it.
+#[gpui::test]
+async fn the_name_stays_in_sight(cx: &mut TestAppContext) {
+    for width in [1440., 900.] {
+        let size = gpui::size(gpui::px(width), gpui::px(900.));
+        let (workspace, mut cx, _dir, _home) =
+            open_sized(cx, &format!("overlay-sheet-pinned-{width}"), Some(size)).await;
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("sheet-pinned").is_none());
+        let scroll_to = |cx: &mut gpui::VisualTestContext, y: f32| {
+            workspace.update(cx, |ws, cx| {
+                ws.sheet_scroll
+                    .set_offset(gpui::point(gpui::px(0.), gpui::px(-y)));
+                cx.notify();
+            });
+            cx.run_until_parked();
+        };
+        scroll_to(&mut cx, 10.);
+        assert!(cx.debug_bounds("sheet-pinned").is_none());
+        scroll_to(&mut cx, 400.);
+        let page = workspace.read_with(&cx, |ws, _| ws.sheet_scroll.bounds());
+        let bar = cx.debug_bounds("sheet-pinned").expect("the bar");
+        assert_eq!(bar.origin, page.origin);
+        assert_eq!(bar.size.width, page.size.width);
+        for chip in ["pinned-badges", "pinned-records-tag", "pinned-copy-id"] {
+            let chip = cx.debug_bounds(chip).expect("a chip");
+            assert!(chip.left() >= bar.left() && chip.right() <= bar.right());
+            assert!(chip.top() >= bar.top() && chip.bottom() <= bar.bottom());
+        }
+        // The wheel over the bar moves the page under it.
+        cx.simulate_event(gpui::ScrollEvent {
+            position: bar.center(),
+            delta: gpui::ScrollDelta::Pixels(gpui::point(gpui::px(0.), gpui::px(-50.))),
+            ..Default::default()
+        });
+        cx.run_until_parked();
+        let offset = workspace.read_with(&cx, |ws, _| ws.sheet_scroll.offset().y);
+        assert_eq!(offset, gpui::px(-450.));
+        scroll_to(&mut cx, 0.);
+        assert!(cx.debug_bounds("sheet-pinned").is_none());
+
+        scroll_to(&mut cx, 400.);
+        let other = workspace.read_with(&cx, |ws, _| {
+            let father = ws.sheet().unwrap().parents[0].father.clone().unwrap();
+            father.handle
+        });
+        workspace.update(&mut cx, |ws, cx| ws.select(&other, cx));
+        cx.run_until_parked();
+        assert!(cx.debug_bounds("sheet-pinned").is_none());
+    }
 }
 
 /// The light of the records is a tag beside the Sosa number, and what is left to do is under the head of the sheet.
@@ -1193,6 +1251,21 @@ async fn tags_from_the_sheet_and_the_union(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("tag-form").is_some());
     let last: &'static str = Box::leak(format!("sheet-tag-{mine}").into_boxed_str());
     assert!(cx.debug_bounds(last).is_some());
+
+    // So does the bar at the top of the page, once the name is out of sight.
+    let scroll_to = |cx: &mut VisualTestContext, y: f32| {
+        workspace.update(cx, |ws, cx| {
+            ws.sheet_scroll
+                .set_offset(gpui::point(gpui::px(0.), gpui::px(-y)));
+            cx.notify();
+        });
+        cx.run_until_parked();
+    };
+    let pinned: &'static str = Box::leak(format!("pinned-tag-{mine}").into_boxed_str());
+    scroll_to(&mut cx, 600.);
+    assert!(cx.debug_bounds(pinned).is_some());
+    scroll_to(&mut cx, 0.);
+    assert!(cx.debug_bounds(pinned).is_none());
 
     // The cross of the tag takes it off the person; the tree keeps it.
     let off: &'static str = Box::leak(format!("tag-form-off-{mine}").into_boxed_str());

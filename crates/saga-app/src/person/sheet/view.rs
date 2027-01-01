@@ -13,6 +13,7 @@ use crate::person::sheet::components::life::render_life;
 use crate::person::sheet::components::media::{MediaNav, render_media};
 use crate::person::sheet::components::menus::render_actions;
 use crate::person::sheet::components::names::{render_associations, render_names, render_notes};
+use crate::person::sheet::components::pinned::{render_pinned, watch_name};
 use crate::person::sheet::components::places::render_places;
 use crate::person::sheet::components::todo::render_todo;
 use crate::person::sheet::model::PersonSheet;
@@ -47,6 +48,7 @@ pub fn render(
         search,
         scroll,
         associations,
+        name_passed,
         ..
     } = frame;
     let identity = div()
@@ -61,7 +63,11 @@ pub fn render(
                 .flex()
                 .gap_7()
                 .child(render_portrait(sheet, media, edit))
-                .child(div().flex_1().min_w_0().child(render_identity(sheet, tags))),
+                .child(div().flex_1().min_w_0().child(render_identity(
+                    sheet,
+                    tags,
+                    watch_name(scroll, name_passed),
+                ))),
         )
         .child(
             div()
@@ -72,9 +78,7 @@ pub fn render(
         .id("sheet")
         .role(Role::Main)
         .aria_label(sheet.card.name.clone())
-        .flex_1()
-        .h_full()
-        .min_w_0()
+        .size_full()
         .overflow_y_scroll()
         .track_scroll(scroll)
         .flex()
@@ -122,5 +126,12 @@ pub fn render(
                 )
                 .children(render_notes(sheet, edit)),
         );
-    selection_page("sheet-selection", page).into_any_element()
+    div()
+        .relative()
+        .flex_1()
+        .h_full()
+        .min_w_0()
+        .child(selection_page("sheet-selection", page))
+        .when(name_passed.get(), |d| d.child(render_pinned(sheet)))
+        .into_any_element()
 }

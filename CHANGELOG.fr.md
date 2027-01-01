@@ -21,6 +21,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Un fichier GeneWeb arrive entier.** L'import perdait ou lisait mal une partie du fichier : les décès sans date, si bien qu'un mort pouvait passer pour vivant, les séparations, les fiançailles, le second parent adoptif, la marraine, les images, le lieu de naissance d'un enfant né ailleurs, et les évènements des versions récentes, avec leurs témoins. Un fichier ancien avec des accents était refusé. Le compte rendu dit maintenant ce qui n'a pas été compris, et un fichier vide ou d'une autre sorte est refusé. Les arbres déjà importés ne changent pas : importez de nouveau le fichier dans un nouvel arbre pour en profiter.
 - **La recherche trouve un surnom, un prénom usuel et toutes les particules.** Il fallait passer par la règle **Nom contient**. La liste des personnes trouve aussi « de la tour », et plus seulement « tour ».
 - **Se prononce comme compare chaque mot d'un nom.** « jan » trouve maintenant aussi Jean Paul et Marie-Jeanne, et « oevrard » trouve Œuvrard.
+- **Le nom reste visible sur une fiche.** Quand vous descendez dans la fiche d'une personne, une barre garde en haut son nom, son numéro Sosa, sa génération, l'état de ses actes, son sexe, son identifiant et ses étiquettes.
 
 ## 0.4.0 (décembre 2026)
 
