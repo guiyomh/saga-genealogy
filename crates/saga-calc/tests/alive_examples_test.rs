@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
-use saga_calc::alive::probably_alive;
+use saga_calc::alive::{Alive, probably_alive};
 use saga_date::date::Date;
 use saga_date::datehandler;
 use saga_db::{DbGeneric, DbObject, DbTxn};
@@ -153,8 +153,8 @@ impl Builder {
     }
 }
 
-/// Whether Saga takes for living, on `day`, the person that `example` describes.
-fn alive(example: &Table, day: &Date) -> bool {
+/// Whether Saga takes for living, on `day`, the person that `example` describes, and the birth and the death it reckons.
+fn judged(example: &Table, day: &Date) -> Alive {
     let text = |key: &str| example.get(key).and_then(Value::as_str);
     let mut b = Builder::new();
     let own = OWN
@@ -214,9 +214,30 @@ fn alive(example: &Table, day: &Date) -> bool {
     }
     let db = b.done();
     let person = db.get_person_from_handle(&handle).unwrap();
-    probably_alive(&person, &db, Some(day), 0, None, None, None)
-        .unwrap()
-        .alive
+    probably_alive(&person, &db, Some(day), 0, None, None, None).unwrap()
+}
+
+/// A misspelt key would be ignored, and its example would check something else.
+fn check_keys(rule: &str, example: &Table, expected: &[&str]) {
+    for key in example.keys() {
+        assert!(
+            key == "marriage"
+                || expected.contains(&key.as_str())
+                || RELATIVES.contains(&key.as_str())
+                || OWN.iter().any(|(own, _)| own == key),
+            "{rule}: unknown key {key}"
+        );
+    }
+}
+
+/// The day on which the examples are judged. The estimate of an undated death reads the clock, whatever day is asked about: it is set too.
+fn day_of(file: &Table) -> Date {
+    let day = file["today"].as_str().unwrap();
+    let ymd: Vec<i64> = day.split('-').map(|n| n.parse().unwrap()).collect();
+    let day = Date::from_ymd(ymd[0], ymd[1], ymd[2]);
+    saga_db::clock::set_fixed(Some(day_seconds(&day)));
+    assert!(saga_calc::alive::today().is_equal(&day));
+    day
 }
 
 /// The start of `day`, as the clock counts it; 2440588 is the serial day number of 1970-01-01.
@@ -227,39 +248,58 @@ fn day_seconds(day: &Date) -> f64 {
 #[test]
 fn the_examples_of_the_specification() {
     let file: Table = EXAMPLES.parse().unwrap();
-    let day = file["today"].as_str().unwrap();
-    let ymd: Vec<i64> = day.split('-').map(|n| n.parse().unwrap()).collect();
-    let day = Date::from_ymd(ymd[0], ymd[1], ymd[2]);
-    // The estimate of an undated death reads the clock, whatever day is asked about.
-    saga_db::clock::set_fixed(Some(day_seconds(&day)));
-    assert!(saga_calc::alive::today().is_equal(&day));
+    let day = day_of(&file);
     let mut wrong = Vec::new();
     let mut read = 0;
     for rule in file["rule"].as_array().unwrap() {
         let name = rule["name"].as_str().unwrap();
         for example in rule["examples"].as_array().unwrap() {
             let example = example.as_table().unwrap();
-            // A misspelt key would be ignored, and its example would check something else.
-            for key in example.keys() {
-                assert!(
-                    ["expected", "marriage"].contains(&key.as_str())
-                        || RELATIVES.contains(&key.as_str())
-                        || OWN.iter().any(|(own, _)| own == key),
-                    "{name}: unknown key {key}"
-                );
-            }
+            check_keys(name, example, &["expected"]);
             let expected = match example["expected"].as_str().unwrap() {
                 "living" => true,
                 "deceased" => false,
                 other => panic!("{name}: neither \"living\" nor \"deceased\": {other}"),
             };
-            if alive(example, &day) != expected {
+            if judged(example, &day).alive != expected {
                 wrong.push(format!("{name}: {example}"));
             }
             read += 1;
         }
     }
     assert!(read > 0, "no example read");
+    assert!(wrong.is_empty(), "not as expected:\n{}", wrong.join("\n"));
+}
+
+/// The birth and the death Saga reckons, and the reason it gives.
+#[test]
+fn the_estimates_of_the_specification() {
+    let file: Table = EXAMPLES.parse().unwrap();
+    let day = day_of(&file);
+    let english = datehandler::make_displayer("en_GB", 4, Arc::new(English));
+    let shown = |date: &Option<Date>| match date {
+        Some(date) => english.display(date),
+        None => "unknown".to_owned(),
+    };
+    let mut wrong = Vec::new();
+    for rule in file["estimate"].as_array().unwrap() {
+        let name = rule["name"].as_str().unwrap();
+        for example in rule["examples"].as_array().unwrap() {
+            let example = example.as_table().unwrap();
+            check_keys(name, example, &["born", "died", "because"]);
+            let range = judged(example, &day).range;
+            let found = [
+                ("born", shown(&range.birth)),
+                ("died", shown(&range.death)),
+                ("because", range.explain),
+            ];
+            for (key, found) in found {
+                if example[key].as_str() != Some(&found) {
+                    wrong.push(format!("{name}: {example}\n  {key}: {found}"));
+                }
+            }
+        }
+    }
     assert!(wrong.is_empty(), "not as expected:\n{}", wrong.join("\n"));
 }
 
