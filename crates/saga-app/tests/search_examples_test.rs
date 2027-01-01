@@ -4,8 +4,6 @@
 #[allow(dead_code)]
 mod invented;
 
-use std::collections::BTreeSet;
-
 use invented::{label, tables, texts, tree};
 use saga_app::search::model::{Kind, RuleKind, SearchIndex, SearchRule, apply_rules};
 use saga_app::session;
@@ -62,6 +60,7 @@ fn rules(example: &Table) -> Vec<SearchRule> {
 /// What differs from the example, with what Saga finds written as the example writes it.
 fn differs(example: &Table, found: &[String]) -> Option<String> {
     let found: Vec<&str> = found.iter().map(String::as_str).collect();
+    assert!(example.contains_key("finds"), "{}", example["name"]);
     (texts(example, "finds") != found).then(|| format!("{}\nfinds = {found:?}", example["name"]))
 }
 
@@ -73,7 +72,7 @@ fn each_search_finds_what_is_expected() {
     for example in tables(&file, "search") {
         known(&example, &["name", "text", "sounds_like", "rules", "finds"]);
         let text = texts(&example, "text").first().copied().unwrap_or_default();
-        let sounds_like = example.contains_key("sounds_like");
+        let sounds_like = example.get("sounds_like") == Some(&Value::Boolean(true));
         let rules = rules(&example);
         assert!(
             rules.iter().all(SearchRule::is_complete),
@@ -93,7 +92,9 @@ fn each_search_finds_what_is_expected() {
                 }
             });
             // The order in a group is that of the tree.
-            found.extend(hits.collect::<BTreeSet<String>>());
+            let mut hits: Vec<String> = hits.collect();
+            hits.sort();
+            found.extend(hits);
         }
         wrong.extend(differs(&example, &found));
     }

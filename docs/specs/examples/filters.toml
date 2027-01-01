@@ -1,5 +1,5 @@
 # What do the filters keep? The examples of docs/specs/filtrer.md, which crates/saga-app/tests/filter_examples_test.rs reads.
-# The records below are invented, and every example filters them. 'shows' and 'keeps' are all that stays, sorted, but for the places as a tree, which keep the order of the screen. To change an expected answer is to ask Saga to change.
+# The records below are invented, and every example filters them. 'shows' and 'keeps' are all that stays, sorted, but for the lists shown as a tree, which keep the order of the screen. To change an expected answer is to ask Saga to change.
 
 [[person]]
 name = "Martin, Adam"
@@ -281,7 +281,7 @@ rules = { "Author" = "town" }
 shows = ["Census of Laon"]
 
 [[list]]
-name = "Known, left as is: the same for the author of a source"
+name = "Known, left as is: a rule on the author of a source needs the accents"
 screen = "sources"
 rules = { "Author" = "leonie" }
 shows = []
@@ -417,6 +417,42 @@ name = "Media: a rule on a date"
 screen = "media"
 rules = { "Date" = "1870" }
 shows = ["Jean in uniform"]
+
+[[list]]
+name = "Known, left as is: a rule on a kind needs its capital letter"
+screen = "events"
+rules = { "Type" = "birth" }
+shows = []
+
+[[list]]
+name = "Places: a rule on the name does not take the smaller places"
+screen = "places"
+rules = { "Name" = "aisne" }
+shows = ["Aisne"]
+
+[[list]]
+name = "Sources as a tree: a source comes with its group"
+screen = "sources as a tree"
+text = "census"
+shows = ["No repository", "Census of Laon"]
+
+[[list]]
+name = "Sources as a tree: a rule keeps the citations"
+screen = "sources as a tree"
+rules = { "Source: Title" = "census" }
+shows = ["No repository", "Census of Laon", "of Census of Laon, sheet 12"]
+
+[[list]]
+name = "Known, left as is: a rule on a tag needs its capital letters"
+screen = "notes"
+rules = { "Tag" = "to check" }
+shows = []
+
+[[list]]
+name = "Media: the kind is that of the file, not a photo or a record"
+screen = "media"
+rules = { "Type" = "photo" }
+shows = []
 
 # Which people a report or a book takes.
 

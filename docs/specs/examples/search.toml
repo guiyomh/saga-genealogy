@@ -42,6 +42,20 @@ birth = "1861, Saint-Quentin < Aisne"
 name = "Jeanson, Luc"
 id = "I0010"
 
+[[person]]
+name = "Tour, Jean Paul"
+prefix = "de La"
+id = "I0020"
+occupation = "1890"
+occupation_called = "Blacksmith"
+
+[[person]]
+name = "Thibault, Anne Marie"
+sex = "woman"
+nickname = "Nanon"
+call = "Annette"
+id = "I0021"
+
 [[search]]
 name = "A name, in any case"
 text = "LEFÈVRE"
@@ -75,7 +89,7 @@ finds = ["person Lefèvre, Marie-Anne", "event Birth: between 1878 and 1880"]
 [[search]]
 name = "The same without the hyphen"
 text = "marie anne"
-finds = ["person Lefèvre, Marie-Anne", "event Birth: between 1878 and 1880"]
+finds = ["person Lefèvre, Marie-Anne", "person Thibault, Anne Marie (nickname Nanon)", "event Birth: between 1878 and 1880"]
 
 [[search]]
 name = "Another name of someone"
@@ -153,7 +167,7 @@ text = "parish"
 finds = ["source Parish of Soissons"]
 
 [[search]]
-name = "Known, left as is: the sign of an uncertain date is not a word"
+name = "Known, left as is: the word 'about' of an uncertain date is not searched"
 text = "about"
 finds = []
 
@@ -218,6 +232,71 @@ text = "lefébvre"
 sounds_like = true
 finds = ["person Lefèvre, Jean", "person Lefèvre, Marie-Anne", "person Lefèvre, Paul"]
 
+[[search]]
+name = "A surname with its particle"
+text = "de la tour"
+finds = ["person de La Tour, Jean Paul", "event Occupation: 1890 (Blacksmith)"]
+
+[[search]]
+name = "The words that describe an event, such as a trade"
+text = "blacksmith"
+finds = ["person de La Tour, Jean Paul [Occupation, 1890]", "event Occupation: 1890 (Blacksmith)"]
+
+[[search]]
+name = "Known, to correct: the nickname is not searched"
+text = "nanon"
+finds = []
+
+[[search]]
+name = "Known, to correct: the first name used is not searched"
+text = "annette"
+finds = []
+
+[[search]]
+name = "A rule on the name does look in the nickname"
+rules = [["Name contains", "nanon"]]
+finds = ["person Thibault, Anne Marie (nickname Nanon)"]
+
+[[search]]
+name = "Known, left as is: the letters before a star cannot hold a hyphen"
+text = "marie-an*"
+finds = []
+
+[[search]]
+name = "Known, left as is: 1879 is not found in 'between 1878 and 1880'"
+text = "marie 1879"
+finds = []
+
+[[search]]
+name = "Known, to correct: Sounds like: Jean Paul is not compared word by word, so only Jean is found"
+text = "jan"
+sounds_like = true
+finds = ["person Lefèvre, Jean"]
+
+[[search]]
+name = "Known, to correct: Sounds like: a name with a hyphen is not compared"
+text = "marie-ana"
+sounds_like = true
+finds = []
+
+[[search]]
+name = "Known, to correct: Sounds like: a name that starts with Œ"
+text = "oevrard"
+sounds_like = true
+finds = []
+
+[[search]]
+name = "Sounds like: the name that starts with Œ, written with an E"
+text = "euvrard"
+sounds_like = true
+finds = ["person Œuvrard, Léonie", "event Birth: 1861, Saint-Quentin"]
+
+[[search]]
+name = "Known, left as is: Sounds like: the end of a name can count, Thibaud does not find Thibault"
+text = "thibaud"
+sounds_like = true
+finds = []
+
 # The rules of the search screen: only the people that every rule keeps are found.
 
 [[search]]
@@ -256,7 +335,7 @@ rules = [["An event at", "Reims"]]
 finds = ["person Durand, Zoé"]
 
 [[search]]
-name = "Known, left as is: a rule on a place needs them too"
+name = "Known, left as is: a rule on a place needs the accents too"
 rules = [["An event at", "epernay"]]
 finds = []
 
@@ -276,12 +355,12 @@ rules = [["Date between", "1857", "1860"]]
 finds = ["person Durand, Zoé"]
 
 [[search]]
-name = "Known, left as is: the same for the year of the wedding, but 'about 1855' counts for 1875"
+name = "Known, left as is: a rule on dates does not see the wedding of 1875, but 'about 1855' counts for that year"
 rules = [["Date between", "1875", "1875"]]
 finds = ["person Durand, Zoé"]
 
 [[search]]
-name = "A place and dates may be those of two events"
+name = "Known, left as is: a rule on a place and one on dates may be true of two events"
 rules = [["An event at", "Laon"], ["Date between", "1911", "1911"]]
 finds = ["person Lefèvre, Jean"]
 
@@ -327,4 +406,14 @@ finds = []
 [[list]]
 name = "The list of the people: nothing typed"
 text = ""
-finds = ["Durand, Zoé", "Jeanson, Luc", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie"]
+finds = ["Durand, Zoé", "Jeanson, Luc", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie", "Thibault, Anne Marie", "Tour, Jean Paul"]
+
+[[list]]
+name = "Known, to correct: the list of the people does not find a surname by its particle"
+text = "de la tour"
+finds = []
+
+[[list]]
+name = "The list of the people: the same surname without its particle"
+text = "tour"
+finds = ["Tour, Jean Paul"]

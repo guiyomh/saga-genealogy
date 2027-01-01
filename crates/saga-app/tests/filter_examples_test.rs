@@ -1,4 +1,4 @@
-//! What the filters of the lists, of the reports and of the export keep: the examples of `docs/specs/examples/filters.toml`, which the user reads. The specification is `docs/specs/filtrer.md`.
+//! What the filters of the lists and of the reports keep: the examples of `docs/specs/examples/filters.toml`, which the user reads. The specification is `docs/specs/filtrer.md`.
 
 mod common;
 #[path = "../../saga-usecases/tests/common/invented.rs"]
@@ -209,11 +209,12 @@ fn screen(name: &str, dir: &TempDir) -> Box<dyn ListModel> {
         model.set_tab(tab);
         model
     };
-    let sources = |at| tab(Box::new(SourceList::default()), at);
+    let sources = |at| tab(Box::<SourceList>::default(), at);
     match name {
         "events" => Box::new(EventList),
-        "places as a tree" => tab(Box::new(PlaceList::default()), 0),
-        "places" => tab(Box::new(PlaceList::default()), 1),
+        "places as a tree" => tab(Box::<PlaceList>::default(), 0),
+        "places" => tab(Box::<PlaceList>::default(), 1),
+        "sources as a tree" => sources(source_list::HIERARCHY),
         "sources" => sources(source_list::SOURCES),
         "citations" => sources(source_list::CITATIONS),
         "repositories" => sources(source_list::REPOSITORIES),
@@ -238,6 +239,7 @@ fn short(db: &DbGeneric, key: ObjKey, handle: &str) -> String {
 /// What differs from the example, with what Saga gives written as the example writes it.
 fn differs(example: &Table, key: &str, found: &[String]) -> Option<String> {
     let found: Vec<&str> = found.iter().map(String::as_str).collect();
+    assert!(example.contains_key(key), "{}", example["name"]);
     (texts(example, key) != found).then(|| format!("{}\n{key} = {found:?}", example["name"]))
 }
 
@@ -282,7 +284,10 @@ fn each_list_shows_what_is_expected() {
         }
         let shown = state.visible.iter().map(|&at| &state.rows[at]);
         let mut found: Vec<String> = shown
-            .map(|row| short(&db, row.kind.unwrap_or(model.key()), &row.handle))
+            .map(|row| match row.group {
+                true => row.text(0).to_owned(),
+                false => short(&db, row.kind.unwrap_or(model.key()), &row.handle),
+            })
             .collect();
         if !model.hierarchy() {
             found.sort();
