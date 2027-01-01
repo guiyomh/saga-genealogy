@@ -942,6 +942,8 @@ async fn the_name_stays_in_sight(cx: &mut TestAppContext) {
             name
         });
         assert_eq!(name, "Lewis Anderson GARNER VON ZIELIŃSKI Sr");
+        let drawn = cx.debug_bounds("pinned-name").expect("the name");
+        assert!(drawn.size.width > gpui::px(100.), "{drawn:?}");
         // The wheel over the bar moves the page under it.
         cx.simulate_event(gpui::ScrollEvent {
             position: bar.center(),
