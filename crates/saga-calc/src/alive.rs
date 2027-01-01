@@ -229,6 +229,17 @@ pub fn today() -> Date {
     Date::from_ymd(y, m, d)
 }
 
+/// Today, as Saga keeps the day of a search or a task: "2026-12-27".
+pub fn today_text() -> String {
+    let today = today();
+    format!(
+        "{:04}-{:02}-{:02}",
+        today.get_year(),
+        today.get_month(),
+        today.get_day()
+    )
+}
+
 /// A handle that leads somewhere.
 fn handle_of(handle: Option<&Handle>) -> Option<&str> {
     handle.map(String::as_str).filter(|h| !h.is_empty())

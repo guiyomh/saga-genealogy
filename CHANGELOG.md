@@ -7,6 +7,7 @@ What changes for you from one version to the next, the latest first. The files t
 ## Next version
 
 - **An event in a hamlet without coordinates is on the map of the sheet**, at the commune that contains the hamlet. Move the mouse over the commune to see which hamlets it stands for. A place known only by its department stays off the map.
+- **The AI assistant knows your To do list.** Ask it what is left to find in a branch, a generation or for a person. It can also add a task, tick it **Done** and note where you looked for a record, always with your agreement.
 - **What is private stays private in a GEDCOM file.** An export now marks what you have as private, and an import reads that mark, also when another program wrote it: a confidential person used to come in as public. To leave private records out of the file altogether, still tick **Do not include records marked private**.
 - **An import loses nobody any more when a file gives one number twice.** Of two people with the same number, Saga kept only the last. It keeps both, and the report names the one that got a new number.
 - **An export no longer shows the wedding of someone living and private.** With both boxes ticked, the wedding and its date could still be in the file.
