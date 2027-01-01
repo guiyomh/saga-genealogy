@@ -6,6 +6,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **L'assistant IA connaît votre liste À faire.** Demandez-lui ce qu'il reste à trouver dans une branche, une génération ou pour une personne. Il peut aussi ajouter une tâche, la cocher **Fait** et noter où vous avez cherché un acte, toujours avec votre accord.
 - **Ce qui est privé le reste dans un fichier GEDCOM.** Un export indique maintenant ce que vous avez marqué privé, et un import lit cette marque, même écrite par un autre logiciel : une personne confidentielle arrivait publique. Pour ne pas mettre du tout les fiches privées dans le fichier, cochez toujours **Ne pas inclure les données privées**.
 - **Un import ne perd plus personne quand un fichier donne deux fois le même numéro.** De deux personnes au même numéro, Saga ne gardait que la dernière. Il garde les deux, et le compte rendu dit laquelle a reçu un nouveau numéro.
 - **Un export ne montre plus le mariage d'une personne vivante et privée.** Avec les deux cases cochées, le mariage et sa date pouvaient rester dans le fichier.

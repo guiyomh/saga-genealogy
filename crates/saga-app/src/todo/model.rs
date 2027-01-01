@@ -1,6 +1,9 @@
 //! What the "To do" screen and the panel of the person sheet list, without GPUI: a line per record to find or to finish and per task, with its words, and the groups of the lines. The records and their score are those of `saga_calc::records`. A Saga addition, from the mock-up the user approved on 2026-12-28 (`port/notes.md`, "Records to find").
 
+use std::collections::HashMap;
+
 use saga_calc::ReadDb;
+use saga_calc::records::list::{self, Line, List, What, events_of};
 use saga_calc::records::score::{
     Ancestor, Board, Branch, Record, branch, elsewhere, generation, of_person,
 };
@@ -89,15 +92,6 @@ impl Status {
             Status::NotFound => tr("Not found"),
             Status::Found => tr("Found"),
             Status::Done => tr("Done"),
-        }
-    }
-
-    /// The order of the user's notes: those going on first.
-    fn rank(self) -> u8 {
-        match self {
-            Status::Nothing | Status::Notes(_) => 0,
-            Status::NotFound => 1,
-            Status::Found | Status::Done => 2,
         }
     }
 }
@@ -416,23 +410,16 @@ fn event_name(db: &dyn ReadDb, handle: &str) -> Option<String> {
     ))
 }
 
-/// The events of a person that a task can be about: their own, then those of their families.
-fn events_of(db: &dyn ReadDb, person: &Person) -> Vec<(Handle, String)> {
-    let own = person.event_ref_list.iter().filter(|r| r.role.is_primary());
-    let families: Vec<_> = person
-        .family_list
-        .iter()
-        .filter_map(|h| db.get_family_from_handle(h).ok())
-        .flat_map(|family| family.event_ref_list)
-        .collect();
-    own.chain(&families)
-        .filter_map(|r| r.r#ref.clone())
+/// The events of a person that a task can be about, with their name.
+fn named_events(db: &dyn ReadDb, person: &Person) -> Vec<(Handle, String)> {
+    events_of(db, person)
+        .into_iter()
         .filter_map(|event| event_name(db, &event).map(|name| (event, name)))
         .collect()
 }
 
 fn task_item(db: &dyn ReadDb, person: &Person, task: &Search) -> Item {
-    let mut events = events_of(db, person);
+    let mut events = named_events(db, person);
     let event = task.event.as_ref().and_then(|event| {
         let known = events.iter().find(|(h, _)| h == event);
         let name = match known {
@@ -479,7 +466,7 @@ pub fn new_task(db: &dyn ReadDb, person: &Person) -> Subject {
         title: String::new(),
         who: name(person),
         missing: false,
-        events: events_of(db, person),
+        events: named_events(db, person),
         known: None,
     }
 }
@@ -584,131 +571,73 @@ pub fn lists(db: &dyn ReadDb, root: Option<&Person>, board: &Board) -> Lists {
         calculator: get_relationship_calculator(false, None),
         root: root.map_or(Person::UNKNOWN, |root| root.gender),
     };
-    let heads: Vec<Row> = board
-        .ancestors
-        .iter()
-        .map(|a| Row {
-            sosa: a.sosa,
-            person: a.person.handle.clone().unwrap_or_default(),
-            name: name(&a.person),
-            who: joined(
-                [
-                    format!("Sosa {}", a.sosa),
-                    kinship.word(a.sosa, a.person.gender),
-                    saga_usecases::labels::years(db, &a.person),
-                ],
-                " · ",
-            ),
-            item: None,
-            stop: None,
-        })
-        .collect();
-    let row = |record: &Record| {
-        let ancestor = board.ancestor(record);
-        Row {
-            item: Some(record_item(
-                db,
-                &ancestor.person,
-                ancestor.searchable,
-                record,
-                board.wanted,
-            )),
-            ..heads[record.ancestor].clone()
-        }
+    let others = elsewhere(db, board);
+    let root = root.and_then(|root| root.handle.as_ref());
+    // A person has a line in several lists: they are told once.
+    let mut heads: HashMap<Handle, Row> = HashMap::new();
+    let mut rows = |which| {
+        list::lines(which, board, &others, root)
+            .iter()
+            .map(|line| {
+                let handle = line.person.handle.clone().unwrap_or_default();
+                let head = heads
+                    .entry(handle)
+                    .or_insert_with(|| head(db, &kinship, line));
+                let item = match line.what {
+                    What::Record(record) => Some(record_item(
+                        db,
+                        line.person,
+                        line.searchable,
+                        record,
+                        board.wanted,
+                    )),
+                    What::Task(task) => Some(task_item(db, line.person, task)),
+                    What::End(_) => None,
+                };
+                let stop = match line.what {
+                    What::End(ancestor) => Some(stop(ancestor)),
+                    What::Record(_) | What::Task(_) => None,
+                };
+                Row {
+                    item,
+                    stop,
+                    ..head.clone()
+                }
+            })
+            .collect()
     };
-    let tasks: Vec<Row> = board
-        .others
-        .iter()
-        .map(|(at, task)| Row {
-            item: Some(task_item(db, &board.ancestors[*at].person, task)),
-            ..heads[*at].clone()
-        })
-        .collect();
-    let elsewhere = elsewhere_rows(db, root, board);
-    let mut find: Vec<Row> = board.missing().into_iter().map(row).collect();
-    find.extend(
-        tasks
-            .iter()
-            .chain(&elsewhere)
-            .filter(|row| row.item.as_ref().is_some_and(is_left))
-            .cloned(),
-    );
-    // Each person's tasks after their records, what cannot be found last.
-    find.sort_by_key(|row| {
-        let lost = |item: &Item| item.status == Status::NotFound;
-        let place = match row.sosa {
-            0 => u128::MAX,
-            sosa => sosa,
-        };
-        (row.item.as_ref().is_some_and(lost), place)
-    });
-    let mut searches: Vec<Row> = board
-        .records
-        .iter()
-        .filter(|record| record.search.is_some())
-        .map(row)
-        .chain(tasks)
-        .chain(elsewhere)
-        .collect();
-    searches.sort_by_key(|row| row.item.as_ref().map(|item| item.status.rank()));
-    let ends = board
-        .ancestors
-        .iter()
-        .zip(&heads)
-        .filter(|(a, _)| a.no_father || a.no_mother)
-        .map(|(a, head)| Row {
-            stop: Some(stop(a)),
-            ..head.clone()
-        })
-        .collect();
     Lists {
-        find,
-        finish: board.unfinished().into_iter().map(row).collect(),
-        searches,
-        ends,
+        find: rows(List::Find),
+        finish: rows(List::Finish),
+        searches: rows(List::Noted),
+        ends: rows(List::Ends),
     }
 }
 
-/// Whether what the user noted is still to be done: a task that is not over, a record without a source.
-fn is_left(item: &Item) -> bool {
-    !matches!(item.status, Status::Done | Status::Found)
-}
-
-/// What the user noted about the people who are not ancestors.
-fn elsewhere_rows(db: &dyn ReadDb, root: Option<&Person>, board: &Board) -> Vec<Row> {
-    let mut rows = Vec::new();
-    for found in elsewhere(db, board) {
-        let person = &found.person;
-        let is_root = root.is_some_and(|root| root.handle == person.handle);
-        let head = Row {
-            sosa: u128::from(is_root),
-            person: person.handle.clone().unwrap_or_default(),
-            name: name(person),
-            who: joined(
-                [
-                    if is_root {
-                        tr("Home person")
-                    } else {
-                        String::new()
-                    },
-                    saga_usecases::labels::years(db, person),
-                ],
-                " · ",
-            ),
-            item: None,
-            stop: None,
-        };
-        let records = found
-            .records
-            .iter()
-            .map(|record| record_item(db, person, found.searchable, record, board.wanted));
-        let tasks = found.tasks.iter().map(|task| task_item(db, person, task));
-        rows.extend(records.chain(tasks).map(|item| Row {
-            item: Some(item),
-            ..head.clone()
-        }));
+/// Who a line is about.
+fn head(db: &dyn ReadDb, kinship: &Kinship, line: &Line<'_>) -> Row {
+    let person = line.person;
+    let years = saga_usecases::labels::years(db, person);
+    let who = match line.sosa {
+        0 => years,
+        1 => joined([tr("Home person"), years], " · "),
+        sosa => joined(
+            [
+                format!("Sosa {sosa}"),
+                kinship.word(sosa, person.gender),
+                years,
+            ],
+            " · ",
+        ),
+    };
+    Row {
+        sosa: line.sosa,
+        person: person.handle.clone().unwrap_or_default(),
+        name: name(person),
+        who,
+        item: None,
+        stop: None,
     }
-    rows
 }
 
 fn stop(ancestor: &Ancestor) -> (String, String) {

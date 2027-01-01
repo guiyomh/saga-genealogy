@@ -1,5 +1,7 @@
 //! What the user says of the records to find (`saga_calc::records`): from which level one is complete, where they have looked, what cannot be found, what a record does without, which source is not the record, and the tasks they gave themselves. A Saga addition (`port/notes.md`, "Records to find").
 
+use saga_calc::ReadDb;
+use saga_calc::records::score::{self, Record};
 use saga_calc::records::search::{self, DONE, Look, NOT_FOUND, Owner, Search};
 use saga_calc::records::{
     Act, Level, NOT_NEEDED, NOT_THE_RECORD, PEOPLE_IDENTIFIED, THE_RECORD, Word, grants, is_record,
@@ -15,6 +17,7 @@ use saga_model::citation::Citation;
 use saga_model::note::Note;
 use saga_model::notebase::NoteBase;
 use saga_model::notetype::NoteType;
+use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::srcattrtype::SrcAttributeType;
@@ -105,6 +108,19 @@ fn set_event(
 
 /// Keep `entry` in a note of type To Do of its person or family: `known` when there is one, else a new one, in one transaction. A search about a record that says nothing leaves no note; a task needs a title.
 pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) -> Saved {
+    if let Some(known) = known
+        && entry.says_nothing()
+    {
+        return delete_search(db, &known.note);
+    }
+    keep_search(db, known, entry)
+}
+
+/// As [`save_search`], for who may delete nothing: a note that says nothing any more stays, with its other tags and all that refers to it.
+pub fn keep_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) -> Saved {
+    if known.is_none() && entry.says_nothing() {
+        return Ok(None);
+    }
     let looks: Vec<Look> = entry
         .looks
         .iter()
@@ -123,9 +139,6 @@ pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) ->
             tr("Cannot save the task"),
             tr("Say what is to be done."),
         ));
-    }
-    if entry.act.is_some() && looks.is_empty() && !entry.not_found {
-        return known.map_or(Ok(None), |known| delete_search(db, &known.note));
     }
     let text = search::write(&title, &looks);
     let mut note = match known {
@@ -183,18 +196,66 @@ pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) ->
     })
 }
 
+impl Entry {
+    /// What a search or a task says already, to change a part of it.
+    pub fn of(known: &Search) -> Self {
+        Entry {
+            owner: known.owner.clone(),
+            act: known.act,
+            title: known.title.clone(),
+            looks: known.looks.clone(),
+            not_found: known.not_found,
+            event: known.event.clone(),
+            done: known.done,
+        }
+    }
+
+    /// Whether this is a search about a record, with no place looked at and no word that it cannot be found.
+    fn says_nothing(&self) -> bool {
+        self.act.is_some()
+            && !self.not_found
+            && self.looks.iter().all(|look| look.text.trim().is_empty())
+    }
+}
+
 /// Say that a task is done, or that it is not: it is kept either way.
 pub fn set_done(db: &mut DbGeneric, task: &Search, done: bool) -> Saved {
     let entry = Entry {
-        owner: task.owner.clone(),
-        act: task.act,
-        title: task.title.clone(),
-        looks: task.looks.clone(),
-        not_found: task.not_found,
-        event: task.event.clone(),
         done,
+        ..Entry::of(task)
     };
     save_search(db, Some(task), &entry)
+}
+
+/// Why nothing can be noted about a record.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum NoSearch {
+    /// It is not expected of the person: a death of someone who may be alive, a marriage of someone without a couple.
+    NotExpected,
+    /// The person has several marriages, of these families.
+    Which(Vec<Handle>),
+    /// The record is found, by this citation.
+    Found(Option<Handle>),
+}
+
+/// The record to find that a search would be about: `family` tells one marriage from another.
+pub fn to_find(
+    db: &dyn ReadDb,
+    person: &Person,
+    act: Act,
+    family: Option<&str>,
+) -> Result<Record, NoSearch> {
+    let (mut records, _) = score::of_person(db, person);
+    records.retain(|r| r.act == act && (family.is_none() || r.family.as_deref() == family));
+    if records.len() > 1 {
+        let families = records.into_iter().filter_map(|r| r.family);
+        return Err(NoSearch::Which(families.collect()));
+    }
+    let record = records.pop().ok_or(NoSearch::NotExpected)?;
+    match record.reached.level {
+        Some(_) => Err(NoSearch::Found(record.reached.citation)),
+        None => Ok(record),
+    }
 }
 
 /// Delete a search or a task with what it says; undoing brings it back.
