@@ -758,7 +758,7 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             };
             entry.looks.extend(look.clone());
             entry.not_found = not_found.unwrap_or(entry.not_found);
-            records::save_search(db, record.search.as_ref(), &entry)?;
+            records::keep_search(db, record.search.as_ref(), &entry)?;
             done(ObjKey::Person, id.clone())
         }
     }

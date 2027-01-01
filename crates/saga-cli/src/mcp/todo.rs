@@ -376,13 +376,21 @@ impl Tree<'_> {
             && note(whole) == note(seen)
     }
 
-    /// Whether all that a task is about is seen: its couple, and its event.
+    /// Whether all that a task is about is seen: its couple, its event, and the couple of an event of a family.
     fn sees_task(&self, whole: &Search, seen: &Search) -> bool {
         let family = match &whole.owner {
             search::Owner::Family(family) => Some(family.as_str()),
             search::Owner::Person(_) => None,
         };
-        self.sees_couple(family) && whole.event == seen.event
+        let mut of_event = whole.event.iter().flat_map(|event| {
+            self.whole
+                .find_backlink_handles(event, Some(&["Family"]))
+                .into_iter()
+                .map(|(_, family)| family)
+        });
+        self.sees_couple(family)
+            && whole.event == seen.event
+            && of_event.all(|f| self.sees_couple(Some(&f)))
     }
 
     fn sees_couple(&self, family: Option<&str>) -> bool {

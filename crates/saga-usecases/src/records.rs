@@ -108,6 +108,19 @@ fn set_event(
 
 /// Keep `entry` in a note of type To Do of its person or family: `known` when there is one, else a new one, in one transaction. A search about a record that says nothing leaves no note; a task needs a title.
 pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) -> Saved {
+    if let Some(known) = known
+        && entry.says_nothing()
+    {
+        return delete_search(db, &known.note);
+    }
+    keep_search(db, known, entry)
+}
+
+/// As [`save_search`], for who may delete nothing: a note that says nothing any more stays, with its other tags and all that refers to it.
+pub fn keep_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) -> Saved {
+    if known.is_none() && entry.says_nothing() {
+        return Ok(None);
+    }
     let looks: Vec<Look> = entry
         .looks
         .iter()
@@ -126,9 +139,6 @@ pub fn save_search(db: &mut DbGeneric, known: Option<&Search>, entry: &Entry) ->
             tr("Cannot save the task"),
             tr("Say what is to be done."),
         ));
-    }
-    if entry.act.is_some() && looks.is_empty() && !entry.not_found {
-        return known.map_or(Ok(None), |known| delete_search(db, &known.note));
     }
     let text = search::write(&title, &looks);
     let mut note = match known {
@@ -198,6 +208,13 @@ impl Entry {
             event: known.event.clone(),
             done: known.done,
         }
+    }
+
+    /// Whether this is a search about a record, with no place looked at and no word that it cannot be found.
+    fn says_nothing(&self) -> bool {
+        self.act.is_some()
+            && !self.not_found
+            && self.looks.iter().all(|look| look.text.trim().is_empty())
     }
 }
 

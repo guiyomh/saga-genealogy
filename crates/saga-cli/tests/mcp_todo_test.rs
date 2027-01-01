@@ -651,6 +651,32 @@ fn a_task_is_added_done_and_taken_up_again() {
 }
 
 #[test]
+fn a_search_that_says_nothing_any_more_is_kept() {
+    let s = Session::new("kept");
+    let lost =
+        |lost: bool| json!({"person": "GEORGES", "record": "death", "cannot_be_found": lost});
+    s.save(PUBLIC, "note_search", lost(true));
+    let only_note = || {
+        let notes: Vec<_> = s.db().iter_notes().map(Result::unwrap).collect();
+        assert_eq!(notes.len(), 1);
+        notes.into_iter().next().unwrap()
+    };
+    let before = only_note();
+    assert_eq!(before.tag_list.len(), 1);
+
+    s.save(PUBLIC, "note_search", lost(false));
+    let after = only_note();
+    assert_eq!(after.handle, before.handle);
+    assert!(after.tag_list.is_empty());
+    let georges = s.db().get_person_from_handle("GEORGES").unwrap();
+    assert!(georges.note_list.contains(&after.handle.unwrap()));
+
+    // It can be taken up again, in the same note.
+    s.save(PUBLIC, "note_search", lost(true));
+    assert_eq!(only_note().handle, before.handle);
+}
+
+#[test]
 fn a_search_is_noted_and_keeps_those_before() {
     let s = Session::new("search");
     let death = json!({"person": "GEORGES", "record": "death"});
@@ -763,6 +789,16 @@ fn a_task_about_something_hidden_is_not_told() {
     s.change(|db| {
         let death = db.get_event_from_saga_id("DGEORGES").unwrap().unwrap();
         let death = death.handle.unwrap();
+        // The marriage of Louise and André, himself private.
+        let marriage = event(db, "M3", EventType::MARRIAGE, 1940, None);
+        let wedding = marriage.r#ref.clone().unwrap();
+        db.with_txn("marriage", |db, trans| {
+            let mut family = db.get_family_from_handle("F3")?;
+            family.event_ref_list.push(marriage);
+            db.commit(&mut family, trans, None);
+            Ok::<_, DbError>(())
+        })
+        .unwrap();
         for entry in [
             // Paul is alive, André is private: their wives are neither.
             task(Owner::Family("F1".to_owned()), "Livret du couple", None),
@@ -773,6 +809,7 @@ fn a_task_about_something_hidden_is_not_told() {
                 "Inhumation",
                 Some(&death),
             ),
+            task(Owner::Person("LOUISE".to_owned()), "Noces", Some(&wedding)),
         ] {
             records::save_search(db, None, &entry).unwrap().unwrap();
         }
@@ -795,7 +832,7 @@ fn a_task_about_something_hidden_is_not_told() {
         let answer = s.todo(PUBLIC, arguments);
         assert!(answer.get("hidden").is_some());
         let text = answer.to_string();
-        for word in ["couple", "Inhumation", "1950"] {
+        for word in ["couple", "Inhumation", "1950", "Noces", "1940"] {
             assert!(!text.contains(word), "{text}");
         }
         seen |= text.contains("Visible");
@@ -840,7 +877,10 @@ fn a_task_is_saved_while_the_tree_is_open() {
     let (proposals, received) = channel::<Proposal>();
     let (ready, opened) = channel();
     let path = s.tree();
+    let recent = s.dir.join("recent-files.json");
     let window = std::thread::spawn(move || {
+        // The override is the thread's own.
+        recentfiles::set_path_override(Some(recent));
         let mut open = tree::open(&path, false).unwrap();
         ready.send(()).unwrap();
         for proposal in received {
