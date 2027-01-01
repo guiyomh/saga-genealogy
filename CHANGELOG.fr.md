@@ -28,6 +28,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Se prononce comme compare chaque mot d'un nom.** « jan » trouve maintenant aussi Jean Paul et Marie-Jeanne, et « oevrard » trouve Œuvrard.
 - **Les Préférences expliquent comment relier un assistant IA à votre arbre.** Une nouvelle page, **Assistant IA**, donne les étapes pour Claude, Antigravity, OpenAI (Codex) et LM Studio, qui fait fonctionner le modèle sur votre ordinateur. Le texte à copier contient déjà l'emplacement de votre arbre, et vous choisissez si l'assistant lit seulement ou propose aussi des changements.
 - **Le nom reste visible sur une fiche.** Quand vous descendez dans la fiche d'une personne, une barre garde en haut son nom, son numéro Sosa, sa génération, l'état de ses actes, son sexe, son identifiant et ses étiquettes.
+- **Un seul clic suffit après un lien.** Sur la fiche que vous modifiez, quand vous veniez de saisir un lien dans le champ **Source** d'un évènement, le clic sur **+ Image**, **Coller un lien** ou **+ Témoin** gardait le lien mais ne faisait rien d'autre : il fallait cliquer une seconde fois.
 
 ## 0.4.0 (décembre 2026)
 

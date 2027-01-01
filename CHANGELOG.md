@@ -28,6 +28,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **Sounds like compares each word of a name.** "jan" now also finds Jean Paul and Marie-Jeanne, and "oevrard" finds Œuvrard.
 - **The Preferences explain how to connect an AI assistant to your tree.** A new page, **AI assistant**, gives the steps for Claude, Antigravity, OpenAI (Codex) and LM Studio, which runs the model on your computer. The text to copy already holds the location of your tree, and you choose whether the assistant only reads or also proposes changes.
 - **The name stays in sight on a sheet.** When you scroll down the sheet of a person, a bar at the top keeps their name, their Sosa number, their generation, the state of their records, their sex, their ID and their tags.
+- **One click is enough after a link.** On the sheet you edit, with a link just typed in the **Source** field of an event, the click on **+ Image**, **Paste a link** or **+ Witness** kept the link but did nothing else: you had to click again.
 
 ## 0.4.0 (December 2026)
 
