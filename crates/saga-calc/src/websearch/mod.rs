@@ -6,6 +6,7 @@
 
 mod geneanet;
 pub mod registers;
+mod seine_maritime;
 mod spelling;
 pub mod store;
 
@@ -182,6 +183,8 @@ enum Key {
     Retronews,
     /// A parameter of Geneanet.
     Geneanet(geneanet::Part),
+    /// A parameter of the archives of the Seine-Maritime.
+    SeineMaritime(seine_maritime::Part),
     /// Known, but without a value in this search.
     Empty,
     Language,
@@ -189,7 +192,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, `year_around_from` and `year_around_to`, as wide, whatever the search is about, `Retronews.query` ([`retronews`]) and those of [`geneanet`]. `place_article_last` and its like are the commune in the [`Spelling`] of a site. The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, `year_around_from` and `year_around_to`, as wide, whatever the search is about, `Retronews.query` ([`retronews`]) and those of [`geneanet`] and [`seine_maritime`]. `place_article_last` and its like are the commune in the [`Spelling`] of a site. The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -239,7 +242,9 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "locale" => Some(Key::Language),
         "middle" | "birth_root_place" | "death_root_place" | "birth_year_before"
         | "birth_year_after" | "death_year_before" | "death_year_after" => Some(Key::Empty),
-        _ => geneanet::Part::of(name).map(Key::Geneanet),
+        _ => geneanet::Part::of(name)
+            .map(Key::Geneanet)
+            .or_else(|| seine_maritime::Part::of(name).map(Key::SeineMaritime)),
     }
 }
 
@@ -410,6 +415,14 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
                                 out.push_str(&encoded(&value));
                             }
                         }
+                        Key::SeineMaritime(part) => {
+                            let value = part.value(query);
+                            if !value.is_empty() {
+                                values += 1;
+                                sent.push(part.field());
+                                out.push_str(&encoded(&value));
+                            }
+                        }
                         Key::Language if !query.language.is_empty() => {
                             values += 1;
                             out.push_str(&encoded(&query.language));
@@ -490,6 +503,7 @@ pub fn takes(template: &str) -> Vec<Field> {
                     Some(Key::Place(_)) => vec![Field::Place],
                     Some(Key::Retronews) => vec![Field::Surname, Field::Given],
                     Some(Key::Geneanet(part)) => part.field().into_iter().collect(),
+                    Some(Key::SeineMaritime(part)) => vec![part.field()],
                     _ => Vec::new(),
                 })
         })
