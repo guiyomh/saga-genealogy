@@ -1,6 +1,6 @@
 # La liste « À faire » avec l'assistant IA
 
-État : à valider
+État : validée le 2027-01-01
 
 ## Besoin
 
@@ -64,7 +64,7 @@ L'ordre et le contenu des listes sont aujourd'hui dans `crates/saga-app/src/todo
 
 ## Questions ouvertes
 
-- L'assistant peut-il aussi noter les recherches et « Introuvable » (`note_search`), ou seulement les tâches ? Recommandé : oui, car c'est ce qui évite de chercher deux fois au même endroit, et rien ne s'enregistre sans accord.
+Aucune. L'utilisateur a choisi, le 2027-01-01, que l'assistant puisse aussi noter les recherches et « Introuvable ».
 
 ## Évolutions
 
