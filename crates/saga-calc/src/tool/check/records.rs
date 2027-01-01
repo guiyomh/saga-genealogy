@@ -1,3 +1,5 @@
+//! Port of gramps/plugins/tool/check.py
+//!
 //! What is wrong in a record alone: its ID, its names, its texts, its file.
 
 use std::collections::HashSet;

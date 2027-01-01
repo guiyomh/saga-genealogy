@@ -1,3 +1,5 @@
+//! Port of gramps/plugins/tool/check.py
+//!
 //! The records that others name. A missing one is made, "Unknown", so that what names it keeps its link.
 
 use std::collections::{BTreeSet, HashMap, HashSet};
@@ -97,7 +99,7 @@ impl CheckIntegrity<'_> {
         })?;
         self.follow_links::<Event>(ObjKey::Place, |event| vec![&event.place])?;
         self.fill_links::<Citation>(ObjKey::Source, |citation| vec![&mut citation.source_handle])?;
-        for citation in self.find_missing(ObjKey::Citation, NAME_CITATION)? {
+        for citation in self.note_missing(ObjKey::Citation, NAME_CITATION)? {
             let mut source = Source::default();
             let handle = create_id();
             source.set_handle(Some(handle.clone()));
@@ -108,7 +110,7 @@ impl CheckIntegrity<'_> {
             self.make(ObjKey::Citation, &citation, args)?;
             self.corrected.miss(ObjKey::Source, handle);
         }
-        for media in self.find_missing(ObjKey::Media, NAME_MEDIA)? {
+        for media in self.note_missing(ObjKey::Media, NAME_MEDIA)? {
             self.make(ObjKey::Media, &media, UnknownArgs::default())?;
         }
         self.fill_links::<Source>(ObjKey::Repository, |source| {
@@ -126,14 +128,14 @@ impl CheckIntegrity<'_> {
         if explained {
             self.db.add(&mut self.explanation, &mut self.trans, true)?;
         }
-        let notes = self.find_missing(ObjKey::Note, NAME_NOTE)?;
+        let notes = self.note_missing(ObjKey::Note, NAME_NOTE)?;
         for note in &notes {
             self.make(ObjKey::Note, note, UnknownArgs::default())?;
         }
         if !explained && !notes.is_empty() {
             self.db.add(&mut self.explanation, &mut self.trans, true)?;
         }
-        for tag in self.find_missing(ObjKey::Tag, NAME_TAG)? {
+        for tag in self.note_missing(ObjKey::Tag, NAME_TAG)? {
             self.make(ObjKey::Tag, &tag, UnknownArgs::default())?;
         }
         Ok(())
@@ -283,7 +285,7 @@ impl CheckIntegrity<'_> {
     }
 
     /// The records of a table that those of the owners' tables name, however deep, and that the tree does not have. One is made for all that name it: only the first owner is noted.
-    fn find_missing(
+    fn note_missing(
         &mut self,
         what: ObjKey,
         owners: &[ObjKey],

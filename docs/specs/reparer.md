@@ -13,17 +13,23 @@ Un import, un autre logiciel ou une panne peut laisser dans l'arbre des fiches q
 - Un lien vers un parent, un enfant ou une famille qui n'existe pas est retiré. Une famille où il ne reste ni parent ni enfant est supprimée.
 - Toute autre fiche citée et introuvable (événement, lieu, source, citation, dépôt, média, note, étiquette, personne associée, famille d'une ordonnance) est créée avec le nom « Inconnu », et une note en donne l'origine, sauf pour une étiquette. Une naissance reste une naissance, un décès un décès.
 - Une naissance ou un décès enregistré avec un autre type reprend le bon type.
-- Une femme enregistrée comme père et un homme comme mère changent de place. Deux parents du même sexe ne bougent pas.
+- Un père enregistré comme femme ou une mère enregistrée comme homme change de place avec l'autre parent, même s'il n'y en a pas. Deux parents du même sexe ne bougent pas.
+- Un parent cité aussi comme enfant de la même famille n'en est plus l'enfant. Un enfant, des parents ou un couple cités deux fois ne le sont plus qu'une.
 - Deux fiches de même numéro : la seconde en reçoit un autre.
 - Une fiche qui ne dit rien est supprimée, quel que soit son numéro.
+- Les caractères invisibles d'une note deviennent des espaces, et un lien vers une fiche disparue s'en va, le texte reste. Les autres noms d'un lieu ne sont ni vides, ni répétés, ni égaux à son nom.
+- Un nom affiché selon un format supprimé reprend le format par défaut, et un rôle personnalisé qui porte le nom d'un rôle de Saga devient ce rôle.
+- Si la table interne des liens ne correspond plus aux fiches, Saga la refait.
 - Un média dont le fichier manque est seulement signalé.
 
-Les exemples sont dans [examples/repair.toml](examples/repair.toml). En changer une réponse, c'est demander un changement de comportement.
+Les exemples sont dans [examples/repair.toml](examples/repair.toml), sauf pour les formats de nom, les rôles et la table interne, que tient `crates/saga-calc/tests/check_oracle.rs`. En changer une réponse, c'est demander un changement de comportement.
 
 ## Cas limites
 
 - Le média créé pour un média introuvable n'a pas de fichier : il est signalé à la vérification suivante.
-- Une fiche introuvable citée par plusieurs autres n'est créée et annoncée qu'une fois, avec la première qui la cite, pour les citations, médias, notes et étiquettes ; pour les autres, chaque fiche qui la cite est annoncée.
+- Une fiche introuvable citée par plusieurs autres n'est créée et annoncée qu'une fois, avec la première qui la cite.
+- Un lien vide, qui ne cite rien, reçoit une fiche « Inconnu » pour un événement, une personne associée, un lieu englobant, la source d'une citation ou un dépôt. Il est laissé tel quel, sans rien annoncer, pour une note, une citation, un média ou une étiquette.
+- La réparation calcule à nouveau l'empreinte des fichiers des médias, sans l'annoncer. Un fichier introuvable perd la sienne.
 - Corriger le type d'une naissance ou d'un décès ajoute aussi à l'arbre la note d'origine, que rien ne cite.
 - Une famille sans personne reste quand une ordonnance la cite.
 

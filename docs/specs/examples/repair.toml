@@ -395,3 +395,53 @@ found = ["F1 says nothing", "N1 says nothing"]
 after = [
   { person = "Ann" },
 ]
+
+[[example]]
+name = "A missing event or place is made once, for all who name it"
+tree = [
+  { person = "Ann", events = "gone 1" },
+  { person = "Paul", events = "gone 1" },
+  { event = "E1", type = "Census", place = "gone 2" },
+  { event = "E2", type = "Census", place = "gone 2" },
+]
+found = ["Ann names a missing event", "E1 names a missing place"]
+after = [
+  { person = "Ann", events = "gone 1" },
+  { person = "Paul", events = "gone 1" },
+  { event = "E1", type = "Census", place = "gone 2" },
+  { event = "E2", type = "Census", place = "gone 2" },
+  { event = "gone 1", type = "Unknown", notes = "explanation" },
+  { place = "gone 2", notes = "explanation" },
+  { note = "explanation" },
+]
+
+[[example]]
+name = "A link to nothing in the notes, the citations, the media or the tags is left alone"
+tree = [
+  { person = "Ann", notes = "", citations = "", media_shown = "", tags = "" },
+]
+
+[[example]]
+name = "A woman as father, alone, becomes the mother"
+tree = [
+  { person = "Rose", sex = "woman", parent_in = "F1" },
+  { family = "F1", father = "Rose" },
+]
+found = ["F1 has a woman as father or a man as mother"]
+after = [
+  { person = "Rose", sex = "woman", parent_in = "F1" },
+  { family = "F1", mother = "Rose" },
+]
+
+[[example]]
+name = "A record that says nothing, but that others name, is made again as an unknown one"
+tree = [
+  { person = "Ann", notes = "N1" },
+  { note = "N1", text = "" },
+]
+found = ["N1 says nothing", "Ann names a missing note"]
+after = [
+  { person = "Ann", notes = "N1" },
+  { note = "N1", text = "Unknown, created to replace a missing note object.", link = "Note/handle/explanation" },
+  { note = "explanation" },
+]

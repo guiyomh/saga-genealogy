@@ -1,3 +1,5 @@
+//! Port of gramps/plugins/tool/check.py
+//!
 //! `build_report`: what the command line prints, word for word as Gramps.
 
 use std::collections::BTreeSet;

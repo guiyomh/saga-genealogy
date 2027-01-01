@@ -1,3 +1,5 @@
+//! Port of gramps/plugins/tool/check.py
+//!
 //! The links between people and families. The family is right: a record of a person that says otherwise is corrected.
 
 use std::collections::{BTreeSet, HashSet};
