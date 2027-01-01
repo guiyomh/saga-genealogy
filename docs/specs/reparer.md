@@ -24,6 +24,7 @@ Les exemples sont dans [examples/repair.toml](examples/repair.toml). En changer 
 
 - Le média créé pour un média introuvable n'a pas de fichier : il est signalé à la vérification suivante.
 - Une fiche introuvable citée par plusieurs autres n'est créée et annoncée qu'une fois, avec la première qui la cite, pour les citations, médias, notes et étiquettes ; pour les autres, chaque fiche qui la cite est annoncée.
+- Corriger le type d'une naissance ou d'un décès ajoute aussi à l'arbre la note d'origine, que rien ne cite.
 - Une famille sans personne reste quand une ordonnance la cite.
 
 ## Critères de réussite

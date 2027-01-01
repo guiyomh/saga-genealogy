@@ -200,6 +200,7 @@ after = [
   { event = "gone 2", type = "Death", notes = "explanation" },
   { event = "gone 3", type = "Unknown", notes = "explanation" },
   { event = "gone 4", type = "Unknown", notes = "explanation" },
+  { note = "explanation" },
 ]
 
 [[example]]
@@ -223,6 +224,7 @@ after = [
   { event = "new", type = "Birth", notes = "explanation" },
   { event = "new", type = "Unknown", notes = "explanation" },
   { event = "new", type = "Unknown", notes = "explanation" },
+  { note = "explanation" },
 ]
 
 [[example]]
@@ -237,6 +239,7 @@ after = [
   { person = "Paul", events = ["E1", "E2"], birth = "E1", death = "E2" },
   { event = "E1", type = "Birth" },
   { event = "E2", type = "Death" },
+  { note = "explanation" },
 ]
 
 [[example]]
@@ -264,6 +267,7 @@ after = [
   { place = "gone 3", notes = "explanation" },
   { place = "gone 4", notes = "explanation" },
   { place = "new", notes = "explanation" },
+  { note = "explanation" },
 ]
 
 [[example]]
@@ -287,6 +291,7 @@ after = [
   { source = "new", notes = "explanation" },
   { repository = "gone 2", notes = "explanation" },
   { repository = "new", notes = "explanation" },
+  { note = "explanation" },
 ]
 
 [[example]]
@@ -299,6 +304,7 @@ after = [
   { person = "Ann", citations = "gone" },
   { citation = "gone", source = "new", notes = "explanation" },
   { source = "new", notes = "explanation" },
+  { note = "explanation" },
 ]
 
 [[example]]
@@ -316,6 +322,7 @@ after = [
   { person = "Ann", notes = "gone 1", media_shown = "gone 2", tags = "gone 3" },
   { person = "Paul", notes = "gone 1", media_shown = "gone 2", tags = "gone 3" },
   { media = "gone 2", path = "image-missing.png", notes = "explanation" },
+  { note = "explanation" },
   { note = "gone 1", text = "Unknown, created to replace a missing note object.", link = "Note/handle/explanation" },
   { tag = "gone 3" },
 ]

@@ -416,6 +416,8 @@ impl Shown {
         }
         for o in self.each::<Note>() {
             if self.name(o.handle.as_ref().unwrap()) == "explanation" {
+                // Its text holds the time.
+                self.add("note", o.handle.as_ref(), &[], &[]);
                 continue;
             }
             let text = o.text.string.clone();
