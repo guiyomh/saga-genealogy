@@ -754,6 +754,54 @@ fn sheet_map_holds_the_places_of_the_events() {
     assert!(s.places.iter().all(|p| !p.kinds().is_empty()));
 }
 
+/// An event in a hamlet without coordinates is on the sheet's map, at the commune around the hamlet, on the same marker as the events of the commune; the marker names the hamlet.
+#[test]
+fn sheet_map_shows_a_hamlet_without_coordinates_at_its_commune() {
+    use saga_app::places::place_map::Kind;
+    use saga_model::place::Place;
+    use saga_model::placeref::PlaceRef;
+    saga_app::i18n::init_language("en_US");
+    let mut db = example_db();
+    let before = sheet(&db, "I0044");
+    let mut commune = Place::new();
+    commune.name.set_value("Valbrune".to_owned());
+    commune.lat = "45.8".to_owned();
+    commune.long = "1.2".to_owned();
+    let commune = db
+        .with_txn("commune", |db, trans| {
+            db.add_place(&mut commune, trans, true)
+        })
+        .unwrap();
+    let mut hamlet = Place::new();
+    hamlet.name.set_value("Le Moulin".to_owned());
+    let mut within = PlaceRef::new();
+    within.r#ref = Some(commune.clone());
+    hamlet.placeref_list.push(within);
+    let hamlet = db
+        .with_txn("hamlet", |db, trans| db.add_place(&mut hamlet, trans, true))
+        .unwrap();
+    for (vital, place) in [(0, &commune), (2, &hamlet)] {
+        let handle = &before.vitals[vital].event.handle;
+        let mut event = db.get_event_from_handle(handle).unwrap();
+        event.place = place.clone();
+        db.with_txn("event", |db, trans| {
+            db.commit_event(&mut event, trans, None);
+            Ok::<_, saga_db::DbError>(())
+        })
+        .unwrap();
+    }
+
+    let s = sheet(&db, "I0044");
+    let place = s.places.iter().find(|p| p.handle == commune).unwrap();
+    assert!(s.places.iter().all(|p| p.handle != hamlet));
+    assert_eq!(place.kinds(), [Kind::Birth, Kind::Death]);
+    assert_eq!(place.stands_for, ["Le Moulin"]);
+    assert_eq!(
+        place.tip(),
+        "Valbrune · 2 events · Shown here, without coordinates of their own: Le Moulin"
+    );
+}
+
 /// "Records" holds the media of the events and of their citations, each once with its events, apart from the person's own media (a Saga addition).
 #[test]
 fn records_are_the_media_of_the_events_and_their_citations() {

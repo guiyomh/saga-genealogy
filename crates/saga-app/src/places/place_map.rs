@@ -109,6 +109,8 @@ pub struct MapPlace {
     pub long: f64,
     /// Per `Kind::ALL`.
     pub counts: [usize; 6],
+    /// The names of the places without coordinates that it stands for, each once: the hamlets of a commune.
+    pub stands_for: Vec<String>,
 }
 
 /// The coordinates come from `conv_lat_lon`'s digits: never NaN.
@@ -125,6 +127,24 @@ impl MapPlace {
 
     pub fn events(&self) -> usize {
         self.counts.iter().sum()
+    }
+
+    /// What its marker says on hover: the title, how many events, and the places it stands for.
+    pub fn tip(&self) -> String {
+        let mut tip = self.title.clone();
+        match self.events() {
+            0 => {}
+            1 => tip += &format!(" · {}", tr("1 event")),
+            n => tip += &format!(" · {}", tr("%d events").replace("%d", &n.to_string())),
+        }
+        if !self.stands_for.is_empty() {
+            let names = self.stands_for.join(", ");
+            tip += &format!(
+                " · {}",
+                tr("Shown here, without coordinates of their own: %s").replace("%s", &names)
+            );
+        }
+        tip
     }
 }
 
@@ -147,6 +167,7 @@ pub fn collect(
                     lat,
                     long,
                     counts: [0; 6],
+                    stands_for: Vec::new(),
                 },
             ))
         })
@@ -159,7 +180,7 @@ pub fn collect(
     places
 }
 
-/// The places of a person's events, as Gramps' Geography view of one person gathers them (`GeoPerson._createmap_for_one_person`, gramps/plugins/view/geoperson.py): the events of the person, then those of each of the person's families; only the places with coordinates, in the order first met, titled as Gramps displays a place.
+/// The places of a person's events, as Gramps' Geography view of one person gathers them (`GeoPerson._createmap_for_one_person`, gramps/plugins/view/geoperson.py): the events of the person, then those of each of the person's families; in the order first met, titled as Gramps displays a place. A place without coordinates is shown at the commune around it (`saga_calc::enclosing::locate`), which stands for it; one that nothing locates is left out.
 pub fn person_places(
     db: &dyn saga_calc::ReadDb,
     person: &saga_model::person::Person,
@@ -189,27 +210,35 @@ pub fn person_places(
         .filter_map(|h| db.get_event_from_handle(h).ok())
     {
         let kind = Kind::of(event.get_type()).index();
-        if let Some(found) = places.iter_mut().find(|p| p.handle == event.place) {
-            found.counts[kind] += 1;
+        let Some(at) = saga_calc::enclosing::locate(db, &event.place) else {
             continue;
+        };
+        let found = match places.iter().position(|p| p.handle == at.handle) {
+            Some(found) => found,
+            None => {
+                places.push(MapPlace {
+                    title: display
+                        .display(db, Some(&at.place), None, -1)
+                        .unwrap_or_default(),
+                    handle: at.handle.clone(),
+                    lat: at.lat,
+                    long: at.long,
+                    counts: [0; 6],
+                    stands_for: Vec::new(),
+                });
+                places.len() - 1
+            }
+        };
+        let found = &mut places[found];
+        found.counts[kind] += 1;
+        if at.handle != event.place
+            && let Ok(place) = db.get_place_from_handle(&event.place)
+        {
+            let name = place.name.get_value();
+            if !name.is_empty() && !found.stands_for.iter().any(|n| n == name) {
+                found.stands_for.push(name.to_owned());
+            }
         }
-        let Ok(place) = db.get_place_from_handle(&event.place) else {
-            continue;
-        };
-        let Some((lat, long)) = osm_map::decimal(&place.lat, &place.long) else {
-            continue;
-        };
-        let mut counts = [0; 6];
-        counts[kind] = 1;
-        places.push(MapPlace {
-            handle: event.place.clone(),
-            title: display
-                .display(db, Some(&place), None, -1)
-                .unwrap_or_default(),
-            lat,
-            long,
-            counts,
-        });
     }
     places
 }
@@ -519,20 +548,7 @@ impl PlaceMap {
             .collect();
         let selected = self.selected.as_ref() == Some(&place.handle);
         let handle = place.handle.clone();
-        let title = place.title.clone();
-        let events = place.events();
-        let tip = if events == 0 {
-            title.clone()
-        } else {
-            format!(
-                "{title} · {}",
-                if events == 1 {
-                    tr("1 event")
-                } else {
-                    tr("%d events").replace("%d", &events.to_string())
-                }
-            )
-        };
+        let tip = place.tip();
         let (width, height) = if kinds.is_empty() {
             (12., 12.)
         } else {

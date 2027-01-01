@@ -3159,6 +3159,9 @@ msgstr "Sans évènement"
 msgid "Show every place"
 msgstr "Voir tous les lieux"
 
+msgid "Shown here, without coordinates of their own: %s"
+msgstr "Placé ici faute de coordonnées : %s"
+
 msgid "Map of the places"
 msgstr "Carte des lieux"
 

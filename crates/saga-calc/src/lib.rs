@@ -13,6 +13,7 @@ pub mod configmanager;
 pub mod dbread;
 pub mod display_name;
 pub mod display_place;
+pub mod enclosing;
 pub mod filters;
 pub mod history;
 pub mod keyword;
