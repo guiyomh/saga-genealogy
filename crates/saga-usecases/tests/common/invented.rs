@@ -1,6 +1,6 @@
 //! The people that the examples of `docs/specs/examples/` invent, written in a tree, and what the tree says of someone, in the same words.
 //!
-//! A person is a table: `name` ("Martin, Jean"), `sex` ("man" without it), their `prefix` ("de La"), `nickname`, `call` (the first name used), `other_name`, `id` (its number on the screens), their dated facts ("12 March 1850, Laon", either part alone, ", Laon" for a place alone), `note`, `source`, the sources of a fact (`birth_source`, `death_source`…), `occupation_note`, `occupation_called` (its description), `occupation_private` (on each occupation), `parents` ("Martin, Paul + Durand, Rose"), `spouse`, `marriage` and `children`. The relatives of one name are one record; "(bis)" after a name is another record of that name.
+//! A person is a table: `name` ("Martin, Jean"), `sex` ("man" without it), their `prefix` ("de La"), `nickname`, `call` (the first name used), `other_name` and its `other_prefix`, `id` (its number on the screens), their dated facts ("12 March 1850, Laon", either part alone, ", Laon" for a place alone), `note`, `source`, the sources of a fact (`birth_source`, `death_source`…), `occupation_note`, `occupation_called` (its description), `occupation_private` (on each occupation), `parents` ("Martin, Paul + Durand, Rose"), `spouse`, `marriage` and `children`. The relatives of one name are one record; "(bis)" after a name is another record of that name.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -98,6 +98,16 @@ pub(crate) fn name(text: &str) -> Name {
     surname.set_surname(last);
     name.surname_list = vec![surname];
     name
+}
+
+/// What `about` adds to the name of someone, and their number.
+fn identify(person: &mut Person, about: &Table) {
+    person.primary_name.nick = texts(about, "nickname").concat();
+    person.primary_name.call = texts(about, "call").concat();
+    person.primary_name.surname_list[0].prefix = texts(about, "prefix").concat();
+    if let [id] = texts(about, "id")[..] {
+        person.saga_id = Some(id.to_owned());
+    }
 }
 
 pub(crate) fn name_text(name: &Name) -> String {
@@ -271,6 +281,7 @@ impl Invented {
             ..Person::new()
         };
         self.facts(&mut person, about);
+        identify(&mut person, about);
         for couple in texts(about, "parents") {
             let family = self.parents(couple);
             let family = self.families.get_mut(&family).expect("just added");
@@ -302,13 +313,8 @@ impl Invented {
             known.note_list = person.note_list;
             known.citation_list = person.citation_list;
             known.media_list = person.media_list;
-            known.primary_name.nick = texts(about, "nickname").concat();
-            known.primary_name.call = texts(about, "call").concat();
-            known.primary_name.surname_list[0].prefix = texts(about, "prefix").concat();
             known.alternate_names = person.alternate_names;
-            if let [id] = texts(about, "id")[..] {
-                known.saga_id = Some(id.to_owned());
-            }
+            identify(known, about);
             let gender = known.gender;
             for couple in texts(about, "parents") {
                 self.child(couple, who);
@@ -357,6 +363,7 @@ impl Invented {
                 "nickname",
                 "call",
                 "other_name",
+                "other_prefix",
                 "id",
                 "sex",
                 "private",
@@ -381,6 +388,9 @@ impl Invented {
         }
         person.private = about.contains_key("private");
         person.alternate_names = texts(about, "other_name").into_iter().map(name).collect();
+        if let [other, ..] = &mut person.alternate_names[..] {
+            other.surname_list[0].prefix = texts(about, "other_prefix").concat();
+        }
         for (key, r#type) in FACTS {
             for fact in texts(about, key) {
                 let sources = texts(about, &format!("{key}_source"));

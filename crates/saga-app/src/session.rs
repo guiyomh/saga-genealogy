@@ -13,7 +13,7 @@ use saga_db::{DbError, DbGeneric};
 use saga_usecases::tree::{self, OpenError, OpenedTree, load_error};
 
 use crate::failure::Failure;
-use crate::i18n::{gramps, tr};
+use crate::i18n::{gramps, tr, with_particle};
 
 /// One row of the person list: the light row of `saga-db` and its sort key.
 #[derive(Debug, Clone)]
@@ -21,7 +21,7 @@ pub struct ListRow {
     pub row: PersonListRow,
     /// "Surname, Given", as Gramps' default name format sorts and shows the list.
     pub label: String,
-    /// The text the list's filter searches: the label and the Gramps ID, folded (`crate::i18n::fold`).
+    /// The text the list's filter searches: the particle, the label and the Gramps ID, folded (`crate::i18n::fold`).
     pub search: String,
 }
 
@@ -93,7 +93,11 @@ pub fn person_list(db: &DbGeneric) -> Vec<ListRow> {
                 locale.sort_key(&row.surname),
                 locale.sort_key(&row.given_name)
             );
-            let search = crate::i18n::fold(&format!("{} {}", label, row.saga_id));
+            let search = crate::i18n::fold(&format!(
+                "{} {}",
+                with_particle(&row.prefix, &label),
+                row.saga_id
+            ));
             (key, ListRow { row, label, search })
         })
         .collect();

@@ -19,6 +19,8 @@ What changes for you from one version to the next, the latest first. The files t
 - **When several people edit a tree, your sheet is saved** even if someone has just deleted an occupation or another event from it. An error message refused all you had typed.
 - **Find inconsistencies reports too many children**, by the two limits of the tool, which had no effect.
 - **A GeneWeb file comes in whole.** The import lost or misread part of the file: deaths without a date, so that someone dead could pass for living, separations, engagements, the second adoptive parent, the godmother, images, the birthplace of a child born elsewhere, and the events of the recent versions, with their witnesses. An older file with accents was refused. The report now says what was not understood, and a file that is empty or of another kind is refused. Trees already imported do not change: import the file again into a new tree to benefit from it.
+- **The search finds a nickname, the first name used and every particle.** They had to be looked for with the rule **Name contains**. The list of the people finds "de la tour" too, no longer only "tour".
+- **Sounds like compares each word of a name.** "jan" now also finds Jean Paul and Marie-Jeanne, and "oevrard" finds Œuvrard.
 
 ## 0.4.0 (December 2026)
 

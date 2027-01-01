@@ -404,6 +404,9 @@ fn person_list_rows_match_the_json() {
             if !surname.is_empty() {
                 let mut s = Surname::default();
                 s.set_surname(surname);
+                if surname == "Kervella" {
+                    s.set_prefix("de");
+                }
                 name.add_surname(s);
             }
             let mut person = Person::default();
@@ -437,6 +440,8 @@ fn person_list_rows_match_the_json() {
         assert_eq!(row(&handles[0]).given_name, "Augustin");
         assert_eq!(row(&handles[0]).gender, Gender::Other);
         assert!(row(&handles[0]).saga_id.starts_with('I'));
+        assert_eq!(row(&handles[0]).prefix, "");
+        assert_eq!(row(&handles[3]).prefix, "de");
         assert_eq!(row(&handles[2]).surname, "");
         assert_eq!(row(&handles[3]).given_name, "Marie-Anne");
     }

@@ -124,7 +124,7 @@ To zoom in, spread two fingers on the trackpad, and bring them together to zoom 
 
 ## Search
 
-In **Search**, type words in any order: name, place, year. `Moreau 18*` finds the Moreaus and the events of the years 1800 to 1899. **Sounds like** also finds similar spellings of a name.
+In **Search**, type words in any order: name, nickname, place, year. `Moreau 18*` finds the Moreaus and the events of the years 1800 to 1899. **Sounds like** also finds similar spellings of a name, or of one of its words.
 
 The filter at the top of each list (people, events, places, sources…) reads a text the same way: the words in any order, with or without accents and capitals. When nothing matches, the list shows **No result**.
 

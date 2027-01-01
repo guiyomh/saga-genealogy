@@ -54,13 +54,15 @@ impl std::error::Error for StorageError {}
 /// One row of the `reference` table: `(obj_handle, obj_class, ref_handle, ref_class)`.
 pub type ReferenceRow = (Handle, String, Handle, String);
 
-/// One row of the person list of the interface: what it shows of a person, read from the `person` table's columns without the person's JSON. Saga's addition (`port/notes.md`, M7): Gramps' person view reads through its own cursors.
+/// One row of the person list of the interface: what it shows of a person, read from the `person` table's columns without the person's JSON, but for the particle. Saga's addition (`port/notes.md`, M7): Gramps' person view reads through its own cursors.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct PersonListRow {
     pub handle: Handle,
     pub saga_id: String,
     /// The first surname of the primary name, as the `surname` column.
     pub surname: String,
+    /// The particle of that surname ("de La"), read from the JSON: no column holds it.
+    pub prefix: String,
     /// The given name of the primary name, as the `given_name` column.
     pub given_name: String,
     /// `Person.gender`: 0 female, 1 male, 2 unknown, 3 other.
@@ -75,6 +77,10 @@ impl PersonListRow {
             handle: handle.to_owned(),
             saga_id: data["saga_id"].as_str().unwrap_or("").to_owned(),
             surname,
+            prefix: data["primary_name"]["surname_list"][0]["prefix"]
+                .as_str()
+                .unwrap_or("")
+                .to_owned(),
             given_name,
             gender: Gender::of_stored(data["gender"].as_i64().unwrap_or(2)),
         }
