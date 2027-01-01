@@ -6,6 +6,7 @@
 
 mod frame;
 mod picture;
+mod todo;
 mod tools;
 mod write;
 
@@ -141,6 +142,7 @@ fn view(
     let mut give = |visible: &dyn ReadDb| {
         f(&tools::Tree {
             db: visible,
+            whole: db,
             paths: &paths,
             title: &title,
             shown,

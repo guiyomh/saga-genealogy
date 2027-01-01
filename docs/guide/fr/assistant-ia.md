@@ -12,6 +12,8 @@ C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
 
 - **Chercher** : les personnes, les familles, les évènements, les actes et les médias. Par exemple, les actes qui n'ont pas de numéro.
 - **Lire l'image d'un acte** gardée dans votre arbre, et vous dire ce qu'il y trouve.
+- **Lire votre liste [À faire](actes-et-medias.md#suivre-les-actes-à-trouver)** : les actes à trouver ou à compléter, vos tâches et le score, pour tout l'arbre, une branche, une génération ou une personne.
+- **Tenir cette liste** : ajouter une tâche, la cocher **Fait**, noter où vous avez cherché un acte ou qu'il est **Introuvable**.
 - **Ajouter et corriger** : des personnes, des familles, des évènements, des sources, des citations, des médias, des transcriptions et leurs traductions.
 - **Encadrer un acte** sur son image, pour montrer où il se trouve parmi les autres. Il peut aussi corriger un cadre, mais pas le retirer. Cela arrive avec la prochaine version.
 
@@ -21,7 +23,7 @@ Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu
 
 Votre arbre reste sur votre ordinateur, mais **ce que l'assistant lit pour vous répondre, images comprises, est envoyé à l'entreprise qui le fait fonctionner** : Anthropic pour Claude, Google pour Antigravity, OpenAI pour Codex. Lisez leurs conditions avant de commencer. Avec LM Studio, le modèle fonctionne sur votre ordinateur, et ce qu'il lit de votre arbre n'est envoyé à aucune entreprise.
 
-Les personnes vivantes et les fiches privées lui sont cachées. Attention : le nom d'une personne vivante écrit dans un texte, comme la note d'un ancêtre ou le titre d'une image, ou visible sur une image, ne l'est pas.
+Les personnes vivantes et les fiches privées lui sont cachées. Dans la liste **À faire**, il apprend seulement combien de lignes les concernent ; le score est celui de votre écran. Attention : le nom d'une personne vivante écrit dans un texte, comme la note d'un ancêtre ou le titre d'une image, ou visible sur une image, ne l'est pas.
 
 ## Ce qu'il vous faut
 
@@ -88,11 +90,19 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Dans Saga, quels sont les actes de naissance sans numéro ? »
 - « Lis l'image de l'acte de naissance de Jeanne Moreau et propose son numéro. »
 - « Ajoute la profession que donne cet acte. »
+- « Que reste-t-il à faire dans la branche Moreau ? »
+- « Quels actes me manquent pour mes arrière-grands-parents ? »
+- « Ajoute une tâche à Henri Moreau : demander son livret militaire. »
+- « J'ai cherché son décès à Laon de 1900 à 1910, sans rien trouver : note-le. »
 - « Encadre cet acte sur son image. »
 - « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
 
 L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon, sauf `save_changes`, celui qui enregistre.
+
+Un acte à trouver ne se coche pas **Fait** : il quitte la liste quand il a sa source. Donnez à l'assistant la source que vous avez trouvée, il prépare la citation.
+
+> La liste **À faire** arrive avec la prochaine version.
 
 **Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter. Un cadre peut aussi être mal placé : regardez-le dans Saga une fois enregistré. Vous pouvez l'annuler, ou le retracer vous-même.
 
