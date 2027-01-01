@@ -2,6 +2,8 @@
 //!
 //! "Find Possible Duplicate People": score each pair of people of the same gender and (soundex of the) surname, and keep those whose score reaches the threshold. Gramps keeps one match only for each person, the one of the lowest score, and so misses the best pairs. The windows (the options dialog, the list of matches, the merge it opens) are left to the interface.
 
+use std::collections::HashSet;
+
 use indexmap::IndexMap;
 use saga_date::date::{Date, Dmy};
 use saga_db::DbError;
@@ -32,11 +34,6 @@ fn first_char(s: &str) -> Option<char> {
     s.chars().next()
 }
 
-/// `get_name_obj`.
-fn get_name_obj(person: Option<&Person>) -> Option<&Name> {
-    person.map(Person::get_primary_name)
-}
-
 /// `get_surnames`: the surnames of a name, joined by spaces.
 pub fn get_surnames(name: &Name) -> String {
     name.get_surname_list()
@@ -49,6 +46,48 @@ pub fn get_surnames(name: &Name) -> String {
 /// `start_date[0:3]` and `stop_date[0:3]`: `(day, month, year)`, compared as Python compares tuples.
 fn dmy3(dmy: Dmy) -> (i64, i64, i64) {
     (dmy.day, dmy.month, dmy.year)
+}
+
+/// `date_match`: the score of two dates, `None` when they exclude each other.
+fn date_match(date1: &Date, date2: &Date) -> Option<f64> {
+    if date1.is_empty() || date2.is_empty() {
+        return Some(0.0);
+    }
+    if date1.is_equal(date2) {
+        return Some(1.0);
+    }
+    if date1.is_compound() || date2.is_compound() {
+        return range_compare(date1, date2);
+    }
+    let same_month = date1.get_month() == date2.get_month()
+        || !date1.get_month_valid()
+        || !date2.get_month_valid();
+    (date1.get_year() == date2.get_year() && same_month).then_some(0.75)
+}
+
+/// `range_compare`.
+fn range_compare(date1: &Date, date2: &Date) -> Option<f64> {
+    let start_date_1 = dmy3(date1.get_start_date());
+    let start_date_2 = dmy3(date2.get_start_date());
+    let stop_date_1 = dmy3(date1.get_stop_date());
+    let stop_date_2 = dmy3(date2.get_stop_date());
+    let between = |a, b, c| a <= b && b <= c;
+    let overlap = if date1.is_compound() && date2.is_compound() {
+        between(start_date_2, start_date_1, stop_date_2)
+            || between(start_date_1, start_date_2, stop_date_1)
+            || between(start_date_2, stop_date_1, stop_date_2)
+            || between(start_date_1, stop_date_2, stop_date_1)
+    } else if date2.is_compound() {
+        between(start_date_2, start_date_1, stop_date_2)
+    } else {
+        between(start_date_1, start_date_2, stop_date_1)
+    };
+    overlap.then_some(0.5)
+}
+
+/// What the words or first names found in common are worth, 1 at most: `None` when there are none.
+fn in_common(value: f64) -> Option<f64> {
+    (value != 0.0).then(|| value.min(1.0))
 }
 
 /// The computation of `DuplicatePeopleTool`.
@@ -70,24 +109,24 @@ impl<'a> DuplicatePeople<'a> {
         }
     }
 
-    /// `ancestors_of`: `p1_id` and its ancestors through the main parent families, depth first, father first.
-    fn ancestors_of(
-        &self,
-        p1_id: Option<&Handle>,
-        id_list: &mut Vec<Handle>,
-    ) -> Result<(), DbError> {
-        let Some(p1_id) = p1_id else { return Ok(()) };
-        if p1_id.is_empty() || id_list.contains(p1_id) {
-            return Ok(());
+    /// `ancestors_of`: a person and their ancestors through the main parent families.
+    fn ancestors_of(&self, person: Option<&Handle>) -> Result<HashSet<Handle>, DbError> {
+        let mut ancestors = HashSet::new();
+        let mut to_visit: Vec<Handle> = person.cloned().into_iter().collect();
+        while let Some(handle) = to_visit.pop() {
+            if handle.is_empty() || ancestors.contains(&handle) {
+                continue;
+            }
+            let person = self.db.get_person_from_handle(&handle)?;
+            ancestors.insert(handle);
+            if let Some(family) = person.get_main_parents_family_handle() {
+                let family = self.db.get_family_from_handle(family)?;
+                // The father is read first: the last one in is the first one out.
+                to_visit.extend(family.get_mother_handle().cloned());
+                to_visit.extend(family.get_father_handle().cloned());
+            }
         }
-        id_list.push(p1_id.clone());
-        let p1 = self.db.get_person_from_handle(p1_id)?;
-        if let Some(f1_id) = p1.get_main_parents_family_handle() {
-            let f1 = self.db.get_family_from_handle(f1_id)?;
-            self.ancestors_of(f1.get_father_handle(), id_list)?;
-            self.ancestors_of(f1.get_mother_handle(), id_list)?;
-        }
-        Ok(())
+        Ok(ancestors)
     }
 
     /// `find_potentials`: fill `pairs` for a threshold.
@@ -111,9 +150,10 @@ impl<'a> DuplicatePeople<'a> {
                 let p1 = self.db.get_person_from_handle(p1_id)?;
                 for p2_id in &people[i + 1..] {
                     let p2 = self.db.get_person_from_handle(p2_id)?;
-                    let chance = self.compare_people(&p1, &p2)?;
-                    if chance >= thresh {
-                        self.pairs.push((chance, p1_id.clone(), p2_id.clone()));
+                    if let Some(score) = self.compare_people(&p1, &p2)?
+                        && score >= thresh
+                    {
+                        self.pairs.push((score, p1_id.clone(), p2_id.clone()));
                     }
                 }
             }
@@ -137,69 +177,86 @@ impl<'a> DuplicatePeople<'a> {
         }
     }
 
-    fn name_of_handle(&self, handle: Option<&Handle>) -> Result<Option<Person>, DbError> {
+    fn person_of(&self, handle: Option<&Handle>) -> Result<Option<Person>, DbError> {
         match handle {
             Some(handle) if !handle.is_empty() => Ok(Some(self.db.get_person_from_handle(handle)?)),
             _ => Ok(None),
         }
     }
 
-    /// `compare_people`: the score of a pair, -1 when they cannot be the same person.
-    pub fn compare_people(&self, p1: &Person, p2: &Person) -> Result<f64, DbError> {
-        let mut chance = self.name_match(Some(p1.get_primary_name()), Some(p2.get_primary_name()));
-        if chance == -1.0 {
-            return Ok(-1.0);
-        }
+    /// `compare_people`: the score of a pair, `None` when they cannot be the same person.
+    fn compare_people(&self, p1: &Person, p2: &Person) -> Result<Option<f64>, DbError> {
+        let Some(mut total) =
+            self.name_match(Some(p1.get_primary_name()), Some(p2.get_primary_name()))
+        else {
+            return Ok(None);
+        };
         let birth1 = self.event_of(p1.get_birth_ref().and_then(|r| r.r#ref.as_ref()))?;
         let death1 = self.event_of(p1.get_death_ref().and_then(|r| r.r#ref.as_ref()))?;
         let birth2 = self.event_of(p2.get_birth_ref().and_then(|r| r.r#ref.as_ref()))?;
         let death2 = self.event_of(p2.get_death_ref().and_then(|r| r.r#ref.as_ref()))?;
 
-        for value in [
-            self.date_match(&birth1.date, &birth2.date),
-            self.date_match(&death1.date, &death2.date),
+        for score in [
+            date_match(&birth1.date, &birth2.date),
+            date_match(&death1.date, &death2.date),
             self.place_match(&birth1.place, &birth2.place)?,
             self.place_match(&death1.place, &death2.place)?,
         ] {
-            if value == -1.0 {
-                return Ok(-1.0);
-            }
-            chance += value;
+            let Some(score) = score else { return Ok(None) };
+            total += score;
         }
 
-        let mut ancestors = Vec::new();
-        self.ancestors_of(p1.handle.as_ref(), &mut ancestors)?;
-        if p2.handle.as_ref().is_some_and(|h| ancestors.contains(h)) {
-            return Ok(-1.0);
-        }
-        let mut ancestors = Vec::new();
-        self.ancestors_of(p2.handle.as_ref(), &mut ancestors)?;
-        if p1.handle.as_ref().is_some_and(|h| ancestors.contains(h)) {
-            return Ok(-1.0);
+        if self.is_ancestor_or_self(p2, p1)? || self.is_ancestor_or_self(p1, p2)? {
+            return Ok(None);
         }
 
-        if let (Some(f1_id), Some(f2_id)) = (
+        let Some(score) = self.parents_match(p1, p2)? else {
+            return Ok(None);
+        };
+        Ok(Some(total + score + self.spouses_score(p1, p2)?))
+    }
+
+    /// Whether `person` is `descendant`, or one of their ancestors.
+    fn is_ancestor_or_self(&self, person: &Person, descendant: &Person) -> Result<bool, DbError> {
+        let ancestors = self.ancestors_of(descendant.handle.as_ref())?;
+        Ok(person
+            .handle
+            .as_ref()
+            .is_some_and(|h| ancestors.contains(h)))
+    }
+
+    /// The score of the parents of two people, `None` when their names exclude each other. Without parents on both sides, it says nothing: 0.
+    fn parents_match(&self, p1: &Person, p2: &Person) -> Result<Option<f64>, DbError> {
+        let (Some(f1_id), Some(f2_id)) = (
             p1.get_main_parents_family_handle(),
             p2.get_main_parents_family_handle(),
-        ) {
-            let f1 = self.db.get_family_from_handle(f1_id)?;
-            let f2 = self.db.get_family_from_handle(f2_id)?;
-            let dad1 = self.name_of_handle(f1.get_father_handle())?;
-            let dad2 = self.name_of_handle(f2.get_father_handle())?;
-            let value = self.name_match(get_name_obj(dad1.as_ref()), get_name_obj(dad2.as_ref()));
-            if value == -1.0 {
-                return Ok(-1.0);
-            }
-            chance += value;
-            let mom1 = self.name_of_handle(f1.get_mother_handle())?;
-            let mom2 = self.name_of_handle(f2.get_mother_handle())?;
-            let value = self.name_match(get_name_obj(mom1.as_ref()), get_name_obj(mom2.as_ref()));
-            if value == -1.0 {
-                return Ok(-1.0);
-            }
-            chance += value;
+        ) else {
+            return Ok(Some(0.0));
+        };
+        let f1 = self.db.get_family_from_handle(f1_id)?;
+        let f2 = self.db.get_family_from_handle(f2_id)?;
+        let mut total = 0.0;
+        for (parent1, parent2) in [
+            (f1.get_father_handle(), f2.get_father_handle()),
+            (f1.get_mother_handle(), f2.get_mother_handle()),
+        ] {
+            let parent1 = self.person_of(parent1)?;
+            let parent2 = self.person_of(parent2)?;
+            let names = (
+                parent1.as_ref().map(Person::get_primary_name),
+                parent2.as_ref().map(Person::get_primary_name),
+            );
+            let Some(score) = self.name_match(names.0, names.1) else {
+                return Ok(None);
+            };
+            total += score;
         }
+        Ok(Some(total))
+    }
 
+    /// The score of the spouses of two people. Spouses who differ exclude nothing: one can marry twice.
+    fn spouses_score(&self, p1: &Person, p2: &Person) -> Result<f64, DbError> {
+        let mut total = 0.0;
         for f1_id in p1.get_family_handle_list() {
             let f1 = self.db.get_family_from_handle(f1_id)?;
             for f2_id in p2.get_family_handle_list() {
@@ -209,27 +266,27 @@ impl<'a> DuplicatePeople<'a> {
                 } else {
                     (f1.get_mother_handle(), f2.get_mother_handle())
                 };
-                if let (Some(s1), Some(s2)) = (spouse1, spouse2)
-                    && !s1.is_empty()
-                    && !s2.is_empty()
-                {
-                    if s1 == s2 {
-                        chance += 1.0;
-                    } else {
-                        let spouse1 = self.db.get_person_from_handle(s1)?;
-                        let spouse2 = self.db.get_person_from_handle(s2)?;
-                        let value = self.name_match(
-                            Some(spouse1.get_primary_name()),
-                            Some(spouse2.get_primary_name()),
-                        );
-                        if value != -1.0 {
-                            chance += value;
-                        }
-                    }
+                let (Some(spouse1), Some(spouse2)) = (spouse1, spouse2) else {
+                    continue;
+                };
+                if spouse1.is_empty() || spouse2.is_empty() {
+                    continue;
                 }
+                if spouse1 == spouse2 {
+                    total += 1.0;
+                    continue;
+                }
+                let spouse1 = self.db.get_person_from_handle(spouse1)?;
+                let spouse2 = self.db.get_person_from_handle(spouse2)?;
+                total += self
+                    .name_match(
+                        Some(spouse1.get_primary_name()),
+                        Some(spouse2.get_primary_name()),
+                    )
+                    .unwrap_or(0.0);
             }
         }
-        Ok(chance)
+        Ok(total)
     }
 
     /// `name_compare`.
@@ -241,66 +298,23 @@ impl<'a> DuplicatePeople<'a> {
         }
     }
 
-    /// `date_match`.
-    pub fn date_match(&self, date1: &Date, date2: &Date) -> f64 {
-        if date1.is_empty() || date2.is_empty() {
-            return 0.0;
-        }
-        if date1.is_equal(date2) {
-            return 1.0;
-        }
-        if date1.is_compound() || date2.is_compound() {
-            return self.range_compare(date1, date2);
-        }
-        if date1.get_year() == date2.get_year() {
-            if date1.get_month() == date2.get_month() {
-                return 0.75;
-            }
-            if !date1.get_month_valid() || !date2.get_month_valid() {
-                return 0.75;
-            }
-            return -1.0;
-        }
-        -1.0
-    }
-
-    /// `range_compare`.
-    fn range_compare(&self, date1: &Date, date2: &Date) -> f64 {
-        let start_date_1 = dmy3(date1.get_start_date());
-        let start_date_2 = dmy3(date2.get_start_date());
-        let stop_date_1 = dmy3(date1.get_stop_date());
-        let stop_date_2 = dmy3(date2.get_stop_date());
-        let between = |a, b, c| a <= b && b <= c;
-        let overlap = if date1.is_compound() && date2.is_compound() {
-            between(start_date_2, start_date_1, stop_date_2)
-                || between(start_date_1, start_date_2, stop_date_1)
-                || between(start_date_2, stop_date_1, stop_date_2)
-                || between(start_date_1, stop_date_2, stop_date_1)
-        } else if date2.is_compound() {
-            between(start_date_2, start_date_1, stop_date_2)
-        } else {
-            between(start_date_1, start_date_2, stop_date_1)
-        };
-        if overlap { 0.5 } else { -1.0 }
-    }
-
-    /// `name_match`.
-    pub fn name_match(&self, name: Option<&Name>, name1: Option<&Name>) -> f64 {
+    /// `name_match`: the score of two names, `None` when they exclude each other.
+    fn name_match(&self, name: Option<&Name>, name1: Option<&Name>) -> Option<f64> {
         let (Some(name), Some(name1)) = (name, name1) else {
-            return 0.0;
+            return Some(0.0);
         };
         let srn1 = get_surnames(name);
         let sfx1 = name.get_suffix();
         let srn2 = get_surnames(name1);
         let sfx2 = name1.get_suffix();
         if !self.name_compare(&srn1, &srn2) {
-            return -1.0;
+            return None;
         }
         if sfx1 != sfx2 && !sfx1.is_empty() && !sfx2.is_empty() {
-            return -1.0;
+            return None;
         }
         if name.get_first_name() == name1.get_first_name() {
-            return 1.0;
+            return Some(1.0);
         }
         let list1: Vec<&str> = name.get_first_name().split_whitespace().collect();
         let list2: Vec<&str> = name1.get_first_name().split_whitespace().collect();
@@ -311,10 +325,10 @@ impl<'a> DuplicatePeople<'a> {
         }
     }
 
-    /// `place_match`: by handle, then by the words of the titles.
-    fn place_match(&self, p1_id: &str, p2_id: &str) -> Result<f64, DbError> {
+    /// `place_match`: by handle, then by the words of the titles, `None` when they have none in common.
+    fn place_match(&self, p1_id: &str, p2_id: &str) -> Result<Option<f64>, DbError> {
         if p1_id == p2_id {
-            return Ok(1.0);
+            return Ok(Some(1.0));
         }
         let title = |id: &str| -> Result<String, DbError> {
             if id.is_empty() {
@@ -326,10 +340,10 @@ impl<'a> DuplicatePeople<'a> {
         let name1 = title(p1_id)?;
         let name2 = title(p2_id)?;
         if name1.is_empty() || name2.is_empty() {
-            return Ok(0.0);
+            return Ok(Some(0.0));
         }
         if name1 == name2 {
-            return Ok(1.0);
+            return Ok(Some(1.0));
         }
         let list1 = name1.replace(',', " ");
         let list2 = name2.replace(',', " ");
@@ -343,15 +357,11 @@ impl<'a> DuplicatePeople<'a> {
                 }
             }
         }
-        Ok(if value != 0.0 {
-            f64::min(value, 1.0)
-        } else {
-            -1.0
-        })
+        Ok(in_common(value))
     }
 
-    /// `list_reduce`: the score of two lists of first names.
-    fn list_reduce(&self, list1: &[&str], list2: &[&str]) -> f64 {
+    /// `list_reduce`: the score of two lists of first names, `None` when they have none in common.
+    fn list_reduce(&self, list1: &[&str], list2: &[&str]) -> Option<f64> {
         let mut value = 0.0;
         for name in list1 {
             for name2 in list2 {
@@ -365,10 +375,6 @@ impl<'a> DuplicatePeople<'a> {
                 }
             }
         }
-        if value != 0.0 {
-            f64::min(value, 1.0)
-        } else {
-            -1.0
-        }
+        in_common(value)
     }
 }
