@@ -4,8 +4,9 @@ use std::io::BufReader;
 use std::path::{Path, PathBuf};
 use std::sync::mpsc::channel;
 
-use saga_calc::records::list::{List, What, lines};
+use saga_calc::records::list::{Line, List, What, lines};
 use saga_calc::records::score::{board, elsewhere};
+use saga_calc::records::search::Owner;
 use saga_calc::records::{Act, Level};
 use saga_cli::mcp::{Shown, serve};
 use saga_db::changes::Change;
@@ -391,6 +392,18 @@ fn a_part_of_the_tree_is_listed_alone() {
         let mut items = part["items"].as_array().unwrap().iter();
         assert!(items.all(|item| item["branch"] == branch["branch"]));
     }
+    let db = s.db();
+    let (root, whole) = ("CLAIRE".to_owned(), board(&db, "CLAIRE"));
+    let others = elsewhere(&db, &whole);
+    let screen = lines(List::Find, &whole, &others, Some(&root));
+    for branch in all["branches"].as_array().unwrap() {
+        let of = |line: &&Line<'_>| json!(line.branch()) == branch["branch"];
+        assert_eq!(branch["lines"], json!(screen.iter().filter(of).count()));
+    }
+    for generation in all["generations"].as_array().unwrap() {
+        let of = |line: &&Line<'_>| json!(line.generation()) == generation["generation"];
+        assert_eq!(generation["lines"], json!(screen.iter().filter(of).count()));
+    }
     for generation in all["generations"].as_array().unwrap() {
         let part = s.todo(ALL, json!({"generation": generation["generation"]}));
         assert_eq!(part["total"], generation["lines"]);
@@ -542,14 +555,31 @@ fn a_task_is_added_done_and_taken_up_again() {
     assert_eq!(added["done"], json!(false));
     let id = added["id"].clone();
 
-    // As the window writes it.
-    let db = s.db();
-    let person = db.get_person_from_handle("GEORGES").unwrap();
-    let (_, tasks) = saga_calc::records::score::of_person(&db, &person);
-    let mut same = Entry::of(&tasks[0]);
-    same.title = "Demander l'acte à la mairie".to_owned();
-    assert_eq!(Entry::of(&tasks[0]), same);
-    assert!(tasks[0].event.is_some());
+    // As the window writes it, on another person's sheet of the same tree.
+    let written = s.change(|db| {
+        let death = db
+            .get_event_from_saga_id("DJEANNE")
+            .unwrap()
+            .unwrap()
+            .handle;
+        let entry = Entry {
+            owner: Owner::Person("JEANNE".to_owned()),
+            act: None,
+            title: "Demander l'acte à la mairie".to_owned(),
+            looks: Vec::new(),
+            not_found: false,
+            event: death,
+            done: false,
+        };
+        records::save_search(db, None, &entry).unwrap();
+        ["GEORGES", "JEANNE"].map(|person| {
+            let person = db.get_person_from_handle(person).unwrap();
+            let note = db.get_note_from_handle(&person.note_list[0]).unwrap();
+            let on = db.find_backlink_handles(&person.note_list[0], None).len();
+            (note.get(), note.get_type().value(), note.tag_list.len(), on)
+        })
+    });
+    assert_eq!(written[0], written[1]);
 
     let text = s.save(
         PUBLIC,
@@ -634,7 +664,7 @@ fn a_search_is_noted_and_keeps_those_before() {
     let text = s.save(
         PUBLIC,
         "note_search",
-        with(json!({"note": "Décès de Vervins, 1950 : rien"})),
+        with(json!({"note": "Décès de Vervins,\n1950-01-01: rien"})),
     );
     assert!(
         text.contains("Georges") && text.contains("death record"),
@@ -715,6 +745,77 @@ fn a_search_is_noted_and_keeps_those_before() {
         "note_search",
         json!({"person": "LOUISE", "record": "marriage", "note": "x"}),
     );
+}
+
+/// A task or a search that Gramps or the window kept on a couple, or on an event: with one of them hidden, it is neither told nor changed.
+#[test]
+fn a_task_about_something_hidden_is_not_told() {
+    let s = Session::new("hidden-task");
+    let task = |owner, title: &str, event: Option<&str>| Entry {
+        owner,
+        act: None,
+        title: title.to_owned(),
+        looks: Vec::new(),
+        not_found: false,
+        event: event.map(str::to_owned),
+        done: false,
+    };
+    s.change(|db| {
+        let death = db.get_event_from_saga_id("DGEORGES").unwrap().unwrap();
+        let death = death.handle.unwrap();
+        for entry in [
+            // Paul is alive, André is private: their wives are neither.
+            task(Owner::Family("F1".to_owned()), "Livret du couple", None),
+            task(Owner::Family("F3".to_owned()), "Contrat du couple", None),
+            task(Owner::Family("F4".to_owned()), "Visible", None),
+            task(
+                Owner::Person("GEORGES".to_owned()),
+                "Inhumation",
+                Some(&death),
+            ),
+        ] {
+            records::save_search(db, None, &entry).unwrap().unwrap();
+        }
+        let mut event = db.get_event_from_handle(&death).unwrap();
+        event.private = true;
+        db.with_txn("private", |db, trans| {
+            db.commit(&mut event, trans, None);
+            Ok::<_, DbError>(())
+        })
+        .unwrap();
+    });
+    let people = [
+        json!({}),
+        json!({"person": "HELENE"}),
+        json!({"person": "LOUISE"}),
+        json!({"person": "GEORGES"}),
+    ];
+    let mut seen = false;
+    for arguments in people {
+        let answer = s.todo(PUBLIC, arguments);
+        assert!(answer.get("hidden").is_some());
+        let text = answer.to_string();
+        for word in ["couple", "Inhumation", "1950"] {
+            assert!(!text.contains(word), "{text}");
+        }
+        seen |= text.contains("Visible");
+    }
+    assert!(seen);
+    for item in s.todo(ALL, json!({"list": "notes"}))["items"]
+        .as_array()
+        .unwrap()
+    {
+        let edit = json!({"id": item["id"], "done": true});
+        if item["task"] == json!("Visible") {
+            s.save(PUBLIC, "edit_task", edit);
+        } else {
+            let refused = s.refused(PUBLIC, "edit_task", edit);
+            assert!(
+                !refused.contains(item["task"].as_str().unwrap()),
+                "{refused}"
+            );
+        }
+    }
 }
 
 #[test]

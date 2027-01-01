@@ -219,7 +219,7 @@ impl Tree<'_> {
         let mut found = page(&shown, arguments, |item| Ok(item.clone()))?;
         if hidden > 0 {
             found["hidden"] = json!(format!(
-                "{hidden} more lines are about living people or private records: the user sees them in Saga."
+                "{hidden} more, about living people or private records: the user sees them in Saga."
             ));
         }
         let (answer_fields, found) = (answer.as_object_mut(), found.as_object_mut());
@@ -324,7 +324,6 @@ impl Tree<'_> {
                 let same = |r: &&Record| r.act == whole.act && r.family == whole.family;
                 match records.iter().find(same) {
                     Some(record) if self.sees(whole, record) => {
-                        // How far it got is counted with the private sources too.
                         Some(self.record(&person, record, whole.reached.level)?)
                     }
                     _ => None,
@@ -332,7 +331,7 @@ impl Tree<'_> {
             }
             What::Task(whole) => {
                 let task = tasks.iter().find(|task| task.note == whole.note);
-                match task.filter(|task| task.event == whole.event) {
+                match task.filter(|task| self.sees_task(whole, task)) {
                     Some(task) => Some(self.task_fields(task)?),
                     None => None,
                 }
@@ -377,6 +376,15 @@ impl Tree<'_> {
             && note(whole) == note(seen)
     }
 
+    /// Whether all that a task is about is seen: its couple, and its event.
+    fn sees_task(&self, whole: &Search, seen: &Search) -> bool {
+        let family = match &whole.owner {
+            search::Owner::Family(family) => Some(family.as_str()),
+            search::Owner::Person(_) => None,
+        };
+        self.sees_couple(family) && whole.event == seen.event
+    }
+
     fn sees_couple(&self, family: Option<&str>) -> bool {
         let Some(family) = family else { return true };
         self.whole.get_family_from_handle(family).is_ok_and(|f| {
@@ -402,8 +410,12 @@ impl Tree<'_> {
         ]))
     }
 
+    /// A record as it is seen; `level` is how far it got in the whole tree, which a private image can have brought further.
     fn record(&self, person: &Person, record: &Record, level: Option<Level>) -> Answer {
         let state = match (level, &record.event) {
+            _ if level != record.reached.level => {
+                "has its source; the rest is private: the user sees it in Saga"
+            }
             (None, None) => "not in the tree",
             (None, Some(_)) if record.reached.other => {
                 "has another source: the record is still to be found"
@@ -434,7 +446,9 @@ impl Tree<'_> {
             }
         }
         if let Some(search) = &record.search {
-            fields["looked"] = looks(&search.looks);
+            if !search.looks.is_empty() {
+                fields["looked"] = looks(&search.looks);
+            }
             if search.not_found && level.is_none() {
                 fields["cannot_be_found"] = json!(true);
             }
@@ -464,6 +478,10 @@ impl Tree<'_> {
             .and_then(|note| note.handle)
             .and_then(|note| search::of_note(self.db, &note))
             .ok_or_else(|| self.nothing("task", id))?;
+        let whole = search::of_note(self.whole, &task.note);
+        if !whole.is_some_and(|whole| self.sees_task(&whole, &task)) {
+            return Err(unseen("task"));
+        }
         let about = match &task.owner {
             search::Owner::Person(person) => self.who_is(person)?,
             search::Owner::Family(family) => {
@@ -500,9 +518,7 @@ impl Tree<'_> {
         let seen = to_find(self.whole, &whole, act, record.family.as_deref())
             .is_ok_and(|whole| self.sees(&whole, &record));
         if !seen {
-            return Err(Refusal(
-                "This record is about something you do not see, living or private: the user notes the search in Saga.".to_owned(),
-            ));
+            return Err(unseen("record"));
         }
         let mut fields = object([
             ("record", json!(act_key(act))),
@@ -539,6 +555,13 @@ impl Tree<'_> {
             ids => format!("{reason} ({})", ids.join(", ")),
         })
     }
+}
+
+/// What is about something hidden is changed by the user.
+fn unseen(what: &str) -> Refusal {
+    Refusal(format!(
+        "This {what} is about something you do not see, living or private: the user changes it in Saga."
+    ))
 }
 
 /// From when a record is complete, as the user chose it in Saga.

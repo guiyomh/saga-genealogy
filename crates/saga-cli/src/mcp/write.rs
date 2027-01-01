@@ -1009,11 +1009,11 @@ fn yes(arguments: &Value, key: &str) -> Result<Option<bool>, Refusal> {
     }
 }
 
-/// What was done or looked at today.
+/// What was done or looked at today, on one line: a line that begins with a date would be read as another day.
 fn today(text: String) -> Look {
     Look {
         date: saga_calc::alive::today_text(),
-        text,
+        text: text.split_whitespace().collect::<Vec<_>>().join(" "),
     }
 }
 

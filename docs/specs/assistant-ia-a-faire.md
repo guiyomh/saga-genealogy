@@ -23,7 +23,7 @@ Comme les autres changements, chacun est préparé, montré, puis enregistré pa
 
 - **`add_task`** : une tâche sur une personne, avec un texte et, au besoin, un de ses évènements. Le même résultat que **+ Tâche**.
 - **`edit_task`** : cocher ou décocher **Fait**, changer le texte ou l'évènement, ajouter ce qui a été fait, avec le jour.
-- **`note_search`** : pour un acte à trouver, noter où l'on a cherché et ce que cela a donné, avec le jour ; cocher ou décocher **Introuvable**. Le même résultat que **Noter**.
+- **`note_search`** : pour un acte à trouver, noter où l'on a cherché et ce que cela a donné, avec le jour, sur une ligne ; cocher ou décocher **Introuvable**. Le même résultat que **Noter**.
 
 Un acte à trouver ne se coche pas « Fait » : il quitte la liste quand il a sa source. L'assistant l'ajoute avec `add_citation`, comme aujourd'hui.
 
@@ -44,7 +44,7 @@ Maquette : sans changement d'écran.
 ## Critères de réussite
 
 - [x] Étant donné un arbre, quand l'assistant demande chaque liste, alors il reçoit les mêmes lignes que l'écran **À faire**, dans le même ordre, et le même score.
-- [x] Étant donné une branche, une génération, ou les deux, quand il les demande, alors il ne reçoit que leurs lignes, et les totaux par branche et par génération sont ceux de l'écran.
+- [x] Étant donné une branche, une génération, ou les deux, quand il les demande, alors il ne reçoit que leurs lignes, et les totaux par branche et par génération sont ceux de l'écran, sans les lignes cachées.
 - [x] Étant donné une longue liste, quand il lit les pages l'une après l'autre, alors chaque ligne vient une seule fois.
 - [x] Étant donné une personne de départ vivante, quand il demande la liste, alors les numéros Sosa et le score sont ceux de l'écran, et aucun nom, date, lieu ou texte caché n'est dans la réponse.
 - [x] Étant donné un acte dont la source est privée, quand il demande les actes à trouver, alors cet acte n'y est pas.
