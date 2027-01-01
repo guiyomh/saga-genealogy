@@ -33,7 +33,7 @@ Les exemples sont dans [examples/verify.toml](examples/verify.toml). En changer 
 
 ## Hors sujet
 
-L'outil « Réparer l'arbre », qui cherche les liens cassés de la base et les corrige.
+L'outil « Réparer l'arbre », qui cherche les liens cassés de la base et les corrige : voir [Réparer l'arbre](reparer.md).
 
 ## Choix techniques
 

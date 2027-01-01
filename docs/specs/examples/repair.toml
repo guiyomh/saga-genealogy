@@ -1,0 +1,390 @@
+# What does a repair of the tree correct? The examples of docs/specs/reparer.md, which crates/saga-calc/tests/repair_examples_test.rs reads.
+# 'tree' is a damaged tree: each record by its name, with the records it names; "gone" and what starts with it do not exist, and "" names nothing. 'found' is what Saga announces, then corrects, and 'after' the whole tree once repaired; without 'after' the tree does not change. 'left' is what a second verification still finds, normally nothing. A record Saga makes for a missing one has a note, the "explanation", which tells where it comes from. To change an expected answer is to ask Saga to change.
+
+[[example]]
+name = "A tree without damage stays as it is"
+tree = [
+  { person = "Paul", sex = "man", parent_in = "F1", events = "E1", birth = "E1" },
+  { person = "Rose", sex = "woman", parent_in = "F1" },
+  { person = "Luc", child_of = "F1" },
+  { family = "F1", father = "Paul", mother = "Rose", children = "Luc" },
+  { event = "E1", type = "Birth", place = "Laon" },
+  { place = "Laon" },
+]
+found = []
+
+[[example]]
+name = "A family that names a father and a mother who do not exist loses them"
+tree = [
+  { person = "Luc", child_of = "F1" },
+  { family = "F1", father = "gone", mother = "gone too", children = "Luc" },
+]
+found = ["F1 names a parent who does not exist", "F1 names a parent who does not exist"]
+after = [
+  { person = "Luc", child_of = "F1" },
+  { family = "F1", children = "Luc" },
+]
+
+[[example]]
+name = "A parent whose record does not name the family: the record is completed"
+tree = [
+  { person = "Paul" },
+  { person = "Rose" },
+  { family = "F1", father = "Paul", mother = "Rose" },
+]
+found = ["Paul does not say they are a parent in F1", "Rose does not say they are a parent in F1"]
+after = [
+  { person = "Paul", parent_in = "F1" },
+  { person = "Rose", parent_in = "F1" },
+  { family = "F1", father = "Paul", mother = "Rose" },
+]
+
+[[example]]
+name = "A child who does not exist leaves the family"
+tree = [
+  { person = "Paul", parent_in = "F1" },
+  { person = "Luc", child_of = "F1" },
+  { family = "F1", father = "Paul", children = ["gone", "gone too", "Luc"] },
+]
+found = ["F1 names a child who does not exist", "F1 names a child who does not exist"]
+after = [
+  { person = "Luc", child_of = "F1" },
+  { person = "Paul", parent_in = "F1" },
+  { family = "F1", father = "Paul", children = "Luc" },
+]
+
+[[example]]
+name = "A child whose record does not name the family: the record is completed"
+tree = [
+  { person = "Paul", parent_in = "F1" },
+  { person = "Luc" },
+  { family = "F1", father = "Paul", children = "Luc" },
+]
+found = ["Luc does not say they are a child of F1"]
+after = [
+  { person = "Luc", child_of = "F1" },
+  { person = "Paul", parent_in = "F1" },
+  { family = "F1", father = "Paul", children = "Luc" },
+]
+
+[[example]]
+name = "A parent is no child of the same family"
+tree = [
+  { person = "Paul", parent_in = "F1", child_of = "F1" },
+  { person = "Luc", child_of = "F1" },
+  { family = "F1", father = "Paul", children = ["Paul", "Luc"] },
+]
+found = ["Paul is a child and a parent in F1", "Paul names F1, which does not know them"]
+after = [
+  { person = "Luc", child_of = "F1" },
+  { person = "Paul", parent_in = "F1" },
+  { family = "F1", father = "Paul", children = "Luc" },
+]
+
+[[example]]
+name = "The same child twice, the same parents twice, the same couple twice: once is enough"
+tree = [
+  { person = "Paul", parent_in = ["F1", "F1"] },
+  { person = "Luc", child_of = ["F1", "F1"] },
+  { family = "F1", father = "Paul", children = ["Luc", "Luc"] },
+]
+found = [
+  "F1 names a child twice",
+  "Luc names their parents twice",
+  "Paul names their couple twice: F1",
+]
+after = [
+  { person = "Luc", child_of = "F1" },
+  { person = "Paul", parent_in = "F1" },
+  { family = "F1", father = "Paul", children = "Luc" },
+]
+
+[[example]]
+name = "A person who names families that do not exist, or that do not know them, leaves them all at once"
+tree = [
+  { person = "Ann", parent_in = ["gone", "gone too", "F1", "F2"] },
+  { person = "Luc", child_of = ["gone", "gone too", "F1", "F2"] },
+  { person = "Paul", parent_in = ["F1", "F2"] },
+  { family = "F1", father = "Paul" },
+  { family = "F2", father = "Paul" },
+]
+found = [
+  "Ann names a family that does not exist",
+  "Ann names F1, which does not know them",
+  "Luc names a family that does not exist",
+  "Luc names a family that does not exist",
+  "Luc names F1, which does not know them",
+  "Luc names F2, which does not know them",
+  "Ann names a family that does not exist",
+  "Ann names F2, which does not know them",
+]
+after = [
+  { person = "Ann" },
+  { person = "Luc" },
+  { person = "Paul", parent_in = ["F1", "F2"] },
+  { family = "F1", father = "Paul" },
+  { family = "F2", father = "Paul" },
+]
+
+[[example]]
+name = "A woman as father and a man as mother change places"
+tree = [
+  { person = "Paul", sex = "man", parent_in = "F1" },
+  { person = "Rose", sex = "woman", parent_in = "F1" },
+  { family = "F1", father = "Rose", mother = "Paul" },
+]
+found = ["F1 has a woman as father or a man as mother"]
+after = [
+  { person = "Paul", sex = "man", parent_in = "F1" },
+  { person = "Rose", sex = "woman", parent_in = "F1" },
+  { family = "F1", father = "Paul", mother = "Rose" },
+]
+
+[[example]]
+name = "Two parents of the same sex stay as they are"
+tree = [
+  { person = "Ann", sex = "woman", parent_in = "F1" },
+  { person = "Rose", sex = "woman", parent_in = "F1" },
+  { family = "F1", father = "Rose", mother = "Ann" },
+]
+found = []
+
+[[example]]
+name = "A family left with nobody goes"
+tree = [
+  { person = "Ann", parent_in = "F1" },
+  { family = "F1", father = "gone", children = "gone too" },
+]
+found = [
+  "F1 names a parent who does not exist",
+  "F1 names a child who does not exist",
+  "Ann names F1, which does not know them",
+  "F1 has nobody left",
+]
+after = [
+  { person = "Ann" },
+]
+
+[[example]]
+name = "The family of an ordinance stays, even with nobody"
+tree = [
+  { person = "Ann", sealed_to = "F1" },
+  { family = "F1", father = "gone", events = "E1" },
+  { event = "E1", type = "Marriage" },
+]
+found = ["F1 names a parent who does not exist"]
+after = [
+  { person = "Ann", sealed_to = "F1" },
+  { family = "F1", events = "E1" },
+  { event = "E1", type = "Marriage" },
+]
+
+[[example]]
+name = "Events that do not exist are made, a birth as a birth and a death as a death"
+tree = [
+  { person = "Paul", parent_in = "F1", events = ["gone 1", "gone 2", "gone 3"], birth = "gone 1", death = "gone 2" },
+  { family = "F1", father = "Paul", events = ["gone 4", "E1"] },
+  { event = "E1", type = "Marriage" },
+]
+found = [
+  "Paul names a missing event",
+  "Paul names a missing event",
+  "Paul names a missing event",
+  "F1 names a missing event",
+]
+after = [
+  { person = "Paul", parent_in = "F1", events = ["gone 1", "gone 2", "gone 3"], birth = "gone 1", death = "gone 2" },
+  { family = "F1", father = "Paul", events = ["gone 4", "E1"] },
+  { event = "E1", type = "Marriage" },
+  { event = "gone 1", type = "Birth", notes = "explanation" },
+  { event = "gone 2", type = "Death", notes = "explanation" },
+  { event = "gone 3", type = "Unknown", notes = "explanation" },
+  { event = "gone 4", type = "Unknown", notes = "explanation" },
+]
+
+[[example]]
+name = "An event that names nothing is made too, for the birth, the death and the others"
+tree = [
+  { person = "Paul", parent_in = "F1", events = [""], birth = "" },
+  { person = "Rose", events = ["E1", ""] },
+  { family = "F1", father = "Paul", events = [""] },
+  { event = "E1", type = "Census" },
+]
+found = [
+  "Paul names a missing event",
+  "Rose names a missing event",
+  "F1 names a missing event",
+]
+after = [
+  { person = "Paul", parent_in = "F1", events = "new", birth = "new" },
+  { person = "Rose", events = ["E1", "new"] },
+  { family = "F1", father = "Paul", events = "new" },
+  { event = "E1", type = "Census" },
+  { event = "new", type = "Birth", notes = "explanation" },
+  { event = "new", type = "Unknown", notes = "explanation" },
+  { event = "new", type = "Unknown", notes = "explanation" },
+]
+
+[[example]]
+name = "A birth and a death stored as something else get their type"
+tree = [
+  { person = "Paul", events = ["E1", "E2"], birth = "E1", death = "E2" },
+  { event = "E1", type = "Baptism" },
+  { event = "E2", type = "Burial" },
+]
+found = ["Paul is born of a Baptism", "Paul died of a Burial"]
+after = [
+  { person = "Paul", events = ["E1", "E2"], birth = "E1", death = "E2" },
+  { event = "E1", type = "Birth" },
+  { event = "E2", type = "Death" },
+]
+
+[[example]]
+name = "A person, a family or a place that does not exist is made, for who names it"
+tree = [
+  { person = "Ann", knows = ["gone 1", ""], sealed_to = "gone 2" },
+  { event = "E1", type = "Census", place = "gone 3" },
+  { place = "Laon", inside = ["gone 4", ""] },
+]
+found = [
+  "Ann names a missing person",
+  "Ann names a missing person",
+  "Ann names a missing family",
+  "Laon names a missing place",
+  "Laon names a missing place",
+  "E1 names a missing place",
+]
+after = [
+  { person = "Ann", knows = ["gone 1", "new"], sealed_to = "gone 2" },
+  { person = "gone 1", notes = "explanation" },
+  { person = "new", notes = "explanation" },
+  { family = "gone 2", notes = "explanation" },
+  { event = "E1", type = "Census", place = "gone 3" },
+  { place = "Laon", inside = ["gone 4", "new"] },
+  { place = "gone 3", notes = "explanation" },
+  { place = "gone 4", notes = "explanation" },
+  { place = "new", notes = "explanation" },
+]
+
+[[example]]
+name = "A source and a repository that do not exist are made, for who names them"
+tree = [
+  { citation = "C1", source = "gone 1" },
+  { citation = "C2" },
+  { source = "S1", kept_in = ["gone 2", ""] },
+]
+found = [
+  "C1 names a missing source",
+  "C2 names a missing source",
+  "S1 names a missing repository",
+  "S1 names a missing repository",
+]
+after = [
+  { citation = "C1", source = "gone 1" },
+  { citation = "C2", source = "new" },
+  { source = "S1", kept_in = ["gone 2", "new"] },
+  { source = "gone 1", notes = "explanation" },
+  { source = "new", notes = "explanation" },
+  { repository = "gone 2", notes = "explanation" },
+  { repository = "new", notes = "explanation" },
+]
+
+[[example]]
+name = "A citation that does not exist is made, with a source"
+tree = [
+  { person = "Ann", citations = "gone" },
+]
+found = ["Ann names a missing citation"]
+after = [
+  { person = "Ann", citations = "gone" },
+  { citation = "gone", source = "new", notes = "explanation" },
+  { source = "new", notes = "explanation" },
+]
+
+[[example]]
+name = "A note, a media or a tag that does not exist is made once, for all who name it"
+tree = [
+  { person = "Ann", notes = "gone 1", media_shown = "gone 2", tags = "gone 3" },
+  { person = "Paul", notes = "gone 1", media_shown = "gone 2", tags = "gone 3" },
+]
+found = [
+  "Ann names a missing media",
+  "Ann names a missing note",
+  "Ann names a missing tag",
+]
+after = [
+  { person = "Ann", notes = "gone 1", media_shown = "gone 2", tags = "gone 3" },
+  { person = "Paul", notes = "gone 1", media_shown = "gone 2", tags = "gone 3" },
+  { media = "gone 2", path = "image-missing.png", notes = "explanation" },
+  { note = "gone 1", text = "Unknown, created to replace a missing note object.", link = "Note/handle/explanation" },
+  { tag = "gone 3" },
+]
+left = ["gone 2 has no file"]
+
+[[example]]
+name = "Two records with the same ID: the second gets another"
+tree = [
+  { person = "Ann", id = "I0000" },
+  { person = "Paul", id = "I0000" },
+]
+found = ["Paul has the ID of another, and gets I0001"]
+after = [
+  { person = "Ann", id = "I0000" },
+  { person = "Paul", id = "I0001" },
+]
+
+[[example]]
+name = "A link of a note to a record that does not exist goes, the text stays"
+tree = [
+  { person = "Ann" },
+  { note = "N1", text = "See Ann", link = "Person/handle/Ann" },
+  { note = "N2", text = "See Paul", link = "Person/handle/gone" },
+  { note = "N3", text = "See Luc", link = "Person/gramps_id/gone" },
+]
+found = ["N2 has a link to nothing", "N3 has a link to nothing"]
+after = [
+  { person = "Ann" },
+  { note = "N1", text = "See Ann", link = "Person/handle/Ann" },
+  { note = "N2", text = "See Paul" },
+  { note = "N3", text = "See Luc" },
+]
+
+[[example]]
+name = "The invisible characters of a note become spaces, its lines stay"
+tree = [
+  { note = "N1", text = "One\u0007two\nthree\tfour" },
+]
+found = ["N1 has invisible characters"]
+after = [
+  { note = "N1", text = "One two\nthree\tfour" },
+]
+
+[[example]]
+name = "The other names of a place: neither empty, nor repeated, nor its first name"
+tree = [
+  { place = "Laon", also_named = ["", "Laon", "Laudunum", "Laudunum"] },
+]
+found = ["Laon has an empty or repeated name"]
+after = [
+  { place = "Laon", also_named = "Laudunum" },
+]
+
+[[example]]
+name = "A media without its file is only announced"
+tree = [
+  { media = "Photo", path = "/nowhere/photo.jpg" },
+]
+found = ["Photo has no file"]
+left = ["Photo has no file"]
+
+[[example]]
+name = "A record that says nothing goes, whatever its ID"
+tree = [
+  { person = "Ann" },
+  { family = "F1" },
+  { note = "N1", text = "" },
+]
+found = ["F1 says nothing", "N1 says nothing"]
+after = [
+  { person = "Ann" },
+]
