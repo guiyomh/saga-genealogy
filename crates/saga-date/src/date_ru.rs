@@ -9,7 +9,7 @@ use saga_i18n::lexeme::{Arg, Lexeme, py_format};
 use crate::date::{Calendar, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_match};
 
 /// The `register_datehandler` call of `_date_ru.py`.
 pub const HANDLER: Handler = Handler {
@@ -24,39 +24,39 @@ pub struct ParserRU;
 
 impl ParserLocale for ParserRU {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("перед", Modifier::Before as i64),
-            ("по", Modifier::Before as i64),
-            ("до", Modifier::Before as i64),
-            ("после", Modifier::After as i64),
-            ("п.", Modifier::After as i64),
-            ("п", Modifier::After as i64),
-            ("с", Modifier::After as i64),
-            ("ок", Modifier::About as i64),
-            ("ок.", Modifier::About as i64),
-            ("около", Modifier::About as i64),
-            ("примерно", Modifier::About as i64),
-            ("прим", Modifier::About as i64),
-            ("прим.", Modifier::About as i64),
-            ("приблизительно", Modifier::About as i64),
-            ("приб.", Modifier::About as i64),
-            ("прибл.", Modifier::About as i64),
-            ("приб", Modifier::About as i64),
-            ("прибл", Modifier::About as i64),
-            ("от", Modifier::From as i64),
-            ("к", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("перед", Modifier::Before),
+            ("по", Modifier::Before),
+            ("до", Modifier::Before),
+            ("после", Modifier::After),
+            ("п.", Modifier::After),
+            ("п", Modifier::After),
+            ("с", Modifier::After),
+            ("ок", Modifier::About),
+            ("ок.", Modifier::About),
+            ("около", Modifier::About),
+            ("примерно", Modifier::About),
+            ("прим", Modifier::About),
+            ("прим.", Modifier::About),
+            ("приблизительно", Modifier::About),
+            ("приб.", Modifier::About),
+            ("прибл.", Modifier::About),
+            ("приб", Modifier::About),
+            ("прибл", Modifier::About),
+            ("от", Modifier::From),
+            ("к", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("оценено", Quality::Estimated as i64),
-            ("оцен.", Quality::Estimated as i64),
-            ("оц.", Quality::Estimated as i64),
-            ("оцен", Quality::Estimated as i64),
-            ("оц", Quality::Estimated as i64),
-            ("вычислено", Quality::Calculated as i64),
-            ("вычисл.", Quality::Calculated as i64),
-            ("выч.", Quality::Calculated as i64),
-            ("вычисл", Quality::Calculated as i64),
-            ("выч", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("оценено", Quality::Estimated),
+            ("оцен.", Quality::Estimated),
+            ("оц.", Quality::Estimated),
+            ("оцен", Quality::Estimated),
+            ("оц", Quality::Estimated),
+            ("вычислено", Quality::Calculated),
+            ("вычисл.", Quality::Calculated),
+            ("выч.", Quality::Calculated),
+            ("вычисл", Quality::Calculated),
+            ("выч", Quality::Calculated),
         ]);
         prepend(
             &mut parser.bce,
@@ -66,10 +66,9 @@ impl ParserLocale for ParserRU {
 
     fn after_init_strings(&self, parser: &mut DateParser) {
         // Gramps adds these after `DateParser.init_strings`: the calendar pattern is already compiled without them.
-        for (name, cal) in [("персидский", Calendar::Persian), ("п", Calendar::Persian)]
-        {
-            parser.calendar_to_int.insert(name.to_owned(), cal.code());
-        }
+        parser
+            .calendar_to_int
+            .extend(&[("персидский", Calendar::Persian), ("п", Calendar::Persian)]);
         // "до" is left out of the span ends: it clashes with the BCE marks.
         parser.patterns.span = re_match(r"(с|от)\s+(?P<start>.+)\s+(по)\s+(?P<stop>.+)", true);
         parser.patterns.range = re_match(
@@ -77,13 +76,6 @@ impl ParserLocale for ParserRU {
             true,
         );
     }
-}
-
-/// `bce = [...] + DateParser.bce`.
-pub(crate) fn prepend(bce: &mut Vec<String>, words: &[&str]) {
-    let mut out: Vec<String> = words.iter().map(|s| (*s).to_owned()).collect();
-    out.append(bce);
-    *bce = out;
 }
 
 /// `months[month]`; Gramps fails on a month beyond the table, Saga shows the number.

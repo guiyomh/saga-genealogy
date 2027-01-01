@@ -145,34 +145,28 @@ mod date_parser_test {
         let p = parser();
         assert_eq!(
             p.calendar_to_int.get("gregorian"),
-            Some(Calendar::Gregorian.code())
+            Some(Calendar::Gregorian)
         );
-        assert_eq!(p.calendar_to_int.get("g"), Some(Calendar::Gregorian.code()));
+        assert_eq!(p.calendar_to_int.get("g"), Some(Calendar::Gregorian));
         let p_ru = parser_ru();
         assert_eq!(
             p_ru.calendar_to_int.get("григорианский"),
-            Some(Calendar::Gregorian.code())
+            Some(Calendar::Gregorian)
         );
-        assert_eq!(
-            p_ru.calendar_to_int.get("г"),
-            Some(Calendar::Gregorian.code())
-        );
+        assert_eq!(p_ru.calendar_to_int.get("г"), Some(Calendar::Gregorian));
     }
 
     #[test]
     fn test_calendar_to_int_julian() {
         let p = parser();
-        assert_eq!(
-            p.calendar_to_int.get("julian"),
-            Some(Calendar::Julian.code())
-        );
-        assert_eq!(p.calendar_to_int.get("j"), Some(Calendar::Julian.code()));
+        assert_eq!(p.calendar_to_int.get("julian"), Some(Calendar::Julian));
+        assert_eq!(p.calendar_to_int.get("j"), Some(Calendar::Julian));
         let p_ru = parser_ru();
         assert_eq!(
             p_ru.calendar_to_int.get("юлианский"),
-            Some(Calendar::Julian.code())
+            Some(Calendar::Julian)
         );
-        assert_eq!(p_ru.calendar_to_int.get("ю"), Some(Calendar::Julian.code()));
+        assert_eq!(p_ru.calendar_to_int.get("ю"), Some(Calendar::Julian));
     }
 
     fn quarter(text: &str, start: (i64, i64, i64), stop: (i64, i64, i64)) {

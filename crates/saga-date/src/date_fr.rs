@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_fr.py`.
 pub const HANDLER: Handler = Handler {
@@ -22,58 +22,54 @@ pub struct ParserFR;
 
 impl ParserLocale for ParserFR {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("avant", Modifier::Before as i64),
-            ("av.", Modifier::Before as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("avant", Modifier::Before),
+            ("av.", Modifier::Before),
             // Gramps leaves out "av", which broke the Hebrew month "Av", and "<", for XML and HTML.
-            ("après", Modifier::After as i64),
-            ("ap.", Modifier::After as i64),
-            ("ap", Modifier::After as i64),
-            ("environ", Modifier::About as i64),
-            ("env.", Modifier::About as i64),
-            ("env", Modifier::About as i64),
-            ("circa", Modifier::About as i64),
-            ("ca.", Modifier::About as i64),
-            ("ca", Modifier::About as i64),
-            ("c.", Modifier::About as i64),
-            ("vers", Modifier::About as i64),
-            ("~", Modifier::About as i64),
-            ("de", Modifier::From as i64),
-            ("à", Modifier::To as i64),
+            ("après", Modifier::After),
+            ("ap.", Modifier::After),
+            ("ap", Modifier::After),
+            ("environ", Modifier::About),
+            ("env.", Modifier::About),
+            ("env", Modifier::About),
+            ("circa", Modifier::About),
+            ("ca.", Modifier::About),
+            ("ca", Modifier::About),
+            ("c.", Modifier::About),
+            ("vers", Modifier::About),
+            ("~", Modifier::About),
+            ("de", Modifier::From),
+            ("à", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("estimée", Quality::Estimated as i64),
-            ("est.", Quality::Estimated as i64),
-            ("est", Quality::Estimated as i64),
-            ("calculée", Quality::Calculated as i64),
-            ("calc.", Quality::Calculated as i64),
-            ("calc", Quality::Calculated as i64),
-            ("comptée", Quality::Calculated as i64),
-            ("compt.", Quality::Calculated as i64),
-            ("compt", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("estimée", Quality::Estimated),
+            ("est.", Quality::Estimated),
+            ("est", Quality::Estimated),
+            ("calculée", Quality::Calculated),
+            ("calc.", Quality::Calculated),
+            ("calc", Quality::Calculated),
+            ("comptée", Quality::Calculated),
+            ("compt.", Quality::Calculated),
+            ("compt", Quality::Calculated),
         ]);
-        let mut bce: Vec<String> = [
-            "avant le calendrier",
-            "avant notre ère",
-            "avant JC",
-            "avant J.C",
-        ]
-        .iter()
-        .map(|s| (*s).to_owned())
-        .collect();
-        bce.append(&mut parser.bce);
-        parser.bce = bce;
+        prepend(
+            &mut parser.bce,
+            &[
+                "avant le calendrier",
+                "avant notre ère",
+                "avant JC",
+                "avant J.C",
+            ],
+        );
     }
 
     fn before_init_strings(&self, parser: &mut DateParser) {
-        for (name, cal) in [
+        parser.calendar_to_int.extend(&[
             ("révolutionnaire", Calendar::French),
             ("r", Calendar::French),
             ("perse", Calendar::Persian),
-        ] {
-            parser.calendar_to_int.insert(name.to_owned(), cal.code());
-        }
-        let months: &[(&str, i64)] = &[
+        ]);
+        parser.month_to_int.extend(&[
             ("januaris", 1),
             ("januarii", 1),
             ("januarius", 1),
@@ -138,19 +134,16 @@ impl ParserLocale for ParserFR {
             ("xbris", 12),
             ("julmond", 12),
             ("christmond", 12),
-        ];
-        for (name, month) in months {
-            parser.month_to_int.insert((*name).to_owned(), *month);
-        }
+        ]);
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int.keys());
-        let jmon_str = re_longest_first(parser.hebrew_to_int.keys());
-        let fmon_str = re_longest_first(parser.french_to_int.keys());
-        let pmon_str = re_longest_first(parser.persian_to_int.keys());
-        let imon_str = re_longest_first(parser.islamic_to_int.keys());
-        let smon_str = re_longest_first(parser.month_to_int.keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
+        let jmon_str = re_longest_first(parser.hebrew_to_int.words());
+        let fmon_str = re_longest_first(parser.french_to_int.words());
+        let pmon_str = re_longest_first(parser.persian_to_int.words());
+        let imon_str = re_longest_first(parser.islamic_to_int.words());
+        let smon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
         // Different from the base, to avoid the Gregorian / French calendar conversion bug (+/-10 days).
         p.numeric = re_match(r"((\d+)[/\. ])?\s*((\d+)[/\.])?\s*(\d+)\s*$", false);
@@ -161,12 +154,12 @@ impl ParserLocale for ParserFR {
         );
         // Different from the base: ".?" after the first date, and no "\s*$" at the end.
         let text2 = |mon: &str| re_match(&format!(r"(\d+)?.?\s+?{mon}\s*((\d+)(/\d+)?)?"), true);
-        p.text2 = text2(&mon_str);
-        p.jtext2 = text2(&jmon_str);
-        p.ftext2 = text2(&fmon_str);
-        p.ptext2 = text2(&pmon_str);
-        p.itext2 = text2(&imon_str);
-        p.stext2 = text2(&smon_str);
+        p.gregorian.month_within = text2(&mon_str);
+        p.hebrew.month_within = text2(&jmon_str);
+        p.french.month_within = text2(&fmon_str);
+        p.persian.month_within = text2(&pmon_str);
+        p.islamic.month_within = text2(&imon_str);
+        p.swedish.month_within = text2(&smon_str);
     }
 }
 

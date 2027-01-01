@@ -5,7 +5,7 @@ use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
 use saga_date::date::{Calendar, Date, Dmy, Modifier, Quality, SetArgs};
-use saga_date::dateparser::{DateParser, OrderedTable, ParserLocale};
+use saga_date::dateparser::{DateParser, Keywords, ParserLocale};
 use saga_model::attribute::Attribute;
 use saga_model::attrtype::AttributeType;
 use saga_model::event::Event;
@@ -23,7 +23,7 @@ pub struct GedcomDateLocale;
 
 impl ParserLocale for GedcomDateLocale {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.own.month_to_int = Some(OrderedTable::from_pairs(&[
+        parser.month_to_int = Keywords::complete(&[
             ("jan", 1),
             ("feb", 2),
             ("mar", 3),
@@ -36,7 +36,9 @@ impl ParserLocale for GedcomDateLocale {
             ("oct", 10),
             ("nov", 11),
             ("dec", 12),
-        ]));
+        ]);
+        // A Swedish date may name its month in full.
+        parser.swedish_to_int = Some(Keywords::default());
     }
 
     fn dhformat_changed(&self, parser: &mut DateParser) {
@@ -553,5 +555,17 @@ mod tests {
                 .get_calendar(),
             Calendar::Julian
         );
+    }
+
+    #[test]
+    fn a_swedish_date_may_name_its_month_in_full() {
+        for text in ["12 March 1705 (Swedish)", "12 MAR 1705 (swedish)"] {
+            let date = date_cnv_parse(text);
+            assert_eq!(date.get_calendar(), Calendar::Swedish, "{text}");
+            assert_eq!(date.get_ymd(), (1705, 3, 12), "{text}");
+        }
+        // The other calendars have the three letters alone.
+        let date = date_cnv_parse("12 March 1705");
+        assert_eq!(date.get_modifier(), Modifier::TextOnly);
     }
 }

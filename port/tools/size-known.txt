@@ -5,7 +5,6 @@
 2087 crates/saga-calc/src/tool/normalizeplaces.rs
 1648 crates/saga-chart/src/typeset.rs
 2108 crates/saga-date/src/date.rs
-1573 crates/saga-date/src/dateparser.rs
 2113 crates/saga-db/src/generic.rs
 1982 crates/saga-reports/src/docgen/pdfdoc.rs
 2296 crates/saga-reports/src/libs/libnarrate.rs

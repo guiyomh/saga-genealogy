@@ -9,7 +9,7 @@ use regex::Regex;
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_longest_first, re_match};
 
 /// Python `datetime.MAXYEAR`.
 const MAXYEAR: i64 = 9999;
@@ -27,40 +27,39 @@ pub struct ParserIs;
 
 impl ParserLocale for ParserIs {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("fyrir", Modifier::Before as i64),
-            ("á undan", Modifier::Before as i64),
-            ("eftir", Modifier::After as i64),
-            ("í kringum", Modifier::About as i64),
-            ("uþb", Modifier::About as i64),
-            ("um", Modifier::About as i64),
-            ("frá", Modifier::From as i64),
-            ("til", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("fyrir", Modifier::Before),
+            ("á undan", Modifier::Before),
+            ("eftir", Modifier::After),
+            ("í kringum", Modifier::About),
+            ("uþb", Modifier::About),
+            ("um", Modifier::About),
+            ("frá", Modifier::From),
+            ("til", Modifier::To),
         ]);
         // Replaces the base list instead of extending it.
         parser.bce = vec!["f Kr".to_owned()];
-        // A class attribute of its own: `self.calendar_to_int` no longer reads the translated names of the prefix table.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregoríanskt   ", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("júlíanskt", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("hebreskt", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("íslamskt", Calendar::Islamic.code()),
-            ("múslimskt", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("franskt", Calendar::French.code()),
-            ("franska lýðveldisins", Calendar::French.code()),
-            ("f", Calendar::French.code()),
-            ("persneskt", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("sænskt", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("áætlað", Quality::Estimated as i64),
-            ("reiknað", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregoríanskt   ", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("júlíanskt", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("hebreskt", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("íslamskt", Calendar::Islamic),
+            ("múslimskt", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("franskt", Calendar::French),
+            ("franska lýðveldisins", Calendar::French),
+            ("f", Calendar::French),
+            ("persneskt", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("sænskt", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("áætlað", Quality::Estimated),
+            ("reiknað", Quality::Calculated),
         ]);
     }
 
@@ -71,7 +70,7 @@ impl ParserLocale for ParserIs {
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         // The short day names, joined without escaping as Gramps does.
         let short_day_str = format!(
             "({})",
@@ -83,7 +82,7 @@ impl ParserLocale for ParserIs {
         );
         let p = &mut parser.patterns;
         // "day. month year".
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"(\d+)?\.?\s*?{mon_str}\.?\s*((\d+)(/\d+)?)?\s*$"),
             true,
         );

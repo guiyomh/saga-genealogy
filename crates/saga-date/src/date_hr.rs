@@ -7,10 +7,10 @@ use std::sync::Arc;
 use saga_i18n::lexeme::Lexeme;
 
 use crate::date::{Dmy, Modifier, Quality};
-use crate::date_ru::{month_at, prepend};
+use crate::date_ru::month_at;
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_hr.py`.
 pub const HANDLER: Handler = Handler {
@@ -26,24 +26,24 @@ pub struct ParserHR;
 impl ParserLocale for ParserHR {
     fn class_tables(&self, parser: &mut DateParser) {
         // Gramps writes "pr. ", "po. ", "na. " and "ok. " with a trailing space: the modifier pattern then needs two spaces after them.
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("prije", Modifier::Before as i64),
-            ("pr. ", Modifier::Before as i64),
-            ("poslije", Modifier::After as i64),
-            ("po. ", Modifier::After as i64),
-            ("nakon", Modifier::After as i64),
-            ("na. ", Modifier::After as i64),
-            ("oko", Modifier::About as i64),
-            ("okolo", Modifier::About as i64),
-            ("ok. ", Modifier::About as i64),
-            ("od", Modifier::From as i64),
-            ("do", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("prije", Modifier::Before),
+            ("pr. ", Modifier::Before),
+            ("poslije", Modifier::After),
+            ("po. ", Modifier::After),
+            ("nakon", Modifier::After),
+            ("na. ", Modifier::After),
+            ("oko", Modifier::About),
+            ("okolo", Modifier::About),
+            ("ok. ", Modifier::About),
+            ("od", Modifier::From),
+            ("do", Modifier::To),
         ]);
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("približno", Quality::Estimated as i64),
-            ("prb.", Quality::Estimated as i64),
-            ("izračunato", Quality::Calculated as i64),
-            ("izr.", Quality::Calculated as i64),
+        parser.quality_to_int = Keywords::new(&[
+            ("približno", Quality::Estimated),
+            ("prb.", Quality::Estimated),
+            ("izračunato", Quality::Calculated),
+            ("izr.", Quality::Calculated),
         ]);
         prepend(
             &mut parser.bce,
@@ -52,15 +52,16 @@ impl ParserLocale for ParserHR {
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
-        let jmon_str = re_longest_first(parser.hebrew_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
+        let jmon_str = re_longest_first(parser.hebrew_to_int.words());
         let p = &mut parser.patterns;
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"(\d+)?\.?\s*?{mon_str}\.?\s*((\d+)(/\d+)?)?\s*\.?$"),
             true,
         );
         p.numeric = re_match(r"((\d+)[/\. ])?\s*((\d+)[/\.])?\s*(\d+)\.?$", false);
-        p.jtext2 = re_match(&format!(r"(\d+)?.?\s+?{jmon_str}\s*((\d+)(/\d+)?)?"), true);
+        p.hebrew.month_within =
+            re_match(&format!(r"(\d+)?.?\s+?{jmon_str}\s*((\d+)(/\d+)?)?"), true);
         p.span = re_match(r"(od)\s+(?P<start>.+)\s+(do)\s+(?P<stop>.+)", true);
         p.range = re_match(r"(između)\s+(?P<start>.+)\s+(i)\s+(?P<stop>.+)", true);
     }

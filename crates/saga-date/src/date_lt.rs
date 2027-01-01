@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_lt.py`.
 pub const HANDLER: Handler = Handler {
@@ -67,47 +67,44 @@ pub struct ParserLT;
 
 impl ParserLocale for ParserLT {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("prieš", Modifier::Before as i64),
-            ("po", Modifier::After as i64),
-            ("apie", Modifier::About as i64),
-            ("nuo", Modifier::From as i64),
-            ("iki", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("prieš", Modifier::Before),
+            ("po", Modifier::After),
+            ("apie", Modifier::About),
+            ("nuo", Modifier::From),
+            ("iki", Modifier::To),
         ]);
-        // A class attribute of its own, which shadows the base class dictionary.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("grigaliaus", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("julijaus", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("hebrajų", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("islamo", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("prancūzų respublikos", Calendar::French.code()),
-            ("r", Calendar::French.code()),
-            ("persų", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("švedų", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("apytikriai", Quality::Estimated as i64),
-            ("apskaičiuota", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("grigaliaus", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("julijaus", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("hebrajų", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("islamo", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("prancūzų respublikos", Calendar::French),
+            ("r", Calendar::French),
+            ("persų", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("švedų", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("apytikriai", Quality::Estimated),
+            ("apskaičiuota", Quality::Calculated),
         ]);
     }
 
     fn before_init_strings(&self, parser: &mut DateParser) {
         // `month_to_int = DateParser.month_to_int` is the base class dictionary itself, so the names go to the base table, before the prefix tables.
-        for (name, month) in MONTHS {
-            parser.month_to_int.insert((*name).to_owned(), *month);
-        }
+        parser.month_to_int.extend(MONTHS);
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"((\d+)(/\d+)?)?\s+?m\.\s+{mon_str}\s*(\d+)?\s*d?\.?$"),
             true,
         );

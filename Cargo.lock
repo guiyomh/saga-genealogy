@@ -6143,6 +6143,7 @@ dependencies = [
 name = "saga-date"
 version = "0.4.0"
 dependencies = [
+ "indexmap",
  "proptest",
  "regex",
  "saga-i18n",

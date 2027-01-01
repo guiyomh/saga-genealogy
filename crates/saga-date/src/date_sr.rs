@@ -6,11 +6,11 @@ use std::sync::Arc;
 
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::date_pl::roman;
-use crate::date_ru::{month_at, prepend};
+use crate::date_ru::month_at;
 use crate::date_sk::display_words;
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, prepend, re_longest_first, re_match};
 
 /// The first `register_datehandler` call of `_date_sr.py`: Latin script.
 pub const HANDLER_LATIN: Handler = Handler {
@@ -130,62 +130,60 @@ pub struct ParserSR;
 
 impl ParserLocale for ParserSR {
     fn class_tables(&self, parser: &mut DateParser) {
-        for &(name, month) in MONTHS {
-            parser.month_to_int.insert(name.to_owned(), month);
-        }
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("pre", Modifier::Before as i64),
-            ("posle", Modifier::After as i64),
-            ("oko", Modifier::About as i64),
-            ("cca", Modifier::About as i64),
-            ("пре", Modifier::Before as i64),
-            ("после", Modifier::After as i64),
-            ("око", Modifier::About as i64),
-            ("од", Modifier::From as i64),
-            ("до", Modifier::To as i64),
+        parser.month_to_int.extend(MONTHS);
+        parser.modifier_to_int = Keywords::new(&[
+            ("pre", Modifier::Before),
+            ("posle", Modifier::After),
+            ("oko", Modifier::About),
+            ("cca", Modifier::About),
+            ("пре", Modifier::Before),
+            ("после", Modifier::After),
+            ("око", Modifier::About),
+            ("од", Modifier::From),
+            ("до", Modifier::To),
         ]);
-        // A class attribute of its own: it shadows `DateParser.calendar_to_int`. "pers. " and "перс. " end with a space, as in Gramps.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregorijanski", Calendar::Gregorian.code()),
-            ("greg.", Calendar::Gregorian.code()),
-            ("julijanski", Calendar::Julian.code()),
-            ("jul.", Calendar::Julian.code()),
-            ("hebrejski", Calendar::Hebrew.code()),
-            ("hebr.", Calendar::Hebrew.code()),
-            ("islamski", Calendar::Islamic.code()),
-            ("isl.", Calendar::Islamic.code()),
-            ("francuski republikanski", Calendar::French.code()),
-            ("franc.", Calendar::French.code()),
-            ("persijski", Calendar::Persian.code()),
-            ("pers. ", Calendar::Persian.code()),
-            ("švedski", Calendar::Swedish.code()),
-            ("šv.", Calendar::Swedish.code()),
-            ("грегоријански", Calendar::Gregorian.code()),
-            ("грег.", Calendar::Gregorian.code()),
-            ("јулијански", Calendar::Julian.code()),
-            ("јул.", Calendar::Julian.code()),
-            ("хебрејски", Calendar::Hebrew.code()),
-            ("хебр.", Calendar::Hebrew.code()),
-            ("исламски", Calendar::Islamic.code()),
-            ("исл.", Calendar::Islamic.code()),
-            ("француски републикански", Calendar::French.code()),
-            ("франц.", Calendar::French.code()),
-            ("персијски", Calendar::Persian.code()),
-            ("перс. ", Calendar::Persian.code()),
-            ("шведски", Calendar::Swedish.code()),
-            ("шв", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("procenjeno", Quality::Estimated as i64),
-            ("pro.", Quality::Estimated as i64),
-            ("izračunato", Quality::Calculated as i64),
-            ("izr.", Quality::Calculated as i64),
-            ("процењено", Quality::Estimated as i64),
-            ("про.", Quality::Estimated as i64),
-            ("приближно", Quality::Estimated as i64),
-            ("израчунато", Quality::Calculated as i64),
-            ("изр.", Quality::Calculated as i64),
-            ("прорачунато", Quality::Calculated as i64),
+        // Its own list. "pers. " and "перс. " end with a space, as in Gramps.
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregorijanski", Calendar::Gregorian),
+            ("greg.", Calendar::Gregorian),
+            ("julijanski", Calendar::Julian),
+            ("jul.", Calendar::Julian),
+            ("hebrejski", Calendar::Hebrew),
+            ("hebr.", Calendar::Hebrew),
+            ("islamski", Calendar::Islamic),
+            ("isl.", Calendar::Islamic),
+            ("francuski republikanski", Calendar::French),
+            ("franc.", Calendar::French),
+            ("persijski", Calendar::Persian),
+            ("pers. ", Calendar::Persian),
+            ("švedski", Calendar::Swedish),
+            ("šv.", Calendar::Swedish),
+            ("грегоријански", Calendar::Gregorian),
+            ("грег.", Calendar::Gregorian),
+            ("јулијански", Calendar::Julian),
+            ("јул.", Calendar::Julian),
+            ("хебрејски", Calendar::Hebrew),
+            ("хебр.", Calendar::Hebrew),
+            ("исламски", Calendar::Islamic),
+            ("исл.", Calendar::Islamic),
+            ("француски републикански", Calendar::French),
+            ("франц.", Calendar::French),
+            ("персијски", Calendar::Persian),
+            ("перс. ", Calendar::Persian),
+            ("шведски", Calendar::Swedish),
+            ("шв", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("procenjeno", Quality::Estimated),
+            ("pro.", Quality::Estimated),
+            ("izračunato", Quality::Calculated),
+            ("izr.", Quality::Calculated),
+            ("процењено", Quality::Estimated),
+            ("про.", Quality::Estimated),
+            ("приближно", Quality::Estimated),
+            ("израчунато", Quality::Calculated),
+            ("изр.", Quality::Calculated),
+            ("прорачунато", Quality::Calculated),
         ]);
         // Gramps misses a comma after "п.н.е.", so two marks become one string.
         prepend(
@@ -201,9 +199,9 @@ impl ParserLocale for ParserSR {
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"(\d+)?\.?\s*?{mon_str}\s*((\d+)(/\d+)?)?\.?\s*$"),
             true,
         );

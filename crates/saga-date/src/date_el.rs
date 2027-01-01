@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_match};
 
 /// The `register_datehandler` call of `_date_el.py`.
 pub const HANDLER: Handler = Handler {
@@ -22,63 +22,63 @@ pub struct ParserEL;
 
 impl ParserLocale for ParserEL {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("προ του", Modifier::Before as i64),
-            ("πριν το", Modifier::Before as i64),
-            ("πριν από τις", Modifier::Before as i64),
-            ("πριν από την", Modifier::Before as i64),
-            ("πριν από το", Modifier::Before as i64),
-            ("πριν από τον", Modifier::Before as i64),
-            ("προ", Modifier::Before as i64),
-            ("πρ.", Modifier::Before as i64),
-            ("μετά το", Modifier::After as i64),
-            ("μετά από τις", Modifier::After as i64),
-            ("μετά από την", Modifier::After as i64),
-            ("μετά από το", Modifier::After as i64),
-            ("μετά από τον", Modifier::After as i64),
-            ("μετά", Modifier::After as i64),
-            ("μετ.", Modifier::After as i64),
-            ("γύρω στο", Modifier::About as i64),
-            ("γύρω στον", Modifier::About as i64),
-            ("γύρω στις", Modifier::About as i64),
-            ("περίπου το", Modifier::About as i64),
-            ("περ.", Modifier::About as i64),
-            ("γυρ.", Modifier::About as i64),
-            ("~", Modifier::About as i64),
-            ("from", Modifier::From as i64),
-            ("to", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("προ του", Modifier::Before),
+            ("πριν το", Modifier::Before),
+            ("πριν από τις", Modifier::Before),
+            ("πριν από την", Modifier::Before),
+            ("πριν από το", Modifier::Before),
+            ("πριν από τον", Modifier::Before),
+            ("προ", Modifier::Before),
+            ("πρ.", Modifier::Before),
+            ("μετά το", Modifier::After),
+            ("μετά από τις", Modifier::After),
+            ("μετά από την", Modifier::After),
+            ("μετά από το", Modifier::After),
+            ("μετά από τον", Modifier::After),
+            ("μετά", Modifier::After),
+            ("μετ.", Modifier::After),
+            ("γύρω στο", Modifier::About),
+            ("γύρω στον", Modifier::About),
+            ("γύρω στις", Modifier::About),
+            ("περίπου το", Modifier::About),
+            ("περ.", Modifier::About),
+            ("γυρ.", Modifier::About),
+            ("~", Modifier::About),
+            ("from", Modifier::From),
+            ("to", Modifier::To),
         ]);
         parser.bce = ["π.Χ.", "π.Κ.Χ.", "π.Κ.Ε.", "π.Χ"]
             .iter()
             .map(|s| (*s).to_owned())
             .collect();
-        // A class attribute of its own. Gramps lists "γ" twice: the Python dict keeps its first place and its last value, the French calendar.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("γρηγοριανό", Calendar::Gregorian.code()),
-            ("γ", Calendar::Gregorian.code()),
-            ("ιουλιανό", Calendar::Julian.code()),
-            ("ι", Calendar::Julian.code()),
-            ("εβραϊκό", Calendar::Hebrew.code()),
-            ("ε", Calendar::Hebrew.code()),
-            ("ισλαμικό", Calendar::Islamic.code()),
-            ("ισλ", Calendar::Islamic.code()),
-            ("γαλλικό", Calendar::French.code()),
-            ("γαλλικής δημοκρατίας", Calendar::French.code()),
-            ("γ", Calendar::French.code()),
-            ("περσικό", Calendar::Persian.code()),
-            ("π", Calendar::Persian.code()),
-            ("σουηδικό", Calendar::Swedish.code()),
-            ("σ", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("κατʼ εκτίμηση", Quality::Estimated as i64),
-            ("εκτιμώμενη", Quality::Estimated as i64),
-            ("εκτ.", Quality::Estimated as i64),
-            ("εκτ", Quality::Estimated as i64),
-            ("υπολογ", Quality::Calculated as i64),
-            ("υπολογ.", Quality::Calculated as i64),
-            ("υπολογισμένη", Quality::Calculated as i64),
-            ("με υπολογισμό", Quality::Calculated as i64),
+        // Its own list. Gramps lists "γ" twice: the Python dict keeps its first place and its last value, the French calendar.
+        parser.calendar_to_int = Keywords::complete(&[
+            ("γρηγοριανό", Calendar::Gregorian),
+            ("γ", Calendar::Gregorian),
+            ("ιουλιανό", Calendar::Julian),
+            ("ι", Calendar::Julian),
+            ("εβραϊκό", Calendar::Hebrew),
+            ("ε", Calendar::Hebrew),
+            ("ισλαμικό", Calendar::Islamic),
+            ("ισλ", Calendar::Islamic),
+            ("γαλλικό", Calendar::French),
+            ("γαλλικής δημοκρατίας", Calendar::French),
+            ("γ", Calendar::French),
+            ("περσικό", Calendar::Persian),
+            ("π", Calendar::Persian),
+            ("σουηδικό", Calendar::Swedish),
+            ("σ", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("κατʼ εκτίμηση", Quality::Estimated),
+            ("εκτιμώμενη", Quality::Estimated),
+            ("εκτ.", Quality::Estimated),
+            ("εκτ", Quality::Estimated),
+            ("υπολογ", Quality::Calculated),
+            ("υπολογ.", Quality::Calculated),
+            ("υπολογισμένη", Quality::Calculated),
+            ("με υπολογισμό", Quality::Calculated),
         ]);
     }
 

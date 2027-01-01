@@ -7,7 +7,7 @@ use std::sync::Arc;
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_longest_first, re_match};
 use saga_i18n::lexeme::Lexeme;
 
 /// The `register_datehandler` call of `_date_sv.py`.
@@ -23,53 +23,53 @@ pub struct ParserSv;
 
 impl ParserLocale for ParserSv {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("före", Modifier::Before as i64),
-            ("innan", Modifier::Before as i64),
-            ("efter", Modifier::After as i64),
-            ("omkring", Modifier::About as i64),
-            ("ca", Modifier::About as i64),
-            ("c:a", Modifier::About as i64),
-            ("från", Modifier::From as i64),
-            ("till", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("före", Modifier::Before),
+            ("innan", Modifier::Before),
+            ("efter", Modifier::After),
+            ("omkring", Modifier::About),
+            ("ca", Modifier::About),
+            ("c:a", Modifier::About),
+            ("från", Modifier::From),
+            ("till", Modifier::To),
         ]);
         // Replaces the base list instead of extending it.
         parser.bce = vec!["f Kr".to_owned()];
-        // A class attribute of its own: `self.calendar_to_int` no longer reads the translated names of the prefix table.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregoriansk   ", Calendar::Gregorian.code()),
-            ("g", Calendar::Gregorian.code()),
-            ("juliansk", Calendar::Julian.code()),
-            ("j", Calendar::Julian.code()),
-            ("hebreisk", Calendar::Hebrew.code()),
-            ("h", Calendar::Hebrew.code()),
-            ("islamisk", Calendar::Islamic.code()),
-            ("muslimsk", Calendar::Islamic.code()),
-            ("i", Calendar::Islamic.code()),
-            ("fransk", Calendar::French.code()),
-            ("fransk republikansk", Calendar::French.code()),
-            ("f", Calendar::French.code()),
-            ("persisk", Calendar::Persian.code()),
-            ("p", Calendar::Persian.code()),
-            ("svensk", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("uppskattat", Quality::Estimated as i64),
-            ("uppskattad", Quality::Estimated as i64),
-            ("bedömt", Quality::Estimated as i64),
-            ("bedömd", Quality::Estimated as i64),
-            ("beräknat", Quality::Calculated as i64),
-            ("beräknad", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregoriansk   ", Calendar::Gregorian),
+            ("g", Calendar::Gregorian),
+            ("juliansk", Calendar::Julian),
+            ("j", Calendar::Julian),
+            ("hebreisk", Calendar::Hebrew),
+            ("h", Calendar::Hebrew),
+            ("islamisk", Calendar::Islamic),
+            ("muslimsk", Calendar::Islamic),
+            ("i", Calendar::Islamic),
+            ("fransk", Calendar::French),
+            ("fransk republikansk", Calendar::French),
+            ("f", Calendar::French),
+            ("persisk", Calendar::Persian),
+            ("p", Calendar::Persian),
+            ("svensk", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("uppskattat", Quality::Estimated),
+            ("uppskattad", Quality::Estimated),
+            ("bedömt", Quality::Estimated),
+            ("bedömd", Quality::Estimated),
+            ("beräknat", Quality::Calculated),
+            ("beräknad", Quality::Calculated),
         ]);
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
         p.numeric = re_match(r"((\d+)/)?\s*((\d+)/)?\s*(\d+)[/ ]?$", false);
         // The (possibly slashed) year at the start of the text.
-        p.text2 = re_match(&format!(r"((\d+)(/\d+)?)?\s+?{mon_str}\s*(\d+)?\s*$"), true);
+        p.gregorian.month_within =
+            re_match(&format!(r"((\d+)(/\d+)?)?\s+?{mon_str}\s*(\d+)?\s*$"), true);
         p.span = re_match(
             r"(från)?\s*(?P<start>.+)\s*(till|--|–)\s*(?P<stop>.+)",
             true,

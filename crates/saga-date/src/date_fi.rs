@@ -9,7 +9,7 @@ use saga_i18n::lexeme::{Arg, Lexeme, py_format};
 use crate::date::{Calendar, Date, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
 use crate::datehandler::Handler;
-use crate::dateparser::{DateParser, OrderedTable, ParserLocale, re_longest_first, re_match};
+use crate::dateparser::{DateParser, Keywords, ParserLocale, re_longest_first, re_match};
 
 /// The `register_datehandler` call of `_date_fi.py`.
 pub const HANDLER: Handler = Handler {
@@ -24,48 +24,45 @@ pub struct ParserFI;
 
 impl ParserLocale for ParserFI {
     fn class_tables(&self, parser: &mut DateParser) {
-        parser.modifier_to_int = OrderedTable::from_pairs(&[
-            ("ennen", Modifier::Before as i64),
-            ("e.", Modifier::Before as i64),
-            ("noin", Modifier::About as i64),
-            ("n.", Modifier::About as i64),
-            ("alkaen", Modifier::From as i64),
-            ("päättyen", Modifier::To as i64),
+        parser.modifier_to_int = Keywords::new(&[
+            ("ennen", Modifier::Before),
+            ("e.", Modifier::Before),
+            ("noin", Modifier::About),
+            ("n.", Modifier::About),
+            ("alkaen", Modifier::From),
+            ("päättyen", Modifier::To),
         ]);
-        parser.modifier_after_to_int = OrderedTable::from_pairs(&[
-            ("jälkeen", Modifier::After as i64),
-            ("j.", Modifier::After as i64),
-        ]);
+        parser.modifier_after_to_int =
+            Keywords::new(&[("jälkeen", Modifier::After), ("j.", Modifier::After)]);
         parser.bce = vec!["ekr.".to_owned(), "ekr".to_owned()];
-        // A class attribute of its own, which shadows the base class dictionary.
-        parser.own.calendar_to_int = Some(OrderedTable::from_pairs(&[
-            ("gregoriaaninen", Calendar::Gregorian.code()),
-            ("greg.", Calendar::Gregorian.code()),
-            ("juliaaninen", Calendar::Julian.code()),
-            ("jul.", Calendar::Julian.code()),
-            ("heprealainen", Calendar::Hebrew.code()),
-            ("hepr.", Calendar::Hebrew.code()),
-            ("islamilainen", Calendar::Islamic.code()),
-            ("isl.", Calendar::Islamic.code()),
-            ("ranskan vallankumouksen aikainen", Calendar::French.code()),
-            ("ranskan v.", Calendar::French.code()),
-            ("persialainen", Calendar::Persian.code()),
-            ("pers.", Calendar::Persian.code()),
-            ("svensk", Calendar::Swedish.code()),
-            ("s", Calendar::Swedish.code()),
-        ]));
-        parser.quality_to_int = OrderedTable::from_pairs(&[
-            ("arviolta", Quality::Estimated as i64),
-            ("arv.", Quality::Estimated as i64),
-            ("laskettuna", Quality::Calculated as i64),
-            ("lask.", Quality::Calculated as i64),
+        parser.calendar_to_int = Keywords::complete(&[
+            ("gregoriaaninen", Calendar::Gregorian),
+            ("greg.", Calendar::Gregorian),
+            ("juliaaninen", Calendar::Julian),
+            ("jul.", Calendar::Julian),
+            ("heprealainen", Calendar::Hebrew),
+            ("hepr.", Calendar::Hebrew),
+            ("islamilainen", Calendar::Islamic),
+            ("isl.", Calendar::Islamic),
+            ("ranskan vallankumouksen aikainen", Calendar::French),
+            ("ranskan v.", Calendar::French),
+            ("persialainen", Calendar::Persian),
+            ("pers.", Calendar::Persian),
+            ("svensk", Calendar::Swedish),
+            ("s", Calendar::Swedish),
+        ]);
+        parser.quality_to_int = Keywords::new(&[
+            ("arviolta", Quality::Estimated),
+            ("arv.", Quality::Estimated),
+            ("laskettuna", Quality::Calculated),
+            ("lask.", Quality::Calculated),
         ]);
     }
 
     fn after_init_strings(&self, parser: &mut DateParser) {
-        let mon_str = re_longest_first(parser.month_to_int_view().keys());
+        let mon_str = re_longest_first(parser.month_to_int.words());
         let p = &mut parser.patterns;
-        p.text2 = re_match(
+        p.gregorian.month_within = re_match(
             &format!(r"(\d+)?\.?\s+?{mon_str}\.?\s*((\d+)(/\d+)?)?\s*$"),
             true,
         );
