@@ -30,6 +30,15 @@ pub(crate) fn kind_of(name: &Name) -> (Option<i32>, String) {
     }
 }
 
+/// Give a name the type the chips show; "Other" without a word says nothing, and leaves the type as it is.
+pub(crate) fn write_kind(name: &mut Name, kind: Option<i32>, custom: &str) {
+    match kind {
+        Some(code) => name.set_type(NameType::from_value(code)),
+        None if custom.trim().is_empty() => {}
+        None => name.set_type(NameType::from_string(custom.trim())),
+    }
+}
+
 /// The chips of the types, then the field of a custom one; `prefix` names them ("name-kind-1").
 pub(crate) fn render_kinds(
     prefix: &'static str,
@@ -120,10 +129,7 @@ impl NameForm {
     /// The name as the form shows it, from `base`: its type, given name, primary surname and date.
     pub fn name(&self, base: &Name, cx: &App) -> Name {
         let mut name = base.clone();
-        name.set_type(match self.kind {
-            Some(code) => NameType::from_value(code),
-            None => NameType::from_string(value(&self.custom, cx).trim()),
-        });
+        write_kind(&mut name, self.kind, &value(&self.custom, cx));
         name.set_first_name(value(&self.given, cx).trim().to_owned());
         let mut surnames = name.get_surname_list().clone();
         if surnames.is_empty() {

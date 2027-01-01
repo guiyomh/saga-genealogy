@@ -19,7 +19,6 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::genderstats::GenderStats;
 use saga_model::name::Name;
-use saga_model::nametype::NameType;
 use saga_model::notebase::NoteBase;
 use saga_model::person::{Gender, Person};
 use saga_model::placebase::PlaceBase;
@@ -33,7 +32,7 @@ use saga_usecases::person_form::{self, PersonForm};
 use crate::i18n::{gramps, tr};
 use crate::media::thumbnails::Thumbnails;
 use crate::open_tree::OpenTree;
-use crate::person::name_form::{kind_of, type_says_something};
+use crate::person::name_form::{kind_of, type_says_something, write_kind};
 use crate::person::portrait::view::PortraitBox;
 use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
@@ -637,12 +636,7 @@ impl PersonEditor {
         });
         let kind = (self.name_kind, value(&self.name_custom, cx));
         if kind != self.name_before.0 {
-            match kind {
-                (Some(code), _) => name.set_type(NameType::from_value(code)),
-                // "Other" without a word says nothing.
-                (None, custom) if custom.trim().is_empty() => {}
-                (None, custom) => name.set_type(NameType::from_string(custom.trim())),
-            }
+            write_kind(name, kind.0, &kind.1);
         }
         let date = self.name_date.read(cx);
         if date.fields(cx) != self.name_before.1 {

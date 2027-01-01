@@ -769,7 +769,7 @@ async fn the_other_names_are_under_the_tags(cx: &mut TestAppContext) {
         bounds(&mut cx, "sheet-other-name-2"),
     );
     assert!(first.top() >= marks.bottom() && second.top() >= first.bottom());
-    assert!(second.bottom() <= bounds(&mut cx, "sheet-parents").top());
+    assert!(second.bottom() <= bounds(&mut cx, "sheet-birth-text").top());
     assert!(cx.debug_bounds("sheet-other-name-0").is_none());
     assert!(cx.debug_bounds("sheet-more-names").is_none());
     assert!(cx.debug_bounds("sheet-names").is_none());
@@ -780,6 +780,26 @@ async fn the_other_names_are_under_the_tags(cx: &mut TestAppContext) {
     let form = bounds(&mut cx, "name-form");
     assert!(form.top() >= marks.bottom());
     assert!(form.bottom() <= bounds(&mut cx, "sheet-other-name-2").top());
+}
+
+/// A tree that cannot be changed shows the names, without what changes them.
+#[gpui::test]
+async fn the_other_names_of_a_read_only_tree(cx: &mut TestAppContext) {
+    let (workspace, mut cx, dir, home) =
+        open_edited(cx, "overlay-read-only-names", None, |db, home| {
+            give_names(db, home, 1)
+        })
+        .await;
+    let copy = dir.file("read-only.saga");
+    std::fs::copy(dir.file("example.saga"), &copy).unwrap();
+    let mut tree = session::open_tree(&copy, true).unwrap();
+    tree.readonly = true;
+    give_names(&mut tree.db, &home, 1);
+    workspace.update_in(&mut cx, |ws, window, cx| ws.set_tree(tree, window, cx));
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("sheet-other-name-1").is_some());
+    assert!(cx.debug_bounds("sheet-edit-name-1").is_none());
+    assert!(cx.debug_bounds("sheet-add-name").is_none());
 }
 
 /// Without another name, no line; the name of the title has its line when it has a date, a source or another type than the birth name.

@@ -237,10 +237,13 @@ async fn the_type_and_date_of_the_main_name(cx: &mut TestAppContext) {
         })
     };
     let before = name(&cx);
+    // "The day after the storm" is a date that Saga keeps without understanding it.
     for (kind, custom, date, year) in [
         (None, None, None, before.date.get_year()),
         (Some(3), None, Some("about 1870"), 1870),
         (None, Some("Stage name"), None, 1870),
+        (None, None, Some("the day after the storm"), 0),
+        (None, None, None, 0),
         (None, None, Some(""), 0),
     ] {
         workspace.update_in(&mut cx, |ws, window, cx| {

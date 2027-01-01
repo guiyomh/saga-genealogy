@@ -44,6 +44,7 @@ pub(crate) fn render_identity(
     };
     let fact = |id: &'static str, name: &str, text: String| {
         div()
+            .debug_selector(move || format!("sheet-{id}"))
             .flex()
             .items_start()
             .gap_2p5()
