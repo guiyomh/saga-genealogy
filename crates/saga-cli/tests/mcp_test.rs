@@ -19,6 +19,7 @@ use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_model::src::Source;
 use saga_net::assistant::{Door, Proposal, Refusal, Saved};
 use saga_usecases::{exchange, tree};
 use serde_json::{Value, json};
@@ -1099,6 +1100,13 @@ fn records_to_frame(name: &str) -> Session {
             };
             db.commit(&mut media, txn, None);
         }
+        let mut register = Source {
+            handle: Some("ZREG".to_owned()),
+            saga_id: Some("ZREG".to_owned()),
+            title: "Register".to_owned(),
+            ..Source::new()
+        };
+        db.commit(&mut register, txn, None);
         let records: [(&str, &str, &[&str]); 2] = [
             ("ZONE", "acte n° 1", &["ZPAGE", "ZNEXT"]),
             ("ZTWO", "acte n° 2", &["ZPAGE"]),
@@ -1108,6 +1116,7 @@ fn records_to_frame(name: &str) -> Session {
                 handle: Some(id.to_owned()),
                 saga_id: Some(id.to_owned()),
                 page: page.to_owned(),
+                source_handle: Some("ZREG".to_owned()),
                 media_list: images.iter().map(|image| refer_to(image)).collect(),
                 ..Citation::new()
             };
