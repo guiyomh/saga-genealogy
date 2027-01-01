@@ -49,18 +49,31 @@ pub struct Located {
     pub long: f64,
 }
 
-/// A place on a map: at its own coordinates, else at those of the nearest place that encloses it (the commune of a hamlet), never at the centre of a county or of anything wider.
+/// A place on a map: at its own coordinates, else at those of the nearest place that encloses it (the commune of a hamlet), never at the centre of a county or of anything wider. Every enclosing place is looked at, level by level: a merge can leave the department before the commune.
 pub fn locate(db: &dyn ReadDb, place: &str) -> Option<Located> {
-    upwards(db, place)
-        .enumerate()
-        .take_while(|(above, (_, place))| *above == 0 || !is_wide(place))
-        .find_map(|(_, (handle, place))| {
-            let (lat, long) = decimal(&place.lat, &place.long)?;
-            Some(Located {
+    let mut met: Vec<Handle> = vec![place.to_owned()];
+    let mut next = 0;
+    while let Some(handle) = met.get(next).cloned() {
+        next += 1;
+        let Ok(place) = db.get_place_from_handle(&handle) else {
+            continue;
+        };
+        if next > 1 && is_wide(&place) {
+            continue;
+        }
+        if let Some((lat, long)) = decimal(&place.lat, &place.long) {
+            return Some(Located {
                 handle,
                 place,
                 lat,
                 long,
-            })
-        })
+            });
+        }
+        for around in place.placeref_list.iter().filter_map(|r| r.r#ref.as_ref()) {
+            if met.len() < DEEPEST && !met.contains(around) {
+                met.push(around.clone());
+            }
+        }
+    }
+    None
 }

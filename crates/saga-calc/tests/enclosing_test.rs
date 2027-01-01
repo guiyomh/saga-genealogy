@@ -65,6 +65,23 @@ fn a_department_stands_for_itself_alone() {
     assert_eq!(located(&db, &department), Some(department.clone()));
 }
 
+/// Merging two hamlets, one placed in the department and the other in the commune, leaves both around it.
+#[test]
+fn a_commune_listed_after_the_department_is_found() {
+    let mut db = DbGeneric::new();
+    let department = add(&mut db, PlaceType::DEPARTMENT, Some(("47.3", "-1.6")), "");
+    let commune = add(&mut db, PlaceType::MUNICIPALITY, Some(HERE), &department);
+    let hamlet = add(&mut db, PlaceType::HAMLET, None, &department);
+    let mut merged = db.get_place_from_handle(&hamlet).unwrap();
+    merged.placeref_list.extend(reference(&commune));
+    db.with_txn("merge", |db, trans| {
+        db.commit_place(&mut merged, trans, None);
+        Ok::<_, saga_db::DbError>(())
+    })
+    .unwrap();
+    assert_eq!(located(&db, &hamlet), Some(commune));
+}
+
 #[test]
 fn places_that_enclose_each_other_end_the_search() {
     let mut db = DbGeneric::new();
