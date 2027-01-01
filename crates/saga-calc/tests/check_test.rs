@@ -1,6 +1,6 @@
 //! Saga's own tests of the check tool (`saga_calc::tool::check`); Gramps' are in `check_oracle.rs`.
 
-use saga_calc::tool::check::repair;
+use saga_calc::tool::check::{Checked, Problem, repair, verify};
 use saga_db::file::FileEnv;
 use saga_db::{DbError, DbGeneric};
 use saga_model::note::Note;
@@ -53,4 +53,46 @@ fn a_repair_of_nothing_is_not_undone() {
         db.get_undodb().last_undo().unwrap().get_description(),
         "add"
     );
+}
+
+/// A person whose record names families that do not exist, several in a row: one repair removes them all, and says so for each. As a child, one after each that it removed was skipped.
+#[test]
+fn every_missing_family_of_a_person_goes_at_once() {
+    let missing = || ["A", "B", "C"].map(str::to_owned).to_vec();
+    let as_child = Person {
+        parent_family_list: missing(),
+        ..Person::default()
+    };
+    let as_parent = Person {
+        family_list: missing(),
+        ..Person::default()
+    };
+    let env = FileEnv::from_vars(std::env::vars().collect());
+    let problems = |checked: Checked| -> Vec<Problem> {
+        checked.findings.into_iter().map(|f| f.problem).collect()
+    };
+    let all = vec![Problem::FamilyMissing; 3];
+
+    for (name, mut person) in [("child", as_child), ("parent", as_parent)] {
+        person.primary_name.first_name = "Jeanne".to_owned();
+        let dir = std::env::temp_dir().join(format!("saga-check-{name}-{}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let path = dir.join("tree.saga");
+        let _ = std::fs::remove_file(&path);
+        let mut db = DbGeneric::create(&path, "Broken links").unwrap();
+        let handle = db
+            .with_txn("add", |db, trans| db.add_person(&mut person, trans, true))
+            .unwrap();
+
+        let found = verify(&mut db, env.clone()).unwrap();
+        assert_eq!(problems(found), all, "{name}: found");
+        let repaired = repair(&mut db, env.clone()).unwrap().unwrap();
+        assert_eq!(problems(repaired), all, "{name}: repaired");
+        let person = db.get_person_from_handle(&handle).unwrap();
+        assert!(person.parent_family_list.is_empty(), "{name}: {person:?}");
+        assert!(person.family_list.is_empty(), "{name}: {person:?}");
+
+        db.close().unwrap();
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 }
