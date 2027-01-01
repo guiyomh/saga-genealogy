@@ -46,13 +46,25 @@ impl Part {
         Field::RegisterKind
     }
 
-    /// Its value in a search; empty when it is not sent.
-    pub(super) fn value(self, query: &Query) -> String {
-        let name = match self {
+    /// The name it sends, or the code of; `None` when it is not sent.
+    fn name(self, query: &Query) -> Option<&'static str> {
+        match self {
             Part::Register | Part::RegisterCode => register(query),
             Part::Record | Part::RecordCode => record(query),
-        };
-        match (name, self) {
+        }
+    }
+
+    /// The name it sends in full, for the user to read.
+    pub(super) fn words(self, query: &Query) -> Option<&'static str> {
+        match self {
+            Part::Register | Part::Record => self.name(query),
+            Part::RegisterCode | Part::RecordCode => None,
+        }
+    }
+
+    /// Its value in a search; empty when it is not sent.
+    pub(super) fn value(self, query: &Query) -> String {
+        match (self.name(query), self) {
             (None, _) => String::new(),
             (Some(name), Part::Register | Part::Record) => format!("{name}|"),
             (Some(name), Part::RegisterCode | Part::RecordCode) => {
@@ -62,14 +74,12 @@ impl Part {
     }
 }
 
-/// The registers all the years of the search are in; `None` without years, or when they are on both sides of 1792.
+/// The registers all the years of the search are in; `None` when they may be in both: on both sides of 1792, or with the end that would tell left empty.
 fn period(query: &Query) -> Option<Period> {
     let year = |field| query.field(field).parse::<i64>().ok();
-    let (from, to) = (year(Field::From), year(Field::To));
-    let (first, last) = (from.or(to)?, to.or(from)?);
-    if last <= LAST_PARISH_YEAR {
+    if year(Field::To).is_some_and(|last| last <= LAST_PARISH_YEAR) {
         Some(Period::Parish)
-    } else if first >= FIRST_CIVIL_YEAR {
+    } else if year(Field::From).is_some_and(|first| first >= FIRST_CIVIL_YEAR) {
         Some(Period::Civil)
     } else {
         None

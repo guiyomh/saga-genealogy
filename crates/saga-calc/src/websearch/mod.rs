@@ -325,6 +325,8 @@ pub struct Link {
     pub url: String,
     /// Each part once, in the order of [`Field`].
     pub sent: Vec<Field>,
+    /// The words sent for [`Field::RegisterKind`], when the site is asked for narrower ones than the usual.
+    pub kinds: Vec<&'static str>,
 }
 
 /// A website, with the address of its search.
@@ -375,6 +377,7 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
     let template = template.trim();
     check(template).ok()?;
     let mut sent: Vec<Field> = Vec::new();
+    let mut narrower = Vec::new();
     let mut keyed = false;
     // The text of a part of the address, or `None` when it has keys and no value.
     let mut part = |text: &str, kind: &str| -> Option<String> {
@@ -420,6 +423,7 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
                             if !value.is_empty() {
                                 values += 1;
                                 sent.push(part.field());
+                                narrower.extend(part.words(query));
                                 out.push_str(&encoded(&value));
                             }
                         }
@@ -472,7 +476,11 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
     }
     sent.sort_unstable();
     sent.dedup();
-    Some(Link { url, sent })
+    Some(Link {
+        url,
+        sent,
+        kinds: narrower,
+    })
 }
 
 impl Site {

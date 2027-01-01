@@ -657,6 +657,8 @@ fn test_the_registers_of_seine_maritime_are_searched() {
         )
     );
     assert_eq!(birth.sent, [Field::Place, Field::RegisterKind]);
+    // The user reads the words really sent.
+    assert_eq!(birth.kinds, ["Registre d'état civil", "Naissances"]);
     // The years choose the register; on both sides of 1792, or without years, it may be either.
     let (parish, civil) = ("Registre paroissial|", "Registre d'état civil|");
     for (scope, from, to, register, record) in [
@@ -679,6 +681,9 @@ fn test_the_registers_of_seine_maritime_are_searched() {
         (Scope::Marriage, "1790", "1795", None, Some("Mariages|")),
         (Scope::Birth, "1792", "1792", None, None),
         (Scope::Birth, "", "", None, None),
+        // One end left empty: the record may be in the other registers.
+        (Scope::Birth, "", "1850", None, None),
+        (Scope::Birth, "1780", "", None, None),
         (Scope::Life, "1850", "1899", None, None),
     ] {
         let url = percent_decoded(&link(scope, from, to).url);

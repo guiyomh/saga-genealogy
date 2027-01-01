@@ -90,7 +90,10 @@ fn receives(link: &Link, query: &Query) -> String {
         sent(Field::FirstGiven),
         sent(Field::Place),
         sent(Field::Department),
-        sent(Field::RegisterKind),
+        match link.kinds.is_empty() {
+            true => sent(Field::RegisterKind),
+            false => link.kinds.join(", "),
+        },
         years(&sent(Field::From), &sent(Field::To)),
         years(&sent(Field::AroundFrom), &sent(Field::AroundTo)),
         sent(Field::FamilySearch),
