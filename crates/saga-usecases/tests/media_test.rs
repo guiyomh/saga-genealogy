@@ -510,4 +510,15 @@ fn frames_saved_at_once_are_those_drawn_one_by_one() {
     save_frames(&mut db, "OTHER", &image, &[start]).unwrap();
     assert_eq!(first(&db, "RECORD"), Some(start));
     assert_eq!(lists(&db, &person).0, people);
+
+    // The other citation names someone, who has that frame too: they follow, when it is drawn again and when it is taken away.
+    let mut named = db.get_person_from_handle(&person).unwrap();
+    named.citation_list.push("OTHER".into());
+    named.media_list[0].set_rectangle(Some(start));
+    saga_usecases::edit::save_person(&mut db, &mut named).unwrap();
+    for rect in [Some(end), None] {
+        frame_alone(&mut db, "RECORD", &image, rect).unwrap();
+        assert_eq!(first(&db, "OTHER"), rect);
+        assert_eq!(lists(&db, &person).0[0].rect, rect);
+    }
 }

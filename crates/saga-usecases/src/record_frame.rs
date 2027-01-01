@@ -247,15 +247,53 @@ fn others_stay(
     })
 }
 
-/// Draw again the first frame of a record that names nobody, or take it away without a region: its citation has it, and those that had the same frame.
+/// The people who take a frame, with it on their reference to the image, or on a new one; nothing is written.
+fn frame_people(
+    db: &DbGeneric,
+    media: &str,
+    people: &[(Handle, Option<usize>)],
+    rect: Option<Rect>,
+) -> Result<Vec<Person>, SaveError> {
+    let mut changed: Vec<Person> = Vec::new();
+    for (handle, index) in people {
+        let known = changed
+            .iter()
+            .position(|p| p.handle.as_ref() == Some(handle));
+        let at = match known {
+            Some(at) => at,
+            None => {
+                changed.push(db.get_person_from_handle(handle)?);
+                changed.len() - 1
+            }
+        };
+        let person = &mut changed[at];
+        match index.and_then(|i| person.media_list_mut().get_mut(i)) {
+            Some(media_ref) => media_ref.set_rectangle(rect),
+            None => {
+                let mut media_ref = refer(media.to_owned());
+                media_ref.set_rectangle(rect);
+                person.add_media_reference(media_ref);
+            }
+        }
+    }
+    Ok(changed)
+}
+
+/// Draw again the first frame of a record that names nobody, or take it away without a region: its citation has it, and those that had the same frame, with their people.
 pub fn frame_alone(db: &mut DbGeneric, citation: &str, media: &str, rect: Option<Rect>) -> Saved {
     let owner = db.get_citation_from_handle(citation)?;
-    let former = frame_on(&owner.media_list, media);
-    let mut owners = framed_alike(db, media, former, Some(citation));
+    let rect = valid_rectangle(rect);
+    let Some(mut together) = together(db, citation, media) else {
+        return Ok(None);
+    };
+    let mut people = frame_people(db, media, &together.people, rect)?;
     let msg = tr("Edit Citation (%s)").replace("%s", owner.get_page());
     db.with_txn(&msg, |db, trans| {
-        for owner in &mut owners {
-            frame_record(owner, media, valid_rectangle(rect));
+        for person in &mut people {
+            db.commit_person(person, trans, None);
+        }
+        for owner in &mut together.citations {
+            frame_record(owner, media, rect);
             db.commit_citation(owner, trans, None);
         }
         Ok(Some(msg.clone()))
@@ -286,28 +324,10 @@ pub fn save_frames(db: &mut DbGeneric, citation: &str, media: &str, frames: &[Re
         people,
         mut citations,
     } = together;
-    let mut changed: Vec<Person> = Vec::new();
-    for ((handle, index), rect) in people.iter().zip(first.into_iter().cycle()) {
-        let at = match changed
-            .iter()
-            .position(|p| p.handle.as_ref() == Some(handle))
-        {
-            Some(at) => at,
-            None => {
-                changed.push(db.get_person_from_handle(handle)?);
-                changed.len() - 1
-            }
-        };
-        let person = &mut changed[at];
-        match index.and_then(|i| person.media_list_mut().get_mut(i)) {
-            Some(media_ref) => media_ref.set_rectangle(Some(rect)),
-            None => {
-                let mut media_ref = refer(media.to_owned());
-                media_ref.set_rectangle(Some(rect));
-                person.add_media_reference(media_ref);
-            }
-        }
-    }
+    let mut changed = match first {
+        Some(_) => frame_people(db, media, &people, first)?,
+        None => Vec::new(),
+    };
     let mut msg = String::new();
     for owner in &mut citations {
         if first.is_some() {
