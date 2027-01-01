@@ -275,8 +275,11 @@ async fn the_type_and_date_of_the_main_name(cx: &mut TestAppContext) {
             (_, Some(custom)) => assert_eq!(after.get_type().to_string(), custom),
             _ => assert_eq!(after.get_type(), held.get_type()),
         }
-        if date.is_none() {
-            assert_eq!(after.date, held.date);
+        match date {
+            None => assert_eq!(after.date, held.date),
+            Some("") => assert!(after.date.is_empty()),
+            Some(_) if year == 0 => assert_eq!(after.date.get_text(), date.unwrap()),
+            Some(_) => {}
         }
         assert_eq!(after.get_first_name(), before.get_first_name());
     }

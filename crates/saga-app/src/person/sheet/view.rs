@@ -24,6 +24,15 @@ use crate::ui::{colors, theme};
 /// The content width from which the sheet has two columns: the families side by side, the places beside their map, the light at the right of the name; under it, they go one below the other.
 pub const TWO_COLUMNS: f32 = 920.;
 
+/// The width the name form needs: its date has fields of fixed widths.
+const NAME_FORM: f32 = 370.;
+
+/// The width beside the portrait in the head of a sheet `width` wide: without the margins of the page and of its panel, the portrait, and the actions when they are beside the names.
+fn beside_portrait(width: f32) -> f32 {
+    let actions = if width >= TWO_COLUMNS { 308. } else { 0. };
+    width - 120. - 178. - actions
+}
+
 /// The sheet; `nav` opens a person's sheet, `family_nav` a family's view.
 pub fn render(
     sheet: &PersonSheet,
@@ -33,11 +42,12 @@ pub fn render(
     media: Option<&MediaNav>,
     mut frame: SheetFrame,
 ) -> AnyElement {
-    let wide = frame.width >= TWO_COLUMNS;
+    let frame_width = frame.width;
+    let wide = frame_width >= TWO_COLUMNS;
     let actions = render_actions(sheet, &mut frame, edit).into_any_element();
     let link_in_tree = (frame.in_tree)();
     let SheetFrame {
-        names,
+        mut names,
         tags,
         association_form,
         map,
@@ -51,6 +61,13 @@ pub fn render(
         pinned,
         ..
     } = frame;
+    // Without room beside the portrait, the name form goes under it, and leaves its place empty.
+    let form_below = match &mut names.form {
+        Some((_, form)) if beside_portrait(frame_width) < NAME_FORM => {
+            Some(std::mem::replace(form, gpui::Empty.into_any_element()))
+        }
+        _ => None,
+    };
     let identity = div()
         .flex()
         .gap_x_7()
@@ -60,15 +77,19 @@ pub fn render(
             div()
                 .flex_1()
                 .min_w_0()
-                .flex()
-                .gap_7()
-                .child(render_portrait(sheet, media, edit))
-                .child(div().flex_1().min_w_0().child(render_identity(
-                    sheet,
-                    tags,
-                    (names, edit),
-                    watch_name(scroll, pinned),
-                ))),
+                .child(
+                    div()
+                        .flex()
+                        .gap_7()
+                        .child(render_portrait(sheet, media, edit))
+                        .child(div().flex_1().min_w_0().child(render_identity(
+                            sheet,
+                            tags,
+                            (names, edit),
+                            watch_name(scroll, pinned),
+                        ))),
+                )
+                .children(form_below.map(|form| div().mt_4().child(form))),
         )
         .child(
             div()
