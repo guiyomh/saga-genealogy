@@ -18,12 +18,21 @@ use crate::dbread::ReadDb;
 use crate::tool::ToolError;
 use crate::utils_db::family_name;
 
-/// The sort value of a date: a number of days. The rules know no date before 4713 BC, where it turns negative.
+/// The sort value of a date: a number of days, negative before 4713 BC.
 pub(super) type Day = i64;
 
-/// The day a date sorts at, `None` for a date without one.
+/// The day a date sorts at, `None` for a date without one. Most rules know no date before 4713 BC: see [`after_4713_bc`].
+fn sort_of(date: &Date) -> Option<Day> {
+    Some(date.get_sort_value()).filter(|day| *day != 0)
+}
+
+fn after_4713_bc(day: &Day) -> bool {
+    *day > 0
+}
+
+/// The day a date sorts at, for the rules that know none before 4713 BC.
 fn day_of(date: &Date) -> Option<Day> {
-    Some(date.get_sort_value()).filter(|day| *day > 0)
+    sort_of(date).filter(after_4713_bc)
 }
 
 /// Whether a date names its day and its month.
@@ -34,24 +43,32 @@ fn is_exact(date: &Date) -> bool {
 /// The date of an event, as exact as the user asks for.
 #[derive(Debug, Clone, Copy, Default)]
 pub(super) struct Recorded {
-    /// The day, for a date that names its day and its month.
-    pub(super) exact: Option<Day>,
-    /// The day any date sorts at.
-    pub(super) estimate: Option<Day>,
+    sort: Option<Day>,
+    /// Whether the date names its day and its month.
+    is_exact: bool,
 }
 
 impl Recorded {
     fn new(date: &Date) -> Self {
-        let estimate = day_of(date);
         Recorded {
-            exact: estimate.filter(|_| is_exact(date)),
-            estimate,
+            sort: sort_of(date),
+            is_exact: is_exact(date),
         }
     }
 
-    /// The day to judge by: the estimate is taken when the user wants it (`estimate_age`).
+    /// The day to judge by, however long ago: that of an inexact date only when the user wants it (`estimate_age`).
+    pub(super) fn sort(&self, estimate: bool) -> Option<Day> {
+        self.sort.filter(|_| estimate || self.is_exact)
+    }
+
+    /// The same, for the rules that know no date before 4713 BC.
     pub(super) fn day(&self, estimate: bool) -> Option<Day> {
-        if estimate { self.estimate } else { self.exact }
+        self.sort(estimate).filter(after_4713_bc)
+    }
+
+    /// The day of a date that names its day and its month.
+    pub(super) fn exact(&self) -> Option<Day> {
+        self.day(false)
     }
 }
 
@@ -96,8 +113,6 @@ pub(super) struct VerifyPerson {
     pub(super) burial: Recorded,
     /// The record of the person names a death, dated or not.
     pub(super) is_dead: bool,
-    /// A death has a date, even one so old that the rules do not know it.
-    pub(super) death_has_date: bool,
     pub(super) birth_date_invalid: bool,
     pub(super) death_date_invalid: bool,
     pub(super) has_unknown_role: bool,
@@ -146,12 +161,11 @@ impl VerifyPerson {
             }
             EventType::Death => {
                 self.death = date;
-                self.death_has_date = event.date.get_sort_value() != 0;
                 self.death_date_invalid |= !event.date.get_valid();
             }
             EventType::Baptism => self.baptism = date,
             // A christening stands for a baptism without a date.
-            EventType::Christen if self.baptism.estimate.is_none() => self.baptism = date,
+            EventType::Christen if self.baptism.sort.is_none() => self.baptism = date,
             EventType::Burial => self.burial = date,
             _ => {}
         }

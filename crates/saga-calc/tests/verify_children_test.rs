@@ -128,33 +128,45 @@ fn an_unknown_age_is_only_over_a_negative_limit() {
     assert_eq!(too_old(-1), [7, 11]);
 }
 
-/// A death before 4713 BC has a date the rules do not compare. It is a death all the same, even when the record of the person does not name it as theirs.
+/// The rules someone breaks when their own events are these.
+fn broken_by(events: Vec<(EventType, Date)>) -> Vec<i64> {
+    let mut db = DbGeneric::new();
+    db.with_txn("add", |db, trans| {
+        let mut person = Person::default();
+        for (r#type, date) in events {
+            let mut event = Event {
+                r#type,
+                date,
+                ..Event::default()
+            };
+            person.event_ref_list.push(EventRef {
+                r#ref: Some(db.add_event(&mut event, trans, true)?),
+                ..EventRef::default()
+            });
+        }
+        db.add_person(&mut person, trans, true)?;
+        Ok::<_, DbError>(())
+    })
+    .unwrap();
+    let results = Verify::run_the_tool(&db, VerifyOptions::default()).unwrap();
+    results.iter().map(|r| r.rule_id.0).collect()
+}
+
+/// Dates before 4713 BC have a negative sort value, which most rules do not compare. They are dates all the same.
 #[test]
-fn a_very_old_death_is_a_death() {
-    let old_without_death = |death: Option<Date>| {
-        let mut db = DbGeneric::new();
-        db.with_txn("add", |db, trans| {
-            let mut person = Person::default();
-            let birth = Some((EventType::Birth, Date::from_ymd(1800, 1, 1)));
-            let death = death.map(|date| (EventType::Death, date));
-            for (r#type, date) in birth.into_iter().chain(death) {
-                let mut event = Event {
-                    r#type,
-                    date,
-                    ..Event::default()
-                };
-                person.event_ref_list.push(EventRef {
-                    r#ref: Some(db.add_event(&mut event, trans, true)?),
-                    ..EventRef::default()
-                });
-            }
-            db.add_person(&mut person, trans, true)?;
-            Ok::<_, DbError>(())
-        })
-        .unwrap();
-        let results = Verify::run_the_tool(&db, VerifyOptions::default()).unwrap();
-        results.iter().any(|r| r.rule_id.0 == 32)
-    };
-    assert!(old_without_death(None));
-    assert!(!old_without_death(Some(Date::from_ymd(-5000, 1, 1))));
+fn a_very_old_date_is_a_date() {
+    let old = || Date::from_ymd(-5000, 1, 1);
+    let birth = || (EventType::Birth, Date::from_ymd(1800, 1, 1));
+    let without_death = 32;
+    assert!(broken_by(vec![birth()]).contains(&without_death));
+    assert!(broken_by(vec![(EventType::Birth, old())]).contains(&without_death));
+    assert!(!broken_by(vec![birth(), (EventType::Death, old())]).contains(&without_death));
+
+    // A christening stands for a baptism without a date, not for a very old one.
+    let christening = || (EventType::Christen, Date::from_ymd(1700, 1, 1));
+    let baptism = |date| (EventType::Baptism, date);
+    let before_birth = 1;
+    let undated = vec![birth(), baptism(Date::default()), christening()];
+    assert!(broken_by(undated).contains(&before_birth));
+    assert!(!broken_by(vec![birth(), baptism(old()), christening()]).contains(&before_birth));
 }

@@ -29,7 +29,7 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
 
     /// Whether `first` is known to come after `then`, which should follow it.
     fn after(first: Recorded, then: Recorded) -> bool {
-        goes_back(first.exact, then.exact)
+        goes_back(first.exact(), then.exact())
     }
     let born = birth.day(o.estimate_age);
     // An age nobody knows counts as 0: only a limit under 0 finds it too old.
@@ -49,7 +49,7 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
         Some(family) => tool.find_family(family)?.marriage,
         None => None,
     };
-    let burial_delay = (burial.exact.zip(death.exact)).map(|(burial, death)| burial - death);
+    let burial_delay = (burial.exact().zip(death.exact())).map(|(burial, death)| burial - death);
 
     let broken = [
         error_if(after(birth, baptism), (1, "Baptism before birth", &[])),
@@ -64,8 +64,9 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
         ),
         warning_if(
             !person.is_dead
-                && !person.death_has_date
-                && born.is_some_and(|birth| exceeds(tool.today - birth, o.oldage)),
+                && death.sort(true).is_none()
+                && (birth.sort(o.estimate_age))
+                    .is_some_and(|birth| exceeds(tool.today - birth, o.oldage)),
             (32, "Old age but no death", &[o.oldage, estimate]),
         ),
         warning_if(person.gender == Gender::Unknown, (8, "Unknown gender", &[])),
@@ -95,15 +96,15 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
             (30, "Invalid death date", &[]),
         ),
         warning_if(
-            birth.exact.is_some() && birth.exact == death.exact,
+            birth.exact().is_some() && birth.exact() == death.exact(),
             (33, "Birth date equals death date", &[]),
         ),
         error_if(
-            marriage.is_some() && marriage == birth.exact,
+            marriage.is_some() && marriage == birth.exact(),
             (34, "Birth date equals marriage date", &[]),
         ),
         warning_if(
-            marriage.is_some() && marriage == death.exact,
+            marriage.is_some() && marriage == death.exact(),
             (35, "Death date equals marriage date", &[]),
         ),
         warning_if(
@@ -144,7 +145,7 @@ fn count_children(tool: &Verify, person: &VerifyPerson) -> Result<usize, ToolErr
 fn baptised_too_late(tool: &Verify, person: &VerifyPerson) -> Result<bool, ToolError> {
     /// The days between the birth and the baptism, when they follow each other.
     fn delay(person: &VerifyPerson) -> Option<i64> {
-        let delay = person.baptism.exact? - person.birth.exact?;
+        let delay = person.baptism.exact()? - person.birth.exact()?;
         (delay >= 0).then_some(delay)
     }
     let [parents] = person.parent_families.as_slice() else {
@@ -184,13 +185,13 @@ fn families_out_of_order(tool: &Verify, person: &VerifyPerson) -> Result<bool, T
     if person.families.len() < 2 {
         return Ok(false);
     }
-    let mut previous = None;
+    let mut previous = 0;
     for family in &person.families {
         let start = start_of(tool, tool.find_family(family)?)?;
-        if goes_back(previous, start) {
+        if start.is_some_and(|start| start < previous) {
             return Ok(true);
         }
-        previous = start;
+        previous = start.unwrap_or(0);
     }
     Ok(false)
 }
@@ -201,7 +202,9 @@ fn start_of(tool: &Verify, family: &VerifyFamily) -> Result<Option<Day>, ToolErr
     if start.is_none() {
         for child_ref in &family.children {
             if child_ref.mrel == ChildRefType::Birth {
-                let birth = tool.child(child_ref)?.birth.day(tool.options.estimate_age);
+                let birth = tool.child(child_ref)?.birth.sort(tool.options.estimate_age);
+                // A birth before 4713 BC only counts when it is the first one read.
+                let birth = birth.filter(|day| start.is_none() || *day > 0);
                 start = start.into_iter().chain(birth).min();
             }
         }
