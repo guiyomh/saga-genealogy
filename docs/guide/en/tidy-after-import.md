@@ -62,7 +62,7 @@ The files you had put somewhere yourself are neither moved nor deleted. Once the
 2. Ask for the preview. This needs the Internet; only the names and codes of the places are sent to Wikidata, never the people.
 3. Check the doubtful merges, which start unticked, then click **Apply**.
 
-Places with coordinates then appear on a map, in **Places** and on people's sheets.
+Places with coordinates then appear on a map, in **Places** and on people's sheets. On a sheet, a hamlet without coordinates is shown at those of its commune, if it is placed in it; move the mouse over the commune to read its name.
 
 ### Finish by hand, from the list of places
 

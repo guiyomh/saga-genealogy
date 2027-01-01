@@ -17,11 +17,12 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::ReadDb;
+use crate::enclosing::{is_wide, upwards};
 use crate::tilemap::decimal;
 
 /// Two places nearer than this, in kilometres, are one stop of a journey.
 const SAME_STOP: f64 = 2.;
-/// How many places enclosing one another, or generations, are followed at most.
+/// How many generations are followed at most.
 const DEEPEST: usize = 120;
 
 /// A place of the map.
@@ -461,18 +462,10 @@ impl Places<'_> {
 
     fn find(&self, handle: &str) -> Option<Spot> {
         let mut found = None;
-        let mut seen: Vec<Handle> = Vec::new();
-        let mut next = Some(handle.to_owned());
-        while let Some(handle) = next.filter(|h| seen.len() < DEEPEST && !seen.contains(h)) {
-            let Ok(place) = self.db.get_place_from_handle(&handle) else {
-                break;
-            };
-            if is_wide(&place) {
-                break;
-            }
+        for (handle, place) in upwards(self.db, handle).take_while(|(_, p)| !is_wide(p)) {
             if let Some((lat, long)) = decimal(&place.lat, &place.long) {
                 found = Some(Spot {
-                    handle: handle.clone(),
+                    handle,
                     name: place.name.get_value().to_owned(),
                     lat,
                     long,
@@ -481,8 +474,6 @@ impl Places<'_> {
                     break;
                 }
             }
-            seen.push(handle);
-            next = place.placeref_list.first().and_then(|r| r.r#ref.clone());
         }
         found
     }
@@ -490,18 +481,6 @@ impl Places<'_> {
     fn near(&self, a: usize, b: usize) -> bool {
         a == b || distance(&self.spots[a], &self.spots[b]) < SAME_STOP
     }
-}
-
-fn is_wide(place: &Place) -> bool {
-    matches!(
-        place.place_type.value(),
-        PlaceType::COUNTRY
-            | PlaceType::STATE
-            | PlaceType::REGION
-            | PlaceType::PROVINCE
-            | PlaceType::DEPARTMENT
-            | PlaceType::COUNTY
-    )
 }
 
 fn is_small(place: &Place) -> bool {

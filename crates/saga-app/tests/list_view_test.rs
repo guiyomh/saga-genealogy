@@ -521,6 +521,7 @@ async fn compact_map_markers_open_nothing(cx: &mut TestAppContext) {
         lat,
         long,
         counts: [1, 0, 0, 0, 0, 0],
+        stands_for: Vec::new(),
     };
     map.update(&mut cx, |m, cx| {
         m.set_places(

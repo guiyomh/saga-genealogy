@@ -62,7 +62,7 @@ Les fichiers que vous aviez rangés vous-même ne sont ni déplacés ni supprim�
 2. Demandez l'aperçu. Il faut Internet ; seuls les noms et les codes des lieux sont envoyés à Wikidata, jamais les personnes.
 3. Vérifiez les fusions douteuses, décochées au départ, puis cliquez sur **Appliquer**.
 
-Les lieux qui ont des coordonnées apparaissent ensuite sur une carte, dans **Lieux** et sur la fiche des personnes.
+Les lieux qui ont des coordonnées apparaissent ensuite sur une carte, dans **Lieux** et sur la fiche des personnes. Sur la fiche, un lieu-dit sans coordonnées est placé à celles de sa commune, s'il est rangé dedans ; passez la souris sur la commune pour lire son nom.
 
 ### Finir à la main, depuis la liste des lieux
 

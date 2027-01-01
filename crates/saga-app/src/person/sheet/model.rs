@@ -170,7 +170,7 @@ pub struct PersonSheet {
     /// Every place of the events, with or without coordinates.
     pub place_lines: Vec<crate::person::life::PlaceLine>,
     pub home_link: crate::person::home_link::HomeLink,
-    /// The places of the person's events and of the person's families' events that have coordinates: the sheet's map.
+    /// The places of the person's events and of the person's families' events, the commune standing for a place without coordinates: the sheet's map.
     pub places: Vec<crate::places::place_map::MapPlace>,
 }
 
