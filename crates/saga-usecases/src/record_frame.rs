@@ -214,6 +214,17 @@ pub fn together(db: &DbGeneric, citation: &str, media: &str) -> Option<Together>
     })
 }
 
+/// Draw again the first frame of a record that names nobody, or take it away without a region: its citation alone has it.
+pub fn frame_alone(db: &mut DbGeneric, citation: &str, media: &str, rect: Option<Rect>) -> Saved {
+    let mut owner = db.get_citation_from_handle(citation)?;
+    frame_record(&mut owner, media, valid_rectangle(rect));
+    let msg = tr("Edit Citation (%s)").replace("%s", owner.get_page());
+    db.with_txn(&msg, |db, trans| {
+        db.commit_citation(&mut owner, trans, None);
+        Ok(Some(msg.clone()))
+    })
+}
+
 /// Write all the frames of a record on an image, in the order they are read, in one transaction: the first as `crate::media::save_region` does, the next as `crate::media::frame_rest` does. `None`, and nothing is written, when one is no frame, when they are fewer than those the record has, which would take one away, or when the citation is not a record of the image.
 pub fn save_frames(db: &mut DbGeneric, citation: &str, media: &str, frames: &[Rect]) -> Saved {
     let there = ImageFrames::of(db, media);

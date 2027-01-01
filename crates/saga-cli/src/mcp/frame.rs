@@ -119,9 +119,12 @@ pub(super) fn parse(tree: &Tree<'_>, arguments: &Value) -> Result<(Change, Strin
     };
     let regions = arguments["regions"].as_array().into_iter().flatten();
     let frames: Vec<Rect> = regions
-        .map(|region| match tools::region(region)? {
-            Some(region) => Ok(whole_percents(region)),
-            None => Err(Refusal("A region is missing.".to_owned())),
+        .map(|region| match tools::region(region) {
+            Ok(Some(region)) => Ok(whole_percents(region)),
+            _ => Err(Refusal(
+                "Each of “regions” is [left, top, right, bottom], in percent of the image, from 0 to 100."
+                    .to_owned(),
+            )),
         })
         .collect::<Result<_, Refusal>>()?;
     if frames.is_empty() {
@@ -176,9 +179,20 @@ pub(super) fn others(
     let Some(together) = together(db, &record, &image) else {
         return Ok(Vec::new());
     };
+    let refused = || {
+        Refusal(
+            "This frame is also that of a person or a record left out of what you see, living or private: the user draws it in Saga."
+                .to_owned(),
+        )
+    };
+    let on_image = |r: &&MediaRef| r.r#ref.as_deref() == Some(image.as_str());
+    let of_record = together.citations.iter().flat_map(|c| &c.media_list);
+    let mut private = of_record.filter(on_image).any(|r| r.private);
     let mut objects = Vec::new();
-    if let Some((person, _)) = &together.person {
+    if let Some((person, index)) = &together.person {
         let person = db.get_person_from_handle(person)?;
+        let reference = index.and_then(|i| person.media_list.get(i));
+        private |= reference.is_some_and(|r| r.private);
         objects.push(Object::new(
             ObjKey::Person,
             &person.saga_id.unwrap_or_default(),
@@ -192,13 +206,12 @@ pub(super) fn others(
             ));
         }
     }
+    // The view leaves a private reference out of an object it shows.
+    if private && !tree.shown.private {
+        return Err(refused());
+    }
     let names = objects.iter().map(|object| tree.name(object));
-    names.collect::<Result<_, _>>().map_err(|_| {
-        Refusal(
-            "This frame is also that of a person or a record left out of what you see, living or private: the user draws it in Saga."
-                .to_owned(),
-        )
-    })
+    names.collect::<Result<_, _>>().map_err(|_| refused())
 }
 
 /// The frames of an image in an answer about a citation.

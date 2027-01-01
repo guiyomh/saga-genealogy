@@ -389,6 +389,7 @@ impl Workspace {
         cx: &mut Context<Self>,
     ) {
         use saga_usecases::media::{frame_rest, save_region};
+        use saga_usecases::record_frame::frame_alone;
         let Some(tree) = self.tree.as_mut().filter(|t| !t.readonly) else {
             return;
         };
@@ -406,10 +407,12 @@ impl Workspace {
             frame_rest(&mut tree.db, citation, media, place, rect)
         } else {
             // The first frame is also that of the person the record is about.
-            let Some((person, index)) = document.frame_target(at) else {
-                return;
-            };
-            save_region(&mut tree.db, &person, media, index, rect, Some(citation))
+            match document.frame_target(at) {
+                Some((person, index)) => {
+                    save_region(&mut tree.db, &person, media, index, rect, Some(citation))
+                }
+                None => frame_alone(&mut tree.db, citation, media, rect),
+            }
         };
         self.saved(result, window, cx);
     }

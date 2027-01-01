@@ -12,6 +12,10 @@ use saga_db::changes::Change;
 use saga_db::user::NoUser;
 use saga_db::{DbGeneric, recentfiles};
 use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::eventbase::EventBase;
+use saga_model::eventref::EventRef;
+use saga_model::eventtype::EventType;
 use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
 use saga_model::name::Name;
@@ -1327,6 +1331,8 @@ fn a_frame_on_a_photograph_to_turn() {
 #[test]
 fn a_frame_that_makes_no_sense_is_refused() {
     let s = records_to_frame("no-frame");
+    let broken_file = s.dir.join("broken.png");
+    std::fs::write(&broken_file, "not an image").unwrap();
     s.change(|db, txn| {
         let mut gone = Media {
             handle: Some("ZGONE".to_owned()),
@@ -1336,10 +1342,32 @@ fn a_frame_that_makes_no_sense_is_refused() {
             ..Media::new()
         };
         db.commit(&mut gone, txn, None);
-        for (id, image) in [("ZBARE", None), ("ZLOST", Some("ZGONE"))] {
+        let mut broken = Media {
+            handle: Some("ZBROKEN".to_owned()),
+            saga_id: Some("ZBROKEN".to_owned()),
+            path: broken_file.to_string_lossy().into_owned(),
+            mime: "image/png".to_owned(),
+            ..Media::new()
+        };
+        db.commit(&mut broken, txn, None);
+        let mut online = Source {
+            handle: Some("ZTREE".to_owned()),
+            saga_id: Some("ZTREE".to_owned()),
+            title: "Arbre de Paul Girard".to_owned(),
+            author: "Paul Girard".to_owned(),
+            ..Source::new()
+        };
+        db.commit(&mut online, txn, None);
+        for (id, image, source) in [
+            ("ZBARE", None, "ZREG"),
+            ("ZLOST", Some("ZGONE"), "ZREG"),
+            ("ZNOISE", Some("ZBROKEN"), "ZREG"),
+            ("ZONLINE", Some("ZPAGE"), "ZTREE"),
+        ] {
             let mut citation = Citation {
                 handle: Some(id.to_owned()),
                 saga_id: Some(id.to_owned()),
+                source_handle: Some(source.to_owned()),
                 media_list: image.into_iter().map(refer_to).collect(),
                 ..Citation::new()
             };
@@ -1366,6 +1394,14 @@ fn a_frame_that_makes_no_sense_is_refused() {
         (
             json!({"citation": "ZLOST", "regions": part}),
             "not on this computer",
+        ),
+        (
+            json!({"citation": "ZNOISE", "regions": part}),
+            "not an image Saga reads",
+        ),
+        (
+            json!({"citation": "ZONLINE", "regions": part}),
+            "not a record of the image",
         ),
         (
             json!({"citation": "ZTWO", "media": "ZNEXT", "regions": part}),
@@ -1400,12 +1436,62 @@ fn a_frame_that_makes_no_sense_is_refused() {
         let text = refused(ALL, arguments);
         assert!(text.contains(why), "{why}: {text}");
         assert!(!text.contains("someone"), "{text}");
+        assert!(!text.contains("broken.png"), "{text}");
     }
     let public = Shown {
         living: true,
         private: false,
     };
     let hidden = json!({"citation": "ZONE", "media": "ZPAGE", "regions": part});
+    let text = refused(public, hidden.clone());
+    assert!(text.contains("the user draws it in Saga"), "{text}");
+
+    // The same when the person is hidden because they may be living.
+    let born_late = |db: &mut DbGeneric, txn: &mut saga_db::txn::DbTxn| {
+        let mut birth = Event {
+            handle: Some("ZBIRTH".to_owned()),
+            saga_id: Some("ZBIRTH".to_owned()),
+            ..Event::new()
+        };
+        birth.r#type = EventType::from_value(EventType::BIRTH);
+        saga_model::datebase::set_date(&mut birth, "2015");
+        db.commit(&mut birth, txn, None);
+        let mut living = db.get_person_from_handle("ZJEAN").unwrap();
+        living.private = false;
+        let mut event_ref = EventRef::new();
+        event_ref.r#ref = Some("ZBIRTH".to_owned());
+        living.add_event_ref(event_ref);
+        db.set_birth_death_index(&mut living).unwrap();
+        db.commit(&mut living, txn, None);
+        // The second person died long ago.
+        let mut death = Event {
+            handle: Some("ZDEATH".to_owned()),
+            saga_id: Some("ZDEATH".to_owned()),
+            ..Event::new()
+        };
+        death.r#type = EventType::from_value(EventType::DEATH);
+        saga_model::datebase::set_date(&mut death, "1850");
+        db.commit(&mut death, txn, None);
+        let mut dead = db.get_person_from_handle("ZMARIE").unwrap();
+        let mut event_ref = EventRef::new();
+        event_ref.r#ref = Some("ZDEATH".to_owned());
+        dead.add_event_ref(event_ref);
+        db.set_birth_death_index(&mut dead).unwrap();
+        db.commit(&mut dead, txn, None);
+    };
+    s.change(born_late);
+    let text = refused(Shown::default(), hidden.clone());
+    assert!(text.contains("the user draws it in Saga"), "{text}");
+
+    // And when only the person's reference to the image is private.
+    s.change(|db, txn| {
+        let mut who = db.get_person_from_handle("ZJEAN").unwrap();
+        let mut secret = refer_to("ZPAGE");
+        secret.private = true;
+        secret.rect = Some([10, 20, 40, 50]);
+        who.media_list.push(secret);
+        db.commit(&mut who, txn, None);
+    });
     let text = refused(public, hidden);
     assert!(text.contains("the user draws it in Saga"), "{text}");
 }

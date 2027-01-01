@@ -410,7 +410,7 @@ fn a_record_over_two_pages_of_an_image() {
 #[test]
 fn frames_saved_at_once_are_those_drawn_one_by_one() {
     use saga_model::citation::Citation;
-    use saga_usecases::record_frame::save_frames;
+    use saga_usecases::record_frame::{frame_alone, save_frames};
     let prepared = || {
         let mut db = example_db();
         let image = db.iter_media().next().unwrap().unwrap().handle.unwrap();
@@ -476,4 +476,17 @@ fn frames_saved_at_once_are_those_drawn_one_by_one() {
     let (_, citation) = lists(&db, &person);
     let rects: Vec<_> = citation.iter().map(|r| r.rect).collect();
     assert_eq!(rects, [None, Some(start)]);
+
+    // A record that names nobody has its frame on its citation alone, drawn again or taken away in the window.
+    let mut nobody = db.get_person_from_handle(&person).unwrap();
+    nobody.citation_list.retain(|c| c != "RECORD");
+    saga_usecases::edit::save_person(&mut db, &mut nobody).unwrap();
+    let people = lists(&db, &person).0;
+    for rect in [Some(end), None] {
+        frame_alone(&mut db, "RECORD", &image, rect).unwrap();
+        let (of_person, citation) = lists(&db, &person);
+        let rects: Vec<_> = citation.iter().map(|r| r.rect).collect();
+        assert_eq!(rects, [rect, Some(start)]);
+        assert_eq!(of_person, people);
+    }
 }
