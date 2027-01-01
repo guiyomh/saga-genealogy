@@ -62,3 +62,4 @@ Tout changement de ces règles. Les livres, qui contiennent tout l'arbre.
 - 2026-12-31 : première version, qui décrit l'existant.
 - 2026-12-31 : avec les deux cases cochées, l'union d'une personne à la fois vivante et privée perd ses événements. Son mariage et sa date sortaient de l'arbre.
 - 2027-01-01 : les exemples disent aussi la naissance et le décès estimés, avec leur raison. Aucune réponse n'a changé.
+- 2027-01-01 : une lignée de plusieurs centaines de générations sans aucune date n'arrête plus le programme.

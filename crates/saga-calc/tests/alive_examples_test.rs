@@ -453,6 +453,28 @@ fn a_loop_among_the_ancestors_gives_no_clue() {
     assert_eq!(reckoned(b, people, 0), (None, None));
 }
 
+/// On the stack a thread has by default, 2 MiB.
+#[test]
+fn a_very_long_line_without_a_date_is_followed_to_its_end() {
+    std::thread::spawn(|| {
+        for of in [0, 899] {
+            let mut b = Builder::new();
+            let mut people = line(&mut b, 900, Vec::new());
+            let dated = b.event(EventType::BIRTH, Date::from_year(1800));
+            let other = &mut people[899 - of];
+            other.event_ref_list.push(dated);
+            other.birth_ref_index = 0;
+            let (birth, _) = reckoned(b, people, of);
+            // 20 years for each of the 899 generations.
+            let years = 899 * 20;
+            let expected = if of == 0 { 1800 - years } else { 1800 + years };
+            assert_eq!(birth, Some(expected));
+        }
+    })
+    .join()
+    .unwrap();
+}
+
 #[test]
 fn the_deaths_of_the_grandparents_frame_the_birth() {
     let mut b = Builder::new();

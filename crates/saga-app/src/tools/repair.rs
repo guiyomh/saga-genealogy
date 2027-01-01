@@ -100,6 +100,11 @@ const GROUPS: [Group; 4] = [
                 "Media files not found",
                 "Nothing is changed, the file is shown to you",
             ),
+            (
+                Verification::ChangedFiles,
+                "Media files changed since they were added",
+                "The record takes note of the file as it is now",
+            ),
         ],
     ),
 ];
@@ -113,13 +118,19 @@ pub struct Line {
     pub remedy: String,
 }
 
-/// The groups of verifications, in the user's language.
-pub fn groups() -> Vec<(String, Vec<Line>)> {
+/// Whether a verification looks for it. Only a repair reads the media files, which can take long.
+fn is_made(verification: Verification, repaired: bool) -> bool {
+    repaired || verification != Verification::ChangedFiles
+}
+
+/// The groups of verifications, in the user's language: those made by a repair, or those made without changing anything.
+pub fn groups(repaired: bool) -> Vec<(String, Vec<Line>)> {
     GROUPS
         .iter()
         .map(|(group, lines)| {
             let lines = lines
                 .iter()
+                .filter(|(verification, ..)| is_made(*verification, repaired))
                 .map(|&(verification, name, remedy)| Line {
                     verification,
                     name: tr(name),
@@ -131,9 +142,9 @@ pub fn groups() -> Vec<(String, Vec<Line>)> {
         .collect()
 }
 
-/// How many verifications there are.
+/// How many verifications are made without changing anything.
 pub fn count() -> usize {
-    GROUPS.iter().map(|(_, lines)| lines.len()).sum()
+    groups(false).iter().map(|(_, lines)| lines.len()).sum()
 }
 
 /// Whether the problem is corrected; a missing file is only shown.
@@ -148,7 +159,7 @@ pub fn corrections(checked: &Checked) -> usize {
 
 /// The problems by verification, in the order of [`groups`], those without a problem left out.
 pub fn found(checked: &Checked) -> Vec<(Line, Vec<&Finding>)> {
-    groups()
+    groups(true)
         .into_iter()
         .flat_map(|(_, lines)| lines)
         .map(|line| {
@@ -259,6 +270,7 @@ pub fn wrong(finding: &Finding) -> String {
         Problem::PlaceNames => tr("This place has other names that are empty or repeated."),
         Problem::ControlCharacters => tr("The text holds characters that cannot be seen."),
         Problem::FileMissing => tr("The file is not in its folder."),
+        Problem::FileChanged => tr("The file is no longer the one this record knew."),
     }
 }
 
@@ -333,6 +345,10 @@ pub fn remedy(finding: &Finding, done: bool) -> String {
             let text = "Saga changes nothing: put the file back, or choose another one.";
             (text, text)
         }
+        Problem::FileChanged => (
+            "The record will take note of the file as it is now",
+            "The record took note of the file as it is now",
+        ),
     };
     let text = tr(if done { was } else { will });
     match &finding.problem {

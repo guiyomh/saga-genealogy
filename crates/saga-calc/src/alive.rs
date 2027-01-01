@@ -596,28 +596,68 @@ impl<'a> ProbablyAlive<'a> {
 
     /// From the descendants, or else from the ancestors.
     fn by_lineage(&self, person: &Person) -> Result<Option<Estimate>, AliveError> {
-        if let Some(found) = self.descendants(person, 1, &mut HashSet::new())? {
+        let descendants = self.walk(
+            person,
+            "Database error: loop in descendants of %s.",
+            |person, generation| self.look_at_children(person, generation),
+            closest_generation,
+        )?;
+        if let Some(found) = descendants {
             return Ok(Some(self.before_descendants(found)));
         }
-        let found = self.by_ancestors(person, self.avg_generation_gap, 1, &mut HashSet::new())?;
-        Ok(found.map(|(estimate, _)| estimate))
+        let ancestors = self.walk(
+            person,
+            "Database error: loop in ancestors of %s.",
+            |person, generation| self.look_at_parents(person, generation),
+            // The mother's side, when both are as close.
+            |found| found.into_iter().min_by_key(|(_, generation)| *generation),
+        )?;
+        Ok(ancestors.map(|(estimate, _)| estimate))
     }
 
-    /// `recurse_descendants`: the birth and death years of the closest generation of descendants that has any. `seen` holds the people already visited.
-    fn descendants(
+    /// From a person, generation after generation, each branch to its first clue; `closest` chooses between the branches of a person. Nobody is visited twice. The branches still open are in a list, not on the stack, which a long line without a date would fill.
+    fn walk<T>(
+        &self,
+        person: &Person,
+        too_deep: &str,
+        look: impl Fn(&Person, i64) -> Result<Step<T>, AliveError>,
+        closest: impl Fn(Vec<T>) -> Option<T>,
+    ) -> Result<Option<T>, AliveError> {
+        let mut seen = HashSet::new();
+        // For each generation, the relatives left to visit, and what the others found.
+        let mut open = vec![(Vec::new().into_iter(), Vec::new())];
+        let mut next = Some(person.clone());
+        loop {
+            let generation = open.len() as i64;
+            let Some((relatives, found)) = open.last_mut() else {
+                return Ok(None);
+            };
+            if let Some(person) = next.take() {
+                if enter(&person, generation, &mut seen, too_deep)? {
+                    match look(&person, generation)? {
+                        Step::Found(clue) => found.push(clue),
+                        Step::Further(relatives) => open.push((relatives.into_iter(), Vec::new())),
+                    }
+                }
+            } else if let Some(relative) = relatives.next() {
+                next = Some(self.db.get_person_from_handle(&relative)?);
+            } else {
+                let clue = closest(std::mem::take(found));
+                open.pop();
+                match open.last_mut() {
+                    Some((_, found)) => found.extend(clue),
+                    None => return Ok(clue),
+                }
+            }
+        }
+    }
+
+    /// `recurse_descendants`: the birth and death years of the children, or the children when they have none.
+    fn look_at_children(
         &self,
         person: &Person,
         generation: i64,
-        seen: &mut HashSet<Handle>,
-    ) -> Result<Option<Descendants>, AliveError> {
-        if !enter(
-            person,
-            generation,
-            seen,
-            "Database error: loop in descendants of %s.",
-        )? {
-            return Ok(None);
-        }
+    ) -> Result<Step<Descendants>, AliveError> {
         let mut children = Vec::new();
         let (mut births, mut deaths) = (Vec::new(), Vec::new());
         for family_handle in person.get_family_handle_list() {
@@ -629,20 +669,15 @@ impl<'a> ProbablyAlive<'a> {
                 deaths.extend(child.death.map(|clue| YearRange::from(clue.year())));
             }
         }
-        if !births.is_empty() || !deaths.is_empty() {
-            return Ok(Some(Descendants {
-                births: YearRange::over(births),
-                deaths: YearRange::over(deaths),
-                generations: generation,
-                parent: person.clone(),
-            }));
+        if births.is_empty() && deaths.is_empty() {
+            return Ok(Step::Further(children));
         }
-        let mut found = Vec::new();
-        for handle in children {
-            let child = self.db.get_person_from_handle(&handle)?;
-            found.extend(self.descendants(&child, generation + 1, seen)?);
-        }
-        Ok(closest_generation(found))
+        Ok(Step::Found(Descendants {
+            births: YearRange::over(births),
+            deaths: YearRange::over(deaths),
+            generations: generation,
+            parent: person.clone(),
+        }))
     }
 
     /// `estimate_bd_range_from_descendants`: born long enough before the descendants.
@@ -684,40 +719,29 @@ impl<'a> ProbablyAlive<'a> {
         }
     }
 
-    /// `estimate_bd_range_by_ancestors`: from the closest ancestor with a date, with the generation where they are. `years` is what separates the person from the parents looked at, `seen` holds the people already visited.
-    fn by_ancestors(
+    /// `estimate_bd_range_by_ancestors`: what the dates of the parents tell, with their generation, or the parents when they have none.
+    fn look_at_parents(
         &self,
         person: &Person,
-        years: i64,
         generation: i64,
-        seen: &mut HashSet<Handle>,
-    ) -> Result<Option<(Estimate, i64)>, AliveError> {
-        if !enter(
-            person,
-            generation,
-            seen,
-            "Database error: loop in ancestors of %s.",
-        )? {
-            return Ok(None);
-        }
+    ) -> Result<Step<(Estimate, i64)>, AliveError> {
         let Some(family) = main_parents_of(person) else {
-            return Ok(None);
+            return Ok(Step::Further(Vec::new()));
         };
         let family = self.db.get_family_from_handle(family)?;
         let mother = handle_of(family.mother_handle.as_ref());
         let father = handle_of(family.father_handle.as_ref());
-        if let Some(found) = self.by_parents(mother, father, years)? {
-            return Ok(Some((found, generation)));
-        }
-        let mut found = Vec::new();
-        for parent in [mother, father] {
-            if let Some(parent) = self.person_of(parent)? {
-                let years = years + self.avg_generation_gap;
-                found.extend(self.by_ancestors(&parent, years, generation + 1, seen)?);
-            }
-        }
-        // The mother's side, when both are as close.
-        Ok(found.into_iter().min_by_key(|(_, generation)| *generation))
+        let years = generation * self.avg_generation_gap;
+        Ok(match self.by_parents(mother, father, years)? {
+            Some(found) => Step::Found((found, generation)),
+            None => Step::Further(
+                [mother, father]
+                    .into_iter()
+                    .flatten()
+                    .map(Handle::from)
+                    .collect(),
+            ),
+        })
     }
 
     /// From the birth of the parent born last, or else from the deaths of the parents, `years` before.
@@ -786,6 +810,12 @@ impl<'a> ProbablyAlive<'a> {
             .map(|handle| self.db.get_person_from_handle(handle))
             .transpose()
     }
+}
+
+/// What a person of a lineage gives: a clue, or the relatives to visit after them.
+enum Step<T> {
+    Found(T),
+    Further(Vec<Handle>),
 }
 
 /// Marks a person as visited: `false` when they already were. Too deep a visit is a loop, which `message` names.

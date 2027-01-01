@@ -501,6 +501,7 @@ fn said(finding: &Finding) -> String {
         Problem::PlaceNames => "has an empty or repeated name".to_owned(),
         Problem::ControlCharacters => "has invisible characters".to_owned(),
         Problem::FileMissing => "has no file".to_owned(),
+        Problem::FileChanged => "has another file".to_owned(),
     };
     let record = finding.record.as_ref().map_or("", |(_, handle)| handle);
     format!("{record} {what}")

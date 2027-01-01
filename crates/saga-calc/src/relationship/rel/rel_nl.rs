@@ -2,9 +2,8 @@
 //!
 //! The Dutch relationship calculator: its level tables, the Dutch versions of the base helpers (`_get_father`, `_get_uncle`, `_get_male_cousin`, …), the class constants `STEP` ("stief"), `HALF` ("half") and `INLAW` ("aangetrouwde "), and the overrides of `get_plural_relationship_string`, `get_single_relationship_string` and `get_sibling_relationship_string`. The partner strings are the base class's.
 //!
-//! Like Gramps, `get_plural_relationship_string` raises `NameError` for cousins of different generations (`Ga > 1` and `Gb > 1`, `Ga != Gb`): the module reads `_LEVEL_NAME`, which it never defines. The port returns `Raise("NameError")` on exactly those inputs.
-//!
 //! Deviations:
+//! - `get_plural_relationship_string` raises `NameError` in Gramps for cousins of different generations (`Ga > 1` and `Gb > 1`, `Ga != Gb`), as the module reads `_LEVEL_NAME`, which it never defines; Saga names them with the plural of the words it has for one of them.
 //! - A `sib_type` outside the five sibling types makes Gramps raise `UnboundLocalError` (`typestr` is never bound); the port returns `Raise("UnboundLocalError")`.
 //! - An index past the end of a level table raises `IndexError` in Gramps; the port returns `Raise("IndexError")`.
 //!
@@ -513,6 +512,23 @@ fn get_niece(level: i64, removed: i64, step: &str, inlaw: &str) -> Result<String
     nibling("nicht", level, removed, step, inlaw)
 }
 
+/// Cousins `level` generations apart, by the words for one of them: the prefix of the first word holds for the second, "achterneven en -nichten".
+fn cousins_apart(
+    words: fn(&str, i64, i64, &str, &str) -> Result<String, Raise>,
+    men: &str,
+    women: &str,
+    level: i64,
+    removed: i64,
+) -> Result<String, Raise> {
+    let both = words(&format!("{men} en {women}"), level, removed, "", "")?;
+    let has_prefix = !both.starts_with(men) && !both.starts_with("verre ");
+    Ok(if has_prefix {
+        both.replacen(" en ", " en -", 1)
+    } else {
+        both
+    })
+}
+
 /// `_get_male_cousin` and `_get_female_cousin`: `sibling` is "broer" or "zus", `cousin` "neef" or "nicht".
 fn cousin(
     sibling: &str,
@@ -590,9 +606,12 @@ impl Language for RelationshipCalculator {
             } else {
                 "verre neven".to_owned()
             };
-        } else if (ga > 1 && ga > gb) || (gb > 1 && gb > ga) {
-            // Gramps reads `_LEVEL_NAME`, which rel_nl.py does not define.
-            return Err(Raise("NameError"));
+        } else if ga.min(gb) < len(&ORDINAL_LEVEL) {
+            rel_str = if ga > gb {
+                cousins_apart(aunt_uncle, "ooms", "tantes", ga - gb, gb)?
+            } else {
+                cousins_apart(nibling, "neven", "nichten", gb - ga, ga)?
+            };
         }
         if in_law_b {
             rel_str = format!("echtgenoten van {rel_str}");
@@ -723,5 +742,36 @@ impl Language for RelationshipCalculator {
                 get_female_cousin(1, typestr, inlaw)?
             )
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cousins_of_different_generations_have_a_plural() {
+        for (ga, gb, in_law, words) in [
+            (3, 2, false, "ooms en tantes tweede graad"),
+            (4, 2, false, "grootooms en -tantes tweede graad"),
+            (2, 3, false, "neven en nichten tweede graad"),
+            (
+                3,
+                5,
+                true,
+                "echtgenoten van achterneven en -nichten derde graad",
+            ),
+            (
+                2,
+                9,
+                false,
+                "verre neven en nichten van de tweede graad (7 generaties)",
+            ),
+            (60, 55, false, "verre familie"),
+        ] {
+            let found = RelationshipCalculator
+                .get_plural_relationship_string(ga, gb, "", "", true, false, in_law);
+            assert_eq!(found.unwrap(), words, "{ga} {gb}");
+        }
     }
 }

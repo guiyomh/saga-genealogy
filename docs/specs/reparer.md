@@ -20,18 +20,18 @@ Un import, un autre logiciel ou une panne peut laisser dans l'arbre des fiches q
 - Les caractères invisibles d'une note deviennent des espaces, et un lien vers une fiche disparue s'en va, le texte reste. Les autres noms d'un lieu ne sont ni vides, ni répétés, ni égaux à son nom.
 - Un nom affiché selon un format supprimé reprend le format par défaut, et un rôle personnalisé qui porte le nom d'un rôle de Saga devient ce rôle.
 - Si la table interne des liens ne correspond plus aux fiches, Saga la refait.
-- Un média dont le fichier manque est seulement signalé.
+- Un média dont le fichier manque est seulement signalé, et garde son empreinte, qui permet de reconnaître le fichier.
+- Un média dont le fichier n'est plus celui que la fiche connaissait est annoncé dans le compte rendu de la réparation, et la fiche prend l'empreinte du fichier actuel. Une empreinte qui n'a jamais été écrite l'est alors, sans être annoncée : rien n'était faux.
 
-Les exemples sont dans [examples/repair.toml](examples/repair.toml), sauf pour les formats de nom, les rôles et la table interne, que tient `crates/saga-calc/tests/check_oracle.rs`. En changer une réponse, c'est demander un changement de comportement.
+Les exemples sont dans [examples/repair.toml](examples/repair.toml), sauf pour les formats de nom, les rôles et la table interne, que tient `crates/saga-calc/tests/check_oracle.rs`, et les empreintes, que tient `check_test.rs`. En changer une réponse, c'est demander un changement de comportement.
 
 ## Cas limites
 
 - Le média créé pour un média introuvable n'a pas de fichier : il est signalé à la vérification suivante.
 - Une fiche introuvable citée par plusieurs autres n'est créée et annoncée qu'une fois, avec la première qui la cite.
 - Un lien vide, qui ne cite rien, reçoit une fiche « Inconnu » pour un événement, une personne associée, un lieu englobant, la source d'une citation ou un dépôt. Il est laissé tel quel, sans rien annoncer, pour une note, une citation, un média ou une étiquette.
-- La réparation calcule à nouveau l'empreinte des fichiers des médias, sans l'annoncer. Un fichier introuvable perd la sienne.
-- Corriger le type d'une naissance ou d'un décès ajoute aussi à l'arbre la note d'origine, que rien ne cite.
 - Un même événement servant à la fois de naissance et de décès prend le type « Décès », et les deux corrections sont annoncées de nouveau à chaque vérification.
+- La vérification ne dit pas quels fichiers ont changé : il faudrait les lire tous, et la fenêtre resterait figée pendant ce temps. Seule la réparation les lit, comme avant, et l'annonce après coup.
 - Une famille sans personne reste quand une ordonnance la cite.
 
 ## Critères de réussite
@@ -43,11 +43,14 @@ Les exemples sont dans [examples/repair.toml](examples/repair.toml), sauf pour l
 ## Évolutions
 
 - 1er janvier 2027 : une personne qui cite plusieurs familles de parents introuvables les perd toutes en une seule réparation. Il en fallait plusieurs.
+- 1er janvier 2027 : un média garde son empreinte quand son fichier est introuvable, et un fichier qui a changé est annoncé. Les deux se faisaient sans rien dire.
+- 1er janvier 2027 : corriger le type d'une naissance ou d'un décès n'ajoute plus de note que rien ne cite.
+- 1er janvier 2027 : la ligne de commande compte aussi les liens retirés vers des familles de parents introuvables. Elle pouvait répondre qu'il n'y avait pas d'erreur.
 
 ## Hors sujet
 
 - Les dates et les âges impossibles : voir [Vérifier l'arbre](verifier.md).
-- La commande `check` de la ligne de commande, qui garde le compte rendu de Gramps.
+- La commande `check` de la ligne de commande, qui garde le compte rendu de Gramps, à cette ligne près. Il ne parle pas des fichiers qui ont changé.
 
 ## Choix techniques
 

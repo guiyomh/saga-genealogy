@@ -95,7 +95,7 @@ pub(crate) fn render_verifications(checked: Option<&Checked>) -> gpui::Stateful<
                 .child(div().w(px(360.)).child(muted(tr("If a problem is found")))),
         );
     }
-    for (group, lines) in repair::groups() {
+    for (group, lines) in repair::groups(false) {
         list = list.child(
             div()
                 .flex()
