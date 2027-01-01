@@ -12,12 +12,18 @@ use saga_db::changes::Change;
 use saga_db::user::NoUser;
 use saga_db::{DbGeneric, recentfiles};
 use saga_model::citation::Citation;
+use saga_model::event::Event;
+use saga_model::eventbase::EventBase;
+use saga_model::eventref::EventRef;
+use saga_model::eventtype::EventType;
 use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
+use saga_model::name::Name;
 use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
+use saga_model::src::Source;
 use saga_net::assistant::{Door, Proposal, Refusal, Saved};
 use saga_usecases::{exchange, tree};
 use serde_json::{Value, json};
@@ -619,7 +625,7 @@ fn the_tools_that_write_are_asked_for() {
     assert_eq!(answers[1]["error"]["code"], json!(-32602));
     let answers = s.talk_as(ALL, true, &[list]);
     let tools = answers[0]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 31);
+    assert_eq!(tools.len(), 32);
     let writing: Vec<&Value> = tools
         .iter()
         .filter(|tool| tool["annotations"]["readOnlyHint"] != json!(true))
@@ -919,6 +925,27 @@ fn what_the_open_saga_refuses_is_told() {
     assert_ne!(description("E0001"), json!("Lu"));
 }
 
+/// The messages of an assistant, with a change made by someone else before the last one.
+struct Changing<'a> {
+    lines: Vec<String>,
+    change: Option<Box<dyn FnOnce() + 'a>>,
+}
+impl std::io::Read for Changing<'_> {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        if self.lines.is_empty() {
+            return Ok(0);
+        }
+        if self.lines.len() == 1
+            && let Some(change) = self.change.take()
+        {
+            change();
+        }
+        let line = self.lines.remove(0);
+        buf[..line.len()].copy_from_slice(line.as_bytes());
+        Ok(line.len())
+    }
+}
+
 /// Nothing is written while the tree is open in a Saga that does not answer, when it has changed since, or when the text the user reads is not Saga's.
 #[test]
 fn a_save_that_is_not_what_was_shown_is_refused() {
@@ -967,28 +994,9 @@ fn a_save_that_is_not_what_was_shown_is_refused() {
     // Prepared before the change of another, saved after it.
     let mut stale = std::io::Cursor::new(Vec::new());
     let tree = s.tree();
-    struct Later<'a> {
-        lines: Vec<String>,
-        change: Option<Box<dyn FnOnce() + 'a>>,
-    }
-    impl std::io::Read for Later<'_> {
-        fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
-            if self.lines.is_empty() {
-                return Ok(0);
-            }
-            if self.lines.len() == 1
-                && let Some(change) = self.change.take()
-            {
-                change();
-            }
-            let line = self.lines.remove(0);
-            buf[..line.len()].copy_from_slice(line.as_bytes());
-            Ok(line.len())
-        }
-    }
     let edit = call("edit_event", json!({"id": "E0000", "description": "Lu"}));
     let prepared = said(&s.talk_as(ALL, true, std::slice::from_ref(&edit))[0]["result"]);
-    let later = Later {
+    let later = Changing {
         lines: vec![format!("{edit}\n"), format!("{}\n", accept(&[prepared]))],
         change: Some(Box::new(|| {
             s.change(|db, txn| {
@@ -1068,4 +1076,562 @@ fn a_new_living_person_is_said_to_be_hidden() {
     let answer = said(&answers[0]["result"]);
     assert!(answer["hidden"].is_string(), "{answer}");
     assert!(answer["change"].as_str().unwrap().contains("Zoe, Martin"));
+}
+
+/// An invented tree for the frames: two baptisms on one image of 200 × 100 pixels, each of one person, the first also on a second image.
+fn records_to_frame(name: &str) -> Session {
+    let s = Session::new(name);
+    let image = |file: &str| {
+        let path = s.dir.join(file);
+        let mut picture = RgbImage::from_pixel(200, 100, Rgb([255, 255, 255]));
+        // The writing of the first record: from 10 to 40 % across, from 20 to 50 % down.
+        for (x, y, pixel) in picture.enumerate_pixels_mut() {
+            if (20..80).contains(&x) && (20..50).contains(&y) {
+                *pixel = Rgb([0, 0, 200]);
+            }
+        }
+        picture.save(&path).unwrap();
+        path.to_string_lossy().into_owned()
+    };
+    let files = [image("page.png"), image("next.png")];
+    s.change(|db, txn| {
+        for (id, path) in ["ZPAGE", "ZNEXT"].into_iter().zip(files) {
+            let mut media = Media {
+                handle: Some(id.to_owned()),
+                saga_id: Some(id.to_owned()),
+                path,
+                mime: "image/png".to_owned(),
+                desc: format!("Title of {id}"),
+                ..Media::new()
+            };
+            db.commit(&mut media, txn, None);
+        }
+        let mut register = Source {
+            handle: Some("ZREG".to_owned()),
+            saga_id: Some("ZREG".to_owned()),
+            title: "Register".to_owned(),
+            ..Source::new()
+        };
+        db.commit(&mut register, txn, None);
+        let records: [(&str, &str, &[&str]); 2] = [
+            ("ZONE", "acte n° 1", &["ZPAGE", "ZNEXT"]),
+            ("ZTWO", "acte n° 2", &["ZPAGE"]),
+        ];
+        for ((id, page, images), person) in records.into_iter().zip(["ZJEAN", "ZMARIE"]) {
+            let mut citation = Citation {
+                handle: Some(id.to_owned()),
+                saga_id: Some(id.to_owned()),
+                page: page.to_owned(),
+                source_handle: Some("ZREG".to_owned()),
+                media_list: images.iter().map(|image| refer_to(image)).collect(),
+                ..Citation::new()
+            };
+            db.commit(&mut citation, txn, None);
+            let mut named = Name::new();
+            named.first_name = person.to_owned();
+            let mut who = Person {
+                handle: Some(person.to_owned()),
+                saga_id: Some(person.to_owned()),
+                primary_name: named,
+                citation_list: vec![id.to_owned()],
+                ..Person::new()
+            };
+            db.commit(&mut who, txn, None);
+        }
+    });
+    s
+}
+
+fn refer_to(media: &str) -> MediaRef {
+    MediaRef {
+        r#ref: Some(media.to_owned()),
+        ..MediaRef::default()
+    }
+}
+
+/// The frames an object has on the page, as the file is stored: those of a person, or of a citation.
+fn frames(s: &Session, id: &str) -> Vec<Option<[i32; 4]>> {
+    let db = tree::read(&s.tree(), false).unwrap();
+    let media_list = match db.get_citation_from_handle(id) {
+        Ok(citation) => citation.media_list,
+        Err(_) => db.get_person_from_handle(id).unwrap().media_list,
+    };
+    let on_page = media_list
+        .iter()
+        .filter(|r| r.r#ref.as_deref() == Some("ZPAGE"));
+    on_page.map(|r| r.rect).collect()
+}
+
+fn picture_of(result: &Value) -> RgbImage {
+    let data = result["content"][1]["data"].as_str().expect("an image");
+    let data = base64::engine::general_purpose::STANDARD
+        .decode(data)
+        .unwrap();
+    image::load_from_memory(&data).unwrap().to_rgb8()
+}
+
+/// The frame is drawn on the image the assistant gets back, and is saved on the record and its person as Saga draws it; the record beside it keeps its own.
+#[test]
+fn a_record_is_framed_on_its_image() {
+    let s = records_to_frame("frame");
+    let before = std::fs::read(s.tree()).unwrap();
+    let one = json!({"citation": "ZONE", "media": "ZPAGE", "regions": [[10.4, 20, 39.2, 50]]});
+    let answers = s.talk_as(ALL, true, &[call("frame_record", one.clone())]);
+    assert_eq!(std::fs::read(s.tree()).unwrap(), before);
+    let prepared = said(&answers[0]["result"]);
+    let text = prepared["change"].as_str().unwrap();
+    for part in [
+        "Frame a record, ZONE",
+        "ZPAGE",
+        "Title of ZPAGE",
+        "frame: left 10%, top 20%, right 40%, bottom 50%",
+        "the same first frame for ZJEAN",
+    ] {
+        assert!(text.contains(part), "{part}: {text}");
+    }
+    // From 2 to 48 % across and from 12 to 58 % down: the frame is at 16 and 75 pixels, and 8 and 37.
+    let drawn = picture_of(&answers[0]["result"]);
+    assert_eq!(drawn.dimensions(), (92, 46));
+    let orange = |x, y| {
+        let [red, green, blue] = drawn.get_pixel(x, y).0;
+        red > 150 && green < 170 && blue < 110
+    };
+    assert!(orange(17, 20) && orange(75, 20) && orange(40, 9) && orange(40, 37));
+    assert!(!orange(5, 20) && !orange(40, 22) && !orange(88, 20));
+
+    s.write(&[("frame_record", one)]);
+    let frame = Some([10, 20, 40, 50]);
+    assert_eq!(frames(&s, "ZONE"), [frame]);
+    assert_eq!(frames(&s, "ZJEAN"), [frame]);
+    assert_eq!(frames(&s, "ZTWO"), [None]);
+
+    let two = json!({"citation": "ZTWO", "regions": [[10, 50, 40, 90]]});
+    s.write(&[("frame_record", two)]);
+    assert_eq!(frames(&s, "ZONE"), [frame]);
+    assert_eq!(frames(&s, "ZJEAN"), [frame]);
+    assert_eq!(frames(&s, "ZMARIE"), [Some([10, 50, 40, 90])]);
+
+    let page = s.ask(ALL, "get_media", json!({"id": "ZPAGE"}));
+    assert_eq!(
+        page["record_frames"],
+        json!([
+            {"citation": "ZONE", "page": "acte n° 1", "frames": [[10, 20, 40, 50]]},
+            {"citation": "ZTWO", "page": "acte n° 2", "frames": [[10, 50, 40, 90]]},
+        ])
+    );
+    let citation = s.ask(ALL, "get_citation", json!({"id": "ZONE"}));
+    assert_eq!(citation["media"][0]["frames"], json!([[10, 20, 40, 50]]));
+    assert!(citation["media"][1].get("frames").is_none());
+}
+
+/// A record that goes on over the page is framed in one change; its frames are drawn again with what they were, and none is taken away.
+#[test]
+fn a_record_in_two_parts_is_framed_then_corrected() {
+    let s = records_to_frame("parts");
+    let frame = |regions: Value| {
+        let arguments = json!({"citation": "ZONE", "media": "ZPAGE", "regions": regions});
+        ("frame_record", arguments)
+    };
+    s.write(&[frame(json!([[5, 60, 45, 95], [55, 5, 95, 30]]))]);
+    let (first, rest) = (Some([5, 60, 45, 95]), Some([55, 5, 95, 30]));
+    assert_eq!(frames(&s, "ZONE"), [first, rest]);
+    assert_eq!(frames(&s, "ZJEAN"), [first]);
+    let citation = s.ask(ALL, "get_citation", json!({"id": "ZONE"}));
+    assert_eq!(len(&citation["media"]), 2, "each image once");
+    let list = s.ask(ALL, "list_citations", json!({"text": "acte n° 1"}));
+    let listed = list["items"].as_array().unwrap();
+    let listed = listed.iter().find(|c| c["id"] == json!("ZONE")).unwrap();
+    assert_eq!(listed["images"], json!(2));
+
+    let refused = |regions: Value| {
+        let (name, arguments) = frame(regions);
+        let result = s.talk_as(ALL, true, &[call(name, arguments)])[0]["result"].clone();
+        assert_eq!(result["isError"], json!(true), "{result}");
+        assert_eq!(len(&result["content"]), 1);
+        result["content"][0]["text"].as_str().unwrap().to_owned()
+    };
+    assert!(refused(json!([[5, 60, 45, 95]])).contains("has 2 frames"));
+    assert!(refused(json!([[5, 60, 45, 95], [55, 5, 95, 30]])).contains("changes nothing"));
+
+    let (prepared, _) = s.write(&[frame(json!([[5, 60, 45, 95], [55, 5, 95, 40]]))]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    for part in [
+        "frame 1 of 2: left 5%, top 60%, right 45%, bottom 95%, as it is",
+        "frame 2 of 2: left 55%, top 5%, right 95%, bottom 40%, it was left 55%, top 5%, right 95%, bottom 30%",
+    ] {
+        assert!(text.contains(part), "{part}: {text}");
+    }
+    assert_eq!(frames(&s, "ZONE"), [first, Some([55, 5, 95, 40])]);
+    assert_eq!(frames(&s, "ZJEAN"), [first]);
+}
+
+/// Two citations of one record have one frame: it stays the same for both, and the user is told.
+#[test]
+fn a_shared_frame_moves_for_all() {
+    let s = records_to_frame("shared-frame");
+    s.change(|db, txn| {
+        let mut who = db.get_person_from_handle("ZJEAN").unwrap();
+        who.citation_list.push("ZTWO".to_owned());
+        let mut drawn = refer_to("ZPAGE");
+        drawn.rect = Some([10, 20, 40, 50]);
+        who.media_list.push(drawn.clone());
+        db.commit(&mut who, txn, None);
+        for id in ["ZONE", "ZTWO"] {
+            let mut citation = db.get_citation_from_handle(id).unwrap();
+            citation.media_list[0] = drawn.clone();
+            db.commit(&mut citation, txn, None);
+        }
+    });
+    let move_it = json!({"citation": "ZONE", "media": "ZPAGE", "regions": [[10, 20, 40, 60]]});
+    let (prepared, _) = s.write(&[("frame_record", move_it)]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    assert!(text.contains("the same first frame for ZTWO"), "{text}");
+    for id in ["ZONE", "ZTWO", "ZJEAN"] {
+        assert_eq!(frames(&s, id), [Some([10, 20, 40, 60])], "{id}");
+    }
+}
+
+/// The assistant sees a photograph upright and Saga draws it as it is stored: the frame is around the same writing in both.
+#[test]
+fn a_frame_on_a_photograph_to_turn() {
+    use image::ImageEncoder;
+    let s = records_to_frame("turned");
+    let file = s.dir.join("photo.jpg");
+    let picture = image::open(s.dir.join("page.png")).unwrap().to_rgb8();
+    let mut out = std::fs::File::create(&file).unwrap();
+    let mut encoder = image::codecs::jpeg::JpegEncoder::new(&mut out);
+    // An EXIF header that says "turn me a quarter turn clockwise" (orientation 6).
+    let exif = b"MM\0\x2a\0\0\0\x08\0\x01\x01\x12\0\x03\0\0\0\x01\0\x06\0\0\0\0\0\0";
+    encoder.set_exif_metadata(exif.to_vec()).unwrap();
+    encoder.encode_image(&picture).unwrap();
+    drop(out);
+    s.change(|db, txn| {
+        let mut media = db.get_media_from_handle("ZPAGE").unwrap();
+        media.path = file.to_string_lossy().into_owned();
+        db.commit(&mut media, txn, None);
+    });
+    let whole = s.result(ALL, "get_media", json!({"id": "ZPAGE", "image": true}));
+    let whole = picture_of(&whole);
+    assert_eq!(whole.dimensions(), (100, 200), "upright");
+    // The writing, from 20 to 50 % down the file, is from 50 to 80 % across.
+    assert!(whole.get_pixel(65, 40)[0] < 80 && whole.get_pixel(35, 40)[0] > 180);
+
+    let region = json!([[50, 10, 80, 40]]);
+    let arguments = json!({"citation": "ZTWO", "media": "ZPAGE", "regions": region});
+    let (prepared, _) = s.write(&[("frame_record", arguments)]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    assert!(
+        text.contains("left 50%, top 10%, right 80%, bottom 40%"),
+        "{text}"
+    );
+    assert_eq!(frames(&s, "ZTWO"), [Some([10, 20, 40, 50])]);
+    let page = s.ask(ALL, "get_media", json!({"id": "ZPAGE"}));
+    assert_eq!(page["record_frames"][0]["frames"], region);
+}
+
+/// What cannot be framed is refused with the reason, and nothing is prepared.
+#[test]
+fn a_frame_that_makes_no_sense_is_refused() {
+    let s = records_to_frame("no-frame");
+    let broken_file = s.dir.join("broken.png");
+    std::fs::write(&broken_file, "not an image").unwrap();
+    s.change(|db, txn| {
+        let mut gone = Media {
+            handle: Some("ZGONE".to_owned()),
+            saga_id: Some("ZGONE".to_owned()),
+            path: "/home/someone/secret/gone.png".to_owned(),
+            mime: "image/png".to_owned(),
+            ..Media::new()
+        };
+        db.commit(&mut gone, txn, None);
+        let mut broken = Media {
+            handle: Some("ZBROKEN".to_owned()),
+            saga_id: Some("ZBROKEN".to_owned()),
+            path: broken_file.to_string_lossy().into_owned(),
+            mime: "image/png".to_owned(),
+            ..Media::new()
+        };
+        db.commit(&mut broken, txn, None);
+        let mut online = Source {
+            handle: Some("ZTREE".to_owned()),
+            saga_id: Some("ZTREE".to_owned()),
+            title: "Arbre de Paul Girard".to_owned(),
+            author: "Paul Girard".to_owned(),
+            ..Source::new()
+        };
+        db.commit(&mut online, txn, None);
+        for (id, image, source) in [
+            ("ZBARE", None, "ZREG"),
+            ("ZLOST", Some("ZGONE"), "ZREG"),
+            ("ZNOISE", Some("ZBROKEN"), "ZREG"),
+            ("ZONLINE", Some("ZPAGE"), "ZTREE"),
+        ] {
+            let mut citation = Citation {
+                handle: Some(id.to_owned()),
+                saga_id: Some(id.to_owned()),
+                source_handle: Some(source.to_owned()),
+                media_list: image.into_iter().map(refer_to).collect(),
+                ..Citation::new()
+            };
+            db.commit(&mut citation, txn, None);
+        }
+        // The first person of the record is hidden, the second is not: the record is seen, and its frame is the first one's.
+        let mut hidden = db.get_person_from_handle("ZJEAN").unwrap();
+        hidden.private = true;
+        db.commit(&mut hidden, txn, None);
+        let mut seen = db.get_person_from_handle("ZMARIE").unwrap();
+        seen.citation_list.push("ZONE".to_owned());
+        db.commit(&mut seen, txn, None);
+    });
+    let refused = |shown: Shown, arguments: Value| {
+        let result =
+            s.talk_as(shown, true, &[call("frame_record", arguments)])[0]["result"].clone();
+        assert_eq!(result["isError"], json!(true), "{result}");
+        result["content"][0]["text"].as_str().unwrap().to_owned()
+    };
+    let part = json!([[10, 20, 40, 50]]);
+    for (arguments, why) in [
+        (json!({"citation": "ZONE", "regions": part}), "ZPAGE, ZNEXT"),
+        (json!({"citation": "ZBARE", "regions": part}), "no image"),
+        (
+            json!({"citation": "ZLOST", "regions": part}),
+            "not on this computer",
+        ),
+        (
+            json!({"citation": "ZNOISE", "regions": part}),
+            "not an image Saga reads",
+        ),
+        (
+            json!({"citation": "ZONLINE", "regions": part}),
+            "not a record of the image",
+        ),
+        (
+            json!({"citation": "ZTWO", "media": "ZNEXT", "regions": part}),
+            "not a record of the image",
+        ),
+        (
+            json!({"citation": "ZTWO", "regions": [[0, 0, 100, 100]]}),
+            "not the whole",
+        ),
+        (
+            json!({"citation": "ZTWO", "regions": [[0.5, 0.5, 99.5, 99.5]]}),
+            "not the whole",
+        ),
+        (
+            json!({"citation": "ZTWO", "regions": [[10, 20, 140, 50]]}),
+            "from 0 to 100",
+        ),
+        (
+            json!({"citation": "ZTWO", "regions": [10, 20, 40, 50]}),
+            "from 0 to 100",
+        ),
+        (
+            json!({"citation": "ZTWO", "regions": []}),
+            "list of regions",
+        ),
+        (json!({"citation": "ZTWO"}), "Give “regions”"),
+        (
+            json!({"citation": "ZTWO", "regions": part, "region": 1}),
+            "no “region”",
+        ),
+    ] {
+        let text = refused(ALL, arguments);
+        assert!(text.contains(why), "{why}: {text}");
+        assert!(!text.contains("someone"), "{text}");
+        assert!(!text.contains("broken.png"), "{text}");
+    }
+    let public = Shown {
+        living: true,
+        private: false,
+    };
+    let hidden = json!({"citation": "ZONE", "media": "ZPAGE", "regions": part});
+    let text = refused(public, hidden.clone());
+    assert!(text.contains("the user draws it in Saga"), "{text}");
+
+    // The same when the person is hidden because they may be living.
+    let born_late = |db: &mut DbGeneric, txn: &mut saga_db::txn::DbTxn| {
+        let mut birth = Event {
+            handle: Some("ZBIRTH".to_owned()),
+            saga_id: Some("ZBIRTH".to_owned()),
+            ..Event::new()
+        };
+        birth.r#type = EventType::from_value(EventType::BIRTH);
+        saga_model::datebase::set_date(&mut birth, "2015");
+        db.commit(&mut birth, txn, None);
+        let mut living = db.get_person_from_handle("ZJEAN").unwrap();
+        living.private = false;
+        let mut event_ref = EventRef::new();
+        event_ref.r#ref = Some("ZBIRTH".to_owned());
+        living.add_event_ref(event_ref);
+        db.set_birth_death_index(&mut living).unwrap();
+        db.commit(&mut living, txn, None);
+        // The second person died long ago.
+        let mut death = Event {
+            handle: Some("ZDEATH".to_owned()),
+            saga_id: Some("ZDEATH".to_owned()),
+            ..Event::new()
+        };
+        death.r#type = EventType::from_value(EventType::DEATH);
+        saga_model::datebase::set_date(&mut death, "1850");
+        db.commit(&mut death, txn, None);
+        let mut dead = db.get_person_from_handle("ZMARIE").unwrap();
+        let mut event_ref = EventRef::new();
+        event_ref.r#ref = Some("ZDEATH".to_owned());
+        dead.add_event_ref(event_ref);
+        db.set_birth_death_index(&mut dead).unwrap();
+        db.commit(&mut dead, txn, None);
+    };
+    s.change(born_late);
+    let text = refused(Shown::default(), hidden.clone());
+    assert!(text.contains("the user draws it in Saga"), "{text}");
+
+    // And when only the person's reference to the image is private.
+    s.change(|db, txn| {
+        let mut who = db.get_person_from_handle("ZJEAN").unwrap();
+        let mut secret = refer_to("ZPAGE");
+        secret.private = true;
+        secret.rect = Some([10, 20, 40, 50]);
+        who.media_list.push(secret);
+        db.commit(&mut who, txn, None);
+    });
+    let text = refused(public, hidden);
+    assert!(text.contains("the user draws it in Saga"), "{text}");
+}
+
+/// A record that names nobody is framed on its citation alone; with the tree open in Saga, the frames come there as one change to undo.
+#[test]
+fn a_record_is_framed_while_the_tree_is_open() {
+    let s = records_to_frame("frame-open");
+    s.change(|db, txn| {
+        let mut who = db.get_person_from_handle("ZMARIE").unwrap();
+        who.citation_list.clear();
+        db.commit(&mut who, txn, None);
+    });
+    let (door, window) = open_saga(&s.tree(), usize::MAX, None);
+    let (_, result) = s.write(&[
+        (
+            "frame_record",
+            json!({"citation": "ZONE", "media": "ZPAGE", "regions": [[10, 20, 40, 50], [50, 5, 90, 20]]}),
+        ),
+        (
+            "frame_record",
+            json!({"citation": "ZTWO", "regions": [[10, 50, 40, 90]]}),
+        ),
+    ]);
+    assert_eq!(len(&said(&result)["saved"]), 2);
+    drop(door);
+    let undone = window.join().unwrap();
+    assert_eq!(undone.len(), 1, "one call");
+    assert!(undone[0].is_some(), "it can be undone");
+    let first = Some([10, 20, 40, 50]);
+    assert_eq!(frames(&s, "ZONE"), [first, Some([50, 5, 90, 20])]);
+    assert_eq!(frames(&s, "ZJEAN"), [first]);
+    assert_eq!(frames(&s, "ZTWO"), [Some([10, 50, 40, 90])]);
+    assert_eq!(frames(&s, "ZMARIE"), []);
+}
+
+/// Give a record and its person a frame on the page.
+fn draw(s: &Session, citation: &str, person: &str, of_record: [i32; 4], of_person: [i32; 4]) {
+    s.change(|db, txn| {
+        let mut record = db.get_citation_from_handle(citation).unwrap();
+        record.media_list[0].rect = Some(of_record);
+        db.commit(&mut record, txn, None);
+        let mut who = db.get_person_from_handle(person).unwrap();
+        let mut drawn = refer_to("ZPAGE");
+        drawn.rect = Some(of_person);
+        who.media_list.push(drawn);
+        db.commit(&mut who, txn, None);
+    });
+}
+
+/// What moves is what the user was told, whatever else is saved with it or is already in the tree.
+#[test]
+fn a_frame_moves_nothing_unsaid() {
+    let (one, two) = ([10, 20, 40, 50], [10, 50, 40, 90]);
+    let frame = |id: &str, region: [i32; 4]| {
+        let arguments = json!({"citation": id, "media": "ZPAGE", "regions": [region]});
+        ("frame_record", arguments)
+    };
+    let first = |s: &Session| {
+        let page = s.ask(ALL, "get_media", json!({"id": "ZPAGE"}));
+        page["record_frames"][0]["frames"].clone()
+    };
+
+    // Two records of two people with one frame: both people have the new one.
+    let s = records_to_frame("same-frame");
+    draw(&s, "ZONE", "ZJEAN", one, one);
+    draw(&s, "ZTWO", "ZMARIE", one, one);
+    let (prepared, _) = s.write(&[frame("ZONE", two)]);
+    let text = prepared[0]["change"].as_str().unwrap();
+    for id in ["ZJEAN", "ZMARIE", "ZTWO"] {
+        assert!(
+            text.contains(&format!("the same first frame for {id}")),
+            "{text}"
+        );
+        assert_eq!(frames(&s, id), [Some(two)]);
+    }
+
+    // Two frames exchanged at once: the second change would take the first record with it.
+    let s = records_to_frame("exchanged");
+    draw(&s, "ZONE", "ZJEAN", one, one);
+    draw(&s, "ZTWO", "ZMARIE", two, two);
+    let (_, result) = s.write(&[frame("ZONE", two), frame("ZTWO", one)]);
+    let text = result["content"][0]["text"].as_str().unwrap();
+    assert_eq!(result["isError"], json!(true), "{text}");
+    assert!(text.contains("than those the user was shown"), "{text}");
+    assert_eq!(frames(&s, "ZJEAN"), frames(&s, "ZONE"));
+    assert_eq!(frames(&s, "ZTWO"), [Some(two)]);
+
+    // One person of two records, whose frame is not that of the first record: framing the second there would move the first.
+    let s = records_to_frame("disagree");
+    draw(&s, "ZONE", "ZJEAN", two, one);
+    s.change(|db, txn| {
+        let mut who = db.get_person_from_handle("ZMARIE").unwrap();
+        who.citation_list.clear();
+        db.commit(&mut who, txn, None);
+        let mut who = db.get_person_from_handle("ZJEAN").unwrap();
+        who.citation_list.push("ZTWO".to_owned());
+        db.commit(&mut who, txn, None);
+    });
+    assert_eq!(first(&s), json!([one]));
+    let (name, arguments) = frame("ZTWO", two);
+    let result = s.talk_as(ALL, true, &[call(name, arguments)])[0]["result"].clone();
+    assert!(result.to_string().contains("another record"), "{result}");
+    s.write(&[frame("ZTWO", [50, 50, 90, 90])]);
+    assert_eq!(first(&s), json!([one]));
+}
+
+/// The file of the image was changed after the frame was looked at on it: the frame is not saved.
+#[test]
+fn a_frame_looked_at_on_another_file_is_refused() {
+    let s = records_to_frame("other-file");
+    let arguments = json!({"citation": "ZTWO", "regions": [[10, 50, 40, 90]]});
+    let prepare = call("frame_record", arguments);
+    let prepared = said(&s.talk_as(ALL, true, std::slice::from_ref(&prepare))[0]["result"]);
+    assert!(!prepared.to_string().contains("page.png"), "{prepared}");
+    let mut input = Changing {
+        lines: vec![format!("{prepare}\n"), format!("{}\n", accept(&[prepared]))],
+        change: Some(Box::new(|| {
+            s.change(|db, txn| {
+                let mut media = db.get_media_from_handle("ZPAGE").unwrap();
+                media.path = s.dir.join("next.png").to_string_lossy().into_owned();
+                db.commit(&mut media, txn, None);
+            });
+        })),
+    };
+    let mut out = Vec::new();
+    serve(
+        &s.tree(),
+        ALL,
+        true,
+        &mut BufReader::new(&mut input),
+        &mut out,
+    )
+    .unwrap();
+    let out = String::from_utf8(out).unwrap();
+    assert!(
+        out.lines().last().unwrap().contains("has changed since"),
+        "{out}"
+    );
+    assert_eq!(frames(&s, "ZTWO"), [None]);
 }

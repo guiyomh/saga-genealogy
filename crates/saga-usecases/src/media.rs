@@ -24,6 +24,7 @@ use saga_model::tagbase::TagBase;
 use crate::edit::{self, SaveError, Saved};
 use crate::i18n::tr;
 use crate::media_files::with_files;
+use crate::record_frame::frame_on;
 use crate::record_image::{self, PdfScan};
 
 /// What the full path of a media file depends on: the tree's media base path, its directory, and the environment.
@@ -682,7 +683,7 @@ pub(crate) fn frame_record(citation: &mut Citation, media: &str, rect: Option<Re
 }
 
 /// The places, among the media of a citation, of the references that frame the rest of its record on an image: those after the first one that have a frame.
-fn rest_places(citation: &Citation, media: &str) -> Vec<usize> {
+pub(crate) fn rest_places(citation: &Citation, media: &str) -> Vec<usize> {
     let refs = citation.media_list.iter().enumerate();
     refs.filter(|(_, r)| r.r#ref.as_deref() == Some(media))
         .skip(1)
@@ -747,6 +748,23 @@ pub fn frame_rest(
     })
 }
 
+/// The citations that take the new frame of a record: its own, and those that had the former one.
+pub(crate) fn framed_alike(
+    db: &DbGeneric,
+    media: &str,
+    former: Option<Rect>,
+    record: Option<&str>,
+) -> Vec<Citation> {
+    db.find_backlink_handles(media, Some(&["Citation"]))
+        .into_iter()
+        .filter_map(|(_, h)| db.get_citation_from_handle(&h).ok())
+        .filter(|c| {
+            c.handle.as_deref() == record
+                || former.is_some() && frame_on(&c.media_list, media) == former
+        })
+        .collect()
+}
+
 /// Save the region of a person's reference to a media (`ref_index` in their media list), or add a reference with that region when `ref_index` is `None`: one transaction "Edit Person (…)". A rectangle that is no region (`valid_rectangle`) clears it, as `EditMediaRef.save` does. `record` is the citation the frame is the one of; it takes the same region ([`frame_record`]), as those that had the former one do.
 pub fn save_region(
     db: &mut DbGeneric,
@@ -779,18 +797,7 @@ pub fn save_region(
             person.add_media_reference(media_ref);
         }
     }
-    let mut framed: Vec<Citation> = db
-        .find_backlink_handles(media, Some(&["Citation"]))
-        .into_iter()
-        .filter_map(|(_, h)| db.get_citation_from_handle(&h).ok())
-        .filter(|c| {
-            let mut on_media = c.media_list.iter();
-            let first = on_media.find(|r| r.r#ref.as_deref() == Some(media));
-            c.handle.as_deref() == record
-                || former.is_some()
-                    && first.and_then(|r| valid_rectangle(r.get_rectangle())) == former
-        })
-        .collect();
+    let mut framed = framed_alike(db, media, former, record);
     if framed.is_empty() {
         return edit::save_person(db, &mut person);
     }

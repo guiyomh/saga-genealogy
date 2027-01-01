@@ -1,12 +1,8 @@
 //! The tools of `saga mcp`: what an assistant can ask of a tree, and the JSON it gets. Each reads [`Tree::db`], which shows only what the assistant may see.
 
 use std::collections::{HashSet, VecDeque};
-use std::io::Cursor;
 use std::path::Path;
 
-use base64::Engine;
-use image::codecs::jpeg::JpegEncoder;
-use image::{DynamicImage, ImageDecoder, ImageReader};
 use saga_calc::ReadDb;
 use saga_calc::remotemedia::is_remote;
 use saga_calc::utils_db::{
@@ -36,7 +32,7 @@ use saga_usecases::person::search_people;
 use saga_usecases::transcription::{self, Holder};
 use serde_json::{Map, Value, json};
 
-use super::{Shown, todo};
+use super::{Shown, frame, picture, todo};
 
 /// The most items of a list in one answer, and how many unless asked.
 const MOST_ITEMS: usize = 200;
@@ -44,9 +40,6 @@ const ITEMS: usize = 50;
 /// The most generations and people of `list_relatives`.
 const MOST_GENERATIONS: u64 = 20;
 const MOST_RELATIVES: usize = 500;
-/// The longest side of an image sent, in pixels: about what the assistants keep of a larger one.
-const IMAGE_SIDE: u32 = 1568;
-const JPEG_QUALITY: u8 = 85;
 
 /// What the tools read.
 pub(super) struct Tree<'a> {
@@ -176,7 +169,7 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[7],
             "Read a citation",
-            "A citation: its source, page, record number, date, confidence, media, the web links that open its record, notes, and the events and people it supports.",
+            "A citation: its source, page, record number, date, confidence, media with the frames of the record on each, the web links that open its record, notes, and the events and people it supports.",
             json!({"id": id("The ID of the citation, such as C0012")}),
             &["id"],
         ),
@@ -193,7 +186,7 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[9],
             "Read a media object",
-            "A media object: its title, date, what refers to it, its notes, and the transcriptions of the records it shows; and the image itself when asked. To read handwriting, ask for the whole image first, then for regions of it, which come larger.",
+            "A media object: its title, date, what refers to it, its notes, the transcriptions of the records it shows, and where each is framed; and the image itself when asked. To read handwriting, ask for the whole image first, then for regions of it, which come larger.",
             json!({
                 "id": id("The ID of the media object, such as O0003"),
                 "image": {"type": "boolean", "default": false, "description": "Send the image too"},
@@ -232,6 +225,15 @@ pub(super) fn failure(message: &str) -> Value {
     json!({"content": [{"type": "text", "text": message}], "isError": true})
 }
 
+/// What a tool answers, with the image it sends.
+pub(super) fn success(value: &Value, picture: Option<String>) -> Value {
+    let mut content = vec![json!({"type": "text", "text": value.to_string()})];
+    content.extend(
+        picture.map(|data| json!({"type": "image", "data": data, "mimeType": "image/jpeg"})),
+    );
+    json!({"content": content, "isError": false})
+}
+
 /// The result of `tools/call`.
 pub(super) fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
     let mut picture = None;
@@ -252,14 +254,7 @@ pub(super) fn call(tree: &Tree<'_>, name: &str, arguments: &Value) -> Value {
         _ => Err(Refusal(format!("Unknown tool: {name}"))),
     };
     match answer {
-        Ok(value) => {
-            let mut content = vec![json!({"type": "text", "text": value.to_string()})];
-            content.extend(
-                picture
-                    .map(|data| json!({"type": "image", "data": data, "mimeType": "image/jpeg"})),
-            );
-            json!({"content": content, "isError": false})
-        }
+        Ok(value) => success(&value, picture),
         Err(Refusal(message)) => failure(&message),
     }
 }
@@ -435,7 +430,7 @@ impl Tree<'_> {
                 "record_number",
                 json!(recordnumber::split(&citation.page).number),
             ),
-            ("images", json!(citation.media_list.len())),
+            ("images", json!(frame::distinct(&citation.media_list).len())),
         ]))
     }
 
@@ -457,7 +452,7 @@ impl Tree<'_> {
     }
 
     /// A media object in short.
-    fn pictured(&self, handle: &str) -> Answer {
+    pub(super) fn pictured(&self, handle: &str) -> Answer {
         let media = self.db.get_media_from_handle(handle)?;
         Ok(object([
             ("id", json!(id_of(media.saga_id.as_ref()))),
@@ -845,7 +840,7 @@ impl Tree<'_> {
             ("date", json!(get_date(&citation))),
             ("confidence", json!(confidence)),
             ("supports", self.referrers(&handle)?),
-            ("media", self.media_of(&citation.media_list)?),
+            ("media", frame::images(self, &citation)?),
             (
                 "transcription",
                 json!(record.as_ref().map(|text| &text.original)),
@@ -951,7 +946,7 @@ impl Tree<'_> {
     }
 
     /// The file of a media object, `None` for a web address or a file that is not there.
-    fn file(&self, media: &Media) -> Option<String> {
+    pub(super) fn file(&self, media: &Media) -> Option<String> {
         let path = self.paths.full_path(&media.path).ok()?;
         (!is_remote(&path) && Path::new(&path).is_file()).then_some(path)
     }
@@ -1018,7 +1013,7 @@ impl Tree<'_> {
         if arguments["image"].as_bool() == Some(true) || !arguments["region"].is_null() {
             let region = region(&arguments["region"])?;
             // Why there is no image is told beside what is known.
-            match file.as_deref().map(|file| jpeg(file, region)) {
+            match file.as_deref().map(|file| picture::part(file, region)) {
                 Some(Ok(data)) => *picture = Some(data),
                 Some(Err(error)) => {
                     image = Some(format!("This file is not an image Saga reads: {error}"))
@@ -1060,6 +1055,7 @@ impl Tree<'_> {
                 json!(own.as_ref().and_then(|text| text.translation.as_ref())),
             ),
             ("record_transcriptions", Value::Array(records)),
+            ("record_frames", frame::records(self, &media)?),
             ("notes", self.notes(&notes)?),
             ("attributes", attributes(&media.attribute_list)),
         ]))
@@ -1075,7 +1071,7 @@ fn file_name(media: &Media) -> &str {
 }
 
 /// `region`: `None` for the whole image.
-fn region(value: &Value) -> Result<Option<[f64; 4]>, Refusal> {
+pub(super) fn region(value: &Value) -> Result<Option<[f64; 4]>, Refusal> {
     if value.is_null() {
         return Ok(None);
     }
@@ -1096,39 +1092,4 @@ fn region(value: &Value) -> Result<Option<[f64; 4]>, Refusal> {
     } else {
         Err(wrong())
     }
-}
-
-/// The image of a file, turned as its header says, cut to the region, reduced to [`IMAGE_SIDE`], in JPEG and base64.
-fn jpeg(file: &str, region: Option<[f64; 4]>) -> image::ImageResult<String> {
-    let mut decoder = ImageReader::open(file)?
-        .with_guessed_format()?
-        .into_decoder()?;
-    let orientation = decoder.orientation()?;
-    let mut image = DynamicImage::from_decoder(decoder)?;
-    image.apply_orientation(orientation);
-    if let Some([left, top, right, bottom]) = region {
-        let (width, height) = (f64::from(image.width()), f64::from(image.height()));
-        // Within the image, and at least a pixel: `region` checked the bounds.
-        #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
-        let part = |from: f64, to: f64, side: f64| {
-            let start = (from / 100.0 * side).floor().min(side - 1.0);
-            let length = (to / 100.0 * side).ceil() - start;
-            (start as u32, length.max(1.0) as u32)
-        };
-        let (x, wide) = part(left, right, width);
-        let (y, high) = part(top, bottom, height);
-        image = image.crop_imm(x, y, wide, high);
-    }
-    if image.width().max(image.height()) > IMAGE_SIDE {
-        image = image.resize(
-            IMAGE_SIDE,
-            IMAGE_SIDE,
-            image::imageops::FilterType::Lanczos3,
-        );
-    }
-    let mut data = Cursor::new(Vec::new());
-    image
-        .to_rgb8()
-        .write_with_encoder(JpegEncoder::new_with_quality(&mut data, JPEG_QUALITY))?;
-    Ok(base64::engine::general_purpose::STANDARD.encode(data.into_inner()))
 }
