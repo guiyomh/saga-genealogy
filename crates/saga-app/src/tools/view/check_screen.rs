@@ -339,7 +339,7 @@ impl ToolsView {
             .into_iter()
             .map(|(line, _)| line.verification)
             .collect();
-        let without: Vec<_> = repair::groups()
+        let without: Vec<_> = repair::groups(done.repaired)
             .into_iter()
             .flat_map(|(_, lines)| lines)
             .filter(|line| !with.contains(&line.verification))

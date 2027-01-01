@@ -118,13 +118,19 @@ pub struct Line {
     pub remedy: String,
 }
 
-/// The groups of verifications, in the user's language.
-pub fn groups() -> Vec<(String, Vec<Line>)> {
+/// Whether a verification looks for it. Only a repair reads the media files, which can take long.
+fn is_made(verification: Verification, repaired: bool) -> bool {
+    repaired || verification != Verification::ChangedFiles
+}
+
+/// The groups of verifications, in the user's language: those made by a repair, or those made without changing anything.
+pub fn groups(repaired: bool) -> Vec<(String, Vec<Line>)> {
     GROUPS
         .iter()
         .map(|(group, lines)| {
             let lines = lines
                 .iter()
+                .filter(|(verification, ..)| is_made(*verification, repaired))
                 .map(|&(verification, name, remedy)| Line {
                     verification,
                     name: tr(name),
@@ -136,9 +142,9 @@ pub fn groups() -> Vec<(String, Vec<Line>)> {
         .collect()
 }
 
-/// How many verifications there are.
+/// How many verifications are made without changing anything.
 pub fn count() -> usize {
-    GROUPS.iter().map(|(_, lines)| lines.len()).sum()
+    groups(false).iter().map(|(_, lines)| lines.len()).sum()
 }
 
 /// Whether the problem is corrected; a missing file is only shown.
@@ -153,7 +159,7 @@ pub fn corrections(checked: &Checked) -> usize {
 
 /// The problems by verification, in the order of [`groups`], those without a problem left out.
 pub fn found(checked: &Checked) -> Vec<(Line, Vec<&Finding>)> {
-    groups()
+    groups(true)
         .into_iter()
         .flat_map(|(_, lines)| lines)
         .map(|line| {

@@ -1,7 +1,7 @@
 //! What "Repair the tree" tells (`saga_app::tools::repair`), in French: a file of its own, since a process keeps its language.
 
 use saga_app::tools::repair;
-use saga_calc::tool::check::{Checked, Finding, Problem};
+use saga_calc::tool::check::{Checked, Finding, Problem, Verification};
 use saga_db::dbconst::ObjKey;
 
 /// Every problem of the engine has its verification in the list, and its words in French.
@@ -48,7 +48,21 @@ fn every_problem_is_told() {
         bad_reference_map: false,
         text: String::new(),
     };
-    assert_eq!(repair::found(&checked).len(), repair::count());
+    // A verification does not say that no media file changed: it does not read them.
+    let lines = |repaired| {
+        let groups = repair::groups(repaired).into_iter();
+        groups.flat_map(|(_, lines)| lines).collect::<Vec<_>>()
+    };
+    let (all, made) = (lines(true), lines(false));
+    assert_eq!(repair::found(&checked).len(), all.len());
+    assert_eq!(
+        (made.len(), repair::count()),
+        (all.len() - 1, all.len() - 1)
+    );
+    assert!(
+        made.iter()
+            .all(|line| line.verification != Verification::ChangedFiles)
+    );
     let french = [
         "le ", "la ", "les ", "un ", "une ", "elle ", "il ", "ils ", "cette ", "ce ", "son ",
         "sa ", "l'",
