@@ -1,7 +1,6 @@
 # The sources longer than the ceiling of port/tools/size-check.py when the check was written, with their length in lines.
 # A file listed here may shrink, never grow. Lower its number when it shrinks; remove its line once it is under the ceiling.
 1590 crates/saga-calc/src/relationship/mod.rs
-1961 crates/saga-calc/src/tool/check.rs
 2087 crates/saga-calc/src/tool/normalizeplaces.rs
 1648 crates/saga-chart/src/typeset.rs
 2108 crates/saga-date/src/date.rs
