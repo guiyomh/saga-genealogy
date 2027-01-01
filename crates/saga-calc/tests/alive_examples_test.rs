@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
-use saga_calc::alive::{Alive, probably_alive};
+use saga_calc::alive::{Alive, probably_alive, probably_alive_range};
 use saga_date::date::Date;
 use saga_date::datehandler;
 use saga_db::{DbGeneric, DbObject, DbTxn};
@@ -31,12 +31,13 @@ const OWN: [(&str, i32); 5] = [
     ("burial", EventType::BURIAL),
 ];
 
-/// The keys that are the birth of a relative.
-const RELATIVES: [&str; 6] = [
+/// The keys that are a relative: the date of their birth, or a table of their own events; a list for several of them.
+const RELATIVES: [&str; 7] = [
     "child",
     "brother",
     "spouse",
     "father",
+    "mother",
     "grandfather",
     "great_grandfather",
 ];
@@ -153,50 +154,72 @@ impl Builder {
     }
 }
 
+/// The events a table gives a person.
+fn own_events(table: &Table) -> Vec<(i32, Date)> {
+    OWN.iter()
+        .filter_map(|(key, r#type)| Some((*r#type, written(table.get(*key)?.as_str()?))))
+        .collect()
+}
+
+/// The relatives an example gives under a key.
+fn relatives(b: &mut Builder, example: &Table, key: &str) -> Vec<Person> {
+    let mut person = |value: &Value| match value {
+        Value::String(birth) => b.person(vec![(EventType::BIRTH, written(birth))]),
+        Value::Table(table) => {
+            let events = own_events(table);
+            assert_eq!(events.len(), table.len(), "unknown key: {table}");
+            b.person(events)
+        }
+        other => panic!("{key} is neither a date nor a table: {other}"),
+    };
+    match example.get(key) {
+        None => Vec::new(),
+        Some(Value::Array(several)) => several.iter().map(person).collect(),
+        Some(one) => vec![person(one)],
+    }
+}
+
 /// Whether Saga takes for living, on `day`, the person that `example` describes, and the birth and the death it reckons.
 fn judged(example: &Table, day: &Date) -> Alive {
-    let text = |key: &str| example.get(key).and_then(Value::as_str);
     let mut b = Builder::new();
-    let own = OWN
-        .iter()
-        .filter_map(|(key, r#type)| Some((*r#type, written(text(key)?))))
-        .collect();
-    let mut person = b.person(own);
+    let mut person = b.person(own_events(example));
     let mut others = Vec::new();
-    let relative = |b: &mut Builder, key: &str| {
-        let date = written(text(key)?);
-        Some(b.person(vec![(EventType::BIRTH, date)]))
-    };
 
-    if let Some(mut child) = relative(&mut b, "child") {
+    for mut child in relatives(&mut b, example, "child") {
         b.family(&mut person, None, &mut [&mut child], Vec::new());
         others.push(child);
     }
-    let mut spouse = relative(&mut b, "spouse");
-    let marriage = text("marriage").map(|date| b.event(EventType::MARRIAGE, written(date)));
+    let mut spouse = relatives(&mut b, example, "spouse").pop();
+    let marriage = example.get("marriage").and_then(Value::as_str);
+    let marriage = marriage.map(|date| b.event(EventType::MARRIAGE, written(date)));
     if spouse.is_some() || marriage.is_some() {
         let events = marriage.into_iter().collect();
         b.family(&mut person, spouse.as_mut(), &mut [], events);
         others.extend(spouse);
     }
-    // One family of parents: an example has a brother or one ancestor, not both.
-    let parents = ["brother", "father", "grandfather", "great_grandfather"];
-    let given = parents.iter().filter(|key| example.contains_key(**key));
-    assert!(
-        given.count() <= 1,
-        "more than one of {parents:?}: {example}"
-    );
-    if let Some(mut brother) = relative(&mut b, "brother") {
-        let mut father = b.person(Vec::new());
-        b.family(&mut father, None, &mut [&mut person, &mut brother], vec![]);
-        others.extend([father, brother]);
+    // One family of parents, or one line of undated ancestors up to a dated one.
+    let lines = ["grandfather", "great_grandfather"];
+    let given = lines.iter().filter(|key| example.contains_key(**key));
+    let close = ["brother", "father", "mother"];
+    let given = given.count() + usize::from(close.iter().any(|key| example.contains_key(*key)));
+    assert!(given <= 1, "more than one family of parents: {example}");
+    let mut brothers = relatives(&mut b, example, "brother");
+    let father = relatives(&mut b, example, "father").pop();
+    let mut mother = relatives(&mut b, example, "mother").pop();
+    if !brothers.is_empty() || father.is_some() || mother.is_some() {
+        let mut father = father.unwrap_or_else(|| b.person(Vec::new()));
+        let mut children = vec![&mut person];
+        children.extend(&mut brothers);
+        b.family(&mut father, mother.as_mut(), &mut children, vec![]);
+        others.push(father);
+        others.extend(mother);
+        others.append(&mut brothers);
     }
-    // The ancestors between the person and the dated one have no date.
-    for (key, between) in [("father", 0), ("grandfather", 1), ("great_grandfather", 2)] {
-        let Some(ancestor) = relative(&mut b, key) else {
+    for (key, between) in [("grandfather", 1), ("great_grandfather", 2)] {
+        let mut line = relatives(&mut b, example, key);
+        if line.is_empty() {
             continue;
-        };
-        let mut line = vec![ancestor];
+        }
         line.extend((0..between).map(|_| b.person(Vec::new())));
         for i in 1..line.len() {
             let (fathers, children) = line.split_at_mut(i);
@@ -359,4 +382,80 @@ fn a_death_without_a_date_is_a_death_when_the_birth_is_known() {
             Ok(())
         })
         .unwrap();
+}
+
+/// A person without a date, the parent of the next one, and so on up to the last one, whom these events date.
+fn line(b: &mut Builder, length: usize, events: Vec<(i32, Date)>) -> Vec<Person> {
+    let mut line: Vec<Person> = (1..length).map(|_| b.person(Vec::new())).collect();
+    line.push(b.person(events));
+    for i in 1..line.len() {
+        let (parents, children) = line.split_at_mut(i);
+        b.family(&mut parents[i - 1], None, &mut [&mut children[0]], vec![]);
+    }
+    line
+}
+
+/// The birth Saga reckons for a person, and the relative it names.
+fn reckoned(b: Builder, people: Vec<Person>, of: usize) -> (Option<i64>, Option<String>) {
+    let person = people[of].clone();
+    let mut b = b;
+    for other in people {
+        b.add(other);
+    }
+    let range = probably_alive_range(&person, &b.done(), None, None, None).unwrap();
+    let birth = range.birth.map(|date| date.get_year());
+    (birth, range.relative.and_then(|person| person.handle))
+}
+
+#[test]
+fn the_branch_with_the_earliest_birth_is_named() {
+    let mut b = Builder::new();
+    let birth = |year| vec![(EventType::BIRTH, Date::from_year(year))];
+    let mut people = vec![b.person(Vec::new())];
+    for year in [1890, 1870] {
+        let mut branch = line(&mut b, 2, birth(year));
+        b.family(&mut people[0], None, &mut [&mut branch[0]], vec![]);
+        people.append(&mut branch);
+    }
+    let second = people[3].handle.clone();
+    // Between the two grandchildren, 40 years before.
+    assert_eq!(reckoned(b, people, 0), (Some(1840), second));
+}
+
+#[test]
+fn the_side_of_the_mother_is_preferred_when_both_are_as_close() {
+    let mut b = Builder::new();
+    let birth = |year| vec![(EventType::BIRTH, Date::from_year(year))];
+    let mut person = b.person(Vec::new());
+    let (mut father, mut mother) = (b.person(Vec::new()), b.person(Vec::new()));
+    let (mut his, mut hers) = (b.person(birth(1800)), b.person(birth(1830)));
+    b.family(&mut his, None, &mut [&mut father], vec![]);
+    b.family(&mut hers, None, &mut [&mut mother], vec![]);
+    b.family(&mut father, Some(&mut mother), &mut [&mut person], vec![]);
+    let named = hers.handle.clone();
+    let people = vec![person, father, mother, his, hers];
+    assert_eq!(reckoned(b, people, 0), (Some(1870), named));
+}
+
+#[test]
+fn a_loop_among_the_ancestors_gives_no_clue() {
+    let mut b = Builder::new();
+    let mut people = line(&mut b, 3, Vec::new());
+    let (first, last) = people.split_at_mut(2);
+    b.family(&mut last[0], None, &mut [&mut first[0]], vec![]);
+    assert_eq!(reckoned(b, people, 0), (None, None));
+}
+
+#[test]
+fn the_deaths_of_the_grandparents_frame_the_birth() {
+    let mut b = Builder::new();
+    let death = |year| vec![(EventType::DEATH, Date::from_year(year))];
+    let (mut person, mut father) = (b.person(Vec::new()), b.person(Vec::new()));
+    let (mut his, mut hers) = (b.person(death(1900)), b.person(death(1880)));
+    b.family(&mut his, Some(&mut hers), &mut [&mut father], vec![]);
+    b.family(&mut father, None, &mut [&mut person], vec![]);
+    let named = his.handle.clone();
+    // 40 years after the birth of the last to die, 110 years old at most, and 40 years after the first death at the latest.
+    let people = vec![person, father, his, hers];
+    assert_eq!(reckoned(b, people, 0), (Some(1830), named));
 }

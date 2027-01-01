@@ -109,8 +109,22 @@ examples = [
 ]
 
 [[estimate]]
+name = "The deaths of the parents, and a brother known by his baptism"
+examples = [
+  { mother = { death = "1900" }, born = "before 31 December 1900", died = "before 31 December 2010", because = "inferred from parents and siblings - birth:  (earliest) to mother's death (latest), death: offset from birth date" },
+  { father = { death = "1900" }, born = "before 31 December 1901", died = "before 31 December 2011", because = "inferred from parents and siblings - birth:  (earliest) to father's death (latest), death: offset from birth date" },
+  { mother = { birth = "1850", death = "1900" }, born = "between 1863 and 1900", died = "between 1973 and 2010", because = "inferred from parents and siblings - birth: mother's age (earliest) to mother's death (latest), death: offset from birth date" },
+  { father = { birth = "1850", death = "1880" }, mother = { birth = "1860", death = "1890" }, born = "between 1873 and 1881", died = "between 1983 and 1991", because = "inferred from parents and siblings - birth: mother's age (earliest) to father's death (latest), death: offset from birth date" },
+  { father = { death = "1870" }, mother = { death = "1890" }, born = "before 31 December 1871", died = "before 31 December 1981", because = "inferred from parents and siblings - birth:  (earliest) to father's death (latest), death: offset from birth date" },
+  { father = { death = "1890" }, mother = { death = "1870" }, born = "before 31 December 1870", died = "before 31 December 1980", because = "inferred from parents and siblings - birth:  (earliest) to mother's death (latest), death: offset from birth date" },
+  { brother = { baptism = "1880" }, born = "between 1860 and 1900", died = "between 1970 and 2010", because = "inferred from parents and siblings - birth: oldest sibling's age (earliest) to youngest sibling's age (latest), death: offset from birth date" },
+  { brother = ["1880", "1890"], born = "between 1870 and 1900", died = "between 1980 and 2010", because = "inferred from parents and siblings - birth: oldest sibling's age (earliest) to youngest sibling's age (latest), death: offset from birth date" },
+]
+
+[[estimate]]
 name = "The couple"
 examples = [
+  { spouse = { death = "1890" }, born = "between 1760 and 1910", died = "between 1870 and 2020", because = "a spouse's birth-related date, inferred from parents and siblings - birth: from death date (earliest) to person's death (latest), death: date" },
   { spouse = "1880", born = "between 1860 and 1900", died = "between 1970 and 2010", because = "a spouse's birth-related date, Direct evidence for this person - birth: date, death: offset from birth date" },
   { spouse = "between 1880 and 1885", born = "between 1860 and 1905", died = "between 1970 and 2015", because = "a spouse's birth-related date, Direct evidence for this person - birth: date, death: offset from birth date" },
   { spouse = "undated", marriage = "1700", born = "1680", died = "1790", because = "event with spouse" },
@@ -119,6 +133,9 @@ examples = [
 [[estimate]]
 name = "The descendants"
 examples = [
+  { child = ["1880", "1890"], born = "about 1 January 1865", died = "about 1 January 1975", because = "descendant birth: 1 generation " },
+  { child = { death = "1890" }, born = "between 1 January 1760 and 1 January 1877", died = "between 1 January 1870 and 1 January 1987", because = "descendant death: 1 generation " },
+  { child = [{ death = "1890" }, { death = "1950" }], born = "between 1 January 1820 and 1 January 1877", died = "between 1 January 1930 and 1 January 1987", because = "descendant death: 1 generation " },
   { child = "1880", born = "about 1 January 1860", died = "about 1 January 1970", because = "descendant birth: 1 generation " },
 ]
 
