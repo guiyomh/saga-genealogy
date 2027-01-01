@@ -113,6 +113,96 @@ fn date_field(cx: &mut TestAppContext) {
     );
 }
 
+/// A link typed in the source field becomes a source when the field is left. The click that leaves the field still does what its button says, although the line is then drawn anew: GPUI counts a click only when the button is still under the mouse at the release.
+#[gpui::test]
+async fn a_click_that_leaves_a_link_is_not_lost(cx: &mut TestAppContext) {
+    use saga_app::person::person_editor::BIRTH;
+    const LINK: &str = "https://archives.aisne.fr/ark:/63271/vta5241/daogrp/0/45";
+    const OTHER: &str = "https://archives.aisne.fr/ark:/63271/vta5241/daogrp/0/46";
+    let (workspace, mut cx, _dir, _) = open(cx, "editor-link-click").await;
+    cx.simulate_resize(gpui::size(gpui::px(1500.), gpui::px(1400.)));
+    cx.update(|window, _| window.activate_window());
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string(OTHER.to_owned()));
+
+    // The button pressed, then the sources the block has, whether files are asked for, and whether the people present are asked for.
+    for (button, sources, files, people) in [
+        ("person-birth-image", 1, true, false),
+        ("person-birth-paste", 2, false, false),
+        ("person-birth-people", 1, false, true),
+    ] {
+        workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+        let editor = person_editor(&workspace, &cx);
+        editor.update_in(&mut cx, |e, window, cx| {
+            e.set_block_field(BIRTH, "source", LINK, window, cx);
+            let field = e.blocks[BIRTH].source.clone();
+            field.update(cx, |field, cx| field.focus(window, cx));
+        });
+        cx.run_until_parked();
+        let at = cx
+            .debug_bounds(button)
+            .unwrap_or_else(|| panic!("{button} is shown"))
+            .center();
+        // The window is drawn between the press and the release, as it is under a real finger.
+        cx.simulate_mouse_down(at, gpui::MouseButton::Left, Default::default());
+        cx.run_until_parked();
+        cx.simulate_mouse_up(at, gpui::MouseButton::Left, Default::default());
+        cx.run_until_parked();
+
+        assert_eq!(cx.did_prompt_for_paths(), files, "{button}");
+        editor.read_with(&cx, |e, _| {
+            assert_eq!(e.blocks[BIRTH].new_sources.len(), sources, "{button}");
+            assert_eq!(e.blocks[BIRTH].show_people, people, "{button}");
+        });
+        if files {
+            cx.simulate_path_prompt_response(|_| None);
+        }
+        editor.update(&mut cx, |_, cx| cx.emit(EditorEvent::Cancel));
+        cx.run_until_parked();
+    }
+
+    workspace.update_in(&mut cx, |ws, window, cx| ws.edit_person(None, window, cx));
+    let editor = person_editor(&workspace, &cx);
+    let type_link = |cx: &mut VisualTestContext| {
+        editor.update_in(cx, |e, window, cx| {
+            e.blocks[BIRTH].new_sources.clear();
+            e.set_block_field(BIRTH, "source", LINK, window, cx);
+            let field = e.blocks[BIRTH].source.clone();
+            field.update(cx, |field, cx| field.focus(window, cx));
+        });
+        cx.run_until_parked();
+    };
+    let sources =
+        |cx: &VisualTestContext| editor.read_with(cx, |e, _| e.blocks[BIRTH].new_sources.len());
+
+    // A click quicker than the drawing of the window keeps the link typed, beside the one pasted.
+    type_link(&mut cx);
+    let paste = cx.debug_bounds("person-birth-paste").unwrap().center();
+    editor.update_in(&mut cx, |e, window, cx| e.paste_source(BIRTH, window, cx));
+    cx.run_until_parked();
+    assert_eq!(sources(&cx), 2);
+
+    // A second button pressed before the release does not leave the link in the field.
+    type_link(&mut cx);
+    for button in [gpui::MouseButton::Left, gpui::MouseButton::Right] {
+        cx.simulate_mouse_down(paste, button, Default::default());
+        cx.run_until_parked();
+    }
+    assert_eq!(sources(&cx), 0, "nothing moves while the mouse is pressed");
+    cx.simulate_mouse_up(
+        gpui::point(gpui::px(2.), gpui::px(2.)),
+        gpui::MouseButton::Left,
+        Default::default(),
+    );
+    cx.run_until_parked();
+    assert_eq!(sources(&cx), 1);
+
+    // Without the mouse, the link becomes a source as soon as the field is left.
+    type_link(&mut cx);
+    cx.update(|window, cx| window.blur(cx));
+    cx.run_until_parked();
+    assert_eq!(sources(&cx), 1);
+}
+
 /// A new burial of the home person, with a date, a place and a citation: one transaction, the reference on the person, Undo names it; an edited event keeps its reference; a closed editor is kept as a draft and Cancel forgets it.
 #[gpui::test]
 async fn new_event_with_citation(cx: &mut TestAppContext) {

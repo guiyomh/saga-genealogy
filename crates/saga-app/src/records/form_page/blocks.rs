@@ -2,8 +2,9 @@
 
 use gpui::prelude::FluentBuilder;
 use gpui::{
-    AnyElement, App, Context, InteractiveElement, IntoElement, ParentElement, Role, SharedString,
-    StatefulInteractiveElement, Styled, Window, div, px, rgb,
+    AnyElement, App, Context, DispatchPhase, InteractiveElement, IntoElement, MouseDownEvent,
+    MouseUpEvent, ParentElement, Role, SharedString, StatefulInteractiveElement, Styled, Window,
+    canvas, div, px, rgb,
 };
 use gpui_component::input::{Input, Textarea};
 use saga_model::baseobj::Handle;
@@ -417,7 +418,8 @@ pub(crate) fn render_sources<P: EventPage>(
                 div()
                     .flex_1()
                     .min_w(px(260.))
-                    .child(Input::new(&block.source)),
+                    .child(Input::new(&block.source))
+                    .child(follow_mouse(block.key.clone(), cx)),
             )
             .child(
                 button(format!("{key}-paste"), tr("Paste a link"), false).on_click(
@@ -438,6 +440,29 @@ pub(crate) fn render_sources<P: EventPage>(
         },
     ))
     .children(new.then(|| hint(will_be_created(typed.trim()))))
+}
+
+/// Nothing to see: it tells the block `key` when the mouse is pressed and released, wherever it is, before the button under it hears of it.
+fn follow_mouse<P: EventPage>(key: SharedString, cx: &mut Context<P>) -> impl IntoElement {
+    let page = cx.entity().downgrade();
+    canvas(
+        |_, _, _| {},
+        move |_, _, window, _| {
+            let (pressed, pressed_key) = (page.clone(), key.clone());
+            window.on_mouse_event(move |_: &MouseDownEvent, phase, _, cx| {
+                if phase == DispatchPhase::Capture {
+                    let _ = pressed.update(cx, |this, _| this.mouse_pressed(&pressed_key));
+                }
+            });
+            window.on_mouse_event(move |_: &MouseUpEvent, phase, window, cx| {
+                if phase == DispatchPhase::Capture {
+                    let _ = page.update(cx, |this, cx| this.mouse_released(&key, window, cx));
+                }
+            });
+        },
+    )
+    .absolute()
+    .size_0()
 }
 
 /// The media of a source of the event, under it, or those of the event itself: "Take off" leaves the source and the media in the tree.

@@ -23,6 +23,7 @@ What changes for you from one version to the next, the latest first. The files t
 - **The search finds a nickname, the first name used and every particle.** They had to be looked for with the rule **Name contains**. The list of the people finds "de la tour" too, no longer only "tour".
 - **Sounds like compares each word of a name.** "jan" now also finds Jean Paul and Marie-Jeanne, and "oevrard" finds Œuvrard.
 - **The name stays in sight on a sheet.** When you scroll down the sheet of a person, a bar at the top keeps their name, their Sosa number, their generation, the state of their records, their sex, their ID and their tags.
+- **One click is enough after a link.** On the sheet you edit, with a link just typed in the **Source** field of an event, the click on **+ Image**, **Paste a link** or **+ Witness** kept the link but did nothing else: you had to click again.
 
 ## 0.4.0 (December 2026)
 

@@ -23,6 +23,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **La recherche trouve un surnom, un prénom usuel et toutes les particules.** Il fallait passer par la règle **Nom contient**. La liste des personnes trouve aussi « de la tour », et plus seulement « tour ».
 - **Se prononce comme compare chaque mot d'un nom.** « jan » trouve maintenant aussi Jean Paul et Marie-Jeanne, et « oevrard » trouve Œuvrard.
 - **Le nom reste visible sur une fiche.** Quand vous descendez dans la fiche d'une personne, une barre garde en haut son nom, son numéro Sosa, sa génération, l'état de ses actes, son sexe, son identifiant et ses étiquettes.
+- **Un seul clic suffit après un lien.** Sur la fiche que vous modifiez, quand vous veniez de saisir un lien dans le champ **Source** d'un évènement, le clic sur **+ Image**, **Coller un lien** ou **+ Témoin** gardait le lien mais ne faisait rien d'autre : il fallait cliquer une seconde fois.
 
 ## 0.4.0 (décembre 2026)
 

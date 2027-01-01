@@ -166,13 +166,42 @@ pub trait EventPage:
         }
     }
 
+    /// The source field of a block is left. Its link becomes a source, which moves what is under the mouse: while a button is pressed this waits for the release, or the click would be lost.
+    fn leave_source(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) {
+        match self.block_mut(key) {
+            Some(block) if block.press != Press::Up => block.press = Press::SourceLeft,
+            _ => self.take_link(key, window, cx),
+        }
+    }
+
+    /// The mouse is pressed somewhere in the window. A second button does not make the block forget that the first one left the field.
+    fn mouse_pressed(&mut self, key: &str) {
+        if let Some(block) = self.block_mut(key)
+            && block.press == Press::Up
+        {
+            block.press = Press::Down;
+        }
+    }
+
+    /// The mouse is released: a link left by the press becomes a source.
+    fn mouse_released(&mut self, key: &str, window: &mut Window, cx: &mut Context<Self>) {
+        let Some(block) = self.block_mut(key) else {
+            return;
+        };
+        if std::mem::take(&mut block.press) == Press::SourceLeft {
+            self.take_link(key, window, cx);
+        }
+    }
+
     /// "Paste a link": the text of the clipboard goes in the source field, and a link becomes a source.
     fn paste_source(&mut self, block: usize, window: &mut Window, cx: &mut Context<Self>) {
         let Some(text) = cx.read_from_clipboard().and_then(|item| item.text()) else {
             return;
         };
-        self.set_block_field(block, "source", text.trim(), window, cx);
         let key = self.blocks()[block].key.clone();
+        // A link typed before is kept: a quick click comes before the field says it is left.
+        self.take_link(&key, window, cx);
+        self.set_block_field(block, "source", text.trim(), window, cx);
         self.take_link(&key, window, cx);
     }
 
@@ -399,6 +428,16 @@ pub fn blank_event(kind: i32) -> Event {
     event
 }
 
+/// The mouse, as the source field of a block follows it.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum Press {
+    #[default]
+    Up,
+    Down,
+    /// Down, and that press left the source field.
+    SourceLeft,
+}
+
 /// An event of the page.
 pub struct EventBlock {
     /// What its elements are named after.
@@ -429,6 +468,7 @@ pub struct EventBlock {
     pub source: Entity<InputState>,
     /// The source field shows although the event has a source.
     pub more_source: bool,
+    press: Press,
     pub images: Vec<RecordFile>,
     /// The choices of images on their way: they are being sent to the computer that shares the tree.
     pub coming: usize,
@@ -487,10 +527,10 @@ impl EventBlock {
         cx.subscribe_in(
             &source,
             window,
-            move |this: &mut P, _, event: &InputEvent, window, cx| {
-                if matches!(event, InputEvent::Blur | InputEvent::PressEnter { .. }) {
-                    this.take_link(&field, window, cx);
-                }
+            move |this: &mut P, _, event: &InputEvent, window, cx| match event {
+                InputEvent::Blur => this.leave_source(&field, window, cx),
+                InputEvent::PressEnter { .. } => this.take_link(&field, window, cx),
+                _ => {}
             },
         )
         .detach();
@@ -514,6 +554,7 @@ impl EventBlock {
             new_sources: Vec::new(),
             source,
             more_source: false,
+            press: Press::default(),
             images: Vec::new(),
             coming: 0,
             media: Vec::new(),
