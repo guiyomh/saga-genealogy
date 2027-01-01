@@ -159,6 +159,7 @@ impl Workspace {
             .and_then(|p| family_of(&p));
         if self.selected.as_deref() != Some(handle) {
             self.name_form = None;
+            self.sheet_names_open = false;
             self.association_form = None;
             self.relationship = None;
             self.web_search = None;

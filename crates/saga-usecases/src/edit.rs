@@ -19,6 +19,7 @@ use saga_model::eventroletype::EventRoleType;
 use saga_model::family::Family;
 use saga_model::media::Media;
 use saga_model::name::Name;
+use saga_model::nametype::NameType;
 use saga_model::note::Note;
 use saga_model::notebase::NoteBase;
 use saga_model::person::Gender;
@@ -333,6 +334,13 @@ pub fn no_name() -> Name {
     let mut name = Name::new();
     name.add_surname(Surname::new());
     name.set_primary_surname(0);
+    name
+}
+
+/// A new alternate name: an alias, with one empty primary surname.
+pub fn other_name() -> Name {
+    let mut name = no_name();
+    name.set_type(NameType::from_value(NameType::AKA));
     name
 }
 

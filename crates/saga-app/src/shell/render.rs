@@ -489,6 +489,11 @@ impl Workspace {
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.toggle_sheet_tasks_done(cx)
                             }));
+                        let toggle_names: Navigate =
+                            Box::new(cx.listener(|this: &mut Self, _, _, cx| {
+                                this.sheet_names_open = !this.sheet_names_open;
+                                cx.notify();
+                            }));
                         let toggle_family: Navigate =
                             Box::new(cx.listener(|this: &mut Self, _, _, cx| {
                                 this.sheet_with_family = !this.sheet_with_family;
@@ -573,7 +578,11 @@ impl Workspace {
                                 scroll: &self.sheet_scroll,
                                 associations: &self.sheet_associations,
                                 pinned: &self.sheet_pinned,
-                                name_form,
+                                names: NamesFrame {
+                                    form: name_form,
+                                    open: self.sheet_names_open,
+                                    toggle: toggle_names,
+                                },
                                 tags,
                                 association_form,
                                 width: self.content_width(),

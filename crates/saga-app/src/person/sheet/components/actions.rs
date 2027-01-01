@@ -92,8 +92,8 @@ pub struct SheetFrame<'a> {
     pub associations: &'a Rc<Cell<Bounds<Pixels>>>,
     /// The bar that keeps the name in sight.
     pub pinned: &'a Rc<Pinned>,
-    /// The open name form, with the index of the name it edits.
-    pub name_form: Option<(Option<usize>, AnyElement)>,
+    /// The other names, under the tags.
+    pub names: NamesFrame,
     /// "+ Tag" and the open tag form.
     pub tags: TagMarks,
     /// The open association form, with the index of the association it edits.
@@ -101,6 +101,14 @@ pub struct SheetFrame<'a> {
     pub width: f32,
     /// The map of the person's places (`crate::places::place_map::PlaceMap`, compact), drawn when the sheet has places.
     pub map: Option<AnyElement>,
+}
+
+/// The other names of the person: their form, and whether all of them are shown when they are many.
+pub struct NamesFrame {
+    /// The open name form, with the index of the name it edits.
+    pub form: Option<(Option<usize>, AnyElement)>,
+    pub open: bool,
+    pub toggle: Navigate,
 }
 
 /// The history on the timeline (`crate::person::history`): whether it is shown, what the tables have, and what the clicks do.

@@ -19,7 +19,6 @@ use saga_model::eventbase::EventBase;
 use saga_model::eventtype::EventType;
 use saga_model::genderstats::GenderStats;
 use saga_model::name::Name;
-use saga_model::nametype::NameType;
 use saga_model::notebase::NoteBase;
 use saga_model::person::{Gender, Person};
 use saga_model::placebase::PlaceBase;
@@ -33,6 +32,7 @@ use saga_usecases::person_form::{self, PersonForm};
 use crate::i18n::{gramps, tr};
 use crate::media::thumbnails::Thumbnails;
 use crate::open_tree::OpenTree;
+use crate::person::name_form::{kind_of, type_says_something, write_kind};
 use crate::person::portrait::view::PortraitBox;
 use crate::records::editor::frame::EditorEvent;
 use crate::records::event_block::{
@@ -41,6 +41,7 @@ use crate::records::event_block::{
 use crate::records::event_sources::forget_media;
 use crate::records::form_page::{Entry, FormPage};
 use crate::records::note_rows::{NoteRow, note_rows, refresh_notes};
+use crate::ui::date_input::{DateInput, Fields};
 use crate::ui::form::{text_input, value};
 
 /// One row of the attributes.
@@ -106,6 +107,12 @@ pub struct PersonEditor {
     pub(crate) nick: Entity<InputState>,
     pub(crate) title_field: Entity<InputState>,
     pub(crate) suffix: Entity<InputState>,
+    /// The type of the person's own name, as `crate::person::name_form` shows it, and its date.
+    pub(crate) name_kind: Option<i32>,
+    pub(crate) name_custom: Entity<InputState>,
+    pub(crate) name_date: Entity<DateInput>,
+    /// The type and the date the page opened with: a page saved without touching them leaves the name's as they are.
+    name_before: ((Option<i32>, String), Fields),
     pub(crate) names: Vec<NameRow>,
     /// The less common names show: at first, when the person has one.
     pub(crate) more_names: bool,
@@ -268,7 +275,12 @@ impl PersonEditor {
                 ),
             })
             .collect();
+        let (name_kind, custom) = kind_of(&name);
+        let name_date = cx.new(|cx| DateInput::new(&name.date, "person-name-date", window, cx));
+        cx.observe(&name_date, |_, _, cx| cx.notify()).detach();
         let more_names = !names.is_empty()
+            || !name.date.is_empty()
+            || type_says_something(&name)
             || [
                 primary.get_prefix(),
                 name.get_nick_name(),
@@ -310,6 +322,10 @@ impl PersonEditor {
             nick: text_input(window, cx, name.get_nick_name(), gramps("Nickname")),
             title_field: text_input(window, cx, name.get_title(), gramps("Title")),
             suffix: text_input(window, cx, name.get_suffix(), gramps("Suffix")),
+            name_before: ((name_kind, custom.clone()), name_date.read(cx).fields(cx)),
+            name_kind,
+            name_custom: text_input(window, cx, &custom, gramps("Type")),
+            name_date,
             given,
             names,
             more_names,
@@ -387,7 +403,7 @@ impl PersonEditor {
         cx.notify();
     }
 
-    /// Write a field, as typing would: `given`, `surname`, `prefix`, `call`, `nick`, `title`, `suffix`, `occupation` (the first one).
+    /// Write a field, as typing would: `given`, `surname`, `prefix`, `call`, `nick`, `title`, `suffix`, `name-kind` (a type of one's own), `occupation` (the first one).
     pub fn set_field(
         &mut self,
         field: &str,
@@ -398,6 +414,7 @@ impl PersonEditor {
         let state = match field {
             "given" => &self.given,
             "surname" => &self.surname,
+            "name-kind" => &self.name_custom,
             "prefix" => &self.prefix,
             "call" => &self.call,
             "nick" => &self.nick,
@@ -440,6 +457,17 @@ impl PersonEditor {
     pub fn keep_occupation(&mut self, row: usize, cx: &mut Context<Self>) {
         self.occupations[row].remove = false;
         cx.notify();
+    }
+
+    /// Choose the type of the person's own name among the offered ones, or the custom one (`None`).
+    pub fn set_name_kind(&mut self, kind: Option<i32>, cx: &mut Context<Self>) {
+        self.name_kind = kind;
+        cx.notify();
+    }
+
+    /// The date of the person's own name.
+    pub fn name_date(&self) -> &Entity<DateInput> {
+        &self.name_date
     }
 
     /// Write an alternate name, as typing would.
@@ -606,6 +634,14 @@ impl PersonEditor {
             surname.set_surname(value(&self.surname, cx));
             surname.set_prefix(value(&self.prefix, cx));
         });
+        let kind = (self.name_kind, value(&self.name_custom, cx));
+        if kind != self.name_before.0 {
+            write_kind(name, kind.0, &kind.1);
+        }
+        let date = self.name_date.read(cx);
+        if date.fields(cx) != self.name_before.1 {
+            name.date = date.date(cx);
+        }
         person.alternate_names = self
             .names
             .iter()
@@ -615,11 +651,7 @@ impl PersonEditor {
                 if given.trim().is_empty() && surname.trim().is_empty() {
                     return None;
                 }
-                let mut name = row.base.clone().unwrap_or_else(|| {
-                    let mut name = edit::no_name();
-                    name.set_type(NameType::from_value(NameType::AKA));
-                    name
-                });
+                let mut name = row.base.clone().unwrap_or_else(edit::other_name);
                 name.set_first_name(given);
                 if primary_surname(&name).get_surname() != surname {
                     set_primary_surname(&mut name, |s| s.set_surname(surname));

@@ -28,9 +28,6 @@ msgstr "+ Document"
 msgid "+ Event"
 msgstr "+ Événement"
 
-msgid "+ Name"
-msgstr "+ Nom"
-
 msgid "+ Note"
 msgstr "+ Note"
 
@@ -6590,8 +6587,23 @@ msgstr "particule"
 msgid "Hide the other names"
 msgstr "Masquer les autres noms"
 
-msgid "+ Nickname, other name, title, particle"
-msgstr "+ Surnom, autre nom, titre, particule"
+msgid "+ Nickname, other name, title, particle, date"
+msgstr "+ Surnom, autre nom, titre, particule, date"
+
+msgid "Type of name"
+msgstr "Type de nom"
+
+msgid "Date of the name"
+msgstr "Date du nom"
+
+msgid "See the other name"
+msgstr "Voir l'autre nom"
+
+msgid "See the %s other names"
+msgstr "Voir les %s autres noms"
+
+msgid "Show fewer names"
+msgstr "Voir moins de noms"
 
 msgid "Given names"
 msgstr "Prénoms"
