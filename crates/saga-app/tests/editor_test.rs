@@ -181,6 +181,29 @@ async fn a_click_that_leaves_a_link_is_not_lost(cx: &mut TestAppContext) {
     cx.run_until_parked();
     assert_eq!(sources(&cx), 2);
 
+    // The link typed is the one of the clipboard: it is one source, not two.
+    type_link(&mut cx);
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string(format!("{LINK}\n")));
+    editor.update_in(&mut cx, |e, window, cx| e.paste_source(BIRTH, window, cx));
+    cx.run_until_parked();
+    assert_eq!(sources(&cx), 1);
+
+    // A text that is not a link goes in the field, which stays in sight beside the link kept.
+    type_link(&mut cx);
+    cx.write_to_clipboard(gpui::ClipboardItem::new_string(
+        "Parish register".to_owned(),
+    ));
+    editor.update_in(&mut cx, |e, window, cx| e.paste_source(BIRTH, window, cx));
+    cx.run_until_parked();
+    assert_eq!(sources(&cx), 1);
+    editor.read_with(&cx, |e, cx| {
+        assert_eq!(e.blocks[BIRTH].source.read(cx).value(), "Parish register");
+    });
+    assert!(
+        cx.debug_bounds("person-birth-paste").is_some(),
+        "the field is shown"
+    );
+
     // A second button pressed before the release does not leave the link in the field.
     type_link(&mut cx);
     for button in [gpui::MouseButton::Left, gpui::MouseButton::Right] {

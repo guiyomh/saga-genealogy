@@ -201,6 +201,12 @@ pub trait EventPage:
         let key = self.blocks()[block].key.clone();
         // A link typed before is kept: a quick click comes before the field says it is left.
         self.take_link(&key, window, cx);
+        let same = |new: &NewSourceRow| matches!(&new.source, NewSource::Link { url, .. } if url == text.trim());
+        if self.blocks()[block].new_sources.iter().any(same) {
+            return;
+        }
+        // What is not a link stays in the field, which has to be seen.
+        self.blocks_mut()[block].more_source = true;
         self.set_block_field(block, "source", text.trim(), window, cx);
         self.take_link(&key, window, cx);
     }
