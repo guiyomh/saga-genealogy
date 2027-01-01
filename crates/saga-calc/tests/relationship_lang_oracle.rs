@@ -193,6 +193,11 @@ fn check(id: &str) {
         assert_eq!(indexes.len(), got.len(), "{id} {section}");
         for (i, (index, got)) in indexes.iter().zip(got).enumerate() {
             let want = &table[index.as_u64().unwrap() as usize];
+            if id == "relcalc_nl" && section == "plural" && *want == json!(["raise", "NameError"]) {
+                // Gramps fails here; Saga has words (`rel_nl.rs`).
+                assert!(got.is_string(), "{section} #{i}: {got}");
+                continue;
+            }
             if *want != got {
                 failures.push(format!("{section} #{i}: gramps {want}, saga {got}"));
             }

@@ -384,6 +384,7 @@ impl Workspace {
         self.exchange
             .update(cx, |panel, cx| panel.set_title(&title, window, cx));
         self.refresh_exchange(cx);
+        self.refresh_preferences(window, cx);
         cx.defer(menus::set_menus);
         cx.notify();
     }
@@ -504,6 +505,12 @@ impl Workspace {
         self.show_image_batch(cx);
         self.show_web_batch(cx);
         crate::settings::clear_name_formats();
+        if let Some(view) = &self.preferences {
+            view.update(cx, |view, cx| {
+                view.tree = None;
+                cx.notify();
+            });
+        }
         self.search
             .update(cx, |panel, cx| panel.set_index(None, cx));
         self.section = Section::Person;

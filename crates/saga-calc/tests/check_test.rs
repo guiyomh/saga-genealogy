@@ -1,8 +1,9 @@
 //! Saga's own tests of the check tool (`saga_calc::tool::check`); Gramps' are in `check_oracle.rs`.
 
-use saga_calc::tool::check::{Checked, Problem, repair, verify};
+use saga_calc::tool::check::{Checked, Problem, check, repair, verify};
 use saga_db::file::FileEnv;
 use saga_db::{DbError, DbGeneric};
+use saga_model::media::Media;
 use saga_model::note::Note;
 use saga_model::person::Person;
 
@@ -95,4 +96,80 @@ fn every_missing_family_of_a_person_goes_at_once() {
         db.close().unwrap();
         std::fs::remove_dir_all(&dir).unwrap();
     }
+}
+
+/// The command line said that no error was found.
+#[test]
+fn the_command_line_tells_that_it_removed_a_link_to_missing_parents() {
+    let mut db = DbGeneric::new();
+    let mut person = Person {
+        parent_family_list: vec!["A".to_owned()],
+        ..Person::default()
+    };
+    person.primary_name.first_name = "Jeanne".to_owned();
+    db.with_txn("add", |db, trans| db.add_person(&mut person, trans, true))
+        .unwrap();
+    let env = FileEnv::from_vars(std::env::vars().collect());
+    let printed = check(&mut db, env).unwrap().unwrap();
+    assert_eq!(
+        printed,
+        "1 broken child/family link was fixed\n\t, Jeanne was removed from the family of Unknown\n"
+    );
+}
+
+/// The checksum of a media tells its file from another one: a file that is not found keeps it, the one of a file that changed is announced, and the one that was never written is filled in.
+#[test]
+fn the_checksum_of_a_media_is_not_lost_and_its_change_is_told() {
+    let dir = std::env::temp_dir().join(format!("saga-check-sum-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    for name in ["same", "changed", "never"] {
+        std::fs::write(dir.join(name), "abc").unwrap();
+    }
+    let path = dir.join("tree.saga");
+    let _ = std::fs::remove_file(&path);
+    let mut db = DbGeneric::create(&path, "Media").unwrap();
+    let (right, old) = ("900150983cd24fb0d6963f7d28e17f72", "old");
+    db.with_txn("add", |db, trans| {
+        for (name, checksum) in [
+            ("same", right),
+            ("changed", old),
+            ("never", ""),
+            ("gone", old),
+            ("https://example.org/a.jpg", old),
+        ] {
+            let web = name.starts_with("https");
+            let file = dir.join(name).to_string_lossy().into_owned();
+            let mut media = Media {
+                path: if web { name.to_owned() } else { file },
+                desc: name.to_owned(),
+                checksum: checksum.to_owned(),
+                ..Media::default()
+            };
+            db.add_media(&mut media, trans, true)?;
+        }
+        Ok::<_, DbError>(())
+    })
+    .unwrap();
+
+    let env = FileEnv::from_vars(std::env::vars().collect());
+    let problems = |checked: Checked| -> Vec<(Problem, String)> {
+        let findings = checked.findings.into_iter();
+        findings.map(|f| (f.problem, f.name)).collect()
+    };
+    let all = [
+        (Problem::FileMissing, "gone".to_owned()),
+        (Problem::FileChanged, "changed".to_owned()),
+    ];
+    // A verification does not read the files, which can be long.
+    assert_eq!(problems(verify(&mut db, env.clone()).unwrap()), all[..1]);
+    let repaired = repair(&mut db, env.clone()).unwrap().unwrap();
+    assert_eq!(problems(repaired), all);
+    for media in db.iter_objects::<Media>().map(Result::unwrap) {
+        let kept = ["gone", "https://example.org/a.jpg"].contains(&media.desc.as_str());
+        let expected = if kept { old } else { right };
+        assert_eq!(media.checksum, expected, "{}", media.desc);
+    }
+    assert_eq!(problems(verify(&mut db, env).unwrap()), all[..1]);
+    db.close().unwrap();
+    std::fs::remove_dir_all(&dir).unwrap();
 }

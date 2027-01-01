@@ -4,7 +4,7 @@
 
 Les Préférences s'ouvrent avec ⌘, sur Mac et Ctrl+, sur Linux.
 
-Elles tiennent en huit pages : **Général** (langue, mises à jour, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, suivi des actes, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche**, **Archives départementales** et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
+Elles tiennent en neuf pages : **Général** (langue, mises à jour, sauvegardes), **Affichage** (écriture des noms, des dates et des lieux, symboles, couleurs), **Saisie** (ce que Saga propose pour une nouvelle date, un enfant, une union), **Cet arbre** (souche, dossier des images, suivi des actes, chercheur, format des identifiants), **Lecture des actes**, **Sites de recherche**, **Archives départementales**, **Assistant IA** (relier [un assistant](assistant-ia.md) à votre arbre) et **Avancé** (limites de calcul, textes de remplacement, avertissements, import). Chaque changement est enregistré tout de suite.
 
 ## Sauvegarder votre arbre
 
@@ -74,7 +74,7 @@ Votre arbre reste sur votre ordinateur. Saga ne va sur Internet que pour :
 
 **Chercher sur d'autres sites…** ouvre votre navigateur : le site choisi reçoit alors le nom, le lieu et les années affichés dans la fenêtre, et rien avant que vous cliquiez sur **Ouvrir**.
 
-Si vous reliez vous-même un [assistant IA](assistant-ia.md) à votre arbre, ce qu'il lit, images comprises, est envoyé à l'entreprise qui le fait fonctionner.
+Si vous reliez vous-même un [assistant IA](assistant-ia.md) à votre arbre, ce qu'il lit, images comprises, est envoyé à l'entreprise qui le fait fonctionner, sauf avec un modèle installé sur votre ordinateur.
 
 ## Un problème, une idée ?
 

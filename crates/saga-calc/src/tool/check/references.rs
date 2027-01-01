@@ -118,13 +118,9 @@ impl CheckIntegrity<'_> {
             repositories.map(|link| &mut link.r#ref).collect()
         })?;
 
-        // Gramps also adds the explanation when a birth or a death only had its type corrected.
-        let corrected = &self.corrected;
-        let explained = corrected.birth_types + corrected.death_types > 0
-            || corrected
-                .missing
-                .values()
-                .any(|missing| !missing.is_empty());
+        // Gramps also adds the explanation when a birth or a death only had its type corrected: no record names it then.
+        let mut missing = self.corrected.missing.values();
+        let explained = missing.any(|missing| !missing.is_empty());
         if explained {
             self.db.add(&mut self.explanation, &mut self.trans, true)?;
         }

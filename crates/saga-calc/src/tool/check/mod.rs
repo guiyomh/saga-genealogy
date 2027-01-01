@@ -68,6 +68,7 @@ pub enum Verification {
     PlaceNames,
     ControlCharacters,
     MissingFiles,
+    ChangedFiles,
 }
 
 /// What is wrong with a record. A family is named by its people and its ID.
@@ -112,6 +113,8 @@ pub enum Problem {
     ControlCharacters,
     /// The file of the media is not there. Nothing is changed.
     FileMissing,
+    /// The file of the media is no longer the one whose checksum the record has.
+    FileChanged,
 }
 
 impl Problem {
@@ -139,6 +142,7 @@ impl Problem {
             Problem::PlaceNames => Verification::PlaceNames,
             Problem::ControlCharacters => Verification::ControlCharacters,
             Problem::FileMissing => Verification::MissingFiles,
+            Problem::FileChanged => Verification::ChangedFiles,
         }
     }
 }
@@ -326,10 +330,7 @@ impl<'a> CheckIntegrity<'a> {
         }
         self.correct_same_ids()?;
         self.make_missing_records()?;
-        if !self.verifying {
-            // No record is wrong for a checksum: nothing to tell.
-            self.update_checksums()?;
-        }
+        self.update_checksums()?;
         self.remove_dead_note_links()?;
         self.count_bad_backlinks()?;
         self.correct_event_roles()

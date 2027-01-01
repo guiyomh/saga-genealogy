@@ -814,6 +814,8 @@ impl Workspace {
             self.collaboration.first = true;
             self.watch_tree();
             self.show_collaboration(None, window, cx);
+            // The Preferences say that the tree is elsewhere.
+            self.refresh_preferences(window, cx);
         }
     }
 

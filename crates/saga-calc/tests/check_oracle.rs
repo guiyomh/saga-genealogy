@@ -90,8 +90,24 @@ fn check_repairs_the_broken_tree_as_gramps() {
     let printed = run(&mut db);
     // Saga's words for "Gramps ID" (`port/notes.md`, M9).
     let expected = tree["printed"].as_str().unwrap();
-    assert_eq!(printed, expected.replace("Gramps ID", "ID"));
-    let after = &tree["after"];
+    // Gramps does not tell the links to parents' families that do not exist: one of Erin, one of Fay (`docs/specs/reparer.md`).
+    let erin = "\tWhite, Erin was removed from the family of Unknown\n";
+    let fay = "\tGreen, Fay was removed from the family of Smith, Adam and Smith, Eve\n";
+    let fay_unknown = "\tGreen, Fay was removed from the family of Unknown\n";
+    let expected = expected
+        .replace("Gramps ID", "ID")
+        .replacen("9 broken child", "11 broken child", 1)
+        .replacen(erin, &erin.repeat(2), 1)
+        .replacen(fay, &format!("{fay}{fay_unknown}"), 1);
+    assert_eq!(printed, expected);
+    let mut after = tree["after"].clone();
+    // Gramps erases the checksum of a file it cannot read, one on the web included; Saga keeps it.
+    for item in tree["initial"].as_array().unwrap() {
+        if item[0] == "Media" {
+            let media = &mut after["tables"]["Media"][item[1]["handle"].as_str().unwrap()];
+            media["checksum"] = item[1]["checksum"].clone();
+        }
+    }
     compare_tables(
         &saga_db::dump::dump(&db)["tables"],
         &after["tables"],

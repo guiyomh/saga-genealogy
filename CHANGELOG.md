@@ -17,11 +17,16 @@ What changes for you from one version to the next, the latest first. The files t
 - **In French, "utérin" and "consanguin" are no longer swapped**: a half brother is "consanguin" through the father, "utérin" through the mother.
 - **Repairing the tree can be undone**, like everything else. Saga offered to undo it, and nothing changed.
 - **Repair the tree removes all the links to missing parents at once.** When the record of a person named several families of parents that are not in the tree, some were left, and the tree had to be repaired a second time.
+- **Repair the tree takes care of your media files.** A file that was not found lost the fingerprint that tells it from another: it keeps it. A file changed since it was added is now announced once the repair is done. And correcting the type of a birth or a death no longer adds a useless note.
+- **On the command line, the repair also counts the links to missing parents that it removed.** It could answer that there was no error when it had corrected some.
+- **A very long line without any date no longer stops Saga**, even over several hundred generations.
+- **In Dutch, cousins of different generations have their plural**, instead of an error.
 - **When several people edit a tree, your sheet is saved** even if someone has just deleted an occupation or another event from it. An error message refused all you had typed.
 - **Find inconsistencies reports too many children**, by the two limits of the tool, which had no effect.
 - **A GeneWeb file comes in whole.** The import lost or misread part of the file: deaths without a date, so that someone dead could pass for living, separations, engagements, the second adoptive parent, the godmother, images, the birthplace of a child born elsewhere, and the events of the recent versions, with their witnesses. An older file with accents was refused. The report now says what was not understood, and a file that is empty or of another kind is refused. Trees already imported do not change: import the file again into a new tree to benefit from it.
 - **The search finds a nickname, the first name used and every particle.** They had to be looked for with the rule **Name contains**. The list of the people finds "de la tour" too, no longer only "tour".
 - **Sounds like compares each word of a name.** "jan" now also finds Jean Paul and Marie-Jeanne, and "oevrard" finds Œuvrard.
+- **The Preferences explain how to connect an AI assistant to your tree.** A new page, **AI assistant**, gives the steps for Claude, Antigravity, OpenAI (Codex) and LM Studio, which runs the model on your computer. The text to copy already holds the location of your tree, and you choose whether the assistant only reads or also proposes changes.
 - **The name stays in sight on a sheet.** When you scroll down the sheet of a person, a bar at the top keeps their name, their Sosa number, their generation, the state of their records, their sex, their ID and their tags.
 - **One click is enough after a link.** On the sheet you edit, with a link just typed in the **Source** field of an event, the click on **+ Image**, **Paste a link** or **+ Witness** kept the link but did nothing else: you had to click again.
 
