@@ -423,16 +423,10 @@ impl WebSearch {
                 .replace("%(to)s", to),
         }
         .replace("%(place)s", &place);
-        let Link { url, sent } = registers.link(query);
-        let filled = !sent.is_empty();
+        let link = registers.link(query);
+        let filled = !link.sent.is_empty();
         let text = if filled {
-            receives(
-                &Link {
-                    url: url.clone(),
-                    sent,
-                },
-                query,
-            )
+            receives(&link, query)
         } else {
             tr("The page of the registers. Nothing is sent: choose %s there.").replace("%s", &place)
         };
@@ -452,7 +446,7 @@ impl WebSearch {
                 format!("{} ↗", tr("Open")),
                 true,
             )
-            .on_click(cx.listener(move |this, _, _, cx| this.open(&url, &archives, cx)))
+            .on_click(cx.listener(move |this, _, _, cx| this.open(&link.url, &archives, cx)))
             .into_any_element(),
         );
         let line = Self::line(
