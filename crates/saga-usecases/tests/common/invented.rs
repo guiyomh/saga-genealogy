@@ -1,6 +1,6 @@
 //! The people that the examples of `docs/specs/examples/` invent, written in a tree, and what the tree says of someone, in the same words.
 //!
-//! A person is a table: `name` ("Martin, Jean"), `sex` ("man" without it), their dated facts ("12 March 1850, Laon", either part alone, ", Laon" for a place alone), `note`, `source`, the sources of a fact (`birth_source`, `death_source`…), `occupation_note`, `occupation_private` (on each occupation), `parents` ("Martin, Paul + Durand, Rose"), `spouse`, `marriage` and `children`. The relatives of one name are one record; "(bis)" after a name is another record of that name.
+//! A person is a table: `name` ("Martin, Jean"), `sex` ("man" without it), their `prefix` ("de La"), `nickname`, `call` (the first name used), `other_name`, `id` (its number on the screens), their dated facts ("12 March 1850, Laon", either part alone, ", Laon" for a place alone), `note`, `source`, the sources of a fact (`birth_source`, `death_source`…), `occupation_note`, `occupation_called` (its description), `occupation_private` (on each occupation), `parents` ("Martin, Paul + Durand, Rose"), `spouse`, `marriage` and `children`. The relatives of one name are one record; "(bis)" after a name is another record of that name.
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -302,6 +302,13 @@ impl Invented {
             known.note_list = person.note_list;
             known.citation_list = person.citation_list;
             known.media_list = person.media_list;
+            known.primary_name.nick = texts(about, "nickname").concat();
+            known.primary_name.call = texts(about, "call").concat();
+            known.primary_name.surname_list[0].prefix = texts(about, "prefix").concat();
+            known.alternate_names = person.alternate_names;
+            if let [id] = texts(about, "id")[..] {
+                known.saga_id = Some(id.to_owned());
+            }
             let gender = known.gender;
             for couple in texts(about, "parents") {
                 self.child(couple, who);
@@ -346,11 +353,17 @@ impl Invented {
         for key in about.keys() {
             let known = [
                 "name",
+                "prefix",
+                "nickname",
+                "call",
+                "other_name",
+                "id",
                 "sex",
                 "private",
                 "note",
                 "source",
                 "occupation_note",
+                "occupation_called",
                 "occupation_private",
                 "birth_private",
                 "media",
@@ -367,6 +380,7 @@ impl Invented {
             );
         }
         person.private = about.contains_key("private");
+        person.alternate_names = texts(about, "other_name").into_iter().map(name).collect();
         for (key, r#type) in FACTS {
             for fact in texts(about, key) {
                 let sources = texts(about, &format!("{key}_source"));
@@ -377,6 +391,12 @@ impl Invented {
                     notes = texts.into_iter().map(|text| self.note(text)).collect();
                 }
                 let reference = self.event(r#type, fact, &sources, notes, private);
+                if let [called] = texts(about, &format!("{key}_called"))[..] {
+                    let handle = reference.r#ref.clone().expect("a handle");
+                    let mut event = self.db.get_event_from_handle(&handle).unwrap();
+                    event.description = called.to_owned();
+                    self.add(event);
+                }
                 let index = i64::try_from(person.event_ref_list.len()).unwrap();
                 person.event_ref_list.push(reference);
                 match r#type {

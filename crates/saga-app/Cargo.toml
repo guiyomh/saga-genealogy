@@ -62,6 +62,8 @@ gpui = { version = "=0.3.0", features = ["test-support"] }
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
 # Gramps' example trees, imported once for all the tests of a program.
 saga-xml = { path = "../saga-xml", features = ["test-example"] }
+# The examples of `docs/specs/examples/`.
+toml = "1"
 
 # The macOS platform must be created on the main thread, which libtest's threads are not: this test has its own `main`.
 [[test]]
