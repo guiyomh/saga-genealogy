@@ -301,30 +301,13 @@ impl Workspace {
         &self,
         cx: &mut Context<Self>,
     ) -> Option<(Option<usize>, AnyElement)> {
-        use crate::ui::form::{button, chip, label};
-        use saga_model::sagatype::SagaType;
+        use crate::ui::form::{button, label};
         let form = self.name_form.as_ref()?;
-        let mut kinds = div().flex().flex_wrap().items_center().gap_2();
-        for code in crate::person::name_form::TYPES {
-            kinds = kinds.child(
-                chip(
-                    format!("name-kind-{code}"),
-                    saga_model::nametype::NameType::from_value(code).to_string(),
-                    form.kind == Some(code),
-                )
-                .debug_selector(move || format!("name-kind-{code}"))
-                .on_click(
-                    cx.listener(move |this, _, _, cx| this.set_name_form_kind(Some(code), cx)),
-                ),
-            );
-        }
-        kinds = kinds.child(
-            chip("name-kind-custom", tr("Other"), form.kind.is_none())
-                .on_click(cx.listener(|this, _, _, cx| this.set_name_form_kind(None, cx))),
-        );
-        if form.kind.is_none() {
-            kinds = kinds.child(div().w(px(200.)).child(Input::new(&form.custom)));
-        }
+        let choose = |kind: Option<i32>| -> Navigate {
+            Box::new(cx.listener(move |this, _, _, cx| this.set_name_form_kind(kind, cx)))
+        };
+        let kinds =
+            crate::person::name_form::render_kinds("name-kind", form.kind, &form.custom, &choose);
         let field = |title: String, state: &Entity<InputState>| {
             div()
                 .flex_1()
@@ -877,6 +860,7 @@ impl Workspace {
         let Some(form) = &self.name_form else {
             return;
         };
+        let added = form.index.is_none();
         let Some(mut person) = self.selected_person() else {
             return;
         };
@@ -898,6 +882,8 @@ impl Workspace {
         // A refusal is shown by `saved`, and the form stays open.
         if self.saved(result, window, cx) {
             self.name_form = None;
+            // A name just added is in sight.
+            self.sheet_names_open |= added;
             if let Some(handle) = person.handle.clone() {
                 self.show(&handle, cx);
             }

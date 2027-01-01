@@ -226,6 +226,59 @@ async fn a_click_that_leaves_a_link_is_not_lost(cx: &mut TestAppContext) {
     assert_eq!(sources(&cx), 1);
 }
 
+/// The page "Edit" sets the type and the date of the person's own name; a page saved without touching them leaves the name as it was.
+#[gpui::test]
+async fn the_type_and_date_of_the_main_name(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, home) = open(cx, "editor-main-name").await;
+    let name = |cx: &VisualTestContext| {
+        workspace.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            db.get_person_from_handle(&home).unwrap().primary_name
+        })
+    };
+    let before = name(&cx);
+    for (kind, custom, date, year) in [
+        (None, None, None, before.date.get_year()),
+        (Some(3), None, Some("about 1870"), 1870),
+        (None, Some("Stage name"), None, 1870),
+        (None, None, Some(""), 0),
+    ] {
+        workspace.update_in(&mut cx, |ws, window, cx| {
+            ws.edit_person(Some(home.clone()), window, cx)
+        });
+        let editor = person_editor(&workspace, &cx);
+        let held = name(&cx);
+        editor.update_in(&mut cx, |e, window, cx| {
+            if let Some(kind) = kind {
+                e.set_name_kind(Some(kind), cx);
+            }
+            if let Some(custom) = custom {
+                e.set_name_kind(None, cx);
+                e.set_field("name-kind", custom, window, cx);
+            }
+            if let Some(date) = date {
+                let field = e.name_date().clone();
+                field.update(cx, |field, cx| field.set_text(date, window, cx));
+            }
+        });
+        editor.update(&mut cx, |_, cx| {
+            cx.emit(EditorEvent::Save { another: false })
+        });
+        cx.run_until_parked();
+        let after = name(&cx);
+        assert_eq!(after.date.get_year(), year);
+        match (kind, custom) {
+            (Some(kind), _) => assert_eq!(after.get_type().value(), kind),
+            (_, Some(custom)) => assert_eq!(after.get_type().to_string(), custom),
+            _ => assert_eq!(after.get_type(), held.get_type()),
+        }
+        if date.is_none() {
+            assert_eq!(after.date, held.date);
+        }
+        assert_eq!(after.get_first_name(), before.get_first_name());
+    }
+}
+
 /// A new burial of the home person, with a date, a place and a citation: one transaction, the reference on the person, Undo names it; an edited event keeps its reference; a closed editor is kept as a draft and Cancel forgets it.
 #[gpui::test]
 async fn new_event_with_citation(cx: &mut TestAppContext) {

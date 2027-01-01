@@ -12,7 +12,7 @@ use crate::person::sheet::components::identity::{
 use crate::person::sheet::components::life::render_life;
 use crate::person::sheet::components::media::{MediaNav, render_media};
 use crate::person::sheet::components::menus::render_actions;
-use crate::person::sheet::components::names::{render_associations, render_names, render_notes};
+use crate::person::sheet::components::names::{render_associations, render_notes};
 use crate::person::sheet::components::pinned::{render_pinned, watch_name};
 use crate::person::sheet::components::places::render_places;
 use crate::person::sheet::components::todo::render_todo;
@@ -37,7 +37,7 @@ pub fn render(
     let actions = render_actions(sheet, &mut frame, edit).into_any_element();
     let link_in_tree = (frame.in_tree)();
     let SheetFrame {
-        name_form,
+        names,
         tags,
         association_form,
         map,
@@ -66,6 +66,7 @@ pub fn render(
                 .child(div().flex_1().min_w_0().child(render_identity(
                     sheet,
                     tags,
+                    (names, edit),
                     watch_name(scroll, pinned),
                 ))),
         )
@@ -113,7 +114,6 @@ pub fn render(
                 .children(render_places(sheet, map, wide))
                 .children(render_media(sheet, media, edit))
                 .child(render_home_link(sheet, nav, link_in_tree))
-                .child(render_names(sheet, edit, name_form))
                 .children(
                     render_associations(sheet, nav, edit, association_form).map(|part| {
                         let drawn = associations.clone();

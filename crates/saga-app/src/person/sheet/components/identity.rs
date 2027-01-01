@@ -1,13 +1,14 @@
-//! The head of the sheet: the portrait, the names, the chips, the light of the records, the tags; and the attributes.
+//! The head of the sheet: the portrait, the names, the chips, the light of the records, the tags, the other names; and the attributes.
 
 use gpui::{
     AnyElement, ExternalPaths, FontWeight, ObjectFit, Role, Stateful, div, img, prelude::*, px, rgb,
 };
 
 use crate::i18n::{gramps, tr};
-use crate::person::sheet::components::actions::SheetEdit;
+use crate::person::sheet::components::actions::{NamesFrame, SheetEdit};
 use crate::person::sheet::components::layout::part;
 use crate::person::sheet::components::media::MediaNav;
+use crate::person::sheet::components::names::{add_name, render_other_names};
 use crate::person::sheet::components::sources::sourcing_color;
 use crate::person::sheet::model::{PersonSheet, Sourcing};
 use crate::ui::picture::icon;
@@ -24,11 +25,12 @@ pub(crate) fn surname_line(sheet: &PersonSheet) -> String {
         .join(" ")
 }
 
-/// Who the person is: their names, the surname in capitals on its line, their chips, their birth, their death and their occupations.
+/// Who the person is: their names, the surname in capitals on its line, their chips, their tags, their other names, their birth, their death and their occupations.
 /// `watch` is laid over the names (`pinned::watch_name`).
 pub(crate) fn render_identity(
     sheet: &PersonSheet,
     tags: TagMarks,
+    (names, edit): (NamesFrame, Option<&SheetEdit>),
     watch: impl IntoElement,
 ) -> impl IntoElement {
     let name = |id: &'static str, text: String| {
@@ -51,6 +53,7 @@ pub(crate) fn render_identity(
             .child(div().mt(px(3.)).child(icon(name, 16., theme::ACCENT)))
             .child(div().flex_1().min_w_0().child(selectable(id, text)))
     };
+    let add_name = add_name(edit, &names);
     let surname = surname_line(sheet);
     let nameless = sheet.given.is_empty() && surname.is_empty();
     div()
@@ -97,9 +100,10 @@ pub(crate) fn render_identity(
         })
         .child(div().my_1().child(render_badges(sheet, "sheet")))
         .when(
-            sheet.private || !sheet.tags.is_empty() || tags.add.is_some(),
-            |d| d.child(render_marks(sheet, tags)),
+            sheet.private || !sheet.tags.is_empty() || tags.add.is_some() || add_name.is_some(),
+            |d| d.child(render_marks(sheet, tags).children(add_name)),
         )
+        .children(render_other_names(sheet, edit, names))
         .children(
             sheet
                 .birth_text
@@ -302,7 +306,7 @@ pub(crate) fn render_badges(sheet: &PersonSheet, prefix: &'static str) -> Statef
 }
 
 /// The line of `marks` in the head of the sheet.
-fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> impl IntoElement {
+fn render_marks(sheet: &PersonSheet, tags: TagMarks) -> Stateful<gpui::Div> {
     div()
         .id("sheet-marks")
         .debug_selector(|| "sheet-marks".to_owned())

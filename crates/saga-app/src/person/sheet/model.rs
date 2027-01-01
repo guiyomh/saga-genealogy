@@ -8,6 +8,8 @@ use saga_model::baseobj::Handle;
 use saga_model::datebase::get_date;
 use saga_model::eventbase::EventBase;
 use saga_model::family::Family;
+use saga_model::name::Name;
+use saga_model::nametype::NameType;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
@@ -37,8 +39,11 @@ pub struct VitalLine {
 /// A name of the person.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct NameLine {
+    /// The type, without what the catalogue explains between brackets: "Nom marital".
     pub type_name: String,
     pub name: String,
+    /// Whether the head of the sheet gives the name a line: every alternate name; the primary name, which is already the title, only when it has a date, a source or a type of its own.
+    pub listed: bool,
     pub primary: bool,
     /// The name's date, as the date displayer writes it; empty without one.
     pub date: String,
@@ -235,6 +240,19 @@ fn children(db: &dyn ReadDb, family: &Family, except: Option<&str>) -> Vec<Perso
         .collect()
 }
 
+/// The type of a name, as its line shows it.
+fn name_type(name: &Name) -> String {
+    let text = name.get_type().to_string();
+    if name.get_type().value() != NameType::MARRIED {
+        return text;
+    }
+    // "Nom marital (nom de l'époux)": the explanation is for the form.
+    match text.split_once(" (") {
+        Some((short, _)) => short.to_owned(),
+        None => text,
+    }
+}
+
 /// What the person list shows of a person besides the name: the years and the light of the records. Computed for the visible rows only.
 pub fn list_extras(db: &dyn ReadDb, handle: &str) -> (String, Sourcing) {
     let Ok(person) = db.get_person_from_handle(handle) else {
@@ -385,11 +403,15 @@ impl PersonSheet {
         let names = std::iter::once((primary, true))
             .chain(person.get_alternate_names().iter().map(|n| (n, false)))
             .map(|(name, primary)| NameLine {
-                type_name: name.get_type().to_string(),
+                type_name: name_type(name),
                 name: display_name::displayer()
                     .display_name(Some(name))
                     .unwrap_or_default(),
                 primary,
+                listed: !primary
+                    || !name.date.is_empty()
+                    || !name.citation_list.is_empty()
+                    || crate::person::name_form::type_says_something(name),
                 date: if name.date.is_empty() {
                     String::new()
                 } else {

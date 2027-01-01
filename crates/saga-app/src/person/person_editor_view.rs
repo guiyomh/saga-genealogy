@@ -8,12 +8,14 @@ use gpui_component::input::Input;
 use saga_model::person::Person;
 
 use crate::i18n::{gramps, tr};
+use crate::person::name_form::render_kinds;
 use crate::person::person_editor::{BIRTH, DEATH, PersonEditor};
 use crate::records::form_page::FormPage;
 use crate::records::form_page::blocks::{render_block, render_note};
 use crate::records::form_page::parts::{
     NARROW, action, column, field, folded_title, hint, row, small_field, wrap,
 };
+use crate::ui::click::Navigate;
 use crate::ui::form::{chip, value};
 use crate::ui::text::title_of_size;
 
@@ -59,6 +61,15 @@ impl PersonEditor {
                     cx,
                     |this, window, cx| this.add_name(window, cx),
                 )));
+            let choose = |kind: Option<i32>| -> Navigate {
+                Box::new(cx.listener(move |this, _, _, cx| this.set_name_kind(kind, cx)))
+            };
+            let kinds = render_kinds(
+                "person-name-kind",
+                self.name_kind,
+                &self.name_custom,
+                &choose,
+            );
             names = names
                 .child(row(gramps("Nickname"), field(&self.nick, 420.)))
                 .child(row(tr("Other names"), others))
@@ -68,12 +79,14 @@ impl PersonEditor {
                         .child(field(&self.title_field, 130.))
                         .child(small_field(tr("particle"), &self.prefix, 90.))
                         .child(small_field(tr("suffix"), &self.suffix, 90.)),
-                ));
+                ))
+                .child(row(tr("Type of name"), kinds))
+                .child(row(tr("Date of the name"), self.name_date.clone()));
         }
         let more = if self.more_names {
             tr("Hide the other names")
         } else {
-            tr("+ Nickname, other name, title, particle")
+            tr("+ Nickname, other name, title, particle, date")
         };
         let fields = column()
             .flex_1()

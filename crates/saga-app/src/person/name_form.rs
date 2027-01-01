@@ -1,7 +1,7 @@
 //! The name form of the sheet (D1): a name of the person edited in place — its type, given name, surname and date — as Gramps' `EditName` (gramps/gui/editors/editname.py) edits them on its main page; a new name is added to the alternate names, as `NameEmbedList.add_button_clicked` (gramps/gui/editors/displaytabs/nameembedlist.py) does. The other fields of the name (prefix, call name, nickname, title, suffix, the other surnames, citations and notes) are kept as they are.
 
-use gpui::{App, AppContext, Context, Entity, Window};
-use gpui_component::input::InputState;
+use gpui::{App, AppContext, Context, Entity, Window, div, prelude::*, px};
+use gpui_component::input::{Input, InputState};
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
 use saga_model::person::Person;
@@ -9,10 +9,55 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 
 use crate::i18n::tr;
-use crate::ui::form::{text_input, value};
+use crate::ui::click::Navigate;
+use crate::ui::form::{chip, text_input, value};
 
 /// The types the form offers as choices; any other is typed as a custom one.
 pub const TYPES: [i32; 3] = [NameType::BIRTH, NameType::AKA, NameType::MARRIED];
+
+/// Whether the type of a person's own name is worth showing: it is a birth name unless said otherwise.
+pub(crate) fn type_says_something(name: &Name) -> bool {
+    ![NameType::BIRTH, NameType::UNKNOWN].contains(&name.get_type().value())
+}
+
+/// The type of a name as the chips show it: the one chosen among `TYPES`, or `None` and the text of any other.
+pub(crate) fn kind_of(name: &Name) -> (Option<i32>, String) {
+    let code = name.get_type().value();
+    if TYPES.contains(&code) {
+        (Some(code), String::new())
+    } else {
+        (None, name.get_type().to_string())
+    }
+}
+
+/// The chips of the types, then the field of a custom one; `prefix` names them ("name-kind-1").
+pub(crate) fn render_kinds(
+    prefix: &'static str,
+    kind: Option<i32>,
+    custom: &Entity<InputState>,
+    choose: &dyn Fn(Option<i32>) -> Navigate,
+) -> gpui::Div {
+    let offered = TYPES.map(|code| {
+        let text = NameType::from_value(code).to_string();
+        chip(format!("{prefix}-{code}"), text, kind == Some(code))
+            .debug_selector(move || format!("{prefix}-{code}"))
+            .on_click(choose(Some(code)))
+    });
+    div()
+        .flex()
+        .flex_wrap()
+        .items_center()
+        .gap_2()
+        .children(offered)
+        .child(
+            chip(format!("{prefix}-custom"), tr("Other"), kind.is_none())
+                .debug_selector(move || format!("{prefix}-custom"))
+                .on_click(choose(None)),
+        )
+        .when(kind.is_none(), |d| {
+            d.child(div().w(px(200.)).child(Input::new(custom)))
+        })
+}
 
 /// The open name form.
 pub struct NameForm {
@@ -46,7 +91,7 @@ fn primary_surname(name: &Name) -> String {
 }
 
 impl NameForm {
-    /// The form on the name at `index` of `person`, or on a new name (`Name()`, of Gramps' default type, the birth name).
+    /// The form on the name at `index` of `person`, or on a new one, an alias.
     pub fn new<T: 'static>(
         person: &Person,
         index: Option<usize>,
@@ -56,14 +101,8 @@ impl NameForm {
         let name = index
             .and_then(|i| name_at(person, i))
             .cloned()
-            .unwrap_or_else(saga_usecases::edit::no_name);
-        let code = name.get_type().value();
-        let kind = TYPES.contains(&code).then_some(code);
-        let custom = if kind.is_none() {
-            name.get_type().to_string()
-        } else {
-            String::new()
-        };
+            .unwrap_or_else(saga_usecases::edit::other_name);
+        let (kind, custom) = kind_of(&name);
         let date = AppContext::new(cx, |cx| {
             crate::ui::date_input::DateInput::new(&name.date, "name-date", window, cx)
         });
@@ -110,7 +149,7 @@ impl NameForm {
             }
             None => {
                 let mut names = person.get_alternate_names().clone();
-                names.push(self.name(&saga_usecases::edit::no_name(), cx));
+                names.push(self.name(&saga_usecases::edit::other_name(), cx));
                 person.set_alternate_names(names);
             }
         }

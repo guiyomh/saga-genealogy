@@ -652,7 +652,7 @@ async fn the_timeline_hides_the_family(cx: &mut TestAppContext) {
     assert!(shown(&mut cx).into_iter().all(|shown| shown));
 }
 
-/// The sheet's name form: "+ Name" adds an alternate name of the chosen type, with its date; editing it changes it; Delete removes it; editing the primary name keeps its other fields.
+/// The sheet's name form: "+ Other name" adds an alternate name, an alias unless another type is chosen, with its date; editing it changes it; Delete removes it; editing the primary name keeps its other fields.
 #[gpui::test]
 async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let (workspace, mut cx, _dir, home) = open_sized(
@@ -687,7 +687,6 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     assert!(cx.debug_bounds("name-form").is_some());
     assert!(cx.debug_bounds("name-form-delete").is_none());
     fill(&mut cx, "Lew", "Garnier", "1870");
-    click(&mut cx, "name-kind-1");
     click(&mut cx, "name-form-save");
     assert!(cx.debug_bounds("name-form").is_none());
     let names = person(&mut cx).get_alternate_names().clone();
@@ -728,6 +727,144 @@ async fn the_sheet_name_form(cx: &mut TestAppContext) {
     let primary = person(&mut cx).primary_name.clone();
     assert_eq!(primary.get_first_name(), "Lewis Anderson");
     assert_eq!(primary.get_call_name(), call);
+}
+
+/// `count` other names for a person, "Alias0 Somebody" and so on.
+fn give_names(db: &mut saga_db::generic::DbGeneric, person: &str, count: usize) {
+    use saga_model::surnamebase::SurnameBase;
+    let mut person = db.get_person_from_handle(person).unwrap();
+    let names = (0..count)
+        .map(|i| {
+            let mut name = saga_usecases::edit::no_name();
+            name.set_type(<saga_model::nametype::NameType as saga_model::SagaType>::from_value(1));
+            name.set_first_name(format!("Alias{i}"));
+            let mut surnames = name.get_surname_list().clone();
+            surnames[0].set_surname("Somebody");
+            name.set_surname_list(surnames);
+            name
+        })
+        .collect();
+    person.set_alternate_names(names);
+    person.primary_name.date = saga_date::date::Date::new();
+    person.primary_name.citation_list.clear();
+    saga_usecases::edit::save_person(db, &mut person).unwrap();
+}
+
+/// The other names are in the head of the sheet, between the tags and what follows; the name of the title is not repeated, and the part "Names" is gone.
+#[gpui::test]
+async fn the_other_names_are_under_the_tags(cx: &mut TestAppContext) {
+    let size = gpui::size(gpui::px(1440.), gpui::px(1400.));
+    let (_workspace, mut cx, _dir, _home) =
+        open_edited(cx, "overlay-other-names", Some(size), |db, home| {
+            give_names(db, home, 2)
+        })
+        .await;
+    cx.run_until_parked();
+    let bounds = |cx: &mut VisualTestContext, id: &'static str| cx.debug_bounds(id).expect(id);
+    let marks = bounds(&mut cx, "sheet-marks");
+    let add = bounds(&mut cx, "sheet-add-name");
+    assert!(marks.contains(&add.center()));
+    let (first, second) = (
+        bounds(&mut cx, "sheet-other-name-1"),
+        bounds(&mut cx, "sheet-other-name-2"),
+    );
+    assert!(first.top() >= marks.bottom() && second.top() >= first.bottom());
+    assert!(second.bottom() <= bounds(&mut cx, "sheet-parents").top());
+    assert!(cx.debug_bounds("sheet-other-name-0").is_none());
+    assert!(cx.debug_bounds("sheet-more-names").is_none());
+    assert!(cx.debug_bounds("sheet-names").is_none());
+
+    // The pencil opens the form in place of its line.
+    click(&mut cx, "sheet-edit-name-1");
+    assert!(cx.debug_bounds("sheet-other-name-1").is_none());
+    let form = bounds(&mut cx, "name-form");
+    assert!(form.top() >= marks.bottom());
+    assert!(form.bottom() <= bounds(&mut cx, "sheet-other-name-2").top());
+}
+
+/// Without another name, no line; the name of the title has its line when it has a date, a source or another type than the birth name.
+#[gpui::test]
+async fn the_name_of_the_title_has_a_line_only_for_what_it_adds(cx: &mut TestAppContext) {
+    let (workspace, mut cx, _dir, _home) =
+        open_edited(cx, "overlay-no-other-name", None, |db, home| {
+            give_names(db, home, 0)
+        })
+        .await;
+    cx.run_until_parked();
+    assert!(cx.debug_bounds("sheet-other-names").is_none());
+    assert!(cx.debug_bounds("sheet-add-name").is_some());
+
+    // The date and the type given to it, then whether it has a line.
+    for (date, kind, line) in [
+        ("1870", 2, true),
+        ("", 2, false),
+        ("", 3, true),
+        ("", -1, false),
+    ] {
+        workspace.update_in(&mut cx, |ws, window, cx| {
+            ws.open_name_form(Some(0), window, cx);
+            ws.set_name_form_kind(Some(kind), cx);
+            let field = ws.name_form().unwrap().date.clone();
+            field.update(cx, |field, cx| field.set_text(date, window, cx));
+            ws.save_name_form(false, window, cx);
+        });
+        cx.run_until_parked();
+        let shown = cx.debug_bounds("sheet-other-name-0").is_some();
+        assert_eq!(shown, line, "{date:?}, type {kind}");
+    }
+}
+
+/// Past three names, the others wait behind a link; a name just added is in sight, and another person's names are folded again.
+#[gpui::test]
+async fn many_other_names_are_folded(cx: &mut TestAppContext) {
+    const LINES: [&str; 6] = [
+        "sheet-other-name-1",
+        "sheet-other-name-2",
+        "sheet-other-name-3",
+        "sheet-other-name-4",
+        "sheet-other-name-5",
+        "sheet-other-name-6",
+    ];
+    let size = gpui::size(gpui::px(1440.), gpui::px(1400.));
+    let (workspace, mut cx, _dir, home) =
+        open_edited(cx, "overlay-many-names", Some(size), |db, home| {
+            give_names(db, home, 5)
+        })
+        .await;
+    cx.run_until_parked();
+    let shown = |cx: &mut VisualTestContext| {
+        LINES
+            .iter()
+            .filter(|id| cx.debug_bounds(id).is_some())
+            .count()
+    };
+    assert_eq!(shown(&mut cx), 3);
+    click(&mut cx, "sheet-more-names");
+    assert_eq!(shown(&mut cx), 5);
+    click(&mut cx, "sheet-more-names");
+    assert_eq!(shown(&mut cx), 3);
+
+    click(&mut cx, "sheet-add-name");
+    workspace.update_in(&mut cx, |ws, window, cx| {
+        let given = ws.name_form().unwrap().given.clone();
+        given.update(cx, |st, cx| st.set_value("New", window, cx));
+    });
+    click(&mut cx, "name-form-save");
+    assert_eq!(shown(&mut cx), 6);
+
+    let other = workspace.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        db.iter_people()
+            .map(|p| p.unwrap().handle.unwrap())
+            .find(|h| *h != home)
+            .unwrap()
+    });
+    workspace.update(&mut cx, |ws, cx| {
+        ws.select(&other, cx);
+        ws.select(&home, cx);
+    });
+    cx.run_until_parked();
+    assert_eq!(shown(&mut cx), 3);
 }
 
 /// A long marriage place wraps inside the parents' column of the sheet instead of running out of it.

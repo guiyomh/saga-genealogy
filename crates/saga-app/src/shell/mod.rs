@@ -49,7 +49,9 @@ use crate::media::thumbnails::Thumbnails;
 use crate::open_tree::{OpenTree, Opened};
 use crate::person::person_editor::PersonEditor;
 use crate::person::relationship_view::{RelationshipEvent, RelationshipView};
-use crate::person::sheet::components::actions::{FamilyEdit, HistoryFrame, SheetEdit, SheetFrame};
+use crate::person::sheet::components::actions::{
+    FamilyEdit, HistoryFrame, NamesFrame, SheetEdit, SheetFrame,
+};
 use crate::person::sheet::components::media::MediaNav;
 use crate::person::sheet::components::sources::{sourcing_color, sourcing_label};
 use crate::person::sheet::components::todo::TodoFrame;
@@ -187,6 +189,8 @@ pub struct Workspace {
     rail_menu_open: bool,
     /// Whether the life on the sheet shows the events of the close family.
     sheet_with_family: bool,
+    /// Whether the sheet shows all the other names of someone who has many.
+    pub(super) sheet_names_open: bool,
     /// Whether its panel "To do" is unfolded.
     sheet_todo_open: bool,
     /// Whether that panel shows the tasks that are done.
@@ -486,6 +490,7 @@ impl Workspace {
             sheet_more_open: false,
             rail_menu_open: false,
             sheet_with_family: true,
+            sheet_names_open: false,
             sheet_todo_open: crate::settings::sheet_todo_open(),
             sheet_tasks_done: false,
             sheet_with_history: crate::settings::sheet_with_history(),
