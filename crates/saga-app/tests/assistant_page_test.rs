@@ -209,7 +209,7 @@ fn copied(cx: &mut VisualTestContext) -> String {
 async fn the_page_copies_the_open_tree(cx: &mut TestAppContext) {
     let _language = in_language("en_US");
     let dir = TempDir::new("assistant-page");
-    let path = PathBuf::from(example_saga(&dir.file("example.saga")));
+    let path = example_saga(&dir.file("example.saga"));
     let (mut cx, page) = open_page(cx, Some(path.clone())).await;
     assert!(cx.debug_bounds("pref-assistant-nothing").is_none());
     let expected = |assistant: Assistant, write| {
@@ -238,8 +238,8 @@ async fn the_page_copies_the_open_tree(cx: &mut TestAppContext) {
 async fn the_page_follows_the_open_tree(cx: &mut TestAppContext) {
     let _language = in_language("en_US");
     let dir = TempDir::new("assistant-follows");
-    let first = PathBuf::from(example_saga(&dir.file("first.saga")));
-    let second = PathBuf::from(example_saga(&dir.file("second.saga")));
+    let first = example_saga(&dir.file("first.saga"));
+    let second = example_saga(&dir.file("second.saga"));
     let (mut cx, _) = open_page(cx, Some(first)).await;
     assert!(copied(&mut cx).contains("first.saga"));
     let workspace: Entity<Workspace> = cx.update(|_, cx| {
@@ -277,7 +277,7 @@ fn a_connected_assistant_is_removed_before_it_changes() {
 async fn nothing_to_copy_without_a_tree_or_its_program(cx: &mut TestAppContext) {
     let _language = in_language("en_US");
     let dir = TempDir::new("assistant-nothing");
-    let path = PathBuf::from(example_saga(&dir.file("example.saga")));
+    let path = example_saga(&dir.file("example.saga"));
     let (mut cx, page) = open_page(cx, Some(path)).await;
     let mut shows = |change: &dyn Fn(&mut Preferences)| {
         page.update(&mut cx, |page, cx| {

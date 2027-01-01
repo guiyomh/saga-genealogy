@@ -190,7 +190,7 @@ impl Assistant {
         }
     }
 
-    /// The command that disconnects the assistant: adding the server again changes nothing.
+    /// The command that disconnects the assistant: Claude Code keeps the old server when it is added again.
     fn remove(self) -> Option<&'static str> {
         match self {
             Assistant::ClaudeCode => Some("claude mcp remove --scope user saga"),
