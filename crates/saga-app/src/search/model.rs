@@ -2,7 +2,7 @@
 //!
 //! Gramps has no global search: its views each filter their own list, through the sidebar filter and the filter rules of gramps/gen/filters/. Saga's ⌘K search is an addition of the interface (`port/notes.md`, M7). The index is built once from the tree, on a background thread through a read-only connection, and again after each change: reading every event's JSON on each keystroke would take seconds on a tree of 100,000 people, and SQL's `LIKE '%…%'` uses no index.
 //!
-//! A query is words, all of which must match (and). A word matches when the object's text contains it, case and accents ignored; a word ending in `*` matches a word of the text that starts with it (`18*`: any year 18xx). A person's text holds their name, Gramps ID, and the type, year and place of their events, so `delorme lanvézec 18*` finds the Delormes with an event at Lanvézec in the 1800s. A query that is a Gramps ID also offers to go to that object. "Sounds like" matches the people's names by soundex (gramps/gen/soundex.py).
+//! A query is words, all of which must match (and). A word matches when the object's text contains it, case and accents ignored; a word ending in `*` matches a word of the text that starts with it (`18*`: any year 18xx). A person's text holds their names, with the nickname, the first name used and the particles, their Gramps ID, and the type, year and place of their events, so `delorme lanvézec 18*` finds the Delormes with an event at Lanvézec in the 1800s. A query that is a Gramps ID also offers to go to that object. "Sounds like" matches the people's names by soundex (gramps/gen/soundex.py), word by word; the particles are left out, so that "du" does not find every "de".
 
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -89,18 +89,52 @@ pub struct SearchIndex {
     pub built_in: Duration,
 }
 
-fn names_of(person: &saga_model::person::Person) -> Vec<String> {
-    let mut words = vec![person.primary_name.get_first_name().to_owned()];
-    for surname in saga_model::surnamebase::SurnameBase::get_surname_list(&person.primary_name) {
-        words.push(surname.get_surname().to_owned());
-    }
-    for name in &person.alternate_names {
-        words.push(name.get_first_name().to_owned());
-        for surname in saga_model::surnamebase::SurnameBase::get_surname_list(name) {
-            words.push(surname.get_surname().to_owned());
+/// What the names of a person hold: the words that "Sounds like" compares, and the particles, which are only searched as they are written.
+struct Names {
+    words: Vec<String>,
+    particles: Vec<String>,
+}
+
+fn names_of(person: &saga_model::person::Person) -> Names {
+    let (mut words, mut particles) = (Vec::new(), Vec::new());
+    for name in std::iter::once(&person.primary_name).chain(&person.alternate_names) {
+        words.extend([&name.first_name, &name.call, &name.nick, &name.famnick].map(String::clone));
+        for surname in &name.surname_list {
+            words.push(surname.surname.clone());
+            particles.extend([surname.prefix.clone(), surname.connector.clone()]);
         }
     }
-    words
+    words.retain(|w| !w.is_empty());
+    particles.retain(|p| !p.is_empty());
+    Names { words, particles }
+}
+
+/// Whether a character joins the parts of a name: "Marie-Anne", "O'Brien".
+fn joins(c: char) -> bool {
+    matches!(c, '-' | '\'' | '’')
+}
+
+/// The codes of a name: as a whole ("Le Goff" answers "legoff"), and of each of its words. The name is folded, as the words of a query are, so that "Œ" has the same code in both.
+fn sounds_of(name: &str) -> Vec<String> {
+    let name = fold(name);
+    let words = name.split(|c: char| c.is_whitespace() || joins(c));
+    let words = words.filter(|w| w.chars().any(char::is_alphabetic));
+    let mut codes: Vec<String> = std::iter::once(name.as_str())
+        .chain(words)
+        .map(soundex)
+        .collect();
+    codes.sort();
+    codes.dedup();
+    codes
+}
+
+/// The parts of a word of a query, each with its code; none when it is not a name, such as a year.
+fn parts_of(word: &str) -> Vec<(&str, String)> {
+    if !word.chars().all(|c| c.is_alphabetic() || joins(c)) {
+        return Vec::new();
+    }
+    let parts = word.split(joins).filter(|part| !part.is_empty());
+    parts.map(|part| (part, soundex(part))).collect()
 }
 
 impl SearchIndex {
@@ -219,8 +253,12 @@ impl SearchIndex {
                 own.push((info.line.clone(), info.text.clone()));
             }
             let id = person.get_saga_id().cloned().unwrap_or_default();
-            let words = names_of(&person);
-            let mut text = fold(&format!("{name} {} {id}", words.join(" ")));
+            let Names { words, particles } = names_of(&person);
+            let mut text = fold(&format!(
+                "{name} {} {} {id}",
+                words.join(" "),
+                particles.join(" ")
+            ));
             for (_, t) in &own {
                 text.push(' ');
                 text.push_str(t);
@@ -234,11 +272,7 @@ impl SearchIndex {
                 detail,
                 text,
                 events: own,
-                soundex: words
-                    .iter()
-                    .filter(|w| !w.is_empty())
-                    .map(|w| soundex(w))
-                    .collect(),
+                soundex: words.iter().flat_map(|w| sounds_of(w)).collect(),
             });
         }
 
@@ -421,9 +455,9 @@ impl SearchIndex {
         if words.len() == 1 {
             results.id = self.by_id.get(&words[0].to_uppercase()).copied();
         }
-        let codes: Vec<Option<String>> = words
+        let parts: Vec<Vec<(&str, String)>> = words
             .iter()
-            .map(|w| (sounds_like && w.chars().all(char::is_alphabetic)).then(|| soundex(w)))
+            .map(|w| if sounds_like { parts_of(w) } else { Vec::new() })
             .collect();
         let mut groups: Vec<Group> = Vec::new();
         for (i, entry) in self.entries.iter().enumerate() {
@@ -439,9 +473,13 @@ impl SearchIndex {
                     continue;
                 }
             }
-            let all = words.iter().zip(&codes).all(|(word, code)| {
+            let all = words.iter().zip(&parts).all(|(word, parts)| {
                 matches_word(&entry.text, word)
-                    || code.as_ref().is_some_and(|c| entry.soundex.contains(c))
+                    || entry.kind == Kind::Person
+                        && !parts.is_empty()
+                        && parts.iter().all(|(part, code)| {
+                            entry.soundex.contains(code) || matches_word(&entry.text, part)
+                        })
             });
             if !all {
                 continue;

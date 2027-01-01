@@ -5,7 +5,7 @@
 //! The file carries Saga's format version in its metadata (`saga_format_version`), checked at opening as `DbGeneric.load` checks Gramps' schema version.
 
 use saga_model::person::Gender;
-use std::collections::VecDeque;
+use std::collections::{HashMap, VecDeque};
 use std::path::Path;
 
 use indexmap::IndexMap;
@@ -751,12 +751,21 @@ impl Storage for SqliteStorage {
     fn get_person_list_rows(&self) -> Result<Vec<PersonListRow>, StorageError> {
         let conn = self.conn()?;
         let result: rusqlite::Result<_> = (|| {
+            // The covering index does not hold the particles: a second query reads the few there are.
+            let mut stmt = conn.prepare_cached(
+                "SELECT handle, json_extract(json_data, '$.primary_name.surname_list[0].prefix') AS prefix FROM person WHERE json_valid(json_data) AND prefix <> ''",
+            )?;
+            let mut prefixes = stmt
+                .query_map([], |row| Ok((row.get(0)?, row.get(1)?)))?
+                .collect::<rusqlite::Result<HashMap<Handle, String>>>()?;
             let mut stmt = conn.prepare_cached(
                 "SELECT handle, saga_id, surname, given_name, gender FROM person",
             )?;
             let rows = stmt.query_map([], |row| {
+                let handle: Handle = row.get(0)?;
                 Ok(PersonListRow {
-                    handle: row.get(0)?,
+                    prefix: prefixes.remove(&handle).unwrap_or_default(),
+                    handle,
                     saga_id: row.get::<_, Option<String>>(1)?.unwrap_or_default(),
                     surname: row.get::<_, Option<String>>(2)?.unwrap_or_default(),
                     given_name: row.get::<_, Option<String>>(3)?.unwrap_or_default(),

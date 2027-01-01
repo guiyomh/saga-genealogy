@@ -10,22 +10,14 @@ Retrouver quelqu'un, un lieu ou un acte dans un grand arbre, avec les quelques m
 
 - L'écran Recherche cherche partout à la fois : personnes, familles, événements, lieux, sources et notes.
 - Tous les mots tapés doivent s'y trouver, dans n'importe quel ordre, sans tenir compte des accents ni des majuscules. Un morceau de mot suffit.
-- Quelqu'un se trouve par ses prénoms et ses noms, son numéro, et le type, l'année, le lieu et la description de ses événements, un métier par exemple. Saga dit lequel de ces événements l'a fait trouver.
+- Quelqu'un se trouve par ses prénoms et ses noms, avec leur particule, son surnom, son prénom usuel, son numéro, et le type, l'année, le lieu et la description de ses événements, un métier par exemple. Saga dit lequel de ces événements l'a fait trouver.
 - Un lieu se trouve aussi par le lieu plus grand qui le contient.
 - Une étoile à la fin cherche les mots qui commencent ainsi : `187*` donne les années 1870 à 1879.
-- « Se prononce comme » trouve d'autres orthographes d'un nom de personne, comme Lefebvre pour Lefèvre. La première lettre doit être la même.
+- « Se prononce comme » trouve d'autres orthographes d'un nom de personne, comme Lefebvre pour Lefèvre. La première lettre doit être la même. Chaque mot d'un nom composé est comparé : « jan » trouve aussi Jean Paul et Marie-Jeanne. Une particule se cherche telle qu'elle est écrite.
 - Une règle ne garde que les personnes qui lui répondent : un nom, un lieu ou des dates. Plusieurs règles doivent toutes être vraies.
-- La case au-dessus de la liste des personnes cherche dans leur nom et leur numéro.
+- La case au-dessus de la liste des personnes cherche dans leur nom, avec sa particule, et leur numéro.
 
 Les exemples sont dans [examples/search.toml](examples/search.toml). En changer une réponse, c'est demander un changement de comportement.
-
-## À corriger
-
-Erreurs trouvées en écrivant les exemples, laissées telles quelles tant que leur correction n'est pas demandée.
-
-- La liste des personnes ne trouve pas un nom par sa particule : « de la tour » n'y donne rien, « tour » si. L'écran Recherche trouve les deux.
-- L'écran Recherche ne regarde ni le surnom, ni le prénom usuel, ni la particule d'un autre nom. La règle « Nom contient » les regarde.
-- « Se prononce comme » ne compare pas chaque mot d'un nom composé : « jan » trouve Jean, mais pas Jean Paul ni Marie-Jeanne. « oevrard » ne trouve pas non plus Œuvrard.
 
 ## Cas limites
 
@@ -39,7 +31,7 @@ Comportements connus, laissés tels quels.
 - « Se prononce comme » laisse de côté des orthographes proches : « thibaud » ne trouve pas Thibault.
 - Les lettres avant une étoile ne peuvent pas contenir de trait d'union.
 - « Lefèvre Laon 1911 » trouve quelqu'un né à Laon et mort en 1911 ailleurs. Une règle sur un lieu et une sur des dates font de même.
-- Les autres noms de quelqu'un se cherchent dans l'écran Recherche, pas dans la liste des personnes.
+- Les autres noms, le surnom et le prénom usuel se cherchent dans l'écran Recherche, pas dans la liste des personnes.
 
 ## Critères de réussite
 
@@ -48,7 +40,7 @@ Comportements connus, laissés tels quels.
 
 ## Évolutions
 
-Aucune depuis le 1er janvier 2027, date de cette page.
+- 1er janvier 2027 : la liste des personnes trouve un nom par sa particule, l'écran Recherche regarde le surnom, le prénom usuel et toutes les particules, et « Se prononce comme » compare chaque mot d'un nom composé. Ces recherches ne donnaient rien.
 
 ## Hors sujet
 

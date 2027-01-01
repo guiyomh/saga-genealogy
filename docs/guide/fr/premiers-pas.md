@@ -124,7 +124,7 @@ Pour zoomer, écartez deux doigts sur le pavé tactile, et rapprochez-les pour d
 
 ## Chercher
 
-Dans **Recherche**, tapez des mots dans n'importe quel ordre : nom, lieu, année. `Moreau 18*` trouve les Moreau et les évènements des années 1800 à 1899. **Se prononce comme** trouve aussi les orthographes voisines d'un nom.
+Dans **Recherche**, tapez des mots dans n'importe quel ordre : nom, surnom, lieu, année. `Moreau 18*` trouve les Moreau et les évènements des années 1800 à 1899. **Se prononce comme** trouve aussi les orthographes voisines d'un nom, ou d'un de ses mots.
 
 Le filtre en haut de chaque liste (personnes, évènements, lieux, sources…) lit le texte de la même façon : les mots dans n'importe quel ordre, avec ou sans accents ni majuscules. Quand rien ne correspond, la liste affiche **Aucun résultat**.
 

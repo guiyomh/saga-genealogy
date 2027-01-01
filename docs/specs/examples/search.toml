@@ -30,6 +30,7 @@ name = "Lefèvre, Marie-Anne"
 id = "I0004"
 sex = "woman"
 other_name = "Febvre, Marie"
+other_prefix = "Van Der"
 birth = "between 1878 and 1880"
 
 [[person]]
@@ -55,6 +56,15 @@ sex = "woman"
 nickname = "Nanon"
 call = "Annette"
 id = "I0021"
+
+[[person]]
+name = "Le Goff, Yves"
+id = "I0022"
+
+[[person]]
+name = "Arc, Yves"
+prefix = "d'"
+id = "I0023"
 
 [[search]]
 name = "A name, in any case"
@@ -243,17 +253,22 @@ text = "blacksmith"
 finds = ["person de La Tour, Jean Paul [Occupation, 1890]", "event Occupation: 1890 (Blacksmith)"]
 
 [[search]]
-name = "Known, to correct: the nickname is not searched"
+name = "A nickname"
 text = "nanon"
-finds = []
+finds = ["person Thibault, Anne Marie (nickname Nanon)"]
 
 [[search]]
-name = "Known, to correct: the first name used is not searched"
+name = "The first name used"
 text = "annette"
-finds = []
+finds = ["person Thibault, Anne Marie (nickname Nanon)"]
 
 [[search]]
-name = "A rule on the name does look in the nickname"
+name = "The particle of another name"
+text = "van der febvre"
+finds = ["person Lefèvre, Marie-Anne"]
+
+[[search]]
+name = "A rule on the name looks in the nickname too"
 rules = [["Name contains", "nanon"]]
 finds = ["person Thibault, Anne Marie (nickname Nanon)"]
 
@@ -268,22 +283,58 @@ text = "marie 1879"
 finds = []
 
 [[search]]
-name = "Known, to correct: Sounds like: Jean Paul is not compared word by word, so only Jean is found"
+name = "Sounds like: each word of a first name"
 text = "jan"
 sounds_like = true
-finds = ["person Lefèvre, Jean"]
+finds = ["person Lefèvre, Jean", "person de La Tour, Jean Paul"]
 
 [[search]]
-name = "Known, to correct: Sounds like: a name with a hyphen is not compared"
+name = "Sounds like: each part of a name with a hyphen"
 text = "marie-ana"
 sounds_like = true
+finds = ["person Lefèvre, Marie-Anne", "person Thibault, Anne Marie (nickname Nanon)"]
+
+[[search]]
+name = "Sounds like: both parts of a name with a hyphen are wanted"
+text = "marie-luce"
+sounds_like = true
 finds = []
 
 [[search]]
-name = "Known, to correct: Sounds like: a name that starts with Œ"
+name = "Sounds like: a surname of two words written as one"
+text = "legoff"
+sounds_like = true
+finds = ["person Le Goff, Yves"]
+
+[[search]]
+name = "Sounds like: one word of a surname of two"
+text = "goffe"
+sounds_like = true
+finds = ["person Le Goff, Yves"]
+
+[[search]]
+name = "Sounds like: the particle as it is written, the surname by its sound"
+text = "d'arque"
+sounds_like = true
+finds = ["person d' Arc, Yves"]
+
+[[search]]
+name = "Sounds like: a particle is not compared by its sound"
+text = "du"
+sounds_like = true
+finds = ["person Durand, Zoé", "family Lefèvre, Jean + Durand, Zoé", "event Birth: about 1855, Reims", "event Marriage: 4 June 1875, Reims"]
+
+[[search]]
+name = "Sounds like: the nickname"
+text = "nannon"
+sounds_like = true
+finds = ["person Thibault, Anne Marie (nickname Nanon)"]
+
+[[search]]
+name = "Sounds like: a name that starts with Œ"
 text = "oevrard"
 sounds_like = true
-finds = []
+finds = ["person Œuvrard, Léonie"]
 
 [[search]]
 name = "Sounds like: the name that starts with Œ, written with an E"
@@ -406,12 +457,12 @@ finds = []
 [[list]]
 name = "The list of the people: nothing typed"
 text = ""
-finds = ["Durand, Zoé", "Jeanson, Luc", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie", "Thibault, Anne Marie", "Tour, Jean Paul"]
+finds = ["Arc, Yves", "Durand, Zoé", "Jeanson, Luc", "Le Goff, Yves", "Lefèvre, Jean", "Lefèvre, Marie-Anne", "Lefèvre, Paul", "Œuvrard, Léonie", "Thibault, Anne Marie", "Tour, Jean Paul"]
 
 [[list]]
-name = "Known, to correct: the list of the people does not find a surname by its particle"
+name = "The list of the people: a surname with its particle"
 text = "de la tour"
-finds = []
+finds = ["Tour, Jean Paul"]
 
 [[list]]
 name = "The list of the people: the same surname without its particle"
