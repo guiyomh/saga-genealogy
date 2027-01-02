@@ -51,7 +51,7 @@ Maquette : https://claude.ai/artifact/XmWqFiqnFyUrVo25L3pPX3
 - La citation est déjà rattachée à l'événement, et `attach` donne une autre réponse : la marque change, et le texte à accepter le dit.
 - L'assistant corrige le type d'un événement, qui devient un décès par exemple : ses citations en sont l'acte, sauf marque contraire. Le texte à accepter le dit, et `mark_record` le corrige.
 - La citation est retirée de l'événement ou supprimée : sa marque part avec elle. Annuler la ramène.
-- Deux citations ou deux événements fusionnés : les marques restent. Si l'une des deux citations était l'acte, il revient dans **À faire**, et la personne décoche la case ; un acte n'est jamais dit trouvé à tort.
+- Deux citations ou deux événements fusionnés : les marques restent. Si elles se contredisent pour un même événement (l'une des deux citations était son acte, l'autre non), il revient dans **À faire**, et la personne décoche la case ; un acte n'est jamais dit trouvé à tort.
 - Une source privée cachée à l'assistant : `record` n'est pas donné quand il serait faux, car Saga compte cette source et l'assistant ne la voit pas.
 - Un rapport qui inclut les attributs n'imprime pas ces marques.
 - Une version plus ancienne de Saga qui ouvre l'arbre, ou le partage, ne voit pas les nouvelles marques : elle compte la mention comme l'acte, sans rien perdre.
@@ -75,7 +75,7 @@ Maquette : https://claude.ai/artifact/XmWqFiqnFyUrVo25L3pPX3
 
 ## Hors sujet
 
-- **GEDCOM** : la marque n'y est pas écrite, comme aujourd'hui. Un arbre qui revient d'un GEDCOM la perd, et une mention y redevient l'acte.
+- **GEDCOM** : la marque n'y est pas écrite, comme aujourd'hui. Un arbre qui revient d'un GEDCOM la perd : une mention y redevient l'acte, et l'« Arbre de… » que la personne avait dit être l'acte redevient une mention.
 - Chercher dans l'arbre les mentions déjà rattachées sans marque : Saga ne peut pas les deviner. L'assistant peut les revoir une à une, sur demande, avec `get_citation` et `mark_record`.
 - Écrire une note ou ajouter un autre nom avec l'assistant : une demande à part.
 
