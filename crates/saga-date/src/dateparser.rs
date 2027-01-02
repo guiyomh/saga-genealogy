@@ -4,6 +4,7 @@
 //!
 //! The regular expressions are those of Gramps, compiled with the `regex` crate, whose leftmost-first semantics give the same matches and groups as Python's `re` for these patterns (no back-references or look-arounds). Python `re.match` anchors at the start only: each pattern is wrapped in `^(?:…)`.
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use indexmap::IndexMap;
@@ -456,6 +457,11 @@ pub trait ParserLocale: Send + Sync {
     /// The class attributes the subclass redefines (`modifier_to_int`, `quality_to_int`, `bce`…).
     fn class_tables(&self, _parser: &mut DateParser) {}
 
+    /// A date that names its month, in lower case, without the turns of phrase the patterns do not know. Gramps has no such step.
+    fn plain<'t>(&self, text: &'t str) -> Cow<'t, str> {
+        text.into()
+    }
+
     /// `dhformat_changed`: lets the subclass change `dhformat` before the patterns are built.
     fn dhformat_changed(&self, _parser: &mut DateParser) {}
 
@@ -779,6 +785,7 @@ impl DateParser {
             Ok((year.transpose()?.map(|year| year + i64::from(slash)), slash))
         };
         let lower = text.to_lowercase();
+        let lower = self.locale.plain(&lower);
 
         if let Some(caps) = patterns.month_first.captures(&lower) {
             let g = |i| group(&caps, i);

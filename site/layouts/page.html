@@ -1,0 +1,1 @@
+{{ define "main" }}{{ if eq .Section "guide" }}{{ partial "guide.html" . }}{{ else }}<div class="guide seul"><main class="texte">{{ partial "text.html" . }}</main></div>{{ end }}{{ end }}

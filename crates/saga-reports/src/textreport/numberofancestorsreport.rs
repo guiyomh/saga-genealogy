@@ -2,9 +2,11 @@
 
 use std::collections::HashMap;
 
-use indexmap::IndexMap;
+use indexmap::{IndexMap, IndexSet};
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
+use saga_model::baseobj::Handle;
+use saga_model::person::Person;
 
 use super::{preferences_name_format, value_of};
 use crate::docgen::textdoc::{INDEX_TYPE_TOC, IndexMark, TextDoc};
@@ -75,6 +77,7 @@ pub fn write_report(
         doc.write_text(&title, Some(&mark), false);
         doc.end_paragraph();
 
+        let ancestors = Ancestors::of(db, &person)?;
         let mut thisgensize = 1;
         let mut gen_number = 0;
         while thisgensize > 0 {
@@ -103,16 +106,9 @@ pub fn write_report(
 
             let temp = std::mem::take(&mut thisgen);
             for (person_handle, person_data) in temp {
-                let person = db.get_person_from_handle(&person_handle)?;
-                if let Some(family_handle) = person.get_main_parents_family_handle() {
-                    let family = db.get_family_from_handle(family_handle)?;
-                    for parent in [&family.father_handle, &family.mother_handle]
-                        .into_iter()
-                        .flatten()
-                    {
-                        *thisgen.entry(parent.clone()).or_insert(0) += person_data;
-                        *all_people.entry(parent.clone()).or_insert(0) += person_data;
-                    }
+                for parent in &ancestors.parents[&person_handle] {
+                    *thisgen.entry(parent.clone()).or_insert(0) += person_data;
+                    *all_people.entry(parent.clone()).or_insert(0) += person_data;
                 }
             }
         }
@@ -132,8 +128,67 @@ pub fn write_report(
         doc.start_paragraph("NOA-Normal", None);
         doc.write_text(&text, None, false);
         doc.end_paragraph();
+
+        for handle in &ancestors.own_ancestors {
+            let person = db.get_person_from_handle(handle)?;
+            let name = locale.name_display.display(&person)?;
+            let text = format!("{} {name}", locale.tr("Relationship loop detected:"));
+            doc.start_paragraph("NOA-Normal", None);
+            doc.write_text(&text, None, false);
+            doc.end_paragraph();
+        }
         Ok(())
     })
+}
+
+/// The ancestors of a person by the main parents, without the links that would go round for ever. Gramps follows them, and never ends.
+struct Ancestors {
+    /// The parents of each, less those who are also below them in the lineage.
+    parents: HashMap<Handle, Vec<Handle>>,
+    /// Who is among their own ancestors, by a mistake in the tree.
+    own_ancestors: IndexSet<Handle>,
+}
+
+impl Ancestors {
+    fn of(db: &dyn ReadDb, person: &Person) -> Result<Self, ReportError> {
+        let mut found = Ancestors {
+            parents: HashMap::new(),
+            own_ancestors: IndexSet::new(),
+        };
+        // The lineage from the person to the one visited, each with the parents left to visit.
+        let start = person.handle.clone().unwrap_or_default();
+        let mut lineage = IndexMap::from([(start, main_parents(db, person)?)]);
+        while let Some((child, to_visit)) = lineage.last_mut() {
+            let child = child.clone();
+            let Some(parent) = to_visit.pop() else {
+                lineage.pop();
+                found.parents.entry(child).or_default().reverse();
+                continue;
+            };
+            if let Some(at) = lineage.get_index_of(&parent) {
+                // From this parent down to the child, each is their own ancestor.
+                found.own_ancestors.extend(lineage.keys().skip(at).cloned());
+                continue;
+            }
+            let known = found.parents.contains_key(&parent);
+            (found.parents.entry(child).or_default()).push(parent.clone());
+            if !known {
+                let parents = main_parents(db, &db.get_person_from_handle(&parent)?)?;
+                lineage.insert(parent, parents);
+            }
+        }
+        Ok(found)
+    }
+}
+
+/// The father, then the mother, of the main family of parents.
+fn main_parents(db: &dyn ReadDb, person: &Person) -> Result<Vec<Handle>, ReportError> {
+    let Some(family) = person.get_main_parents_family_handle() else {
+        return Ok(Vec::new());
+    };
+    let family = db.get_family_from_handle(family)?;
+    let parents = [family.father_handle, family.mother_handle];
+    Ok(parents.into_iter().flatten().collect())
 }
 
 /// `NumberOfAncestorsOptions`.

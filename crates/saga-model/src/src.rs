@@ -442,10 +442,12 @@ impl BasicPrimaryObject for Source {
         classname == "Repository" && self.has_repo_reference(handle)
     }
 
-    /// `_remove_handle_references`: the repositories.
+    /// `_remove_handle_references`: the repositories, and the citations of the images, which Gramps leaves.
     fn remove_handle_references_other(&mut self, classname: &str, handle_list: &[Handle]) {
-        if classname == "Repository" {
-            self.remove_repo_references(handle_list);
+        match classname {
+            "Repository" => self.remove_repo_references(handle_list),
+            "Citation" => self.remove_citation_references(handle_list),
+            _ => {}
         }
     }
 

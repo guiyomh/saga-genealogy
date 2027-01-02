@@ -327,10 +327,32 @@ pub(super) fn id_of(id: Option<&String>) -> &str {
     id.map(String::as_str).unwrap_or_default()
 }
 
+/// A name as the user has names written, with its given name and its surname whatever they chose: a format that leaves one out would hide it in the text of a change they accept.
 fn full_name(name: &Name) -> String {
-    display_name::displayer()
-        .display_name(Some(name))
-        .unwrap_or_default()
+    let displayer = display_name::displayer();
+    let shown = displayer.display_name(Some(name)).unwrap_or_default();
+    let surnames = name.surname_list.iter().map(|s| &s.surname);
+    let mut parts: Vec<_> = surnames
+        .chain([&name.first_name])
+        .map(|part| part.to_lowercase())
+        .collect();
+    // The longest first: “Ann” is also in the surname of “Mann, Ann”.
+    parts.sort_by_key(|part| std::cmp::Reverse(part.len()));
+    if holds_each(&shown, &parts) {
+        return shown;
+    }
+    displayer.format_str(name, "%f %l %s").unwrap_or(shown)
+}
+
+/// Whether the text has each of these words in lower case, each in a place of its own: “Martin” alone does not show both names of Martin Martin.
+fn holds_each(text: &str, words: &[String]) -> bool {
+    let mut rest = text.to_lowercase();
+    words.iter().all(|word| {
+        let found = rest.contains(word);
+        // A mark stays there, so that what is around does not make a word.
+        rest = rest.replacen(word, "\n", 1);
+        found
+    })
 }
 
 fn attributes<'a, A: AttributeRoot + 'a>(list: impl IntoIterator<Item = &'a A>) -> Value
@@ -1169,5 +1191,40 @@ pub(super) fn region(value: &Value) -> Result<Option<[f64; 4]>, Refusal> {
         Ok(Some(region))
     } else {
         Err(wrong())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use saga_model::surname::Surname;
+
+    use super::*;
+
+    fn louise(surname: &str, format: i64) -> Name {
+        let family = Surname {
+            surname: surname.to_owned(),
+            ..Default::default()
+        };
+        Name {
+            first_name: "Louise".to_owned(),
+            surname_list: vec![family],
+            display_as: format,
+            ..Default::default()
+        }
+    }
+
+    /// A format with the given name alone hides neither the surname nor that two names differ.
+    #[test]
+    fn a_name_has_its_surname_whatever_the_format() {
+        assert_eq!(full_name(&louise("Aubry", Name::FN)), "Louise Aubry");
+        assert_eq!(full_name(&louise("Moreau", Name::FN)), "Louise Moreau");
+        assert_eq!(full_name(&louise("Aubry", Name::LNFN)), "Aubry, Louise");
+        assert_eq!(full_name(&louise("Louise", Name::FN)), "Louise Louise");
+        assert_eq!(full_name(&louise("", Name::FN)), "Louise");
+        assert_eq!(
+            full_name(&louise("Delouise", Name::LNFN)),
+            "Delouise, Louise"
+        );
+        assert_eq!(full_name(&louise("Lou", Name::FN)), "Louise Lou");
     }
 }

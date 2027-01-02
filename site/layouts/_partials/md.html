@@ -1,0 +1,4 @@
+{{- /* A text of the home page, in Markdown. In French, the space before a high punctuation mark does not break. */ -}}
+{{- $html := .page.RenderString (dict "display" "block") .text -}}
+{{- $html = replaceRE ` ([?;:!»])(\s|<|$)` " $1$2" $html | safeHTML -}}
+{{- return $html -}}

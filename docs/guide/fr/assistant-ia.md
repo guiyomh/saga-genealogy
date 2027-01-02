@@ -18,6 +18,7 @@ C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
 - **Ajouter une note** à une personne ou à un évènement, **et un autre nom** à une personne : un alias, un nom marital, avec l'acte où il est écrit. Il ne corrige ni les notes ni les autres noms déjà là. La note d'un évènement se lit dans la liste des évènements, pas sur la fiche de la personne. Cela arrive avec la prochaine version.
 - **Dire si une source est l'acte ou n'en est qu'une mention.** Un acte de mariage donne aussi la naissance des époux : l'assistant le rattache à ces naissances sans les dire trouvées, et leurs actes restent dans **À faire**. Cela arrive avec la prochaine version.
 - **Encadrer un acte** sur son image, pour montrer où il se trouve parmi les autres. Il peut aussi corriger un cadre, mais pas le retirer. Cela arrive avec la prochaine version.
+- **Vérifier une personne**, c'est-à-dire comparer sa fiche aux images des actes, et **proposer le prochain acte à chercher**. Cela arrive avec la prochaine version : voir [Savoir ce qui est prouvé](#savoir-ce-qui-est-prouvé).
 
 Il ne peut ni supprimer, ni fusionner, ni remplacer un parent, ni créer un lieu. Cela se fait dans Saga.
 
@@ -103,6 +104,8 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Ajoute une note à son décès : l'acte dit qu'elle est morte à l'hospice. »
 - « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
+- « Vérifie la fiche d'Henri Moreau : qu'est-ce qui est prouvé ? »
+- « Quel acte chercher ensuite pour remonter la branche Moreau ? »
 
 L'assistant demande aussi la permission de se servir des outils de recherche et de préparation. Vous pouvez les autoriser pour de bon, sauf `save_changes`, celui qui enregistre.
 
@@ -111,6 +114,25 @@ Un acte à trouver ne se coche pas **Fait** : il quitte la liste quand il a sa s
 > La liste **À faire** arrive avec la prochaine version.
 
 **Vérifiez ce qu'il lit.** Un assistant se trompe parfois avec assurance, surtout sur les noms, les dates et l'écriture ancienne. Comparez avec l'image avant d'accepter. Un cadre peut aussi être mal placé : regardez-le dans Saga une fois enregistré. Vous pouvez l'annuler, ou le retracer vous-même.
+
+## Savoir ce qui est prouvé
+
+> Cela arrive avec la prochaine version.
+
+Quand il vérifie une personne, lit un acte ou cherche quoi faire ensuite, l'assistant suit la méthode que Saga lui donne. Il dit pour chaque fait :
+
+- **Prouvé** : il a lu l'acte de l'évènement sur son image, ou deux sources indépendantes sont d'accord. Il s'agit bien de cette personne, et rien ne le contredit.
+- **Probable** : la source est sérieuse, mais ce n'est pas l'acte. Un autre acte le mentionne, ou il n'a vu qu'une transcription ou un relevé.
+- **À vérifier** : pas de source, un arbre en ligne, une lecture douteuse, un acte qui est peut-être celui de quelqu'un d'autre.
+- **Contredit** : votre arbre dit autre chose que l'acte, ou deux sources ne disent pas la même chose. Il vous donne les deux.
+
+Une copie et l'acte dont elle vient comptent pour une seule source. Ces niveaux sont dans sa réponse : ils ne sont pas écrits dans votre arbre.
+
+Certains assistants savent aussi chercher sur Internet. Saga leur dit de vous demander avant d'envoyer à un site un nom ou une date de votre arbre.
+
+Vous n'avez rien à installer. Dans Claude Code, à partir de sa version 2.1.331, vous pouvez aussi taper `/saga:check-person` (vérifier une personne), `/saga:read-record` (lire un acte) ou `/saga:find-next-record` (trouver le prochain acte). Il peut vous demander votre accord avant de lire la méthode. Si ces commandes n'apparaissent pas, posez simplement votre question : l'assistant a la même méthode autrement.
+
+Cette méthode aide l'assistant, elle ne le rend pas infaillible : une mauvaise lecture peut lui faire dire « prouvé » à tort.
 
 ## Accepter un changement
 

@@ -480,7 +480,11 @@ impl RelGraphReport<'_> {
         // Now start from all root nodes we found and traverse their trees.
         let mut outlist = Vec::new();
         let mut p_done: HashSet<Handle> = HashSet::new();
-        for person_handle in root_nodes {
+        // Those who have already waited for their parents once.
+        let mut waited: HashSet<Handle> = HashSet::new();
+        // Everyone else comes after: in a loop, where someone is their own ancestor by mistake, nobody is without parents.
+        for person_handle in root_nodes.iter().chain(person_handle_list) {
+            let person_handle = person_handle.clone();
             let mut todolist = std::collections::VecDeque::from([person_handle]);
             while let Some(cur) = todolist.pop_front() {
                 // Take the first person from the todo list and do a sanity check.
@@ -495,11 +499,16 @@ impl RelGraphReport<'_> {
 
                 // First check whether both parents are added.
                 let mut missing_parents = false;
+                let again = !waited.insert(cur.clone());
                 for parent_handle in find_parents(self.db, &person)? {
                     if parent_handle.is_empty() || p_done.contains(&parent_handle) {
                         continue;
                     }
                     if !self.persons.contains(&parent_handle) {
+                        continue;
+                    }
+                    // A parent who waits for their own child would never be done.
+                    if again && self.is_ancestor(&cur, &parent_handle)? {
                         continue;
                     }
                     todolist.push_front(parent_handle);
@@ -542,6 +551,22 @@ impl RelGraphReport<'_> {
             return Err(ReportError::new("AssertionError", ""));
         }
         Ok(outlist)
+    }
+
+    /// Whether someone is among the ancestors shown of a person, or is that person.
+    fn is_ancestor(&self, ancestor: &Handle, person: &Handle) -> Result<bool, ReportError> {
+        let mut seen: HashSet<Handle> = HashSet::new();
+        let mut to_visit = vec![person.clone()];
+        while let Some(handle) = to_visit.pop() {
+            if handle == *ancestor {
+                return Ok(true);
+            }
+            if self.persons.contains(&handle) && seen.insert(handle.clone()) {
+                let person = self.db.get_person_from_handle(&handle)?;
+                to_visit.extend(find_parents(self.db, &person)?);
+            }
+        }
+        Ok(false)
     }
 
     /// `add_child_links_to_families`: the links from parents to families or children.

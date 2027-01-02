@@ -1,5 +1,7 @@
 //! Compares `Place` and `Repository` with gramps/gen/lib on the cases that `port/tools/oracle/place_repo_fixture.py` recorded, strictly: a missing or extra key of a state is a difference. Also checks the round trips `unserialize(serialize())`, `set_object_state(get_object_state())`, `json_utils::data_to_object` and `string_to_object`.
 
+mod common;
+
 use saga_model::baseobj::{BaseObject, FromState, Handle};
 use saga_model::citationbase::{CitationBase, IndirectCitationBase};
 use saga_model::json_utils;
@@ -158,11 +160,12 @@ fn check_cases<T: Case>(d: &mut Diff, cases: &Value) {
         }
         for r in case["remove"].as_array().expect("remove") {
             let mut o = obj.clone();
-            o.remove_handle_references(str_of(&r[0]), &handles(&r[1]));
+            let gone = handles(&r[1]);
+            o.remove_handle_references(str_of(&r[0]), &gone);
             d.check(
                 format!("{what} remove {} {}", r[0], r[1]),
                 &o.serialize(),
-                &r[2],
+                &common::without_links_left(T::CLASS_NAME, str_of(&r[0]), &gone, &r[2]),
             );
         }
         for r in case["replace"].as_array().expect("replace") {

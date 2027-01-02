@@ -31,12 +31,14 @@ tests_read() {
     docs/specs/examples/*) return 0 ;;
     # The words of Saga in a GEDCOM file, each with its paragraph.
     docs/gedcom.md) return 0 ;;
+    # The methods for the AI assistants, which are built into the program.
+    crates/saga-cli/src/mcp/method/*.md) return 0 ;;
     # The icon and the name of the program on Windows (crates/saga-app/build.rs).
     packaging/windows/*.rc | packaging/windows/*.ico) return 0 ;;
     # Texts for people and for agents.
     *.md | docs/* | .claude/* | .agents/*) return 1 ;;
     # Checked by other jobs, or by hand.
-    .github/* | codecov.yml | deny.toml | extension/* | justfile | packaging/* | port/*) return 1 ;;
+    .github/* | codecov.yml | deny.toml | extension/* | justfile | packaging/* | port/* | site/*) return 1 ;;
   esac
 }
 

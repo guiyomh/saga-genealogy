@@ -75,6 +75,14 @@ extension-package:
 extension-fixture:
     node extension/geneanet/test/fixture.js
 
+# Show the web site on this computer, with the guide of this checkout (needs Hugo)
+site:
+    site/build.sh --here --serve
+
+# Build the web site in site/public/ as it will be online, with the guide of the published version, and check it
+site-build:
+    site/build.sh
+
 # Write every chart specimen in every theme to target/chart-gallery/, as SVG and PDF, and ancestor trees (in the themes, with portraits), descendant trees, an hourglass graph, family lines, relationship graphs, fan charts, statistics charts, timelines and calendars of Gramps' example tree, for review by eye
 chart-gallery:
     cargo run -q -p saga-chart --example gallery -- target/chart-gallery

@@ -610,6 +610,18 @@ impl BasicPrimaryObject for Family {
                     }
                 }
             }
+            // The family of the parents, in an LDS ordinance, which Gramps leaves.
+            "Family" => {
+                for lds_ord in &mut self.lds_ord_list {
+                    if lds_ord
+                        .famc
+                        .as_ref()
+                        .is_some_and(|h| handle_list.contains(h))
+                    {
+                        lds_ord.famc = None;
+                    }
+                }
+            }
             _ => {}
         }
     }

@@ -1,0 +1,53 @@
+{{- define "main" }}
+{{- $p := .Params }}
+{{- $release := hugo.Data.release }}
+{{- $md := dict "page" . }}
+<main>
+<section class="hero"><div class="large"><h1>{{ $p.accroche }}</h1>
+<div class="intro"><p>{{ $p.intro }}</p>
+<p class="actions"><a class="bouton clair" id="dl" href="#{{ T "ancre_telecharger" }}">{{ $p.bouton }}</a><span>{{ printf $p.bouton_info $release.version }}</span></p></div></div>
+<figure><div class="defile">{{ partial "roue.html" . }}</div><figcaption id="qui" aria-live="polite" data-aide="{{ $p.roue.aide }}">{{ $p.roue.titre }}</figcaption></figure></section>
+
+<section class="band" id="{{ T "ancre_decouvrir" }}"><div class="large reprise"><div><h2>{{ $p.import.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.import.texte) }}</div>
+<ul class="formats">{{ range $p.import.formats }}<li><b>{{ index . 0 }}</b>{{ index . 1 }}</li>{{ end }}</ul></div></section>
+
+<section class="band"><div class="large"><div class="titre"><h2>{{ $p.fiche.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.fiche.texte) }}</div>
+{{ partial "capture.html" (dict "page" . "name" "fiche" "alt" $p.fiche.image) }}</div></section>
+
+<section class="band bleu"><div class="large cote"><div><h2>{{ $p.a_faire.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.a_faire.texte) }}</div>
+{{ partial "capture.html" (dict "page" . "name" "a-faire" "alt" $p.a_faire.image) }}</div></section>
+
+<section class="band"><div class="large cote inverse"><div><h2>{{ $p.doublons.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.doublons.texte) }}</div>
+{{ partial "capture.html" (dict "page" . "name" "fusion" "alt" $p.doublons.image) }}</div></section>
+
+<section class="band rose"><div class="large"><div class="titre"><h2>{{ $p.media.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.media.texte) }}</div>
+{{ partial "capture.html" (dict "page" . "name" "media" "alt" $p.media.image) }}</div></section>
+
+<section class="band ocre"><div class="large cote"><div><h2>{{ $p.livres.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.livres.texte) }}</div>
+{{ partial "couvertures.html" . }}</div></section>
+
+<section class="band"><div class="large trois"><h2>{{ $p.ensemble.titre }}</h2>
+{{- range $p.ensemble.parties }}<article><h3>{{ .titre }}</h3>{{ partial "md.html" (dict "page" $ "text" .texte) }}</article>{{ end }}</div></section>
+
+<section class="band vert"><div class="large"><h2>{{ $p.a_vous.titre }}</h2><dl>
+{{- range $p.a_vous.parties }}<div><dt>{{ index . 0 }}</dt><dd>{{ index . 1 }}</dd></div>{{ end }}</dl></div></section>
+
+{{- $d := $p.telechargement }}
+<section class="band" id="{{ T "ancre_telecharger" }}"><div class="large"><div class="titre"><h2>{{ printf $d.titre $release.version }}</h2><p>{{ $d.texte }}</p></div><div class="dl">
+{{- range $d.systemes }}
+{{- $system := . }}
+{{- $file := false }}
+{{- range $release.files }}{{ if strings.HasSuffix .name $system.fichier }}{{ $file = . }}{{ end }}{{ end }}
+<article data-os="{{ .cle }}"><h3>{{ .nom }}</h3><p class="pour">{{ .pour }}</p>
+{{- with $file }}<a class="bouton" href="{{ .url }}">{{ printf $d.bouton $system.nom }}</a><p class="poids">{{ printf $d.taille .name (int (math.Round (div (float .size) 1000000))) }}</p>
+{{- else }}<p class="poids"><a href="{{ site.Params.repository }}/releases">{{ $d.absent }}</a></p>{{ end }}
+{{ partial "md.html" (dict "page" $ "text" .texte) }}</article>
+{{- end }}</div>{{ partial "md.html" (dict "page" . "text" $d.suite) }}</div></section>
+
+<section class="band sable"><div class="large savoir"><h2>{{ $p.savoir.titre }}</h2><div>
+{{- range $i, $q := $p.savoir.questions }}<details{{ if eq $i 0 }} open{{ end }}><summary>{{ index $q 0 }}</summary>{{ partial "md.html" (dict "page" $ "text" (index $q 1)) }}</details>{{ end }}</div></div></section>
+</main>
+{{- with resources.Get "js/accueil.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}
+{{- end }}
