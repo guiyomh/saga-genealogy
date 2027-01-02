@@ -128,7 +128,7 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[2],
             "Read a person",
-            "All the tree knows of a person: names, events with their citations and whether their record is found, parents, siblings, partners, children, media, citations, notes and attributes.",
+            "All the tree knows of a person: their name, their other names with the type of each, events with their citations and whether their record is found, parents, siblings, partners, children, media, citations, notes and attributes.",
             json!({"id": id("The ID of the person, such as I0044")}),
             &["id"],
         ),
@@ -537,6 +537,19 @@ impl Tree<'_> {
         Ok(Value::Array(events))
     }
 
+    /// The names of a person beside their own, each with its type.
+    fn other_names(&self, person: &Person) -> Answer {
+        let named = |name: &Name| {
+            Ok(object([
+                ("name", json!(full_name(name))),
+                ("type", json!(name.get_type().to_string())),
+                ("date", json!(get_date(name))),
+                ("citations", self.cited_all(&name.citation_list)?),
+            ]))
+        };
+        person.alternate_names.iter().map(named).collect()
+    }
+
     fn person(&self, arguments: &Value) -> Answer {
         let id = text_of(arguments, "id")?;
         let person = self
@@ -590,10 +603,7 @@ impl Tree<'_> {
         Ok(object([
             ("id", json!(id_of(person.saga_id.as_ref()))),
             ("name", json!(full_name(&person.primary_name))),
-            (
-                "other_names",
-                person.alternate_names.iter().map(full_name).collect(),
-            ),
+            ("other_names", self.other_names(&person)?),
             ("nickname", json!(person.primary_name.nick)),
             ("gender", json!(gender_name(person.gender))),
             ("events", self.events(&person.event_ref_list)?),

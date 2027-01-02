@@ -323,21 +323,23 @@ fn write_images(
     Ok(())
 }
 
-/// Take the marks of the records from the tree: no form changes them, and the window of a citation, opened from the form, may have since.
-fn keep_record_marks(db: &DbGeneric, event: &mut Event) {
+/// Take the marks of the records from the tree: no form changes them, and the window of a citation, opened from the form, may have since. An event the tree does not have, new or deleted since, keeps its own; one that cannot be read stops the save, which would write the marks of the form over those of the tree.
+fn keep_record_marks(db: &DbGeneric, event: &mut Event) -> Result<(), DbError> {
     let marks = |event: &Event| -> Vec<Attribute> {
         let attributes = event.attribute_list.iter();
         attributes.filter(|a| is_record_mark(a)).cloned().collect()
     };
     let handle = event.handle.as_deref().unwrap_or_default();
-    let Ok(now) = db.get_event_from_handle(handle) else {
-        return;
+    let now = match db.get_event_from_handle(handle) {
+        Ok(now) => marks(&now),
+        Err(DbError::Handle(_)) => return Ok(()),
+        Err(error) => return Err(error),
     };
-    let now = marks(&now);
     if now != marks(event) {
         event.attribute_list.retain(|a| !is_record_mark(a));
         event.attribute_list.extend(now);
     }
+    Ok(())
 }
 
 /// Write an event of the form; the reference of `owner`, of the given role, follows: it is saved with the owner.
@@ -368,7 +370,7 @@ pub(crate) fn write_event(
         place.set_name(place_name);
         event.set_place_handle(db.add_place(&mut place, trans, true)?);
     }
-    keep_record_marks(db, &mut event);
+    keep_record_marks(db, &mut event)?;
     detach_media(db, &mut event, &form.detached, trans)?;
     tidy_record_marks(&mut event);
     let mut last = None;

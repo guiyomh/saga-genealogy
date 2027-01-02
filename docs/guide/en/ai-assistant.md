@@ -15,6 +15,7 @@ This is optional: unless you set it up, Saga sends nothing to an assistant.
 - **Read your [To do](records-and-media.md#keep-track-of-the-records-to-find) list**: the records to find or to finish, your tasks and the score, for the whole tree, a branch, a generation or a person.
 - **Keep that list**: add a task, tick it **Done**, note where you looked for a record or that it is **Not found**.
 - **Add and correct**: people, families, events, sources, citations, media, transcriptions and their translations.
+- **Add a note** to a person or an event, **and another name** to a person: an alias, a married name, with the record that gives it. It does not correct the notes and other names already there. The note of an event is read in the list of events, not on the person's sheet. This comes with the next version.
 - **Say whether a source is the record or only mentions it.** A marriage record also tells the birth of the spouses: the assistant attaches it to these births without calling them found, and their records stay in **To do**. This comes with the next version.
 - **Frame a record** on its image, to show where it is among the others. It can also correct a frame, but not take it away. This comes with the next version.
 
@@ -98,6 +99,8 @@ Type `claude` in the Terminal, then write as you would to a person:
 - "Frame this record on its image."
 - "Attach this marriage record to every event it mentions."
 - "This source is not the birth record, it only mentions it: correct that."
+- "This record calls her Lisette: add it to her other names."
+- "Add a note to her death: the record says that she died in the almshouse."
 - "Add the link of the record to the citation of the 1872 census:" followed by the address of the archive's page.
 - "Which children of this family have no baptism record?"
 
