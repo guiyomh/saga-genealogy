@@ -134,6 +134,19 @@ pub fn extract_date(text: &str) -> Result<Date, LineError> {
     if let Some(date) = dates::of_phrase(text) {
         return Ok(date);
     }
+    if let Some(apart) = dates::set_apart(text) {
+        let date = extract_date(&apart)?;
+        if date.get_modifier() != Modifier::TextOnly {
+            return Ok(date);
+        }
+        // A day and its time of day, perhaps; eight figures are no year.
+        let mut date = extract_standard_date(text)?;
+        let is_year = date.get_year().max(date.get_stop_year()) <= 9999;
+        if date.get_modifier() == Modifier::TextOnly || !is_year {
+            date.set_as_text(dates::phrase(text).unwrap_or(text));
+        }
+        return Ok(date);
+    }
     if let Some(day_first) = dates::day_first(text) {
         let date = extract_standard_date(&day_first)?;
         if date.get_modifier() != Modifier::TextOnly {

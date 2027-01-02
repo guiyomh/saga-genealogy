@@ -5,7 +5,7 @@ mod common;
 use std::collections::BTreeMap;
 use std::path::Path;
 
-use common::{example_db, fixture, menu_json, report};
+use common::{example_db, fixture, menu_json, report, without_signs};
 use saga_calc::pyvalue::PyValue;
 use saga_db::file::{FileEnv, media_path_full};
 use saga_model::mediaref::Rect;
@@ -212,7 +212,7 @@ fn familylines_calls_match_gramps() {
         let gramps = run["calls"].as_array().unwrap();
         let mut shown = 0;
         for (i, (g, s)) in gramps.iter().zip(&doc.calls).enumerate() {
-            if g != s {
+            if *g != without_signs(s) {
                 shown += 1;
                 if shown <= 20 {
                     failures.push(format!("{name}: call {i}\n  gramps: {g}\n  saga:   {s}"));

@@ -4,7 +4,7 @@ mod common;
 
 use std::rc::Rc;
 
-use common::{example_db, fixture, menu_json, option_json, report};
+use common::{example_db, fixture, menu_json, option_json, report, without_signs};
 use saga_calc::pyvalue::PyValue;
 use saga_model::mediaref::Rect;
 use saga_reports::docgen::graphdoc::{GVOptions, RecordingGvDoc};
@@ -178,7 +178,7 @@ fn relgraph_calls_match_gramps() {
         let gramps = run["calls"].as_array().unwrap();
         let mut shown = 0;
         for (i, (g, s)) in gramps.iter().zip(&doc.calls).enumerate() {
-            if g != s {
+            if *g != without_signs(s) {
                 shown += 1;
                 if shown <= 20 {
                     failures.push(format!("{name}: call {i}\n  gramps: {g}\n  saga:   {s}"));

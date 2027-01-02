@@ -106,6 +106,54 @@ fn hourglass_menu_matches_gramps() {
     report("hourglass menu", &failures);
 }
 
+/// The calls of Saga that Gramps does not make are the spouses going down, which it leaves out: the node of a parent of a family met, and their link to it. A parent met later as a descendant has the link already.
+fn without_spouses(calls: &[Value], gramps: &[Value]) -> Vec<Value> {
+    let db = example_db();
+    let is_parent = |id: &str, family: &str| {
+        let family = db.get_family_from_saga_id(family).unwrap();
+        let person = db.get_person_from_saga_id(id).unwrap();
+        family.zip(person).is_some_and(|(family, person)| {
+            [family.father_handle, family.mother_handle].contains(&person.handle)
+        })
+    };
+    let text = |call: &Value, place: usize| call[place].as_str().unwrap_or_default().to_owned();
+    let mut early = Vec::new();
+    let mut kept = Vec::new();
+    let mut calls = calls.iter().peekable();
+    let mut family = String::new();
+    for expected in gramps {
+        while let Some(call) = calls.peek() {
+            if *call == expected {
+                kept.push(expected.clone());
+                calls.next();
+                break;
+            }
+            if early.contains(&expected) {
+                kept.push(expected.clone());
+                break;
+            }
+            let spouse = match call[0].as_str() {
+                Some("add_node") => is_parent(&text(call, 1), &family),
+                Some("add_link") => is_parent(&text(call, 1), &text(call, 2)),
+                _ => false,
+            };
+            if !spouse {
+                kept.push((*call).clone());
+                calls.next();
+                break;
+            }
+            early.extend((call[0] == "add_link").then_some(*call));
+            calls.next();
+        }
+        if expected[0] == "add_link" {
+            family = text(expected, 2);
+        }
+    }
+    let left = calls.filter(|call| !early.contains(call));
+    kept.extend(left.cloned());
+    kept
+}
+
 #[test]
 fn hourglass_calls_match_gramps() {
     let record = fixture("hourglass.json");
@@ -125,8 +173,9 @@ fn hourglass_calls_match_gramps() {
             continue;
         }
         let gramps = run["calls"].as_array().unwrap();
+        let calls = without_spouses(&doc.calls, gramps);
         let mut shown = 0;
-        for (i, (g, s)) in gramps.iter().zip(&doc.calls).enumerate() {
+        for (i, (g, s)) in gramps.iter().zip(&calls).enumerate() {
             if g != s {
                 shown += 1;
                 if shown <= 20 {
@@ -137,18 +186,18 @@ fn hourglass_calls_match_gramps() {
         if shown > 20 {
             failures.push(format!("{name}: {} more different calls", shown - 20));
         }
-        if gramps.len() != doc.calls.len() {
+        if gramps.len() != calls.len() {
             failures.push(format!(
                 "{name}: {} calls in Gramps, {} in Saga",
                 gramps.len(),
-                doc.calls.len()
+                calls.len()
             ));
         }
     }
     report("hourglass calls", &failures);
 }
 
-/// Saga's drawing of every run: the centre person at the root, the ancestors on the mirrored side and the descendants on the other, one box per node, and no two boxes overlapping.
+/// Saga's drawing of every run: the centre person at the root, the spouses of the descendants beside them, the ancestors on the mirrored side and the descendants on the other, one box per node, and no two boxes overlapping.
 #[test]
 fn hourglass_chart_has_two_halves() {
     let record = fixture("hourglass.json");
@@ -165,19 +214,19 @@ fn hourglass_chart_has_two_halves() {
         let mut graph = saga_reports::graph::GraphCollector::default();
         hourglass::run(db, &opts.menu, &name_formats, &mut graph).unwrap();
         let chart = hourglass::graph_chart(&graph, db, &opts.menu);
-        // A node added twice (a family met again in pedigree collapse) is one node, as in Graphviz.
-        let nodes = run["calls"]
-            .as_array()
-            .unwrap()
-            .iter()
+        // A node added twice (a family met again in pedigree collapse) is one box, as in Graphviz. Saga adds the spouses going down, each beside a descendant.
+        let calls = run["calls"].as_array().unwrap().iter();
+        let nodes: std::collections::HashSet<&str> = calls
             .filter(|c| c[0] == "add_node")
             .map(|c| c[1].as_str().unwrap())
-            .collect::<std::collections::HashSet<_>>()
-            .len();
-        if chart.boxes.len() != nodes {
+            .collect();
+        let boxes = chart.boxes.iter().filter(|one| one.attach.is_none());
+        let boxes: Vec<&str> = boxes.map(|one| one.id.as_str()).collect();
+        if boxes.len() != nodes.len() || !boxes.iter().all(|id| nodes.contains(id)) {
             failures.push(format!(
-                "{name}: {} boxes for {nodes} nodes",
-                chart.boxes.len()
+                "{name}: {} boxes for {} nodes",
+                boxes.len(),
+                nodes.len()
             ));
         }
         let centre = run["changes"]["pid"].as_str().unwrap();

@@ -23,6 +23,10 @@ What changes for you from one version to the next, the latest first. The files t
 - **Deleting a citation or a family leaves no broken link.** A citation stayed on the address of a repository or on the image of a source.
 - **Deleting a person no longer removes the mother of a family that is not theirs.** It could happen after an import, when the record of the person named that family by mistake.
 - **The reports "Count by generation" and "Relationships" end when someone is, by mistake, their own ancestor.** They never finished. "Count by generation" now names the people concerned, so that you can correct their parents.
+- **The "Hourglass" chart shows the spouses of the descendants**, beside each of them. They were missing: you saw the children without their other parent.
+- **The "Relationships" and "Family lines" charts say when a year is not sure**, as the rest of Saga does: "~ 1850" for about 1850, "> 1911" for after 1911. Only the year was left. "Relationships" also shows a date written in words, such as "in the spring", when you ask for whole dates.
+- **An age counted with a date "estimated between 1968 and 1978" goes from one year to the other.** The reports added 50 years on each side.
+- **A date of eight figures, such as "03121850", is read** when you import a GEDCOM file: 3 December 1850. It became the year 3121850, without a warning. The trees already imported do not change.
 - **An export no longer shows the wedding of someone living and private.** With both boxes ticked, the wedding and its date could still be in the file.
 - **Compare with another tree** keeps private what the other person marked as private. A private date that completes one of your events makes that event private; you can make it public again.
 - **Redo no longer erases what you did since.** If you change a person after an undo, Saga no longer offers to redo what would write over that change.

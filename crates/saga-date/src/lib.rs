@@ -42,6 +42,7 @@ pub mod datedisplay;
 pub mod datehandler;
 pub mod dateparser;
 pub mod datestrings;
+mod ends;
 pub mod gcalendar;
 
 pub use civil_year::{civil_year, life_label, year_label};

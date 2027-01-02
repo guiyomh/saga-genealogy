@@ -161,6 +161,20 @@ fn span_record(d1: &Date, d2: &Date) -> Value {
     })
 }
 
+/// A range or a span that is estimated, which Gramps widens by 50 years on each side when it counts an age; Saga keeps its two ends.
+fn is_widened(date: &Date) -> bool {
+    date.is_compound() && date.quality == Quality::Estimated
+}
+
+/// The same date, sure when Gramps would widen it.
+fn sure(date: &Date) -> Date {
+    let mut date = date.clone();
+    if is_widened(&date) {
+        date.quality = Quality::None;
+    }
+    date
+}
+
 /// Compare `ours` with what Gramps recorded, key by key; a Gramps exception is reported apart.
 fn compare(
     path: &str,
@@ -261,16 +275,21 @@ fn date_matches_gramps() {
                     &mut exceptions,
                 );
                 let ours = span_record(&d1, &d2);
+                let gramps = if is_widened(&d1) || is_widened(&d2) {
+                    span_record(&sure(&d1), &sure(&d2))
+                } else {
+                    json!({ "span": record["span"], "format": record["format"] })
+                };
                 compare(
                     &format!("{path}.span"),
-                    &record["span"],
+                    &gramps["span"],
                     &ours["span"],
                     &mut mismatches,
                     &mut exceptions,
                 );
                 compare(
                     &format!("{path}.format"),
-                    &record["format"],
+                    &gramps["format"],
                     &ours["format"],
                     &mut mismatches,
                     &mut exceptions,

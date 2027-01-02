@@ -44,14 +44,27 @@ examples = [
   { file = "BET 12/03/1850 AND 01/04/1850", shown = "between 12 March 1850 and 1 April 1850" },
 ]
 
+[[date]]
+name = "Eight figures in a row are a day, a month and a year, or the year first when it can be"
+examples = [
+  { file = "03121850", shown = "3 December 1850" },
+  { file = "12031850", shown = "12 March 1850" },
+  { file = "03251850", shown = "25 March 1850" },
+  { file = "12031912", shown = "12 March 1912" },
+  { file = "18500312", shown = "12 March 1850" },
+  { file = "18500312 10:20", shown = "12 March 1850" },
+  { file = "ABT 03121850", shown = "about 3 December 1850" },
+  { file = "BET 03121850 AND 18510412", shown = "between 3 December 1850 and 12 April 1851" },
+]
+
 # These dates stay as the file has them, but Saga draws no day and no year from them.
 [[text]]
 name = "What is not a date of the standard is kept as written"
-examples = ["INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850"]
+examples = ["INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850", "31021850", "99999999", "ABT 99999999", "BET 1850 AND 31021850", "FROM 1850 TO 99999999"]
 
 [[text]]
 name = "The standard puts a date in free text in parentheses, which are not part of it"
-examples = [{ file = "(au printemps)", shown = "au printemps" }]
+examples = [{ file = "(au printemps)", shown = "au printemps" }, { file = "(acte 03121850)", shown = "acte 03121850" }]
 
 [[text]]
 name = "Known, left as is: French words are not understood, whatever the language of Saga"
