@@ -93,7 +93,7 @@ pub struct ImportReport {
 pub struct Msgs {
     pub errors: Vec<String>,
     pub number_of_errors: i64,
-    /// Saga: some of those of the record read are about something private (`seven/read.rs`).
+    /// Saga: some of those in the note of the record read are about something private (`Lexer::private_lines`).
     pub(crate) has_private: bool,
 }
 
@@ -179,7 +179,7 @@ pub struct GedcomParser<'db> {
     pub witnesses: bool,
     /// Saga: read the words of its own exports (`own.rs`). `false` behaves as Gramps.
     pub own_tags: bool,
-    /// Saga: the lines of a file in 7.0 that are about something private, by their numbers.
+    /// Saga: the lines that are about something private, by their numbers: the note that keeps one is private.
     pub(crate) private_lines: HashSet<usize>,
     /// Saga: what the citation just read says of itself for its event only.
     pub event_marks: Vec<saga_model::attribute::Attribute>,
@@ -806,7 +806,9 @@ impl<'db> GedcomParser<'db> {
         if !problem.is_empty() {
             self.msgs.number_of_errors += 1;
         }
-        self.msgs.has_private |= line.is_some_and(|line| self.private_lines.contains(&line.line));
+        let is_private = line.is_some_and(|line| self.private_lines.contains(&line.line));
+        // What goes to the report only does not make the note private.
+        self.msgs.has_private |= state.is_some() && is_private;
         let message = match line {
             Some(line) => {
                 let prob_width = 66;

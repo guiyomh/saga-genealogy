@@ -8,6 +8,8 @@
 
 <p align="center"><a href="README.md">English</a> · <b>Français</b></p>
 
+<p align="center"><a href="https://guiyomh.github.io/saga-genealogy/"><b>Voir le site web</b></a></p>
+
 ![La fiche d'une personne dans Saga](docs/guide/images/fr/person.webp)
 
 Saga est un logiciel gratuit, pour Mac, Windows et Linux, qui sert à construire votre arbre généalogique et à garder la preuve de ce que vous trouvez.

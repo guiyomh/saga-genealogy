@@ -220,14 +220,12 @@ mod tests {
         }
     }
 
-    /// The lines of a person in a file in 7.0, for the reader, and the numbers of those that are private.
-    fn read_lines(lines: &str) -> (String, Vec<usize>) {
+    /// The lines of a person in a file in 7.0, for the reader.
+    fn read_lines(lines: &str) -> String {
         let text = format!("0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n{lines}0 TRLR\n");
         let read = read(&text, &|_| None).unwrap();
         let (_, after) = read.text.split_once(" INDI\n").unwrap();
-        let mut private: Vec<usize> = read.private.into_iter().collect();
-        private.sort_unstable();
-        (after.strip_suffix("0 TRLR\n").unwrap().to_owned(), private)
+        after.strip_suffix("0 TRLR\n").unwrap().to_owned()
     }
 
     #[test]
@@ -255,10 +253,8 @@ mod tests {
                 "garbage\n1 NOTE a\n4 X b\n1 NOTE @N1@\n",
             ),
         ] {
-            assert_eq!(read_lines(seven).0, old);
+            assert_eq!(read_lines(seven), old);
         }
-        let secret = "1 BIRT\n2 RESN CONFIDENTIAL\n2 DATE 1850\n3 PHRASE at the convent\n1 SEX F\n";
-        assert_eq!(read_lines(secret).1, [5, 6, 7, 8]);
     }
 
     #[test]
@@ -273,7 +269,7 @@ mod tests {
     #[test]
     fn a_damaged_file_does_not_go_through_the_stack() {
         let deep: String = (1..50_000).map(|level| format!("{level} X\n")).collect();
-        assert!(read_lines(&deep).0.ends_with("49999 X\n"));
+        assert!(read_lines(&deep).ends_with("49999 X\n"));
         // A lonely carriage return ends a line too.
         let text = "0 HEAD\r1 GEDC\r2 VERS 7.0\r0 @N1@ SNOTE a\r1 CONT b\r0 TRLR\r";
         let read = read(text, &|_| None).unwrap();

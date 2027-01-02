@@ -225,6 +225,13 @@ impl Reader {
         reader
     }
 
+    /// Every line of the file, as `readline` gives them, whatever was read already.
+    pub(crate) fn lines(&self) -> impl Iterator<Item = String> + '_ {
+        let bytes = self.byte_lines.iter();
+        let bytes = bytes.map(|line| ansel_to_unicode(line, &mut |_| {}));
+        bytes.chain(self.text_lines.iter().map(|line| strip_controls(line)))
+    }
+
     /// `readline`: the next line, `""` at the end of the file.
     pub fn readline(&mut self, add_msg: &mut MsgSink<'_>) -> String {
         let i = self.next;
