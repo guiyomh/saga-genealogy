@@ -431,6 +431,8 @@ pub struct Lexer {
     current_list: Vec<RawLine>,
     eof: bool,
     pub index: usize,
+    /// Saga: the number of each line in the file, when those read were made from others (`seven/read.rs`).
+    pub(crate) numbers: Vec<usize>,
 }
 
 impl Lexer {
@@ -441,6 +443,7 @@ impl Lexer {
             current_list: Vec::new(),
             eof: false,
             index: 0,
+            numbers: Vec::new(),
         }
     }
 
@@ -490,7 +493,9 @@ impl Lexer {
             };
             let line_value = line_value.replace("@@", "@");
             let token = get(TOKENS, tag.as_str()).unwrap_or(TOKEN_UNKNOWN);
-            let data: RawLine = (level, token, line_value, tag, self.index);
+            let number = self.numbers.get(self.index - 1);
+            let number = number.copied().unwrap_or(self.index);
+            let data: RawLine = (level, token, line_value, tag, number);
             match token {
                 // `fix_token_cont` on an empty list raises IndexError, which nothing catches: a CONT or CONC first line ends Gramps' import with a traceback.
                 TOKEN_CONT => self.fix_token_cont(&data),

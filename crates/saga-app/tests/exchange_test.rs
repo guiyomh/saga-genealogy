@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use common::{TempDir, example_saga};
-use gpui::{AppContext, TestAppContext, VisualTestContext};
+use gpui::{AppContext, Modifiers, TestAppContext, VisualTestContext};
 use saga_app::session;
 use saga_app::shell::Workspace;
 use saga_app::shell::section::Section;
@@ -14,7 +14,7 @@ use saga_calc::filters::{FilterList, GenericFilter, Namespace};
 use saga_db::DbGeneric;
 use saga_db::dbconst::ObjKey;
 use saga_db::user::NoUser;
-use saga_usecases::exchange::{self, ExportChoice, ExportFormat};
+use saga_usecases::exchange::{self, ExportChoice, ExportFormat, GedcomVersion};
 
 fn upstream(path: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -179,4 +179,39 @@ async fn import_screen(cx: &mut TestAppContext) {
     workspace.update(&mut cx, |ws, cx| ws.close_tree(cx));
     let db = DbGeneric::load(&path, true).unwrap();
     assert_eq!(db.get_dbname().as_deref(), Some("Renamed tree"));
+}
+
+/// The version is chosen for GEDCOM only, and the witnesses for 5.5.1 only.
+#[gpui::test]
+async fn the_version_of_gedcom_is_chosen(cx: &mut TestAppContext) {
+    init(cx);
+    let (workspace, mut cx) = window(cx).await;
+    workspace.update(&mut cx, |ws, cx| ws.set_section(Section::Exchange, cx));
+    let panel = workspace.read_with(&cx, |ws, _| ws.exchange_panel().clone());
+    for (click, witnesses, version) in [
+        ("", false, None),
+        ("export-gedcom", true, Some(GedcomVersion::V551)),
+        ("export-version-70", false, Some(GedcomVersion::V70)),
+        ("export-version-551", true, Some(GedcomVersion::V551)),
+        ("export-xml", false, None),
+    ] {
+        cx.run_until_parked();
+        if !click.is_empty() {
+            let bounds = cx.debug_bounds(click).expect(click);
+            cx.simulate_click(bounds.center(), Modifiers::none());
+            cx.run_until_parked();
+        }
+        assert_eq!(cx.debug_bounds("export-witnesses").is_some(), witnesses);
+        assert_eq!(
+            cx.debug_bounds("export-version-70").is_some(),
+            version.is_some()
+        );
+        if let Some(version) = version {
+            let choice = panel.read_with(&cx, |panel, _| panel.choice.clone());
+            assert_eq!(
+                (choice.format, choice.version),
+                (ExportFormat::Gedcom, version)
+            );
+        }
+    }
 }

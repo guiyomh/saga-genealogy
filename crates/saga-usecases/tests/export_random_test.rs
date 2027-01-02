@@ -23,7 +23,7 @@ use saga_model::note::Note;
 use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 use saga_model::surname::Surname;
-use saga_usecases::exchange::{self, ExportChoice, ExportFormat};
+use saga_usecases::exchange::{self, ExportChoice, ExportFormat, GedcomVersion};
 
 /// The day of the exports, 2026-12-31, and the last year of birth of those who are 110 by then.
 const DAY: f64 = 1_798_675_200.0;
@@ -295,12 +295,14 @@ fn a_filtered_export_hides_what_it_must_and_nothing_else() {
         .run(&trees(), |tree| {
             let db = database(&tree);
             for (private, hide_living) in [(true, false), (false, true), (true, true)] {
-                for (format, file) in [
-                    (ExportFormat::GrampsXml, "out.gramps"),
-                    (ExportFormat::Gedcom, "out.ged"),
+                for (format, version, file) in [
+                    (ExportFormat::GrampsXml, GedcomVersion::V551, "out.gramps"),
+                    (ExportFormat::Gedcom, GedcomVersion::V551, "out.ged"),
+                    (ExportFormat::Gedcom, GedcomVersion::V70, "out.ged"),
                 ] {
                     let choice = ExportChoice {
                         format,
+                        version,
                         compress: false,
                         private,
                         hide_living,

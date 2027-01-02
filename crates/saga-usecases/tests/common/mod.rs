@@ -7,6 +7,7 @@ pub(crate) mod drawn;
 pub(crate) mod imported;
 pub(crate) mod invented;
 pub(crate) mod standard551;
+pub(crate) mod standard70;
 pub(crate) mod written;
 
 use std::path::{Path, PathBuf};
