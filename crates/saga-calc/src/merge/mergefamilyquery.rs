@@ -7,9 +7,8 @@ use saga_db::generic::DbGeneric;
 use saga_model::baseobj::Handle;
 use saga_model::family::Family;
 use saga_model::person::Person;
-use saga_model::primaryobj::BasicPrimaryObject;
 
-use super::{MergeError, MergePersonQuery, check, handle_of, replace_reference, tr};
+use super::{MergeError, MergePersonQuery, check, follow_family, handle_of, replace_reference, tr};
 
 /// The `parent` argument of `merge_person`: `"father"` or `"mother"`. Gramps raises `ValueError` for any other string, which this type rules out.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -176,11 +175,7 @@ impl<'a> MergeFamilyQuery<'a> {
             let mut child = self
                 .database
                 .get_person_from_handle(childref.r#ref.as_deref().unwrap_or_default())?;
-            if child.parent_family_list.contains(&new_handle) {
-                child.remove_handle_references("Family", std::slice::from_ref(&old_handle));
-            } else {
-                child.replace_handle_reference("Family", &old_handle, &new_handle);
-            }
+            follow_family(&mut child, &old_handle, &new_handle);
             self.database.commit_person(&mut child, trans, None);
         }
         if let Some(mut phoenix_father) = phoenix_father {

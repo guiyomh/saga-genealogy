@@ -65,6 +65,24 @@ examples = [
 ]
 
 [[rule]]
+name = "A day whose year is not known says nothing: what stands for it, then the family, are looked at"
+examples = [
+  { birth = "12 March, no year", expected = "living" },
+  { birth = "12 March, no year", baptism = "14 March 1990", expected = "living" },
+  { birth = "12 March, no year", baptism = "14 March 1850", expected = "deceased" },
+  { baptism = "12 March, no year", expected = "living" },
+  { birth = "12 March, no year", father = "1950", expected = "living" },
+  { birth = "12 March, no year", father = "1800", expected = "deceased" },
+  { child = { birth = "12 March, no year" }, expected = "living" },
+  { spouse = { birth = "12 March, no year" }, expected = "living" },
+  { father = { death = "12 March, no year" }, expected = "living" },
+  { birth = "between 12 March 1990 and 14 March, no year", expected = "living" },
+  { birth = "1950", death = "12 March, no year", expected = "deceased" },
+  { birth = "1950", death = "12 March, no year", burial = "1990", expected = "deceased" },
+  { birth = "12 March, no year", death = "1890", expected = "deceased" },
+]
+
+[[rule]]
 name = "Without any clue, the person is presumed living"
 examples = [
   { expected = "living" },
