@@ -6,6 +6,7 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **The search of the archives of the Seine-Maritime opens already filled in**, with the commune, the kind of register, the kind of record and the years. Saga chooses between parish and civil registers from the year of the event.
 - **An event in a hamlet without coordinates is on the map of the sheet**, at the commune that contains the hamlet. Move the mouse over the commune to see which hamlets it stands for. A place known only by its department stays off the map.
 - **The AI assistant knows your To do list.** Ask it what is left to find in a branch, a generation or for a person. It can also add a task, tick it **Done** and note where you looked for a record, always with your agreement.
 - **The AI assistant tells the record from a mere mention.** When it attaches a marriage record to the birth of the spouses or the death of a parent, it says that this is not their record, and theirs stay in **To do**. It can also correct it afterwards, always with your agreement.
@@ -13,6 +14,8 @@ What changes for you from one version to the next, the latest first. The files t
 - **This is not the record is now about one event only.** The box was about all the deaths of a citation: a death record that mentions another death was wrong for one or for the other. The window of the citation now has one box per person when there are several. What you had ticked stays. An image added to an event no longer goes to a source that only mentions it either.
 - **What is private stays private in a GEDCOM file.** An export now marks what you have as private, and an import reads that mark, also when another program wrote it: a confidential person used to come in as public. To leave private records out of the file altogether, still tick **Do not include records marked private**.
 - **An import loses nobody any more when a file gives one number twice.** Of two people with the same number, Saga kept only the last. It keeps both, and the report names the one that got a new number.
+- **Someone whose birth has a day but no year is no longer taken for dead.** Saga read "12 March" without a year as the year 0, so that person, perhaps living, stayed in an export without living people. Saga now looks at the baptism, then at the family. If you have shared such an export, look in it for people whose date of birth has no year.
+- **Saving the page of a family, or merging two families or two people, no longer changes the main parents of a child.** For a child with several families of parents, adoptive ones for example, the family you had just changed went to the end of the list, and the tree and the Sosa numbers followed the other one. Saga cannot find the children already changed this way: if a branch looks wrong, check the parents on the page of the child.
 - **An export no longer shows the wedding of someone living and private.** With both boxes ticked, the wedding and its date could still be in the file.
 - **Compare with another tree** keeps private what the other person marked as private. A private date that completes one of your events makes that event private; you can make it public again.
 - **Redo no longer erases what you did since.** If you change a person after an undo, Saga no longer offers to redo what would write over that change.

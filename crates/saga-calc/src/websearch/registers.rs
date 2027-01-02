@@ -75,6 +75,7 @@ impl Registers {
             }
             .to_owned(),
             sent: Vec::new(),
+            kinds: Vec::new(),
         })
     }
 }

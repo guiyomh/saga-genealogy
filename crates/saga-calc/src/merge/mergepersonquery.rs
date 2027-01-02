@@ -8,7 +8,7 @@ use saga_model::family::Family;
 use saga_model::person::Person;
 use saga_model::primaryobj::BasicPrimaryObject;
 
-use super::{MergeError, handle_of, replace_reference, tr};
+use super::{MergeError, follow_family, handle_of, replace_reference, tr};
 
 /// `MergePersonQuery`: the database, the person who stays (`phoenix`) and the person who goes (`titanic`).
 pub struct MergePersonQuery<'a> {
@@ -75,15 +75,7 @@ impl<'a> MergePersonQuery<'a> {
             let mut child = self
                 .database
                 .get_person_from_handle(childref.r#ref.as_deref().unwrap_or_default())?;
-            if child
-                .parent_family_list
-                .iter()
-                .any(|handle| handle == main_family_handle)
-            {
-                child.remove_handle_references("Family", std::slice::from_ref(&family_handle));
-            } else {
-                child.replace_handle_reference("Family", &family_handle, main_family_handle);
-            }
+            follow_family(&mut child, &family_handle, main_family_handle);
             self.database.commit_person(&mut child, trans, None);
         }
         self.phoenix.remove_family_handle(&family_handle);
