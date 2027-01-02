@@ -57,6 +57,14 @@ pub(crate) fn remember(url: &str, failure: Option<Unreceived>) {
     }
 }
 
+/// Remember that the thumbnail thread did not get a URL, unless a click asked for it meanwhile: the answer to the click stays.
+fn remember_unasked(url: &str, failure: Unreceived) {
+    if let Ok(mut failed) = FAILED.lock() {
+        let failed = failed.get_or_insert_with(HashMap::new);
+        failed.entry(url.to_owned()).or_insert(failure);
+    }
+}
+
 /// The downloaded copy of a URL, fetched now if there is none, to draw a preview: a site asked only when the user asks ([`only_on_request`]) is left alone. Blocking: run it on a background thread.
 pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, Failure> {
     if let Some(path) = cached(thumb_dir, url) {
@@ -79,7 +87,7 @@ pub fn fetch(thumb_dir: &Path, url: &str) -> Result<PathBuf, Failure> {
             refused: false,
             reason: reason.clone(),
         };
-        remember(url, Some(failure.unwrap_or(unread)));
+        remember_unasked(url, failure.unwrap_or(unread));
     }
     result
 }
@@ -117,5 +125,30 @@ pub fn error_text(error: &ImageError) -> String {
             tr("The archive asks to slow down, or is unavailable for a moment. Try again later.")
         }
         ImageError::Network(error) => tr("The archive did not answer: %s").replace("%s", error),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::net::TcpListener;
+
+    use super::*;
+
+    /// The thumbnail thread can wait for a site longer than the click that asked for the same image: what the click was told is kept.
+    #[test]
+    fn a_late_thumbnail_keeps_the_answer_to_a_click() {
+        let site = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}/late.jpg", site.local_addr().unwrap());
+        let refused = Unreceived::of(&ImageError::Refused(403));
+        let (asked, answer) = (url.clone(), refused.clone());
+        let click = std::thread::spawn(move || {
+            let (connection, _) = site.accept().unwrap();
+            remember(&asked, Some(answer));
+            drop(connection);
+        });
+        let nowhere = std::env::temp_dir().join("saga-late-thumbnail");
+        assert!(fetch(&nowhere, &url).is_err());
+        click.join().unwrap();
+        assert_eq!(failure(&url), Some(refused));
     }
 }
