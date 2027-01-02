@@ -331,14 +331,14 @@ pub(super) fn id_of(id: Option<&String>) -> &str {
 fn full_name(name: &Name) -> String {
     let displayer = display_name::displayer();
     let shown = displayer.display_name(Some(name)).unwrap_or_default();
-    let given = name.first_name.to_lowercase();
-    let surnames = name.surname_list.iter().map(|s| s.surname.to_lowercase());
-    let given_first: Vec<_> = std::iter::once(given.clone())
-        .chain(surnames.clone())
+    let surnames = name.surname_list.iter().map(|s| &s.surname);
+    let mut parts: Vec<_> = surnames
+        .chain([&name.first_name])
+        .map(|part| part.to_lowercase())
         .collect();
-    let surnames_first: Vec<_> = surnames.chain([given]).collect();
-    // In both orders: “Ann” is also in the surname of “Mann, Ann”.
-    if holds_each(&shown, &given_first) || holds_each(&shown, &surnames_first) {
+    // The longest first: “Ann” is also in the surname of “Mann, Ann”.
+    parts.sort_by_key(|part| std::cmp::Reverse(part.len()));
+    if holds_each(&shown, &parts) {
         return shown;
     }
     displayer.format_str(name, "%f %l %s").unwrap_or(shown)

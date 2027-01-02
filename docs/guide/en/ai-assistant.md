@@ -123,7 +123,7 @@ When it checks a person, reads a record or looks for what to do next, the assist
 
 - **Proven**: it read the record of the event on its image, or two independent sources agree. It is about this very person, and nothing contradicts it.
 - **Probable**: the source is a good one, but not the record. Another record mentions it, or it has only seen a transcription or an index.
-- **To verify**: no source, an online tree, a doubtful reading.
+- **To verify**: no source, an online tree, a doubtful reading, a record that may be someone else's.
 - **Contradicted**: your tree says something else than the record, or two sources disagree. It gives you both.
 
 A copy and the record it comes from count as one source. These grades are in its answer: they are not written in your tree.

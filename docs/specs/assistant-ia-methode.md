@@ -18,7 +18,7 @@ Le serveur les donne à la connexion, en lecture seule comme avec `--write`. L'a
 |---|---|
 | **Prouvé** | L'acte de l'événement lui-même est lu sur son image, ou deux sources indépendantes au moins concordent. Dans les deux cas, il s'agit bien de cette personne et rien ne le contredit. |
 | **Probable** | Une source sérieuse, mais pas l'acte : une mention dans un autre acte, une transcription ou un relevé dont l'image n'a pas été vue. |
-| **À vérifier** | Pas de source, un arbre en ligne, une lecture douteuse, une hypothèse. |
+| **À vérifier** | Pas de source, un arbre en ligne, une lecture douteuse, une hypothèse, un acte qui est peut-être celui d'une autre personne. |
 | **Contredit** | L'arbre dit autre chose que l'acte de l'événement, ou deux sources ne disent pas la même chose. Les deux sont données ; l'assistant ne choisit pas en silence. |
 
 - Une copie, un relevé, une mention et l'acte dont ils viennent comptent pour **une seule source**.

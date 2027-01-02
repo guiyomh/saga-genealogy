@@ -29,6 +29,8 @@ tests_read() {
     port/tools/fetch-upstream.sh | port/upstream.md) return 0 ;;
     # The examples that say what the engine answers.
     docs/specs/examples/*) return 0 ;;
+    # The methods for the AI assistants, which are built into the program.
+    crates/saga-cli/src/mcp/method/*.md) return 0 ;;
     # The icon and the name of the program on Windows (crates/saga-app/build.rs).
     packaging/windows/*.rc | packaging/windows/*.ico) return 0 ;;
     # Texts for people and for agents.

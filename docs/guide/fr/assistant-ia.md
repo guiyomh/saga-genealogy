@@ -123,7 +123,7 @@ Quand il vérifie une personne, lit un acte ou cherche quoi faire ensuite, l'ass
 
 - **Prouvé** : il a lu l'acte de l'évènement sur son image, ou deux sources indépendantes sont d'accord. Il s'agit bien de cette personne, et rien ne le contredit.
 - **Probable** : la source est sérieuse, mais ce n'est pas l'acte. Un autre acte le mentionne, ou il n'a vu qu'une transcription ou un relevé.
-- **À vérifier** : pas de source, un arbre en ligne, une lecture douteuse.
+- **À vérifier** : pas de source, un arbre en ligne, une lecture douteuse, un acte qui est peut-être celui de quelqu'un d'autre.
 - **Contredit** : votre arbre dit autre chose que l'acte, ou deux sources ne disent pas la même chose. Il vous donne les deux.
 
 Une copie et l'acte dont elle vient comptent pour une seule source. Ces niveaux sont dans sa réponse : ils ne sont pas écrits dans votre arbre.
