@@ -137,7 +137,9 @@ pub fn import_data_with_user(
     gedparse.witnesses = options.witnesses;
     gedparse.own_tags = options.complete;
     gedparse.lexer.numbers = lines.numbers;
-    gedparse.private_lines = lines.private;
+    if options.complete {
+        gedparse.private_lines = gedparse.lexer.private_lines();
+    }
     gedparse.set_user(user);
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();

@@ -1,6 +1,7 @@
 //! Port of `GedcomDateParser`, `Lexer` and `GedLine` of gramps/plugins/lib/libgedcom.py.
 
 use saga_model::person::Gender;
+use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
@@ -14,6 +15,7 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
 use super::dates;
+use super::privacy::is_private_word;
 use super::readers::{MsgSink, Reader, ljust_cut};
 use super::tables::*;
 
@@ -456,6 +458,61 @@ impl Lexer {
         GedLine::new(data).ok()
     }
 
+    /// The lines that are about something private, by their numbers: those that a mark is under, and all that is below them.
+    pub(crate) fn private_lines(&self) -> HashSet<usize> {
+        struct Line {
+            level: i64,
+            number: usize,
+            above: Option<usize>,
+            tag: String,
+            value: String,
+        }
+        let mut lines: Vec<Line> = Vec::new();
+        let mut open: Vec<usize> = Vec::new();
+        for (at, line) in self.ifile.lines().enumerate() {
+            let Some((level, tag, value)) = split_line(&line) else {
+                continue;
+            };
+            // They only go on with the line before, whatever their level.
+            let token = get(TOKENS, tag.as_str());
+            if [Some(TOKEN_CONT), Some(TOKEN_CONC)].contains(&token) {
+                if let Some(before) = lines.last_mut() {
+                    if token == Some(TOKEN_CONT) {
+                        before.value.push('\n');
+                    }
+                    before.value.push_str(&value);
+                }
+                continue;
+            }
+            while open
+                .last()
+                .is_some_and(|&above| lines[above].level >= level)
+            {
+                open.pop();
+            }
+            let above = open.last().copied();
+            open.push(lines.len());
+            lines.push(Line {
+                level,
+                number: self.numbers.get(at).copied().unwrap_or(at + 1),
+                above,
+                tag,
+                value,
+            });
+        }
+        let marks = lines
+            .iter()
+            .filter(|line| is_private_word(&line.tag, &line.value));
+        let mut private: HashSet<usize> = marks.filter_map(|mark| mark.above).collect();
+        // The line above comes first.
+        for (at, line) in lines.iter().enumerate() {
+            if line.above.is_some_and(|above| private.contains(&above)) {
+                private.insert(at);
+            }
+        }
+        private.into_iter().map(|at| lines[at].number).collect()
+    }
+
     /// `__fix_token_cont`.
     fn fix_token_cont(&mut self, data: &RawLine) {
         if let Some(line) = self.current_list.first_mut() {
@@ -547,6 +604,7 @@ fn split_line(line: &str) -> Option<(i64, String, String)> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::readers::ReaderKind;
     use super::*;
 
     #[test]
@@ -564,6 +622,34 @@ mod tests {
             split_line("1 @N1@ CONT text"),
             Some((1, "CONT".into(), "text".into()))
         );
+    }
+
+    #[test]
+    fn what_is_below_a_private_line_is_private() {
+        let private = |kind, text: &[u8]| {
+            let mut lines: Vec<usize> = Lexer::new(Reader::new(kind, text))
+                .private_lines()
+                .into_iter()
+                .collect();
+            lines.sort_unstable();
+            lines
+        };
+        // The mark may come after what it is about, and blank lines and other letters change no number.
+        let text = b"0 @I1@ INDI\r\n1 NAME Zo\xE9\r\n1 BIRT\r\n\r\n2 _X a\r\n3 _Y b\r\n2 RESN confidential\r\n1 SEX F\r\n";
+        for kind in [ReaderKind::Ansel, ReaderKind::Cp1252, ReaderKind::Utf8] {
+            assert_eq!(private(kind, text), [3, 5, 6, 7]);
+        }
+        let tabs = b"0 @I1@ INDI\n1 BIRT\n2 _X a\n2\tRESN\tconfidential\n";
+        assert_eq!(private(ReaderKind::Ansel, tabs), [2, 3, 4]);
+        // A text that goes on, at whatever level, closes nothing.
+        let text = b"0 @I1@ INDI\n1 BIRT\n2 _X a\n0 CONT b\n2 RESN confidential\n";
+        assert_eq!(private(ReaderKind::Utf8, text), [2, 3, 5]);
+        // The reader of 7.0 cuts a text that starts with a space.
+        let cut =
+            b"0 @I1@ INDI\n1 BIRT\n2 RESN\n3 CONC  confidential\n1 DEAT\n2 _PRIV\n3 CONC  N\n";
+        assert_eq!(private(ReaderKind::Utf8, cut), [2, 3]);
+        let person = b"0 @I1@ INDI\n1 SEX F\n1 _PRIV Y\n0 @I2@ INDI\n1 RESN locked\n1 _X a\n";
+        assert_eq!(private(ReaderKind::Ansel, person), [1, 2, 3]);
     }
 
     #[test]

@@ -97,8 +97,7 @@ fn expected(kind: &str, asked: bool, all: usize) -> usize {
         "Event" if !asked => 665,
         // The images of the places of events, five of them, come back on the events, each with its attribute.
         "Event/MediaRef" | "Event/MediaRef/Attribute" => [5, 1][usize::from(asked)],
-        // The import adds seven notes of its own, about the images it does not find.
-        "Note" if asked => all - 7,
+        // The seven notes that the import adds, about the images it does not find, are private as these images are.
         _ if asked => all,
         _ => 0,
     }
