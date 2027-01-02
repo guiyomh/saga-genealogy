@@ -5,6 +5,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use saga_calc::ReadDb;
 use saga_calc::records::list::events_of;
 use saga_calc::records::search::{self, Look, Owner};
 use saga_calc::records::{Act, act_of};
@@ -26,11 +27,14 @@ use saga_model::familyreltype::FamilyRelType;
 use saga_model::media::Media;
 use saga_model::mediabase::MediaBase;
 use saga_model::mediaref::{MediaRef, Rect};
+use saga_model::name::Name;
 use saga_model::note::Note;
+use saga_model::notebase::NoteBase;
 use saga_model::person::Person;
 use saga_model::place::Place;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
+use saga_model::surnamebase::SurnameBase;
 
 use crate::citation_links;
 use crate::edit::{self, EventTarget, SaveError, gid};
@@ -107,6 +111,18 @@ pub struct TaskEdit {
     pub done: Option<bool>,
     /// What was done about it, added to what is noted.
     pub look: Option<Look>,
+}
+
+/// A name to add to a person.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NameEdit {
+    pub given: Option<String>,
+    pub surname: Option<String>,
+    /// A type Saga or the tree knows, in English or in the user's language; an alias without it.
+    pub kind: Option<String>,
+    pub date: Option<String>,
+    /// The IDs of the citations of the records that give the name.
+    pub citations: Vec<String>,
 }
 
 /// One change of a tree.
@@ -204,6 +220,16 @@ pub enum Change {
         task: String,
         edit: TaskEdit,
     },
+    /// A note on a person or an event.
+    AddNote {
+        to: Object,
+        text: String,
+    },
+    /// Another name of a person, beside the one they have.
+    AddName {
+        person: String,
+        name: NameEdit,
+    },
     /// Where the user looked for a record of a person that is still to be found.
     NoteSearch {
         person: String,
@@ -229,7 +255,8 @@ impl Change {
             }
             Change::EditMedia { media, .. } => Object::new(ObjKey::Media, media),
             Change::SaveTranscription { of, .. } => of.clone(),
-            Change::Attach { to, .. } => to.clone(),
+            Change::Attach { to, .. } | Change::AddNote { to, .. } => to.clone(),
+            Change::AddName { person, .. } => Object::new(ObjKey::Person, person),
             Change::EditTask { task, .. } => Object::new(ObjKey::Note, task),
             Change::NoteSearch { person, .. } => Object::new(ObjKey::Person, person),
             _ => return None,
@@ -298,7 +325,14 @@ impl Change {
                 let family = family.iter();
                 family.map(|id| Object::new(ObjKey::Family, id)).collect()
             }
+            Change::AddName { name, .. } => {
+                let citations = name.citations.iter();
+                citations
+                    .map(|id| Object::new(ObjKey::Citation, id))
+                    .collect()
+            }
             Change::AddSource { .. }
+            | Change::AddNote { .. }
             | Change::EditCitation { .. }
             | Change::EditMedia { .. }
             | Change::SaveTranscription { .. } => Vec::new(),
@@ -518,9 +552,120 @@ fn mark(
     Ok(())
 }
 
+/// A text on one line, without the spaces around it.
+fn one_line(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// The refusal of a note or a name that `db` has already, on the person or the event of the change. [`make`] leaves out the private ones, which the assistant may not see: it would learn that they exist. Who knows what it sees asks with `private` on that view.
+pub fn there_already(
+    db: &dyn ReadDb,
+    change: &Change,
+    private: bool,
+) -> Result<Option<String>, DbError> {
+    let counts = |is_private: bool| private || !is_private;
+    Ok(match change {
+        Change::AddNote { to, text } => {
+            let notes = match to.class {
+                ObjKey::Person => db.get_person_from_saga_id(&to.id)?.map(|o| o.note_list),
+                ObjKey::Event => db.get_event_from_saga_id(&to.id)?.map(|o| o.note_list),
+                _ => None,
+            };
+            let same = |handle: &Handle| {
+                db.get_note_from_handle(handle)
+                    .is_ok_and(|note| counts(note.private) && note.get().trim() == text.trim())
+            };
+            let there = notes.unwrap_or_default().iter().any(same);
+            there.then(|| format!("{} has this note already.", to.id))
+        }
+        Change::AddName { person: id, name } => {
+            let words = |given: &str, surname: &str| {
+                (
+                    one_line(given).to_lowercase(),
+                    one_line(surname).to_lowercase(),
+                )
+            };
+            let new = words(
+                name.given.as_deref().unwrap_or_default(),
+                name.surname.as_deref().unwrap_or_default(),
+            );
+            let same = |other: &Name| {
+                counts(other.private) && words(other.get_first_name(), &other.get_surname()) == new
+            };
+            let person = db.get_person_from_saga_id(id)?.unwrap_or_default();
+            let there = same(&person.primary_name) || person.alternate_names.iter().any(same);
+            there.then(|| format!("{id} has this name already."))
+        }
+        _ => None,
+    })
+}
+
+/// Add a note to a person or an event.
+fn add_note(db: &mut DbGeneric, to: &Object, text: &str) -> Result<(), SaveError> {
+    fn add<T: DbObject + NoteBase>(
+        db: &mut DbGeneric,
+        id: &str,
+        text: &str,
+    ) -> Result<(), SaveError> {
+        let mut object: T = find(db, id)?;
+        let mut note = Note::default();
+        note.set(text);
+        db.with_txn(&tr("Add Note"), |db, trans| -> Result<(), DbError> {
+            let handle = db.add(&mut note, trans, true)?;
+            object.add_note(handle);
+            db.commit(&mut object, trans, None);
+            Ok(())
+        })?;
+        Ok(())
+    }
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(refused("A note has a text.".to_owned()));
+    }
+    match to.class {
+        ObjKey::Person => add::<Person>(db, &to.id, text),
+        ObjKey::Event => add::<Event>(db, &to.id, text),
+        _ => Err(refused(
+            "A note is added to a person or an event.".to_owned(),
+        )),
+    }
+}
+
+/// Add another name to a person.
+fn add_name(db: &mut DbGeneric, id: &str, edit: &NameEdit) -> Result<(), SaveError> {
+    let mut person: Person = find(db, id)?;
+    let written = |text: &Option<String>| one_line(text.as_deref().unwrap_or_default());
+    let (given, surname) = (written(&edit.given), written(&edit.surname));
+    if given.is_empty() && surname.is_empty() {
+        return Err(refused(
+            "A name has a given name or a surname: give one, or both.".to_owned(),
+        ));
+    }
+    let mut name = edit::other_name();
+    if let Some(kind) = &edit.kind {
+        name.set_type(type_named(kind, &db.get_name_types())?);
+    }
+    name.set_first_name(given);
+    let mut surnames = name.get_surname_list().clone();
+    surnames[0].set_surname(surname);
+    name.set_surname_list(surnames);
+    if let Some(date) = &edit.date {
+        write_date(&mut name, date)?;
+    }
+    for citation in &edit.citations {
+        name.add_citation(handle_of::<Citation>(db, citation)?);
+    }
+    person.add_alternate_name(name);
+    edit::save_person(db, &mut person)?;
+    Ok(())
+}
+
 /// Make a change, and return the object added or changed. All of it is made, or nothing.
 pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
     let done = |class: ObjKey, id: String| Ok(Object { class, id });
+    if let Some(why) = there_already(db, change, false)? {
+        return Err(refused(why));
+    }
     match change {
         Change::AddPerson(edit) => {
             let prepared = person::prepare(db, None, edit)?;
@@ -811,6 +956,14 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             let note = db.get_note_from_handle(&note)?;
             done(ObjKey::Note, gid(&note))
         }
+        Change::AddNote { to, text } => {
+            add_note(db, to, text)?;
+            done(to.class, to.id.clone())
+        }
+        Change::AddName { person, name } => {
+            add_name(db, person, name)?;
+            done(ObjKey::Person, person.clone())
+        }
         Change::EditTask { task: id, edit } => {
             let task = search::of_note(db, &handle_of::<Note>(db, id)?)
                 .ok_or_else(|| refused(format!("The note {id} is not a task.")))?;
@@ -884,7 +1037,7 @@ pub fn no_search(why: &NoSearch) -> &'static str {
 /// The words of a task. Those that name a record would be read as a search for it.
 fn task_title(text: &str) -> Result<String, SaveError> {
     let acts = [Act::Birth, Act::Marriage, Act::Death];
-    let title = text.split_whitespace().collect::<Vec<_>>().join(" ");
+    let title = one_line(text);
     if acts.iter().any(|act| search::title_word(*act).is(&title)) {
         return Err(refused(format!(
             "“{title}” is the name of a record: Saga follows it without a task. Say what is to be done, or use note_search to say where it was looked for."

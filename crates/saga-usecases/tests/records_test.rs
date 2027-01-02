@@ -840,3 +840,22 @@ fn a_citation_keeps_an_id_with_its_mark() {
     assert!(citation.saga_id.is_some_and(|id| !id.is_empty()));
     assert!(!is(&t, &birth));
 }
+
+/// A private mark, as a file of another program may bring, says nothing to who does not see it: saying the same again writes it for everyone.
+#[test]
+fn a_private_mark_is_said_again_for_everyone() {
+    let mut t = tree();
+    let birth = birth_of(&t);
+    usecase::set_is_record(&mut t.db, &birth, &t.birth, false).unwrap();
+    let mut event = t.db.get_event_from_handle(&birth).unwrap();
+    event.attribute_list[0].private = true;
+    saga_usecases::edit::save_event(&mut t.db, &mut event).unwrap();
+    usecase::set_is_record(&mut t.db, &birth, &t.birth, false)
+        .unwrap()
+        .unwrap();
+    let event = t.db.get_event_from_handle(&birth).unwrap();
+    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    let shown = saga_calc::proxy::private::sanitize_event(&t.db, &event);
+    assert!(!is_record(&t.db, &shown, &citation, Act::Birth));
+    assert_eq!(event.attribute_list.len(), 1);
+}
