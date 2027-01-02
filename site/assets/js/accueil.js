@@ -18,6 +18,28 @@
   };
   wheel.addEventListener("pointerover", follow);
   wheel.addEventListener("click", follow);
+  // On the parent: Chromium makes an SVG element that listens to the focus a stop of its own.
+  wheel.parentElement.addEventListener("focusin", follow);
+
+  // With the keyboard, the wheel is one stop: up and down go to the father and the child, left and right to the persons beside.
+  wheel.setAttribute("role", "group");
+  for (const wedge of wedges) {
+    wedge.setAttribute("role", "img");
+    wedge.setAttribute("aria-label", wedge.dataset.qui);
+    wedge.setAttribute("tabindex", wedge.dataset.n === "1" ? "0" : "-1");
+  }
+  wheel.addEventListener("keydown", (event) => {
+    const wedge = event.target.closest("[data-n]");
+    if (!wedge || !event.key.startsWith("Arrow")) return;
+    const n = Number(wedge.dataset.n);
+    const place = wedges.indexOf(wedge);
+    const next = { ArrowUp: wedges.find((w) => Number(w.dataset.n) >> 1 === n), ArrowDown: wedges.find((w) => Number(w.dataset.n) === n >> 1), ArrowLeft: wedges[place - 1], ArrowRight: wedges[place + 1] }[event.key];
+    event.preventDefault();
+    if (!next) return;
+    wedge.setAttribute("tabindex", "-1");
+    next.setAttribute("tabindex", "0");
+    next.focus({ preventScroll: true });
+  });
   wheel.addEventListener("pointerleave", (event) => {
     if (event.pointerType !== "mouse") return;
     wheel.classList.remove("suit");
@@ -34,6 +56,7 @@
     card.classList.add("moi");
     const button = document.getElementById("dl");
     button.textContent = file.textContent;
-    button.href = file.href;
+    // A browser does not tell an Intel Mac, which Saga does not run on: the card says it before the download.
+    if (system !== "mac") button.href = file.href;
   }
 }
