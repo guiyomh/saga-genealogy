@@ -792,11 +792,10 @@ impl FamilyLinesReport<'_> {
         Ok(())
     }
 
-    /// The date of an event, or its year only.
+    /// The date of an event, or its year only, with the sign of what is not known of it.
     fn event_date(&self, date: &Date) -> String {
         if self.just_years && date.get_year_valid() {
-            // Localized year.
-            self.get_date(&Date::from_year(date.get_year()))
+            html_escape(&saga_date::year_label(date))
         } else {
             self.get_date(date)
         }

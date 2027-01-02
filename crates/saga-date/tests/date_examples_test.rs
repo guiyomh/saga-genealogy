@@ -5,13 +5,15 @@
 use proptest::prelude::*;
 use proptest::test_runner::{Config, RngAlgorithm, TestRng, TestRunner};
 use saga_date::civil_year::year_label;
-use saga_date::date::Date;
+use saga_date::date::{Date, Span};
 use saga_date::datedisplay::DateDisplay;
 use saga_date::datehandler::{make_displayer, make_parser};
 use saga_i18n::Catalogue;
 use toml::{Table, Value};
 
 const EXAMPLES: &str = include_str!("../../../docs/specs/examples/dates.toml");
+/// How many words an age is written in: years, months, days.
+const WHOLE_AGE: i64 = 3;
 const LANG: &str = "fr_FR";
 /// "Jour Mois Année", in the list of the preferences.
 const DAY_MONTH_YEAR: usize = 2;
@@ -36,7 +38,7 @@ fn text<'a>(table: &'a Table, key: &str) -> &'a str {
 fn examples(kind: &str) -> Vec<(String, Vec<Value>)> {
     let file: Table = EXAMPLES.parse().expect("the examples are TOML");
     for key in file.keys() {
-        let known = ["rule", "text", "order", "same_place"];
+        let known = ["rule", "text", "order", "same_place", "age"];
         assert!(known.contains(&key.as_str()), "unknown kind {key}");
     }
     let rules = file[kind].as_array().expect("a list of rules");
@@ -126,6 +128,20 @@ fn dates_are_sorted_from_the_oldest() {
                 date.is_valid() || date.get_sort_value() < first,
                 "{rule}: {written}"
             );
+        }
+    }
+}
+
+/// The time between two dates, as the reports write an age.
+#[test]
+fn an_age_goes_from_one_date_to_the_other() {
+    let words = Catalogue::for_language("fr").expect("the French catalogue");
+    for (rule, examples) in examples("age") {
+        for example in &examples {
+            let example = example.as_table().expect("an example");
+            let [born, then] = ["born", "then"].map(|key| read(text(example, key)));
+            let age = Span::new(&then, &born).format(WHOLE_AGE, true, &*words);
+            assert_eq!(age, text(example, "age"), "{rule}: {example}");
         }
     }
 }

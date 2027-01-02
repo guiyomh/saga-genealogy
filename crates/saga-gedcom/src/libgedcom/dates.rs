@@ -87,3 +87,25 @@ pub fn day_first(text: &str) -> Option<String> {
             .into_owned()
     })
 }
+
+static EIGHT_FIGURES: LazyLock<Regex> = LazyLock::new(|| {
+    Regex::new(r"\b(\d{2})(\d{2})(\d{2})(\d{2})\b")
+        .unwrap_or_else(|_| unreachable!("fixed pattern"))
+});
+
+/// The dates of eight figures in a row with their parts set apart, for [`day_first`] to read: "03121850" is "03/12/1850", and "18510412", whose year can come first, "1851-04-12". Gramps reads the year 3121850. `None` when there is none.
+pub fn set_apart(text: &str) -> Option<String> {
+    let is = |figures: &str, last| (1..=last).contains(&figures.parse().unwrap_or(0));
+    EIGHT_FIGURES.is_match(text).then(|| {
+        EIGHT_FIGURES
+            .replace_all(text, |caps: &Captures<'_>| {
+                let [a, b, c, d] = [&caps[1], &caps[2], &caps[3], &caps[4]];
+                if is(c, 12) && is(d, 31) {
+                    format!("{a}{b}-{c}-{d}")
+                } else {
+                    format!("{a}/{b}/{c}{d}")
+                }
+            })
+            .into_owned()
+    })
+}

@@ -2,6 +2,8 @@
 
 #![allow(dead_code)]
 
+pub(crate) mod invented;
+
 use std::path::Path;
 
 use saga_calc::pyvalue::PyValue;
@@ -511,4 +513,14 @@ pub(crate) fn numbers(v: &Value) -> Value {
 /// The paragraph styles of a style sheet as the oracles' `styles_dump` writes them: font, header level, alignment, borders, margins, padding, background, description.
 pub(crate) fn paragraph_styles_json(sheet: &saga_reports::docgen::StyleSheet) -> Value {
     styles_json(sheet)["para"].clone()
+}
+
+/// A call of a graph report without what Saga adds to a year alone to say what is not known of it ("~ 1850", "< 1911"): Gramps writes the year only.
+pub(crate) fn without_signs(call: &Value) -> Value {
+    let text = ["~", "&lt;", "&gt;"]
+        .iter()
+        .fold(call.to_string(), |text, sign| {
+            text.replace(&format!("{sign}\u{a0}"), "")
+        });
+    serde_json::from_str(&text).expect("still JSON")
 }

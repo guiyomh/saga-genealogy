@@ -12,6 +12,7 @@ use saga_calc::pyvalue::PyValue;
 use saga_calc::relationship::{RelationshipCalculator, get_relationship_calculator};
 use saga_calc::utils_db::{find_parents, get_birth_or_fallback, get_death_or_fallback};
 use saga_date::date::Date;
+use saga_date::year_label;
 use saga_model::baseobj::Handle;
 use saga_model::childreftype::ChildRefType;
 use saga_model::event::Event;
@@ -1148,18 +1149,13 @@ impl RelGraphReport<'_> {
         Ok(s)
     }
 
-    /// `get_date_string`: the year alone, the whole date, or nothing, as the option chooses.
+    /// `get_date_string`: the year alone with the sign of what is not known of it, the whole date, even written in words, or nothing, as the option chooses. Gramps drops the signs and the words.
     fn get_date_string(&self, event: &Event) -> String {
-        let event_date = &event.date;
-        if event_date.get_year_valid() {
-            if [4, 5].contains(&self.event_choice) {
-                // The year, localized.
-                return self.get_date(&Date::from_year(event_date.get_year()));
-            } else if [1, 2, 3, 7].contains(&self.event_choice) {
-                return self.get_date(event_date);
-            }
+        match self.event_choice {
+            4 | 5 => html_escape(&year_label(&event.date)),
+            1 | 2 | 3 | 7 => self.get_date(&event.date),
+            _ => String::new(),
         }
-        String::new()
     }
 
     /// `get_place_string`: the place's name, or nothing, as the option chooses.
