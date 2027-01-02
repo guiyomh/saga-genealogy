@@ -603,3 +603,32 @@ fn a_form_keeps_the_mark_made_meanwhile() {
     let citation = db.get_citation_from_handle(&source).unwrap();
     assert!(!is_record(&db, &birth, &citation, Act::Birth));
 }
+
+/// An event of the form that cannot be read any more stops the save: the marks of the form may be older than those of the tree.
+#[test]
+fn an_event_that_cannot_be_read_stops_the_save() {
+    use saga_db::dbconst::ObjKey;
+    use saga_db::sqlite::SqliteStorage;
+    use saga_db::storage::Storage;
+    use serde_json::json;
+    let dir = common::TempDir::new("person-form-unread");
+    let path = dir.file("tree.saga");
+    let storage = SqliteStorage::create(&path).unwrap();
+    let mut db = DbGeneric::with_storage(Box::new(storage));
+    let birth = event(EventType::BIRTH, "1850");
+    let person = saved(&mut db, form(named("Jean", "Martin"), vec![birth]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let handle = birth.handle.clone().unwrap();
+    let broken = json!("broken");
+    let mut storage = SqliteStorage::open(std::path::Path::new(&path), false).unwrap();
+    storage.put(ObjKey::Event, &handle, &broken).unwrap();
+    drop(storage);
+
+    let opened = EventForm {
+        event: birth,
+        ..Default::default()
+    };
+    let (_, result) = save(&mut db, form(person, vec![opened]));
+    assert!(matches!(result, Err(SaveError::Db(_))));
+    assert_eq!(db.get_raw_data(ObjKey::Event, &handle), Some(broken));
+}

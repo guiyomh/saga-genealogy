@@ -285,15 +285,17 @@ pub fn set_not_needed(db: &mut DbGeneric, citation: &str, level: Level, not_need
     set_attribute(db, citation, level, not_needed, new)
 }
 
-/// Whether a citation reads as the record of an event, or as a mention (`is`), for everyone: for who sees the whole tree, and for who does not see its private records, where an older mark or the source of the citation may be hidden.
+/// Whether a citation reads as the record of an event, or as a mention (`is`), for everyone: for who sees the whole tree, and for who does not see its private records, where a mark, on the event or on the citation, or the source of the citation may be hidden.
 fn reads_as(db: &dyn ReadDb, event: &Event, citation: &Citation, act: Act, is: bool) -> bool {
     let mut shown = sanitize_citation(db, citation);
     shown.source_handle = shown
         .source_handle
         .filter(|h| db.get_source_from_handle(h).is_ok_and(|s| !s.private));
-    [citation, &shown]
+    let mut shown_event = event.clone();
+    shown_event.attribute_list.retain(|a| !a.private);
+    [(event, citation), (&shown_event, &shown)]
         .into_iter()
-        .all(|citation| is_record(db, event, citation, act) == is)
+        .all(|(event, citation)| is_record(db, event, citation, act) == is)
 }
 
 /// Say on `event`, not saved yet, whether one of its citations is its record or another source about it; the other events of the citation do not change. Nothing is written when Saga thinks the same without it, private records shown or hidden, nor for an event whose record Saga does not look for.

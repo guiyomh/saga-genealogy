@@ -1,6 +1,6 @@
 # Les notes et les autres noms avec l'assistant IA
 
-État : à valider
+État : validée le 2027-01-02
 
 ## Besoin
 
@@ -31,14 +31,14 @@ Maquette : sans changement d'écran. Les notes et les autres noms s'affichent l�
 
 ## Critères de réussite
 
-- [ ] Étant donné une personne ou un événement, quand l'assistant ajoute une note et que la personne accepte, alors elle est la même que si elle avait été écrite dans Saga, avec ses paragraphes, et les notes d'avant restent.
-- [ ] Étant donné une note de plus de 300 caractères, quand elle est préparée, alors le texte à accepter la contient en entier.
-- [ ] Étant donné une personne, quand l'assistant ajoute un nom sans type et que la personne accepte, alors c'est un alias, et le nom du titre ne change pas.
-- [ ] Étant donné un type, une date et une citation, quand le nom est enregistré, alors il les a, et l'assistant les relit avec `get_person`.
-- [ ] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison, et rien n'est écrit.
-- [ ] Étant donné un nom ou une note privés, cachés à l'assistant, quand il prépare le même, alors la réponse ne révèle pas qu'ils existent.
-- [ ] Étant donné le même nom préparé deux fois, quand les deux sont enregistrés, alors la personne ne l'a qu'une fois.
-- [ ] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors la note ou le nom y apparaît et s'annule d'un coup.
+- [x] Étant donné une personne ou un événement, quand l'assistant ajoute une note et que la personne accepte, alors elle est la même que si elle avait été écrite dans Saga, avec ses paragraphes, et les notes d'avant restent.
+- [x] Étant donné une note de plus de 300 caractères, quand elle est préparée, alors le texte à accepter la contient en entier.
+- [x] Étant donné une personne, quand l'assistant ajoute un nom sans type et que la personne accepte, alors c'est un alias, et le nom du titre ne change pas.
+- [x] Étant donné un type, une date et une citation, quand le nom est enregistré, alors il les a, et l'assistant les relit avec `get_person`.
+- [x] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison, et rien n'est écrit.
+- [x] Étant donné un nom ou une note privés, cachés à l'assistant, quand il prépare le même, alors la réponse ne révèle pas qu'ils existent.
+- [x] Étant donné le même nom préparé deux fois, quand les deux sont enregistrés, alors la personne ne l'a qu'une fois.
+- [x] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors la note ou le nom y apparaît et s'annule d'un coup.
 
 ## Hors sujet
 
@@ -50,8 +50,7 @@ Deux changements de plus dans `saga_usecases::assistant`, et leurs outils dans `
 
 ## Questions ouvertes
 
-- Un autre nom peut-il citer l'acte où il est écrit ? Conseillé : oui. La fiche montre déjà cette source à côté du nom, mais Saga ne permet pas de la choisir dans le formulaire du nom.
-- L'assistant peut-il aussi corriger une note ou un nom qui existe ? Conseillé : non, seulement ajouter. Il pourrait remplacer un texte écrit par la personne.
+Aucune. Le 2027-01-02, l'utilisateur a choisi qu'un autre nom puisse citer son acte, et que l'assistant ajoute sans corriger.
 
 ## Évolutions
 

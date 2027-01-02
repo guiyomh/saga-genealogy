@@ -14,7 +14,7 @@ use saga_db::dbconst::ObjKey;
 use saga_model::person::Person;
 use saga_net::assistant::{self as open_saga, Saved, Unreached};
 use saga_usecases::assistant::{
-    self, Change, CitationEdit, EventEdit, FamilyEdit, Link, Object, TaskEdit,
+    self, Change, CitationEdit, EventEdit, FamilyEdit, Link, NameEdit, Object, TaskEdit,
 };
 use saga_usecases::edit::SaveError;
 use saga_usecases::person::{PersonEdit, VitalEdit};
@@ -32,7 +32,7 @@ const MARK: &str = "mark_record";
 const MOST_CHARACTERS: usize = 300;
 
 /// The tools that prepare a change, in the order of the list.
-const PREPARE: [&str; 19] = [
+const PREPARE: [&str; 21] = [
     "add_person",
     "edit_person",
     "add_family",
@@ -47,6 +47,8 @@ const PREPARE: [&str; 19] = [
     "save_transcription",
     FRAME,
     "add_media",
+    "add_note",
+    "add_name",
     "add_task",
     "edit_task",
     "note_search",
@@ -54,7 +56,7 @@ const PREPARE: [&str; 19] = [
     "attach",
 ];
 
-const TITLES: [&str; 19] = [
+const TITLES: [&str; 21] = [
     "Add a person",
     "Edit a person",
     "Add a family",
@@ -69,6 +71,8 @@ const TITLES: [&str; 19] = [
     "Save a transcription",
     "Frame a record",
     "Add a media file",
+    "Add a note",
+    "Add another name",
     "Add a task",
     "Edit a task",
     "Note a search",
@@ -209,6 +213,24 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             }),
             vec!["file", "to"],
         ),
+        "add_note" => (
+            json!({
+                "to": object(&["person", "event"]),
+                "text": text("The whole note, in the language of the user, with where what it says comes from. An empty line begins a new paragraph"),
+            }),
+            vec!["to", "text"],
+        ),
+        "add_name" => (
+            json!({
+                "person": id("person"),
+                "given": text("The given names that go with this name"),
+                "surname": text("The surname; for a married name, that of the spouse"),
+                "type": text("Also Known As unless given, Married Name, Birth Name, or another type the tree has"),
+                "date": date(),
+                "citations": {"type": "array", "items": {"type": "string"}, "description": "The IDs of the citations of the records that give this name"},
+            }),
+            vec!["person"],
+        ),
         "add_task" => (
             json!({
                 "person": id("person it is about"),
@@ -294,6 +316,12 @@ fn description(name: &str) -> &'static str {
         "edit_media" => "Prepare a change of the title or the date of a media object.",
         "save_transcription" => {
             "Prepare the transcription of a record, one text for all its images, kept with its citation. Write [?] after each doubtful word: Saga shows these to the user one by one. The translation goes in its own field, never in the text."
+        }
+        "add_note" => {
+            "Prepare a note on a person or an event, for what has no place of its own: a dated fact is an event, the text of a record its transcription, what is left to do a task. Read them first: they may say it already. What is about a marriage goes on the event of the marriage."
+        }
+        "add_name" => {
+            "Prepare another name of a person, beside the one they have, which stays their name: an alias, a married name, another spelling a record gives. Read the person first, and cite the record that gives the name when there is one. To correct their own name, use edit_person."
         }
         "add_task" => {
             "Prepare a task of the user about a person, kept in the “To do” list of Saga. Read list_todo first: they may have it already. A record to find is in the list by itself and needs no task."
@@ -461,6 +489,10 @@ impl<'a> Writer<'a> {
             }
             Some(after) => match &change {
                 Change::FrameRecord { media, .. } => lines = frame::lines(media, &seen, after),
+                // Whole, however long: the user accepts what they read.
+                Change::AddNote { text, .. } => {
+                    lines = vec![format!("notes + “{}”", on_one_line(text))];
+                }
                 _ => {
                     let (before, after) = (in_words(before.clone()), in_words(after.clone()));
                     differences("", &before, &after, &mut lines);
@@ -806,12 +838,16 @@ fn changed(one: &Value, other: &Value) -> Value {
     )
 }
 
+fn on_one_line(text: &str) -> String {
+    text.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
 /// A value in words: the values of an object without the names of its fields.
 fn plain(value: &Value) -> String {
     match value {
         Value::Null => String::new(),
         Value::String(text) => {
-            let text = text.split_whitespace().collect::<Vec<_>>().join(" ");
+            let text = on_one_line(text);
             let count = text.chars().count();
             if count <= MOST_CHARACTERS {
                 return text;
@@ -903,8 +939,8 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
     let id = || text_of(arguments, "id");
     let given = |key: &str| text(arguments, key);
     let ids = |key: &str| -> Result<Vec<String>, Refusal> {
-        let items = arguments[key].as_array().into_iter().flatten();
-        items
+        items(arguments, key)?
+            .iter()
             .map(|item| {
                 item.as_str()
                     .map(|id| id.trim().to_owned())
@@ -1044,6 +1080,20 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
             title: given("title")?,
             to: object(&arguments["to"])?,
         },
+        "add_note" => Change::AddNote {
+            to: object(&arguments["to"])?,
+            text: text_of(arguments, "text")?,
+        },
+        "add_name" => Change::AddName {
+            person: text_of(arguments, "person")?,
+            name: NameEdit {
+                given: given("given")?,
+                surname: given("surname")?,
+                kind: given("type")?,
+                date: given("date")?,
+                citations: ids("citations")?,
+            },
+        },
         "add_task" => Change::AddTask {
             person: text_of(arguments, "person")?,
             text: text_of(arguments, "text")?,
@@ -1156,7 +1206,7 @@ fn yes(arguments: &Value, key: &str) -> Result<Option<bool>, Refusal> {
 fn today(text: String) -> Look {
     Look {
         date: saga_calc::alive::today_text(),
-        text: text.split_whitespace().collect::<Vec<_>>().join(" "),
+        text: on_one_line(&text),
     }
 }
 
