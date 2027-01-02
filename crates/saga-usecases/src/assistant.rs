@@ -5,6 +5,7 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use saga_calc::ReadDb;
 use saga_calc::records::list::events_of;
 use saga_calc::records::search::{self, Look, Owner};
 use saga_calc::records::{Act, act_of};
@@ -556,7 +557,50 @@ fn one_line(text: &str) -> String {
     text.split_whitespace().collect::<Vec<_>>().join(" ")
 }
 
-/// Add a note to a person or an event. That the same one is there is not said when it is private: the assistant may not see it.
+/// The refusal of a note or a name that `db` has already, on the person or the event of the change. [`make`] leaves out the private ones, which the assistant may not see: it would learn that they exist. Who knows what it sees asks with `private` on that view.
+pub fn there_already(
+    db: &dyn ReadDb,
+    change: &Change,
+    private: bool,
+) -> Result<Option<String>, DbError> {
+    let counts = |is_private: bool| private || !is_private;
+    Ok(match change {
+        Change::AddNote { to, text } => {
+            let notes = match to.class {
+                ObjKey::Person => db.get_person_from_saga_id(&to.id)?.map(|o| o.note_list),
+                ObjKey::Event => db.get_event_from_saga_id(&to.id)?.map(|o| o.note_list),
+                _ => None,
+            };
+            let same = |handle: &Handle| {
+                db.get_note_from_handle(handle)
+                    .is_ok_and(|note| counts(note.private) && note.get().trim() == text.trim())
+            };
+            let there = notes.unwrap_or_default().iter().any(same);
+            there.then(|| format!("{} has this note already.", to.id))
+        }
+        Change::AddName { person: id, name } => {
+            let words = |given: &str, surname: &str| {
+                (
+                    one_line(given).to_lowercase(),
+                    one_line(surname).to_lowercase(),
+                )
+            };
+            let new = words(
+                name.given.as_deref().unwrap_or_default(),
+                name.surname.as_deref().unwrap_or_default(),
+            );
+            let same = |other: &Name| {
+                counts(other.private) && words(other.get_first_name(), &other.get_surname()) == new
+            };
+            let person = db.get_person_from_saga_id(id)?.unwrap_or_default();
+            let there = same(&person.primary_name) || person.alternate_names.iter().any(same);
+            there.then(|| format!("{id} has this name already."))
+        }
+        _ => None,
+    })
+}
+
+/// Add a note to a person or an event.
 fn add_note(db: &mut DbGeneric, to: &Object, text: &str) -> Result<(), SaveError> {
     fn add<T: DbObject + NoteBase>(
         db: &mut DbGeneric,
@@ -564,12 +608,6 @@ fn add_note(db: &mut DbGeneric, to: &Object, text: &str) -> Result<(), SaveError
         text: &str,
     ) -> Result<(), SaveError> {
         let mut object: T = find(db, id)?;
-        for handle in object.note_list() {
-            let note: Note = db.get_from_handle(handle)?;
-            if !note.private && note.get().trim() == text {
-                return Err(refused(format!("{id} has this note already.")));
-            }
-        }
         let mut note = Note::default();
         note.set(text);
         db.with_txn(&tr("Add Note"), |db, trans| -> Result<(), DbError> {
@@ -593,7 +631,7 @@ fn add_note(db: &mut DbGeneric, to: &Object, text: &str) -> Result<(), SaveError
     }
 }
 
-/// Add another name to a person. As for [`add_note`], a private name that is the same is not told.
+/// Add another name to a person.
 fn add_name(db: &mut DbGeneric, id: &str, edit: &NameEdit) -> Result<(), SaveError> {
     let mut person: Person = find(db, id)?;
     let written = |text: &Option<String>| one_line(text.as_deref().unwrap_or_default());
@@ -617,14 +655,6 @@ fn add_name(db: &mut DbGeneric, id: &str, edit: &NameEdit) -> Result<(), SaveErr
     for citation in &edit.citations {
         name.add_citation(handle_of::<Citation>(db, citation)?);
     }
-    let words = |name: &Name| {
-        let all = format!("{}\n{}", name.get_first_name(), name.get_surname());
-        all.to_lowercase()
-    };
-    let same = |other: &Name| !other.private && words(other) == words(&name);
-    if same(&person.primary_name) || person.alternate_names.iter().any(same) {
-        return Err(refused(format!("{id} has this name already.")));
-    }
     person.add_alternate_name(name);
     edit::save_person(db, &mut person)?;
     Ok(())
@@ -633,6 +663,9 @@ fn add_name(db: &mut DbGeneric, id: &str, edit: &NameEdit) -> Result<(), SaveErr
 /// Make a change, and return the object added or changed. All of it is made, or nothing.
 pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
     let done = |class: ObjKey, id: String| Ok(Object { class, id });
+    if let Some(why) = there_already(db, change, false)? {
+        return Err(refused(why));
+    }
     match change {
         Change::AddPerson(edit) => {
             let prepared = person::prepare(db, None, edit)?;

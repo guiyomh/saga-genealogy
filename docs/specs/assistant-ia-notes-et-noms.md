@@ -23,7 +23,7 @@ Maquette : sans changement d'écran. Les notes et les autres noms s'affichent l�
 ## Cas limites
 
 - Une note sans texte, un nom sans prénom ni nom, une date que Saga ne comprend pas : refusé, avec la raison.
-- Un type de nom que ni Saga ni l'arbre ne connaît : refusé, avec ceux qui existent.
+- Un type de nom que ni Saga ni l'arbre ne connaît : refusé, avec les types de Saga. Ceux de l'arbre ne sont pas donnés : l'un d'eux pourrait ne servir qu'à un nom caché.
 - La personne porte déjà ce nom, en titre ou parmi ses autres noms, ou la même note est déjà là : refusé. Si le nom ou la note qui existe est privé et caché à l'assistant, rien ne le lui dit, et le changement est accepté.
 - Une personne, un événement ou une citation cachés à l'assistant : refusé, comme pour les autres outils.
 - Une note ou un nom ajouté est public, comme ceux qu'on écrit dans Saga.

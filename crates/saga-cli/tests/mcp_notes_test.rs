@@ -370,6 +370,40 @@ fn what_is_private_is_not_told() {
     assert_eq!(all["other_names"].as_array().unwrap().len(), 2);
 }
 
+/// Who sees the private records is told that the note or the name is there, as for the public ones.
+#[test]
+fn what_is_seen_is_not_added_again() {
+    let s = Session::new("seen");
+    let alias = json!({"person": "LOUISE", "given": "Louison", "surname": "Cachée"});
+    for change in [
+        call("add_note", note_on("person", "LOUISE", "Une note cachée.")),
+        call("add_name", alias),
+    ] {
+        let result = s.talk(ALL, &[change]).remove(0);
+        assert_eq!(result["isError"], json!(true), "{result}");
+        assert!(result.to_string().contains("already"), "{result}");
+    }
+    let lise = json!({"person": "LOUISE", "given": "Lise"});
+    s.save("add_name", lise.clone());
+    let why = s.refused("add_name", lise);
+    assert!(why.contains("has this name already"), "{why}");
+}
+
+/// The assistant is told what a note is for, and that a name cites its record.
+#[test]
+fn the_instructions_say_what_a_note_is_for() {
+    let s = Session::new("instructions");
+    let hello = json!({"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {"protocolVersion": "2025-11-25", "capabilities": {}, "clientInfo": {"name": "test", "version": "1"}}});
+    let told = s.talk(PUBLIC, &[hello])[0]["instructions"].to_string();
+    for said in [
+        "Write a note only for",
+        "a dated fact is an event",
+        "Another name cites the record",
+    ] {
+        assert!(told.contains(said), "{said}: {told}");
+    }
+}
+
 /// The same name or note prepared twice is there once.
 #[test]
 fn the_same_is_not_saved_twice() {

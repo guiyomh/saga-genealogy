@@ -749,6 +749,9 @@ fn look(tree: &Tree<'_>, db: &DbGeneric, change: &Change) -> Answer {
             ));
         }
     }
+    if let Some(why) = assistant::there_already(tree.db, change, true)? {
+        return Err(Refusal(why));
+    }
     let others: Result<Vec<Value>, Refusal> = change
         .others()
         .iter()
