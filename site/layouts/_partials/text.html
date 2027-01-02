@@ -1,0 +1,6 @@
+{{- /* A page written for GitHub, without the line that leads to the guide and to the other language: the site has its menus. */ -}}
+{{- $html := .Content -}}
+{{- $html = replaceRE `(?s)(</h1>\s*)<p>(?:[^\n]*(?:>English</a>|>Français</a>)[^\n]*)</p>` "$1" $html -}}
+{{- $html = replace $html "<table>" `<div class="scroll"><table>` | replaceRE `</table>` `</table></div>` -}}
+{{- $html = safeHTML $html -}}
+{{- return $html -}}

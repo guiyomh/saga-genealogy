@@ -1,0 +1,7 @@
+{{- /* The pages of the guide of this language, in the order of the table of its README. */ -}}
+{{- $chapters := slice -}}
+{{- range findRESubmatch `(?m)^\| *\[[^\]]+\]\(([\w-]+)\.md\)` (.GetPage "/guide").RawContent -}}
+{{- $name := index . 1 -}}
+{{- with $.GetPage (printf "/guide/%s" $name) -}}{{- $chapters = $chapters | append . -}}{{- else -}}{{- errorf "the guide names %s.md, which does not exist" $name -}}{{- end -}}
+{{- end -}}
+{{- return $chapters -}}

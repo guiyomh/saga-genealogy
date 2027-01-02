@@ -1,0 +1,6 @@
+{{- /* The guide and the changelog have no front matter: their title is their first heading. */ -}}
+{{- $title := .Title -}}
+{{- if and (not .IsHome) (ne .Kind "404") -}}
+{{- with findRESubmatch `(?m)^# (.+)$` .RawContent 1 -}}{{- $title = index (index . 0) 1 -}}{{- else -}}{{- errorf "%s has no title" $.File.Path -}}{{- end -}}
+{{- end -}}
+{{- return $title -}}

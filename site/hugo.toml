@@ -1,0 +1,90 @@
+# The web site of Saga. Build it with site/build.sh, which first puts in site/.released/ what comes from the released version.
+baseURL = "https://guiyomh.github.io/saga-genealogy/"
+title = "Saga Genealogy"
+defaultContentLanguage = "fr"
+disableKinds = ["taxonomy", "term", "RSS"]
+enableRobotsTXT = true
+
+[params]
+repository = "https://github.com/guiyomh/saga-genealogy"
+
+[languages.fr]
+locale = "fr-FR"
+label = "Français"
+weight = 1
+[languages.en]
+locale = "en-GB"
+label = "English"
+weight = 2
+
+[markup.goldmark.extensions.typographer]
+disable = true
+
+[[module.mounts]]
+source = "layouts"
+target = "layouts"
+[[module.mounts]]
+source = "assets"
+target = "assets"
+[[module.mounts]]
+source = "static"
+target = "static"
+[[module.mounts]]
+source = "i18n"
+target = "i18n"
+[[module.mounts]]
+source = "data"
+target = "data"
+[[module.mounts]]
+source = ".released/release.json"
+target = "data/release.json"
+[[module.mounts]]
+source = "../crates/saga-app/assets/icons/saga-logo.svg"
+target = "static/favicon.svg"
+[[module.mounts]]
+source = ".released/docs/guide/images"
+target = "assets/guide"
+
+[[module.mounts]]
+source = "content/fr"
+target = "content"
+[module.mounts.sites.matrix]
+languages = ["fr"]
+[[module.mounts]]
+source = ".released/docs/guide/fr"
+target = "content/guide"
+files = ["! README.md"]
+[module.mounts.sites.matrix]
+languages = ["fr"]
+[[module.mounts]]
+source = ".released/docs/guide/fr/README.md"
+target = "content/guide/_index.md"
+[module.mounts.sites.matrix]
+languages = ["fr"]
+[[module.mounts]]
+source = ".released/CHANGELOG.fr.md"
+target = "content/nouveautes.md"
+[module.mounts.sites.matrix]
+languages = ["fr"]
+
+[[module.mounts]]
+source = "content/en"
+target = "content"
+[module.mounts.sites.matrix]
+languages = ["en"]
+[[module.mounts]]
+source = ".released/docs/guide/en"
+target = "content/guide"
+files = ["! README.md"]
+[module.mounts.sites.matrix]
+languages = ["en"]
+[[module.mounts]]
+source = ".released/docs/guide/en/README.md"
+target = "content/guide/_index.md"
+[module.mounts.sites.matrix]
+languages = ["en"]
+[[module.mounts]]
+source = ".released/CHANGELOG.md"
+target = "content/whats-new.md"
+[module.mounts.sites.matrix]
+languages = ["en"]

@@ -1,0 +1,23 @@
+{{- /* The guide links its files as GitHub reads them: "doublons.md#ancre". Here they become links to the pages; any other file of the repository opens on GitHub. */ -}}
+{{- $url := urls.Parse .Destination -}}
+{{- $href := .Destination -}}
+{{- if and (not $url.Host) $url.Path (not $url.Scheme) -}}
+{{- $file := path.Join "docs/guide" .PageInner.Language.Name $url.Path -}}
+{{- if ne .PageInner.Section "guide" -}}{{- $file = path.Clean $url.Path -}}{{- end -}}
+{{- $match := findRESubmatch `^docs/guide/(fr|en)/([\w-]+)\.md$` $file -}}
+{{- $news := findRESubmatch `^CHANGELOG(\.fr)?\.md$` $file -}}
+{{- $page := false -}}
+{{- if $match -}}
+{{- $language := index (index $match 0) 1 -}}{{- $name := index (index $match 0) 2 -}}
+{{- range hugo.Sites }}{{ if eq .Language.Name $language }}{{ $page = .GetPage (cond (eq $name "README") "/guide" (printf "/guide/%s" $name)) }}{{ end }}{{ end -}}
+{{- else if $news -}}
+{{- $language := cond (eq $file "CHANGELOG.md") "en" "fr" -}}
+{{- range hugo.Sites }}{{ if eq .Language.Name $language }}{{ $page = .GetPage (cond (eq $language "en") "/whats-new" "/nouveautes") }}{{ end }}{{ end -}}
+{{- else -}}
+{{- $href = printf "%s/blob/main/%s" site.Params.repository $file -}}
+{{- end -}}
+{{- if $page -}}{{- $href = $page.RelPermalink -}}{{- else if or $match $news -}}{{- errorf "%s links to %s, which does not exist" .PageInner.File.Path .Destination -}}{{- end -}}
+{{- with $url.Fragment -}}{{- $href = printf "%s#%s" $href . -}}{{- end -}}
+{{- end -}}
+<a href="{{ $href | safeURL }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text }}</a>
+{{- /* */ -}}
