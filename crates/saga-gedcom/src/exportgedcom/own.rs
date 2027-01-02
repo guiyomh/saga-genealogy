@@ -409,6 +409,9 @@ impl GedcomWriter<'_> {
         let notes: Vec<Note> = notes.filter_map(|h| self.get::<Note>(h)).collect();
         let (texts, others): (Vec<&Note>, Vec<&Note>) =
             notes.iter().partition(|note| is_source_text(note));
+        // An empty text has no line, and no record either.
+        self.texts_written
+            .extend(texts.iter().filter_map(|note| note.handle.clone()));
         let texts: Vec<&&Note> = texts.iter().filter(|n| !n.get().is_empty()).collect();
         if !citation.date.is_empty() || !texts.is_empty() {
             self.w(level, "DATA", "");
@@ -417,7 +420,6 @@ impl GedcomWriter<'_> {
                 self.w(level + 1, "TEXT", &note.get());
                 self.note_type(level + 2, note);
                 self.private(level + 2, note.private);
-                self.texts_written.extend(note.handle.clone());
             }
         }
         let others: Vec<String> = others.iter().filter_map(|n| n.handle.clone()).collect();

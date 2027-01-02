@@ -71,7 +71,9 @@ impl GedcomParser<'_> {
             // An event of which nothing else is known.
         } else if get(GED_TO_GRAMPS_EVENT, data.as_str()).is_none() {
             match data.chars().next() {
-                Some('Y') | None => {}
+                // Gramps takes "Yearly feast" for a yes.
+                Some('Y') if !self.own_tags || data == "Y" => {}
+                None => {}
                 Some(_) => e.set_description(data.clone()),
             }
         }

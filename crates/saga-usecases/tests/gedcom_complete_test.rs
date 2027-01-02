@@ -230,7 +230,9 @@ fn reported(report: &ImportReport) -> Vec<&str> {
 fn only_the_known_losses_are_missing_when_it_comes_back() {
     let dir = TempDir::new("gedcom-back");
     let db = every_field();
-    let (back, report) = read(&dir, &written(&dir, &db, true));
+    let text = written(&dir, &db, true);
+    assert!(text.contains("2 _STATUS COMPLETED\n"), "{text}");
+    let (back, report) = read(&dir, &text);
     let (before, after) = (facts(&db), facts(&back));
     let lost = missing(&before, &after);
     let expected = [
@@ -313,6 +315,9 @@ fn only_the_known_losses_are_missing_when_it_comes_back() {
         "Repository K_repo: type",
     ];
     assert_eq!(short(&new), expected, "{new:#?}");
+    // The link to the birth has given its note and its source to the event, and kept the rest.
+    let link = "Person Jean: event_ref_list (attribute_list=(type=(value=10), value=K_age) (type=(value=0, string=K_erattr_t), value=K_erattr_v), ref=<Event 12  K_ev_desc>, role=(value=1))";
+    assert!(new.contains(&link.to_owned()), "{new:#?}");
     // Nothing about the words of Saga.
     assert_eq!(
         reported(&report),
@@ -432,6 +437,56 @@ fn a_transcription_that_three_records_have_stays_one_note() {
     assert_eq!(back.get_number_of_citations(), 3);
 }
 
+/// The notes of an image and of its record are often one.
+#[test]
+fn a_transcription_that_something_else_has_stays_one_note() {
+    let dir = TempDir::new("gedcom-shared-text");
+    let mut db = with_notes(
+        2,
+        &[(note_type(NoteType::TRANSCRIPT), "In the year", false)],
+    );
+    let mut person = db.iter_people().next().unwrap().unwrap();
+    person.note_list = vec![db.iter_notes().next().unwrap().unwrap().handle.unwrap()];
+    let mut trans = DbTxn::new("test", false);
+    db.commit_person(&mut person, &mut trans, None);
+    let (back, _) = read(&dir, &written(&dir, &db, true));
+    assert_eq!(notes(&back), notes(&db));
+    let note = back.iter_notes().next().unwrap().unwrap().handle;
+    for citation in back.iter_citations().map(Result::unwrap) {
+        assert_eq!(citation.note_list.first(), note.as_ref());
+    }
+    let person = back.iter_people().next().unwrap().unwrap();
+    assert_eq!(person.note_list.first(), note.as_ref());
+}
+
+/// The tree and the report of the lines of a person in the file of another program.
+fn of_another(dir: &TempDir, lines: &str) -> (DbGeneric, ImportReport) {
+    read(
+        dir,
+        &format!(
+            "0 HEAD\n1 SOUR Another\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n{lines}0 @M1@ OBJE\n1 FILE https://a.example/x.jpg\n2 FORM jpg\n0 TRLR\n"
+        ),
+    )
+}
+
+#[test]
+fn the_words_of_another_program_are_not_taken_for_those_of_saga() {
+    let dir = TempDir::new("gedcom-another");
+    for lines in [
+        "1 OBJE @M1@\n2 _CROP 10 20 300 400\n",
+        "1 OBJE\n2 FILE https://a.example/y.jpg\n2 FORM jpg\n2 _TYPE PHOTO\n",
+    ] {
+        let (db, report) = of_another(&dir, lines);
+        assert_eq!(reported(&report).len(), 1, "{lines}");
+        let person = db.iter_people().next().unwrap().unwrap();
+        assert_eq!(person.media_list[0].rect, None);
+    }
+    let (db, _) = of_another(&dir, "1 BAPM\n2 TYPE Yearly feast\n2 _ATTR five\n");
+    let event = db.iter_events().next().unwrap().unwrap();
+    assert_eq!(event.description, "Yearly feast");
+    assert_eq!(event.attribute_list[0].r#type.xml_str(), "");
+}
+
 #[test]
 fn without_private_data_no_word_of_saga_tells_them() {
     let dir = TempDir::new("gedcom-no-private");
@@ -439,6 +494,7 @@ fn without_private_data_no_word_of_saga_tells_them() {
     for private in [
         "_PRIV",
         "K_evtime",
+        "K_mrin",
         "K_sattr_v",
         "K_cattr_private",
         "K_note_cit_text2",

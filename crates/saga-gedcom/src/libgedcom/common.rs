@@ -449,6 +449,7 @@ impl GedcomParser<'_> {
             let change = new_note.change;
             self.dbase
                 .commit_note(&mut new_note, &mut self.trans, Some(change as f64));
+            self.own_text_is_note(&new_note)?;
             let record = tr("NOTE Gramps ID %s").replacen(
                 "%s",
                 new_note.saga_id.as_deref().unwrap_or(""),

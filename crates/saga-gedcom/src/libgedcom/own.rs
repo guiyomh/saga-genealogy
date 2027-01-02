@@ -4,7 +4,9 @@
 
 use saga_model::attrbase::AttributeRootBase;
 use saga_model::attribute::Attribute;
+use saga_model::attrtype::AttributeType;
 use saga_model::familyreltype::FamilyRelType;
+use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::sagatype::SagaType;
 use saga_model::srcattribute::SrcAttribute;
@@ -66,7 +68,7 @@ impl GedcomParser<'_> {
                 Some(note) => note.borrow_mut().set_type(NoteType::from_xml_str(&text)),
                 None => return Ok(false),
             },
-            ("_TYPE", Tbl::MediaParseTbl) => {
+            ("_TYPE", Tbl::MediaParseTbl) if state.form == "url" => {
                 state.own.url_type = Some(UrlType::from_xml_str(&text));
             }
             ("_REL", Tbl::FamilyFunc) => {
@@ -176,7 +178,15 @@ impl GedcomParser<'_> {
             ("_CROP", Obj::MediaRef(link)) => {
                 let sides = text.split_whitespace().map(str::parse::<i32>);
                 let sides: Result<Vec<i32>, _> = sides.collect();
-                let Some(frame) = sides.ok().and_then(|sides| sides.try_into().ok()) else {
+                let frame: Option<[i32; 4]> = sides.ok().and_then(|sides| sides.try_into().ok());
+                // In percent: another program may mean something else by this word.
+                let is_frame = |[left, top, right, bottom]: &[i32; 4]| {
+                    (0..*right).contains(left)
+                        && (0..*bottom).contains(top)
+                        && *right <= 100
+                        && *bottom <= 100
+                };
+                let Some(frame) = frame.filter(is_frame) else {
                     return Ok(false);
                 };
                 link.borrow_mut().set_rectangle(Some(frame));
@@ -197,6 +207,8 @@ impl GedcomParser<'_> {
         state: &mut CurrentState,
     ) -> PResult<(Attribute, bool)> {
         let mut attr = Attribute::new();
+        // Without a `TYPE`, its type is not known.
+        attr.r#type = AttributeType::from_xml_str("");
         attr.value = line.data.to_str();
         let attr = shared(attr);
         let mut sub_state = CurrentState::new(line.level + 1);
@@ -297,6 +309,28 @@ impl GedcomParser<'_> {
             }
         }
         Ok((kind, private))
+    }
+}
+
+impl GedcomParser<'_> {
+    /// A note read as the text of a source, and now as a record because something else has it too, is one note: the record.
+    pub(super) fn own_text_is_note(&mut self, note: &Note) -> PResult {
+        let key = (note.r#type.xml_str(), note.private, note.get());
+        let (Some(text), Some(record)) = (self.texts.remove(&key), &note.handle) else {
+            return Ok(());
+        };
+        for (_, citation) in self.dbase.find_backlink_handles(&text, Some(&["Citation"])) {
+            let mut citation = self.dbase.get_citation_from_handle(&citation)?;
+            for handle in &mut citation.note_list {
+                if *handle == text {
+                    handle.clone_from(record);
+                }
+            }
+            self.dbase
+                .commit_citation(&mut citation, &mut self.trans, None);
+        }
+        self.dbase.remove_note(&text, &mut self.trans);
+        Ok(())
     }
 }
 

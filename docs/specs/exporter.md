@@ -68,6 +68,8 @@ Comportements connus, laissés tels quels.
 - Un texte identique venu d'un autre logiciel, sans `_TYPE`, n'est pas réuni.
 - La marque « Pas l'acte » posée sur une citation est un attribut de la citation, donc écrite. Celle posée sur un événement désigne une citation : elle est écrite sous cette citation, à cet événement.
 - Ne sont pas écrits : les étiquettes ; les autres noms, le type, le code, les sources et les liens web d'un lieu ; le surnom de la famille, le nom de regroupement, l'origine d'un nom et la particule du deuxième ; le type d'un dépôt et l'adresse de son catalogue. `.gramps` les garde.
+- Un lien web sans adresse n'est pas écrit.
+- Deux notes de même type et de même texte, chacune dans sa citation, reviennent en une seule note.
 - Une image sans titre prend son chemin pour titre au retour.
 - Une image peut citer une source, qui a elle-même des images : au-delà de deux niveaux, leurs attributs et leurs sources ne sont pas répétés.
 - La norme ne nomme que quelques formats d'image, sans PNG : Saga écrit le vrai format.

@@ -1203,8 +1203,10 @@ impl<'db> GedcomParser<'db> {
         state.repo = Some(repo.clone());
         self.parse_level(&mut state, Tbl::SubmParseTbl, Self::undefined)?;
         let res = state.res.clone().unwrap_or(researcher);
-        // What an export says of an owner without a name, for the standard wants one.
-        if self.own_tags && ["Unknown", &tr("Unknown")].contains(&res.borrow().get_name()) {
+        // What an export says of an owner without a name, for the standard wants one: in the language it was written in.
+        if self.own_tags
+            && ["Unknown", "Inconnu", &tr("Unknown")].contains(&res.borrow().get_name())
+        {
             res.borrow_mut().set_name(String::new());
         }
         if line.token_text == self.subm && self.import_researcher {
