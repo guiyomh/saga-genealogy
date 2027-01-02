@@ -110,6 +110,7 @@ pub(crate) fn astray(db: &DbGeneric) -> Vec<String> {
                             "source_handle",
                             "father_handle",
                             "mother_handle",
+                            "famc",
                         ]
                         .contains(&key.as_str())
                             || [

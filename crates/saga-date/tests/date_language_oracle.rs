@@ -179,6 +179,11 @@ fn date_languages_match_gramps() {
                         }
                     } else {
                         let ours = fields(&parser.parse(text));
+                        // Saga reads a French month cut short with a point, which Gramps keeps as text.
+                        if code == "fr" && text == "8 av. 1820" {
+                            assert_eq!(ours["dateval"], json!([8, 4, 1820, false]));
+                            continue;
+                        }
                         if &ours != expected {
                             mismatches.push(format!(
                                 "{at}: parse {text:?}:\n  Gramps {expected}\n  Saga   {ours}"

@@ -2,6 +2,8 @@
 
 #![allow(dead_code)]
 
+use serde_json::Value;
+
 pub(crate) mod schema {
     use serde_json::Value;
 
@@ -142,4 +144,42 @@ pub(crate) mod schema {
         violations(instance, schema, "", &mut out);
         if out.is_empty() { Ok(()) } else { Err(out) }
     }
+}
+
+/// Gramps' answer when it removes links, without those it leaves behind and Saga removes too: the citations of the image of a source or of a citation and of the address of a repository, and the family of an LDS ordinance of a family.
+pub(crate) fn without_links_left(
+    class: &str,
+    classname: &str,
+    victims: &[String],
+    answer: &Value,
+) -> Value {
+    let gone = |handle: &Value| {
+        handle
+            .as_str()
+            .is_some_and(|h| victims.iter().any(|v| v == h))
+    };
+    let mut answer = answer.clone();
+    let list = match (class, classname) {
+        ("Source", "Citation") => 6,
+        ("Citation", "Citation") => 7,
+        ("Repository", "Citation") => 5,
+        ("Family", "Family") => 9,
+        _ => return answer,
+    };
+    for item in answer[list].as_array_mut().expect("list") {
+        if class == "Family" {
+            if gone(&item[5]) {
+                item[5] = Value::Null;
+            }
+            continue;
+        }
+        let drop = |cites: &mut Value| cites.as_array_mut().expect("list").retain(|h| !gone(h));
+        drop(&mut item[1]);
+        if class != "Repository" {
+            for attribute in item[3].as_array_mut().expect("list") {
+                drop(&mut attribute[1]);
+            }
+        }
+    }
+    answer
 }

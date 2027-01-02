@@ -2,6 +2,8 @@
 //!
 //! Also ports the non-database part of gramps/gen/lib/test/serialize_test.py (`SourceCheck`, `CitationCheck`, `MediaCheck`: a new object goes through `object_to_data` and `data_to_object` unchanged) and of schema_test.py (the schemas themselves are compared with Gramps). Their `DatabaseCheck` parts and the per-object schema validation read `example.gramps`, which needs the XML import of milestone M3.
 
+mod common;
+
 use saga_model::baseobj::{BaseObject, FromState, Handle};
 use saga_model::citation::Citation;
 use saga_model::citationbase::{CitationBase, IndirectCitationBase};
@@ -281,7 +283,12 @@ fn object_case<T: Primary>(case: &Value, d: &mut Diff) {
             }
             other => panic!("unknown op {other}"),
         }
-        d.check(format!("{what} {m}"), &work.serialize(), &m["result"]);
+        let expected = if op == "remove_handle" {
+            common::without_links_left(T::CLASS_NAME, classname, &list, &m["result"])
+        } else {
+            m["result"].clone()
+        };
+        d.check(format!("{what} {m}"), &work.serialize(), &expected);
     }
 }
 

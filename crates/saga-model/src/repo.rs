@@ -345,4 +345,11 @@ impl BasicPrimaryObject for Repository {
     fn as_note_base_mut(&mut self) -> Option<&mut dyn NoteBase> {
         Some(self)
     }
+
+    /// The citations of the addresses, which Gramps leaves.
+    fn remove_handle_references_other(&mut self, classname: &str, handle_list: &[Handle]) {
+        if classname == "Citation" {
+            self.remove_citation_references(handle_list);
+        }
+    }
 }

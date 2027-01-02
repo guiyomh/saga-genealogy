@@ -2,7 +2,10 @@
 //!
 //! French date parsing (`DateParserFR`) and display (`DateDisplayFR`), registered for fr_FR, fr, french, French, fr_CA, fr_BE and fr_CH with the numerical format "%d/%m/%Y".
 
-use std::sync::Arc;
+use std::borrow::Cow;
+use std::sync::{Arc, LazyLock};
+
+use regex::Regex;
 
 use crate::date::{Calendar, Dmy, Modifier, Quality};
 use crate::datedisplay::{DateDisplay, DisplayBase};
@@ -17,10 +20,33 @@ pub const HANDLER: Handler = Handler {
     displayer: Some(|base| Box::new(DateDisplayFR::new(base))),
 };
 
+/// A date that names its month as it is often written, and nothing else: "le 1er mars 1850", "12 janv. 1850", "12 aout 1850".
+static USUAL: LazyLock<Regex> = LazyLock::new(|| {
+    re_match(
+        r"(?:le\s+)?(?:(?P<day>1)er\s+|(?P<days>\d+)\s+)?(?P<month>\p{Alphabetic}+)\.?(?P<year>\s+\d+(?:/\d+)?)\s*$",
+        false,
+    )
+});
+
 /// `DateParserFR`.
 pub struct ParserFR;
 
 impl ParserLocale for ParserFR {
+    fn plain<'t>(&self, text: &'t str) -> Cow<'t, str> {
+        let Some(caps) = USUAL.captures(text) else {
+            return text.into();
+        };
+        let day = caps.name("day").or(caps.name("days"));
+        let month = match &caps["month"] {
+            "fevrier" | "fevr" | "fev" => "février",
+            "aout" => "août",
+            "decembre" | "dec" => "décembre",
+            month => month,
+        };
+        let day = day.map_or(String::new(), |day| format!("{} ", day.as_str()));
+        format!("{day}{month}{}", &caps["year"]).into()
+    }
+
     fn class_tables(&self, parser: &mut DateParser) {
         parser.modifier_to_int = Keywords::new(&[
             ("avant", Modifier::Before),

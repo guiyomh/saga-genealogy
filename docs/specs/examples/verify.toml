@@ -76,17 +76,48 @@ tree = [
 says = ["warning: Martin, Jean: Old age but no death"]
 
 [[example]]
-name = "Known, left as is: dates that are only years are not compared, unless the tool is asked to"
+name = "A death before a birth, with only the years"
 tree = [
   { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "1840" },
+]
+says = ["error: Martin, Jean: Death before birth"]
+
+[[example]]
+name = "A death the month before a birth, with only the months"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "January 1850", death = "December 1849" },
+]
+says = ["error: Martin, Jean: Death before birth"]
+
+[[example]]
+name = "A death the year before a birth known to the day"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1 January 1850", death = "1849" },
+]
+says = ["error: Martin, Jean: Death before birth"]
+
+[[example]]
+name = "Born and died the same year: nothing says in which order"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "31 December 1850", death = "1850" },
 ]
 says = []
 
 [[example]]
-name = "Known, left as is: a death before a birth with only the years, not found even so"
-limits = { estimate_age = 1 }
+name = "Born and died the same month, with the month or the day alone"
 tree = [
-  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "1840" },
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "31 December 1850", death = "December 1850" },
+]
+says = []
+
+[[example]]
+name = "Around a year, or before one, is not sure enough to contradict another"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "about 1850", death = "1840" },
+  { name = "Martin, Paul", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "estimated 1840" },
+  { name = "Martin, Marc", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "after 12 March 1840" },
+  { name = "Martin, Yves", parents = "Martin, Luc + Petit, Anne", birth = "before 12 March 1850", death = "1840" },
+  { name = "Martin, Remi", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "between 1 March 1840 and 1 March 1860" },
 ]
 says = []
 

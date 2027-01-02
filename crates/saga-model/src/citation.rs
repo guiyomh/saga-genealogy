@@ -429,8 +429,11 @@ impl BasicPrimaryObject for Citation {
         }
     }
 
-    /// `_remove_handle_references`: the source.
+    /// `_remove_handle_references`: the source, and the citations of the images, which Gramps leaves.
     fn remove_handle_references_other(&mut self, classname: &str, handle_list: &[Handle]) {
+        if classname == "Citation" {
+            self.remove_citation_references(handle_list);
+        }
         if classname == "Source"
             && self
                 .source_handle

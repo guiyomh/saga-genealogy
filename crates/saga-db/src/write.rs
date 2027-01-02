@@ -142,7 +142,7 @@ impl DbGeneric {
             let mut family: Family = self.get_from_handle(family_handle)?;
             if family.get_father_handle() == Some(&handle) {
                 family.set_father_handle(None);
-            } else {
+            } else if family.get_mother_handle() == Some(&handle) {
                 family.set_mother_handle(None);
             }
             if empty(&family) {
