@@ -636,7 +636,7 @@ fn test_the_registers_are_searched_in_the_words_of_each_site() {
     assert!(dordogne.contains("[q][]=1850|1850&"));
 }
 
-/// The archives of the Seine-Maritime ask for the register and the record by name and by code. The user gave a search of births (2027-01-01), and one with years (2027-01-02).
+/// The archives of the Seine-Maritime ask for the register and the record by name and by code. The user gave a search of births (2027-01-01), and others with years (2027-01-02).
 #[test]
 fn test_the_registers_of_seine_maritime_are_searched() {
     let registers = table().iter().find(|r| r.code == "76").unwrap();
@@ -653,7 +653,7 @@ fn test_the_registers_of_seine_maritime_are_searched() {
     assert_eq!(
         percent_decoded(&birth.url),
         format!(
-            "{page}&RECH_commune=Pommeréval&RECH_typo_Libel=Registre d'état civil|&RECH_typo_Md5=dff274678e8230b73c3f1c92b86f7ad3|&RECH_act_Libel=Naissances|&RECH_act_Md5=8ed9508580fa441ccb3d81fac588c139|&RECH_unitdate_debut=1850&RECH_unitdate_fin=1850&arcfacfull=RECH_S"
+            "{page}&RECH_commune=Pommeréval&RECH_typo_Libel=Registre d'état civil|&RECH_typo_Md5=dff274678e8230b73c3f1c92b86f7ad3|&RECH_act_Libel=Naissances|&RECH_act_Md5=8ed9508580fa441ccb3d81fac588c139|&RECH_unitdate_exacte=1850&arcfacfull=RECH_S"
         )
     );
     assert_eq!(
@@ -662,6 +662,21 @@ fn test_the_registers_of_seine_maritime_are_searched() {
     );
     // The user reads the words really sent.
     assert_eq!(birth.kinds, ["Registre d'état civil", "Naissances"]);
+    // One year is asked for exactly, several as a range, as in the searches of the user.
+    for (from, to, years) in [
+        ("1755", "1755", "RECH_unitdate_exacte=1755"),
+        (
+            "1750",
+            "1760",
+            "RECH_unitdate_debut=1750&RECH_unitdate_fin=1760",
+        ),
+        ("1750", "", "RECH_unitdate_debut=1750"),
+        ("", "1760", "RECH_unitdate_fin=1760"),
+    ] {
+        let url = link(Scope::Birth, from, to).url;
+        let sent: Vec<&str> = url.split('&').filter(|p| p.contains("unitdate")).collect();
+        assert_eq!(sent.join("&"), years);
+    }
     // An address of the user may have the codes alone: the names are still read.
     let mine = registers.at("https://mine.org/?c=%(SeineMaritime.record_code)s");
     assert_eq!(mine.link(&query(Scope::Marriage)).kinds, ["Mariages"]);

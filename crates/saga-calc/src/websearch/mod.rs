@@ -422,7 +422,7 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
                             let value = part.value(query);
                             if !value.is_empty() {
                                 values += 1;
-                                sent.push(part.field());
+                                sent.extend(part.fields());
                                 // The name and its code are one thing to read.
                                 narrower.extend(part.name(query).filter(|n| !narrower.contains(n)));
                                 out.push_str(&encoded(&value));
@@ -512,7 +512,7 @@ pub fn takes(template: &str) -> Vec<Field> {
                     Some(Key::Place(_)) => vec![Field::Place],
                     Some(Key::Retronews) => vec![Field::Surname, Field::Given],
                     Some(Key::Geneanet(part)) => part.field().into_iter().collect(),
-                    Some(Key::SeineMaritime(part)) => vec![part.field()],
+                    Some(Key::SeineMaritime(part)) => part.fields().to_vec(),
                     _ => Vec::new(),
                 })
         })

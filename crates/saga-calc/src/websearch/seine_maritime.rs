@@ -1,6 +1,6 @@
-//! What the search of the archives of the Seine-Maritime asks for in its own way: the kind of register and the kind of record, each as its name and as a code.
+//! What the search of the archives of the Seine-Maritime asks for in its own way: the kind of register and the kind of record, each as its name and as a code, and the years, as one exact year or as a range.
 //!
-//! The parameters are those of searches the user made on the site (2027-01-01 and 2027-01-02): `RECH_typo_Libel=Registre d'état civil|`, `RECH_typo_Md5=dff27467…|`, `RECH_act_Libel=Naissances|`, `RECH_act_Md5=8ed95085…|`. A code is the MD5 of the name in capitals without accents: both codes of that search are found again this way.
+//! The parameters are those of searches the user made on the site (2027-01-01 and 2027-01-02): `RECH_typo_Libel=Registre d'état civil|`, `RECH_typo_Md5=dff27467…|`, `RECH_act_Libel=Naissances|`, `RECH_act_Md5=8ed95085…|`. A code is the MD5 of the name in capitals without accents: both codes of that search are found again this way. One year is `RECH_unitdate_exacte=1755`, several are `RECH_unitdate_debut=1750` and `RECH_unitdate_fin=1760`.
 
 use saga_db::file::md5_hex;
 
@@ -21,6 +21,11 @@ pub(super) enum Part {
     /// "Naissances|".
     Record,
     RecordCode,
+    /// The year, when there is only one.
+    ExactYear,
+    /// The ends of a range.
+    FirstYear,
+    LastYear,
 }
 
 /// Which registers the years are in.
@@ -37,31 +42,51 @@ impl Part {
             "SeineMaritime.register_code" => Part::RegisterCode,
             "SeineMaritime.record" => Part::Record,
             "SeineMaritime.record_code" => Part::RecordCode,
+            "SeineMaritime.exact_year" => Part::ExactYear,
+            "SeineMaritime.first_year" => Part::FirstYear,
+            "SeineMaritime.last_year" => Part::LastYear,
             _ => return None,
         })
     }
 
-    /// The part of the search it tells the site.
-    pub(super) fn field(self) -> Field {
-        Field::RegisterKind
+    /// The parts of the search it tells the site.
+    pub(super) fn fields(self) -> &'static [Field] {
+        match self {
+            Part::Register | Part::RegisterCode | Part::Record | Part::RecordCode => {
+                &[Field::RegisterKind]
+            }
+            Part::ExactYear => &[Field::From, Field::To],
+            Part::FirstYear => &[Field::From],
+            Part::LastYear => &[Field::To],
+        }
     }
 
-    /// The name it sends, in full or as its code; `None` when it is not sent.
+    /// The name it sends, in full or as its code; `None` when it is not sent, and for the years.
     pub(super) fn name(self, query: &Query) -> Option<&'static str> {
         match self {
             Part::Register | Part::RegisterCode => register(query),
             Part::Record | Part::RecordCode => record(query),
+            Part::ExactYear | Part::FirstYear | Part::LastYear => None,
         }
     }
 
     /// Its value in a search; empty when it is not sent.
     pub(super) fn value(self, query: &Query) -> String {
-        match (self.name(query), self) {
-            (None, _) => String::new(),
-            (Some(name), Part::Register | Part::Record) => format!("{name}|"),
-            (Some(name), Part::RegisterCode | Part::RecordCode) => {
-                format!("{}|", md5_hex(Spelling::Capitals.of(name).as_bytes()))
-            }
+        let (from, to) = (query.field(Field::From), query.field(Field::To));
+        let one_year = from == to;
+        match self {
+            Part::Register | Part::Record => self
+                .name(query)
+                .map(|name| format!("{name}|"))
+                .unwrap_or_default(),
+            Part::RegisterCode | Part::RecordCode => self
+                .name(query)
+                .map(|name| format!("{}|", md5_hex(Spelling::Capitals.of(name).as_bytes())))
+                .unwrap_or_default(),
+            Part::ExactYear if one_year => from.into_owned(),
+            Part::FirstYear if !one_year => from.into_owned(),
+            Part::LastYear if !one_year => to.into_owned(),
+            Part::ExactYear | Part::FirstYear | Part::LastYear => String::new(),
         }
     }
 }
