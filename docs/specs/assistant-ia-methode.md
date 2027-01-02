@@ -1,6 +1,6 @@
 # La méthode de recherche de l'assistant IA
 
-État : à valider
+État : validée le 2027-01-02
 
 ## Besoin
 
@@ -16,12 +16,13 @@ Le serveur les donne à la connexion, en lecture seule comme avec `--write`. L'a
 
 | Niveau | Quand |
 |---|---|
-| **Prouvé** | L'acte de l'événement lui-même est lu sur son image, rien ne le contredit, et il s'agit bien de cette personne. Ou deux sources indépendantes au moins concordent. |
-| **Probable** | Une source sérieuse, mais pas l'acte : une mention dans un autre acte, une transcription ou un relevé dont l'image n'a pas été vue. |
+| **Prouvé** | Deux sources indépendantes au moins concordent, dont l'acte de l'événement lu sur son image ; rien ne les contredit, et il s'agit bien de cette personne. Sans cet acte, l'assistant explique pourquoi les autres sources suffisent. |
+| **Probable** | Une seule source sérieuse, même l'acte lu sur son image ; ou une mention dans un autre acte, une transcription ou un relevé dont l'image n'a pas été vue. |
 | **À vérifier** | Pas de source, un arbre en ligne, une lecture douteuse, une hypothèse. |
 | **Contredit** | Deux sources ne disent pas la même chose. Les deux sont données ; l'assistant ne choisit pas en silence. |
 
 - Une copie, un relevé, une mention et l'acte dont ils viennent comptent pour **une seule source**.
+- Un fait probable qui a déjà son acte est dit tel quel : « probable, acte lu, pas de seconde source ». La personne ne le confond pas avec une simple mention.
 - Le même nom, le même âge ou le même village ne suffisent pas à dire que deux personnes n'en font qu'une, ni à rattacher quelqu'un.
 - Chaque parent se prouve à part. Un parent qu'un acte ne nomme pas n'est jamais deviné.
 
@@ -87,7 +88,7 @@ Le code part de `main` une fois fusionnées les notes et les autres noms de l'as
 
 ## Questions ouvertes
 
-- **Que faut-il pour dire « prouvé » ?** Recommandé : l'acte lui-même, lu sur son image et sans contradiction, suffit. La skill d'origine demande en principe deux sources indépendantes : plus sûr, mais presque tout resterait « probable », même avec l'acte sous les yeux.
+Aucune. Le 2027-01-02, l'utilisateur a choisi la règle stricte, celle de la skill d'origine : avec son seul acte, un fait reste probable.
 
 ## Évolutions
 
