@@ -234,8 +234,8 @@ mod tests {
     fn what_another_program_says_is_kept() {
         for (seven, old) in [
             (
-                "1 NAME Jean Paul /Martin/\n2 GIVN Jean\n2 SURN Martin\n2 GIVN Paul\n2 SURN Dupont\n",
-                "1 NAME Jean Paul /Martin/\n2 GIVN Jean Paul\n2 SURN Martin, Dupont\n",
+                "1 NAME Jean Paul /Martin/\n2 GIVN Jean\n2 SPFX de\n2 SPFX van\n2 SURN Martin\n2 GIVN Paul\n2 SURN Dupont\n",
+                "1 NAME Jean Paul /Martin/\n2 GIVN Jean Paul\n2 SPFX de van\n2 SURN Martin, Dupont\n",
             ),
             (
                 "1 DEAT\n2 AGE 52y\n3 PHRASE in his 53rd year\n2 SOUR @S1@\n3 EVEN MARR\n4 PHRASE a wedding\n4 ROLE WITN\n5 PHRASE the one who signs\n",

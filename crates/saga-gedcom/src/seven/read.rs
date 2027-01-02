@@ -4,6 +4,7 @@ use std::collections::{HashMap, HashSet};
 
 use super::words::{FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, is_in};
 use super::{Node, SizeOf, VOID, dates, files, is_own, pointed, tree};
+use crate::libgedcom::privacy::is_private_word;
 
 /// The lines for the reader, each with its number in the file.
 #[derive(Debug, Clone, Default, PartialEq)]
@@ -132,13 +133,10 @@ impl Lines {
     }
 }
 
-/// Whether the file says that this is private, as `libgedcom/privacy.rs` reads it.
+/// Whether the file says that this is private.
 fn is_private(node: &Node) -> bool {
-    node.below.iter().any(|below| match below.tag.as_str() {
-        "RESN" => below.value.contains("confidential") || below.value.contains("privacy"),
-        "_PRIV" => below.value == "Y",
-        _ => false,
-    })
+    let mut below = node.below.iter();
+    below.any(|node| is_private_word(&node.tag, &node.value))
 }
 
 struct Reader<'a> {
@@ -379,6 +377,7 @@ fn said(node: &mut Node, list: List) {
 
 /// Saga has one number in a link to an archive: the others take a link each.
 fn call_numbers(link: &mut Node) -> Vec<Node> {
+    let is_private = is_private(link);
     let mut is_first = true;
     let mut others = Vec::new();
     for below in std::mem::take(&mut link.below) {
@@ -389,7 +388,11 @@ fn call_numbers(link: &mut Node) -> Vec<Node> {
                 line: below.line,
                 ..Node::pointer("REPO", &link.value)
             };
-            others.push(other.with(below));
+            let mut other = other.with(below);
+            if is_private {
+                other.below.push(Node::new("_PRIV", "Y"));
+            }
+            others.push(other);
         }
     }
     others
@@ -412,7 +415,7 @@ fn join_parts(name: &mut Node) {
         ("NPFX", " "),
         ("GIVN", " "),
         ("NICK", ", "),
-        ("SPFX", ", "),
+        ("SPFX", " "),
         ("SURN", ", "),
         ("NSFX", " "),
     ] {

@@ -10,7 +10,7 @@ mod indi;
 pub mod lexer;
 mod own;
 pub mod parser;
-mod privacy;
+pub(crate) mod privacy;
 pub mod readers;
 mod source;
 pub mod stageone;

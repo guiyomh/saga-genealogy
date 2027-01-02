@@ -418,16 +418,34 @@ fn a_file_in_seven_of_another_program_is_read() {
     );
 }
 
+/// 7.0 is in UTF-8, but not every program knows.
+#[test]
+fn a_letter_of_windows_in_seven_is_read() {
+    let dir = TempDir::new("gedcom-windows-seven");
+    let path = dir.file("windows.ged");
+    let text = b"0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n1 NAME Zo\xE9 /No\xC3\xABl/\n0 TRLR\n";
+    std::fs::write(&path, text).unwrap();
+    let mut db = DbGeneric::new();
+    import_file(&mut db, &path, None, Box::new(NoUser)).unwrap();
+    let person = db.iter_people().next().unwrap().unwrap();
+    assert_eq!(person.primary_name.first_name, "Zoé");
+    assert_eq!(person.primary_name.surname_list[0].surname, "Noël");
+}
+
 #[test]
 fn what_is_private_in_seven_goes_to_a_private_note() {
     let dir = TempDir::new("gedcom-private-seven");
     let head = "0 HEAD\n1 GEDC\n2 VERS 7.0\n";
     let birth = |resn: &str| {
         format!(
-            "{head}0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n{resn}2 DATE 1850\n3 PHRASE born in secret\n0 @I2@ INDI\n1 NO MARR\n0 @N1@ SNOTE a\n1 _PRIV Y\n1 TRAN translated\n0 TRLR\n"
+            "{head}0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n{resn}2 DATE 1850\n3 PHRASE born in secret\n0 @I2@ INDI\n1 NO MARR\n0 @N1@ SNOTE a\n1 RESN CONFIDENTIAL\n1 TRAN translated\n0 TRLR\n"
         )
     };
-    for (resn, is_private) in [("2 RESN CONFIDENTIAL\n", true), ("", false)] {
+    for (resn, is_private) in [
+        ("2 RESN CONFIDENTIAL\n", true),
+        ("2 _PRIV y\n", true),
+        ("", false),
+    ] {
         let (db, _) = read(&dir, &birth(resn));
         let of = |text: &str| {
             let mut notes = notes(&db).into_iter();

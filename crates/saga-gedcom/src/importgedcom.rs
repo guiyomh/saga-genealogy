@@ -8,6 +8,7 @@ use saga_db::user::{NoUser, User};
 
 use crate::libformatting::ImportInfo;
 use crate::libgedcom::parser::{GedcomParser, ImportReport, ParseError};
+use crate::libgedcom::readers::decode_cp1252;
 use crate::libgedcom::stageone::GedcomStageOne;
 use crate::tr;
 
@@ -49,7 +50,12 @@ fn lines_of_seven(data: &[u8], filename: &str) -> Option<crate::seven::Lines> {
         let path = folder.join(path);
         crate::seven::size_of(&saga_model::path::text(&path))
     };
-    let mut lines = crate::seven::read(&String::from_utf8_lossy(data), &size_of)?;
+    // 7.0 is always in UTF-8: a letter that is not is taken for one of Windows.
+    let text: String = data
+        .utf8_chunks()
+        .map(|chunk| chunk.valid().to_owned() + &decode_cp1252(chunk.invalid()))
+        .collect();
+    let mut lines = crate::seven::read(&text, &size_of)?;
     // The mark of a text in UTF-8, which 7.0 always is.
     lines.text.insert(0, '\u{FEFF}');
     Some(lines)
