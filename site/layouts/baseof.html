@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+{{- $fr := eq .Language.Name "fr" }}
+{{- $title := partial "title.html" . }}
+{{- $other := partial "translation.html" . }}
+<html lang="{{ .Language.Name }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ if .IsHome }}{{ .Title }}{{ else }}{{ $title }} · Saga{{ end }}</title>
+{{- with .Description }}
+<meta name="description" content="{{ . }}">
+{{- end }}
+<link rel="canonical" href="{{ .Permalink }}">
+<link rel="alternate" hreflang="{{ .Language.Name }}" href="{{ .Permalink }}">
+<link rel="alternate" hreflang="{{ $other.Language.Name }}" href="{{ $other.Permalink }}">
+<link rel="icon" type="image/svg+xml" href="{{ "favicon.svg" | relURL }}">
+<meta property="og:title" content="{{ if .IsHome }}{{ .Title }}{{ else }}{{ $title }}{{ end }}">
+<meta property="og:description" content="{{ .Description | default (T "presentation") }}">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ .Permalink }}">
+{{- with resources.Get (printf "captures/%s/partage.png" .Language.Name) }}
+<meta property="og:image" content="{{ .Permalink }}">
+<meta name="twitter:card" content="summary_large_image">
+{{- end }}
+{{- $css := resources.Get "css/site.css" | resources.ExecuteAsTemplate "css/site.css" . | minify | fingerprint }}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
+</head>
+<body>
+{{- $home := .Site.Home.RelPermalink }}
+{{- $news := .Site.GetPage (cond $fr "/nouveautes" "/whats-new") }}
+<header class="tete">
+<a class="marque" href="{{ $home }}">{{ partial "logo.html" . }}Saga</a>
+<nav aria-label="{{ T "menu" }}">
+<a class="large-seul" href="{{ $home }}#{{ T "ancre_decouvrir" }}">{{ T "decouvrir" }}</a>
+<a href="{{ (.Site.GetPage "/guide").RelPermalink }}">{{ T "guide" }}</a>
+<a class="large-seul" href="{{ $news.RelPermalink }}">{{ T "nouveautes" }}</a>
+<a class="large-seul" href="{{ $home }}#{{ T "ancre_telecharger" }}">{{ T "telecharger" }}</a>
+<a lang="{{ $other.Language.Name }}" hreflang="{{ $other.Language.Name }}" href="{{ $other.RelPermalink }}">{{ $other.Language.Label }}</a>
+</nav>
+</header>
+{{ block "main" . }}{{ end }}
+<footer class="band pied"><div class="large">
+<a class="marque" href="{{ $home }}">{{ partial "logo.html" . }}Saga Genealogy</a>
+<nav aria-label="{{ T "pied" }}">
+<a href="{{ (.Site.GetPage "/guide").RelPermalink }}">{{ T "guide" }}</a>
+<a href="{{ $news.RelPermalink }}">{{ T "nouveautes" }}</a>
+<a href="{{ .Site.Params.repository }}/releases">{{ T "versions" }}</a>
+<a href="{{ .Site.Params.repository }}/issues">{{ T "probleme" }}</a>
+<a href="{{ .Site.Params.repository }}">{{ T "code" }}</a>
+</nav>
+<p>{{ T "mentions" | safeHTML }}</p>
+</div></footer>
+</body>
+</html>

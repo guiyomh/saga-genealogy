@@ -1,6 +1,6 @@
 # Site web de Saga
 
-État : à valider
+État : validée le 2027-01-02
 
 ## Besoin
 
@@ -38,15 +38,15 @@ Nom de domaine, don, blog, statistiques de visite.
 
 ## Choix techniques
 
-- Hugo, dans `site/`, avec des modèles propres à Saga et sans thème extérieur. Le guide n'est pas copié : Hugo lit `docs/guide/`, et une règle de rendu transforme les liens vers les fichiers `.md` en liens du site.
-- Une tâche GitHub Actions construit et publie, à la publication d'une version ou à la main. Le guide et les nouveautés viennent de l'étiquette de la dernière version, la présentation vient de `main`.
+- Hugo, dans `site/`, avec des modèles propres à Saga et sans thème extérieur. Le guide n'est pas copié : Hugo lit `docs/guide/`, et une règle de rendu (`site/layouts/_markup/render-link.html`) transforme les liens vers les fichiers `.md` en liens du site.
+- `.github/workflows/site.yml` construit et publie, à la publication d'une version ou à la main. Le guide et les nouveautés viennent de l'étiquette de la dernière version, son numéro et ses fichiers de GitHub, la présentation de `main`. Une demande de fusion construit et vérifie sans publier.
+- `site/check.py` vérifie les trois premiers critères sur le site construit.
 - Les captures de l'accueil sont refaites avec la dernière version publiée et la famille inventée.
 - Aucun effet sur les arbres ni sur l'application.
 
 ## Questions ouvertes
 
-- Adresse : `guiyomh.github.io/saga-genealogy`, recommandée pour commencer ; un nom de domaine peut s'ajouter plus tard.
-- Mise en ligne : activer Pages dans les réglages du dépôt, une fois la demande de fusion acceptée.
+Aucune. L'adresse est `guiyomh.github.io/saga-genealogy` ; un nom de domaine peut s'ajouter plus tard. La mise en ligne attend l'accord de la personne et l'activation de Pages dans les réglages du dépôt.
 
 ## Évolutions
 

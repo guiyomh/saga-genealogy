@@ -1,0 +1,14 @@
+{{- /* The same page in the other language. The files of the guide have other names there: they go together by their place in the table of each README. */ -}}
+{{- $page := . -}}
+{{- $other := index (where site.Home.Translations "Language.Name" "ne" .Language.Name) 0 -}}
+{{- $result := $other -}}
+{{- if .IsHome -}}
+{{- else if eq .Kind "section" -}}{{- $result = $other.Site.GetPage "/guide" -}}
+{{- else if eq .Section "guide" -}}
+{{- $mine := partial "chapters.html" .Site -}}{{- $theirs := partial "chapters.html" $other.Site -}}
+{{- $found := false -}}
+{{- range $i, $chapter := $mine -}}{{- if eq $chapter $page -}}{{- $result = index $theirs $i -}}{{- $found = true -}}{{- end -}}{{- end -}}
+{{- if not (and $found $result) -}}{{- errorf "%s is missing from the table of the guide, or has no translation" .File.Path -}}{{- end -}}
+{{- else -}}{{- $result = $other.Site.GetPage (cond (eq $other.Language.Name "fr") "/nouveautes" "/whats-new") -}}
+{{- end -}}
+{{- return $result -}}

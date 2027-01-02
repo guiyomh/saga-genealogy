@@ -34,7 +34,7 @@ tests_read() {
     # Texts for people and for agents.
     *.md | docs/* | .claude/* | .agents/*) return 1 ;;
     # Checked by other jobs, or by hand.
-    .github/* | codecov.yml | deny.toml | extension/* | justfile | packaging/* | port/*) return 1 ;;
+    .github/* | codecov.yml | deny.toml | extension/* | justfile | packaging/* | port/* | site/*) return 1 ;;
   esac
 }
 

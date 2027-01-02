@@ -1,0 +1,9 @@
+{{- $page := . }}
+<div class="guide">
+<nav class="cotes" aria-label="{{ T "pages_du_guide" }}">
+{{- range (slice (.Site.GetPage "/guide") | append (partial "chapters.html" .Site)) }}
+<a href="{{ .RelPermalink }}"{{ if eq . $page }} aria-current="page"{{ end }}>{{ partial "title.html" . }}</a>
+{{- end }}
+</nav>
+<main class="texte">{{ partial "text.html" . }}</main>
+</div>

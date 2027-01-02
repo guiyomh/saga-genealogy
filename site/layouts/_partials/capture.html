@@ -1,0 +1,4 @@
+{{- $file := printf "captures/%s/%s.webp" .page.Language.Name .name -}}
+{{- with resources.Get $file -}}
+<figure class="ecran"><img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.alt }}" loading="lazy"></figure>
+{{- else -}}{{- errorf "%s is missing" $file -}}{{- end -}}

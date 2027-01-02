@@ -90,7 +90,7 @@ python3 port/tools/app-check.py
 
 A pull request is tested on Linux only, on an ARM machine, the fastest GitHub gives for free; "Three systems" and "Release" test Linux on x64. When a change depends on the system (paths, files, windows), run "Three systems" by hand on its branch, from the Actions page or with `gh workflow run platforms.yml --ref <branch>`. In the same way, no pull request makes the packages: when a change touches `packaging/`, run "Packages" by hand on its branch, for the systems concerned (`gh workflow run package.yml --ref <branch> -f system=linux`).
 
-The tests are skipped when only files that they do not depend on change: texts, `docs/` (except the examples of `docs/specs/examples/`, which the tests read), the browser extension, the packaging of macOS and Linux, the tools of `port/`, the other workflows. `.github/code-changed.sh` holds the list, to be changed when a crate starts to read one of these files; a file it does not name is tested. A pull request that only gives the actions of the workflows a new version, as Dependabot does, builds and tests nothing: the quick checks run with the new versions, "Three systems" tests with them the next night, and "Packages" uses them at the next release. The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
+The tests are skipped when only files that they do not depend on change: texts, `docs/` (except the examples of `docs/specs/examples/`, which the tests read), the browser extension, the packaging of macOS and Linux, the tools of `port/`, the web site, the other workflows. `.github/code-changed.sh` holds the list, to be changed when a crate starts to read one of these files; a file it does not name is tested. A pull request that only gives the actions of the workflows a new version, as Dependabot does, builds and tests nothing: the quick checks run with the new versions, "Three systems" tests with them the next night, and "Packages" uses them at the next release. The job "CI passed" sums up the others, skipped tests included: it is the only check that `main` requires, so a new job of `ci.yml` must be added to what it needs.
 
 "Coverage" measures which lines of the Rust code the tests run, on Linux, with [cargo-llvm-cov](https://github.com/taiki-e/cargo-llvm-cov), and sends the result to [Codecov](https://app.codecov.io/gh/guiyomh/saga-genealogy). It builds everything again, so it does not run for each pull request, and `main` does not require it. `codecov.yml` keeps Codecov from commenting on pull requests. To measure one crate on your machine: `cargo llvm-cov -p saga-date --open`.
 
@@ -114,6 +114,14 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. 
 
 `extension/geneanet/` is the source of the extension for Firefox and Chrome; `extension/geneanet/chrome/` holds what differs in Chrome. `python3 extension/package.py` (`just extension-package`) makes, in `target/extension/`, a folder and a zip for each browser: Chrome loads `target/extension/saga-geneanet-chrome`. `just extension-test` runs its tests, with [Node.js](https://nodejs.org). Each site has its reader: `page.js` and `sheet.js` for Geneanet, `familysearch-page.js` and `familysearch.js` for FamilySearch. It talks to Saga through `link.js`, whose other side is `crates/saga-net/src/browser.rs`: the port and the version of the protocol change together.
 
+## The web site
+
+`site/` is the source of the web site, made with [Hugo](https://gohugo.io) (the version is in `.github/workflows/site.yml`) and hosted by GitHub Pages. The texts of the home page are in `site/content/fr/_index.md` and `site/content/en/_index.md`, in the two languages; the guide and what is new are not copied there: Hugo reads `docs/guide/` and the changelogs.
+
+`just site` shows it on this computer with the guide of your checkout. `just site-build` builds it as it is online: the guide, what is new, the number and the files to download are those of the latest version published on GitHub, so that the site never announces what is only in `main`. `site/check.py` then looks for links that lead nowhere, pages missing in one language and anything asked of another site.
+
+It goes online when a version is published, or with "Run workflow" on the "Web site" workflow after a change of its looks. Its pictures (`site/assets/captures/`) show the published version and an invented family.
+
 ## Make a release
 
 1. In `CHANGELOG.md` and `CHANGELOG.fr.md`, replace the heading "Next version" ("Prochaine version") with the number and the date, and give `Cargo.toml` the same number. The middle number goes up for new features, the last one for corrections alone.
@@ -127,6 +135,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. 
 |---|---|
 | `crates/` | The Rust crates of Saga |
 | `extension/` | The browser extension that takes people and images from Geneanet |
+| `site/` | The web site |
 | `CHANGELOG.md`, `CHANGELOG.fr.md` | What each version changes for users |
 | `packaging/` | What makes the packages: macOS bundle, Debian package, icons |
 | `docs/guide/` | The guide for users, in English and in French |

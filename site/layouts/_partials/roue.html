@@ -1,0 +1,39 @@
+{{- /* The wheel of the ancestors, drawn from data/famille.yaml as Saga draws it: the centre, then a ring for each generation. */ -}}
+{{- $texts := .Params.roue -}}
+{{- $family := hugo.Data.famille -}}
+{{- $radii := slice 0 142 267 391 558 725 -}}
+{{- $branches := slice (slice "#2f6fa3" "#86abc8" "#adc6dc") (slice "#277a5b" "#83b3a0" "#abcbbe") (slice "#a8650f" "#cba772" "#dcc29e") (slice "#b8476a" "#d592a8" "#e3b6c4") -}}
+{{- $sizes := slice 23 21 22 23 21 -}}
+{{- $first := 1 -}}
+<svg class="roue" viewBox="-727 -727 1454 727" role="img" aria-label="{{ $texts.titre }}">
+{{- range $ring := seq 0 4 -}}
+{{- $inner := index $radii $ring -}}{{- $outer := index $radii (add $ring 1) -}}
+{{- $step := div math.Pi (float $first) -}}
+{{- range $place := seq 0 (sub $first 1) -}}
+{{- $sosa := add $first $place -}}
+{{- $from := sub math.Pi (mul $step $place) -}}{{- $to := sub $from $step -}}{{- $middle := div (add $from $to) 2 -}}
+{{- $c0 := math.Cos $from -}}{{- $s0 := math.Sin $from -}}{{- $c1 := math.Cos $to -}}{{- $s1 := math.Sin $to -}}
+{{- $path := printf "M%.1f %.1fL%.1f %.1fA%d %d 0 0 1 %.1f %.1fL%.1f %.1fA%d %d 0 0 0 %.1f %.1fZ" (mul $inner $c0) (mul -1 $inner $s0) (mul $outer $c0) (mul -1 $outer $s0) $outer $outer (mul $outer $c1) (mul -1 $outer $s1) (mul $inner $c1) (mul -1 $inner $s1) $inner $inner (mul $inner $c0) (mul -1 $inner $s0) -}}
+{{- if eq $ring 0 -}}{{- $path = printf "M-%d 0A%d %d 0 0 1 %d 0Z" $outer $outer $outer $outer -}}{{- end -}}
+{{- $person := index $family (string $sosa) -}}
+{{- if not $person }}
+<path class="vide" data-g="{{ $ring }}" d="{{ $path }}"/>
+{{- else -}}
+{{- $fill := "#26413c" -}}
+{{- if eq $ring 1 -}}{{- $fill = cond (eq $place 0) "#2d7780" "#b1573d" -}}{{- end -}}
+{{- if ge $ring 2 -}}{{- $fill = index (index $branches (int (math.Floor (div (mul 4.0 $place) $first)))) (sub $ring 2) -}}{{- end -}}
+{{- $radius := div (add $inner $outer) 2.0 -}}
+{{- $x := mul $radius (math.Cos $middle) -}}{{- $y := mul -1 $radius (math.Sin $middle) -}}
+{{- $degrees := math.ToDegrees $middle -}}
+{{- /* Along the ring near the centre, across it where the wedges are narrow. */ -}}
+{{- $turn := sub 90 $degrees -}}
+{{- if ge $ring 3 -}}{{- $turn = cond (lt $degrees 90.0) (mul -1 $degrees) (sub 180 $degrees) -}}{{- end -}}
+{{- if eq $ring 0 -}}{{- $x = 0.0 -}}{{- $y = -68.0 -}}{{- $turn = 0.0 -}}{{- end -}}
+{{- $link := $texts.centre -}}
+{{- if gt $ring 0 -}}{{- $link = index (index $texts.liens (sub $ring 1)) (mod $sosa 2) -}}{{- end }}
+<g data-g="{{ $ring }}" data-n="{{ $sosa }}" data-qui="{{ printf $texts.personne (printf "%s %s" $person.prenom $person.nom) $person.annees $link $sosa }}"><path d="{{ $path }}" fill="{{ $fill }}"/><text transform="translate({{ printf "%.1f %.1f" $x $y }}) rotate({{ printf "%.1f" $turn }})" fill="{{ cond (lt $ring 3) "#fff" "#1d2521" }}" font-size="{{ index $sizes $ring }}"><tspan x="0" dy="-.75em">{{ $person.prenom }}</tspan><tspan x="0" dy="1.2em" class="nom">{{ $person.nom }}</tspan><tspan x="0" dy="1.35em" class="an">{{ $person.annees }}</tspan></text></g>
+{{- end -}}
+{{- end -}}
+{{- $first = mul $first 2 -}}
+{{- end }}
+</svg>

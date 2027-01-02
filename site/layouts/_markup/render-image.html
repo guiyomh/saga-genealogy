@@ -1,0 +1,4 @@
+{{- $file := replaceRE `^\.\./images/` "guide/" .Destination -}}
+{{- with resources.Get $file -}}
+<img src="{{ .RelPermalink }}" width="{{ .Width }}" height="{{ .Height }}" alt="{{ $.PlainText }}" loading="lazy">
+{{- else -}}{{- errorf "%s shows %s, which does not exist" .PageInner.File.Path .Destination -}}{{- end -}}
