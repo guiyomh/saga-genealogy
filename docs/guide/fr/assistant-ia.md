@@ -15,6 +15,7 @@ C'est facultatif : sans cette installation, Saga n'envoie rien à un assistant.
 - **Lire votre liste [À faire](actes-et-medias.md#suivre-les-actes-à-trouver)** : les actes à trouver ou à compléter, vos tâches et le score, pour tout l'arbre, une branche, une génération ou une personne.
 - **Tenir cette liste** : ajouter une tâche, la cocher **Fait**, noter où vous avez cherché un acte ou qu'il est **Introuvable**.
 - **Ajouter et corriger** : des personnes, des familles, des évènements, des sources, des citations, des médias, des transcriptions et leurs traductions.
+- **Ajouter une note** à une personne ou à un évènement, **et un autre nom** à une personne : un alias, un nom marital, avec l'acte où il est écrit. Il ne corrige ni les notes ni les autres noms déjà là. La note d'un évènement se lit dans la liste des évènements, pas sur la fiche de la personne. Cela arrive avec la prochaine version.
 - **Dire si une source est l'acte ou n'en est qu'une mention.** Un acte de mariage donne aussi la naissance des époux : l'assistant le rattache à ces naissances sans les dire trouvées, et leurs actes restent dans **À faire**. Cela arrive avec la prochaine version.
 - **Encadrer un acte** sur son image, pour montrer où il se trouve parmi les autres. Il peut aussi corriger un cadre, mais pas le retirer. Cela arrive avec la prochaine version.
 
@@ -98,6 +99,8 @@ Tapez `claude` dans le Terminal, puis écrivez comme à une personne :
 - « Encadre cet acte sur son image. »
 - « Rattache cet acte de mariage à tous les évènements qu'il mentionne. »
 - « Cette source n'est pas l'acte de naissance, elle la mentionne seulement : corrige-le. »
+- « Cet acte l'appelle Lisette : ajoute ce nom à ses autres noms. »
+- « Ajoute une note à son décès : l'acte dit qu'elle est morte à l'hospice. »
 - « Ajoute à la citation du recensement de 1872 le lien de l'acte : » suivi de l'adresse de la page des archives.
 - « Quels enfants de cette famille n'ont pas d'acte de baptême ? »
 
