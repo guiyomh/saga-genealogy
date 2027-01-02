@@ -9,6 +9,7 @@ use saga_calc::alive::probably_alive;
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::pyvalue::PyValue;
+use saga_calc::records::event_attributes;
 use saga_calc::utils_db::get_participant_from_event;
 use saga_model::attribute::Attribute;
 use saga_model::citationbase::CitationBase;
@@ -628,7 +629,7 @@ impl DetAncestorReport<'_> {
 
         if self.s.inc_attrs {
             let mut text = String::new();
-            for attr in event.attribute_list.iter().chain(&event_ref.attribute_list) {
+            for attr in event_attributes(&event).chain(&event_ref.attribute_list) {
                 if !text.is_empty() {
                     // Translators: needed for Arabic, ignore otherwise
                     text += &self.tr("; ");

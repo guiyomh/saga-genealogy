@@ -5,7 +5,6 @@
 use super::*;
 
 use gpui::ExternalPaths;
-use saga_calc::records::Act;
 
 use crate::ui::click::DropFiles;
 
@@ -395,9 +394,9 @@ impl Workspace {
                                 cx.notify();
                             }))
                         };
-                        let is_record = |citation: Handle, act: Act, is: bool| -> Navigate {
+                        let is_record = |event: Handle, citation: Handle, is: bool| -> Navigate {
                             Box::new(cx.listener(move |this: &mut Self, _, window, cx| {
-                                this.set_is_record(&citation, act, is, window, cx)
+                                this.set_is_record(&event, &citation, is, window, cx)
                             }))
                         };
                         let edit = SheetEdit {

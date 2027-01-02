@@ -394,16 +394,6 @@ pub fn cites_a_tree(db: &dyn ReadDb, citation: &Citation) -> bool {
         && titles.any(|t| source.title.strip_prefix(t) == Some(source.author.as_str()))
 }
 
-/// The first of these citations that is of a record.
-pub fn first_record(db: &dyn ReadDb, citations: &[Handle]) -> Option<Handle> {
-    let mut citations = citations.iter();
-    let record = citations.find(|h| {
-        let citation = db.get_citation_from_handle(h);
-        citation.is_ok_and(|c| !cites_a_tree(db, &c))
-    });
-    record.cloned()
-}
-
 pub(crate) fn name_of(person: &Person) -> String {
     crate::display_name::displayer()
         .display_format(person, Name::FNLN)

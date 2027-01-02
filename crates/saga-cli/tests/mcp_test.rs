@@ -625,7 +625,7 @@ fn the_tools_that_write_are_asked_for() {
     assert_eq!(answers[1]["error"]["code"], json!(-32602));
     let answers = s.talk_as(ALL, true, &[list]);
     let tools = answers[0]["result"]["tools"].as_array().unwrap();
-    assert_eq!(tools.len(), 32);
+    assert_eq!(tools.len(), 33);
     let writing: Vec<&Value> = tools
         .iter()
         .filter(|tool| tool["annotations"]["readOnlyHint"] != json!(true))

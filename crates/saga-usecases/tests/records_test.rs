@@ -7,11 +7,13 @@ mod common;
 use common::TempDir;
 use saga_calc::records::score::{self, Board};
 use saga_calc::records::search::{self, Look, Owner};
-use saga_calc::records::{Act, Level, expected, is_record, wanted};
+use saga_calc::records::{Act, Level, act_of, expected, first_record, is_record, wanted};
 use saga_calc::sourcing::{Sourcing, sourcing};
 use saga_date::Date;
 use saga_db::DbGeneric;
+use saga_db::dbconst::ObjKey;
 use saga_model::SagaType;
+use saga_model::attribute::AttributeRoot;
 use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
 use saga_model::citation::Citation;
@@ -23,6 +25,8 @@ use saga_model::media::Media;
 use saga_model::mediaref::MediaRef;
 use saga_model::person::{Gender, Person};
 use saga_model::src::Source;
+use saga_model::srcattribute::SrcAttribute;
+use saga_model::srcattrtype::SrcAttributeType;
 use saga_model::surname::Surname;
 use saga_usecases::records::{self as usecase, Entry};
 use saga_usecases::transcription::{self, Holder};
@@ -148,6 +152,35 @@ fn tree() -> Tree {
         parents,
         birth: citation,
     }
+}
+
+fn birth_of(t: &Tree) -> Handle {
+    let paul = t.db.get_person_from_handle(&t.paul).unwrap();
+    paul.get_birth_ref().unwrap().r#ref.clone().unwrap()
+}
+
+/// Add the citation of Paul's birth to another event.
+fn cite(t: &mut Tree, event: &str) {
+    let mut event = t.db.get_event_from_handle(event).unwrap();
+    event.citation_list.push(t.birth.clone());
+    saga_usecases::edit::save_event(&mut t.db, &mut event).unwrap();
+}
+
+/// What Saga 0.4.0 wrote on a citation that is not the record of `act`.
+fn old_mark(t: &mut Tree, act: Act) {
+    let mut citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    let mut mark = SrcAttribute::default();
+    mark.set_type(SrcAttributeType::from_string("Pas l'acte"));
+    mark.set_value(search::title_word(act).fr.to_owned());
+    citation.attribute_list.push(mark);
+    saga_usecases::edit::save_citation(&mut t.db, &mut citation).unwrap();
+}
+
+/// Whether the citation of Paul's birth is the record of an event.
+fn is(t: &Tree, event: &str) -> bool {
+    let event = t.db.get_event_from_handle(event).unwrap();
+    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    is_record(&t.db, &event, &citation, act_of(&event.r#type).unwrap())
 }
 
 fn light(db: &DbGeneric, handle: &str) -> Sourcing {
@@ -457,13 +490,12 @@ fn a_source_may_not_be_the_record() {
             .unwrap()
             .reached(&t.db, Level::People)
     };
+    let event = birth_of(&t);
     let attributes = |t: &Tree| {
-        t.db.get_citation_from_handle(&t.birth)
-            .unwrap()
-            .attribute_list
-            .len()
+        let event = t.db.get_event_from_handle(&event).unwrap();
+        event.attribute_list.len()
     };
-    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, false)
+    usecase::set_is_record(&mut t.db, &event, &t.birth, false)
         .unwrap()
         .unwrap();
     let birth = reached(&t, Act::Birth);
@@ -473,20 +505,18 @@ fn a_source_may_not_be_the_record() {
     // A source is there all the same: with a marriage or without, the light is not the one of "no source".
     assert_eq!(light(&t.db, &t.paul), Sourcing::Partial);
     assert_eq!(
-        usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, false).unwrap(),
+        usecase::set_is_record(&mut t.db, &event, &t.birth, false).unwrap(),
         None
     );
 
     // The same citation, on the death: it is that record.
     let death = t.db.get_person_from_handle(&t.paul).unwrap();
     let death = death.get_death_ref().unwrap().r#ref.clone().unwrap();
-    let mut event = t.db.get_event_from_handle(&death).unwrap();
-    event.citation_list.push(t.birth.clone());
-    saga_usecases::edit::save_event(&mut t.db, &mut event).unwrap();
+    cite(&mut t, &death);
     assert_eq!(reached(&t, Act::Death).level, Some(Level::Sourced));
     assert_eq!(reached(&t, Act::Birth).level, None);
 
-    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, true).unwrap();
+    usecase::set_is_record(&mut t.db, &event, &t.birth, true).unwrap();
     assert_eq!(reached(&t, Act::Birth).level, Some(Level::Sourced));
     assert_eq!(attributes(&t), 0);
 }
@@ -501,14 +531,15 @@ fn a_tree_of_someone_else_is_not_a_record() {
     source.title = "Arbre de Paul Girard".into();
     source.author = "Paul Girard".into();
     saga_usecases::edit::save_source(&mut t.db, &mut source).unwrap();
+    let event = birth_of(&t);
     let missing = |t: &Tree| score::board(&t.db, &t.claire).missing().len();
     assert_eq!(missing(&t), 8);
-    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, true).unwrap();
+    usecase::set_is_record(&mut t.db, &event, &t.birth, true).unwrap();
     assert_eq!(missing(&t), 7);
-    usecase::set_is_record(&mut t.db, &t.birth, Act::Birth, false).unwrap();
+    usecase::set_is_record(&mut t.db, &event, &t.birth, false).unwrap();
     assert_eq!(missing(&t), 8);
-    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
-    assert!(citation.attribute_list.is_empty());
+    let event = t.db.get_event_from_handle(&event).unwrap();
+    assert!(event.attribute_list.is_empty());
 }
 
 /// A task is on its person and on its event; it moves to another one, is done, is taken up again, and outlives its event.
@@ -615,7 +646,12 @@ fn an_export_to_gramps_keeps_them() {
     usecase::save_search(&mut t.db, None, &entry).unwrap();
     usecase::set_not_needed(&mut t.db, &t.birth, Level::Image, true).unwrap();
     let before = searches(&t.db, &t.paul);
-    usecase::set_is_record(&mut t.db, &t.birth, Act::Marriage, false).unwrap();
+    old_mark(&mut t, Act::Marriage);
+    let wedding = t.db.get_family_from_handle(&t.parents).unwrap();
+    let wedding = wedding.event_ref_list[0].r#ref.clone().unwrap();
+    cite(&mut t, &wedding);
+    let birth = birth_of(&t);
+    usecase::set_is_record(&mut t.db, &birth, &t.birth, false).unwrap();
     let death = t.db.get_person_from_handle(&t.paul).unwrap();
     let task = Entry {
         act: None,
@@ -656,12 +692,123 @@ fn an_export_to_gramps_keeps_them() {
         expected(&back, &paul)[0]
             .reached(&back, Level::People)
             .level,
-        Some(Level::Image)
+        None
     );
-    let birth = back.get_event_from_handle(paul.get_birth_ref().unwrap().r#ref.as_ref().unwrap());
+    let birth = paul.get_birth_ref().unwrap().r#ref.clone().unwrap();
+    let birth = back.get_event_from_handle(&birth).unwrap();
     let citation = back
-        .get_citation_from_handle(&birth.unwrap().citation_list[0])
+        .get_citation_from_handle(&birth.citation_list[0])
         .unwrap();
-    assert!(!is_record(&back, &citation, Act::Marriage));
-    assert!(is_record(&back, &citation, Act::Birth));
+    assert!(!is_record(&back, &birth, &citation, Act::Birth));
+    let union = back.get_family_from_handle(&paul.family_list[0]).unwrap();
+    let wedding = union.event_ref_list[0].r#ref.clone().unwrap();
+    let wedding = back.get_event_from_handle(&wedding).unwrap();
+    assert_eq!(wedding.citation_list.len(), 2);
+    assert!(!is_record(&back, &wedding, &citation, Act::Marriage));
+
+    // Into a tree that has its own records, and numbers alike.
+    let mut full = tree().db;
+    saga_xml::importxml::import_data(
+        &mut full,
+        &file.to_string_lossy(),
+        &saga_xml::importxml::ImportOptions::default(),
+    )
+    .unwrap();
+    let marked: Vec<Event> = full
+        .iter_events()
+        .map(Result::unwrap)
+        .filter(|event| !event.attribute_list.is_empty())
+        .collect();
+    assert_eq!(marked.len(), 1);
+    assert_eq!(first_record(&full, &marked[0]), None);
+    assert_eq!(
+        marked[0].attribute_list[0].citation_list,
+        marked[0].citation_list
+    );
+}
+
+/// One record told by several events of the same type is the record of those the user says, each apart; an older mark, on the citation, is about them all until an event says otherwise.
+#[test]
+fn a_mark_is_about_one_event() {
+    let mut t = tree();
+    let paul = t.db.get_person_from_handle(&t.paul).unwrap();
+    let his = paul.get_death_ref().unwrap().r#ref.clone().unwrap();
+    let hers = event(&mut t.db, EventType::BURIAL, 1899, false);
+    let hers = hers.r#ref.unwrap();
+    cite(&mut t, &his);
+    cite(&mut t, &hers);
+    usecase::set_is_record(&mut t.db, &hers, &t.birth, false)
+        .unwrap()
+        .unwrap();
+    assert!(is(&t, &his) && !is(&t, &hers) && is(&t, &birth_of(&t)));
+    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    assert!(citation.attribute_list.is_empty());
+    usecase::set_is_record(&mut t.db, &hers, &t.birth, true).unwrap();
+
+    old_mark(&mut t, Act::Death);
+    assert!(!is(&t, &his) && !is(&t, &hers) && is(&t, &birth_of(&t)));
+    usecase::set_is_record(&mut t.db, &his, &t.birth, true).unwrap();
+    assert!(is(&t, &his) && !is(&t, &hers));
+    t.db.undo().unwrap();
+    assert!(!is(&t, &his));
+}
+
+/// The mark goes with its citation, and comes back with it.
+#[test]
+fn the_mark_goes_with_its_citation() {
+    let mut t = tree();
+    let birth = birth_of(&t);
+    usecase::set_is_record(&mut t.db, &birth, &t.birth, false).unwrap();
+    let marks = |t: &Tree| {
+        let event = t.db.get_event_from_handle(&birth).unwrap();
+        event.attribute_list.len()
+    };
+    let source = t.db.get_citation_from_handle(&t.birth).unwrap();
+    let source = source.source_handle.unwrap();
+    for (key, handle) in [
+        (ObjKey::Citation, t.birth.clone()),
+        (ObjKey::Source, source),
+    ] {
+        saga_usecases::delete::delete_object(&mut t.db, key, &handle).unwrap();
+        assert_eq!(marks(&t), 0);
+        t.db.undo().unwrap();
+        assert_eq!(marks(&t), 1);
+        assert!(!is(&t, &birth));
+    }
+}
+
+/// What a merge keeps never makes a record found by mistake.
+#[test]
+fn a_merge_does_not_find_a_record() {
+    let mut t = tree();
+    let birth = birth_of(&t);
+    let wedding = t.db.get_family_from_handle(&t.parents).unwrap();
+    let wedding = wedding.event_ref_list[0].r#ref.clone().unwrap();
+    let other = t.db.get_event_from_handle(&wedding).unwrap().citation_list[0].clone();
+    usecase::set_is_record(&mut t.db, &birth, &t.birth, false).unwrap();
+    let kept = t.db.get_citation_from_handle(&other).unwrap();
+    let gone = t.db.get_citation_from_handle(&t.birth).unwrap();
+    saga_calc::merge::MergeCitationQuery::new(&mut t.db, kept, gone)
+        .execute()
+        .unwrap();
+    t.birth = other;
+    assert!(!is(&t, &birth) && is(&t, &wedding));
+}
+
+/// Nobody who does not see a private citation learns from the event that it is there.
+#[test]
+fn a_private_citation_leaves_no_mark() {
+    let mut t = tree();
+    let birth = birth_of(&t);
+    usecase::set_is_record(&mut t.db, &birth, &t.birth, false).unwrap();
+    let mut citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    citation.private = true;
+    saga_usecases::edit::save_citation(&mut t.db, &mut citation).unwrap();
+    let event = t.db.get_event_from_handle(&birth).unwrap();
+    assert_eq!(event.attribute_list.len(), 1);
+    // Nor is it an attribute of the event for the reports.
+    assert_eq!(saga_calc::records::event_attributes(&event).count(), 0);
+    let shown = saga_calc::proxy::private::sanitize_event(&t.db, &event);
+    assert!(shown.citation_list.is_empty() && shown.attribute_list.is_empty());
+    assert_eq!(first_record(&t.db, &event), None);
 }

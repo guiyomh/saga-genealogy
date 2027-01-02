@@ -891,15 +891,16 @@ pub fn save_source_with_note(db: &mut DbGeneric, source: &mut Source, note_text:
 
 /// `EditCitation.save`.
 pub fn save_citation(db: &mut DbGeneric, citation: &mut Citation) -> Saved {
-    save_citation_with(db, citation, "", "")
+    save_citation_with(db, citation, "", "", &[])
 }
 
-/// [`save_citation`], with a new note of `note_text` on the citation, written with it ([`save_source_with_note`]), and the web address of its record, added to the links it has ([`citation_links::add`]); nothing for an empty text.
+/// [`save_citation`], with a new note of `note_text` on the citation, written with it ([`save_source_with_note`]), and the web address of its record, added to the links it has ([`citation_links::add`]); nothing for an empty text. `records` says of some of its events whether it is their record ([`crate::records::mark_record`]).
 pub fn save_citation_with(
     db: &mut DbGeneric,
     citation: &mut Citation,
     note_text: &str,
     address: &str,
+    records: &[(Handle, bool)],
 ) -> Saved {
     let address = checked_address(address)?;
     let note = new_note_for(citation, note_text);
@@ -922,7 +923,8 @@ pub fn save_citation_with(
     let page = citation.get_page().clone();
     let add_msg = tr("Add Citation (%s)").replace("%s", &page);
     let edit_msg = tr("Edit Citation (%s)").replace("%s", &page);
-    if address.is_empty() || citation_links::has(db, citation, address) {
+    let linked = !address.is_empty() && !citation_links::has(db, citation, address);
+    if !linked && records.is_empty() {
         return add_or_commit_with_note(db, citation, changed, &add_msg, &edit_msg, note);
     }
     let new = citation.get_handle().is_none_or(String::is_empty);
@@ -932,11 +934,18 @@ pub fn save_citation_with(
         if let Some(mut note) = note {
             db.add(&mut note, trans, true)?;
         }
-        citation_links::add(db, citation, address, trans)?;
+        if linked {
+            citation_links::add(db, citation, address, trans)?;
+        }
         if new {
             db.add(citation, trans, true)?;
-        } else {
+        } else if linked || changed {
             db.commit(citation, trans, None);
+        }
+        for (event, is) in records {
+            let mut event = db.get_event_from_handle(event)?;
+            crate::records::mark_record(db, &mut event, citation, *is);
+            db.commit(&mut event, trans, None);
         }
         Ok(Some(msg.clone()))
     })

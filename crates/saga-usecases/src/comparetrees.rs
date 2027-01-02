@@ -5,6 +5,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
+use saga_calc::records::{act_of, is_record};
 use saga_calc::tool::comparetrees::{
     self, Answers, Change, Comparison, Offer, Part, PlaceMatch, RowId, Side, Surnames, Theirs,
 };
@@ -40,6 +41,7 @@ use crate::exchange::{Format, ImportFailure, import_file};
 use crate::i18n::tr;
 use crate::media::{MediaPaths, media_for_file};
 use crate::media_files::with_files;
+use crate::records::mark_record;
 use geneanet_tree::Unpacked;
 
 /// The tree someone sent, in memory.
@@ -448,6 +450,24 @@ impl Adding<'_> {
         let done = db.add(&mut citation, trans, true)?;
         self.copied_citations.insert(known, done.clone());
         Ok(Some(done))
+    }
+
+    /// Say of a copied citation, on the event that gets it, that it is not its record or that it is, as their event says.
+    fn copy_record_mark(
+        &self,
+        db: &DbGeneric,
+        event: &Event,
+        citation: &Handle,
+        target: &mut Event,
+        copy: &Handle,
+    ) -> Done {
+        let Some(act) = act_of(&event.r#type) else {
+            return Ok(());
+        };
+        let theirs: Citation = self.theirs.db.get_from_handle(citation)?;
+        let is = is_record(&self.theirs.db, event, &theirs, act);
+        mark_record(db, target, &db.get_from_handle(copy)?, is);
+        Ok(())
     }
 
     fn copy_note(
@@ -897,7 +917,8 @@ impl Adding<'_> {
                 if self.wants(theirs, &Part::Source) {
                     for citation in &event.citation_list {
                         if let Some(copy) = self.copy_citation(db, trans, citation, private)? {
-                            cite(&mut target.citation_list, copy);
+                            cite(&mut target.citation_list, copy.clone());
+                            self.copy_record_mark(db, &event, citation, &mut target, &copy)?;
                         }
                     }
                     self.added.facts += 1;

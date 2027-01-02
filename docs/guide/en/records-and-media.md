@@ -28,7 +28,9 @@ Below:
 
 An online tree, an index or a census can tell a date without being the record. On the person's sheet, under **Their life**, tick **This is not the record** beside the source. The source stays, and the record comes back in **To do**, with the words "source found, record to be found". When the source is the record after all, untick the box.
 
-The window of the citation has the same box, for each kind of record it is cited for: a marriage record that also tells a birth is still the record of the marriage.
+The box is about that event only: a marriage record that also tells the birth of the spouses and the death of their parents is still the record of the marriage. The window of the citation has the same boxes. When the citation is about several events of the same type, there is one box per event, with the person and the date: "This is not the death record of Georges Garnier (before 1850)".
+
+An [AI assistant](ai-assistant.md) connected to your tree can say it too.
 
 Someone else's online tree ("Family tree of…") is never counted as the record: the box is ticked from the start, and you can untick it.
 

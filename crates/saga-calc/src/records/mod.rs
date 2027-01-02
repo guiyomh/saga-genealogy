@@ -6,7 +6,7 @@ pub mod list;
 pub mod score;
 pub mod search;
 
-use saga_model::attribute::AttributeRoot;
+use saga_model::attribute::{Attribute, AttributeRoot};
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::event::Event;
@@ -114,23 +114,19 @@ pub const NOT_NEEDED: Word = Word {
     fr: "Pas nécessaire",
 };
 
-/// The attribute of a citation that is a source, and not the record; its value says which record ([`search::title_word`]): the marriage record that tells a birth is still the record of the marriage.
+/// The attribute of an event that cites the citations that are not its record, only a mention of it ([`says_of_citation`]); its value says which record ([`search::title_word`]). The marriage record that tells a birth is still the record of the marriage, and a death record that tells another death is still the record of its own. On a citation, where it was written until the 2nd of January 2027, it is about all its events of that kind.
 pub const NOT_THE_RECORD: Word = Word {
     en: "Not the record",
     fr: "Pas l'acte",
 };
 
-/// The attribute of a citation that is the record, where Saga would think it is not; same value.
+/// The attribute that says the citation is the record, where Saga would think it is not; same places, same value.
 pub const THE_RECORD: Word = Word {
     en: "Is the record",
     fr: "C'est l'acte",
 };
 
-/// Whether an attribute says that a citation is, or is not, the record of `act`.
-pub fn says_record(attribute: &SrcAttribute, act: Act) -> Option<bool> {
-    if !search::title_word(act).is(attribute.get_value()) {
-        return None;
-    }
+fn mark<A: AttributeRoot>(attribute: &A) -> Option<bool> {
     let kind = attribute.get_type().xml_str();
     match () {
         () if NOT_THE_RECORD.is(&kind) => Some(false),
@@ -139,13 +135,67 @@ pub fn says_record(attribute: &SrcAttribute, act: Act) -> Option<bool> {
     }
 }
 
-/// Whether a citation is the record of `act`, and not another source about it: as the user says, else unless it is of someone else's tree.
-pub fn is_record(db: &dyn ReadDb, citation: &Citation, act: Act) -> bool {
-    citation
-        .attribute_list
-        .iter()
-        .find_map(|a| says_record(a, act))
+/// Whether an attribute of a citation says that it is, or is not, the record of `act`.
+fn says_record(attribute: &SrcAttribute, act: Act) -> Option<bool> {
+    mark(attribute).filter(|_| search::title_word(act).is(attribute.get_value()))
+}
+
+/// Whether an attribute of an event is a mark of Saga about its citations, which the pages show as a box and not as an attribute.
+pub fn is_record_mark(attribute: &Attribute) -> bool {
+    let acts = [Act::Birth, Act::Marriage, Act::Death];
+    let is_act = |act| search::title_word(act).is(attribute.get_value());
+    mark(attribute).is_some() && acts.into_iter().any(is_act)
+}
+
+/// The attributes of an event, without the marks of Saga.
+pub fn event_attributes(event: &Event) -> impl Iterator<Item = &Attribute> {
+    event.attribute_list.iter().filter(|a| !is_record_mark(a))
+}
+
+/// What an event says of one of its citations. Two marks that disagree come from a merge: the record is then still to be found, never found by mistake. The act of the mark is not looked at: the type of the event may have been corrected since.
+fn says_of_citation(event: &Event, citation: &Citation) -> Option<bool> {
+    let handle = citation.handle.as_ref()?;
+    let marks = event.attribute_list.iter().filter(|a| is_record_mark(a));
+    marks
+        .filter(|a| a.citation_list.contains(handle))
+        .filter_map(mark)
+        .min()
+}
+
+/// Whether a citation of `event` is its record, and not another source about it: as the event says, else as the citation says of all its events of that kind, else unless it is of someone else's tree.
+pub fn is_record(db: &dyn ReadDb, event: &Event, citation: &Citation, act: Act) -> bool {
+    let of_all = || {
+        let mut attributes = citation.attribute_list.iter();
+        attributes.find_map(|a| says_record(a, act))
+    };
+    says_of_citation(event, citation)
+        .or_else(of_all)
         .unwrap_or_else(|| !cites_a_tree(db, citation))
+}
+
+/// The first citation of an event that is its record: where its images go.
+pub fn first_record(db: &dyn ReadDb, event: &Event) -> Option<Handle> {
+    let act = act_of(&event.r#type);
+    let mut citations = event.citation_list.iter();
+    let record = citations.find(|h| {
+        db.get_citation_from_handle(h).is_ok_and(|c| match act {
+            Some(act) => is_record(db, event, &c, act),
+            None => !cites_a_tree(db, &c),
+        })
+    });
+    record.cloned()
+}
+
+/// Take out of the marks of an event the citations it does not have any more, and the marks left without any.
+pub fn tidy_record_marks(event: &mut Event) {
+    let kept = &event.citation_list;
+    event.attribute_list.retain_mut(|attribute| {
+        if !is_record_mark(attribute) || attribute.citation_list.is_empty() {
+            return true;
+        }
+        attribute.citation_list.retain(|h| kept.contains(h));
+        !attribute.citation_list.is_empty()
+    });
 }
 
 /// The record an event of this type is about.
@@ -227,7 +277,7 @@ impl Expected {
                 // What cannot be read counts as a source, as before.
                 let citation = db.get_citation_from_handle(handle).ok();
                 if let Some(citation) = &citation
-                    && !is_record(db, citation, self.act)
+                    && !is_record(db, event, citation, self.act)
                 {
                     best.other = true;
                     continue;

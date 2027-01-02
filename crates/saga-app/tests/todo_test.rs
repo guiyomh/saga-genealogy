@@ -9,9 +9,11 @@ use saga_app::shell::section::Section;
 use saga_app::shell::{TodoDialog, Workspace};
 use saga_app::todo::model::{Grouping, OTHERS, Status, Tab};
 use saga_calc::records::score::board;
-use saga_calc::records::{Level, wanted};
+use saga_calc::records::{Level, is_record_mark, wanted};
 use saga_db::DbGeneric;
+use saga_model::SagaType;
 use saga_model::citation::Citation;
+use saga_model::eventtype::EventType;
 
 fn bounds(cx: &mut VisualTestContext, id: &str) -> Option<gpui::Bounds<gpui::Pixels>> {
     cx.debug_bounds(Box::leak(id.to_owned().into_boxed_str()))
@@ -58,6 +60,15 @@ async fn open(
     cx: &mut TestAppContext,
     tag: &str,
 ) -> (Entity<Workspace>, VisualTestContext, TempDir) {
+    open_with(cx, tag, cite_some).await
+}
+
+/// The example tree once `prepare` has changed it.
+async fn open_with(
+    cx: &mut TestAppContext,
+    tag: &str,
+    prepare: fn(&mut DbGeneric),
+) -> (Entity<Workspace>, VisualTestContext, TempDir) {
     cx.update(|cx| {
         gpui_component::init(cx);
         saga_app::i18n::init_language("en_US");
@@ -83,7 +94,7 @@ async fn open(
     let mut cx = VisualTestContext::from_window(window.into(), cx);
     let workspace = window.root(&mut cx).unwrap();
     let mut tree = session::open_tree(&path, false).unwrap();
-    cite_some(&mut tree.db);
+    prepare(&mut tree.db);
     let sites = dir.file("web-search");
     workspace.update_in(&mut cx, |ws, window, cx| {
         ws.web_search_dir = sites;
@@ -386,7 +397,7 @@ async fn a_source_is_not_the_record(cx: &mut TestAppContext) {
             let lines = sheet.events.iter().enumerate();
             let (at, record, citation) = lines
                 .flat_map(|(i, e)| e.citations.iter().map(move |c| (i, c)))
-                .find_map(|(i, c)| Some((i, c.record?.1, c.handle.clone())))
+                .find_map(|(i, c)| Some((i, c.record?, c.handle.clone())))
                 .unwrap();
             (sheet.todo.done, at, record, citation)
         })
@@ -412,6 +423,67 @@ async fn a_source_is_not_the_record(cx: &mut TestAppContext) {
     let (now, _, is, _) = state(&cx);
     assert!(is);
     assert_eq!(now, done);
+}
+
+/// One more citation, "two deaths", on the first two deaths that have a date.
+fn cite_two_deaths(db: &mut DbGeneric) {
+    let deaths = db.iter_events().map(Result::unwrap);
+    let mut events: Vec<_> = deaths
+        .filter(|e| e.r#type.value() == EventType::DEATH && !e.date.is_empty())
+        .take(2)
+        .collect();
+    let mut citation = db.iter_citations().next().unwrap().unwrap();
+    (citation.handle, citation.saga_id) = (None, None);
+    citation.page = "two deaths".to_owned();
+    let citation = db
+        .with_txn("cite", |db, trans| db.add(&mut citation, trans, true))
+        .unwrap();
+    for event in &mut events {
+        event.citation_list = vec![citation.clone()];
+        saga_usecases::edit::save_event(db, event).unwrap();
+    }
+}
+
+/// A citation of two deaths has a box for each, and its window saves the one that changed: one Undo takes it back.
+#[gpui::test]
+async fn each_event_of_a_citation_has_its_box(cx: &mut TestAppContext) {
+    let (ws, mut cx, _dir) = open_with(cx, "todo-two-deaths", cite_two_deaths).await;
+    let (citation, events) = ws.read_with(&cx, |ws, _| {
+        let db = &ws.tree().unwrap().db;
+        let mut citations = db.iter_citations().map(Result::unwrap);
+        let citation = citations.find(|c| c.page == "two deaths").unwrap();
+        let citation = citation.handle.unwrap();
+        let events = db.find_backlink_handles(&citation, Some(&["Event"]));
+        (citation, events)
+    });
+    assert_eq!(events.len(), 2);
+    let marked = |cx: &VisualTestContext| {
+        ws.read_with(cx, |ws, _| {
+            let db = &ws.tree().unwrap().db;
+            let marks = events.iter().map(|(_, event)| {
+                let event = db.get_event_from_handle(event).unwrap();
+                event
+                    .attribute_list
+                    .iter()
+                    .filter(|a| is_record_mark(a))
+                    .count()
+            });
+            marks.sum::<usize>()
+        })
+    };
+    ws.update_in(&mut cx, |ws, window, cx| {
+        ws.open_object(saga_db::dbconst::ObjKey::Citation, &citation, window, cx);
+    });
+    cx.run_until_parked();
+    assert!(bounds(&mut cx, "record-not-act1").is_some());
+    assert!(bounds(&mut cx, "record-not-act2").is_none());
+    click(&mut cx, "record-not-act1");
+    click(&mut cx, "editor-save");
+    cx.run_until_parked();
+    assert_eq!(marked(&cx), 1);
+    ws.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
+    cx.run_until_parked();
+    assert_eq!(marked(&cx), 0);
 }
 
 /// The preferences choose the level, and say how many records have reached each one.

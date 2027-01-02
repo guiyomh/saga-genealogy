@@ -20,7 +20,6 @@ use std::collections::{BTreeMap, HashSet};
 use gpui::prelude::*;
 use gpui::{Context, Entity, EventEmitter, Window, div};
 use gpui_component::input::{InputEvent, InputState, Textarea, TextareaState};
-use saga_calc::records::Act;
 use saga_calc::tool::normalizeplaces as places;
 use saga_calc::tool::normalizeplaces::Suggestion;
 use saga_db::dbconst::ObjKey;
@@ -163,8 +162,8 @@ pub struct RecordEditor {
     link_query: Entity<InputState>,
     choices: Vec<(Handle, String)>,
     pub confidence: i64,
-    /// The records the events of the citation are about, each with whether it was that one when the editor opened, and whether it is.
-    acts: Vec<(Act, bool, bool)>,
+    /// The events of the citation whose record Saga looks for.
+    events: Vec<citation::EventOf>,
     pub private: bool,
     tags: TagField,
     refs: Vec<RefList>,
@@ -506,7 +505,7 @@ impl RecordEditor {
             link_query: text_input(window, cx, "", tr("Search")),
             choices,
             confidence,
-            acts: citation::acts_of(db, &record),
+            events: citation::events_of(db, &record),
             private,
             tags: TagField::new(db, tag_list, window, cx),
             refs,

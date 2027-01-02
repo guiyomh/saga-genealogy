@@ -729,15 +729,19 @@ impl EventBlock {
         self.kind = kind;
     }
 
-    /// The address of the record its images are of, as `saga_usecases::event_form` attaches them: the last new source, else the first one; empty when it has none.
+    /// The address of the record its images are of, as `saga_usecases::event_form` attaches them: the last new source, else the first one that is the record; empty when it has none.
     pub fn record_link(&self, db: &DbGeneric) -> String {
-        match (self.new_sources.last(), self.citations.first()) {
+        let mut event = self.base.clone();
+        event.r#type = self.kind.clone();
+        event.set_citation_list(self.citations.iter().map(|c| c.handle.clone()).collect());
+        let record = saga_calc::records::first_record(db, &event);
+        match (self.new_sources.last(), record) {
             (Some(new), _) => match &new.source {
                 NewSource::Link { url, .. } => url.clone(),
                 NewSource::Tree { .. } | NewSource::Title(_) => String::new(),
             },
-            (None, Some(row)) => db
-                .get_citation_from_handle(&row.handle)
+            (None, Some(handle)) => db
+                .get_citation_from_handle(&handle)
                 .map(|citation| saga_usecases::record_image::record_link(db, &citation))
                 .unwrap_or_default(),
             (None, None) => String::new(),

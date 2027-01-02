@@ -534,3 +534,50 @@ fn an_event_deleted_meanwhile_leaves_no_broken_link() {
     let birth = find_event(&db, &person, BIRTH_TYPES).expect("the birth");
     assert_ne!(birth.handle, Some(gone));
 }
+
+/// A source that only mentions an event gets no image of its record. What the event says of it follows the copy made for the event, and goes when the source is taken off.
+#[test]
+fn a_mention_gets_no_image() {
+    use saga_calc::records::{Act, is_record};
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-mention");
+    let (person, media) = two_events_with_an_image(&mut db, &dir);
+    let mut birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let source = birth.citation_list[0].clone();
+    // The same source for the death: a change of one leaves the other as it is.
+    let mut death = find_event(&db, &person, DEATH_TYPES).unwrap();
+    death.citation_list = vec![source.clone()];
+    saga_usecases::edit::save_event(&mut db, &mut death).unwrap();
+    let event = birth.handle.clone().unwrap();
+    saga_usecases::records::set_is_record(&mut db, &event, &source, false).unwrap();
+    birth = db.get_event_from_handle(&event).unwrap();
+
+    let other = dir.file("other.png");
+    std::fs::write(&other, b"\x89PNG\r\n\x1a\n other").unwrap();
+    let with_image = EventForm {
+        event: birth,
+        images: vec![other.into()],
+        ..Default::default()
+    };
+    let person = saved(&mut db, form(person, vec![with_image]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    assert_eq!(media_of(&db, &source), std::slice::from_ref(&media));
+    assert_eq!(birth.media_list.len(), 1);
+
+    let person = saved(&mut db, form(person, vec![without(birth, &media)]));
+    let mut birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    assert_ne!(birth.citation_list[0], source);
+    let copy = db
+        .get_citation_from_handle(&birth.citation_list[0])
+        .unwrap();
+    assert!(!is_record(&db, &birth, &copy, Act::Birth));
+
+    birth.citation_list.clear();
+    let off = EventForm {
+        event: birth,
+        ..Default::default()
+    };
+    let person = saved(&mut db, form(person, vec![off]));
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    assert!(birth.attribute_list.is_empty());
+}

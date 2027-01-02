@@ -11,6 +11,7 @@ use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::display_place::displayer as place_displayer;
 use saga_calc::pyvalue::PyValue;
+use saga_calc::records::event_attributes;
 use saga_model::citationbase::CitationBase;
 use saga_model::datebase::DateBase;
 use saga_model::event::Event;
@@ -546,7 +547,7 @@ impl DetDescendantReport<'_> {
         if self.inc_attrs {
             let mut text = String::new();
             // we don't want to modify cached original
-            for attr in event.attribute_list.iter().chain(&event_ref.attribute_list) {
+            for attr in event_attributes(&event).chain(&event_ref.attribute_list) {
                 if !text.is_empty() {
                     // Translators: needed for Arabic, ignore otherwise
                     text += &self.tr("; ");

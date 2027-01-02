@@ -1,6 +1,6 @@
 # Dire qu'une source n'est pas l'acte
 
-État : à valider
+État : validée le 2027-01-02
 
 ## Besoin
 
@@ -57,26 +57,26 @@ Maquette : https://claude.ai/artifact/XmWqFiqnFyUrVo25L3pPX3
 
 ## Critères de réussite
 
-- [ ] Étant donné une citation rattachée à deux décès, quand on coche **Ce n'est pas l'acte** sur la fiche de l'un, alors l'autre garde son acte.
-- [ ] Étant donné un acte de mariage rattaché à deux naissances et à trois décès, quand ils sont marqués, alors il reste l'acte du mariage, et les cinq autres actes restent à trouver.
-- [ ] Étant donné un arbre qui a déjà des marques sur ses citations, quand on l'ouvre, alors chaque acte est trouvé ou à trouver comme avant, et rien n'est écrit.
-- [ ] Étant donné une ancienne marque, quand on la décoche pour un seul événement, alors les autres événements du même type ne changent pas.
-- [ ] Étant donné ces marques, quand l'arbre est exporté en `.gramps` puis réimporté, alors elles reviennent identiques, même dans un arbre qui a déjà des fiches.
-- [ ] Étant donné une citation retirée, supprimée ou fusionnée, alors les marques suivent ce que disent les cas limites, et Annuler ramène l'état d'avant.
-- [ ] Étant donné un événement dont la première source n'est qu'une mention, quand on lui ajoute une image, alors elle ne va pas sur cette mention.
-- [ ] Étant donné `attach`, `add_citation` et `add_event` sur une naissance, un mariage ou un décès, quand `is_the_record` manque, alors c'est refusé ; quand il est donné, alors le texte à accepter le dit et l'arbre le garde.
-- [ ] Étant donné une citation déjà rattachée, quand l'assistant utilise `mark_record`, alors la marque est posée ou retirée pour cet événement seulement.
-- [ ] Étant donné une mention, quand l'assistant lit la personne, la famille, l'événement, la citation ou les ancêtres, alors il la distingue de l'acte ; aucune source cachée n'est révélée.
-- [ ] Étant donné une mention rattachée par l'assistant, quand il demande `list_todo`, alors l'acte y est toujours.
-- [ ] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison.
-- [ ] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors la marque y apparaît et s'annule d'un coup.
-- [ ] La fenêtre de la citation est conforme à la maquette : un seul événement par type, et plusieurs (à vérifier à l'œil).
+- [x] Étant donné une citation rattachée à deux décès, quand on coche **Ce n'est pas l'acte** sur la fiche de l'un, alors l'autre garde son acte.
+- [x] Étant donné un acte de mariage rattaché à deux naissances et à trois décès, quand ils sont marqués, alors il reste l'acte du mariage, et les cinq autres actes restent à trouver.
+- [x] Étant donné un arbre qui a déjà des marques sur ses citations, quand on l'ouvre, alors chaque acte est trouvé ou à trouver comme avant, et rien n'est écrit.
+- [x] Étant donné une ancienne marque, quand on la décoche pour un seul événement, alors les autres événements du même type ne changent pas.
+- [x] Étant donné ces marques, quand l'arbre est exporté en `.gramps` puis réimporté, alors elles reviennent identiques, même dans un arbre qui a déjà des fiches.
+- [x] Étant donné une citation retirée, supprimée ou fusionnée, alors les marques suivent ce que disent les cas limites, et Annuler ramène l'état d'avant.
+- [x] Étant donné un événement dont la première source n'est qu'une mention, quand on lui ajoute une image, alors elle ne va pas sur cette mention.
+- [x] Étant donné `attach`, `add_citation` et `add_event` sur une naissance, un mariage ou un décès, quand `is_the_record` manque, alors c'est refusé ; quand il est donné, alors le texte à accepter le dit et l'arbre le garde.
+- [x] Étant donné une citation déjà rattachée, quand l'assistant utilise `mark_record`, alors la marque est posée ou retirée pour cet événement seulement.
+- [x] Étant donné une mention, quand l'assistant lit la personne, la famille, l'événement, la citation ou les ancêtres, alors il la distingue de l'acte ; aucune source cachée n'est révélée.
+- [x] Étant donné une mention rattachée par l'assistant, quand il demande `list_todo`, alors l'acte y est toujours.
+- [x] Étant donné chacun des cas refusés ci-dessus, quand l'assistant prépare, alors il est refusé avec la raison.
+- [x] Étant donné l'arbre ouvert dans Saga, quand on enregistre, alors la marque y apparaît et s'annule d'un coup.
+- [x] La fenêtre de la citation est conforme à la maquette : un seul événement par type, et plusieurs (à vérifier à l'œil).
 
 ## Hors sujet
 
 - **GEDCOM** : la marque n'y est pas écrite, comme aujourd'hui. Un arbre qui revient d'un GEDCOM la perd, et une mention y redevient l'acte.
 - Chercher dans l'arbre les mentions déjà rattachées sans marque : Saga ne peut pas les deviner. L'assistant peut les revoir une à une, sur demande, avec `get_citation` et `mark_record`.
-- Écrire une note ou ajouter un autre nom avec l'assistant : une demande à part, voir les questions ouvertes.
+- Écrire une note ou ajouter un autre nom avec l'assistant : une demande à part.
 
 ## Choix techniques
 
@@ -88,8 +88,7 @@ Le lien lui-même ne peut rien porter : dans Saga comme dans Gramps, un événem
 
 ## Questions ouvertes
 
-1. **Où mettre la marque ?** Conseillé : sur chaque événement, comme décrit ici. L'autre choix, la garder sur la citation par type d'acte, évite de changer la fenêtre de la citation, mais un acte de décès qui mentionne un autre décès resterait faux d'un côté ou de l'autre.
-2. **Notes et autres noms avec l'assistant.** Conseillé : à part, juste après. C'est simple et sans changement d'écran, mais indépendant de la marque.
+Aucune. Le 2027-01-02, l'utilisateur a choisi la marque sur chaque événement ; les notes et les autres noms avec l'assistant viennent après, dans une demande à part.
 
 ## Évolutions
 
