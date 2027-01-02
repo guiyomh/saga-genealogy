@@ -1,6 +1,6 @@
 # Importer un fichier GEDCOM
 
-État : décrit ce que Saga fait aujourd'hui. Les changements de comportement sont dans « Évolutions ».
+État : la lecture de la 7.0 et des balises de Saga est à valider et n'est pas encore codée ; le reste décrit ce que Saga fait aujourd'hui. Les changements de comportement sont dans « Évolutions ».
 
 ## Besoin
 
@@ -9,6 +9,9 @@ Un import mal lu abîme l'arbre dès le départ, et l'utilisateur ne compare pas
 ## Comportement
 
 - Les personnes, familles, événements, notes, sources et témoins du fichier arrivent dans l'arbre.
+- Saga lit les versions 5.5.1 et 7.0. Il reconnaît la version dans l'en-tête : il n'y a rien à choisir. Le rapport d'un fichier 7.0 ne dit plus « version non prise en charge ».
+- Ce que Saga écrit en balise maison est relu : type d'une note, attributs, type d'union, cadres, dates des médias. Une transcription et une traduction reviennent comme telles.
+- D'un fichier 7.0, Saga lit aussi les notes partagées, les témoins et leur rôle, les attributs de famille, les cadres, les numéros d'autres logiciels et les précisions en texte libre (`PHRASE`). La traduction d'une note devient une note de type « Traduction ». Ce que Saga ne sait pas ranger, comme la langue d'un texte ou un événement qui n'a pas eu lieu (`NO`), est gardé dans une note, et le rapport le dit.
 - Les dates de la norme sont comprises, ainsi que « ABOUT 1850 » et « 1850-03-12 ». Celles que Saga ne comprend pas restent telles qu'écrites, sans année.
 - Une date en chiffres, que la norme n'admet pas, est lue le jour d'abord : « 12/03/1850 » est le 12 mars 1850. Quand ce n'est pas possible, le mois vient d'abord : « 03/25/1850 » est le 25 mars, et l'autre date de la même ligne est lue de même.
 - Ce que le fichier dit confidentiel (`RESN confidential`) ou privé (`_PRIV Y`) arrive privé : une personne, une famille, un événement, une source… Le même lieu, privé sous un événement et public sous un autre, fait deux lieux.
@@ -37,17 +40,20 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 - [x] Étant donné une date de `gedcom-import.toml`, quand Saga l'importe, alors il la montre comme attendu, ou garde le texte sans année.
 - [x] Étant donné un encodage annoncé et un encodage réel de `gedcom-import.toml`, quand Saga importe le fichier, alors les accents sont lus comme attendu.
 - [x] Étant donné un fichier des exemples, quand Saga l'importe, alors chaque personne dit exactement ce qui est attendu, et le rapport compte les erreurs attendues.
+- [ ] Étant donné un fichier 7.0 écrit par Saga, quand Saga l'importe, alors rien n'est signalé, et l'arbre revient comme le dit [exporter.md](exporter.md).
+- [ ] Étant donné un fichier 7.0 d'un autre programme, avec des notes partagées, des témoins, des cadres et un événement qui n'a pas eu lieu, quand Saga l'importe, alors chaque donnée arrive à sa place ou dans une note que le rapport signale.
 - [x] Étant donné un fichier refusé, quand Saga l'importe, alors l'arbre ne change pas.
 
 ## Évolutions
 
+- 2 janvier 2027 (à valider) : Saga lit GEDCOM 7.0, dont il perdait les notes partagées, et relit ses propres balises.
 - 31 décembre 2026 : ce que le fichier dit confidentiel arrive privé, au lieu d'arriver public.
 - 31 décembre 2026 : de deux fiches de même numéro, aucune n'est perdue ; Saga ne gardait que la dernière.
 - 31 décembre 2026 : une date en chiffres est lue le jour d'abord, et non plus le mois d'abord.
 
 ## Hors sujet
 
-Les exports de chaque logiciel, vérifiés par comparaison.
+Les exports de chaque logiciel, vérifiés par comparaison. Le fichier `.gdz` de la version 7.0.
 
 ## Choix techniques
 
