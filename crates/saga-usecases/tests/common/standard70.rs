@@ -195,6 +195,7 @@ fn wrong_value(
             words.split(' ').any(|word| word == value)
         }
         "Date" | "Date#exact" | "Date#period" => is_date(value),
+        "Age" => is_age(value),
         "mediaType" => value
             .split_once('/')
             .is_some_and(|(a, b)| !a.is_empty() && !b.is_empty()),
@@ -203,6 +204,21 @@ fn wrong_value(
         _ => true,
     };
     (!is_right).then_some("not a value of the standard")
+}
+
+/// "> 25y 3m": a bound, then the years, the months, the weeks and the days, or nothing beside a text.
+fn is_age(value: &str) -> bool {
+    let parts = value
+        .split(' ')
+        .skip_while(|part| ["<", ">"].contains(part));
+    let units: Option<Vec<usize>> = parts
+        .map(|part| {
+            let unit = "ymwd".find(part.chars().last()?)?;
+            part[..part.len() - 1].parse::<u32>().ok().map(|_| unit)
+        })
+        .collect();
+    value.is_empty()
+        || units.is_some_and(|units| !units.is_empty() && units.is_sorted_by(|a, b| a < b))
 }
 
 /// The words of a date, whatever their order.

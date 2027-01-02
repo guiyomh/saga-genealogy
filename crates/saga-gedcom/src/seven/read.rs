@@ -2,7 +2,7 @@
 
 use std::collections::{HashMap, HashSet};
 
-use super::words::{FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, is_in};
+use super::words::{FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, age_of, is_in};
 use super::{Node, SizeOf, VOID, dates, files, is_own, pointed, tree};
 use crate::libgedcom::privacy::is_private_word;
 
@@ -32,6 +32,7 @@ pub(crate) fn read(text: &str, size_of: SizeOf<'_>) -> Option<Lines> {
         paths: HashMap::new(),
         numbers: numbers(&mut records),
         translations: HashMap::new(),
+        taken: records.iter().filter_map(|r| r.xref.clone()).collect(),
     };
     let records = reader.records(records);
     let mut lines = Lines::default();
@@ -146,6 +147,8 @@ struct Reader<'a> {
     numbers: HashMap<String, String>,
     /// The notes that are the translations of a shared one.
     translations: HashMap<String, Vec<String>>,
+    /// The numbers of the records.
+    taken: HashSet<String>,
 }
 
 impl Reader<'_> {
@@ -179,8 +182,15 @@ impl Reader<'_> {
             return Vec::new();
         };
         let mut others = Vec::new();
+        let mut at = 0;
         for mut note in translations(record) {
-            let number = format!("{xref}_T{}", others.len() + 1);
+            let number = loop {
+                at += 1;
+                let number = format!("{xref}_T{at}");
+                if self.taken.insert(number.clone()) {
+                    break number;
+                }
+            };
             note.xref = Some(number.clone());
             self.translations
                 .entry(xref.clone())
@@ -277,8 +287,9 @@ impl Reader<'_> {
             ("EVEN", "SOUR" | "_SOUR") => phrased(node, "EVEN"),
             ("ROLE", "EVEN") => phrased(node, "OTHER"),
             ("AGE", _) => {
-                let years = node.find("PHRASE").map(|text| format!("{}y", text.value));
-                phrased(node, &years.unwrap_or_default());
+                let text = node.find("PHRASE");
+                let same = text.and_then(|text| age_of(&text.value));
+                phrased(node, &same.unwrap_or_default());
             }
             ("STAT", "BAPL" | "CONL" | "ENDL" | "SLGC" | "SLGS") => {
                 let other = match node.value.as_str() {
@@ -342,12 +353,11 @@ impl Reader<'_> {
             sides("LEFT", "WIDTH", width),
             sides("TOP", "HEIGHT", height),
         ) {
-            let line = crop.line;
-            let frame = format!("{left} {top} {right} {bottom}");
-            link.below[at] = Node {
-                line,
-                ..Node::new("_CROP", &frame)
-            };
+            let crop = &mut link.below[at];
+            "_CROP".clone_into(&mut crop.tag);
+            crop.value = format!("{left} {top} {right} {bottom}");
+            crop.below
+                .retain(|node| !["LEFT", "TOP", "WIDTH", "HEIGHT"].contains(&node.tag.as_str()));
         }
     }
 }
@@ -578,6 +588,7 @@ fn time(event: &mut Node) {
     if let Some(time) = date.and_then(|date| date.take("TIME")) {
         let attribute = Node {
             line: time.line,
+            below: time.below,
             ..Node::new("_ATTR", &time.value)
         };
         event.below.push(attribute.with(Node {

@@ -41,7 +41,10 @@ pub(super) fn to_address(path: &str) -> String {
 
 /// The path that an address of a file says; that of a site stays as it is.
 pub(super) fn from_address(address: &str) -> String {
-    let path = match address.strip_prefix("file://") {
+    // "file:/a" is the short form of "file:///a".
+    let short = address.strip_prefix("file:");
+    let short = short.filter(|path| path.starts_with('/') && !path.starts_with("//"));
+    let path = match address.strip_prefix("file://").or(short) {
         Some(path) => path
             .strip_prefix("localhost/")
             .map_or_else(|| path.to_owned(), |path| format!("/{path}")),
@@ -78,6 +81,10 @@ fn decoded(text: &str) -> Option<String> {
 /// How big an image is, in pixels, read from the start of its file: PNG, GIF, BMP, WebP and JPEG.
 pub(crate) fn size_of(path: &str) -> Option<(u32, u32)> {
     if is_web(path) {
+        return None;
+    }
+    // Opening a pipe would wait for someone to write in it.
+    if !std::fs::metadata(path).ok()?.is_file() {
         return None;
     }
     let mut file = std::fs::File::open(path).ok()?;
@@ -160,5 +167,19 @@ mod tests {
         assert_eq!(to_address("C:\\a\\b.png"), "file:///C:/a/b.png");
         assert_eq!(to_address("\\\\nas\\b.png"), "file://nas/b.png");
         assert_eq!(from_address("file://nas/b.png"), "//nas/b.png");
+        assert_eq!(from_address("file:/srv/a%20b.jpg"), "/srv/a b.jpg");
+        assert_eq!(from_address("file:/C:/a/b.png"), "C:/a/b.png");
+    }
+
+    /// Without its check, this test does not end.
+    #[cfg(unix)]
+    #[test]
+    fn a_pipe_is_not_an_image() {
+        let pipe = std::env::temp_dir().join(format!("saga-pipe-{}", std::process::id()));
+        let made = std::process::Command::new("mkfifo").arg(&pipe).status();
+        assert!(made.unwrap().success());
+        let size = size_of(&saga_model::path::text(&pipe));
+        std::fs::remove_file(&pipe).unwrap();
+        assert_eq!(size, None);
     }
 }

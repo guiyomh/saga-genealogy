@@ -4,7 +4,7 @@ use std::collections::{BTreeSet, HashMap, HashSet};
 use std::fmt::Write as _;
 
 use super::words::{
-    FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, is_age, is_fact, is_in,
+    FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, age_of, is_age, is_fact, is_in,
     is_number, is_time,
 };
 use super::{Node, SizeOf, VOID, dates, files, is_own, pointed, tree};
@@ -457,8 +457,7 @@ fn value(node: &mut Node, above: &str) {
         ("ROLE", "EVEN") if !List::Role.has(&node.value) => node.set_word(None),
         ("AGE", _) if !is_age(&node.value) => {
             let text = std::mem::take(&mut node.value);
-            let years = is_number(&text).then(|| format!("{text}y"));
-            node.value = years.unwrap_or_default();
+            node.value = age_of(&text).unwrap_or_default();
             node.below.insert(0, Node::new("PHRASE", &text));
         }
         ("DATE", _) => date(node),

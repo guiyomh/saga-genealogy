@@ -191,8 +191,8 @@ mod tests {
             ),
             // The relation of both parents, and the age and the time of an event.
             (
-                "0 @I1@ INDI\n1 BAPM\n2 DATE @#DJULIAN@ 5 MAR 1700\n2 AGE 25\n2 _ATTR 14:30\n3 TYPE Time\n1 FAMC @F1@\n2 _FREL Guardian\n2 _MREL Guardian\n",
-                "0 @I1@ INDI\n1 BAPM\n2 DATE JULIAN 5 MAR 1700\n3 TIME 14:30\n2 AGE 25y\n3 PHRASE 25\n1 FAMC @F1@\n2 PEDI OTHER\n3 PHRASE Guardian\n",
+                "0 @I1@ INDI\n1 BAPM\n2 DATE @#DJULIAN@ 5 MAR 1700\n2 AGE 25\n2 _ATTR 14:30\n3 TYPE Time\n1 DEAT\n2 AGE <1y\n1 FAMC @F1@\n2 _FREL Guardian\n2 _MREL Guardian\n",
+                "0 @I1@ INDI\n1 BAPM\n2 DATE JULIAN 5 MAR 1700\n3 TIME 14:30\n2 AGE 25y\n3 PHRASE 25\n1 DEAT\n2 AGE < 1y\n3 PHRASE <1y\n1 FAMC @F1@\n2 PEDI OTHER\n3 PHRASE Guardian\n",
             ),
             // The frame on an image, in pixels, but on an image whose size is not known.
             (
@@ -242,6 +242,10 @@ mod tests {
                 "1 DEAT\n2 AGE 52y (in his 53rd year)\n2 SOUR @S1@\n3 EVEN MARR (a wedding)\n4 ROLE WITN (the one who signs)\n",
             ),
             (
+                "1 BIRT\n2 DATE 1900\n3 TIME 12:30\n4 _PRIV Y\n",
+                "1 BIRT\n2 DATE 1900\n2 _ATTR 12:30\n3 _PRIV Y\n3 TYPE Time\n",
+            ),
+            (
                 "1 ALIA @I2@\n2 PHRASE the same man\n",
                 "1 ALIA @I2@\n2 _KEPT PHRASE the same man\n",
             ),
@@ -251,10 +255,19 @@ mod tests {
                 "garbage\n1 NOTE a\n4 X b\n1 NOTE @N1@\n",
             ),
         ] {
-            assert_eq!(read_lines(seven), (old.to_owned(), vec![]));
+            assert_eq!(read_lines(seven).0, old);
         }
         let secret = "1 BIRT\n2 RESN CONFIDENTIAL\n2 DATE 1850\n3 PHRASE at the convent\n1 SEX F\n";
         assert_eq!(read_lines(secret).1, [5, 6, 7, 8]);
+    }
+
+    #[test]
+    fn a_translation_does_not_take_the_number_of_a_note() {
+        let text = "0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @N1@ SNOTE a\n1 TRAN b\n1 TRAN c\n0 @N1_T1@ SNOTE d\n0 TRLR\n";
+        let text = read(text, &|_| None).unwrap().text;
+        for note in ["@N1_T2@ NOTE b", "@N1_T3@ NOTE c", "@N1_T1@ NOTE d"] {
+            assert!(text.contains(&format!("0 {note}\n")), "{text}");
+        }
     }
 
     #[test]

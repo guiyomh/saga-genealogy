@@ -117,7 +117,10 @@ pub(super) fn is_fact(tag: &str) -> bool {
 
 /// Whether the text is an age as 7.0 writes it: "> 25y 3m".
 pub(super) fn is_age(text: &str) -> bool {
-    let text = text.strip_prefix(['<', '>']).unwrap_or(text).trim_start();
+    let text = ["< ", "> "]
+        .iter()
+        .find_map(|b| text.strip_prefix(b))
+        .unwrap_or(text);
     let mut units = "ymwd".chars();
     !text.is_empty()
         && text.split(' ').all(|part| {
@@ -126,6 +129,16 @@ pub(super) fn is_age(text: &str) -> bool {
             };
             is_number(&part[..part.len() - unit.len_utf8()]) && units.any(|u| u == unit)
         })
+}
+
+/// The age that a text means, where 7.0 writes it otherwise: "25y" for "25", "< 1y" for the "<1y" of 5.5.1.
+pub(super) fn age_of(text: &str) -> Option<String> {
+    if is_number(text) {
+        return Some(format!("{text}y"));
+    }
+    let (bound, age) = text.split_at_checked(1)?;
+    let age = format!("{bound} {age}");
+    (["<", ">"].contains(&bound) && is_age(&age)).then_some(age)
 }
 
 pub(super) fn is_number(text: &str) -> bool {
@@ -158,11 +171,16 @@ mod tests {
 
     #[test]
     fn ages_and_times() {
-        for age in ["25y", "> 25y 3m", "<1y", "4w 2d"] {
+        for age in ["25y", "> 25y 3m", "< 1y", "4w 2d"] {
             assert!(is_age(age), "{age}");
         }
-        for text in ["", "25", "3m 25y", "about 25y", "y"] {
+        for text in ["", "25", "<1y", "<  1y", "3m 25y", "about 25y", "y"] {
             assert!(!is_age(text), "{text}");
+        }
+        assert_eq!(age_of("25").as_deref(), Some("25y"));
+        assert_eq!(age_of("<1y").as_deref(), Some("< 1y"));
+        for text in ["", "<", "é", "< 1y", "about 25", "<1"] {
+            assert_eq!(age_of(text), None, "{text}");
         }
         for time in ["8:05", "14:30", "23:59:59.5Z"] {
             assert!(is_time(time), "{time}");

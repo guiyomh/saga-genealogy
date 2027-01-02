@@ -235,7 +235,7 @@ pub struct GedcomWriter<'a> {
     pub private_marks: bool,
     /// Saga: follow the standard, and write the rest in words of its own (`GedcomOptions::complete`). `false` behaves as Gramps.
     pub complete: bool,
-    /// Saga: cut the page of a citation as 5.5.1 wants.
+    /// Saga: cut the page of a citation and the number of a record as 5.5.1 wants.
     cuts_pages: bool,
     /// Saga: the notes written as the text of a source, where they are cited.
     texts_written: HashSet<String>,
@@ -351,7 +351,9 @@ impl<'a> GedcomWriter<'a> {
 
     /// A line that points to a record.
     fn link(&mut self, level: usize, token: &str, gid: &str) {
-        self.write_lines(level, token, &format!("@{gid}@"), 72, false);
+        // 7.0 has no line too long, and a number in two parts is no longer one.
+        let limit = if self.cuts_pages { 72 } else { 0 };
+        self.write_lines(level, token, &format!("@{gid}@"), limit, false);
     }
 
     /// Saga: a person, a family or an event that is private, in the standard's words.

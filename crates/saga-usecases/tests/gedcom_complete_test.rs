@@ -319,6 +319,7 @@ const SEVEN: &str = "\u{FEFF}0 HEAD
 3 LEFT 0
 3 HEIGHT 10
 3 WIDTH 30
+3 _CAPTION the bride
 1 FAMC @F1@
 2 PEDI OTHER
 3 PHRASE raised by
@@ -410,12 +411,44 @@ fn a_file_in_seven_of_another_program_is_read() {
             "38: 1 NO MARR",
             "39: 2 DATE 1700-00-00 - 1730-00-00",
             "44: 2 LANG fr",
-            "58: 1 CHIL @VOID@",
-            "59: 2 PHRASE A child who died young",
-            "60: 1 NO DIV",
-            "66: 1 LANG fr",
+            "51: 3 _CAPTION the bride",
+            "59: 1 CHIL @VOID@",
+            "60: 2 PHRASE A child who died young",
+            "61: 1 NO DIV",
+            "67: 1 LANG fr",
         ]
     );
+}
+
+#[test]
+fn a_very_long_number_is_still_a_link_in_seven() {
+    let dir = TempDir::new("gedcom-long-number");
+    let mut db = example_db();
+    let mut trans = db.transaction_begin("Long", true);
+    let mut person = db.get_person_from_saga_id("I0044").unwrap().unwrap();
+    let long = "I".repeat(71);
+    person.saga_id = Some(long.clone());
+    db.commit_person(&mut person, &mut trans, None);
+    db.transaction_commit(&mut trans).unwrap();
+    let text = written_in(GedcomVersion::V70, &dir, &db, true);
+    assert!(text.contains(&format!(" @{long}@\n")), "no link");
+    assert_eq!(standard70::deviations(&text), Vec::<String>::new());
+}
+
+#[test]
+fn the_check_of_the_standard_knows_an_age() {
+    let of = |age: &str| {
+        let text = format!(
+            "\u{FEFF}0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n1 DEAT\n2 AGE {age}\n0 TRLR\n"
+        );
+        standard70::deviations(&text).len()
+    };
+    for age in ["25y", "< 1y", "> 25y 3m"] {
+        assert_eq!(of(age), 0, "{age}");
+    }
+    for age in ["K_age", "<1y", "25", "3m 2y"] {
+        assert_eq!(of(age), 1, "{age}");
+    }
 }
 
 /// 7.0 is in UTF-8, but not every program knows.
@@ -458,6 +491,20 @@ fn what_is_private_in_seven_goes_to_a_private_note() {
         let text = written_in(GedcomVersion::V70, &dir, &db, false);
         assert_eq!(text.contains("born in secret"), !is_private);
     }
+}
+
+#[test]
+fn the_time_of_an_event_may_be_private_alone() {
+    let dir = TempDir::new("gedcom-private-time");
+    let text = "0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n2 DATE 1900\n3 TIME 12:30\n4 _PRIV Y\n0 TRLR\n";
+    let (db, _) = read(&dir, text);
+    let event = db.iter_events().next().unwrap().unwrap();
+    assert!(!event.private && event.attribute_list[0].private);
+    let text = written_in(GedcomVersion::V70, &dir, &db, false);
+    assert!(
+        text.contains("2 DATE 1900\n") && !text.contains("12:30"),
+        "{text}"
+    );
 }
 
 /// The facts of the list without their value: "Person Jean: tag_list".
