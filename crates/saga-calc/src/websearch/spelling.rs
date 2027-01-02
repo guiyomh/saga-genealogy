@@ -9,6 +9,8 @@ use super::Scope;
 pub(super) enum Spelling {
     /// "Bélieu (Le)".
     ArticleLast,
+    /// "Tréport" for "Le Tréport".
+    WithoutArticle,
     /// "AVRÉE".
     AccentedCapitals,
     /// "ARMENTIERES", without accents.
@@ -20,15 +22,20 @@ pub(super) enum Spelling {
 /// The names of French communes start with these articles.
 const ARTICLES: [&str; 4] = ["Le ", "La ", "Les ", "L'"];
 
+/// The article a name starts with, and the rest: "Le" and "Bélieu".
+fn split_article(name: &str) -> Option<(&'static str, &str)> {
+    ARTICLES.iter().find_map(|article| {
+        let rest = name.strip_prefix(article)?;
+        Some((article.trim_end(), rest.trim_start()))
+    })
+}
+
 /// "Bélieu (Le)" for "Le Bélieu"; a name without an article as it is.
 fn article_last(name: &str) -> String {
-    ARTICLES
-        .iter()
-        .find_map(|article| Some((article, name.strip_prefix(article)?)))
-        .map_or_else(
-            || name.to_owned(),
-            |(article, rest)| format!("{} ({})", rest.trim_start(), article.trim_end()),
-        )
+    split_article(name).map_or_else(
+        || name.to_owned(),
+        |(article, rest)| format!("{rest} ({article})"),
+    )
 }
 
 fn without_accents(name: &str) -> String {
@@ -45,6 +52,9 @@ impl Spelling {
     pub(super) fn of(self, name: &str) -> String {
         match self {
             Spelling::ArticleLast => article_last(name),
+            Spelling::WithoutArticle => split_article(name)
+                .map_or(name, |(_, rest)| rest)
+                .to_owned(),
             Spelling::AccentedCapitals => name.to_uppercase(),
             Spelling::Capitals => without_accents(name).to_uppercase(),
             Spelling::CapitalsArticleLast => without_accents(&article_last(name)).to_uppercase(),

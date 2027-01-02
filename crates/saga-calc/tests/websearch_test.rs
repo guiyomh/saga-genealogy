@@ -636,6 +636,101 @@ fn test_the_registers_are_searched_in_the_words_of_each_site() {
     assert!(dordogne.contains("[q][]=1850|1850&"));
 }
 
+/// The archives of the Seine-Maritime ask for the register and the record by name and by code. The user gave a search of births (2027-01-01), and others with years (2027-01-02).
+#[test]
+fn test_the_registers_of_seine_maritime_are_searched() {
+    let registers = table().iter().find(|r| r.code == "76").unwrap();
+    let link = |scope, from: &str, to: &str| {
+        registers.link(&Query {
+            place: "Pommeréval".into(),
+            from: from.into(),
+            to: to.into(),
+            ..query(scope)
+        })
+    };
+    let birth = link(Scope::Birth, "1850", "1850");
+    let page = "https://www.archivesdepartementales76.net/archive/resultats/etatcivil/n:113?type=etatcivil";
+    assert_eq!(
+        percent_decoded(&birth.url),
+        format!(
+            "{page}&RECH_commune=Pommeréval&RECH_typo_Libel=Registre d'état civil|&RECH_typo_Md5=dff274678e8230b73c3f1c92b86f7ad3|&RECH_act_Libel=Naissances|&RECH_act_Md5=8ed9508580fa441ccb3d81fac588c139|&RECH_unitdate_exacte=1850&arcfacfull=RECH_S"
+        )
+    );
+    assert_eq!(
+        birth.sent,
+        [Field::Place, Field::From, Field::To, Field::RegisterKind]
+    );
+    // The user reads the words really sent.
+    assert_eq!(birth.kinds, ["Registre d'état civil", "Naissances"]);
+    // The site finds "Tréport", not "Le Tréport".
+    for (place, sent) in [
+        ("Le Tréport", "Tréport"),
+        ("Les Grandes-Ventes", "Grandes-Ventes"),
+        ("Lestanville", "Lestanville"),
+    ] {
+        let url = birth_at("76", place);
+        assert!(url.contains(&format!("&RECH_commune={sent}&")), "{url}");
+    }
+    // One year is asked for exactly, several as a range, as in the searches of the user.
+    for (from, to, years) in [
+        ("1755", "1755", "RECH_unitdate_exacte=1755"),
+        (
+            "1750",
+            "1760",
+            "RECH_unitdate_debut=1750&RECH_unitdate_fin=1760",
+        ),
+        ("1750", "", "RECH_unitdate_debut=1750"),
+        ("", "1760", "RECH_unitdate_fin=1760"),
+    ] {
+        let url = link(Scope::Birth, from, to).url;
+        let sent: Vec<&str> = url.split('&').filter(|p| p.contains("unitdate")).collect();
+        assert_eq!(sent.join("&"), years);
+    }
+    // An address of the user may have the codes alone: the names are still read.
+    let mine = registers.at("https://mine.org/?c=%(SeineMaritime.record_code)s");
+    assert_eq!(mine.link(&query(Scope::Marriage)).kinds, ["Mariages"]);
+    // The years choose the register; on both sides of 1792, or without years, it may be either.
+    let (parish, civil) = ("Registre paroissial|", "Registre d'état civil|");
+    for (scope, from, to, register, record) in [
+        (
+            Scope::Birth,
+            "1750",
+            "1750",
+            Some(parish),
+            Some("Baptêmes|"),
+        ),
+        (Scope::Death, "", "1791", Some(parish), Some("Sépultures|")),
+        (Scope::Death, "1793", "", Some(civil), Some("Décès|")),
+        (
+            Scope::Marriage,
+            "1850",
+            "1850",
+            Some(civil),
+            Some("Mariages|"),
+        ),
+        (Scope::Marriage, "1790", "1795", None, Some("Mariages|")),
+        (Scope::Birth, "1792", "1792", None, None),
+        (Scope::Birth, "", "", None, None),
+        // One end left empty: the record may be in the other registers.
+        (Scope::Birth, "", "1850", None, None),
+        (Scope::Birth, "1780", "", None, None),
+        (Scope::Life, "1850", "1899", None, None),
+    ] {
+        let url = percent_decoded(&link(scope, from, to).url);
+        let value = |name: &str| {
+            url.split('&')
+                .find_map(|parameter| parameter.strip_prefix(name)?.strip_prefix('='))
+        };
+        let case = format!("{scope:?} {from}-{to}");
+        assert_eq!(value("RECH_typo_Libel"), register, "{case}");
+        assert_eq!(value("RECH_act_Libel"), record, "{case}");
+        assert_eq!(value("RECH_typo_Md5").is_some(), register.is_some());
+        assert_eq!(value("RECH_act_Md5").is_some(), record.is_some());
+    }
+    // Without a commune nor an event, the page opens as before.
+    assert_eq!(registers.link(&Query::default()).url, page);
+}
+
 /// A search without criteria opens the empty form: the page of results needs some.
 #[test]
 fn test_the_registers_open_on_their_form_without_criteria() {
