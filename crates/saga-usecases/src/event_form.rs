@@ -1,9 +1,10 @@
 //! The events of the forms that edit a person ([`crate::person_form`]) or a union ([`crate::family_form`]) on one page: each as it is to be ([`EventForm`]), with its new sources, the people present and its notes, written in the transaction of the form.
 
-use saga_calc::tool::comparetrees::first_record;
+use saga_calc::records::{first_record, is_record_mark, tidy_record_marks};
 use saga_calc::tool::normalizesources::{self, Wording};
 use saga_db::generic::{DbError, DbGeneric, DbObject};
 use saga_db::txn::DbTxn;
+use saga_model::attribute::Attribute;
 use saga_model::baseobj::Handle;
 use saga_model::citation::Citation;
 use saga_model::citationbase::CitationBase;
@@ -252,6 +253,7 @@ fn detach_media(
     detached: &[DetachedMedia],
     trans: &mut DbTxn,
 ) -> Result<(), DbError> {
+    let marks = &mut event.attribute_list;
     for handle in &mut event.citation_list {
         let off: Vec<&str> = detached
             .iter()
@@ -272,7 +274,12 @@ fn detach_media(
         if shared {
             citation.handle = None;
             citation.saga_id = None;
-            *handle = db.add_citation(&mut citation, trans, true)?;
+            let copy = db.add_citation(&mut citation, trans, true)?;
+            for mark in marks.iter_mut().filter(|a| is_record_mark(a)) {
+                let same = mark.citation_list.iter_mut().filter(|h| *h == handle);
+                same.for_each(|h| h.clone_from(&copy));
+            }
+            *handle = copy;
         } else {
             db.commit_citation(&mut citation, trans, None);
         }
@@ -291,7 +298,7 @@ fn write_images(
     if images.is_empty() {
         return Ok(());
     }
-    let citation = match (new, first_record(db, event.get_citation_list())) {
+    let citation = match (new, first_record(db, event)) {
         (Some(citation), _) => Some(citation),
         (None, Some(handle)) => Some(db.get_citation_from_handle(&handle)?),
         (None, None) => None,
@@ -314,6 +321,23 @@ fn write_images(
         }
     }
     Ok(())
+}
+
+/// Take the marks of the records from the tree: no form changes them, and the window of a citation, opened from the form, may have since.
+fn keep_record_marks(db: &DbGeneric, event: &mut Event) {
+    let marks = |event: &Event| -> Vec<Attribute> {
+        let attributes = event.attribute_list.iter();
+        attributes.filter(|a| is_record_mark(a)).cloned().collect()
+    };
+    let handle = event.handle.as_deref().unwrap_or_default();
+    let Ok(now) = db.get_event_from_handle(handle) else {
+        return;
+    };
+    let now = marks(&now);
+    if now != marks(event) {
+        event.attribute_list.retain(|a| !is_record_mark(a));
+        event.attribute_list.extend(now);
+    }
 }
 
 /// Write an event of the form; the reference of `owner`, of the given role, follows: it is saved with the owner.
@@ -344,7 +368,9 @@ pub(crate) fn write_event(
         place.set_name(place_name);
         event.set_place_handle(db.add_place(&mut place, trans, true)?);
     }
+    keep_record_marks(db, &mut event);
     detach_media(db, &mut event, &form.detached, trans)?;
+    tidy_record_marks(&mut event);
     let mut last = None;
     for new in form.citations {
         if let Some(citation) = write_citation(db, new, &event, wording, trans)? {

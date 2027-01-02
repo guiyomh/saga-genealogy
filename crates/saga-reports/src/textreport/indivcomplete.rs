@@ -8,6 +8,7 @@ use std::rc::Rc;
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::lds::TEMPLES;
+use saga_calc::records::event_attributes;
 use saga_calc::relationship::{RelationshipCalculator, get_relationship_calculator};
 use saga_db::dbconst::ObjKey;
 use saga_model::attribute::Attribute;
@@ -224,9 +225,7 @@ impl IndivCompleteReport<'_> {
         }
         doc.end_paragraph();
 
-        let attrs: Vec<Attribute> = event
-            .attribute_list
-            .iter()
+        let attrs: Vec<Attribute> = event_attributes(event)
             .chain(&event_ref.attribute_list)
             .cloned()
             .collect();

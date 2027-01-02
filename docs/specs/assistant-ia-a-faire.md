@@ -56,7 +56,7 @@ Maquette : sans changement d'écran.
 
 ## Hors sujet
 
-Supprimer une tâche. Cocher « Ce n'est pas l'acte » ou « Pas nécessaire », dire que les personnes d'un acte sont identifiées, choisir quand un acte est complet : cela se fait dans Saga. La liste à partir d'une autre personne que celle de départ.
+Supprimer une tâche. Cocher « Pas nécessaire », dire que les personnes d'un acte sont identifiées, choisir quand un acte est complet : cela se fait dans Saga. « Ce n'est pas l'acte » est dans [source-ou-acte.md](source-ou-acte.md). La liste à partir d'une autre personne que celle de départ.
 
 ## Choix techniques
 

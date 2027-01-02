@@ -14,7 +14,7 @@ use saga_db::dbconst::ObjKey;
 use saga_model::person::Person;
 use saga_net::assistant::{self as open_saga, Saved, Unreached};
 use saga_usecases::assistant::{
-    self, Change, CitationEdit, EventEdit, FamilyEdit, Object, TaskEdit,
+    self, Change, CitationEdit, EventEdit, FamilyEdit, Link, Object, TaskEdit,
 };
 use saga_usecases::edit::SaveError;
 use saga_usecases::person::{PersonEdit, VitalEdit};
@@ -27,11 +27,12 @@ use super::tools::{Answer, Refusal, Tree, failure, success, text_of};
 use super::{Shown, view};
 
 const SAVE: &str = "save_changes";
+const MARK: &str = "mark_record";
 /// The most characters of one value in the text of a change; the whole value is in the answer.
 const MOST_CHARACTERS: usize = 300;
 
 /// The tools that prepare a change, in the order of the list.
-const PREPARE: [&str; 18] = [
+const PREPARE: [&str; 19] = [
     "add_person",
     "edit_person",
     "add_family",
@@ -49,10 +50,11 @@ const PREPARE: [&str; 18] = [
     "add_task",
     "edit_task",
     "note_search",
+    MARK,
     "attach",
 ];
 
-const TITLES: [&str; 18] = [
+const TITLES: [&str; 19] = [
     "Add a person",
     "Edit a person",
     "Add a family",
@@ -70,6 +72,7 @@ const TITLES: [&str; 18] = [
     "Add a task",
     "Edit a task",
     "Note a search",
+    "Say whether a citation is the record",
     "Attach",
 ];
 
@@ -92,6 +95,11 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             "properties": {"class": {"type": "string", "enum": classes}, "id": {"type": "string"}},
             "required": ["class", "id"],
         })
+    };
+    let is_the_record = || json!({"type": "boolean", "description": IS_THE_RECORD});
+    let linked = |mut object: Value| {
+        object["properties"]["is_the_record"] = is_the_record();
+        object
     };
     let vital = |what: &str| json!({"type": "object", "description": what, "properties": {"date": date(), "place": id("place")}});
     let person = json!({
@@ -137,7 +145,11 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
                 json!({
                     "to": object(&["person", "family"]),
                     "role": text("The role of the person, Primary unless given"),
-                    "citations": {"type": "array", "items": {"type": "string"}, "description": "The IDs of the citations that prove it"},
+                    "citations": {
+                        "type": "array",
+                        "items": {"type": "object", "properties": {"id": id("citation"), "is_the_record": is_the_record()}, "required": ["id"], "additionalProperties": false},
+                        "description": "The citations that prove it",
+                    },
                 }),
                 event,
             ),
@@ -156,7 +168,7 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             with(
                 json!({
                     "source": id("source, from search_sources"),
-                    "supports": {"type": "array", "items": object(&["person", "family", "event"]), "description": "What it proves"},
+                    "supports": {"type": "array", "items": linked(object(&["person", "family", "event"])), "description": "What it proves: every event the record tells, each with is_the_record"},
                 }),
                 citation,
             ),
@@ -225,12 +237,22 @@ fn schema(name: &str) -> (Value, Vec<&'static str>) {
             }),
             vec!["person", "record"],
         ),
+        MARK => (
+            json!({"citation": id("citation"), "event": id("event, which has the citation already"), "is_the_record": is_the_record()}),
+            vec!["citation", "event", "is_the_record"],
+        ),
         _ => (
-            json!({"what": object(&["citation", "media"]), "to": object(&["person", "family", "event", "citation", "media"])}),
+            json!({
+                "what": object(&["citation", "media"]),
+                "to": object(&["person", "family", "event", "citation", "media"]),
+                "is_the_record": is_the_record(),
+            }),
             vec!["what", "to"],
         ),
     }
 }
+
+const IS_THE_RECORD: &str = "For a birth, a baptism, a marriage, a death or a burial, always say it. true: the record was drawn up for this very event (the birth record, for the birth). false: it only mentions it (a marriage record that tells the birth of the spouses or the death of a parent), and the record of the event stays to be found. For anything else, leave it out";
 
 const ACTS: [Act; 3] = [Act::Birth, Act::Marriage, Act::Death];
 
@@ -255,7 +277,7 @@ fn description(name: &str) -> &'static str {
             "Prepare a new event of a person, or of a family (a marriage). Read them first: they may have it already."
         }
         "edit_event" => {
-            "Prepare a change of the type, date, place or description of an event. What is not given stays."
+            "Prepare a change of the type, date, place or description of an event. What is not given stays. When it becomes a birth, a baptism, a marriage, a death or a burial, its citations count as its record: correct with mark_record those that only mention it."
         }
         "add_participant" => {
             "Prepare a person of the tree as a participant of an event, such as a witness."
@@ -282,12 +304,15 @@ fn description(name: &str) -> &'static str {
         "note_search" => {
             "Prepare a note of where a record still to be found was looked for, or say that it cannot be found. Write only what the user or you really looked at."
         }
+        MARK => {
+            "Prepare to say whether a citation an event has already is the record of that event, or only mentions it: to correct what was attached without saying it, or to take it back. The other events of the citation do not change. An event that is only mentioned goes back to list_todo."
+        }
         FRAME => {
             "Prepare the frame of a record on its image, which shows where it is among the others. Find it with get_media: the whole image first, then the region. The answer has the image with the frame drawn on it: look at it, and prepare it again if the frame cuts the record, its margin or its signatures, or takes in another one. Show the user only a frame you have checked."
         }
         "add_media" => "Prepare an image or a document of this computer as a new media object.",
         _ => {
-            "Prepare a citation or a media object the tree has already, added to another object: a citation to what it proves, an image to its citation."
+            "Prepare a citation or a media object the tree has already, added to another object: a citation to what it proves, an image to its citation. To an event, say with is_the_record whether the citation is its record."
         }
     }
 }
@@ -432,11 +457,14 @@ impl<'a> Writer<'a> {
                     let events = after["events"].as_array_mut().into_iter().flatten();
                     events.for_each(without_id);
                 }
-                differences("", &Value::Null, &after, &mut lines);
+                differences("", &Value::Null, &in_words(after), &mut lines);
             }
             Some(after) => match &change {
                 Change::FrameRecord { media, .. } => lines = frame::lines(media, &seen, after),
-                _ => differences("", before, after, &mut lines),
+                _ => {
+                    let (before, after) = (in_words(before.clone()), in_words(after.clone()));
+                    differences("", &before, &after, &mut lines);
+                }
             },
             None => {}
         }
@@ -738,6 +766,28 @@ fn state(tree: &Tree<'_>, change: &Change, object: &Object) -> Answer {
     }
 }
 
+/// A value with the answers of `is_the_record` in words: the user accepts what they read, where “true” would say nothing.
+fn in_words(mut value: Value) -> Value {
+    match &mut value {
+        Value::Object(fields) => {
+            for (key, field) in fields.iter_mut() {
+                *field = match (key.as_str(), field.as_bool()) {
+                    ("is_the_record", Some(true)) => json!("is the record of this event"),
+                    ("is_the_record", Some(false)) => {
+                        json!("only mentions this event, is not its record")
+                    }
+                    _ => in_words(field.take()),
+                };
+            }
+        }
+        Value::Array(items) => items
+            .iter_mut()
+            .for_each(|item| *item = in_words(item.take())),
+        _ => {}
+    }
+    value
+}
+
 fn without_id(value: &mut Value) {
     if let Some(fields) = value.as_object_mut() {
         // `remove` would put the last field in its place.
@@ -942,7 +992,10 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
             owner: object(&arguments["to"])?,
             role: given("role")?,
             edit: event()?,
-            citations: ids("citations")?,
+            citations: items(arguments, "citations")?
+                .iter()
+                .map(|item| cited(item, &properties["citations"]))
+                .collect::<Result<_, _>>()?,
         },
         "edit_event" => Change::EditEvent {
             event: id()?,
@@ -959,11 +1012,14 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
             publication: given("publication")?.unwrap_or_default(),
         },
         "add_citation" => {
-            let supports = arguments["supports"].as_array().into_iter().flatten();
+            let supports = items(arguments, "supports")?;
             Change::AddCitation {
                 source: text_of(arguments, "source")?,
                 edit: citation()?,
-                supports: supports.map(object).collect::<Result<_, _>>()?,
+                supports: supports
+                    .iter()
+                    .map(|item| linked(item, &properties["supports"]))
+                    .collect::<Result<_, _>>()?,
             }
         }
         "edit_citation" => Change::EditCitation {
@@ -1019,10 +1075,49 @@ fn parse(name: &str, arguments: &Value) -> Result<Change, Refusal> {
                 not_found: yes(arguments, "cannot_be_found")?,
             }
         }
+        MARK => Change::MarkRecord {
+            citation: text_of(arguments, "citation")?,
+            event: text_of(arguments, "event")?,
+            is_the_record: yes(arguments, "is_the_record")?.unwrap_or_default(),
+        },
         _ => Change::Attach {
             what: object(&arguments["what"])?,
             to: object(&arguments["to"])?,
+            is_the_record: yes(arguments, "is_the_record")?,
         },
+    })
+}
+
+/// The items of a list; what is not a list is refused, not ignored.
+fn items<'a>(arguments: &'a Value, key: &str) -> Result<&'a [Value], Refusal> {
+    match &arguments[key] {
+        Value::Null => Ok(&[]),
+        Value::Array(items) => Ok(items),
+        _ => Err(Refusal(format!("“{key}” is a list."))),
+    }
+}
+
+/// An object a citation proves, one of the items of `list`.
+fn linked(item: &Value, list: &Value) -> Result<Link, Refusal> {
+    let object = object(item)?;
+    check(item, &list["items"]["properties"])?;
+    Ok(Link {
+        object,
+        is_the_record: yes(item, "is_the_record")?,
+    })
+}
+
+/// A citation that proves an event, one of the items of `list`.
+fn cited(item: &Value, list: &Value) -> Result<Link, Refusal> {
+    if !item.is_object() {
+        return Err(Refusal(
+            "“citations” is a list of {id, is_the_record}.".to_owned(),
+        ));
+    }
+    check(item, &list["items"]["properties"])?;
+    Ok(Link {
+        object: Object::new(ObjKey::Citation, &text_of(item, "id")?),
+        is_the_record: yes(item, "is_the_record")?,
     })
 }
 

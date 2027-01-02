@@ -5,8 +5,7 @@ mod common;
 use common::TempDir;
 use common::imported::{check_dates, import, only_birth, said, unexpected};
 use common::invented::{stored, tables, texts, unused};
-use saga_calc::alive::probably_alive;
-use saga_date::date::Date;
+use saga_calc::alive::{probably_alive, today};
 use saga_db::DbGeneric;
 use toml::Table;
 
@@ -103,7 +102,8 @@ fn someone_dead_at_an_unknown_date_is_not_living() {
         let jean = people
             .into_iter()
             .find(|p| p.primary_name.first_name == "Jean");
-        let today = Date::from_ymd(2026, 12, 31);
+        // The clock, which the day before a death without a date is counted from.
+        let today = today();
         let alive = probably_alive(&jean.unwrap(), &db, Some(&today), 0, None, None, None);
         assert_eq!(alive.unwrap().alive, living, "{said}");
     }

@@ -1764,6 +1764,9 @@ async fn cancel_asks_before_losing_changes(cx: &mut TestAppContext) {
         editor.update_in(cx, |e, window, cx| {
             e.set_type(EventType::BURIAL, cx);
             e.set_date_text("12 June 1901", window, cx);
+            // The images of a record go to the one of the type shown, as the save does.
+            let shown = e.type_of(&e.blocks()[0], cx);
+            assert_eq!(shown.value(), EventType::BURIAL);
         });
     };
     let cancel = |editor: &Entity<EventEditor>, cx: &mut VisualTestContext| {

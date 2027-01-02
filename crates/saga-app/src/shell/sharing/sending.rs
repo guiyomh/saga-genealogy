@@ -184,10 +184,11 @@ impl Workspace {
                     return;
                 };
                 let key = chosen.block.clone();
-                let record = page.update(cx, |page, _| {
-                    let block = page.block_mut(&key)?;
-                    block.coming += 1;
-                    Some(block.record_link(&tree.db))
+                let record = page.update(cx, |page, cx| {
+                    let block = page.blocks().iter().find(|b| *b.key == *key)?;
+                    let link = block.record_link(&tree.db, page.type_of(block, cx));
+                    page.block_mut(&key)?.coming += 1;
+                    Some(link)
                 });
                 let page = page.clone();
                 this.with_files(

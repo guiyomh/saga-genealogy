@@ -739,10 +739,9 @@ impl Workspace {
             }
             Record::Citation(mut o) => {
                 let address = editor.read(cx).record_address(cx);
-                for (act, is) in editor.read(cx).changed_acts() {
-                    saga_usecases::records::mark_record(&tree.db, &mut o, act, is);
-                }
-                let r = edit::save_citation_with(&mut tree.db, &mut o, &note_text, &address);
+                let records = editor.read(cx).changed_records();
+                let r =
+                    edit::save_citation_with(&mut tree.db, &mut o, &note_text, &address, &records);
                 (r, o.handle.clone().map(|h| (h, o.get_page().clone())))
             }
             Record::Place(mut o) => {

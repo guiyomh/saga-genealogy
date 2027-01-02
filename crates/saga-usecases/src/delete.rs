@@ -315,9 +315,13 @@ pub fn delete_object(db: &mut DbGeneric, key: ObjKey, handle: &str) -> Saved {
                 .map(|(_, h)| h)
                 .collect();
             for citation in citations {
+                crate::records::forget_citation(db, &citation, trans)?;
                 db.remove_backlinks("Citation", &citation, trans)?;
                 db.remove_citation(&citation, trans);
             }
+        }
+        if key == ObjKey::Citation {
+            crate::records::forget_citation(db, &handle.to_owned(), trans)?;
         }
         db.remove_backlinks(class, handle, trans)?;
         db.remove(key, handle, trans);

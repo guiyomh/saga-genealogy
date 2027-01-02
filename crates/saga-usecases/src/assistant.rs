@@ -5,9 +5,9 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
-use saga_calc::records::Act;
 use saga_calc::records::list::events_of;
 use saga_calc::records::search::{self, Look, Owner};
+use saga_calc::records::{Act, act_of};
 use saga_db::changes::{self, Refused, Watch};
 use saga_db::dbconst::ObjKey;
 use saga_db::generic::{DbError, DbGeneric, DbObject};
@@ -56,6 +56,14 @@ impl Object {
             id: id.to_owned(),
         }
     }
+}
+
+/// An object and a citation that are attached, seen from one of them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Link {
+    pub object: Object,
+    /// Whether the citation is the record of the event, or only mentions it: said for each event whose record Saga looks for, and for no other object.
+    pub is_the_record: Option<bool>,
 }
 
 /// What to write in an event: `None` leaves the field as it is.
@@ -119,7 +127,7 @@ pub enum Change {
         owner: Object,
         role: Option<String>,
         edit: EventEdit,
-        citations: Vec<String>,
+        citations: Vec<Link>,
     },
     EditEvent {
         event: String,
@@ -140,7 +148,7 @@ pub enum Change {
         source: String,
         edit: CitationEdit,
         /// The people, families and events it proves.
-        supports: Vec<Object>,
+        supports: Vec<Link>,
     },
     EditCitation {
         citation: String,
@@ -177,6 +185,13 @@ pub enum Change {
     Attach {
         what: Object,
         to: Object,
+        is_the_record: Option<bool>,
+    },
+    /// Whether a citation an event has is its record, or only mentions it.
+    MarkRecord {
+        citation: String,
+        event: String,
+        is_the_record: bool,
     },
     /// Something to do about a person, and the event it is about.
     AddTask {
@@ -206,9 +221,9 @@ impl Change {
         Some(match self {
             Change::EditPerson { person, .. } => Object::new(ObjKey::Person, person),
             Change::EditFamily { family, .. } => Object::new(ObjKey::Family, family),
-            Change::EditEvent { event, .. } | Change::AddParticipant { event, .. } => {
-                Object::new(ObjKey::Event, event)
-            }
+            Change::EditEvent { event, .. }
+            | Change::AddParticipant { event, .. }
+            | Change::MarkRecord { event, .. } => Object::new(ObjKey::Event, event),
             Change::EditCitation { citation, .. } | Change::FrameRecord { citation, .. } => {
                 Object::new(ObjKey::Citation, citation)
             }
@@ -254,7 +269,7 @@ impl Change {
             } => {
                 let mut others = vec![owner.clone()];
                 others.extend(place(edit));
-                others.extend(citations.iter().map(|id| Object::new(ObjKey::Citation, id)));
+                others.extend(citations.iter().map(|link| link.object.clone()));
                 others
             }
             Change::EditEvent { edit, .. } => place(edit),
@@ -263,12 +278,13 @@ impl Change {
                 source, supports, ..
             } => {
                 let mut others = vec![Object::new(ObjKey::Source, source)];
-                others.extend(supports.iter().cloned());
+                others.extend(supports.iter().map(|link| link.object.clone()));
                 others
             }
             Change::AddMedia { to, .. } => vec![to.clone()],
             Change::FrameRecord { media, .. } => vec![Object::new(ObjKey::Media, media)],
             Change::Attach { what, .. } => vec![what.clone()],
+            Change::MarkRecord { citation, .. } => vec![Object::new(ObjKey::Citation, citation)],
             Change::AddTask { person, event, .. } => {
                 let mut others = vec![Object::new(ObjKey::Person, person)];
                 others.extend(event.iter().map(|id| Object::new(ObjKey::Event, id)));
@@ -464,6 +480,44 @@ fn refer(
     }
 }
 
+/// Refuse a citation attached without the answer that an event whose record Saga looks for needs, or with one that means nothing there.
+fn check_record(event: Option<&Event>, id: &str, said: Option<bool>) -> Result<(), SaveError> {
+    let act = event.and_then(|event| act_of(&event.r#type));
+    match (act, said) {
+        (Some(_), None) => Err(refused(format!(
+            "Say with “is_the_record” whether the citation is the record of this {} ({id}): true when it was drawn up for this very event, false when it only mentions it. The record then stays to be found.",
+            event.map(|e| e.r#type.to_string()).unwrap_or_default(),
+        ))),
+        (None, Some(_)) => Err(refused(format!(
+            "Leave “is_the_record” out for {id}: Saga looks for the record of a birth, a baptism, a marriage, a death or a burial, and of nothing else."
+        ))),
+        _ => Ok(()),
+    }
+}
+
+/// [`check_record`] for an object of the tree.
+fn check_link(db: &DbGeneric, to: &Object, said: Option<bool>) -> Result<(), SaveError> {
+    let event = match to.class {
+        ObjKey::Event => Some(find::<Event>(db, &to.id)?),
+        _ => None,
+    };
+    check_record(event.as_ref(), &to.id, said)
+}
+
+/// Write on an event of the tree whether a citation is its record.
+fn mark(
+    db: &mut DbGeneric,
+    trans: &mut saga_db::DbTxn,
+    event: &str,
+    citation: &Citation,
+    is: bool,
+) -> Result<(), DbError> {
+    let mut event = db.get_event_from_handle(event)?;
+    records::mark_record(db, &mut event, citation, is);
+    db.commit(&mut event, trans, None);
+    Ok(())
+}
+
 /// Make a change, and return the object added or changed. All of it is made, or nothing.
 pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
     let done = |class: ObjKey, id: String| Ok(Object { class, id });
@@ -517,8 +571,13 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             };
             let mut event = Event::new();
             write_event(db, &mut event, edit)?;
-            for id in citations {
-                event.add_citation(handle_of::<Citation>(db, id)?);
+            for link in citations {
+                let citation: Citation = find(db, &link.object.id)?;
+                check_record(Some(&event), &link.object.id, link.is_the_record)?;
+                event.add_citation(citation.handle.clone().unwrap_or_default());
+                if let Some(is) = link.is_the_record {
+                    records::mark_record(db, &mut event, &citation, is);
+                }
             }
             edit::save_event_for(db, &target, &mut event, role, None)?;
             done(ObjKey::Event, gid(&event))
@@ -573,8 +632,14 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             citation.source_handle = Some(handle_of::<Source>(db, source)?);
             write_citation(&mut citation, edit)?;
             let mut holders = Vec::new();
-            for object in supports {
-                holders.push((object.class, holder(db, object, ObjKey::Citation)?));
+            for Link {
+                object,
+                is_the_record,
+            } in supports
+            {
+                let owner = holder(db, object, ObjKey::Citation)?;
+                check_link(db, object, *is_the_record)?;
+                holders.push((object.class, owner, *is_the_record));
             }
             let msg = tr("Add Citation (%s)").replace("%s", &citation.page);
             db.with_txn(&msg, |db, trans| -> Result<(), DbError> {
@@ -582,8 +647,11 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
                     citation_links::add(db, &mut citation, address, trans)?;
                 }
                 let handle = db.add(&mut citation, trans, true)?;
-                for (class, owner) in &holders {
+                for (class, owner, is) in &holders {
                     refer(db, trans, *class, owner, ObjKey::Citation, &handle)?;
+                    if let Some(is) = is {
+                        mark(db, trans, owner, &citation, *is)?;
+                    }
                 }
                 Ok(())
             })?;
@@ -593,7 +661,7 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             let mut citation: Citation = find(db, id)?;
             write_citation(&mut citation, edit)?;
             let address = edit.address.as_deref().unwrap_or_default();
-            edit::save_citation_with(db, &mut citation, "", address)?;
+            edit::save_citation_with(db, &mut citation, "", address, &[])?;
             done(ObjKey::Citation, id.clone())
         }
         Change::EditMedia {
@@ -669,10 +737,23 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             })?;
             done(ObjKey::Media, gid(&media))
         }
-        Change::Attach { what, to } => {
+        Change::Attach {
+            what,
+            to,
+            is_the_record,
+        } => {
             let owner = holder(db, to, what.class)?;
             let handle = match what.class {
-                ObjKey::Citation => handle_of::<Citation>(db, &what.id)?,
+                ObjKey::Citation => {
+                    let handle = handle_of::<Citation>(db, &what.id)?;
+                    check_link(db, to, *is_the_record)?;
+                    handle
+                }
+                ObjKey::Media if is_the_record.is_some() => {
+                    return Err(refused(
+                        "“is_the_record” is about a citation, not an image.".to_owned(),
+                    ));
+                }
                 ObjKey::Media => handle_of::<Media>(db, &what.id)?,
                 _ => {
                     return Err(refused(
@@ -682,9 +763,32 @@ pub fn make(db: &mut DbGeneric, change: &Change) -> Result<Object, SaveError> {
             };
             let msg = tr("Attach %s").replace("%s", &what.id);
             db.with_txn(&msg, |db, trans| {
-                refer(db, trans, to.class, &owner, what.class, &handle)
+                refer(db, trans, to.class, &owner, what.class, &handle)?;
+                if let Some(is) = is_the_record {
+                    let citation = db.get_citation_from_handle(&handle)?;
+                    mark(db, trans, &owner, &citation, *is)?;
+                }
+                Ok::<_, DbError>(())
             })?;
             done(to.class, to.id.clone())
+        }
+        Change::MarkRecord {
+            citation: id,
+            event: event_id,
+            is_the_record,
+        } => {
+            let event: Event = find(db, event_id)?;
+            let citation: Citation = find(db, id)?;
+            let handle = citation.handle.unwrap_or_default();
+            if !event.citation_list.contains(&handle) {
+                return Err(refused(format!(
+                    "{id} is not attached to {event_id}: use attach, with “is_the_record”."
+                )));
+            }
+            check_record(Some(&event), event_id, Some(*is_the_record))?;
+            let event = event.handle.unwrap_or_default();
+            records::set_is_record(db, &event, &handle, *is_the_record)?;
+            done(ObjKey::Event, event_id.clone())
         }
         Change::AddTask {
             person,

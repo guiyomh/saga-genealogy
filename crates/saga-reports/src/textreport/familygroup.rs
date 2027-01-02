@@ -220,7 +220,7 @@ impl FamilyGroup<'_> {
             descr = event.description.clone();
 
             if self.s.include_attrs {
-                for attr in &event.attribute_list {
+                for attr in saga_calc::records::event_attributes(event) {
                     if !descr.is_empty() {
                         // Translators: needed for Arabic, ignore otherwise
                         descr += &self.tr("; ");

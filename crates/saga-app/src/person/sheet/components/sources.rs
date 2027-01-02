@@ -1,7 +1,6 @@
 //! The sources of a page: how well something is sourced, the citations, the links to the records.
 
 use gpui::{AnyElement, App, Role, SharedString, div, prelude::*, px, rgb};
-use saga_calc::records::Act;
 use saga_model::baseobj::Handle;
 
 use crate::i18n::{gramps, tr};
@@ -113,7 +112,7 @@ fn record_links(id: SharedString, links: &[String]) -> Vec<AnyElement> {
 
 /// Whether an event has no record yet: no source, or none that is the record.
 pub(crate) fn lacks_record(event: &EventLine) -> bool {
-    let other = |line: &CitationLine| line.record.is_some_and(|(_, is)| !is);
+    let other = |line: &CitationLine| line.record.is_some_and(|is| !is);
     event.citations.iter().all(other)
 }
 
@@ -122,7 +121,7 @@ pub(crate) fn event_sources(
     key: &str,
     event: &EventLine,
     search: Option<&dyn Fn(Option<Handle>) -> Navigate>,
-    mark: Option<&dyn Fn(Handle, Act, bool) -> Navigate>,
+    mark: Option<&dyn Fn(Handle, Handle, bool) -> Navigate>,
 ) -> Vec<AnyElement> {
     let search_link = search.map(|search| {
         text_action(
@@ -190,7 +189,7 @@ pub(crate) fn event_sources(
                             SharedString::from(format!("{key}-conf{k}")),
                             Some(citation.confidence),
                         ))
-                        .children(citation.record.zip(mark).map(|((act, is), mark)| {
+                        .children(citation.record.zip(mark).map(|(is, mark)| {
                             checkbox(
                                 format!("{key}-is-record{k}"),
                                 tr("This is not the record"),
@@ -199,8 +198,8 @@ pub(crate) fn event_sources(
                             .gap_1p5()
                             .text_size(px(13.))
                             .on_click(mark(
+                                event.handle.clone(),
                                 citation.handle.clone(),
-                                act,
                                 !is,
                             ))
                         })),
