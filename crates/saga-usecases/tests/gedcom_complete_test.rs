@@ -476,6 +476,8 @@ fn what_is_private_in_seven_goes_to_a_private_note() {
     };
     for (resn, is_private) in [
         ("2 RESN CONFIDENTIAL\n", true),
+        ("2 RESN  CONFIDENTIAL\n", true),
+        ("2 _PRIV  N\n", false),
         ("2 _PRIV y\n", true),
         ("", false),
     ] {

@@ -460,8 +460,14 @@ impl Lexer {
 
     /// The lines that are about something private, by their numbers: those that a mark is under, and all that is below them.
     pub(crate) fn private_lines(&self) -> HashSet<usize> {
-        // Of each line, its level, its number, the one above it and whether a mark is under it.
-        let mut lines: Vec<(i64, usize, Option<usize>, bool)> = Vec::new();
+        struct Line {
+            level: i64,
+            number: usize,
+            above: Option<usize>,
+            tag: String,
+            value: String,
+        }
+        let mut lines: Vec<Line> = Vec::new();
         let mut open: Vec<usize> = Vec::new();
         for (at, line) in self.ifile.lines().enumerate() {
             let Some((level, tag, value)) = split_line(&line) else {
@@ -470,26 +476,41 @@ impl Lexer {
             // They only go on with the line before, whatever their level.
             let token = get(TOKENS, tag.as_str());
             if [Some(TOKEN_CONT), Some(TOKEN_CONC)].contains(&token) {
+                if let Some(before) = lines.last_mut() {
+                    if token == Some(TOKEN_CONT) {
+                        before.value.push('\n');
+                    }
+                    before.value.push_str(&value);
+                }
                 continue;
             }
-            while open.last().is_some_and(|&above| lines[above].0 >= level) {
+            while open
+                .last()
+                .is_some_and(|&above| lines[above].level >= level)
+            {
                 open.pop();
             }
             let above = open.last().copied();
-            if let Some(above) = above
-                && is_private_word(&tag, &value)
-            {
-                lines[above].3 = true;
-            }
-            let number = self.numbers.get(at).copied().unwrap_or(at + 1);
             open.push(lines.len());
-            lines.push((level, number, above, false));
+            lines.push(Line {
+                level,
+                number: self.numbers.get(at).copied().unwrap_or(at + 1),
+                above,
+                tag,
+                value,
+            });
         }
-        for at in 0..lines.len() {
-            lines[at].3 |= lines[at].2.is_some_and(|above| lines[above].3);
+        let marks = lines
+            .iter()
+            .filter(|line| is_private_word(&line.tag, &line.value));
+        let mut private: HashSet<usize> = marks.filter_map(|mark| mark.above).collect();
+        // The line above comes first.
+        for (at, line) in lines.iter().enumerate() {
+            if line.above.is_some_and(|above| private.contains(&above)) {
+                private.insert(at);
+            }
         }
-        let private = lines.into_iter().filter(|line| line.3);
-        private.map(|line| line.1).collect()
+        private.into_iter().map(|at| lines[at].number).collect()
     }
 
     /// `__fix_token_cont`.
@@ -623,6 +644,10 @@ mod tests {
         // A text that goes on, at whatever level, closes nothing.
         let text = b"0 @I1@ INDI\n1 BIRT\n2 _X a\n0 CONT b\n2 RESN confidential\n";
         assert_eq!(private(ReaderKind::Utf8, text), [2, 3, 5]);
+        // The reader of 7.0 cuts a text that starts with a space.
+        let cut =
+            b"0 @I1@ INDI\n1 BIRT\n2 RESN\n3 CONC  confidential\n1 DEAT\n2 _PRIV\n3 CONC  N\n";
+        assert_eq!(private(ReaderKind::Utf8, cut), [2, 3]);
         let person = b"0 @I1@ INDI\n1 SEX F\n1 _PRIV Y\n0 @I2@ INDI\n1 RESN locked\n1 _X a\n";
         assert_eq!(private(ReaderKind::Ansel, person), [1, 2, 3]);
     }
