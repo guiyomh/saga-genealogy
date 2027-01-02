@@ -507,6 +507,33 @@ fn the_time_of_an_event_may_be_private_alone() {
     );
 }
 
+#[test]
+fn what_is_private_in_five_goes_to_a_private_note() {
+    let dir = TempDir::new("gedcom-private-five");
+    let event = |mark: &str| {
+        format!(
+            "0 HEAD\n1 SOUR OTHER\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n2 DATE 1850\n2 _SECRET born at the convent\n{mark}0 @I2@ INDI\n1 BIRT\n2 _OTHER said to all\n0 TRLR\n"
+        )
+    };
+    for (mark, is_private) in [
+        ("2 RESN confidential\n", true),
+        ("2 _PRIV Y\n", true),
+        ("1 RESN privacy\n", true),
+        ("2 RESN locked\n", false),
+        ("", false),
+    ] {
+        let (db, _) = read(&dir, &event(mark));
+        let of = |text: &str| {
+            let mut notes = notes(&db).into_iter();
+            notes.find(|(_, note, _)| note.contains(text)).unwrap().2
+        };
+        assert_eq!(of("born at the convent"), is_private, "{mark}");
+        assert!(!of("said to all"));
+        let text = written(&dir, &db, false);
+        assert_eq!(text.contains("born at the convent"), !is_private, "{mark}");
+    }
+}
+
 /// The facts of the list without their value: "Person Jean: tag_list".
 fn short(facts: &[String]) -> Vec<String> {
     let short = facts.iter().map(|fact| {

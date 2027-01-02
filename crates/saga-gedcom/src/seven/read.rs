@@ -1,6 +1,6 @@
 //! The lines of a GEDCOM 7.0 file, as `libgedcom` reads them: those of 5.5.1, with Saga's own words. What neither has a place for stays as it is, for the reader to keep it in a note and say so in its report.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::HashMap;
 
 use super::words::{FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, age_of, is_in};
 use super::{Node, SizeOf, VOID, dates, files, is_own, pointed, tree};
@@ -11,8 +11,6 @@ use crate::libgedcom::privacy::is_private_word;
 pub(crate) struct Lines {
     pub text: String,
     pub numbers: Vec<usize>,
-    /// Those, in the file, that are about something private.
-    pub private: HashSet<usize>,
 }
 
 /// The lines of a file in 7.0. `None` when its header says another version, which is for the reader of 5.5.1.
@@ -37,7 +35,7 @@ pub(crate) fn read(text: &str, size_of: SizeOf<'_>) -> Option<Lines> {
     let records = reader.records(records);
     let mut lines = Lines::default();
     for record in &records {
-        lines.add(0, record, false);
+        lines.add(0, record);
     }
     Some(lines)
 }
@@ -85,11 +83,7 @@ impl Lines {
         self.numbers.push(number);
     }
 
-    fn add(&mut self, level: usize, node: &Node, is_above_private: bool) {
-        let is_private = is_above_private || is_private(node);
-        if is_private {
-            self.private.insert(node.line);
-        }
+    fn add(&mut self, level: usize, node: &Node) {
         if node.tag.is_empty() {
             return self.push(node.line, &node.value);
         }
@@ -129,7 +123,7 @@ impl Lines {
             }
         }
         for below in &node.below {
-            self.add(level + 1, below, is_private);
+            self.add(level + 1, below);
         }
     }
 }

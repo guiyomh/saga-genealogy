@@ -225,6 +225,13 @@ impl Reader {
         reader
     }
 
+    /// Every line of the file, whatever was read already. In ANSEL, the letters beyond ASCII are not decoded: this is for the words of the format.
+    pub(crate) fn lines(&self) -> impl Iterator<Item = String> + '_ {
+        let bytes = self.byte_lines.iter();
+        let bytes = bytes.map(|line| strip_controls(&String::from_utf8_lossy(line)));
+        bytes.chain(self.text_lines.iter().map(|line| strip_controls(line)))
+    }
+
     /// `readline`: the next line, `""` at the end of the file.
     pub fn readline(&mut self, add_msg: &mut MsgSink<'_>) -> String {
         let i = self.next;

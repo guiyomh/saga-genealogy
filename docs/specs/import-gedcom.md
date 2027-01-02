@@ -38,7 +38,7 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 - Une famille que les personnes nomment et que le fichier ne décrit pas est perdue ; le rapport ne le dit que pour les parents.
 
 - Un cadre d'un fichier 7.0 est compté en pixels : sans le fichier de l'image, Saga ne peut pas le placer, et le garde dans une note.
-- Dans un fichier 7.0, ce que Saga ne sait pas ranger d'un événement ou d'une personne privés va dans une note privée. Dans un fichier 5.5.1, cette note est publique, comme aujourd'hui.
+- Ce que Saga ne sait pas ranger d'un événement ou d'une personne privés va dans une note privée, avec les autres lignes non comprises de la même fiche.
 - Un âge ou un rôle d'un fichier 7.0 qui a aussi une précision en texte libre garde les deux : « 52y (dans sa 53e année) ». Plusieurs prénoms ou noms, chacun sur sa ligne, sont réunis.
 
 ## Critères de réussite
@@ -52,6 +52,7 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 
 ## Évolutions
 
+- 2 janvier 2027 : d'un fichier 5.5.1 aussi, une ligne non comprise sous un événement privé va dans une note privée, et non plus publique.
 - 2 janvier 2027 : Saga relit ses propres balises, et une date en texte libre perd ses parenthèses. Il lit GEDCOM 7.0, dont il perdait les notes partagées.
 - 31 décembre 2026 : ce que le fichier dit confidentiel arrive privé, au lieu d'arriver public.
 - 31 décembre 2026 : de deux fiches de même numéro, aucune n'est perdue ; Saga ne gardait que la dernière.

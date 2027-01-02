@@ -179,7 +179,7 @@ pub struct GedcomParser<'db> {
     pub witnesses: bool,
     /// Saga: read the words of its own exports (`own.rs`). `false` behaves as Gramps.
     pub own_tags: bool,
-    /// Saga: the lines of a file in 7.0 that are about something private, by their numbers.
+    /// Saga: the lines that are about something private, by their numbers: the note that keeps one is private.
     pub(crate) private_lines: HashSet<usize>,
     /// Saga: what the citation just read says of itself for its event only.
     pub event_marks: Vec<saga_model::attribute::Attribute>,

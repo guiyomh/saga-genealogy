@@ -1,6 +1,7 @@
 //! Port of `GedcomDateParser`, `Lexer` and `GedLine` of gramps/plugins/lib/libgedcom.py.
 
 use saga_model::person::Gender;
+use std::collections::HashSet;
 use std::sync::{Arc, LazyLock};
 
 use regex::Regex;
@@ -14,6 +15,7 @@ use saga_model::person::Person;
 use saga_model::sagatype::SagaType;
 
 use super::dates;
+use super::privacy::is_private_word;
 use super::readers::{MsgSink, Reader, ljust_cut};
 use super::tables::*;
 
@@ -437,6 +439,35 @@ impl Lexer {
         GedLine::new(data).ok()
     }
 
+    /// The lines that are about something private, by their numbers: those that a mark is under, and all that is below them.
+    pub(crate) fn private_lines(&self) -> HashSet<usize> {
+        // Of each line, its level, its number, the one above it and whether a mark is under it.
+        let mut lines: Vec<(i64, usize, Option<usize>, bool)> = Vec::new();
+        let mut open: Vec<usize> = Vec::new();
+        for (at, line) in self.ifile.lines().enumerate() {
+            let Some((level, tag, value)) = split_line(&line) else {
+                continue;
+            };
+            while open.last().is_some_and(|&above| lines[above].0 >= level) {
+                open.pop();
+            }
+            let above = open.last().copied();
+            if let Some(above) = above
+                && is_private_word(&tag, &value)
+            {
+                lines[above].3 = true;
+            }
+            let number = self.numbers.get(at).copied().unwrap_or(at + 1);
+            open.push(lines.len());
+            lines.push((level, number, above, false));
+        }
+        for at in 0..lines.len() {
+            lines[at].3 |= lines[at].2.is_some_and(|above| lines[above].3);
+        }
+        let private = lines.into_iter().filter(|line| line.3);
+        private.map(|line| line.1).collect()
+    }
+
     /// `__fix_token_cont`.
     fn fix_token_cont(&mut self, data: &RawLine) {
         if let Some(line) = self.current_list.first_mut() {
@@ -528,6 +559,7 @@ fn split_line(line: &str) -> Option<(i64, String, String)> {
 
 #[cfg(test)]
 mod tests {
+    use super::super::readers::ReaderKind;
     use super::*;
 
     #[test]
@@ -545,6 +577,25 @@ mod tests {
             split_line("1 @N1@ CONT text"),
             Some((1, "CONT".into(), "text".into()))
         );
+    }
+
+    #[test]
+    fn what_is_below_a_private_line_is_private() {
+        let private = |kind, text: &[u8]| {
+            let mut lines: Vec<usize> = Lexer::new(Reader::new(kind, text))
+                .private_lines()
+                .into_iter()
+                .collect();
+            lines.sort_unstable();
+            lines
+        };
+        // The mark may come after what it is about, and blank lines and other letters change no number.
+        let text = b"0 @I1@ INDI\r\n1 NAME Zo\xE9\r\n1 BIRT\r\n\r\n2 _X a\r\n3 _Y b\r\n2 RESN confidential\r\n1 SEX F\r\n";
+        for kind in [ReaderKind::Ansel, ReaderKind::Cp1252, ReaderKind::Utf8] {
+            assert_eq!(private(kind, text), [3, 5, 6, 7]);
+        }
+        let person = b"0 @I1@ INDI\n1 SEX F\n1 _PRIV Y\n0 @I2@ INDI\n1 RESN locked\n1 _X a\n";
+        assert_eq!(private(ReaderKind::Ansel, person), [1, 2, 3]);
     }
 
     #[test]
