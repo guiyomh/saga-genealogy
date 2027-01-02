@@ -1,6 +1,7 @@
 //! What the user says of the records to find (`saga_calc::records`): from which level one is complete, where they have looked, what cannot be found, what a record does without, which source is not the record, and the tasks they gave themselves. A Saga addition (`port/notes.md`, "Records to find").
 
 use saga_calc::ReadDb;
+use saga_calc::proxy::private::sanitize_citation;
 use saga_calc::records::score::{self, Record};
 use saga_calc::records::search::{self, DONE, Look, NOT_FOUND, Owner, Search};
 use saga_calc::records::{
@@ -284,13 +285,24 @@ pub fn set_not_needed(db: &mut DbGeneric, citation: &str, level: Level, not_need
     set_attribute(db, citation, level, not_needed, new)
 }
 
-/// Say on `event`, not saved yet, whether one of its citations is its record or another source about it; the other events of the citation do not change. Nothing is written when Saga thinks the same without it, nor for an event whose record Saga does not look for.
+/// Whether a citation reads as the record of an event, or as a mention (`is`), for everyone: for who sees the whole tree, and for who does not see its private records, where an older mark or the source of the citation may be hidden.
+fn reads_as(db: &dyn ReadDb, event: &Event, citation: &Citation, act: Act, is: bool) -> bool {
+    let mut shown = sanitize_citation(db, citation);
+    shown.source_handle = shown
+        .source_handle
+        .filter(|h| db.get_source_from_handle(h).is_ok_and(|s| !s.private));
+    [citation, &shown]
+        .into_iter()
+        .all(|citation| is_record(db, event, citation, act) == is)
+}
+
+/// Say on `event`, not saved yet, whether one of its citations is its record or another source about it; the other events of the citation do not change. Nothing is written when Saga thinks the same without it, private records shown or hidden, nor for an event whose record Saga does not look for.
 pub fn mark_record(db: &dyn ReadDb, event: &mut Event, citation: &Citation, is: bool) {
     let (Some(act), Some(handle)) = (act_of(&event.r#type), &citation.handle) else {
         return;
     };
     unmark_record(event, handle);
-    if is_record(db, event, citation, act) != is {
+    if !reads_as(db, event, citation, act, is) {
         let kind = if is { &THE_RECORD } else { &NOT_THE_RECORD };
         let mut mark = Attribute::default();
         mark.set_type(AttributeType::from_string(&tr(kind.en)));
@@ -316,7 +328,7 @@ pub fn set_is_record(db: &mut DbGeneric, event: &str, citation: &str, is: bool) 
     let mut event = db.get_event_from_handle(event)?;
     let citation = db.get_citation_from_handle(citation)?;
     match act_of(&event.r#type) {
-        Some(act) if is_record(db, &event, &citation, act) != is => {}
+        Some(act) if !reads_as(db, &event, &citation, act, is) => {}
         _ => return Ok(None),
     }
     mark_record(db, &mut event, &citation, is);

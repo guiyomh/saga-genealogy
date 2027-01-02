@@ -9,7 +9,7 @@ use saga_app::shell::section::Section;
 use saga_app::shell::{TodoDialog, Workspace};
 use saga_app::todo::model::{Grouping, OTHERS, Status, Tab};
 use saga_calc::records::score::board;
-use saga_calc::records::{Level, is_record_mark, wanted};
+use saga_calc::records::{Act, Level, is_record, wanted};
 use saga_db::DbGeneric;
 use saga_model::SagaType;
 use saga_model::citation::Citation;
@@ -457,18 +457,19 @@ async fn each_event_of_a_citation_has_its_box(cx: &mut TestAppContext) {
         (citation, events)
     });
     assert_eq!(events.len(), 2);
-    let marked = |cx: &VisualTestContext| {
+    let are_records = |cx: &VisualTestContext| {
         ws.read_with(cx, |ws, _| {
             let db = &ws.tree().unwrap().db;
-            let marks = events.iter().map(|(_, event)| {
+            let citation = db.get_citation_from_handle(&citation).unwrap();
+            let is = events.iter().map(|(_, event)| {
                 let event = db.get_event_from_handle(event).unwrap();
-                event
-                    .attribute_list
-                    .iter()
-                    .filter(|a| is_record_mark(a))
-                    .count()
+                let is = is_record(db, &event, &citation, Act::Death);
+                (std::cmp::Reverse(event.date.get_sort_value()), is)
             });
-            marks.sum::<usize>()
+            // As the window lists them: the latest first.
+            let mut is: Vec<_> = is.collect();
+            is.sort();
+            is.into_iter().map(|(_, is)| is).collect::<Vec<_>>()
         })
     };
     ws.update_in(&mut cx, |ws, window, cx| {
@@ -480,10 +481,10 @@ async fn each_event_of_a_citation_has_its_box(cx: &mut TestAppContext) {
     click(&mut cx, "record-not-act1");
     click(&mut cx, "editor-save");
     cx.run_until_parked();
-    assert_eq!(marked(&cx), 1);
+    assert_eq!(are_records(&cx), [true, false]);
     ws.update_in(&mut cx, |ws, window, cx| ws.undo(window, cx));
     cx.run_until_parked();
-    assert_eq!(marked(&cx), 0);
+    assert_eq!(are_records(&cx), [true, true]);
 }
 
 /// The preferences choose the level, and say how many records have reached each one.

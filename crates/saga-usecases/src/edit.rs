@@ -940,6 +940,10 @@ pub fn save_citation_with(
         if new {
             db.add(citation, trans, true)?;
         } else if linked || changed {
+            if gid(citation).is_empty() {
+                let gid = db.find_next_saga_id(ObjKey::Citation)?;
+                citation.db_set_saga_id(gid);
+            }
             db.commit(citation, trans, None);
         }
         for (event, is) in records {

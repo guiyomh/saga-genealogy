@@ -485,10 +485,16 @@ impl Tree<'_> {
         (told(self.whole, whole.ok()?) == seen).then_some(seen)
     }
 
-    /// Whether a citation is the record of an event, or only mentions it.
+    /// Whether a citation is the record of an event, or only mentions it; `None` for a citation the event does not have itself, and, as for [`Self::found`], when a private mark changes the answer.
     fn is_the_record(&self, event: &Event, citation: &str) -> Option<bool> {
-        let citation = self.db.get_citation_from_handle(citation).ok()?;
-        Some(is_record(self.db, event, &citation, act_of(&event.r#type)?))
+        let act = act_of(&event.r#type)?;
+        let told = |db: &dyn ReadDb| {
+            let event = db.get_event_from_handle(event.handle.as_ref()?).ok()?;
+            let has = event.citation_list.iter().any(|h| h == citation);
+            let citation = db.get_citation_from_handle(citation).ok()?;
+            has.then(|| is_record(db, &event, &citation, act))
+        };
+        told(self.db).filter(|_| told(self.db) == told(self.whole))
     }
 
     /// The citations of an event, in short, each saying whether it is its record.

@@ -473,3 +473,42 @@ fn the_mark_is_saved_while_the_tree_is_open() {
     drop(door);
     assert_eq!(window.join().unwrap(), ((1, 1), (0, 0)));
 }
+
+/// An older mark that is private does not make the text to accept say the opposite of what is saved, and a citation that only an attribute of an event has is not asked about.
+#[test]
+fn a_private_mark_does_not_change_the_answer() {
+    use saga_model::attribute::{Attribute, AttributeRoot};
+    use saga_model::srcattribute::SrcAttribute;
+    use saga_model::srcattrtype::SrcAttributeType;
+
+    let s = Session::new("private-mark");
+    let mut opened = tree::open(&s.tree(), false).unwrap();
+    let db = &mut opened.db;
+    let mut citation = db.get_citation_from_handle("C2").unwrap();
+    let mut mark = SrcAttribute::default();
+    mark.set_type(SrcAttributeType::from_string("Pas l'acte"));
+    mark.set_value("Acte de décès".to_owned());
+    mark.private = true;
+    citation.attribute_list.push(mark);
+    saga_usecases::edit::save_citation(db, &mut citation).unwrap();
+    let mut birth = db.get_event_from_handle("BLOUISE").unwrap();
+    let mut about = Attribute::default();
+    about.set_value("rousse".to_owned());
+    about.citation_list.push("C2".to_owned());
+    birth.attribute_list.push(about);
+    saga_usecases::edit::save_event(db, &mut birth).unwrap();
+    opened.db.close().unwrap();
+
+    let text = s.attach("C2", "DGEORGES", false);
+    assert!(text.contains("only mentions this event"), "{text}");
+    for shown in [PUBLIC, ALL] {
+        assert_eq!(
+            s.event(shown, "DGEORGES")["record"],
+            json!("only_mentioned")
+        );
+    }
+    let supports = s.ask(PUBLIC, "get_citation", json!({"id": "C2"}))["supports"].take();
+    let birth = supports.as_array().unwrap().iter();
+    let birth = birth.clone().find(|o| o["id"] == "BLOUISE").unwrap();
+    assert!(birth.get("is_the_record").is_none(), "{birth}");
+}

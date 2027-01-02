@@ -581,3 +581,25 @@ fn a_mention_gets_no_image() {
     let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
     assert!(birth.attribute_list.is_empty());
 }
+
+/// A form opened before the window of a citation said that it is not the record does not take that back.
+#[test]
+fn a_form_keeps_the_mark_made_meanwhile() {
+    use saga_calc::records::{Act, is_record};
+    let mut db = example_db();
+    let dir = common::TempDir::new("person-form-meanwhile");
+    let (person, _) = two_events_with_an_image(&mut db, &dir);
+    let birth = find_event(&db, &person, BIRTH_TYPES).unwrap();
+    let event = birth.handle.clone().unwrap();
+    let source = birth.citation_list[0].clone();
+    let opened = EventForm {
+        event: birth,
+        ..Default::default()
+    };
+    saga_usecases::records::set_is_record(&mut db, &event, &source, false).unwrap();
+    let (_, result) = save(&mut db, form(person, vec![opened]));
+    result.unwrap();
+    let birth = db.get_event_from_handle(&event).unwrap();
+    let citation = db.get_citation_from_handle(&source).unwrap();
+    assert!(!is_record(&db, &birth, &citation, Act::Birth));
+}

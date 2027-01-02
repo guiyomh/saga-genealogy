@@ -826,3 +826,17 @@ fn a_private_citation_leaves_no_mark() {
     assert!(shown.citation_list.is_empty() && shown.attribute_list.is_empty());
     assert_eq!(first_record(&t.db, &event), None);
 }
+
+/// A citation whose ID was cleared gets the next one, also when its window changes a mark.
+#[test]
+fn a_citation_keeps_an_id_with_its_mark() {
+    let mut t = tree();
+    let birth = birth_of(&t);
+    let mut citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    citation.saga_id = None;
+    let marks = [(birth.clone(), false)];
+    saga_usecases::edit::save_citation_with(&mut t.db, &mut citation, "", "", &marks).unwrap();
+    let citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    assert!(citation.saga_id.is_some_and(|id| !id.is_empty()));
+    assert!(!is(&t, &birth));
+}
