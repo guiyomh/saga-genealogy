@@ -47,7 +47,11 @@ examples = [
 # These dates stay as the file has them, but Saga draws no day and no year from them.
 [[text]]
 name = "What is not a date of the standard is kept as written"
-examples = ["(au printemps)", "INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850"]
+examples = ["INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850"]
+
+[[text]]
+name = "The standard puts a date in free text in parentheses, which are not part of it"
+examples = [{ file = "(au printemps)", shown = "au printemps" }]
 
 [[text]]
 name = "Known, left as is: French words are not understood, whatever the language of Saga"

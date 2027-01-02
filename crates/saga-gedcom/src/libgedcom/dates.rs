@@ -28,6 +28,21 @@ thread_local! {
     static ENGLISH: DateParser = make_parser("en", Arc::new(saga_i18n::English));
 }
 
+/// What a date phrase says, "(text)", when the parentheses go around the whole.
+pub fn phrase(text: &str) -> Option<&str> {
+    let inside = text.trim().strip_prefix('(')?.strip_suffix(')')?;
+    let mut depth = 0_i32;
+    let is_whole = inside.chars().all(|c| {
+        depth += match c {
+            '(' => 1,
+            ')' => -1,
+            _ => 0,
+        };
+        depth >= 0
+    });
+    is_whole.then_some(inside)
+}
+
 /// The date that [`to_phrase`] wrote; `None` for any other text.
 pub fn of_phrase(text: &str) -> Option<Date> {
     let phrase = text.trim().strip_prefix('(')?.strip_suffix(')')?;

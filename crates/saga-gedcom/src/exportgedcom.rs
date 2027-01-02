@@ -2,8 +2,10 @@
 //!
 //! The writer has no option box here: Gramps' command line exports the whole database without filters, as `export_data(database, filename, user)` does without one; the GUI applies the option box's proxies before (`saga_usecases::exchange`). Progress goes to the user's `callback` through an `UpdateCallback` ([`export_data_with_user`]), as in Gramps.
 
+mod own;
 mod records;
 
+use std::collections::HashSet;
 use std::fmt::Write as _;
 
 use saga_calc::dbread::{ReadDb, ReadObject};
@@ -38,7 +40,7 @@ use saga_model::src::Source;
 use saga_model::urltype::UrlType;
 
 use crate::displayplace::PlaceDisplay;
-use crate::libgedcom::dates::to_phrase;
+use crate::libgedcom::dates::{phrase, to_phrase};
 use crate::libgedcom::stageone::make_gedcom_date;
 use crate::libgedcom::tables::{
     FAMILYCONSTANTATTRIBUTES, FAMILYCONSTANTEVENTS, MONTH, PERSONALCONSTANTATTRIBUTES,
@@ -229,6 +231,14 @@ pub struct GedcomWriter<'a> {
     pub names_saga: bool,
     /// Saga: say what is private (`GedcomOptions::private_marks`). `false` behaves as Gramps.
     pub private_marks: bool,
+    /// Saga: follow the standard, and write the rest in words of its own (`GedcomOptions::complete`). `false` behaves as Gramps.
+    pub complete: bool,
+    /// Saga: the notes written as the text of a source, where they are cited.
+    texts_written: HashSet<String>,
+    /// Saga: the notes that a line points to.
+    notes_linked: HashSet<String>,
+    /// Saga: how many citations are being written, one in the other.
+    citing: usize,
 }
 
 impl<'a> GedcomWriter<'a> {
@@ -244,6 +254,10 @@ impl<'a> GedcomWriter<'a> {
             witnesses: false,
             names_saga: false,
             private_marks: false,
+            complete: false,
+            texts_written: HashSet::new(),
+            notes_linked: HashSet::new(),
+            citing: 0,
         }
     }
 
@@ -275,21 +289,39 @@ impl<'a> GedcomWriter<'a> {
         self.families()?;
         self.sources()?;
         self.repos()?;
-        self.notes()?;
-        self.all_media()?;
+        if self.complete {
+            // The notes last: those already written where they are cited are not written again.
+            self.all_media()?;
+            self.notes()?;
+        } else {
+            self.notes()?;
+            self.all_media()?;
+        }
         self.writeln(0, "TRLR", "", 72);
         Ok(std::mem::take(&mut self.out))
     }
 
     /// `_writeln`.
     fn writeln(&mut self, level: usize, token: &str, textlines: &str, limit: usize) {
+        self.write_lines(level, token, textlines, limit, self.complete);
+    }
+
+    /// `_writeln`, with each "@" of the text written twice, as the standard asks (`is_text`), or only where Gramps does.
+    fn write_lines(
+        &mut self,
+        level: usize,
+        token: &str,
+        textlines: &str,
+        limit: usize,
+        is_text: bool,
+    ) {
         assert!(!token.is_empty());
         if textlines.is_empty() {
             let _ = writeln!(self.out, "{level} {token}");
             return;
         }
         let mut textlines = textlines.replace("\n\r", "\n").replace('\r', "\n");
-        if !textlines.starts_with('@') && !textlines.contains("@#") {
+        if !is_text && !textlines.starts_with('@') && !textlines.contains("@#") {
             textlines = textlines.replace('@', "@@");
         }
         let mut token_level = level;
@@ -300,6 +332,8 @@ impl<'a> GedcomWriter<'a> {
             } else {
                 text.to_owned()
             };
+            // After the cut, which must not go between the two.
+            let txt = if is_text { txt.replace('@', "@@") } else { txt };
             let _ = writeln!(self.out, "{token_level} {token} {txt}");
             token_level = level + 1;
             token = "CONT".to_owned();
@@ -308,6 +342,11 @@ impl<'a> GedcomWriter<'a> {
 
     fn w(&mut self, level: usize, token: &str, text: &str) {
         self.writeln(level, token, text, 72);
+    }
+
+    /// A line that points to a record.
+    fn link(&mut self, level: usize, token: &str, gid: &str) {
+        self.write_lines(level, token, &format!("@{gid}@"), 72, false);
     }
 
     /// Saga: a person, a family or an event that is private, in the standard's words.
@@ -341,9 +380,11 @@ impl<'a> GedcomWriter<'a> {
         self.w(2, "NAME", name);
         self.w(1, "DATE", &date_str);
         self.w(2, "TIME", &time_str);
-        self.w(1, "SUBM", "@SUBM@");
+        self.link(1, "SUBM", "SUBM");
         self.writeln(1, "FILE", filename, 255);
-        self.w(1, "COPR", &format!("Copyright (c) {year} {rname}."));
+        if !self.complete || !py_strip(&rname).is_empty() {
+            self.w(1, "COPR", &format!("Copyright (c) {year} {rname}."));
+        }
         self.w(1, "GEDC", "");
         self.w(2, "VERS", "5.5.1");
         self.w(2, "FORM", "LINEAGE-LINKED");
@@ -364,7 +405,11 @@ impl<'a> GedcomWriter<'a> {
         let phon = owner.get_phone().to_owned();
         let mail = owner.get_email().to_owned();
         self.w(0, "@SUBM@", "SUBM");
-        self.w(1, "NAME", &name);
+        if self.complete && py_strip(&name).is_empty() {
+            self.w(1, "NAME", &tr("Unknown"));
+        } else {
+            self.w(1, "NAME", &name);
+        }
         let addr = owner.get_address().to_owned();
         owner.set_street(addr);
         self.write_addr(1, &owner);
@@ -402,7 +447,11 @@ impl<'a> GedcomWriter<'a> {
         self.person_event_ref("BIRT", person.get_birth_ref())?;
         self.person_event_ref("DEAT", person.get_death_ref())?;
         self.remaining_events(person)?;
-        self.attributes(person);
+        if self.complete {
+            self.person_attributes(person);
+        } else {
+            self.attributes(person);
+        }
         self.lds_ords(&person.lds_ord_list, 1)?;
         self.child_families(person);
         self.parent_families(person);
@@ -410,7 +459,11 @@ impl<'a> GedcomWriter<'a> {
         self.source_references(&person.citation_list, 1);
         self.addresses(person);
         self.photos(&person.media_list, 1);
-        self.url_list(&person.urls, 1);
+        if self.complete {
+            self.person_urls(&person.urls);
+        } else {
+            self.url_list(&person.urls, 1);
+        }
         self.note_references(&person.note_list, 1);
         self.change(person.change, 1);
         Ok(())
@@ -421,7 +474,7 @@ impl<'a> GedcomWriter<'a> {
         for r in &person.person_ref_list {
             let Some(handle) = &r.r#ref else { continue };
             if let Some(gid) = self.gid::<Person>(handle) {
-                self.w(level, "ASSO", &format!("@{gid}@"));
+                self.link(level, "ASSO", &gid);
                 self.w(level + 1, "RELA", &r.rel);
                 self.private(level + 1, r.private);
                 self.note_references(&r.note_list, level + 1);
@@ -434,7 +487,8 @@ impl<'a> GedcomWriter<'a> {
     fn note_references(&mut self, notelist: &[String], level: usize) {
         for handle in notelist {
             if let Some(gid) = self.gid::<Note>(handle) {
-                self.w(level, "NOTE", &format!("@{gid}@"));
+                self.link(level, "NOTE", &gid);
+                self.notes_linked.insert(handle.clone());
             }
         }
     }
@@ -446,13 +500,17 @@ impl<'a> GedcomWriter<'a> {
             && !(self.private_marks && person.primary_name.private)
     }
 
+    /// Which attribute gives the nickname written in the name, if one does.
+    fn nickname_of_name(&self, person: &Person) -> Option<usize> {
+        let mut attributes = person.attribute_list.iter();
+        attributes.position(|attr| self.goes_with_name(person, attr))
+    }
+
     /// `_names`.
     fn names(&mut self, person: &Person) {
-        let nickname = person
-            .attribute_list
-            .iter()
-            .find(|attr| self.goes_with_name(person, attr))
-            .map(|attr| attr.value.clone())
+        let nickname = self
+            .nickname_of_name(person)
+            .map(|at| person.attribute_list[at].value.clone())
             .unwrap_or_default();
         self.person_name(&person.primary_name, &nickname);
         for name in &person.alternate_names {
@@ -512,7 +570,9 @@ impl<'a> GedcomWriter<'a> {
             return Ok(());
         }
         let val = lookup(PERSONALCONSTANTEVENTS, etype).unwrap_or("").trim();
-        if !val.is_empty() {
+        if self.complete {
+            self.person_event_line(val, event, event_ref);
+        } else if !val.is_empty() {
             if NEEDS_PARAMETER.contains(&val) {
                 if !py_strip(&event.description).is_empty() {
                     self.w(1, val, &event.description);
@@ -533,7 +593,7 @@ impl<'a> GedcomWriter<'a> {
             self.w(1, "EVEN", &event.description);
             self.w(2, "TYPE", &event.r#type.xml_str());
         }
-        self.dump_event_stats(event, event_ref)?;
+        self.dump_event_stats(event, event_ref, false)?;
         if etype == EventType::ADOPT && !self.adop_written {
             self.adop_written = true;
             self.adoption_records(person, true);
@@ -570,10 +630,10 @@ impl<'a> GedcomWriter<'a> {
         }
         for (gid, frel, mrel, private) in adoptions {
             if !adop_written {
-                self.w(1, "ADOP", "Y");
+                self.w(1, "ADOP", if self.complete { "" } else { "Y" });
                 self.confidential(2, private);
             }
-            self.w(2, "FAMC", &format!("@{gid}@"));
+            self.link(2, "FAMC", &gid);
             if same_type(&mrel, &frel) {
                 self.w(3, "ADOP", "BOTH");
             } else if mrel.value() == ChildRefType::ADOPTED {
@@ -649,16 +709,17 @@ impl<'a> GedcomWriter<'a> {
             let Some(family) = self.get::<Family>(fh) else {
                 continue;
             };
-            self.w(
+            self.link(
                 1,
                 "FAMC",
-                &format!(
-                    "@{}@",
-                    family.get_saga_id().map(String::as_str).unwrap_or_default()
-                ),
+                family.get_saga_id().map(String::as_str).unwrap_or_default(),
             );
             for child in &family.child_ref_list {
                 if child.r#ref != person.handle {
+                    continue;
+                }
+                if self.complete {
+                    self.child_link(child);
                     continue;
                 }
                 let (f, m) = (child.frel.value(), child.mrel.value());
@@ -685,7 +746,7 @@ impl<'a> GedcomWriter<'a> {
     fn parent_families(&mut self, person: &Person) {
         for fh in &person.family_list {
             if let Some(gid) = self.gid::<Family>(fh) {
-                self.w(1, "FAMS", &format!("@{gid}@"));
+                self.link(1, "FAMS", &gid);
             }
         }
     }
@@ -738,13 +799,20 @@ impl<'a> GedcomWriter<'a> {
         self.confidential(1, family.private);
         self.family_reference("HUSB", family.father_handle.as_deref());
         self.family_reference("WIFE", family.mother_handle.as_deref());
+        if self.complete {
+            self.union_type(family);
+        }
         self.lds_ords(&family.lds_ord_list, 1)?;
         self.family_events(family)?;
-        self.family_attributes(&family.attribute_list, 1);
+        if self.complete {
+            self.family_facts(&family.attribute_list);
+        } else {
+            self.family_attributes(&family.attribute_list, 1);
+        }
         for cref in &family.child_ref_list {
             let Some(handle) = &cref.r#ref else { continue };
             if let Some(gid) = self.gid::<Person>(handle) {
-                self.w(1, "CHIL", &format!("@{gid}@"));
+                self.link(1, "CHIL", &gid);
             }
         }
         self.source_references(&family.citation_list, 1);
@@ -759,7 +827,7 @@ impl<'a> GedcomWriter<'a> {
         if let Some(handle) = person_handle.filter(|h| !h.is_empty())
             && let Some(gid) = self.gid::<Person>(handle)
         {
-            self.w(1, token, &format!("@{gid}@"));
+            self.link(1, token, &gid);
         }
     }
 
@@ -774,7 +842,7 @@ impl<'a> GedcomWriter<'a> {
                 continue;
             };
             self.process_family_event(&event, event_ref);
-            self.dump_event_stats(&event, event_ref)?;
+            self.dump_event_stats(&event, event_ref, true)?;
         }
         Ok(())
     }
@@ -783,6 +851,10 @@ impl<'a> GedcomWriter<'a> {
     fn process_family_event(&mut self, event: &Event, event_ref: &EventRef) {
         let etype = event.r#type.value();
         if let Some(val) = lookup(FAMILYCONSTANTEVENTS, etype) {
+            if self.complete {
+                self.event_line(val, event, event_ref);
+                return;
+            }
             if event_has_subordinate_data(Some(event), event_ref) {
                 self.w(1, val, "");
             } else {
@@ -859,7 +931,7 @@ impl<'a> GedcomWriter<'a> {
         if !py_strip(&event.description).is_empty() {
             self.w(2, "TYPE", &event.description);
         }
-        self.dump_event_stats(&event, event_ref)
+        self.dump_event_stats(&event, event_ref, false)
     }
 
     /// `_change`.
@@ -879,11 +951,17 @@ impl<'a> GedcomWriter<'a> {
     }
 
     /// `_dump_event_stats`.
-    fn dump_event_stats(&mut self, event: &Event, event_ref: &EventRef) -> Result<(), DbError> {
+    fn dump_event_stats(
+        &mut self,
+        event: &Event,
+        event_ref: &EventRef,
+        of_family: bool,
+    ) -> Result<(), DbError> {
         let dateobj = &event.date;
         self.confidential(2, event.private || event_ref.private);
         self.date(2, dateobj);
-        if self.datewritten
+        if !self.complete
+            && self.datewritten
             && let Some(attr) = event
                 .attribute_list
                 .iter()
@@ -897,6 +975,27 @@ impl<'a> GedcomWriter<'a> {
             place = self.get::<Place>(&event.place);
             self.place(place.as_ref(), dateobj, 2)?;
         }
+        if self.complete {
+            self.event_attributes(event, event_ref, of_family);
+        } else {
+            self.event_attribute_lines(event, event_ref);
+        }
+        self.note_references(&event.note_list, 2);
+        self.note_references(&event_ref.note_list, 2);
+        self.source_references(&event.citation_list, 2);
+        self.source_references(&event_ref.citation_list, 2);
+        self.photos(&event.media_list, 2);
+        if let Some(place) = place {
+            self.photos(&place.media_list, 2);
+        }
+        if self.witnesses {
+            self.event_witnesses(event);
+        }
+        Ok(())
+    }
+
+    /// The attributes of an event that Gramps writes, in `_dump_event_stats`.
+    fn event_attribute_lines(&mut self, event: &Event, event_ref: &EventRef) {
         for attr in &event.attribute_list {
             let t = &attr.r#type;
             if t.value() == AttributeType::CAUSE && !t.is_custom() {
@@ -931,18 +1030,6 @@ impl<'a> GedcomWriter<'a> {
                 self.private(4, attr.private);
             }
         }
-        self.note_references(&event.note_list, 2);
-        self.note_references(&event_ref.note_list, 2);
-        self.source_references(&event.citation_list, 2);
-        self.source_references(&event_ref.citation_list, 2);
-        self.photos(&event.media_list, 2);
-        if let Some(place) = place {
-            self.photos(&place.media_list, 2);
-        }
-        if self.witnesses {
-            self.event_witnesses(event);
-        }
-        Ok(())
     }
 
     /// Saga: the people with a role in the event other than its own (a witness, a godfather…), as `ASSO` under the event, with the role as `RELA`: what Geneanet writes and Saga reads back (`libgedcom/witnesses.rs`). Gramps writes no event of a non-primary role. A deviation recorded in `port/notes.md`, M4.
@@ -965,7 +1052,7 @@ impl<'a> GedcomWriter<'a> {
                 {
                     continue;
                 }
-                self.w(2, "ASSO", &format!("@{gid}@"));
+                self.link(2, "ASSO", &gid);
                 let rela = if role.is_custom() {
                     role.custom_string().to_owned()
                 } else {
@@ -973,6 +1060,9 @@ impl<'a> GedcomWriter<'a> {
                 };
                 self.w(3, "RELA", &rela);
                 self.private(3, event_ref.private);
+                if self.complete {
+                    self.witness_details(event_ref);
+                }
             }
         }
     }
@@ -985,7 +1075,7 @@ impl<'a> GedcomWriter<'a> {
         if let Some(fh) = lds_ord.famc.as_deref().filter(|h| !h.is_empty())
             && let Some(gid) = self.gid::<Family>(fh)
         {
-            self.w(index + 1, "FAMC", &format!("@{gid}@"));
+            self.link(index + 1, "FAMC", &gid);
         }
         if !lds_ord.temple.is_empty() {
             self.w(index + 1, "TEMP", &lds_ord.temple);
@@ -995,7 +1085,9 @@ impl<'a> GedcomWriter<'a> {
             self.place(place.as_ref(), &lds_ord.date, 2)?;
         }
         if lds_ord.status != LdsOrd::STATUS_NONE {
-            self.w(2, "STAT", lds_status(lds_ord.status));
+            // The standard has a status only with the day it changed, which Saga does not know.
+            let token = if self.complete { "_STATUS" } else { "STAT" };
+            self.w(2, token, lds_status(lds_ord.status));
         }
         self.note_references(&lds_ord.note_list, index + 1);
         self.source_references(&lds_ord.citation_list, index + 1);
@@ -1007,7 +1099,7 @@ impl<'a> GedcomWriter<'a> {
         let text = gedcom_date(date);
         self.datewritten = text.is_some();
         if let Some(text) = text {
-            self.w(level, "DATE", &text);
+            self.dated(level, "DATE", date, &text);
         }
     }
 
@@ -1064,6 +1156,9 @@ impl<'a> GedcomWriter<'a> {
         }
         if !nick.is_empty() {
             self.w(2, "NICK", &nick);
+        }
+        if self.complete {
+            self.own_date(2, &name.date);
         }
         self.source_references(&name.citation_list, 2);
         self.note_references(&name.note_list, 2);
@@ -1167,6 +1262,7 @@ pub fn export_data_with_user(
     writer.witnesses = options.witnesses;
     writer.names_saga = options.names_saga;
     writer.private_marks = options.private_marks;
+    writer.complete = options.complete;
     match writer.write_gedcom_file(filename) {
         Ok(text) => match std::fs::write(filename, text) {
             Ok(()) => ExportOutcome {

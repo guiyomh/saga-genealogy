@@ -9,6 +9,8 @@ pub struct GedcomOptions {
     pub names_saga: bool,
     /// An export says what is private (`RESN confidential`, `_PRIV Y`), where Gramps loses it.
     pub private_marks: bool,
+    /// An export follows the standard more closely than Gramps and writes what the standard has no place for in words of its own (`exportgedcom/own.rs`); an import reads them back (`libgedcom/own.rs`).
+    pub complete: bool,
 }
 
 impl Default for GedcomOptions {
@@ -17,6 +19,7 @@ impl Default for GedcomOptions {
             witnesses: true,
             names_saga: true,
             private_marks: true,
+            complete: true,
         }
     }
 }
@@ -28,6 +31,7 @@ impl GedcomOptions {
             witnesses: false,
             names_saga: false,
             private_marks: false,
+            complete: false,
         }
     }
 }

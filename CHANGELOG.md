@@ -6,6 +6,7 @@ What changes for you from one version to the next, the latest first. The files t
 
 ## Next version
 
+- **A GEDCOM file says more, and follows the standard more closely.** The transcriptions of your records are written in it as texts of their sources. The attributes of events, sources and images, the type of a union and the frames on images, which were lost, are there too, and Saga reads them back: a transcription comes back as one, no longer as a plain note. Another program may ignore what the standard has no place for.
 - **An event in a hamlet without coordinates is on the map of the sheet**, at the commune that contains the hamlet. Move the mouse over the commune to see which hamlets it stands for. A place known only by its department stays off the map.
 - **The AI assistant knows your To do list.** Ask it what is left to find in a branch, a generation or for a person. It can also add a task, tick it **Done** and note where you looked for a record, always with your agreement.
 - **What is private stays private in a GEDCOM file.** An export now marks what you have as private, and an import reads that mark, also when another program wrote it: a confidential person used to come in as public. To leave private records out of the file altogether, still tick **Do not include records marked private**.

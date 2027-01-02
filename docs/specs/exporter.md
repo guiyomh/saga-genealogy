@@ -1,6 +1,6 @@
 # Exporter un arbre
 
-État : le choix du format et la partie « GEDCOM » sont à valider et n'est pas encore codée ; le reste décrit ce que Saga fait aujourd'hui.
+État : validée le 2 janvier 2027. La version 5.5.1 et sa relecture sont codées ; la version 7.0 et le choix de la version, à l'écran et en ligne de commande, sont à coder. Les critères non cochés disent ce qui reste.
 
 ## Besoin
 
@@ -33,6 +33,7 @@ En 5.5.1, à la place prévue par la norme :
 - La note du lien entre un enfant et sa famille, et chaque surnom saisi en attribut, même quand le nom en a déjà un.
 - Un attribut de famille est un événement nommé (`EVEN` et `TYPE`), car la norme n'a pas d'attribut de famille.
 - Une date en texte libre est entre parenthèses : `(vers la Saint-Jean)`.
+- Un événement dont on ne sait rien dit « Y » quand la norme l'admet, sinon son type ; une profession ou un titre sans texte, que la norme n'admet pas, est un événement nommé (`EVEN` et `TYPE`).
 - Un lien web a son adresse, son format et son titre à leur place. L'image d'un site a toujours un format.
 - Chaque « @ » d'un texte est doublé. Sans nom de propriétaire, l'en-tête dit « Inconnu » et n'a pas de ligne de droits.
 
@@ -41,6 +42,7 @@ En 5.5.1, en balise maison :
 - **Le type d'une note** (`_TYPE`), dont « Transcription » et « Traduction », pour qu'elles reviennent comme telles.
 - **Les attributs** d'un événement, d'un lien vers un événement, d'une citation, d'une source, d'un média et d'une image liée (`_ATTR` et `TYPE`), avec leurs notes, leurs sources et leur marque « privé ». L'heure d'un événement et un âge que la norme ne prévoit pas à cet endroit en font partie.
 - **Le type d'union** (`_REL`), **le cadre** d'une personne ou d'un acte sur une image (`_CROP`, en pourcentage) et la date d'un média (`_DATE`).
+- La description d'une adresse web ou d'un courriel (`_TITL`), la date d'un nom (`_DATE`), et les notes et sources pour lesquelles la norme n'a pas de place (`_NOTE`, `_SOUR`).
 - Un lien de beau-fils ou belle-fille, ou d'un type libre, entre un enfant et ses parents (`_FREL`, `_MREL`).
 
 Une note dont le texte est déjà écrit dans ses citations, et que rien d'autre ne cite, n'est pas écrite une seconde fois.
@@ -65,7 +67,9 @@ Comportements connus, laissés tels quels.
 - GEDCOM n'a pas de fiche de citation : une citation partagée par trois événements est écrite trois fois, avec sa transcription. Au retour, elle devient trois citations, comme aujourd'hui, mais la transcription reste une seule note.
 - Un texte identique venu d'un autre logiciel, sans `_TYPE`, n'est pas réuni.
 - La marque « Pas l'acte » posée sur une citation est un attribut de la citation, donc écrite. Celle posée sur un événement désigne une citation : elle est écrite sous cette citation, à cet événement.
-- Ne sont pas écrits : les étiquettes, les autres noms, le type et le code d'un lieu, le surnom de la famille et le nom de regroupement, le type d'un dépôt et l'adresse de son catalogue. `.gramps` les garde.
+- Ne sont pas écrits : les étiquettes ; les autres noms, le type, le code, les sources et les liens web d'un lieu ; le surnom de la famille, le nom de regroupement, l'origine d'un nom et la particule du deuxième ; le type d'un dépôt et l'adresse de son catalogue. `.gramps` les garde.
+- Une image sans titre prend son chemin pour titre au retour.
+- Une image peut citer une source, qui a elle-même des images : au-delà de deux niveaux, leurs attributs et leurs sources ne sont pas répétés.
 - La norme ne nomme que quelques formats d'image, sans PNG : Saga écrit le vrai format.
 - La page d'une citation est coupée à 248 caractères dans un GEDCOM.
 - GEDCOM n'a qu'un mot pour « estimé vers » et ne connaît pas le calendrier persan : voir [ne-rien-perdre.md](ne-rien-perdre.md).
@@ -75,23 +79,23 @@ Comportements connus, laissés tels quels.
 - [x] Étant donné un arbre ou une date de `export.toml`, quand on l'exporte, alors le fichier contient exactement les lignes attendues.
 - [x] Étant donné « Ancêtres de » dans les exemples, quand on exporte, alors les personnes attendues sont écrites, et elles seules.
 - [x] Étant donné un arbre tiré au hasard, quand on l'exporte, alors le fichier est bien formé, et son import ne change rien de ce qui est déjà dans l'arbre.
-- [ ] Étant donné une citation avec une transcription, une traduction et deux textes de la source, quand on l'exporte, alors transcription et textes sont dans `DATA.TEXT`, la traduction en note, et tout revient avec son type et sa marque « privé ».
-- [ ] Étant donné une transcription longue, sur plusieurs lignes, citée par trois événements, quand elle revient d'un GEDCOM, alors le texte est identique et n'est qu'une seule note.
-- [ ] Étant donné une transcription gardée sur une image, quand elle revient d'un GEDCOM, alors elle est toujours une transcription de cette image.
-- [ ] Étant donné un arbre où chaque champ est rempli, quand on l'exporte, alors chaque ligne suit la grammaire de la norme, balises maison et trois écarts voulus mis à part.
-- [ ] Étant donné ce même arbre, quand il revient d'un GEDCOM, alors seules manquent les pertes connues, et le rapport d'import ne dit rien des balises de Saga.
+- [x] Étant donné une citation avec une transcription, une traduction et deux textes de la source, quand on l'exporte, alors transcription et textes sont dans `DATA.TEXT`, la traduction en note, et tout revient avec son type et sa marque « privé ».
+- [x] Étant donné une transcription longue, sur plusieurs lignes, citée par trois événements, quand elle revient d'un GEDCOM, alors le texte est identique et n'est qu'une seule note.
+- [x] Étant donné une transcription gardée sur une image, quand elle revient d'un GEDCOM, alors elle est toujours une transcription de cette image.
+- [x] Étant donné un arbre où chaque champ est rempli, quand on l'exporte, alors chaque ligne suit la grammaire de la norme, balises maison et trois écarts voulus mis à part.
+- [x] Étant donné ce même arbre, quand il revient d'un GEDCOM, alors seules manquent les pertes connues, et le rapport d'import ne dit rien des balises de Saga.
 - [ ] Étant donné ce même arbre exporté en 7.0, alors chaque ligne suit la grammaire de la 7.0, sans aucun écart, et il revient avec les mêmes pertes, ou moins, qu'en 5.5.1.
 - [ ] Étant donné **GEDCOM** choisi, alors la version se choisit, et le fichier écrit annonce cette version ; avec **Gramps**, le choix de la version n'est pas montré.
 - [ ] Étant donné `saga export --gedcom-version 7.0`, alors le fichier est en 7.0 ; avec `.gramps`, c'est refusé avec la raison.
 - [ ] Les écrans sont conformes à la maquette : GEDCOM 5.5.1, GEDCOM 7.0, Gramps (à vérifier à l'œil).
 - [ ] Étant donné une marque « Pas l'acte » sur une citation ou sur un événement, quand l'arbre revient d'un GEDCOM, alors l'acte est toujours à trouver.
-- [ ] Étant donné « Ne pas inclure les données privées », quand on exporte, alors aucune balise maison n'écrit ce qui est privé.
+- [x] Étant donné « Ne pas inclure les données privées », quand on exporte, alors aucune balise maison n'écrit ce qui est privé.
 - [x] Étant donné un dossier qui n'existe pas, quand on exporte, alors Saga donne une erreur et ne crée rien.
 
 ## Évolutions
 
-- 2 janvier 2027 (à valider) : deux formats, GEDCOM et Gramps, et le choix de la version de GEDCOM, 5.5.1 ou 7.0.
-- 2 janvier 2027 (à valider) : le GEDCOM suit la norme de plus près et dit plus de choses : transcriptions, attributs, types d'union, cadres. Les attributs des événements et des citations se perdaient, et une transcription revenait en note ordinaire.
+- 2 janvier 2027 : deux formats, GEDCOM et Gramps, et le choix de la version de GEDCOM, 5.5.1 ou 7.0 (à coder).
+- 2 janvier 2027 : le GEDCOM suit la norme de plus près et dit plus de choses : transcriptions, attributs, types d'union, cadres. Les attributs des événements et des citations se perdaient, et une transcription revenait en note ordinaire.
 
 ## Hors sujet
 
@@ -101,10 +105,8 @@ Ce que l'export cache des personnes vivantes et des données privées, décrit d
 
 ## Choix techniques
 
-Écriture dans `saga_gedcom::exportgedcom`, lecture dans `saga_gedcom::libgedcom`. Deux pull requests : la 5.5.1 et sa relecture, puis la 7.0, à l'export et à l'import, avec le choix à l'écran. Le format `.saga` et l'export `.gramps` ne changent pas. Les nouveautés passent par `GedcomOptions` : les tests venus de Gramps comparent toujours l'ancienne écriture. Les mots de `_TYPE`, `_ATTR` et `_REL` sont en anglais pour les types connus, comme dans `.gramps`, pour se relire dans toutes les langues. La marque « Pas l'acte » d'un événement dépend de `source-ou-acte.md`, à fusionner avant. `import-gedcom.md`, `ne-rien-perdre.md`, le guide et les nouveautés changent en même temps.
+Écriture dans `saga_gedcom::exportgedcom`, lecture dans `saga_gedcom::libgedcom`. Deux pull requests : la 5.5.1 et sa relecture, puis la 7.0, à l'export et à l'import, avec le choix à l'écran. Le format `.saga` et l'export `.gramps` ne changent pas. Les nouveautés passent par `GedcomOptions` : les tests venus de Gramps comparent toujours l'ancienne écriture. Les mots de `_TYPE`, `_ATTR` et `_REL` sont en anglais pour les types connus, comme dans `.gramps`, pour se relire dans toutes les langues. La marque « Ce n'est pas l'acte » d'un événement dépend de `source-ou-acte.md`, à fusionner avant. `import-gedcom.md`, `ne-rien-perdre.md`, le guide et les nouveautés changent en même temps.
 
 `crates/saga-usecases/tests/export_examples_test.rs` lit les exemples et tire les arbres au hasard.
 
-## Questions ouvertes
-
-- Où écrire la transcription ? Recommandé : dans le texte de la source, la place que la norme donne à la copie mot à mot d'un acte. Sinon : en note de la citation, comme aujourd'hui, avec son type en plus.
+`crates/saga-usecases/tests/gedcom_complete_test.rs` exporte un arbre inventé où chaque champ est rempli, et vérifie chaque ligne avec la grammaire de la 5.5.1 (`common/standard551.rs`).

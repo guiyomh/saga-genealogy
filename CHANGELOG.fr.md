@@ -6,6 +6,7 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 
 ## Prochaine version
 
+- **Un fichier GEDCOM en dit plus, et suit la norme de plus près.** Les transcriptions de vos actes y sont écrites comme textes de leurs sources. Les attributs des évènements, des sources et des images, le type d'union et les cadres sur les images, qui se perdaient, y sont aussi, et Saga les relit : une transcription revient comme telle, et non en simple note. Un autre logiciel peut ignorer ce que la norme ne prévoit pas.
 - **Un évènement dans un lieu-dit sans coordonnées est sur la carte de la fiche**, à l'emplacement de la commune qui contient le lieu-dit. Passez la souris sur la commune pour voir quels lieux-dits elle représente. Un lieu dont on ne connaît que le département reste hors de la carte.
 - **L'assistant IA connaît votre liste À faire.** Demandez-lui ce qu'il reste à trouver dans une branche, une génération ou pour une personne. Il peut aussi ajouter une tâche, la cocher **Fait** et noter où vous avez cherché un acte, toujours avec votre accord.
 - **Ce qui est privé le reste dans un fichier GEDCOM.** Un export indique maintenant ce que vous avez marqué privé, et un import lit cette marque, même écrite par un autre logiciel : une personne confidentielle arrivait publique. Pour ne pas mettre du tout les fiches privées dans le fichier, cochez toujours **Ne pas inclure les données privées**.

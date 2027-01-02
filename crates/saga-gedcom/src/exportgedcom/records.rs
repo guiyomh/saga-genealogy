@@ -31,7 +31,9 @@ impl GedcomWriter<'_> {
             }
             self.note_references(&source.note_list, 1);
             self.change(source.change, 1);
-            if let Some(attr) = source
+            if self.complete {
+                self.source_attributes(&source);
+            } else if let Some(attr) = source
                 .attribute_list
                 .iter()
                 .find(|a| a.r#type.string() == "_APID")
@@ -48,17 +50,27 @@ impl GedcomWriter<'_> {
         let Some(repo_id) = self.gid::<Repository>(handle) else {
             return;
         };
-        self.w(level, "REPO", &format!("@{repo_id}@"));
+        self.link(level, "REPO", &repo_id);
         self.private(level + 1, reporef.private);
         self.note_references(&reporef.note_list, level + 1);
         if !reporef.call_number.is_empty() {
             self.w(level + 1, "CALN", &reporef.call_number);
-            self.w(level + 2, "MEDI", &reporef.media_type.xml_str());
+            if !self.complete {
+                self.w(level + 2, "MEDI", &reporef.media_type.xml_str());
+            }
+        }
+        if self.complete {
+            self.medium(level, reporef);
         }
     }
 
     /// `_source_ref_record`.
     pub(super) fn source_ref_record(&mut self, level: usize, citation_handle: &str) {
+        self.cited(level, "SOUR", citation_handle);
+    }
+
+    /// `_source_ref_record`, under this word.
+    pub(super) fn cited(&mut self, level: usize, token: &str, citation_handle: &str) {
         let Some(citation) = self.get::<Citation>(citation_handle) else {
             return;
         };
@@ -68,15 +80,23 @@ impl GedcomWriter<'_> {
         let Some(src_gid) = self.gid::<Source>(src_handle) else {
             return;
         };
-        self.w(level, "SOUR", &format!("@{src_gid}@"));
+        self.link(level, token, &src_gid);
         self.private(level + 1, citation.private);
         if !citation.page.is_empty() {
-            let page: String = citation.page.chars().take(248).collect();
+            let page = if self.complete {
+                own::page(&citation.page)
+            } else {
+                citation.page.chars().take(248).collect()
+            };
             self.writeln(level + 1, "PAGE", &page, 248);
         }
         let conf = citation.confidence.min(Citation::CONF_VERY_HIGH);
         if conf != Citation::CONF_NORMAL && conf != -1 {
             self.w(level + 1, "QUAY", quality(conf));
+        }
+        if self.complete {
+            self.citation_details(level + 1, &citation);
+            return;
         }
         if !citation.date.is_empty() {
             self.w(level + 1, "DATA", "");
@@ -147,6 +167,9 @@ impl GedcomWriter<'_> {
                 self.progress.update(None);
             }
             if let Some(note) = self.get::<Note>(&handle) {
+                if self.is_written_where_cited(&handle) {
+                    continue;
+                }
                 let gid = note
                     .get_saga_id()
                     .map(String::as_str)
@@ -154,6 +177,9 @@ impl GedcomWriter<'_> {
                     .to_owned();
                 self.w(0, &format!("@{gid}@"), &format!("NOTE {}", note.get()));
                 self.private(1, note.private);
+                if self.complete {
+                    self.note_type(1, &note);
+                }
             }
         }
         Ok(())
@@ -185,6 +211,9 @@ impl GedcomWriter<'_> {
                 }
             }
             for url in &repo.urls {
+                if self.complete && url.path.is_empty() {
+                    continue;
+                }
                 if url.r#type.value() == UrlType::EMAIL {
                     self.w(1, "EMAIL", &url.path);
                 } else if url.r#type.value() == UrlType::WEB_HOME {
@@ -195,6 +224,9 @@ impl GedcomWriter<'_> {
                     continue;
                 }
                 self.private(2, url.private);
+                if self.complete {
+                    self.own_title(2, &url.desc);
+                }
             }
             self.note_references(&repo.note_list, 1);
         }
@@ -222,8 +254,11 @@ impl GedcomWriter<'_> {
             .to_owned();
         self.w(0, &format!("@{gid}@"), "OBJE");
         self.private(1, media.private);
-        let ext = splitext(&media.path).1;
-        let form: String = ext.chars().skip(1).collect();
+        let form = if self.complete {
+            own::form(media)
+        } else {
+            splitext(&media.path).1.chars().skip(1).collect()
+        };
         // An invalid variable in the media path raises in Gramps; Saga writes the path as stored.
         let path = expand_media_path_full(
             self.dbase.get_mediapath().as_deref(),
@@ -236,7 +271,13 @@ impl GedcomWriter<'_> {
         if !form.is_empty() {
             self.w(2, "FORM", &form);
         }
-        self.w(2, "TITL", &media.desc);
+        if !self.complete || !media.desc.is_empty() {
+            self.w(2, "TITL", &media.desc);
+        }
+        if self.complete {
+            self.media_details(media);
+            return;
+        }
         for attr in &media.attribute_list {
             let key = attr.r#type.string();
             let value = attr.value.replace('\r', " ");
@@ -256,6 +297,9 @@ impl GedcomWriter<'_> {
             if let Some(gid) = self.gid::<Media>(handle) {
                 self.w(level, &format!("OBJE @{gid}@"), "");
                 self.private(level + 1, photo.private);
+                if self.complete {
+                    self.photo_details(level + 1, photo);
+                }
             }
         }
     }

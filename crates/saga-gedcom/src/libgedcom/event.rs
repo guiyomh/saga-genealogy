@@ -61,11 +61,14 @@ impl GedcomParser<'_> {
         let event = Self::event(state);
         let mut e = event.borrow_mut();
         if e.get_type().is_custom() {
-            let name = match get(GED_TO_GRAMPS_EVENT, data.as_str()) {
-                Some(value) => EventType::from_value(value),
+            let named = get(GED_TO_GRAMPS_EVENT, data.as_str()).map(EventType::from_value);
+            let name = match named.or_else(|| self.own_event_type(&data)) {
+                Some(kind) => kind,
                 None => EventType::from_tuple(Some((EventType::CUSTOM, Some(&data)))),
             };
             e.set_type(name);
+        } else if self.own_tags && data == e.get_type().xml_str() {
+            // An event of which nothing else is known.
         } else if get(GED_TO_GRAMPS_EVENT, data.as_str()).is_none() {
             match data.chars().next() {
                 Some('Y') | None => {}
@@ -448,6 +451,9 @@ impl GedcomParser<'_> {
                 Self::add_event_ref_attr(state, AttributeType::FATHER_AGE, line.data.to_str());
             } else if says_private(&line) {
                 Self::mark_last_age(state);
+            } else if let Some(event_ref) = state.event_ref.clone()
+                && self.own_detail_of_last(&line, &Obj::EventRef(event_ref), state)?
+            {
             } else if line.token == TOKEN_WIFE {
                 self.event_wife(&mut line, state)?;
                 break;
@@ -466,6 +472,9 @@ impl GedcomParser<'_> {
                 Self::add_event_ref_attr(state, AttributeType::MOTHER_AGE, line.data.to_str());
             } else if says_private(&line) {
                 Self::mark_last_age(state);
+            } else if let Some(event_ref) = state.event_ref.clone()
+                && self.own_detail_of_last(&line, &Obj::EventRef(event_ref), state)?
+            {
             } else if line.token == TOKEN_HUSB {
                 self.event_husb(&mut line, state)?;
                 break;

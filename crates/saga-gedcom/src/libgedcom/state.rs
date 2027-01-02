@@ -243,17 +243,6 @@ impl Obj {
         }
     }
 
-    /// `obj.attribute_list.append(attr)`, for the objects `__do_refn` receives.
-    pub fn push_attribute(&self, attr: Attribute) {
-        use saga_model::attrbase::AttributeRootBase;
-        match self {
-            Obj::Person(o) => o.borrow_mut().attribute_list_mut().push(attr),
-            Obj::Family(o) => o.borrow_mut().attribute_list_mut().push(attr),
-            Obj::Media(o) => o.borrow_mut().attribute_list_mut().push(attr),
-            _ => {}
-        }
-    }
-
     /// `obj.add_tag(handle)`, for the primary objects.
     pub fn add_tag(&self, handle: &str) {
         use saga_model::tagbase::TagBase;
@@ -388,6 +377,8 @@ pub struct CurrentState {
     pub prim: Option<String>,
     /// `family._child_ref_count`, the counter Gramps adds to the family object.
     pub child_ref_count: i64,
+    /// Saga: what its own words say (`own.rs`).
+    pub own: super::own::Own,
 }
 
 impl CurrentState {

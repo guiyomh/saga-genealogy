@@ -18,7 +18,7 @@ use super::dispatch::Tbl;
 use super::lexer::GedLine;
 use super::parser::{GedcomParser, PResult};
 use super::privacy::says_private;
-use super::state::{CurrentState, shared};
+use super::state::{CurrentState, Obj, Shared, shared};
 use super::tables::*;
 use crate::tr;
 
@@ -58,8 +58,10 @@ impl GedcomParser<'_> {
             return self.ignore(line, state);
         }
         let (mut rela, mut record_type, mut private) = (None, None, false);
+        let event_ref = shared(EventRef::new());
+        let mut sub_state = CurrentState::new(state.level + 1);
         loop {
-            let sub = self.get_next_line()?;
+            let mut sub = self.get_next_line()?;
             if self.level_is_finished(&sub, state.level + 1) {
                 break;
             }
@@ -69,10 +71,12 @@ impl GedcomParser<'_> {
                 record_type = Some(sub.data.to_str());
             } else if says_private(&sub) {
                 private = true;
+            } else if self.witness_detail(&mut sub, &event_ref, &mut sub_state)? {
             } else {
                 self.add_msg(&tr("Skipped subordinate line"), Some(&sub), Some(state));
             }
         }
+        state.msg += &sub_state.msg;
         if record_type.is_some_and(|t| !t.trim().eq_ignore_ascii_case("INDI")) {
             self.add_msg(
                 &tr("Tag recognized but not supported"),
@@ -82,7 +86,7 @@ impl GedcomParser<'_> {
             return Ok(());
         }
         let event_handle = state.event.as_ref().and_then(|e| e.borrow().handle.clone());
-        let mut event_ref = EventRef::new();
+        let mut event_ref = event_ref.borrow().clone();
         event_ref.set_reference_handle(event_handle);
         event_ref.set_role(role_from_rela(rela.as_deref()));
         event_ref.private = private;
@@ -100,6 +104,32 @@ impl GedcomParser<'_> {
         wit.add_event_ref(event_ref);
         self.dbase.commit_person(&mut wit, &mut self.trans, None);
         Ok(())
+    }
+
+    /// A note, a citation or an attribute of the link between a witness and the event. `false` for anything else.
+    fn witness_detail(
+        &mut self,
+        line: &mut GedLine,
+        event_ref: &Shared<EventRef>,
+        state: &mut CurrentState,
+    ) -> PResult<bool> {
+        let object = Obj::EventRef(event_ref.clone());
+        if line.level != state.level {
+            return Ok(false);
+        }
+        match line.token {
+            TOKEN_NOTE | TOKEN_RNOTE => self.parse_note(line, &object, state)?,
+            TOKEN_SOUR => {
+                let citation = self.handle_source(line, state.level, state)?;
+                object.add_citation(&citation);
+            }
+            _ if self.own_tags && line.token_text == "_ATTR" => {
+                let (attr, _) = self.own_attribute(line, state)?;
+                object.push_attribute(attr);
+            }
+            _ => return Ok(false),
+        }
+        Ok(true)
     }
 
     /// Saga: `TYPE` under an individual's `ASSO`. Gramps calls `__ignore`.

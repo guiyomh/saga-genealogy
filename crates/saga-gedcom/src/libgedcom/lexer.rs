@@ -140,7 +140,14 @@ pub fn extract_date(text: &str) -> Result<Date, LineError> {
             return Ok(date);
         }
     }
-    extract_standard_date(text)
+    let mut date = extract_standard_date(text)?;
+    // The parentheses say that what they hold is a text, and are not part of it.
+    if date.get_modifier() == Modifier::TextOnly
+        && let Some(phrase) = dates::phrase(text)
+    {
+        date.set_as_text(phrase);
+    }
+    Ok(date)
 }
 
 /// `GedLine.__extract_date`.
