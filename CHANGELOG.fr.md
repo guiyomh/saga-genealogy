@@ -4,7 +4,7 @@
 
 Ce qui change pour vous d'une version à l'autre, la plus récente en premier. Les fichiers à télécharger sont sur la [page des versions](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Prochaine version
+## 0.5.0 (janvier 2027)
 
 - **Saga écrit et lit GEDCOM 7.0.** Dans **Import et export**, choisissez **GEDCOM**, puis la version : la 5.5.1, que presque tous les logiciels lisent, ou la 7.0, plus complète mais encore peu lue. En ligne de commande, `saga export` a l'option `--gedcom-version`. À l'import, Saga reconnaît la version tout seul : d'un fichier 7.0, il perdait les notes partagées et disait « version non prise en charge ». Ce qu'il ne sait pas ranger est gardé dans une note, et le compte rendu le dit.
 - **Un fichier GEDCOM en dit plus, et suit la norme de plus près.** Les transcriptions de vos actes y sont écrites comme textes de leurs sources. Les attributs des évènements, des sources et des images, le type d'union et les cadres sur les images, qui se perdaient, y sont aussi, et Saga les relit : une transcription revient comme telle, et non en simple note. La case **Ce n'est pas l'acte** revient aussi. Un autre logiciel peut ignorer ce que la norme ne prévoit pas.

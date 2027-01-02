@@ -4,7 +4,7 @@
 
 What changes for you from one version to the next, the latest first. The files to download are on the [releases page](https://github.com/guiyomh/saga-genealogy/releases).
 
-## Next version
+## 0.5.0 (January 2027)
 
 - **Saga writes and reads GEDCOM 7.0.** In **Import and export**, choose **GEDCOM**, then the version: 5.5.1, which almost every program reads, or 7.0, more complete but not much read yet. On the command line, `saga export` has the option `--gedcom-version`. On import, Saga recognises the version by itself: it used to lose the shared notes of a 7.0 file and say "GEDCOM version not supported". What it has no place for is kept in a note, and the report says so.
 - **A GEDCOM file says more, and follows the standard more closely.** The transcriptions of your records are written in it as texts of their sources. The attributes of events, sources and images, the type of a union and the frames on images, which were lost, are there too, and Saga reads them back: a transcription comes back as one, no longer as a plain note. So does the box **This is not the record**. Another program may ignore what the standard has no place for.
