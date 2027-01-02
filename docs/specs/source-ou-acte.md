@@ -49,6 +49,7 @@ Maquette : https://claude.ai/artifact/XmWqFiqnFyUrVo25L3pPX3
 - Un événement d'un autre type (recensement, métier) : donner `is_the_record` est refusé, avec la raison.
 - La citation n'est pas rattachée à l'événement : `mark_record` est refusé, et dit d'utiliser `attach`.
 - La citation est déjà rattachée à l'événement, et `attach` donne une autre réponse : la marque change, et le texte à accepter le dit.
+- L'assistant corrige le type d'un événement, qui devient un décès par exemple : ses citations en sont l'acte, sauf marque contraire. Le texte à accepter le dit, et `mark_record` le corrige.
 - La citation est retirée de l'événement ou supprimée : sa marque part avec elle. Annuler la ramène.
 - Deux citations ou deux événements fusionnés : les marques restent. Si l'une des deux citations était l'acte, il revient dans **À faire**, et la personne décoche la case ; un acte n'est jamais dit trouvé à tort.
 - Une source privée cachée à l'assistant : `record` n'est pas donné quand il serait faux, car Saga compte cette source et l'assistant ne la voit pas.

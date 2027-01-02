@@ -277,7 +277,7 @@ fn description(name: &str) -> &'static str {
             "Prepare a new event of a person, or of a family (a marriage). Read them first: they may have it already."
         }
         "edit_event" => {
-            "Prepare a change of the type, date, place or description of an event. What is not given stays."
+            "Prepare a change of the type, date, place or description of an event. What is not given stays. When it becomes a birth, a baptism, a marriage, a death or a burial, its citations count as its record: correct with mark_record those that only mention it."
         }
         "add_participant" => {
             "Prepare a person of the tree as a participant of an event, such as a witness."

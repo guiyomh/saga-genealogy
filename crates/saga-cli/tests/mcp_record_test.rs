@@ -79,13 +79,13 @@ fn fill(db: &mut DbGeneric) -> Result<(), DbError> {
             db.add(&mut event, trans, true)?;
         }
         let (man, woman) = (Person::MALE, Person::FEMALE);
-        let people: [(&str, &str, Gender, &[&str], &[&str]); 6] = [
-            ("LOUISE", "Garnier", woman, &["F2"], &["F1"]),
-            ("JULES", "Aubry", man, &["F3"], &["F1"]),
-            ("GEORGES", "Garnier", man, &[], &["F2"]),
-            ("ROSE", "Petit", woman, &[], &["F2"]),
-            ("PIERRE", "Aubry", man, &[], &["F3"]),
-            ("ANNE", "Girard", woman, &[], &["F3"]),
+        let people: [(&str, &str, Gender, Option<&str>, &str); 6] = [
+            ("LOUISE", "Garnier", woman, Some("F2"), "F1"),
+            ("JULES", "Aubry", man, Some("F3"), "F1"),
+            ("GEORGES", "Garnier", man, None, "F2"),
+            ("ROSE", "Petit", woman, None, "F2"),
+            ("PIERRE", "Aubry", man, None, "F3"),
+            ("ANNE", "Girard", woman, None, "F3"),
         ];
         for (id, last, gender, parents, own) in people {
             let mut person = Person {
@@ -108,8 +108,8 @@ fn fill(db: &mut DbGeneric) -> Result<(), DbError> {
             if id == "LOUISE" {
                 person.event_ref_list.push(event_ref("CENSUS"));
             }
-            person.parent_family_list = parents.iter().map(|f| (*f).to_owned()).collect();
-            person.family_list = own.iter().map(|f| (*f).to_owned()).collect();
+            person.parent_family_list = parents.into_iter().map(str::to_owned).collect();
+            person.family_list = vec![own.to_owned()];
             db.add(&mut person, trans, true)?;
         }
         for (id, father, mother, child) in [

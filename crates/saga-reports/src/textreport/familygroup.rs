@@ -8,7 +8,6 @@ use std::rc::Rc;
 use saga_calc::dbread::ReadDb;
 use saga_calc::display_name::NameFormat;
 use saga_calc::pyvalue::PyValue;
-use saga_calc::records::event_attributes;
 use saga_db::dbconst::ObjKey;
 use saga_model::attribute::Attribute;
 use saga_model::datebase::DateBase;
@@ -221,7 +220,7 @@ impl FamilyGroup<'_> {
             descr = event.description.clone();
 
             if self.s.include_attrs {
-                for attr in event_attributes(event) {
+                for attr in saga_calc::records::event_attributes(event) {
                     if !descr.is_empty() {
                         // Translators: needed for Arabic, ignore otherwise
                         descr += &self.tr("; ");

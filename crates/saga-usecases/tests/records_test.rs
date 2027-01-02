@@ -793,6 +793,20 @@ fn a_merge_does_not_find_a_record() {
         .unwrap();
     t.birth = other;
     assert!(!is(&t, &birth) && is(&t, &wedding));
+
+    // So do two older marks, on the citations.
+    let mut citation = t.db.get_citation_from_handle(&t.birth).unwrap();
+    for (kind, act) in [
+        ("C'est l'acte", "Acte de mariage"),
+        ("Pas l'acte", "Acte de mariage"),
+    ] {
+        let mut mark = SrcAttribute::default();
+        mark.set_type(SrcAttributeType::from_string(kind));
+        mark.set_value(act.to_owned());
+        citation.attribute_list.push(mark);
+    }
+    saga_usecases::edit::save_citation(&mut t.db, &mut citation).unwrap();
+    assert!(!is(&t, &wedding));
 }
 
 /// Nobody who does not see a private citation learns from the event that it is there.

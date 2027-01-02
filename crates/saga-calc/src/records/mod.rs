@@ -152,7 +152,7 @@ pub fn event_attributes(event: &Event) -> impl Iterator<Item = &Attribute> {
     event.attribute_list.iter().filter(|a| !is_record_mark(a))
 }
 
-/// What an event says of one of its citations. Two marks that disagree come from a merge: the record is then still to be found, never found by mistake. The act of the mark is not looked at: the type of the event may have been corrected since.
+/// What an event says of one of its citations. Two marks that disagree, here or on the citation, come from a merge: the record is then still to be found, never found by mistake. The act of the mark is not looked at: the type of the event may have been corrected since.
 fn says_of_citation(event: &Event, citation: &Citation) -> Option<bool> {
     let handle = citation.handle.as_ref()?;
     let marks = event.attribute_list.iter().filter(|a| is_record_mark(a));
@@ -165,8 +165,8 @@ fn says_of_citation(event: &Event, citation: &Citation) -> Option<bool> {
 /// Whether a citation of `event` is its record, and not another source about it: as the event says, else as the citation says of all its events of that kind, else unless it is of someone else's tree.
 pub fn is_record(db: &dyn ReadDb, event: &Event, citation: &Citation, act: Act) -> bool {
     let of_all = || {
-        let mut attributes = citation.attribute_list.iter();
-        attributes.find_map(|a| says_record(a, act))
+        let attributes = citation.attribute_list.iter();
+        attributes.filter_map(|a| says_record(a, act)).min()
     };
     says_of_citation(event, citation)
         .or_else(of_all)
