@@ -618,16 +618,24 @@ pub(crate) fn write_family(
         family.get_mother_handle(),
         trans,
     )?;
-    // Gramps compares the child references by identity: every child of the original is removed, then every child of the edited family added (`port/notes.md`, M7).
-    let removed: Vec<ChildRef> = original.get_child_ref_list().clone();
-    for child_ref in &removed {
-        if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+    // Only the children who leave or come: the others keep this family where it is among their parents, the first being the main one.
+    let child_of = |family: &Family, child: &ChildRef| {
+        let mut children = family.get_child_ref_list().iter();
+        children.any(|other| other.r#ref == child.r#ref)
+    };
+    for child_ref in original.get_child_ref_list() {
+        if !child_of(family, child_ref)
+            && let Some(mut person) = person_of(db, child_ref.r#ref.as_ref())
+        {
             person.remove_parent_family_handle(&handle);
             db.commit(&mut person, trans, None);
         }
     }
-    for child_ref in family.get_child_ref_list().clone() {
-        if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref()) {
+    for child_ref in family.get_child_ref_list() {
+        // A child of the tree whose record did not say so is completed.
+        if let Some(mut person) = person_of(db, child_ref.r#ref.as_ref())
+            && !person.parent_family_list.contains(&handle)
+        {
             person.add_parent_family_handle(handle.clone());
             db.commit(&mut person, trans, None);
         }

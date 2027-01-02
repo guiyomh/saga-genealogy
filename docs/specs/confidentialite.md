@@ -14,7 +14,7 @@ L'exclusion des données privées était déjà bien vérifiée. Le jugement « 
 
 La même réponse sert à l'export, à l'assistant IA, aux rapports, à l'écran Arbre et à la recherche sur les sites.
 
-1. **Naissance et décès connus** : le décès décide. Une inhumation, une crémation, une cause de décès ou une succession remplacent un décès absent ; un baptême remplace une naissance absente.
+1. **Naissance et décès connus** : le décès décide. Une inhumation, une crémation, une cause de décès ou une succession remplacent un décès absent ; un baptême remplace une naissance absente. Une date sans son année (« 12 mars ») ne dit rien de l'époque : Saga fait comme si la date manquait.
 2. **Naissance connue, sans décès** : la personne est présumée vivante jusqu'à ses 110 ans. Un décès enregistré sans date la dit décédée.
 3. **Dates imprécises** : « vers » couvre 50 ans de part et d'autre, « après » 50 ans ensuite, « avant » s'arrête à la date, « entre » va jusqu'à la seconde date.
 4. **Sans naissance** : Saga l'estime, puis compte 110 ans. Il cherche d'abord du côté des parents (née au moins 13 ans après eux, et au plus tard l'année de la mort de sa mère ou celle qui suit la mort de son père) et des frères et sœurs (20 ans d'écart au plus), puis du conjoint (20 ans d'écart au plus) ou du mariage, puis des descendants et des ancêtres plus lointains, à raison de 20 ans par génération.
@@ -63,3 +63,4 @@ Tout changement de ces règles. Les livres, qui contiennent tout l'arbre.
 - 2026-12-31 : avec les deux cases cochées, l'union d'une personne à la fois vivante et privée perd ses événements. Son mariage et sa date sortaient de l'arbre.
 - 2027-01-01 : les exemples disent aussi la naissance et le décès estimés, avec leur raison. Aucune réponse n'a changé.
 - 2027-01-01 : une lignée de plusieurs centaines de générations sans aucune date n'arrête plus le programme.
+- 2027-01-02 : une date sans année ne compte plus. Elle passait pour l'an 0 : une personne née « le 12 mars », sans année, était dite décédée, même baptisée en 1990, et sortait dans un export sans les vivants.

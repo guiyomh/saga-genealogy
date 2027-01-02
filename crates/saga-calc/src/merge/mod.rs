@@ -89,6 +89,15 @@ pub(crate) fn handle_of<T: saga_model::tableobj::TableObject>(obj: &T) -> String
     obj.handle().cloned().unwrap_or_default()
 }
 
+/// Points a child of the family that goes at the family that stays. A child of both keeps it once, at the first of the two places: the first family of parents is the main one.
+pub(crate) fn follow_family(child: &mut Person, gone: &str, kept: &str) {
+    child.replace_handle_reference("Family", gone, kept);
+    let mut seen = false;
+    child
+        .parent_family_list
+        .retain(|family| family != kept || !std::mem::replace(&mut seen, true));
+}
+
 /// `obj = database.method("get_%s_from_handle", class_name)(handle)`, `assert obj.has_handle_reference(classname, old_handle)`, `obj.replace_handle_reference(classname, old_handle, new_handle)`, then `database.method("commit_%s", class_name)(obj, trans)` when `commit`.
 #[allow(clippy::too_many_arguments)]
 pub(crate) fn replace_reference(
