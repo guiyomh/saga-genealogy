@@ -8678,6 +8678,26 @@ msgid "This is not the death or burial record"
 msgstr "Ce n'est pas l'acte de décès ou d'inhumation"
 
 #. Saga: records to find
+msgid "This is not the birth record of %s"
+msgstr "Ce n'est pas l'acte de naissance de %s"
+
+#. Saga: records to find
+msgid "This is not the baptism record of %s"
+msgstr "Ce n'est pas l'acte de baptême de %s"
+
+#. Saga: records to find
+msgid "This is not the marriage record of %s"
+msgstr "Ce n'est pas l'acte de mariage de %s"
+
+#. Saga: records to find
+msgid "This is not the death record of %s"
+msgstr "Ce n'est pas l'acte de décès de %s"
+
+#. Saga: records to find
+msgid "This is not the burial record of %s"
+msgstr "Ce n'est pas l'acte d'inhumation de %s"
+
+#. Saga: records to find
 msgid "Letter sent, answer awaited"
 msgstr "Lettre envoyée, réponse attendue"
 

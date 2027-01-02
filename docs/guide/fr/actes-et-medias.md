@@ -28,7 +28,9 @@ En dessous :
 
 Un arbre en ligne, un relevé ou un recensement peut donner une date sans être l'acte. Sur la fiche de la personne, dans **Sa vie**, cochez **Ce n'est pas l'acte** à côté de la source. La source reste, et l'acte revient dans **À faire**, avec la mention « source trouvée, acte à chercher ». Si la source est finalement l'acte, décochez la case.
 
-La fenêtre de la citation a la même case, pour chaque sorte d'acte où elle est citée : un acte de mariage qui donne aussi une naissance reste l'acte du mariage.
+La case ne vaut que pour cet évènement : un acte de mariage qui donne aussi la naissance des époux et le décès de leurs parents reste l'acte du mariage. La fenêtre de la citation a les mêmes cases. Quand la citation concerne plusieurs évènements du même type, il y a une case par évènement, avec la personne et la date : « Ce n'est pas l'acte de décès de Georges Garnier (avant 1850) ».
+
+Un [assistant IA](assistant-ia.md) relié à votre arbre peut aussi le dire.
 
 L'arbre en ligne de quelqu'un d'autre (« Arbre de… ») n'est jamais compté comme l'acte : la case est cochée d'avance, et vous pouvez la décocher.
 

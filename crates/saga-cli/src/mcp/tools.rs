@@ -4,6 +4,7 @@ use std::collections::{HashSet, VecDeque};
 use std::path::Path;
 
 use saga_calc::ReadDb;
+use saga_calc::records::{Expected, Level, Reached, act_of, event_attributes, is_record};
 use saga_calc::remotemedia::is_remote;
 use saga_calc::utils_db::{
     FallbackEvent, family_name, get_birth_or_fallback, get_death_or_fallback,
@@ -127,14 +128,14 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[2],
             "Read a person",
-            "All the tree knows of a person: names, events with their citations, parents, siblings, partners, children, media, citations, notes and attributes.",
+            "All the tree knows of a person: names, events with their citations and whether their record is found, parents, siblings, partners, children, media, citations, notes and attributes.",
             json!({"id": id("The ID of the person, such as I0044")}),
             &["id"],
         ),
         tool(
             NAMES[3],
             "List ancestors or descendants",
-            "The ancestors or descendants of a person, generation by generation, with their birth and death and how many citations support each: 0 is an event without a source, null an event the tree does not have.",
+            "The ancestors or descendants of a person, generation by generation, with their birth and death and how many citations support each: 0 is an event without a source, null an event the tree does not have. “record” says whether its own record is among them: found, only_mentioned (other sources tell it, its record is still to be found) or no_source.",
             json!({
                 "id": id("The ID of the person, such as I0044"),
                 "direction": {"type": "string", "enum": ["ancestors", "descendants"]},
@@ -145,14 +146,14 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[4],
             "Read a family",
-            "A family: the partners, their children, its events with their citations, its media, citations and notes.",
+            "A family: the partners, their children, its events with their citations and whether their record is found, its media, citations and notes.",
             json!({"id": id("The ID of the family, such as F0017")}),
             &["id"],
         ),
         tool(
             NAMES[5],
             "Read an event",
-            "An event: its type, date, place, participants with their roles, citations, media and notes.",
+            "An event: its type, date, place, participants with their roles, citations, media and notes. For a birth, a baptism, a marriage, a death or a burial, “record” says whether its own record is found, only_mentioned (the citations only mention it) or no_source, and each citation says it with is_the_record; without “record”, private records you do not see change the answer.",
             json!({"id": id("The ID of the event, such as E0012")}),
             &["id"],
         ),
@@ -169,7 +170,7 @@ pub(super) fn list() -> Vec<Value> {
         tool(
             NAMES[7],
             "Read a citation",
-            "A citation: its source, page, record number, date, confidence, media with the frames of the record on each, the web links that open its record, notes, and the events and people it supports.",
+            "A citation: its source, page, record number, date, confidence, media with the frames of the record on each, the web links that open its record, notes, and the events and people it supports: is_the_record false is an event it only mentions.",
             json!({"id": id("The ID of the citation, such as C0012")}),
             &["id"],
         ),
@@ -332,11 +333,11 @@ fn full_name(name: &Name) -> String {
         .unwrap_or_default()
 }
 
-fn attributes<A: AttributeRoot>(list: &[A]) -> Value
+fn attributes<'a, A: AttributeRoot + 'a>(list: impl IntoIterator<Item = &'a A>) -> Value
 where
     A::Type: std::fmt::Display,
 {
-    list.iter()
+    list.into_iter()
         .map(|a| json!({"type": a.get_type().to_string(), "value": a.get_value()}))
         .collect()
 }
@@ -462,6 +463,52 @@ impl Tree<'_> {
         ]))
     }
 
+    /// Whether the record of an event is found; `None` for an event whose record Saga does not look for, and when what the assistant does not see changes the answer: it would be told something false, or that there is something hidden.
+    fn found(&self, event: &Event) -> Option<&'static str> {
+        let act = act_of(&event.r#type)?;
+        let told = |db: &dyn ReadDb, event: Event| {
+            let events = vec![event];
+            let family = None;
+            let found = Expected {
+                act,
+                family,
+                events,
+            };
+            match found.reached(db, Level::Sourced) {
+                Reached { level: Some(_), .. } => "found",
+                Reached { other: true, .. } => "only_mentioned",
+                Reached { .. } => "no_source",
+            }
+        };
+        let whole = self.whole.get_event_from_handle(event.handle.as_ref()?);
+        let seen = told(self.db, event.clone());
+        (told(self.whole, whole.ok()?) == seen).then_some(seen)
+    }
+
+    /// Whether a citation is the record of an event, or only mentions it; `None` for a citation the event does not have itself, and, as for [`Self::found`], when a private mark changes the answer.
+    fn is_the_record(&self, event: &Event, citation: &str) -> Option<bool> {
+        let act = act_of(&event.r#type)?;
+        let told = |db: &dyn ReadDb| {
+            let event = db.get_event_from_handle(event.handle.as_ref()?).ok()?;
+            let has = event.citation_list.iter().any(|h| h == citation);
+            let citation = db.get_citation_from_handle(citation).ok()?;
+            has.then(|| is_record(db, &event, &citation, act))
+        };
+        told(self.db).filter(|_| told(self.db) == told(self.whole))
+    }
+
+    /// The citations of an event, in short, each saying whether it is its record.
+    fn cited_by(&self, event: &Event) -> Answer {
+        let cited = |handle: &Handle| {
+            let mut one = self.cited(handle)?;
+            if let Some(is) = self.is_the_record(event, handle) {
+                one["is_the_record"] = json!(is);
+            }
+            Ok(one)
+        };
+        event.citation_list.iter().map(cited).collect()
+    }
+
     fn event_of(&self, event: &Event) -> Answer {
         Ok(object([
             ("id", json!(id_of(event.saga_id.as_ref()))),
@@ -469,10 +516,11 @@ impl Tree<'_> {
             ("date", json!(get_date(event))),
             ("place", json!(place_of(self.db, event))),
             ("description", json!(event.description)),
-            ("citations", self.cited_all(&event.citation_list)?),
+            ("record", json!(self.found(event))),
+            ("citations", self.cited_by(event)?),
             ("media", self.media_of(&event.media_list)?),
             ("notes", self.notes(&event.note_list)?),
-            ("attributes", attributes(&event.attribute_list)),
+            ("attributes", attributes(event_attributes(event))),
         ]))
     }
 
@@ -568,15 +616,19 @@ impl Tree<'_> {
         Refusal(message)
     }
 
-    /// A birth or a death, with the number of its citations; null when there is none.
+    /// A birth or a death, with the number of its citations and whether its record is among them; null when there is none.
     fn vital(&self, found: Option<FallbackEvent>) -> Value {
         found.map_or(Value::Null, |found| {
-            json!({
+            let mut vital = json!({
                 "type": found.event.r#type.to_string(),
                 "date": get_date(&found.event),
                 "place": place_of(self.db, &found.event),
                 "citations": found.event.citation_list.len(),
-            })
+            });
+            if let Some(record) = self.found(&found.event) {
+                vital["record"] = json!(record);
+            }
+            vital
         })
     }
 
@@ -775,6 +827,22 @@ impl Tree<'_> {
             .collect()
     }
 
+    /// What a citation proves, each event saying whether it is its record.
+    fn supported(&self, citation: &str) -> Answer {
+        let found = self.db.find_backlink_handles(citation, None);
+        let one = |(class, handle): &(String, Handle)| {
+            let mut one = self.referrer(class, handle)?;
+            if class == "Event" {
+                let event = self.db.get_event_from_handle(handle)?;
+                if let Some(is) = self.is_the_record(&event, citation) {
+                    one["is_the_record"] = json!(is);
+                }
+            }
+            Ok(one)
+        };
+        found.iter().map(one).collect()
+    }
+
     fn citations(&self, arguments: &Value) -> Answer {
         let only = only(
             arguments,
@@ -839,7 +907,7 @@ impl Tree<'_> {
             ),
             ("date", json!(get_date(&citation))),
             ("confidence", json!(confidence)),
-            ("supports", self.referrers(&handle)?),
+            ("supports", self.supported(&handle)?),
             ("media", frame::images(self, &citation)?),
             (
                 "transcription",

@@ -56,6 +56,10 @@ pub trait EventPage:
         self.blocks_mut().iter_mut().find(|b| *b.key == *key)
     }
     fn choices(&self) -> &Choices;
+    /// The type of the event of a block, as the page shows it now.
+    fn type_of(&self, block: &EventBlock, cx: &App) -> EventType {
+        block.event_type(cx)
+    }
     /// Whether someone cannot be added to the people present: they have the event already.
     fn has_event(&self, person: &Handle) -> bool;
     /// Whether the event can be that of other people too, with the primary role: not a birth, nor an event of a union, which is of both spouses already.
@@ -729,15 +733,19 @@ impl EventBlock {
         self.kind = kind;
     }
 
-    /// The address of the record its images are of, as `saga_usecases::event_form` attaches them: the last new source, else the first one; empty when it has none.
-    pub fn record_link(&self, db: &DbGeneric) -> String {
-        match (self.new_sources.last(), self.citations.first()) {
+    /// The address of the record its images are of, as `saga_usecases::event_form` attaches them to an event of type `kind`: the last new source, else the first one that is the record; empty when it has none.
+    pub fn record_link(&self, db: &DbGeneric, kind: EventType) -> String {
+        let mut event = self.base.clone();
+        event.r#type = kind;
+        event.set_citation_list(self.citations.iter().map(|c| c.handle.clone()).collect());
+        let record = saga_calc::records::first_record(db, &event);
+        match (self.new_sources.last(), record) {
             (Some(new), _) => match &new.source {
                 NewSource::Link { url, .. } => url.clone(),
                 NewSource::Tree { .. } | NewSource::Title(_) => String::new(),
             },
-            (None, Some(row)) => db
-                .get_citation_from_handle(&row.handle)
+            (None, Some(handle)) => db
+                .get_citation_from_handle(&handle)
                 .map(|citation| saga_usecases::record_image::record_link(db, &citation))
                 .unwrap_or_default(),
             (None, None) => String::new(),

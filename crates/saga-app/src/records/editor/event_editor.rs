@@ -5,7 +5,7 @@
 //! The event editor stands for Gramps' `EditEventRef` (gramps/gui/editors/editeventref.py): the event and the reference that ties it to a person or a family, with its role, and, as in the mockup, one citation of a source.
 
 use gpui::prelude::*;
-use gpui::{Context, Entity, EventEmitter, Role, Window, div, px, rgb};
+use gpui::{App, Context, Entity, EventEmitter, Role, Window, div, px, rgb};
 use gpui_component::input::{Input, InputState};
 use saga_db::generic::DbGeneric;
 use saga_model::SagaType;
@@ -89,6 +89,13 @@ impl EventPage for EventEditor {
     }
     fn choices(&self) -> &Choices {
         &self.choices
+    }
+    fn type_of(&self, _block: &EventBlock, cx: &App) -> EventType {
+        if self.custom {
+            EventType::from_string(&value(&self.custom_type, cx))
+        } else {
+            self.event_type.clone()
+        }
     }
     fn has_event(&self, person: &Handle) -> bool {
         matches!(&self.target, EventTarget::Person(owner) if owner == person)
@@ -279,11 +286,7 @@ impl EventEditor {
     /// The event as the editor shows it.
     pub fn event(&self, cx: &gpui::App) -> Event {
         let mut event = self.base.clone();
-        if self.custom {
-            event.set_type(EventType::from_string(&value(&self.custom_type, cx)));
-        } else {
-            event.set_type(self.event_type.clone());
-        }
+        event.set_type(self.type_of(&self.blocks[0], cx));
         event.set_date_object(self.date.read(cx).date(cx));
         event.set_place_handle(
             self.place

@@ -659,3 +659,49 @@ fn made_from(name: &str, around: &[(&str, bool)]) -> Vec<(String, bool)> {
         .map(|p| (p.name.value, p.private))
         .collect()
 }
+
+/// What their events only mention is not their record in the user's tree either.
+#[test]
+fn a_mention_of_theirs_stays_a_mention() {
+    use saga_calc::records::{act_of, is_record};
+    let dir = TempDir::new("compare-mention");
+    let mut db = tree(&dir);
+    let mut theirs = theirs(&dir);
+    let events: Vec<Event> = theirs.db.iter_objects().map(Result::unwrap).collect();
+    theirs
+        .db
+        .with_txn("mark", |db, trans| -> Result<(), saga_db::DbError> {
+            let mut source = Source::new();
+            source.title = "Shared register".to_owned();
+            let mut citation = Citation::new();
+            citation.source_handle = Some(db.add(&mut source, trans, true)?);
+            db.add(&mut citation, trans, true)?;
+            for mut event in events {
+                event.citation_list = citation.handle.iter().cloned().collect();
+                saga_usecases::records::mark_record(db, &mut event, &citation, false);
+                db.commit(&mut event, trans, None);
+            }
+            Ok(())
+        })
+        .unwrap();
+    let found = theirs.compare(&db, &Answers::default());
+    let news: Vec<&str> = names(&found.absent);
+    let choice = choice(&found, &news);
+    add(&mut db, &theirs, &found, &choice, "Paul")
+        .unwrap()
+        .unwrap();
+    let mut mentions = 0;
+    for event in db.iter_objects::<Event>().map(Result::unwrap) {
+        for citation in &event.citation_list {
+            let citation: Citation = db.get_from_handle(citation).unwrap();
+            let source: Source = db
+                .get_from_handle(citation.source_handle.as_ref().unwrap())
+                .unwrap();
+            if let Some(act) = act_of(&event.r#type).filter(|_| source.title == "Shared register") {
+                assert!(!is_record(&db, &event, &citation, act));
+                mentions += 1;
+            }
+        }
+    }
+    assert!(mentions > 0);
+}

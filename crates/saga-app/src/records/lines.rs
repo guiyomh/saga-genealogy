@@ -1,7 +1,7 @@
 //! What the pages say of an event, a citation or a media object, one line each, without GPUI.
 
 use saga_calc::ReadDb;
-use saga_calc::records::{Act, act_of, is_record};
+use saga_calc::records::{act_of, is_record};
 use saga_model::baseobj::Handle;
 use saga_model::datebase::{DateBase, get_date};
 use saga_model::event::Event;
@@ -17,8 +17,8 @@ use crate::person::card::{PersonCard, card};
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct CitationLine {
     pub handle: Handle,
-    /// The record its event is about, and whether it is that one (`saga_calc::records::is_record`); `None` for what is no birth, marriage or death.
-    pub record: Option<(Act, bool)>,
+    /// Whether it is the record of its event (`saga_calc::records::is_record`); `None` for what is no birth, marriage or death.
+    pub record: Option<bool>,
     pub text: String,
     pub confidence: i64,
     /// The web links of its notes (their `LINK` tags), which open the record (a Saga addition, for the links "Normalise sources from web links" puts there).
@@ -89,7 +89,7 @@ fn event_citations(db: &dyn ReadDb, event: &Event) -> Vec<CitationLine> {
     if let Some(act) = act_of(event.get_type()) {
         for line in &mut lines {
             if let Ok(citation) = db.get_citation_from_handle(&line.handle) {
-                line.record = Some((act, is_record(db, &citation, act)));
+                line.record = Some(is_record(db, event, &citation, act));
             }
         }
     }

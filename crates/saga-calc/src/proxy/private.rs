@@ -453,6 +453,10 @@ pub fn sanitize_event(db: &dyn ReadDb, event: &Event) -> Event {
     copy_notes(db, &event.note_list, &mut new_event);
     copy_media_ref_list(db, &event.media_list, &mut new_event);
     copy_attributes(db, &event.attribute_list, &mut new_event);
+    // A mark about a private citation would tell that there is one.
+    new_event
+        .attribute_list
+        .retain(|a| !crate::records::is_record_mark(a) || !a.citation_list.is_empty());
     if !event.place.is_empty() && shows_place(db, &event.place) {
         new_event.place = event.place.clone();
     }
