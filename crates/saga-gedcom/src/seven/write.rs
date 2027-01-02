@@ -15,12 +15,12 @@ use crate::tr;
 /// Where Saga's own words are explained.
 const WORDS_OF_SAGA: &str = "https://github.com/guiyomh/saga-genealogy/blob/main/docs/gedcom.md#";
 
-/// The file in 7.0, from the one in 5.5.1. `None` for a text that is not GEDCOM, which the writer does not make.
-pub(crate) fn write(text: &str, size_of: SizeOf<'_>) -> Option<String> {
+/// The file in 7.0, from the one in 5.5.1.
+pub(crate) fn write(text: &str, size_of: SizeOf<'_>) -> String {
     let records = tree(text, |value| match pointed(value) {
         Some(to) => (to.to_owned(), true),
         None => (value.replace("@@", "@"), false),
-    })?;
+    });
     let numbers = numbers(&records);
     let mut writer = Writer {
         size_of,
@@ -39,7 +39,7 @@ pub(crate) fn write(text: &str, size_of: SizeOf<'_>) -> Option<String> {
     for record in &records {
         line(&mut out, 0, record);
     }
-    Some(out)
+    out
 }
 
 /// The path of the file of each image, by the number that the image takes.

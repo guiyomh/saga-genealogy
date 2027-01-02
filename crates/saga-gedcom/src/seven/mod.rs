@@ -73,8 +73,11 @@ impl Node {
     }
 }
 
-/// The lines of a text as a tree: those of level 0, with the others below. `value_of` gives the text or the number that a value is, and whether it is a pointer.
-fn tree(text: &str, value_of: impl Fn(&str) -> (String, bool)) -> Option<Vec<Node>> {
+/// The level of the deepest line that is read: nothing of the standard goes near it, and a damaged file must not go through the stack.
+const DEEPEST: usize = 99;
+
+/// The lines of a text as a tree: those of level 0, with the others below. A line that is not GEDCOM, or whose level does not follow that of the line before, is a node without a word, where it is: its text is the whole line. `value_of` gives the text or the number that a value is, and whether it is a pointer.
+fn tree(text: &str, value_of: impl Fn(&str) -> (String, bool)) -> Vec<Node> {
     let mut path: Vec<Node> = Vec::new();
     let mut records = Vec::new();
     let close = |path: &mut Vec<Node>, records: &mut Vec<Node>| {
@@ -87,11 +90,27 @@ fn tree(text: &str, value_of: impl Fn(&str) -> (String, bool)) -> Option<Vec<Nod
     };
     for (at, line) in text.lines().enumerate() {
         let line = line.trim_start();
+        let lose = |path: &mut Vec<Node>, records: &mut Vec<Node>| {
+            let node = Node {
+                line: at + 1,
+                ..Node::new("", line)
+            };
+            match path.last_mut() {
+                Some(above) => above.below.push(node),
+                None => records.push(node),
+            }
+        };
         if line.trim().is_empty() {
             continue;
         }
-        let (level, rest) = line.split_once(' ')?;
-        let level: usize = level.parse().ok()?;
+        let Some((level, rest)) = line.split_once(' ') else {
+            lose(&mut path, &mut records);
+            continue;
+        };
+        let Some(level) = level.parse().ok().filter(|level: &usize| *level <= DEEPEST) else {
+            lose(&mut path, &mut records);
+            continue;
+        };
         let (xref, rest) = match rest.strip_prefix('@').and_then(|r| r.split_once("@ ")) {
             Some((xref, rest)) => (Some(xref.to_owned()), rest),
             None => (None, rest),
@@ -100,7 +119,11 @@ fn tree(text: &str, value_of: impl Fn(&str) -> (String, bool)) -> Option<Vec<Nod
         let text = value;
         let (value, is_pointer) = value_of(text);
         if tag == "CONT" || tag == "CONC" {
-            let above = path.get_mut(level.checked_sub(1)?)?;
+            let above = level.checked_sub(1).and_then(|above| path.get_mut(above));
+            let Some(above) = above else {
+                lose(&mut path, &mut records);
+                continue;
+            };
             if tag == "CONT" {
                 above.value.push('\n');
             }
@@ -109,11 +132,12 @@ fn tree(text: &str, value_of: impl Fn(&str) -> (String, bool)) -> Option<Vec<Nod
             above.value.push_str(more);
             continue;
         }
+        if path.len() < level {
+            lose(&mut path, &mut records);
+            continue;
+        }
         while path.len() > level {
             close(&mut path, &mut records);
-        }
-        if path.len() != level {
-            return None;
         }
         path.push(Node {
             line: at + 1,
@@ -127,7 +151,7 @@ fn tree(text: &str, value_of: impl Fn(&str) -> (String, bool)) -> Option<Vec<Nod
     while !path.is_empty() {
         close(&mut path, &mut records);
     }
-    Some(records)
+    records
 }
 
 /// The number that a pointer gives, "@I1@".
@@ -149,7 +173,7 @@ mod tests {
     fn there_and_back(lines: &str) -> (String, String) {
         let size_of: SizeOf<'_> = &|path| (path == "/a b.jpg").then_some((1000, 333));
         let text = format!("0 HEAD\n1 GEDC\n2 VERS 5.5.1\n2 FORM LINEAGE-LINKED\n{lines}0 TRLR\n");
-        let seven = write(&text, size_of).unwrap();
+        let seven = write(&text, size_of);
         let after = |text: &str| {
             let (_, lines) = text.split_once("\n0 ").unwrap();
             format!("0 {}", lines.strip_suffix("0 TRLR\n").unwrap())
@@ -196,6 +220,53 @@ mod tests {
         }
     }
 
+    /// The lines of a person in a file in 7.0, for the reader, and the numbers of those that are private.
+    fn read_lines(lines: &str) -> (String, Vec<usize>) {
+        let text = format!("0 HEAD\n1 GEDC\n2 VERS 7.0\n0 @I1@ INDI\n{lines}0 TRLR\n");
+        let read = read(&text, &|_| None).unwrap();
+        let (_, after) = read.text.split_once(" INDI\n").unwrap();
+        let mut private: Vec<usize> = read.private.into_iter().collect();
+        private.sort_unstable();
+        (after.strip_suffix("0 TRLR\n").unwrap().to_owned(), private)
+    }
+
+    #[test]
+    fn what_another_program_says_is_kept() {
+        for (seven, old) in [
+            (
+                "1 NAME Jean Paul /Martin/\n2 GIVN Jean\n2 SURN Martin\n2 GIVN Paul\n2 SURN Dupont\n",
+                "1 NAME Jean Paul /Martin/\n2 GIVN Jean Paul\n2 SURN Martin, Dupont\n",
+            ),
+            (
+                "1 DEAT\n2 AGE 52y\n3 PHRASE in his 53rd year\n2 SOUR @S1@\n3 EVEN MARR\n4 PHRASE a wedding\n4 ROLE WITN\n5 PHRASE the one who signs\n",
+                "1 DEAT\n2 AGE 52y (in his 53rd year)\n2 SOUR @S1@\n3 EVEN MARR (a wedding)\n4 ROLE WITN (the one who signs)\n",
+            ),
+            (
+                "1 ALIA @I2@\n2 PHRASE the same man\n",
+                "1 ALIA @I2@\n2 _KEPT PHRASE the same man\n",
+            ),
+            // A line that is not GEDCOM, or too deep, is left where it is, and the others are read.
+            (
+                "garbage\n1 NOTE a\n4 X b\n1 SNOTE @N1@\n",
+                "garbage\n1 NOTE a\n4 X b\n1 NOTE @N1@\n",
+            ),
+        ] {
+            assert_eq!(read_lines(seven), (old.to_owned(), vec![]));
+        }
+        let secret = "1 BIRT\n2 RESN CONFIDENTIAL\n2 DATE 1850\n3 PHRASE at the convent\n1 SEX F\n";
+        assert_eq!(read_lines(secret).1, [5, 6, 7, 8]);
+    }
+
+    #[test]
+    fn a_damaged_file_does_not_go_through_the_stack() {
+        let deep: String = (1..50_000).map(|level| format!("{level} X\n")).collect();
+        assert!(read_lines(&deep).0.ends_with("49999 X\n"));
+        // A lonely carriage return ends a line too.
+        let text = "0 HEAD\r1 GEDC\r2 VERS 7.0\r0 @N1@ SNOTE a\r1 CONT b\r0 TRLR\r";
+        let read = read(text, &|_| None).unwrap();
+        assert!(read.text.contains("0 @N1@ NOTE a\n1 CONT b\n"));
+    }
+
     #[test]
     fn a_file_that_is_not_in_seven_is_left() {
         let size_of: SizeOf<'_> = &|_| None;
@@ -203,7 +274,6 @@ mod tests {
             "",
             "0 HEAD\n1 GEDC\n2 VERS 5.5.1\n0 TRLR\n",
             "0 HEAD\n1 SOUR Seven\n2 VERS 7.0\n0 TRLR\n",
-            "0 HEAD\n1 GEDC\n2 VERS 7.0\n3 x\n9 LEVEL too deep\n0 TRLR\n",
         ] {
             assert_eq!(read(text, size_of), None, "{text}");
         }

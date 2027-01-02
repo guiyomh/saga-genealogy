@@ -49,7 +49,7 @@ fn lines_of_seven(data: &[u8], filename: &str) -> Option<crate::seven::Lines> {
         let path = folder.join(path);
         crate::seven::size_of(&saga_model::path::text(&path))
     };
-    let mut lines = crate::seven::read(std::str::from_utf8(data).ok()?, &size_of)?;
+    let mut lines = crate::seven::read(&String::from_utf8_lossy(data), &size_of)?;
     // The mark of a text in UTF-8, which 7.0 always is.
     lines.text.insert(0, '\u{FEFF}');
     Some(lines)
@@ -73,9 +73,10 @@ pub fn import_data_with_user(
             return outcome;
         }
     };
-    let (data, numbers) = match lines_of_seven(&data, filename).filter(|_| options.complete) {
-        Some(lines) => (lines.text.into_bytes(), lines.numbers),
-        None => (data, Vec::new()),
+    let seven = lines_of_seven(&data, filename).filter(|_| options.complete);
+    let (data, lines) = match seven {
+        Some(mut lines) => (std::mem::take(&mut lines.text).into_bytes(), lines),
+        None => (data, crate::seven::Lines::default()),
     };
     let mut stage_one = GedcomStageOne::new();
     if let Err(msg) = stage_one.parse(&data) {
@@ -129,7 +130,8 @@ pub fn import_data_with_user(
     };
     gedparse.witnesses = options.witnesses;
     gedparse.own_tags = options.complete;
-    gedparse.lexer.numbers = numbers;
+    gedparse.lexer.numbers = lines.numbers;
+    gedparse.private_lines = lines.private;
     gedparse.set_user(user);
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();

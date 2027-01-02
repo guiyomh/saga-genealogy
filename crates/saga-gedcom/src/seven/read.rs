@@ -1,6 +1,6 @@
 //! The lines of a GEDCOM 7.0 file, as `libgedcom` reads them: those of 5.5.1, with Saga's own words. What neither has a place for stays as it is, for the reader to keep it in a note and say so in its report.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::words::{FAMILY_FACTS, List, OLD_NUMBERS, PERSON_EVENTS, PERSON_FACTS, is_in};
 use super::{Node, SizeOf, VOID, dates, files, is_own, pointed, tree};
@@ -10,20 +10,22 @@ use super::{Node, SizeOf, VOID, dates, files, is_own, pointed, tree};
 pub(crate) struct Lines {
     pub text: String,
     pub numbers: Vec<usize>,
+    /// Those, in the file, that are about something private.
+    pub private: HashSet<usize>,
 }
 
-/// The lines of a file in 7.0. `None` when its header says another version, or when it is not made of lines of GEDCOM.
+/// The lines of a file in 7.0. `None` when its header says another version, which is for the reader of 5.5.1.
 pub(crate) fn read(text: &str, size_of: SizeOf<'_>) -> Option<Lines> {
     let text = text.trim_start_matches('\u{FEFF}');
-    if !is_seven(text) {
+    let text = text.replace("\r\n", "\n").replace('\r', "\n");
+    if !is_seven(&text) {
         return None;
     }
-    let text = text.replace("\r\n", "\n").replace('\r', "\n");
     let mut records = tree(&text, |value| match pointed(value) {
         Some(to) => (to.to_owned(), true),
         None if value.starts_with("@@") => (value[1..].to_owned(), false),
         None => (value.to_owned(), false),
-    })?;
+    });
     let mut reader = Reader {
         size_of,
         paths: HashMap::new(),
@@ -33,7 +35,7 @@ pub(crate) fn read(text: &str, size_of: SizeOf<'_>) -> Option<Lines> {
     let records = reader.records(records);
     let mut lines = Lines::default();
     for record in &records {
-        lines.add(0, record);
+        lines.add(0, record, false);
     }
     Some(lines)
 }
@@ -81,7 +83,14 @@ impl Lines {
         self.numbers.push(number);
     }
 
-    fn add(&mut self, level: usize, node: &Node) {
+    fn add(&mut self, level: usize, node: &Node, is_above_private: bool) {
+        let is_private = is_above_private || is_private(node);
+        if is_private {
+            self.private.insert(node.line);
+        }
+        if node.tag.is_empty() {
+            return self.push(node.line, &node.value);
+        }
         let tag = match &node.xref {
             Some(xref) => format!("@{xref}@ {}", node.tag),
             None => node.tag.clone(),
@@ -118,9 +127,18 @@ impl Lines {
             }
         }
         for below in &node.below {
-            self.add(level + 1, below);
+            self.add(level + 1, below, is_private);
         }
     }
+}
+
+/// Whether the file says that this is private, as `libgedcom/privacy.rs` reads it.
+fn is_private(node: &Node) -> bool {
+    node.below.iter().any(|below| match below.tag.as_str() {
+        "RESN" => below.value.contains("confidential") || below.value.contains("privacy"),
+        "_PRIV" => below.value == "Y",
+        _ => false,
+    })
 }
 
 struct Reader<'a> {
@@ -218,6 +236,9 @@ impl Reader<'_> {
             if ["TYPE", "NAME"].contains(&below.tag.as_str()) && below.find("_NONE").is_some() {
                 continue;
             }
+            if below.tag == "PHRASE" && ["HUSB", "WIFE", "ALIA"].contains(&tag.as_str()) {
+                keep(&mut below);
+            }
             let others = self.value(&mut below, &tag);
             self.below(&mut below, &tag);
             all.push(below);
@@ -232,10 +253,11 @@ impl Reader<'_> {
     /// The value of a line, by the word above it. The lines that it takes more are to go after it.
     fn value(&self, node: &mut Node, above: &str) -> Vec<Node> {
         if node.is_pointer {
-            return self.link(node);
+            return self.link(node, above);
         }
         match (node.tag.as_str(), above) {
             ("NOTE", _) => return translations(node),
+            ("NAME", "INDI") => join_parts(node),
             ("RESN", _) => node.value = node.value.to_lowercase(),
             ("ROLE", "ASSO") => {
                 "RELA".clone_into(&mut node.tag);
@@ -254,15 +276,11 @@ impl Reader<'_> {
                     }];
                 }
             }
-            ("EVEN", "SOUR" | "_SOUR") | ("ROLE", "EVEN") => {
-                if let Some(text) = node.take("PHRASE") {
-                    node.value = text.value;
-                }
-            }
+            ("EVEN", "SOUR" | "_SOUR") => phrased(node, "EVEN"),
+            ("ROLE", "EVEN") => phrased(node, "OTHER"),
             ("AGE", _) => {
-                if let Some(text) = node.take("PHRASE") {
-                    node.value = text.value;
-                }
+                let years = node.find("PHRASE").map(|text| format!("{}y", text.value));
+                phrased(node, &years.unwrap_or_default());
             }
             ("STAT", "BAPL" | "CONL" | "ENDL" | "SLGC" | "SLGS") => {
                 let other = match node.value.as_str() {
@@ -279,13 +297,16 @@ impl Reader<'_> {
         Vec::new()
     }
 
-    fn link(&self, node: &mut Node) -> Vec<Node> {
+    fn link(&self, node: &mut Node, above: &str) -> Vec<Node> {
         if node.value == VOID {
             keep(node);
             return Vec::new();
         }
         if let Some(old) = self.numbers.get(&node.value) {
             node.value.clone_from(old);
+        }
+        if node.tag == "REPO" && above == "SOUR" {
+            return call_numbers(node);
         }
         if node.tag != "SNOTE" {
             return Vec::new();
@@ -356,16 +377,77 @@ fn said(node: &mut Node, list: List) {
     }
 }
 
+/// Saga has one number in a link to an archive: the others take a link each.
+fn call_numbers(link: &mut Node) -> Vec<Node> {
+    let mut is_first = true;
+    let mut others = Vec::new();
+    for below in std::mem::take(&mut link.below) {
+        if below.tag != "CALN" || std::mem::replace(&mut is_first, false) {
+            link.below.push(below);
+        } else {
+            let other = Node {
+                line: below.line,
+                ..Node::pointer("REPO", &link.value)
+            };
+            others.push(other.with(below));
+        }
+    }
+    others
+}
+
+/// A value with the text beside it, where Saga has one text for both. The text alone when the value is `nothing`, which is there for the standard only.
+fn phrased(node: &mut Node, nothing: &str) {
+    if let Some(text) = node.take("PHRASE") {
+        node.value = if node.value.is_empty() || node.value == nothing {
+            text.value
+        } else {
+            format!("{} ({})", node.value, text.value)
+        };
+    }
+}
+
+/// The parts of a name: 7.0 has a line for each given name, 5.5.1 one for all.
+fn join_parts(name: &mut Node) {
+    for (tag, between) in [
+        ("NPFX", " "),
+        ("GIVN", " "),
+        ("NICK", ", "),
+        ("SPFX", ", "),
+        ("SURN", ", "),
+        ("NSFX", " "),
+    ] {
+        let is_part = |node: &Node| node.tag == tag && node.below.is_empty();
+        let parts = name.below.iter().filter(|node| is_part(node));
+        let parts: Vec<&str> = parts.map(|node| node.value.as_str()).collect();
+        if parts.len() < 2 {
+            continue;
+        }
+        let all = parts.join(between);
+        let mut is_first = true;
+        name.below.retain_mut(|node| {
+            if !is_part(node) {
+                return true;
+            }
+            node.value.clone_from(&all);
+            std::mem::replace(&mut is_first, false)
+        });
+    }
+}
+
 /// The translations of a note, which are notes with this type.
 fn translations(note: &mut Node) -> Vec<Node> {
     let below = std::mem::take(&mut note.below).into_iter();
     let (others, below) = below.partition(|node| node.tag == "TRAN");
     note.below = below;
     let others: Vec<Node> = others;
+    let is_private = is_private(note);
     others
         .into_iter()
         .map(|mut other| {
             "NOTE".clone_into(&mut other.tag);
+            if is_private {
+                other.below.push(Node::new("_PRIV", "Y"));
+            }
             other.with(Node::new("_TYPE", "Translation"))
         })
         .collect()

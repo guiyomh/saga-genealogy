@@ -358,7 +358,7 @@ fn a_file_in_seven_of_another_program_is_read() {
     let (db, report) = read(&dir, SEVEN);
     let facts = facts(&db);
     for fact in [
-        "Citation p. 12: attribute_list (type=(value=0, string=EVEN), value=Birth registration)",
+        "Citation p. 12: attribute_list (type=(value=0, string=EVEN), value=BIRT (Birth registration))",
         "Event 12  : private true",
         "Family : attribute_list (type=(value=0, string=Goats), value=12)",
         "Family : child_ref_list (ref=<Person Jean>, frel=(value=7, string=raised by), mrel=(value=7, string=raised by))",
@@ -416,6 +416,30 @@ fn a_file_in_seven_of_another_program_is_read() {
             "66: 1 LANG fr",
         ]
     );
+}
+
+#[test]
+fn what_is_private_in_seven_goes_to_a_private_note() {
+    let dir = TempDir::new("gedcom-private-seven");
+    let head = "0 HEAD\n1 GEDC\n2 VERS 7.0\n";
+    let birth = |resn: &str| {
+        format!(
+            "{head}0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n{resn}2 DATE 1850\n3 PHRASE born in secret\n0 @I2@ INDI\n1 NO MARR\n0 @N1@ SNOTE a\n1 _PRIV Y\n1 TRAN translated\n0 TRLR\n"
+        )
+    };
+    for (resn, is_private) in [("2 RESN CONFIDENTIAL\n", true), ("", false)] {
+        let (db, _) = read(&dir, &birth(resn));
+        let of = |text: &str| {
+            let mut notes = notes(&db).into_iter();
+            notes.find(|(_, note, _)| note.contains(text)).unwrap().2
+        };
+        assert_eq!(of("born in secret"), is_private);
+        // The next record has its own note.
+        assert!(!of("NO MARR"));
+        assert!(of("translated"));
+        let text = written_in(GedcomVersion::V70, &dir, &db, false);
+        assert_eq!(text.contains("born in secret"), !is_private);
+    }
 }
 
 /// The facts of the list without their value: "Person Jean: tag_list".

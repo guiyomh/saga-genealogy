@@ -38,7 +38,8 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 - Une famille que les personnes nomment et que le fichier ne décrit pas est perdue ; le rapport ne le dit que pour les parents.
 
 - Un cadre d'un fichier 7.0 est compté en pixels : sans le fichier de l'image, Saga ne peut pas le placer, et le garde dans une note.
-- Un fichier qui annonce la 7.0 et dont les niveaux des lignes ne se suivent pas est lu comme un 5.5.1, et le rapport dit « version non prise en charge ».
+- Dans un fichier 7.0, ce que Saga ne sait pas ranger d'un événement ou d'une personne privés va dans une note privée. Dans un fichier 5.5.1, cette note est publique, comme aujourd'hui.
+- Un âge ou un rôle d'un fichier 7.0 qui a aussi une précision en texte libre garde les deux : « 52y (dans sa 53e année) ». Plusieurs prénoms ou noms, chacun sur sa ligne, sont réunis.
 
 ## Critères de réussite
 

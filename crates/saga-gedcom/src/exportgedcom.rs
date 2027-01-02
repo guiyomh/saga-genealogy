@@ -1277,12 +1277,12 @@ pub fn export_data_with_user(
     writer.complete = options.complete || is_seven;
     writer.cuts_pages = !is_seven;
     let text = writer.write_gedcom_file(filename);
-    let text = text.map_err(|error| error.to_string()).and_then(|text| {
-        if !is_seven {
-            return Ok(text);
+    let text = text.map(|text| {
+        if is_seven {
+            crate::seven::write(&text, &crate::seven::size_of)
+        } else {
+            text
         }
-        let seven = crate::seven::write(&text, &crate::seven::size_of);
-        seven.ok_or_else(|| "GEDCOM 7.0: lines that do not follow each other".to_owned())
     });
     match text {
         Ok(text) => match std::fs::write(filename, text) {
