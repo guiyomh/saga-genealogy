@@ -662,6 +662,15 @@ fn test_the_registers_of_seine_maritime_are_searched() {
     );
     // The user reads the words really sent.
     assert_eq!(birth.kinds, ["Registre d'état civil", "Naissances"]);
+    // The site finds "Tréport", not "Le Tréport".
+    for (place, sent) in [
+        ("Le Tréport", "Tréport"),
+        ("Les Grandes-Ventes", "Grandes-Ventes"),
+        ("Lestanville", "Lestanville"),
+    ] {
+        let url = birth_at("76", place);
+        assert!(url.contains(&format!("&RECH_commune={sent}&")), "{url}");
+    }
     // One year is asked for exactly, several as a range, as in the searches of the user.
     for (from, to, years) in [
         ("1755", "1755", "RECH_unitdate_exacte=1755"),

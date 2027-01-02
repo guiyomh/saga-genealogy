@@ -208,6 +208,7 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "given_first" => Some(Key::Field(Field::FirstGiven)),
         "place" => Some(Key::Field(Field::Place)),
         "place_article_last" => Some(Key::Place(Spelling::ArticleLast)),
+        "place_without_article" => Some(Key::Place(Spelling::WithoutArticle)),
         "place_accented_capitals" => Some(Key::Place(Spelling::AccentedCapitals)),
         "place_capitals" => Some(Key::Place(Spelling::Capitals)),
         "place_capitals_article_last" => Some(Key::Place(Spelling::CapitalsArticleLast)),
