@@ -1187,13 +1187,16 @@ mod tests {
     use super::*;
 
     fn louise(surname: &str, format: i64) -> Name {
-        let mut name = Name::default();
-        name.first_name = "Louise".to_owned();
-        let mut family = Surname::default();
-        family.surname = surname.to_owned();
-        name.surname_list = vec![family];
-        name.display_as = format;
-        name
+        let family = Surname {
+            surname: surname.to_owned(),
+            ..Default::default()
+        };
+        Name {
+            first_name: "Louise".to_owned(),
+            surname_list: vec![family],
+            display_as: format,
+            ..Default::default()
+        }
     }
 
     /// A format with the given name alone hides neither the surname nor that two names differ.
