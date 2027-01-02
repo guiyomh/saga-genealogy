@@ -42,10 +42,20 @@ const RELATIVES: [&str; 7] = [
     "great_grandfather",
 ];
 
-/// The date an example writes: in English, or none for "undated".
+/// The date an example writes: in English, or none for "undated". "12 March, no year" is a day whose year is not known, which another program may write as such.
 fn written(text: &str) -> Date {
     if text == "undated" {
         return Date::new();
+    }
+    if let Some(day) = text.strip_suffix(", no year") {
+        let mut date = written(&format!("{day} 2000"));
+        if date.is_compound() {
+            let (_, month, day) = date.get_stop_ymd();
+            date.set2_yr_mon_day(0, month, day).unwrap();
+        } else {
+            date.set_year(0);
+        }
+        return date;
     }
     let date = datehandler::make_parser("en_GB", Arc::new(English)).parse(text);
     // A date misread would leave the person without a clue, so presumed living, and the example could pass for a wrong reason.

@@ -96,7 +96,7 @@ impl Clue {
     }
 }
 
-/// `get_person_bd`: what the tree records of the life of a person. The dates are valid.
+/// `get_person_bd`: what the tree records of the life of a person. The dates are valid, and their year is known.
 #[derive(Debug, Default)]
 struct Recorded {
     birth: Option<Clue>,
@@ -331,7 +331,7 @@ impl<'a> ProbablyAlive<'a> {
         {
             let date = self.event_of(death_ref)?.date;
             is_dead = true;
-            if date.is_valid() {
+            if is_dated(&date) {
                 return Ok((Some(Clue::new(date, "date")), is_dead));
             }
         }
@@ -340,7 +340,7 @@ impl<'a> ProbablyAlive<'a> {
             if event.r#type.is_death_fallback() {
                 is_dead = true;
                 let mut date = event.date;
-                if date.is_valid() {
+                if is_dated(&date) {
                     if date.get_modifier() == Modifier::None {
                         date.set_modifier(Modifier::Before);
                     }
@@ -357,13 +357,13 @@ impl<'a> ProbablyAlive<'a> {
             && birth_ref.get_role().is_primary()
         {
             let date = self.event_of(birth_ref)?.date;
-            if date.is_valid() {
+            if is_dated(&date) {
                 return Ok(Some(Clue::new(date, "date")));
             }
         }
         for event in self.own_events(person) {
             let event = event?;
-            if event.r#type.is_birth_fallback() && event.date.is_valid() {
+            if event.r#type.is_birth_fallback() && is_dated(&event.date) {
                 return Ok(Some(Clue::new(event.date, "date fallback")));
             }
         }
@@ -821,6 +821,11 @@ impl<'a> ProbablyAlive<'a> {
             .map(|handle| self.db.get_person_from_handle(handle))
             .transpose()
     }
+}
+
+/// Whether a date tells when someone lived. A day without its year does not, nor does a period when one of its ends has none: it would be of the year 0, and someone living would pass for dead.
+fn is_dated(date: &Date) -> bool {
+    date.is_valid() && date.get_year_valid() && (!date.is_compound() || date.get_stop_year() != 0)
 }
 
 /// What a person of a lineage gives: a clue, or the relatives to visit after them.
