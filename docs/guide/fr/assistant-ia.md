@@ -124,9 +124,11 @@ Quand il vérifie une personne, lit un acte ou cherche quoi faire ensuite, l'ass
 - **Prouvé** : il a lu l'acte de l'évènement sur son image, et rien ne le contredit. Ou deux sources indépendantes sont d'accord.
 - **Probable** : la source est sérieuse, mais ce n'est pas l'acte. Un autre acte le mentionne, ou il n'a vu qu'une transcription ou un relevé.
 - **À vérifier** : pas de source, un arbre en ligne, une lecture douteuse.
-- **Contredit** : deux sources ne disent pas la même chose. Il vous donne les deux.
+- **Contredit** : votre arbre dit autre chose que l'acte, ou deux sources ne disent pas la même chose. Il vous donne les deux.
 
 Une copie et l'acte dont elle vient comptent pour une seule source. Ces niveaux sont dans sa réponse : ils ne sont pas écrits dans votre arbre.
+
+Certains assistants savent aussi chercher sur Internet. Saga leur dit de vous demander avant d'envoyer à un site un nom ou une date de votre arbre.
 
 Vous n'avez rien à installer. Dans Claude Code, à partir de sa version 2.1.331, vous pouvez aussi taper `/saga:check-person` (vérifier une personne), `/saga:read-record` (lire un acte) ou `/saga:find-next-record` (trouver le prochain acte). Il peut vous demander votre accord avant de lire la méthode. Si ces commandes n'apparaissent pas, posez simplement votre question : l'assistant a la même méthode autrement.
 

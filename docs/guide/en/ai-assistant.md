@@ -124,9 +124,11 @@ When it checks a person, reads a record or looks for what to do next, the assist
 - **Proven**: it read the record of the event on its image, and nothing contradicts it. Or two independent sources agree.
 - **Probable**: the source is a good one, but not the record. Another record mentions it, or it has only seen a transcription or an index.
 - **To verify**: no source, an online tree, a doubtful reading.
-- **Contradicted**: two sources disagree. It gives you both.
+- **Contradicted**: your tree says something else than the record, or two sources disagree. It gives you both.
 
 A copy and the record it comes from count as one source. These grades are in its answer: they are not written in your tree.
+
+Some assistants can also search the web. Saga tells them to ask you before they send a name or a date of your tree to a site.
 
 There is nothing to install. In Claude Code, from its version 2.1.331, you can also type `/saga:check-person`, `/saga:read-record` or `/saga:find-next-record`. It may ask for your permission before it reads the method. If these commands do not appear, just ask your question: the assistant has the same method another way.
 

@@ -74,6 +74,8 @@ fn the_instructions_hold_the_rules_of_proof() {
             "contradicted (",
             "are one source",
             "Never link or merge people on a name",
+            "each is proven apart",
+            "Ask before sending names to a web site",
         ] {
             assert!(told.contains(rule), "{rule}: {told}");
         }
@@ -171,7 +173,7 @@ fn an_unknown_method_is_refused_with_the_list() {
     }
 }
 
-/// A method names only tools that Saga has, and holds the four grades.
+/// A method names only tools that Saga has, and holds the four grades and the rules they share.
 #[test]
 fn the_methods_name_tools_that_exist() {
     let list = json!({"jsonrpc": "2.0", "id": 1, "method": "tools/list"});
@@ -197,6 +199,13 @@ fn the_methods_name_tools_that_exist() {
         }
         for grade in ["Proven", "Probable", "To verify", "Contradicted"] {
             assert!(text.contains(&format!("**{grade}**")), "{method}: {grade}");
+        }
+        for rule in [
+            "the tree says otherwise than the event's own record",
+            "to a web site, ask the user",
+            "may be incomplete",
+        ] {
+            assert!(text.contains(rule), "{method}: {rule}");
         }
     }
 }

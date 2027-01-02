@@ -22,4 +22,3 @@ description: Choose the next record to look for in a family tree kept in Saga, f
 - Then two or three others at most, each in a line.
 - In Saga, **Search on other sites…** (in French, **Chercher sur d'autres sites…**), in the menu **•••** of the person's sheet, opens the page of the archives and searches already filled in. The records of the last decades are not online: say when one has to be asked for from the town hall.
 - An index or a list that gives nothing is not proof that the record does not exist: say what was searched, and for which years.
-- Before you send a name or a date of the tree to a web site, ask the user. If a site blocks you, stop, and give the user the address to open.

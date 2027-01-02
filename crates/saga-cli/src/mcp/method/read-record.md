@@ -5,8 +5,8 @@ description: Read the image of an old record kept in a family tree of Saga - tra
 
 # Read a record
 
-1. Find the image with `get_media` or, from a person or an event, with `get_citation`. It may show several records: read only the one asked for, where it is framed.
-2. Ask for the whole image first, then for regions of it, which come larger. Follow the record to its end, on the next page or the next image if it goes on, and read its margin.
+1. Find the image: from a person or an event, read `get_person` or `get_event`, then its citation with `get_citation`, which names its media; from a title, use `list_media`. It may show several records: read only the one asked for, where it is framed.
+2. Ask `get_media` for the whole image first, then for regions of it, which come larger. Follow the record to its end, on the next page or the next image if it goes on, and read its margin.
 3. Read the number, the date and the headings before the names: names are the easiest to misread. Compare a doubtful letter with the same letter elsewhere in the same hand. Knowing the name the family bears makes one see it: read the strokes, and say when the expected name helped you.
 4. Keep apart, each under its own title, what the user needs of:
    - the transcription: the words, the spelling and the order of the record, with its abbreviations as written;

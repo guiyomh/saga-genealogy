@@ -19,7 +19,7 @@ Le serveur les donne à la connexion, en lecture seule comme avec `--write`. L'a
 | **Prouvé** | L'acte de l'événement lui-même est lu sur son image, rien ne le contredit, et il s'agit bien de cette personne. Ou deux sources indépendantes au moins concordent. |
 | **Probable** | Une source sérieuse, mais pas l'acte : une mention dans un autre acte, une transcription ou un relevé dont l'image n'a pas été vue. |
 | **À vérifier** | Pas de source, un arbre en ligne, une lecture douteuse, une hypothèse. |
-| **Contredit** | Deux sources ne disent pas la même chose. Les deux sont données ; l'assistant ne choisit pas en silence. |
+| **Contredit** | L'arbre dit autre chose que l'acte de l'événement, ou deux sources ne disent pas la même chose. Les deux sont données ; l'assistant ne choisit pas en silence. |
 
 - Une copie, un relevé, une mention et l'acte dont ils viennent comptent pour **une seule source**.
 - Le même nom, le même âge ou le même village ne suffisent pas à dire que deux personnes n'en font qu'une, ni à rattacher quelqu'un.
@@ -79,11 +79,9 @@ Maquette : sans changement d'écran.
 
 Les textes sont en anglais, comme les autres consignes du serveur ; l'assistant répond dans la langue de la personne. Ils sont écrits pour Saga, à partir des idées de genealogy-research (Stas Kulesh, licence MIT), dont la notice va dans `NOTICE`, déjà livré dans les paquets.
 
-Trois fichiers Markdown dans `crates/saga-cli/src/mcp/`, inclus dans le programme, et un module qui les sert : extension `io.modelcontextprotocol/skills` du protocole (`skills/list`, `skills/get`, `resources/read`), annoncée seulement dans `server/discover`, et l'outil `research_method`. L'arbre n'est ni lu ni changé par ce module. Le guide (`assistant-ia.md`, `ai-assistant.md`) et les nouveautés changent en même temps.
+Un fichier Markdown par démarche et un pour les règles communes, dans `crates/saga-cli/src/mcp/method/`, inclus dans le programme, et un module qui les sert, `mcp::method` : extension `io.modelcontextprotocol/skills` du protocole (`skills/list`, `skills/get`, et les textes par `resources/list` et `resources/read`), annoncée seulement dans `server/discover`, et l'outil `research_method`. L'arbre n'est ni lu ni changé par ce module. Le guide (`assistant-ia.md`, `ai-assistant.md`) et les nouveautés changent en même temps.
 
 Limites vérifiées le 2027-01-02 : [Claude Code](https://code.claude.com/docs/en/mcp) lit ces skills depuis la version 2.1.331, mais pas avec `claude -p` ni pour les serveurs réglés dans l'application Claude, et coupe les consignes à 4 096 caractères (2 048 avant la version 2.1.296) ; [Codex](https://learn.chatgpt.com/docs/extend/mcp) demande que les 512 premiers suffisent. L'[extension](https://modelcontextprotocol.io/extensions/skills/overview) est publiée, mais peu d'assistants la lisent encore : d'où l'outil.
-
-Le code part de `main` une fois fusionnées les notes et les autres noms de l'assistant, qui changent les mêmes consignes.
 
 ## Questions ouvertes
 
