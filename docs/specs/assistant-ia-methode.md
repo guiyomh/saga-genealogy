@@ -16,7 +16,7 @@ Le serveur les donne à la connexion, en lecture seule comme avec `--write`. L'a
 
 | Niveau | Quand |
 |---|---|
-| **Prouvé** | L'acte de l'événement lui-même est lu sur son image, rien ne le contredit, et il s'agit bien de cette personne. Ou deux sources indépendantes au moins concordent. |
+| **Prouvé** | L'acte de l'événement lui-même est lu sur son image, ou deux sources indépendantes au moins concordent. Dans les deux cas, il s'agit bien de cette personne et rien ne le contredit. |
 | **Probable** | Une source sérieuse, mais pas l'acte : une mention dans un autre acte, une transcription ou un relevé dont l'image n'a pas été vue. |
 | **À vérifier** | Pas de source, un arbre en ligne, une lecture douteuse, une hypothèse. |
 | **Contredit** | L'arbre dit autre chose que l'acte de l'événement, ou deux sources ne disent pas la même chose. Les deux sont données ; l'assistant ne choisit pas en silence. |
@@ -51,7 +51,7 @@ Maquette : sans changement d'écran.
 - Une version plus ancienne de Claude Code, ou un abonnement où ces skills sont désactivées : l'outil donne la même méthode.
 - Claude Code demande parfois l'accord de la personne avant de charger une skill, et de nouveau quand une version de Saga en change le texte. Un refus n'empêche pas de se servir de l'arbre.
 - Des personnes vivantes ou des fiches privées sont cachées : l'assistant dit que la fiche est peut-être incomplète, et ne conclut pas d'une absence.
-- L'image d'un acte manque ou ne s'ouvre pas : le fait est au mieux probable, et la réponse dit pourquoi.
+- L'image d'un acte manque ou ne s'ouvre pas : le fait est au mieux probable, sauf si deux sources indépendantes concordent, et la réponse dit pourquoi.
 - L'acte reprend une date d'un autre acte (la naissance des époux dans un mariage) : c'est une mention de cette date, pas une seconde preuve indépendante.
 - L'assistant sait aussi chercher sur Internet : il demande avant d'envoyer à un site un nom ou une date de l'arbre, et s'arrête quand un site le bloque.
 - Une démarche inconnue est demandée à l'outil : refusé, avec la liste de celles qui existent.

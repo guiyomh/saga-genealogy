@@ -331,14 +331,28 @@ pub(super) fn id_of(id: Option<&String>) -> &str {
 fn full_name(name: &Name) -> String {
     let displayer = display_name::displayer();
     let shown = displayer.display_name(Some(name)).unwrap_or_default();
-    // The given name is taken out first: “Martin” alone does not show the surname of Martin Martin.
     let given = name.first_name.to_lowercase();
-    let rest = shown.to_lowercase().replacen(&given, "", 1);
-    let mut surnames = name.surname_list.iter();
-    if holds(&shown, &given) && surnames.all(|s| rest.contains(&s.surname.to_lowercase())) {
+    let surnames = name.surname_list.iter().map(|s| s.surname.to_lowercase());
+    let given_first: Vec<_> = std::iter::once(given.clone())
+        .chain(surnames.clone())
+        .collect();
+    let surnames_first: Vec<_> = surnames.chain([given]).collect();
+    // In both orders: “Ann” is also in the surname of “Mann, Ann”.
+    if holds_each(&shown, &given_first) || holds_each(&shown, &surnames_first) {
         return shown;
     }
     displayer.format_str(name, "%f %l %s").unwrap_or(shown)
+}
+
+/// Whether the text has each of these words in lower case, each in a place of its own: “Martin” alone does not show both names of Martin Martin.
+fn holds_each(text: &str, words: &[String]) -> bool {
+    let mut rest = text.to_lowercase();
+    words.iter().all(|word| {
+        let found = rest.contains(word);
+        // A mark stays there, so that what is around does not make a word.
+        rest = rest.replacen(word, "\n", 1);
+        found
+    })
 }
 
 fn attributes<'a, A: AttributeRoot + 'a>(list: impl IntoIterator<Item = &'a A>) -> Value
@@ -1207,5 +1221,10 @@ mod tests {
         assert_eq!(full_name(&louise("Aubry", Name::LNFN)), "Aubry, Louise");
         assert_eq!(full_name(&louise("Louise", Name::FN)), "Louise Louise");
         assert_eq!(full_name(&louise("", Name::FN)), "Louise");
+        assert_eq!(
+            full_name(&louise("Delouise", Name::LNFN)),
+            "Delouise, Louise"
+        );
+        assert_eq!(full_name(&louise("Lou", Name::FN)), "Louise Lou");
     }
 }

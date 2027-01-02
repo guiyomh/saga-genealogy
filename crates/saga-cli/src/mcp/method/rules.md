@@ -3,7 +3,7 @@
 
 Give one to each fact you judge, in the user's language, with its reason.
 
-- **Proven**: the event's own record was read on its image, nothing contradicts it, and it is about this very person. Or at least two independent sources agree.
+- **Proven**: the event's own record was read on its image, or at least two independent sources agree. In both cases it is about this very person, and nothing contradicts it: otherwise the fact is contradicted.
 - **Probable**: a good source, but not the record: another record mentions it, or you have only seen a transcription or an index.
 - **To verify**: no source, an online tree, a doubtful reading, a guess.
 - **Contradicted**: the tree says otherwise than the event's own record, or two sources disagree. Give both, with what could explain it, and say which record would settle it. Do not choose in silence.

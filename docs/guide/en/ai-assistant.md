@@ -121,7 +121,7 @@ A record to find is not ticked **Done**: it leaves the list once it has its sour
 
 When it checks a person, reads a record or looks for what to do next, the assistant follows the method Saga gives it. For each fact it says:
 
-- **Proven**: it read the record of the event on its image, and nothing contradicts it. Or two independent sources agree.
+- **Proven**: it read the record of the event on its image, or two independent sources agree. It is about this very person, and nothing contradicts it.
 - **Probable**: the source is a good one, but not the record. Another record mentions it, or it has only seen a transcription or an index.
 - **To verify**: no source, an online tree, a doubtful reading.
 - **Contradicted**: your tree says something else than the record, or two sources disagree. It gives you both.

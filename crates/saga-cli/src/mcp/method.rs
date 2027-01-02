@@ -4,6 +4,8 @@
 //!
 //! The rules of proof, the careful reading of handwriting and the ways round a dead end come from the ideas of the skill genealogy-research of Stas Kulesh (MIT licence, see `NOTICE`), written anew for Saga's tools.
 
+use std::fmt;
+
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -75,12 +77,24 @@ fn at(params: &Value) -> Option<&'static Method> {
     METHODS.iter().find(|method| method.uri() == uri)
 }
 
-/// What a request for the skills gets: `None` when `name` is not such a request, an error's text when nothing is at the address asked for.
-pub(super) fn answer(name: &str, params: &Value) -> Option<Result<Value, String>> {
+/// No method is at the address asked for.
+#[derive(Debug)]
+pub(super) struct UnknownAddress(Value);
+
+impl fmt::Display for UnknownAddress {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "Nothing at this address: {}", self.0)
+    }
+}
+
+impl std::error::Error for UnknownAddress {}
+
+/// What a request for the skills gets: `None` when `name` is not such a request.
+pub(super) fn answer(name: &str, params: &Value) -> Option<Result<Value, UnknownAddress>> {
     let found = |make: fn(&Method) -> Value| {
         at(params)
             .map(make)
-            .ok_or_else(|| format!("Nothing at this address: {}", params["uri"]))
+            .ok_or_else(|| UnknownAddress(params["uri"].clone()))
     };
     let mut result = match name {
         "skills/list" => Ok(json!({"skills": METHODS.each_ref().map(Method::skill)})),

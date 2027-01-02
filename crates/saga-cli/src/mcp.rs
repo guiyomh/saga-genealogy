@@ -44,7 +44,7 @@ const VERSION_KEY: &str = "io.modelcontextprotocol/protocolVersion";
 const READING: &str = "Read-only access to one genealogical family tree kept in Saga. Nothing can be changed: when asked for a change, say what to change and where in Saga. ";
 const WRITING: &str = "Access to one genealogical family tree kept in Saga. To change it, prepare each change with its tool, show the user what it changes and which record proves it, or that none does, then call save_changes with what they accept. ";
 const METHOD: &str = "Before you check a person, read a record or look for the next one, follow the skill of this server for it, or call research_method. ";
-const PROOF: &str = "Grade what you judge: proven (its own record read on the image, or two independent sources that agree), probable (a mention, a transcription), to verify (no source, an online tree, a doubtful reading), contradicted (give both). \
+const PROOF: &str = "Grade what you judge: proven (its own record read on the image, or two independent sources that agree, and nothing against it), probable (a mention, a transcription), to verify (no source, an online tree, a doubtful reading), contradicted (give both). \
 A copy, an index or a mention and the record it comes from are one source. Never link or merge people on a name, an age or a place alone, nor guess a parent: each is proven apart. Ask before sending names to a web site. ";
 const CHANGES: &str = "A record is the record only of the event it was drawn up for. Attach its citation to the other events it tells too, with is_the_record false: the birth of the spouses or the death of a parent told by a marriage record, a marriage in the margin of a birth. Their own records then stay to be found. \
 Write a note only for what has no place of its own in the tree, and say in it where what it states comes from: a dated fact is an event, the text of a record its transcription, what is left to do a task. Another name cites the record that gives it, when there is one. \
@@ -412,7 +412,7 @@ fn next_call(
             }
             other => match method::answer(other, &params).filter(|_| modern) {
                 Some(Ok(result)) => respond(out, &id, true, result)?,
-                Some(Err(message)) => refuse(out, &id, INVALID_PARAMS, &message, None)?,
+                Some(Err(error)) => refuse(out, &id, INVALID_PARAMS, &error.to_string(), None)?,
                 None => refuse(out, &id, METHOD_NOT_FOUND, "Method not found", None)?,
             },
         }

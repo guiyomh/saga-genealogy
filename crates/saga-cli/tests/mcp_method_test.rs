@@ -69,6 +69,7 @@ fn the_instructions_hold_the_rules_of_proof() {
         assert_eq!(answers[1]["result"]["instructions"], json!(told));
         for rule in [
             "proven (",
+            "and nothing against it",
             "probable (",
             "to verify (",
             "contradicted (",
@@ -191,7 +192,7 @@ fn the_methods_name_tools_that_exist() {
             .split('`')
             .skip(1)
             .step_by(2)
-            .filter(|word| !["list", "line_ends"].contains(word))
+            .filter(|word| !["list", "line_ends", "notes"].contains(word))
             .collect();
         assert!(named.len() > 5, "{method}: {named:?}");
         for name in named {

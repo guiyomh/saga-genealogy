@@ -121,7 +121,7 @@ Un acte à trouver ne se coche pas **Fait** : il quitte la liste quand il a sa s
 
 Quand il vérifie une personne, lit un acte ou cherche quoi faire ensuite, l'assistant suit la méthode que Saga lui donne. Il dit pour chaque fait :
 
-- **Prouvé** : il a lu l'acte de l'évènement sur son image, et rien ne le contredit. Ou deux sources indépendantes sont d'accord.
+- **Prouvé** : il a lu l'acte de l'évènement sur son image, ou deux sources indépendantes sont d'accord. Il s'agit bien de cette personne, et rien ne le contredit.
 - **Probable** : la source est sérieuse, mais ce n'est pas l'acte. Un autre acte le mentionne, ou il n'a vu qu'une transcription ou un relevé.
 - **À vérifier** : pas de source, un arbre en ligne, une lecture douteuse.
 - **Contredit** : votre arbre dit autre chose que l'acte, ou deux sources ne disent pas la même chose. Il vous donne les deux.
