@@ -327,10 +327,18 @@ pub(super) fn id_of(id: Option<&String>) -> &str {
     id.map(String::as_str).unwrap_or_default()
 }
 
+/// A name as the user has names written, with its given name and its surname whatever they chose: a format that leaves one out would hide it in the text of a change they accept.
 fn full_name(name: &Name) -> String {
-    display_name::displayer()
-        .display_name(Some(name))
-        .unwrap_or_default()
+    let displayer = display_name::displayer();
+    let shown = displayer.display_name(Some(name)).unwrap_or_default();
+    // The given name is taken out first: “Martin” alone does not show the surname of Martin Martin.
+    let given = name.first_name.to_lowercase();
+    let rest = shown.to_lowercase().replacen(&given, "", 1);
+    let mut surnames = name.surname_list.iter();
+    if holds(&shown, &given) && surnames.all(|s| rest.contains(&s.surname.to_lowercase())) {
+        return shown;
+    }
+    displayer.format_str(name, "%f %l %s").unwrap_or(shown)
 }
 
 fn attributes<'a, A: AttributeRoot + 'a>(list: impl IntoIterator<Item = &'a A>) -> Value
@@ -1169,5 +1177,32 @@ pub(super) fn region(value: &Value) -> Result<Option<[f64; 4]>, Refusal> {
         Ok(Some(region))
     } else {
         Err(wrong())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use saga_model::surname::Surname;
+
+    use super::*;
+
+    fn louise(surname: &str, format: i64) -> Name {
+        let mut name = Name::default();
+        name.first_name = "Louise".to_owned();
+        let mut family = Surname::default();
+        family.surname = surname.to_owned();
+        name.surname_list = vec![family];
+        name.display_as = format;
+        name
+    }
+
+    /// A format with the given name alone hides neither the surname nor that two names differ.
+    #[test]
+    fn a_name_has_its_surname_whatever_the_format() {
+        assert_eq!(full_name(&louise("Aubry", Name::FN)), "Louise Aubry");
+        assert_eq!(full_name(&louise("Moreau", Name::FN)), "Louise Moreau");
+        assert_eq!(full_name(&louise("Aubry", Name::LNFN)), "Aubry, Louise");
+        assert_eq!(full_name(&louise("Louise", Name::FN)), "Louise Louise");
+        assert_eq!(full_name(&louise("", Name::FN)), "Louise");
     }
 }
