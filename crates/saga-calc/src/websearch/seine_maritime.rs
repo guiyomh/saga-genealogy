@@ -1,6 +1,6 @@
 //! What the search of the archives of the Seine-Maritime asks for in its own way: the kind of register and the kind of record, each as its name and as a code.
 //!
-//! The parameters are those of a search the user made on the site (2027-01-01): `RECH_typo_Libel=Registre d'état civil|`, `RECH_typo_Md5=dff27467…|`, `RECH_act_Libel=Naissances|`, `RECH_act_Md5=8ed95085…|`. A code is the MD5 of the name in capitals without accents: both codes of that search are found again this way.
+//! The parameters are those of searches the user made on the site (2027-01-01 and 2027-01-02): `RECH_typo_Libel=Registre d'état civil|`, `RECH_typo_Md5=dff27467…|`, `RECH_act_Libel=Naissances|`, `RECH_act_Md5=8ed95085…|`. A code is the MD5 of the name in capitals without accents: both codes of that search are found again this way.
 
 use saga_db::file::md5_hex;
 
@@ -46,19 +46,11 @@ impl Part {
         Field::RegisterKind
     }
 
-    /// The name it sends, or the code of; `None` when it is not sent.
-    fn name(self, query: &Query) -> Option<&'static str> {
+    /// The name it sends, in full or as its code; `None` when it is not sent.
+    pub(super) fn name(self, query: &Query) -> Option<&'static str> {
         match self {
             Part::Register | Part::RegisterCode => register(query),
             Part::Record | Part::RecordCode => record(query),
-        }
-    }
-
-    /// The name it sends in full, for the user to read.
-    pub(super) fn words(self, query: &Query) -> Option<&'static str> {
-        match self {
-            Part::Register | Part::Record => self.name(query),
-            Part::RegisterCode | Part::RecordCode => None,
         }
     }
 

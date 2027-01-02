@@ -636,7 +636,7 @@ fn test_the_registers_are_searched_in_the_words_of_each_site() {
     assert!(dordogne.contains("[q][]=1850|1850&"));
 }
 
-/// The archives of the Seine-Maritime ask for the register and the record by name and by code. The user gave the search of the births (2027-01-01).
+/// The archives of the Seine-Maritime ask for the register and the record by name and by code. The user gave a search of births (2027-01-01), and one with years (2027-01-02).
 #[test]
 fn test_the_registers_of_seine_maritime_are_searched() {
     let registers = table().iter().find(|r| r.code == "76").unwrap();
@@ -653,12 +653,18 @@ fn test_the_registers_of_seine_maritime_are_searched() {
     assert_eq!(
         percent_decoded(&birth.url),
         format!(
-            "{page}&RECH_commune=Pommeréval&RECH_typo_Libel=Registre d'état civil|&RECH_typo_Md5=dff274678e8230b73c3f1c92b86f7ad3|&RECH_act_Libel=Naissances|&RECH_act_Md5=8ed9508580fa441ccb3d81fac588c139|&arcfacfull=RECH_S"
+            "{page}&RECH_commune=Pommeréval&RECH_typo_Libel=Registre d'état civil|&RECH_typo_Md5=dff274678e8230b73c3f1c92b86f7ad3|&RECH_act_Libel=Naissances|&RECH_act_Md5=8ed9508580fa441ccb3d81fac588c139|&RECH_unitdate_debut=1850&RECH_unitdate_fin=1850&arcfacfull=RECH_S"
         )
     );
-    assert_eq!(birth.sent, [Field::Place, Field::RegisterKind]);
+    assert_eq!(
+        birth.sent,
+        [Field::Place, Field::From, Field::To, Field::RegisterKind]
+    );
     // The user reads the words really sent.
     assert_eq!(birth.kinds, ["Registre d'état civil", "Naissances"]);
+    // An address of the user may have the codes alone: the names are still read.
+    let mine = registers.at("https://mine.org/?c=%(SeineMaritime.record_code)s");
+    assert_eq!(mine.link(&query(Scope::Marriage)).kinds, ["Mariages"]);
     // The years choose the register; on both sides of 1792, or without years, it may be either.
     let (parish, civil) = ("Registre paroissial|", "Registre d'état civil|");
     for (scope, from, to, register, record) in [

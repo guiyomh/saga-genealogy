@@ -423,7 +423,8 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
                             if !value.is_empty() {
                                 values += 1;
                                 sent.push(part.field());
-                                narrower.extend(part.words(query));
+                                // The name and its code are one thing to read.
+                                narrower.extend(part.name(query).filter(|n| !narrower.contains(n)));
                                 out.push_str(&encoded(&value));
                             }
                         }
