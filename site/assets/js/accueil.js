@@ -18,6 +18,10 @@
     const wedge = event.target.closest("[data-n]");
     if (wedge) show(wedge);
   };
+  // On a phone the wheel is wider than the screen: it slides, from its middle.
+  const frame = wheel.parentElement;
+  frame.classList.add("glisse");
+  frame.scrollLeft = (frame.scrollWidth - frame.clientWidth) / 2;
   // One ancestor at a time is in the order of the Tab key.
   const stop = (wedge) => {
     for (const other of wedges) {
@@ -28,7 +32,7 @@
   wheel.addEventListener("pointerover", follow);
   wheel.addEventListener("click", follow);
   // On the parent: Chromium makes an SVG element that listens to the focus a stop of its own.
-  wheel.parentElement.addEventListener("focusin", (event) => {
+  frame.addEventListener("focusin", (event) => {
     const wedge = event.target.closest("[data-n]");
     if (!wedge) return;
     stop(wedge);
@@ -50,7 +54,10 @@
     const place = wedges.indexOf(wedge);
     const next = { ArrowUp: wedges.find((w) => Number(w.dataset.n) >> 1 === n), ArrowDown: wedges.find((w) => Number(w.dataset.n) === n >> 1), ArrowLeft: wedges[place - 1], ArrowRight: wedges[place + 1] }[event.key];
     event.preventDefault();
-    next?.focus({ preventScroll: true });
+    if (!next) return;
+    next.focus({ preventScroll: true });
+    const [seen, whole] = [next.getBoundingClientRect(), frame.getBoundingClientRect()];
+    frame.scrollLeft += seen.left + seen.width / 2 - whole.left - whole.width / 2;
   });
   wheel.addEventListener("pointerleave", (event) => {
     if (event.pointerType !== "mouse") return;
