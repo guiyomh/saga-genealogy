@@ -6,9 +6,7 @@
   caption.textContent = title;
   const wedges = [...wheel.querySelectorAll("[data-n]")];
 
-  const follow = (event) => {
-    const wedge = event.target.closest("[data-n]");
-    if (!wedge) return;
+  const show = (wedge) => {
     // The child of the ancestor n is the person n / 2, down to 1, at the centre.
     const line = new Set();
     for (let n = Number(wedge.dataset.n); n; n >>= 1) line.add(n);
@@ -16,18 +14,34 @@
     for (const other of wedges) other.classList.toggle("la", line.has(Number(other.dataset.n)));
     caption.textContent = wedge.dataset.qui;
   };
+  const follow = (event) => {
+    const wedge = event.target.closest("[data-n]");
+    if (wedge) show(wedge);
+  };
+  // One ancestor at a time is in the order of the Tab key.
+  const stop = (wedge) => {
+    for (const other of wedges) {
+      other.setAttribute("tabindex", other === wedge ? "0" : "-1");
+      other.setAttribute("aria-selected", other === wedge);
+    }
+  };
   wheel.addEventListener("pointerover", follow);
   wheel.addEventListener("click", follow);
   // On the parent: Chromium makes an SVG element that listens to the focus a stop of its own.
-  wheel.parentElement.addEventListener("focusin", follow);
+  wheel.parentElement.addEventListener("focusin", (event) => {
+    const wedge = event.target.closest("[data-n]");
+    if (!wedge) return;
+    stop(wedge);
+    show(wedge);
+  });
 
-  // With the keyboard, the wheel is one stop: up and down go to the father and the child, left and right to the persons beside.
-  wheel.setAttribute("role", "group");
+  // With the keyboard, the wheel is a list that one chooses from: up and down go to the father and the child, left and right to the persons beside.
+  wheel.setAttribute("role", "listbox");
   for (const wedge of wedges) {
-    wedge.setAttribute("role", "img");
+    wedge.setAttribute("role", "option");
     wedge.setAttribute("aria-label", wedge.dataset.qui);
-    wedge.setAttribute("tabindex", wedge.dataset.n === "1" ? "0" : "-1");
   }
+  stop(wedges[0]);
   wheel.addEventListener("keydown", (event) => {
     const wedge = event.target.closest("[data-n]");
     if (!wedge || !event.key.startsWith("Arrow")) return;
@@ -35,13 +49,12 @@
     const place = wedges.indexOf(wedge);
     const next = { ArrowUp: wedges.find((w) => Number(w.dataset.n) >> 1 === n), ArrowDown: wedges.find((w) => Number(w.dataset.n) === n >> 1), ArrowLeft: wedges[place - 1], ArrowRight: wedges[place + 1] }[event.key];
     event.preventDefault();
-    if (!next) return;
-    wedge.setAttribute("tabindex", "-1");
-    next.setAttribute("tabindex", "0");
-    next.focus({ preventScroll: true });
+    next?.focus({ preventScroll: true });
   });
   wheel.addEventListener("pointerleave", (event) => {
     if (event.pointerType !== "mouse") return;
+    const chosen = wheel.querySelector("[data-n]:focus-visible");
+    if (chosen) return show(chosen);
     wheel.classList.remove("suit");
     caption.textContent = title;
   });
