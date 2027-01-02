@@ -75,7 +75,7 @@ Maquette : https://claude.ai/artifact/XmWqFiqnFyUrVo25L3pPX3
 
 ## Hors sujet
 
-- **GEDCOM** : la marque n'y est pas écrite, comme aujourd'hui. Un arbre qui revient d'un GEDCOM la perd : une mention y redevient l'acte, et l'« Arbre de… » que la personne avait dit être l'acte redevient une mention.
+- **GEDCOM** : la marque est écrite en balise maison, sous la citation et pour cet événement seulement, et Saga la relit ; un autre logiciel l'ignore. Voir [exporter.md](exporter.md).
 - Chercher dans l'arbre les mentions déjà rattachées sans marque : Saga ne peut pas les deviner. L'assistant peut les revoir une à une, sur demande, avec `get_citation` et `mark_record`.
 - Écrire une note ou ajouter un autre nom avec l'assistant : une demande à part.
 

@@ -36,6 +36,8 @@ After an import, two pages will help: [Tidy up after an import](tidy-after-impor
 3. Choose the content: the whole tree, or only the ancestors of the person shown.
 4. Click **Export…**.
 
+A GEDCOM file follows the 5.5.1 standard, and the transcriptions of your records are written in it as texts of their sources. What the standard has no place for (the other attributes, the type of a union, the frame of a record on an image) is there too, in entries that Saga reads back; another program may ignore them. It has neither the tags nor the other names and the type of a place: for a copy that keeps everything, choose **Gramps XML**.
+
 **Before you publish or send a tree**, tick **Do not include living people** and **Do not include records marked private**. These boxes are not ticked at first: without them, the file holds everyone, the living included. What is private is then marked as such, but any program that opens the file can read it.
 
 For Geneanet, choose GEDCOM 5.5.1, keep the witnesses as associations and leave out living people.

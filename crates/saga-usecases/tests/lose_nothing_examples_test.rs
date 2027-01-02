@@ -198,9 +198,8 @@ fn gedcom_gives_everyone_back_but_not_everything() {
         "estimated about 1850 -> about 1850",
     ];
     assert_eq!(redated, expected);
-    // A nickname said twice, an address and an adoption that become events, and places whose names have a comma.
+    // An address and an adoption that become events, and places whose names have a comma.
     let expected = [
-        r#"I0044, attribute: ["Nickname: Big Louie", "Social Security Number: 123-456-7890", "Description: 10 fingers, 10 toes."] -> ["Social Security Number: 123-456-7890", "Description: 10 fingers, 10 toes."]"#,
         r#"I0044, other_event: [] -> ["Residence: 2 January 2000, 1600 Pennsylvania Ave., Washington DC, District of Columbia, USA"]"#,
         r#"I0804, death: [", Port St. Lucie, Port St, Lucie, FL (Death of Boucher, Patrick)"] -> [", Port St, Lucie, FL, USA (Death of Boucher, Patrick)"]"#,
         r#"I0625, other_event: [] -> ["Adopted: "]"#,

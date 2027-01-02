@@ -115,6 +115,9 @@ impl GedcomParser<'_> {
                 }
             }
         }
+        if let Some(relation) = state.own.relation.take() {
+            family.borrow_mut().r#type = relation;
+        }
         let obj = Obj::Family(family.clone());
         self.add_default_source(&obj)?;
         self.add_default_tag(&obj);
@@ -382,12 +385,14 @@ impl GedcomParser<'_> {
             let saga_id = self.oid(&data)?;
             let handle = self.find_media_handle(&saga_id);
             state.private = false;
-            if let Some(sub) = self.chk_subordinate(state.level + 1, state, TOKEN__PRIM)?
-                && sub.data.to_str() == "Y"
-            {
+            let oref = shared(MediaRef::new());
+            state.own.details = Some(Obj::MediaRef(oref.clone()));
+            let primary = self.chk_subordinate(state.level + 1, state, TOKEN__PRIM)?;
+            state.own.details = None;
+            if primary.is_some_and(|sub| sub.data.to_str() == "Y") {
                 state.photo = handle.clone();
             }
-            let mut oref = MediaRef::new();
+            let mut oref = oref.borrow().clone();
             oref.set_reference_handle(Some(handle));
             oref.private = std::mem::take(&mut state.private);
             pri_obj.add_media_reference(oref);
@@ -410,7 +415,8 @@ impl GedcomParser<'_> {
             let mut url = Url::new();
             url.set_path(sub_state.filename.clone());
             url.set_description(sub_state.title.clone());
-            url.set_type(UrlType::from_value(UrlType::WEB_HOME));
+            let url_type = sub_state.own.url_type.take();
+            url.set_type(url_type.unwrap_or_else(|| UrlType::from_value(UrlType::WEB_HOME)));
             url.private = sub_state.private;
             if !pri_obj.add_url(url) {
                 let mut new_note = Note::new(&sub_state.filename);

@@ -61,14 +61,17 @@ impl GedcomParser<'_> {
         let event = Self::event(state);
         let mut e = event.borrow_mut();
         if e.get_type().is_custom() {
-            let name = match get(GED_TO_GRAMPS_EVENT, data.as_str()) {
-                Some(value) => EventType::from_value(value),
+            let named = get(GED_TO_GRAMPS_EVENT, data.as_str()).map(EventType::from_value);
+            let name = match named.or_else(|| self.own_event_type(&data)) {
+                Some(kind) => kind,
                 None => EventType::from_tuple(Some((EventType::CUSTOM, Some(&data)))),
             };
             e.set_type(name);
         } else if get(GED_TO_GRAMPS_EVENT, data.as_str()).is_none() {
             match data.chars().next() {
-                Some('Y') | None => {}
+                // Gramps takes "Yearly feast" for a yes.
+                Some('Y') if !self.own_tags || data == "Y" => {}
+                None => {}
                 Some(_) => e.set_description(data.clone()),
             }
         }
@@ -327,10 +330,15 @@ impl GedcomParser<'_> {
 
     /// `__event_source`.
     pub fn event_source(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
+        self.event_marks.clear();
         let citation_handle = self.handle_source(line, state.level, state)?;
-        Self::event(state)
-            .borrow_mut()
-            .add_citation(citation_handle);
+        let event = Self::event(state);
+        let mut event = event.borrow_mut();
+        for mut mark in self.event_marks.drain(..) {
+            mark.add_citation(citation_handle.clone());
+            event.add_attribute(mark);
+        }
+        event.add_citation(citation_handle);
         Ok(())
     }
 
@@ -448,6 +456,9 @@ impl GedcomParser<'_> {
                 Self::add_event_ref_attr(state, AttributeType::FATHER_AGE, line.data.to_str());
             } else if says_private(&line) {
                 Self::mark_last_age(state);
+            } else if let Some(event_ref) = state.event_ref.clone()
+                && self.own_detail_of_last(&line, &Obj::EventRef(event_ref), state)?
+            {
             } else if line.token == TOKEN_WIFE {
                 self.event_wife(&mut line, state)?;
                 break;
@@ -466,6 +477,9 @@ impl GedcomParser<'_> {
                 Self::add_event_ref_attr(state, AttributeType::MOTHER_AGE, line.data.to_str());
             } else if says_private(&line) {
                 Self::mark_last_age(state);
+            } else if let Some(event_ref) = state.event_ref.clone()
+                && self.own_detail_of_last(&line, &Obj::EventRef(event_ref), state)?
+            {
             } else if line.token == TOKEN_HUSB {
                 self.event_husb(&mut line, state)?;
                 break;

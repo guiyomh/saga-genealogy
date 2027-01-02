@@ -116,6 +116,14 @@ impl GedcomParser<'_> {
             Tbl::EventParseTbl | Tbl::AdoptParseTbl if last == TOKEN_AGE => {
                 return Ok(Self::mark_last_age(state));
             }
+            Tbl::ObjeFunc if last == TOKEN_RIN => {
+                if let Some(media) = &state.media
+                    && let Some(attr) = media.borrow_mut().attribute_list_mut().last_mut()
+                {
+                    attr.private = true;
+                    return Ok(true);
+                }
+            }
             Tbl::LdsParseTbl if last == TOKEN_PLAC => {
                 let place = state.lds_ord.as_ref();
                 let place = place.map(|l| l.borrow().get_place_handle().to_owned());
