@@ -53,6 +53,7 @@ examples = [
   { file = "12031912", shown = "12 March 1912" },
   { file = "18500312", shown = "12 March 1850" },
   { file = "18500312 10:20", shown = "12 March 1850" },
+  { file = "BET @#DJULIAN@ 12 MAR 1580 AND @#DJULIAN@ 15810412 10:20", shown = "between 12 March 1580 and 12 April 1581 (Julian)" },
   { file = "ABT 03121850", shown = "about 3 December 1850" },
   { file = "BET 03121850 AND 18510412", shown = "between 3 December 1850 and 12 April 1851" },
 ]
@@ -60,7 +61,7 @@ examples = [
 # These dates stay as the file has them, but Saga draws no day and no year from them.
 [[text]]
 name = "What is not a date of the standard is kept as written"
-examples = ["INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850", "31021850", "99999999", "ABT 99999999", "BET 1850 AND 31021850", "FROM 1850 TO 99999999"]
+examples = ["INCONNUE", "32 MAR 1850", "30 FEB 1850", "31/02/1850", "13/13/1850", "31021850", "99999999", "ABT 99999999", "BET 1850 AND 31021850", "FROM 1850 TO 99999999", "BET @#DJULIAN@ 1580 AND @#DJULIAN@ 31021581"]
 
 [[text]]
 name = "The standard puts a date in free text in parentheses, which are not part of it"

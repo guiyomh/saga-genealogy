@@ -135,14 +135,20 @@ pub fn extract_date(text: &str) -> Result<Date, LineError> {
         return Ok(date);
     }
     if let Some(apart) = dates::set_apart(text) {
+        // A range with calendars keeps an end that it does not understand as an empty one.
+        let is_read = |date: &Date| {
+            let ends = [date.get_start_date(), date.get_stop_date()];
+            date.get_modifier() != Modifier::TextOnly
+                && !(date.is_compound() && ends.contains(&Date::EMPTY))
+        };
         let date = extract_date(&apart)?;
-        if date.get_modifier() != Modifier::TextOnly {
+        if is_read(&date) {
             return Ok(date);
         }
         // A day and its time of day, perhaps; eight figures are no year.
         let mut date = extract_standard_date(text)?;
         let is_year = date.get_year().max(date.get_stop_year()) <= 9999;
-        if date.get_modifier() == Modifier::TextOnly || !is_year {
+        if !is_read(&date) || !is_year {
             date.set_as_text(dates::phrase(text).unwrap_or(text));
         }
         return Ok(date);

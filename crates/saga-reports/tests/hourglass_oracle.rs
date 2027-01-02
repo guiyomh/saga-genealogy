@@ -134,7 +134,12 @@ fn without_spouses(calls: &[Value], gramps: &[Value]) -> Vec<Value> {
             }
             let spouse = match call[0].as_str() {
                 Some("add_node") => is_parent(&text(call, 1), &family),
-                Some("add_link") => is_parent(&text(call, 1), &text(call, 2)),
+                // Once: a link made twice is a mistake.
+                Some("add_link") => {
+                    is_parent(&text(call, 1), &text(call, 2))
+                        && !kept.contains(*call)
+                        && !early.contains(call)
+                }
                 _ => false,
             };
             if !spouse {
