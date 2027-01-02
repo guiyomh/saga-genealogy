@@ -18,6 +18,7 @@ This is optional: unless you set it up, Saga sends nothing to an assistant.
 - **Add a note** to a person or an event, **and another name** to a person: an alias, a married name, with the record that gives it. It does not correct the notes and other names already there. The note of an event is read in the list of events, not on the person's sheet. This comes with the next version.
 - **Say whether a source is the record or only mentions it.** A marriage record also tells the birth of the spouses: the assistant attaches it to these births without calling them found, and their records stay in **To do**. This comes with the next version.
 - **Frame a record** on its image, to show where it is among the others. It can also correct a frame, but not take it away. This comes with the next version.
+- **Check a person**, which means comparing their sheet with the images of the records, and **propose the next record to look for**. This comes with the next version: see [Know what is proven](#know-what-is-proven).
 
 It cannot delete, merge, replace a parent or create a place. You do that in Saga.
 
@@ -103,6 +104,8 @@ Type `claude` in the Terminal, then write as you would to a person:
 - "Add a note to her death: the record says that she died in the almshouse."
 - "Add the link of the record to the citation of the 1872 census:" followed by the address of the archive's page.
 - "Which children of this family have no baptism record?"
+- "Check the sheet of Henri Moreau: what is proven?"
+- "Which record should I look for next to go further back in the Moreau branch?"
 
 The assistant also asks for permission to use the tools that search and prepare. You can allow them once and for all, except `save_changes`, the one that saves.
 
@@ -111,6 +114,23 @@ A record to find is not ticked **Done**: it leaves the list once it has its sour
 > The **To do** list comes with the next version.
 
 **Check what it reads.** An assistant is sometimes wrong with confidence, above all about names, dates and old handwriting. Compare with the image before you accept. A frame can be misplaced too: look at it in Saga once it is saved. You can undo it, or draw it again yourself.
+
+## Know what is proven
+
+> This comes with the next version.
+
+When it checks a person, reads a record or looks for what to do next, the assistant follows the method Saga gives it. For each fact it says:
+
+- **Proven**: it read the record of the event on its image, and nothing contradicts it. Or two independent sources agree.
+- **Probable**: the source is a good one, but not the record. Another record mentions it, or it has only seen a transcription or an index.
+- **To verify**: no source, an online tree, a doubtful reading.
+- **Contradicted**: two sources disagree. It gives you both.
+
+A copy and the record it comes from count as one source. These grades are in its answer: they are not written in your tree.
+
+There is nothing to install. In Claude Code, from its version 2.1.331, you can also type `/saga:check-person`, `/saga:read-record` or `/saga:find-next-record`. It may ask for your permission before it reads the method. If these commands do not appear, just ask your question: the assistant has the same method another way.
+
+This method helps the assistant, it does not make it infallible: a wrong reading can make it say "proven" when it is not.
 
 ## Accept a change
 

@@ -58,21 +58,21 @@ Maquette : sans changement d'écran.
 
 ## Critères de réussite
 
-- [ ] Étant donné un assistant qui se connecte, en lecture seule ou avec `--write`, alors les consignes contiennent les quatre niveaux, la règle des copies et celle des homonymes, et disent d'appeler `research_method`.
-- [ ] Étant donné ces consignes, alors elles tiennent en 2 048 caractères, et les 512 premiers disent déjà que rien n'est enregistré sans accord et où trouver la méthode.
-- [ ] Étant donné un assistant qui annonce la version du protocole de 2026-07-28, quand il demande les skills, alors il reçoit les trois, chacune avec la taille et l'empreinte exactes de son texte.
-- [ ] Étant donné une skill de la liste, quand il la lit, alors le texte commence par le nom et la description annoncés.
-- [ ] Étant donné une adresse inconnue, quand il la lit, alors c'est refusé avec l'erreur prévue par le protocole.
-- [ ] Étant donné un assistant d'une version plus ancienne du protocole, quand il se connecte, alors rien ne change pour lui, sauf les consignes et l'outil en plus.
-- [ ] Étant donné chaque démarche, quand il appelle `research_method`, alors il reçoit le même texte que la skill ; une démarche inconnue est refusée avec la liste.
-- [ ] Étant donné les textes des démarches, alors chaque outil qu'ils nomment existe dans Saga.
-- [ ] Étant donné les paquets de Saga, alors la licence et l'auteur de genealogy-research y sont cités.
+- [x] Étant donné un assistant qui se connecte, en lecture seule ou avec `--write`, alors les consignes contiennent les quatre niveaux, la règle des copies et celle des homonymes, et disent d'appeler `research_method`.
+- [x] Étant donné ces consignes, alors elles tiennent en 2 048 caractères, et les 512 premiers disent déjà que rien n'est enregistré sans accord et où trouver la méthode.
+- [x] Étant donné un assistant qui annonce la version du protocole de 2026-07-28, quand il demande les skills, alors il reçoit les trois, chacune avec la taille et l'empreinte exactes de son texte.
+- [x] Étant donné une skill de la liste, quand il la lit, alors le texte commence par le nom et la description annoncés.
+- [x] Étant donné une adresse inconnue, quand il la lit, alors c'est refusé avec l'erreur prévue par le protocole.
+- [x] Étant donné un assistant d'une version plus ancienne du protocole, quand il se connecte, alors rien ne change pour lui, sauf les consignes et l'outil en plus.
+- [x] Étant donné chaque démarche, quand il appelle `research_method`, alors il reçoit le même texte que la skill ; une démarche inconnue est refusée avec la liste.
+- [x] Étant donné les textes des démarches, alors chaque outil qu'ils nomment existe dans Saga.
+- [x] Étant donné les paquets de Saga, alors la licence et l'auteur de genealogy-research y sont cités.
 - [ ] Étant donné Claude Code relié à un arbre inventé où une date contredit son acte, quand on demande de vérifier la personne, alors la skill se charge, la contradiction vient en premier et rien n'est enregistré (à vérifier à l'usage, sur l'ordinateur de l'utilisateur).
 
 ## Hors sujet
 
 - Montrer le niveau de preuve sur la fiche, ou l'écrire dans l'arbre : une demande à part, si l'usage le justifie.
-- Donner à l'assistant les liens de **Chercher dans…** : il dit de s'en servir dans Saga.
+- Donner à l'assistant les liens de **Chercher sur d'autres sites…** : il dit de s'en servir dans Saga.
 - De la skill d'origine, ne sont pas repris : ses tableaux, ses rapports, ses scripts, ses guides par pays, la modification de GEDCOM et l'ADN.
 
 ## Choix techniques

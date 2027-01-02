@@ -34,6 +34,8 @@ saga-usecases = { path = "../saga-usecases" }
 # The JSON-RPC messages of the server for AI assistants (`mcp`).
 serde = { version = "1", features = ["derive"] }
 serde_json = { version = "1", features = ["preserve_order"] }
+# The sum of the methods served to an assistant as skills (`mcp::method`), as the protocol asks. The version of `saga-net`.
+sha2 = "0.11"
 
 [dev-dependencies]
 saga-calc = { path = "../saga-calc", features = ["test-home"] }
