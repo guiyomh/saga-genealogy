@@ -1,0 +1,5 @@
+# What the build of the web site makes
+/public
+/.released
+/resources
+.hugo_build.lock

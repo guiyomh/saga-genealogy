@@ -41,3 +41,4 @@ h1{font-size:clamp(38px,5.6vw,76px);line-height:1.03}.hero .large{grid-template-
 .roue g{transition:opacity .15s}
 @media(max-width:860px){.hero .large{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){.roue [data-g]{animation:none}}
+@media(min-width:861px){.dl .pour{min-height:3.2em}}

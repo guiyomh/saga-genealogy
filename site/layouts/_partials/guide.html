@@ -7,3 +7,6 @@
 </nav>
 <main class="texte">{{ partial "text.html" . }}</main>
 </div>
+{{- with resources.Get "js/guide.js" | minify | fingerprint }}
+<script src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" defer></script>
+{{- end }}

@@ -6,7 +6,8 @@ intro: Saga is a free genealogy program. It builds your family tree and keeps th
 bouton: Download Saga
 bouton_info: Free, for Mac, Windows and Linux. Version %s.
 roue:
-  titre: The ancestors of Louise Marie Moreau. Touch a name to follow its line.
+  titre: The ancestors of Louise Marie Moreau.
+  aide: Touch a name to follow its line.
   personne: "%s, %s: %s, Sosa number %d."
   centre: at the centre of the tree
   liens: [[her father, her mother], [her grandfather, her grandmother], [her great-grandfather, her great-grandmother], [her great-great-grandfather, her great-great-grandmother]]
@@ -29,7 +30,7 @@ a_faire:
   texte: |
     Saga counts the births, marriages and deaths of your ancestors that still lack their record, generation by generation and branch by branch.
 
-    **Search for it** opens the archives of the French department. For 23 of them, the town, the type of record and the years are already filled in.
+    **Search for it** proposes the archives of the French department and other sites. For 23 departments, the search at the archives opens already filled in.
 
     [Records and media](docs/guide/en/records-and-media.md)
   image: "The To do list: the share of records found, then the records to find by generation"
@@ -91,17 +92,17 @@ telechargement:
     - cle: mac
       fichier: .dmg
       nom: Mac
-      pour: Apple processor, M1 or later
+      pour: macOS 11 or later, Apple processor (M1 onwards)
       texte: "Drag Saga to the Applications folder. macOS refuses to open it the first time: in **System Settings**, **Privacy & Security**, click **Open Anyway**."
     - cle: win
       fichier: .exe
       nom: Windows
-      pour: Windows 10 or 11
+      pour: Windows 10 or 11, Intel or AMD processor
       texte: "Open the file. Windows warns you the first time: click **More info**, then **Run anyway**."
     - cle: linux
       fichier: .deb
       nom: Linux
-      pour: Ubuntu 24.04, Debian 13, or later
+      pour: Ubuntu 24.04, Debian 13 or later, Intel or AMD processor
       texte: "In the folder of the file, type `sudo apt install ./saga-genealogy_*_amd64.deb`"
   suite: "[Installation step by step](docs/guide/en/install.md)"
 savoir:
@@ -111,5 +112,5 @@ savoir:
     - [Why does my computer warn me when I install it?, "Saga is not signed with Apple or Microsoft, which is a paid service. The warning only comes when you install a version. Always take the file from this page or from GitHub."]
     - [What about Macs with an Intel processor?, There is no version for them yet.]
     - [Does Saga read old handwriting?, "An optional model, downloaded separately, proposes a first reading that you correct. Its licence allows research and evaluation only."]
-    - [Does Saga use the Internet?, "Yes, for what you ask of it: the image of a record at the archives, a map, a search on a website. It only looks for its new versions if you have agreed."]
+    - [Does Saga use the Internet?, "Yes: for the image of a record or a search that you ask for, but also to draw a map, or to show an image of your tree that is still on the web, as soon as you open the sheet or **Media**. It only looks for its new versions if you have agreed. [What Saga sends over the Internet](docs/guide/en/settings-and-backups.md#what-saga-sends-over-the-internet)"]
 ---

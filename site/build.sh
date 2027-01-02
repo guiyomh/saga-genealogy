@@ -39,3 +39,4 @@ fi
 if $serve; then exec hugo server --source site; fi
 hugo --source site --minify --panicOnWarning
 python3 site/check.py
+python3 -B site/check_test.py

@@ -120,7 +120,7 @@ These steps are in `tests.yml`, which "CI", "Three systems" and "Release" call. 
 
 `just site` shows it on this computer with the guide of your checkout. `just site-build` builds it as it is online: the guide, what is new, the number and the files to download are those of the latest version published on GitHub, so that the site never announces what is only in `main`. `site/check.py` then looks for links that lead nowhere, pages missing in one language and anything asked of another site.
 
-It goes online when a version is published, or with "Run workflow" on the "Web site" workflow after a change of its looks. Its pictures (`site/assets/captures/`) show the published version and an invented family.
+It goes online when a version is published, or with "Run workflow" on the "Web site" workflow after a change of its looks, or after a file is added to a version already published, such as the `.dmg`. Its pictures (`site/assets/captures/`) show the published version and an invented family.
 
 ## Make a release
 

@@ -6,7 +6,8 @@ intro: Saga est un logiciel de généalogie gratuit. Il construit votre arbre et
 bouton: Télécharger Saga
 bouton_info: Gratuit, pour Mac, Windows et Linux. Version %s.
 roue:
-  titre: La roue des ancêtres de Louise Marie Moreau. Touchez un nom pour suivre sa lignée.
+  titre: La roue des ancêtres de Louise Marie Moreau.
+  aide: Touchez un nom pour suivre sa lignée.
   personne: "%s, %s : %s, numéro Sosa %d."
   centre: au centre de l’arbre
   liens: [[son père, sa mère], [son grand-père, sa grand-mère], [son arrière-grand-père, son arrière-grand-mère], [son arrière-arrière-grand-père, son arrière-arrière-grand-mère]]
@@ -29,7 +30,7 @@ a_faire:
   texte: |
     Saga compte les naissances, mariages et décès de vos ancêtres qui n’ont pas encore leur acte, génération par génération et branche par branche.
 
-    **Chercher** ouvre le site des archives du département. Dans 23 départements, la commune, le type d’acte et les années y sont déjà remplis.
+    **Chercher** propose le site des archives du département et d’autres sites. Dans 23 départements, la recherche aux archives s’ouvre déjà remplie.
 
     [Les actes et les médias](docs/guide/fr/actes-et-medias.md)
   image: "La liste À faire : la part des actes trouvés, puis les actes à chercher par génération"
@@ -91,17 +92,17 @@ telechargement:
     - cle: mac
       fichier: .dmg
       nom: Mac
-      pour: processeur Apple, M1 ou plus récent
+      pour: macOS 11 ou plus récent, processeur Apple (M1 et suivants)
       texte: "Glissez Saga dans le dossier Applications. macOS refuse de l’ouvrir la première fois : dans **Réglages Système**, **Confidentialité et sécurité**, cliquez sur **Ouvrir quand même**."
     - cle: win
       fichier: .exe
       nom: Windows
-      pour: Windows 10 ou 11
+      pour: Windows 10 ou 11, processeur Intel ou AMD
       texte: "Ouvrez le fichier. Windows vous avertit la première fois : cliquez sur **Informations complémentaires**, puis sur **Exécuter quand même**."
     - cle: linux
       fichier: .deb
       nom: Linux
-      pour: Ubuntu 24.04, Debian 13, ou plus récents
+      pour: Ubuntu 24.04, Debian 13 ou plus récents, processeur Intel ou AMD
       texte: "Dans le dossier du fichier, tapez `sudo apt install ./saga-genealogy_*_amd64.deb`"
   suite: "[L’installation pas à pas](docs/guide/fr/installer.md)"
 savoir:
@@ -111,5 +112,5 @@ savoir:
     - [Pourquoi mon ordinateur m’avertit-il à l’installation ?, "Saga n’est pas signé auprès d’Apple ni de Microsoft : c’est un service payant. L’avertissement ne vient qu’à l’installation d’une version. Prenez toujours le fichier sur cette page ou sur GitHub."]
     - [Et les Mac à processeur Intel ?, Il n’y a pas encore de version pour eux.]
     - [Saga lit-il l’écriture ancienne ?, "Un modèle facultatif, à télécharger à part, propose une première lecture que vous corrigez. Sa licence ne permet que la recherche et l’évaluation."]
-    - [Saga va-t-il sur Internet ?, "Oui, pour ce que vous lui demandez : l’image d’un acte aux archives, une carte, une recherche sur un site. Il ne cherche ses nouvelles versions que si vous l’avez accepté."]
+    - [Saga va-t-il sur Internet ?, "Oui : pour l’image d’un acte ou une recherche que vous demandez, mais aussi pour dessiner une carte, ou pour montrer une image de votre arbre restée sur le web, dès que vous ouvrez la fiche ou **Media**. Il ne cherche ses nouvelles versions que si vous l’avez accepté. [Ce que Saga envoie sur Internet](docs/guide/fr/reglages-et-sauvegardes.md#ce-que-saga-envoie-sur-internet)"]
 ---

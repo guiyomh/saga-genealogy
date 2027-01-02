@@ -6,7 +6,7 @@
 <section class="hero"><div class="large"><h1>{{ $p.accroche }}</h1>
 <div class="intro"><p>{{ $p.intro }}</p>
 <p class="actions"><a class="bouton clair" id="dl" href="#{{ T "ancre_telecharger" }}">{{ $p.bouton }}</a><span>{{ printf $p.bouton_info $release.version }}</span></p></div></div>
-<figure>{{ partial "roue.html" . }}<figcaption id="qui" aria-live="polite">{{ $p.roue.titre }}</figcaption></figure></section>
+<figure>{{ partial "roue.html" . }}<figcaption id="qui" aria-live="polite" data-aide="{{ $p.roue.aide }}">{{ $p.roue.titre }}</figcaption></figure></section>
 
 <section class="band" id="{{ T "ancre_decouvrir" }}"><div class="large reprise"><div><h2>{{ $p.import.titre }}</h2>{{ partial "md.html" (dict "page" . "text" $p.import.texte) }}</div>
 <ul class="formats">{{ range $p.import.formats }}<li><b>{{ index . 0 }}</b>{{ index . 1 }}</li>{{ end }}</ul></div></section>

@@ -2,7 +2,8 @@
 {
   const wheel = document.querySelector(".roue");
   const caption = document.getElementById("qui");
-  const title = caption.textContent;
+  const title = `${caption.textContent} ${caption.dataset.aide}`;
+  caption.textContent = title;
   const wedges = [...wheel.querySelectorAll("[data-n]")];
 
   const follow = (event) => {
@@ -23,10 +24,10 @@
     caption.textContent = title;
   });
 
-  // A phone or a tablet cannot run Saga: it keeps the three files. An iPad says it is a Mac, but has a touch screen.
+  // A phone or a tablet cannot run Saga: it keeps the three files. An iPad says it is a Mac, but has a touch screen. The Linux package is for Intel and AMD processors only.
   const agent = navigator.userAgent;
   const phone = /iPhone|iPad|Android/.test(agent) || (/Mac/.test(agent) && navigator.maxTouchPoints > 1);
-  const system = phone ? "" : /Windows/.test(agent) ? "win" : /Mac/.test(agent) ? "mac" : /Linux/.test(agent) ? "linux" : "";
+  const system = phone ? "" : /Windows/.test(agent) ? "win" : /Mac/.test(agent) ? "mac" : /Linux x86_64/.test(agent) ? "linux" : "";
   const card = system && document.querySelector(`[data-os="${system}"]`);
   const file = card && card.querySelector(".bouton");
   if (file) {
