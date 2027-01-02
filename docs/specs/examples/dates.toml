@@ -142,3 +142,20 @@ examples = ["1850", "vers 1850", "avant 1850", "après 1850", "de 1850 à 1855",
 [[same_place]]
 name = "What is not understood is sorted together, before every date"
 examples = ["inconnue", "12 brumaire an III", ""]
+
+# The time from one date to another, as the reports write an age.
+[[age]]
+name = "An age between two sure dates is counted to the day"
+examples = [
+  { born = "12 mars 1850", then = "14 avril 1911", age = "61 ans, 1 mois, 2 jours" },
+]
+
+[[age]]
+name = "An age at a day between two dates goes from one to the other, estimated or not"
+examples = [
+  { born = "1936", then = "entre 1968 et 1978", age = "entre 32 ans et 42 ans, 11 mois, 30 jours" },
+  { born = "1936", then = "estimée entre 1968 et 1978", age = "entre 32 ans et 42 ans, 11 mois, 30 jours" },
+  { born = "1936", then = "calculée entre 1968 et 1978", age = "entre 32 ans et 42 ans, 11 mois, 30 jours" },
+  { born = "estimée entre 1850 et 1852", then = "1911", age = "entre 58 ans, 1 jour et 61 ans" },
+  { born = "1936", then = "estimée de 1968 à 1978", age = "entre 32 ans et 42 ans, 11 mois, 30 jours" },
+]

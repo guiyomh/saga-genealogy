@@ -24,6 +24,10 @@ Ce qui change pour vous d'une version à l'autre, la plus récente en premier. L
 - **Supprimer une citation ou une famille ne laisse plus de lien cassé.** Une citation restait à l'adresse d'un dépôt ou à l'image d'une source.
 - **Supprimer une personne ne retire plus la mère d'une famille qui n'est pas la sienne.** Cela pouvait arriver après un import, quand la fiche de la personne citait cette famille par erreur.
 - **Les rapports « Décompte par génération » et « Relations » se terminent quand une personne est, par erreur, son propre ancêtre.** Ils ne finissaient jamais. « Décompte par génération » nomme maintenant les personnes concernées, pour que vous corrigiez leurs parents.
+- **Le graphique « Sablier » montre les conjoints des descendants**, à côté de chacun. Ils manquaient : on voyait les enfants sans leur autre parent.
+- **Les graphiques « Relations » et « Lignées » disent quand une année n'est pas sûre**, comme le reste de Saga : « ~ 1850 » pour vers 1850, « > 1911 » pour après 1911. Seule l'année restait. « Relations » montre aussi une date écrite en toutes lettres, comme « au printemps », quand vous demandez les dates entières.
+- **Un âge compté avec une date « estimée entre 1968 et 1978 » va d'une année à l'autre.** Les rapports ajoutaient 50 ans de chaque côté.
+- **Une date de huit chiffres, comme « 03121850 », est comprise** à l'import d'un fichier GEDCOM : le 3 décembre 1850. Elle devenait l'an 3121850, sans avertissement. Les arbres déjà importés ne changent pas.
 - **Un export ne montre plus le mariage d'une personne vivante et privée.** Avec les deux cases cochées, le mariage et sa date pouvaient rester dans le fichier.
 - **Comparer avec un autre arbre** garde privé ce que l'autre personne a marqué privé. Une date privée qui complète un de vos événements rend cet événement privé ; vous pouvez le rendre public ensuite.
 - **Rétablir n'efface plus ce que vous avez fait depuis.** Si vous modifiez une personne après une annulation, Saga ne propose plus de rétablir ce qui écrirait par-dessus.

@@ -41,3 +41,4 @@ Les autres langues, vérifiées par comparaison. Les dates d'un fichier GEDCOM :
 ## Évolutions
 
 - 2 janvier 2027 : Saga comprend « 1er mars 1850 », « le 12 mars 1850 », un mois abrégé avec un point (« 12 janv. 1850 ») et un mois sans son accent (« 12 aout 1850 »). Ces dates restaient du texte, sans année. Celles déjà écrites ainsi dans un arbre ne changent pas.
+- 2 janvier 2027 : un âge compté avec une date « estimée entre 1968 et 1978 » va d'une année à l'autre. Saga ajoutait 50 ans de chaque côté.

@@ -76,6 +76,13 @@ tree = [
 says = ["warning: Martin, Jean: Old age but no death"]
 
 [[example]]
+name = "Born and dead in the same month, of a Hebrew year that has no such month"
+tree = [
+  { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "AdarI 5661 (Hebrew)", death = "AdarI 5661 (Hebrew)" },
+]
+says = []
+
+[[example]]
 name = "A death before a birth, with only the years"
 tree = [
   { name = "Martin, Jean", parents = "Martin, Luc + Petit, Anne", birth = "1850", death = "1840" },

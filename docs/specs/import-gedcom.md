@@ -16,6 +16,7 @@ Un import mal lu abîme l'arbre dès le départ, et l'utilisateur ne compare pas
 - Une date en texte libre, que la norme met entre parenthèses, est gardée sans elles : « (au printemps) » est « au printemps ».
 - Le type d'un événement écrit en anglais (`EVEN` et `TYPE Military Service`) est reconnu. Les notes, les sources et les attributs d'un témoin sont gardés.
 - Une date en chiffres, que la norme n'admet pas, est lue le jour d'abord : « 12/03/1850 » est le 12 mars 1850. Quand ce n'est pas possible, le mois vient d'abord : « 03/25/1850 » est le 25 mars, et l'autre date de la même ligne est lue de même.
+- Huit chiffres à la suite sont un jour, un mois et une année : « 03121850 » est le 3 décembre 1850. Quand l'année peut venir d'abord, elle vient d'abord : « 18500312 » est le 12 mars 1850. Sinon, le texte reste tel qu'écrit, sans année.
 - Ce que le fichier dit confidentiel (`RESN confidential`) ou privé (`_PRIV Y`) arrive privé : une personne, une famille, un événement, une source… Le même lieu, privé sous un événement et public sous un autre, fait deux lieux.
 - Deux personnes de même numéro dans le fichier sont gardées toutes les deux, la seconde sous un nouveau numéro, et le rapport le dit. Ce qui cite ce numéro désigne la première. Il en va de même des familles, des sources, des notes, des médias et des dépôts.
 - Une rubrique inconnue sur une personne devient un événement, sans que le rapport le dise. Une ligne inconnue plus loin est gardée dans une note, et le rapport le dit. Une ligne qui n'est pas du GEDCOM est passée.
@@ -52,6 +53,7 @@ Les exemples sont dans [examples/gedcom-import.toml](examples/gedcom-import.toml
 
 ## Évolutions
 
+- 2 janvier 2027 : huit chiffres à la suite, comme « 03121850 », sont lus comme une date. Saga en faisait l'an 3121850, sans le signaler.
 - 2 janvier 2027 : Saga relit ses propres balises, et une date en texte libre perd ses parenthèses. Il lit GEDCOM 7.0, dont il perdait les notes partagées.
 - 31 décembre 2026 : ce que le fichier dit confidentiel arrive privé, au lieu d'arriver public.
 - 31 décembre 2026 : de deux fiches de même numéro, aucune n'est perdue ; Saga ne gardait que la dernière.
