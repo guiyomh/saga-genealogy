@@ -42,6 +42,19 @@ pub fn import_data_with(
     import_data_with_user(database, filename, options, Box::new(NoUser))
 }
 
+/// The lines of a file in GEDCOM 7.0, as the parser reads them. The frames on its images are in pixels: their files tell how big they are.
+fn lines_of_seven(data: &[u8], filename: &str) -> Option<crate::seven::Lines> {
+    let folder = std::path::Path::new(filename).parent()?;
+    let size_of = |path: &str| {
+        let path = folder.join(path);
+        crate::seven::size_of(&saga_model::path::text(&path))
+    };
+    let mut lines = crate::seven::read(std::str::from_utf8(data).ok()?, &size_of)?;
+    // The mark of a text in UTF-8, which 7.0 always is.
+    lines.text.insert(0, '\u{FEFF}');
+    Some(lines)
+}
+
 /// [`import_data_with`], reporting progress to `user`, one step per line read, as Gramps' `GedcomParser` does through `UpdateCallback`. A user who cancels stops the parse, and the transaction rolls back as on an error.
 pub fn import_data_with_user(
     database: &mut DbGeneric,
@@ -59,6 +72,10 @@ pub fn import_data_with_user(
             ));
             return outcome;
         }
+    };
+    let (data, numbers) = match lines_of_seven(&data, filename).filter(|_| options.complete) {
+        Some(lines) => (lines.text.into_bytes(), lines.numbers),
+        None => (data, Vec::new()),
     };
     let mut stage_one = GedcomStageOne::new();
     if let Err(msg) = stage_one.parse(&data) {
@@ -112,6 +129,7 @@ pub fn import_data_with_user(
     };
     gedparse.witnesses = options.witnesses;
     gedparse.own_tags = options.complete;
+    gedparse.lexer.numbers = numbers;
     gedparse.set_user(user);
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();

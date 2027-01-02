@@ -57,6 +57,14 @@ impl GedcomParser<'_> {
         if !self.own_tags || !line.token_text.starts_with('_') {
             return Ok(false);
         }
+        if line.token_text == "_KEPT" {
+            let mut line = line.clone();
+            let text = line.data.to_str();
+            let (tag, value) = text.split_once(' ').unwrap_or((&text, ""));
+            tag.clone_into(&mut line.token_text);
+            line.data = GedData::Str(value.to_owned());
+            return self.not_recognized(&mut line, state).map(|()| true);
+        }
         if line.level > state.level {
             return self.own_line_of_last(line, last, map, state);
         }

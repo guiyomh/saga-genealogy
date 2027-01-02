@@ -6,7 +6,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use common::standard551::deviations;
-use common::{TempDir, example_db};
+use common::{TempDir, example_db, standard70};
 use saga_calc::records::{Act, is_record};
 use saga_db::DbGeneric;
 use saga_db::dbconst::{ALL_KEYS, ObjKey};
@@ -30,7 +30,9 @@ use saga_model::reporef::RepoRef;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_model::srcmediatype::SourceMediaType;
-use saga_usecases::exchange::{ExportChoice, ExportFormat, ImportReport, export_tree, import_file};
+use saga_usecases::exchange::{
+    ExportChoice, ExportFormat, GedcomVersion, ImportReport, Message, export_tree, import_file,
+};
 use saga_usecases::records::mark_record;
 use serde_json::Value;
 
@@ -44,7 +46,12 @@ fn every_field() -> DbGeneric {
 
 /// The GEDCOM file written for the tree.
 fn written(dir: &TempDir, db: &DbGeneric, with_private: bool) -> String {
+    written_in(GedcomVersion::V551, dir, db, with_private)
+}
+
+fn written_in(version: GedcomVersion, dir: &TempDir, db: &DbGeneric, with_private: bool) -> String {
     let choice = ExportChoice {
+        version,
         format: ExportFormat::Gedcom,
         hide_living: false,
         private: !with_private,
@@ -213,6 +220,202 @@ fn every_line_follows_the_standard() {
             wrong[..wrong.len().min(60)].join("\n")
         );
     }
+}
+
+#[test]
+fn every_line_follows_the_standard_in_seven() {
+    let dir = TempDir::new("gedcom-standard-seven");
+    for (name, db) in [("every", every_field()), ("example", example_db())] {
+        let text = written_in(GedcomVersion::V70, &dir, &db, true);
+        if let Ok(folder) = std::env::var("SAGA_KEEP_GEDCOM") {
+            std::fs::write(format!("{folder}/{name}.ged"), &text).unwrap();
+        }
+        // Each word of Saga has its heading in the page that the header names.
+        let page = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../docs/gedcom.md");
+        let page = std::fs::read_to_string(page).unwrap();
+        for line in text.lines().filter_map(|line| line.strip_prefix("2 TAG ")) {
+            let (tag, address) = line.split_once(' ').unwrap();
+            assert!(page.contains(&format!("\n## {tag}\n")), "{tag}");
+            assert!(address.ends_with(&format!("docs/gedcom.md#{}", tag.to_lowercase())));
+        }
+        let wrong = standard70::deviations(&text);
+        assert!(
+            wrong.is_empty(),
+            "{} lines\n{}",
+            wrong.len(),
+            wrong[..wrong.len().min(60)].join("\n")
+        );
+    }
+}
+
+#[test]
+fn seven_loses_no_more() {
+    let dir = TempDir::new("gedcom-back-seven");
+    for db in [every_field(), example_db()] {
+        let facts_of = |version| {
+            let (back, report) = read(&dir, &written_in(version, &dir, &db, true));
+            let said: Vec<String> = reported(&report).into_iter().map(str::to_owned).collect();
+            let mut facts = facts(&back);
+            // They have the lines of the file.
+            facts.retain(|fact, _| !fact.starts_with("Note Records not imported"));
+            (facts, said)
+        };
+        let (old, said_before) = facts_of(GedcomVersion::V551);
+        let (new, said) = facts_of(GedcomVersion::V70);
+        assert_eq!(missing(&old, &new), [""; 0], "lost in 7.0");
+        assert_eq!(missing(&new, &old), [""; 0], "come in 7.0");
+        assert_eq!(said, said_before);
+    }
+}
+
+/// A file in 7.0 as other programs write it, with what 5.5.1 does not have.
+const SEVEN: &str = "\u{FEFF}0 HEAD
+1 GEDC
+2 VERS 7.0.14
+1 SCHMA
+2 TAG _SKYPEID http://xmlns.com/foaf/0.1/skypeID
+1 SOUR https://a.example/
+1 LANG fr-FR
+0 @I1@ INDI
+1 NAME Jean /Martin/
+2 TYPE OTHER
+3 PHRASE name of the farm
+1 SEX M
+1 UID bbcc0025-34cb-4542-8cfb-45ba201c9c2c
+1 EXID 123
+2 TYPE https://other.example/tree
+1 EXID 9876
+2 TYPE https://gedcom.io/terms/v7/AFN
+1 BIRT Y
+2 DATE FROM JULIAN 5 MAR 1712 TO 1713
+2 SDATE 1 JAN 1712
+2 RESN CONFIDENTIAL, LOCKED
+2 ASSO @I2@
+3 ROLE GODP
+2 ASSO @VOID@
+3 PHRASE Mr Stockdale
+3 ROLE OTHER
+4 PHRASE Teacher
+2 SOUR @S1@
+3 PAGE p. 12
+3 EVEN BIRT
+4 PHRASE Birth registration
+4 ROLE CHIL
+1 DEAT
+2 DATE
+3 PHRASE Winter of the great frost
+2 AGE
+3 PHRASE Aged
+1 NO MARR
+2 DATE FROM 1700 TO 1730
+1 SNOTE @N1@
+1 NOTE Hello @@home and me@home.example
+2 MIME text/plain
+2 TRAN Bonjour
+3 LANG fr
+1 OBJE @O1@
+2 CROP
+3 TOP 10
+3 LEFT 0
+3 HEIGHT 10
+3 WIDTH 30
+1 FAMC @F1@
+2 PEDI OTHER
+3 PHRASE raised by
+0 @I2@ INDI
+1 NAME Marie //
+0 @F1@ FAM
+1 CHIL @I1@
+1 CHIL @VOID@
+2 PHRASE A child who died young
+1 NO DIV
+1 FACT 12
+2 TYPE Goats
+0 @N1@ SNOTE @@shared note
+1 CONT second line
+1 TRAN Note partagée
+2 LANG fr
+0 @S1@ SOUR
+1 TITL Register
+1 REPO @R1@
+2 CALN Box
+3 MEDI BOOK
+0 @R1@ REPO
+1 NAME Archives
+0 @O1@ OBJE
+1 FILE my%20image.png
+2 FORM image/png
+0 TRLR
+";
+
+#[test]
+fn a_file_in_seven_of_another_program_is_read() {
+    let dir = TempDir::new("gedcom-another-seven");
+    // The start of a PNG image of 60 by 40 pixels.
+    let mut image = b"\x89PNG\r\n\x1a\n\0\0\0\x0DIHDR\0\0\0\x3C\0\0\0\x28".to_vec();
+    image.extend([0; 32]);
+    std::fs::write(dir.file("my image.png"), image).unwrap();
+    let (db, report) = read(&dir, SEVEN);
+    let facts = facts(&db);
+    for fact in [
+        "Citation p. 12: attribute_list (type=(value=0, string=EVEN), value=Birth registration)",
+        "Event 12  : private true",
+        "Family : attribute_list (type=(value=0, string=Goats), value=12)",
+        "Family : child_ref_list (ref=<Person Jean>, frel=(value=7, string=raised by), mrel=(value=7, string=raised by))",
+        "Note @shared note: text (string=@shared note\nsecond line)",
+        "Note Bonjour: type (value=0, string=Translation)",
+        "Note Note partagée: type (value=0, string=Translation)",
+        "Person Jean: attribute_list (type=(value=0, string=AFN), value=9876)",
+        "Person Jean: attribute_list (type=(value=0, string=_UID), value=bbcc0025-34cb-4542-8cfb-45ba201c9c2c)",
+        "Person Jean: attribute_list (type=(value=0, string=https://other.example/tree), value=123)",
+        "Person Jean: event_ref_list (attribute_list=(type=(value=10), value=Aged), ref=<Event 13  >, role=(value=1))",
+        "Person Jean: name.type (value=0, string=name of the farm)",
+        "Person Jean: note_list <Note @shared note>",
+        "Person Jean: note_list <Note Hello @@home and me@home.example>",
+        "Person Jean: note_list <Note Note partagée>",
+        "Person Marie: event_ref_list (ref=<Event 12  >, role=(value=10))",
+        "Source Register: reporef_list (ref=<Repository Archives>, call_number=Box, media_type=(value=2))",
+    ] {
+        assert!(facts.contains_key(fact), "{fact}\n{facts:#?}");
+    }
+    let person = db.iter_people().map(Result::unwrap);
+    let frames: Vec<_> = person.flat_map(|p| p.media_list).map(|m| m.rect).collect();
+    assert_eq!(frames, [Some([0, 25, 50, 50])]);
+    let dates = db.iter_events().map(|event| event.unwrap().date.text);
+    assert_eq!(
+        dates.collect::<Vec<_>>(),
+        [
+            "from 5 MAR 1712 <julian> to 1713",
+            "Winter of the great frost"
+        ]
+    );
+    // Without the image, its frame cannot be placed.
+    std::fs::remove_file(dir.file("my image.png")).unwrap();
+    let (_, without) = read(&dir, SEVEN);
+    let frame = |m: &Message| m.title.ends_with("Line    46: 2 CROP");
+    assert!(without.messages.iter().any(frame), "{without:#?}");
+    // What Saga has no place for is in a note, with its line in the file.
+    let said = report.messages.iter().map(|message| {
+        let (_, line) = message.title.rsplit_once(" Line ").unwrap();
+        line.trim()
+    });
+    assert_eq!(
+        said.collect::<Vec<_>>(),
+        [
+            "20: 2 SDATE 1 JAN 1712",
+            "24: 2 ASSO @VOID@",
+            "25: 3 PHRASE Mr Stockdale",
+            "26: 3 ROLE OTHER",
+            "27: 4 PHRASE Teacher",
+            "38: 1 NO MARR",
+            "39: 2 DATE 1700-00-00 - 1730-00-00",
+            "44: 2 LANG fr",
+            "58: 1 CHIL @VOID@",
+            "59: 2 PHRASE A child who died young",
+            "60: 1 NO DIV",
+            "66: 1 LANG fr",
+        ]
+    );
 }
 
 /// The facts of the list without their value: "Person Jean: tag_list".

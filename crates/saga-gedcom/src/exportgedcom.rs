@@ -47,7 +47,7 @@ use crate::libgedcom::tables::{
     PERSONALCONSTANTEVENTS,
 };
 use crate::mimetypes::splitext;
-use crate::options::GedcomOptions;
+use crate::options::{GedcomOptions, GedcomVersion};
 use crate::place::conv_lat_lon;
 use crate::tr;
 use saga_db::file::{FileEnv, expand_media_path_full};
@@ -92,7 +92,7 @@ fn lds_status(status: i64) -> &'static str {
 }
 
 /// `LANGUAGES`.
-const LANGUAGES: &[(&str, &str)] = &[
+pub(crate) const LANGUAGES: &[(&str, &str)] = &[
     ("cs", "Czech"),
     ("da", "Danish"),
     ("nl", "Dutch"),
@@ -106,6 +106,8 @@ const LANGUAGES: &[(&str, &str)] = &[
     ("lt", "Lithuanian"),
     ("lv", "Latvian"),
     ("no", "Norwegian"),
+    ("pl", "Polish"),
+    // What Gramps has for Polish.
     ("po", "Polish"),
     ("pt", "Portuguese"),
     ("ro", "Romanian"),
@@ -233,6 +235,8 @@ pub struct GedcomWriter<'a> {
     pub private_marks: bool,
     /// Saga: follow the standard, and write the rest in words of its own (`GedcomOptions::complete`). `false` behaves as Gramps.
     pub complete: bool,
+    /// Saga: cut the page of a citation as 5.5.1 wants.
+    cuts_pages: bool,
     /// Saga: the notes written as the text of a source, where they are cited.
     texts_written: HashSet<String>,
     /// Saga: the notes that a line points to.
@@ -255,6 +259,7 @@ impl<'a> GedcomWriter<'a> {
             names_saga: false,
             private_marks: false,
             complete: false,
+            cuts_pages: true,
             texts_written: HashSet::new(),
             notes_linked: HashSet::new(),
             citing: 0,
@@ -1264,11 +1269,22 @@ pub fn export_data_with_user(
 ) -> ExportOutcome {
     let mut writer = GedcomWriter::new(database);
     writer.set_user(Box::new(user));
-    writer.witnesses = options.witnesses;
+    let is_seven = options.version == GedcomVersion::V70;
+    // 7.0 has a place for the witnesses.
+    writer.witnesses = options.witnesses || is_seven;
     writer.names_saga = options.names_saga;
     writer.private_marks = options.private_marks;
-    writer.complete = options.complete;
-    match writer.write_gedcom_file(filename) {
+    writer.complete = options.complete || is_seven;
+    writer.cuts_pages = !is_seven;
+    let text = writer.write_gedcom_file(filename);
+    let text = text.map_err(|error| error.to_string()).and_then(|text| {
+        if !is_seven {
+            return Ok(text);
+        }
+        let seven = crate::seven::write(&text, &crate::seven::size_of);
+        seven.ok_or_else(|| "GEDCOM 7.0: lines that do not follow each other".to_owned())
+    });
+    match text {
         Ok(text) => match std::fs::write(filename, text) {
             Ok(()) => ExportOutcome {
                 ok: true,

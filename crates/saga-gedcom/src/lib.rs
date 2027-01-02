@@ -18,6 +18,7 @@ mod mediafile;
 pub mod mimetypes;
 mod mimetypes_data;
 pub mod options;
+mod seven;
 /// Python's conversions, in `saga-calc`.
 pub use saga_calc::pyconv;
 /// `gramps/gen/utils/place.py`, ported in `saga-calc`.

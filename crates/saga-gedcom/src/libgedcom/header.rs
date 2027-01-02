@@ -227,7 +227,9 @@ impl GedcomParser<'_> {
                 break;
             } else if line.token == TOKEN_VERS {
                 let data = line.data.to_str();
-                if !data.starts_with('5') {
+                if !data.starts_with('5')
+                    && (self.lexer.numbers.is_empty() || !data.starts_with('7'))
+                {
                     self.add_msg(
                         &tr("GEDCOM version not supported"),
                         Some(&line),

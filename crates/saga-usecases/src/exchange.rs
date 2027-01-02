@@ -21,6 +21,7 @@ use saga_db::generic::NAME_KEY;
 use saga_db::user::User;
 use saga_gedcom::importgeneweb::GwOutcome;
 use saga_gedcom::options::GedcomOptions;
+pub use saga_gedcom::options::GedcomVersion;
 use saga_model::baseobj::Handle;
 use saga_xml::importxml::{ImportError, ImportInfo, ImportOptions};
 
@@ -32,15 +33,15 @@ use crate::visible::VisibleDb;
 pub enum Format {
     /// Gramps XML, `.gramps`, compressed or not: import and export.
     GrampsXml,
-    /// GEDCOM 5.5.1, `.ged`: import and export.
+    /// GEDCOM 5.5.1 and 7.0, `.ged`: import and export.
     Gedcom,
     /// GeneWeb, `.gw`: import only.
     GeneWeb,
 }
 
 impl Format {
-    /// The formats of the import list, in the order of D3.
-    pub const ALL: [Format; 3] = [Format::GrampsXml, Format::Gedcom, Format::GeneWeb];
+    /// The formats of the import list, in its order.
+    pub const ALL: [Format; 3] = [Format::Gedcom, Format::GrampsXml, Format::GeneWeb];
 
     /// The importer of a file, by its extension, as `import_new_db` and `DbLoader` choose the plugin (`plugin.get_extension()`).
     pub fn of(path: &Path) -> Option<Format> {
@@ -60,7 +61,7 @@ impl Format {
     /// The format's name.
     pub fn name(self) -> String {
         match self {
-            Format::GrampsXml => tr("Gramps XML"),
+            Format::GrampsXml => "Gramps".to_owned(),
             Format::Gedcom => "GEDCOM".to_owned(),
             Format::GeneWeb => "GeneWeb".to_owned(),
         }
@@ -79,7 +80,7 @@ impl Format {
     pub fn note(self) -> String {
         match self {
             Format::GrampsXml => tr("import, export"),
-            Format::Gedcom => tr("5.5.1, import, export"),
+            Format::Gedcom => tr("5.5.1 and 7.0, import, export"),
             Format::GeneWeb => tr("import"),
         }
     }
@@ -684,7 +685,9 @@ pub struct ExportChoice {
     pub format: ExportFormat,
     /// Gramps XML: compress with gzip (`WriterOptionBoxWithCompression`).
     pub compress: bool,
-    /// GEDCOM: write the witnesses as associations (`GedcomOptions::witnesses`).
+    /// GEDCOM: the version of the standard.
+    pub version: GedcomVersion,
+    /// GEDCOM 5.5.1: write the witnesses as associations (`GedcomOptions::witnesses`).
     pub witnesses: bool,
     pub content: Content,
     /// "Do not include living people" of the living filter (`LivingProxyDb.MODE_EXCLUDE_ALL`).
@@ -701,6 +704,7 @@ impl Default for ExportChoice {
         ExportChoice {
             format: ExportFormat::GrampsXml,
             compress: true,
+            version: GedcomVersion::default(),
             witnesses: true,
             content: Content::Whole,
             hide_living: on("living"),
@@ -953,6 +957,7 @@ pub fn export_tree(
     let path = export_path(path, choice.format);
     let filename = path.to_string_lossy().into_owned();
     let gedcom = GedcomOptions {
+        version: choice.version,
         witnesses: choice.witnesses,
         ..GedcomOptions::default()
     };
