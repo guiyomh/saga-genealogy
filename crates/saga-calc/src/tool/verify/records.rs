@@ -1,6 +1,6 @@
 //! What the rules read of a person and of a family, once.
 
-use saga_date::date::Date;
+use saga_date::date::{Date, Modifier, Quality};
 use saga_db::DbError;
 use saga_model::baseobj::Handle;
 use saga_model::childref::ChildRef;
@@ -46,6 +46,28 @@ pub(super) struct Recorded {
     sort: Option<Day>,
     /// Whether the date names its day and its month.
     is_exact: bool,
+    /// The first and the last day the date can be, when it says so for sure.
+    days: Option<(Day, Day)>,
+}
+
+/// The first and the last day a date can be: itself when it is exact, those of its month or of its year otherwise. `None` for a date that is uncertain in another way ("about", "before", "estimated"…).
+fn days_of(date: &Date) -> Option<(Day, Day)> {
+    let first = day_of(date)?;
+    let certain = date.modifier == Modifier::None && date.quality == Quality::None;
+    if !certain || !date.get_year_valid() {
+        return None;
+    }
+    if is_exact(date) {
+        return Some((first, first));
+    }
+    // The last month of a year may not be the twelfth, which the end of the year covers.
+    let (year, month) = match date.get_month() {
+        month @ 1..12 => (date.get_year(), month + 1),
+        _ => (date.get_year() + 1, 1),
+    };
+    let mut next = date.clone();
+    next.set_yr_mon_day(year, month, 1, None).ok()?;
+    Some((first, day_of(&next)? - 1))
 }
 
 impl Recorded {
@@ -53,6 +75,7 @@ impl Recorded {
         Recorded {
             sort: sort_of(date),
             is_exact: is_exact(date),
+            days: days_of(date),
         }
     }
 
@@ -64,6 +87,12 @@ impl Recorded {
     /// The same, for the rules that know no date before 4713 BC.
     pub(super) fn day(&self, estimate: bool) -> Option<Day> {
         self.sort(estimate).filter(after_4713_bc)
+    }
+
+    /// Whether this date is later than another: for sure when one has no day, by the days written when both have one.
+    pub(super) fn is_after(&self, other: Recorded) -> bool {
+        goes_back(self.exact(), other.exact())
+            || matches!((self.days, other.days), (Some((first, _)), Some((_, last))) if first > last)
     }
 
     /// The day of a date that names its day and its month.

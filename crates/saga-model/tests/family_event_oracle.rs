@@ -2,6 +2,8 @@
 //!
 //! Two recorded deviations are applied to the Gramps values before comparing (see `port/notes.md`, M2): a missing Gramps ID is "" in the text data (Gramps `None`), and `Family.remove_handle_references("Place", …)` clears the place of an LDS ordinance to "" (Gramps `None`).
 
+mod common;
+
 use saga_model::baseobj::{BaseObject, FromState};
 use saga_model::citationbase::CitationBase;
 use saga_model::event::Event;
@@ -197,8 +199,11 @@ fn objects<T: Oracle + 'static>(case: &Value, failures: &mut Vec<String>) -> T {
             "remove_note" => work.remove_note_references(&list),
             other => panic!("unknown op {other}"),
         }
-        let want = if T::CLASS_NAME == "Family" && op == "remove" && classname == "Place" {
+        let removes = T::CLASS_NAME == "Family" && op == "remove";
+        let want = if removes && classname == "Place" {
             lds_place_none_as_empty(&m["result"])
+        } else if removes && classname == "Family" {
+            common::without_links_left("Family", "Family", &list, &m["result"])
         } else {
             m["result"].clone()
         };

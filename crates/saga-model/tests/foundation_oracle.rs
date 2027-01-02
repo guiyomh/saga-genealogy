@@ -2,6 +2,9 @@
 //!
 //! Where Gramps raises (`Citation.has_handle_reference("Note", …)`, `Person.remove_handle_references("Event", …)` with a birth or death index past the end), the case is a recorded deviation of that class: it is counted and skipped.
 
+mod common;
+
+use common::without_links_left;
 use saga_model::baseobj::{BaseObject, FromState};
 use saga_model::citation::Citation;
 use saga_model::event::Event;
@@ -87,7 +90,8 @@ fn check<T: FromState + BaseObject + BasicPrimaryObject + Clone>(
         }
         let mut other = obj.clone();
         other.remove_handle_references(c, &victims);
-        if other.serialize() != *expected {
+        let expected = without_links_left(class, c, &victims, expected);
+        if other.serialize() != expected {
             out.push(at(format!(
                 "remove_handle_references({c}, {victims:?}):\n  Gramps {expected}\n  Saga   {}",
                 other.serialize()

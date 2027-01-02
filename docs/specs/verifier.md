@@ -17,7 +17,8 @@ Les exemples sont dans [examples/verify.toml](examples/verify.toml). En changer 
 
 ## Cas limites
 
-- Une date sans jour ni mois n'est pas comparée. L'option des dates estimées compare les âges et les dates d'une famille, mais pas les événements d'une même personne : un décès en 1840 pour une naissance en 1850 n'est jamais signalé.
+- Pour une même personne, naissance, baptême, décès et inhumation se comparent aussi avec le mois ou l'année seuls, quand l'ordre est sûr : un décès en 1840 pour une naissance en 1850 est une erreur, deux dates de la même année ne disent rien. « Vers », « avant », « après », « estimée » et une période ne se comparent pas à un mois ou à une année seuls ; entre deux dates complètes, seul le jour écrit compte.
+- Les âges, les dates d'une famille et l'ordre des événements ne regardent que les dates complètes. L'option des dates estimées y ajoute les autres, sauf pour l'ordre des événements.
 - Un mariage dont on ne sait que l'année compte au 1er janvier.
 - Un enfant né jusqu'à 294 jours après la mort de son père est normal.
 - Une même contradiction peut être dite deux fois : un décès avant la naissance est aussi un ordre d'événements incorrect.
@@ -30,6 +31,7 @@ Les exemples sont dans [examples/verify.toml](examples/verify.toml). En changer 
 ## Évolutions
 
 - 31 décembre 2026 : trop d'enfants est signalé. Les deux limites n'avaient aucun effet.
+- 2 janvier 2027 : un décès avant la naissance, ou un autre désordre entre naissance, baptême, décès et inhumation, est signalé avec les seules années. Il ne l'était qu'avec des dates complètes.
 
 ## Hors sujet
 

@@ -5,7 +5,7 @@ use std::collections::HashSet;
 use saga_model::childreftype::ChildRefType;
 use saga_model::person::Gender;
 
-use super::records::{Day, Recorded, VerifyFamily, VerifyPerson, goes_back};
+use super::records::{Day, VerifyFamily, VerifyPerson};
 use super::{Broken, Verify, error_if, exceeds, warning_if};
 use crate::tool::ToolError;
 
@@ -27,10 +27,6 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
     } = person;
     let (families, parents) = (&person.families, &person.parent_families);
 
-    /// Whether `first` is known to come after `then`, which should follow it.
-    fn after(first: Recorded, then: Recorded) -> bool {
-        goes_back(first.exact(), then.exact())
-    }
     let born = birth.day(o.estimate_age);
     // An age nobody knows counts as 0: only a limit under 0 finds it too old.
     let age_at_death =
@@ -52,12 +48,12 @@ pub(super) fn broken_rules(tool: &Verify, person: &VerifyPerson) -> Result<Vec<B
     let burial_delay = (burial.exact().zip(death.exact())).map(|(burial, death)| burial - death);
 
     let broken = [
-        error_if(after(birth, baptism), (1, "Baptism before birth", &[])),
-        error_if(after(baptism, death), (2, "Death before baptism", &[])),
-        error_if(after(birth, burial), (3, "Burial before birth", &[])),
-        error_if(after(death, burial), (4, "Burial before death", &[])),
-        error_if(after(birth, death), (5, "Death before birth", &[])),
-        error_if(after(baptism, burial), (6, "Burial before baptism", &[])),
+        error_if(birth.is_after(baptism), (1, "Baptism before birth", &[])),
+        error_if(baptism.is_after(death), (2, "Death before baptism", &[])),
+        error_if(birth.is_after(burial), (3, "Burial before birth", &[])),
+        error_if(death.is_after(burial), (4, "Burial before death", &[])),
+        error_if(birth.is_after(death), (5, "Death before birth", &[])),
+        error_if(baptism.is_after(burial), (6, "Burial before baptism", &[])),
         warning_if(
             exceeds(age_at_death, o.oldage),
             (7, "Old age at death", &[o.oldage, estimate]),
