@@ -225,10 +225,10 @@ impl Reader {
         reader
     }
 
-    /// Every line of the file, whatever was read already. In ANSEL, the letters beyond ASCII are not decoded: this is for the words of the format.
+    /// Every line of the file, as `readline` gives them, whatever was read already.
     pub(crate) fn lines(&self) -> impl Iterator<Item = String> + '_ {
         let bytes = self.byte_lines.iter();
-        let bytes = bytes.map(|line| strip_controls(&String::from_utf8_lossy(line)));
+        let bytes = bytes.map(|line| ansel_to_unicode(line, &mut |_| {}));
         bytes.chain(self.text_lines.iter().map(|line| strip_controls(line)))
     }
 

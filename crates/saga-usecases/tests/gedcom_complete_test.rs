@@ -512,7 +512,7 @@ fn what_is_private_in_five_goes_to_a_private_note() {
     let dir = TempDir::new("gedcom-private-five");
     let event = |mark: &str| {
         format!(
-            "0 HEAD\n1 SOUR OTHER\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n2 DATE 1850\n2 _SECRET born at the convent\n{mark}0 @I2@ INDI\n1 BIRT\n2 _OTHER said to all\n0 TRLR\n"
+            "0 HEAD\n1 SOUR OTHER\n1 GEDC\n2 VERS 5.5.1\n1 CHAR UTF-8\n0 @I1@ INDI\n1 NAME Jean /Martin/\n1 BIRT\n2 DATE 1850\n2 _SECRET born at the convent\n{mark}0 @I2@ INDI\n1 BAPL\n2 TEMP NOWHERE\n2 RESN confidential\n1 BIRT\n2 _OTHER said to all\n0 TRLR\n"
         )
     };
     for (mark, is_private) in [

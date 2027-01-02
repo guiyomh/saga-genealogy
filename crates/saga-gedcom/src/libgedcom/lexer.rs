@@ -448,6 +448,11 @@ impl Lexer {
             let Some((level, tag, value)) = split_line(&line) else {
                 continue;
             };
+            // They only go on with the line before, whatever their level.
+            let token = get(TOKENS, tag.as_str());
+            if [Some(TOKEN_CONT), Some(TOKEN_CONC)].contains(&token) {
+                continue;
+            }
             while open.last().is_some_and(|&above| lines[above].0 >= level) {
                 open.pop();
             }
@@ -594,6 +599,11 @@ mod tests {
         for kind in [ReaderKind::Ansel, ReaderKind::Cp1252, ReaderKind::Utf8] {
             assert_eq!(private(kind, text), [3, 5, 6, 7]);
         }
+        let tabs = b"0 @I1@ INDI\n1 BIRT\n2 _X a\n2\tRESN\tconfidential\n";
+        assert_eq!(private(ReaderKind::Ansel, tabs), [2, 3, 4]);
+        // A text that goes on, at whatever level, closes nothing.
+        let text = b"0 @I1@ INDI\n1 BIRT\n2 _X a\n0 CONT b\n2 RESN confidential\n";
+        assert_eq!(private(ReaderKind::Utf8, text), [2, 3, 5]);
         let person = b"0 @I1@ INDI\n1 SEX F\n1 _PRIV Y\n0 @I2@ INDI\n1 RESN locked\n1 _X a\n";
         assert_eq!(private(ReaderKind::Ansel, person), [1, 2, 3]);
     }

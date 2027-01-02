@@ -93,7 +93,7 @@ pub struct ImportReport {
 pub struct Msgs {
     pub errors: Vec<String>,
     pub number_of_errors: i64,
-    /// Saga: some of those of the record read are about something private (`seven/read.rs`).
+    /// Saga: some of those in the note of the record read are about something private (`Lexer::private_lines`).
     pub(crate) has_private: bool,
 }
 
@@ -806,7 +806,9 @@ impl<'db> GedcomParser<'db> {
         if !problem.is_empty() {
             self.msgs.number_of_errors += 1;
         }
-        self.msgs.has_private |= line.is_some_and(|line| self.private_lines.contains(&line.line));
+        let is_private = line.is_some_and(|line| self.private_lines.contains(&line.line));
+        // What goes to the report only does not make the note private.
+        self.msgs.has_private |= state.is_some() && is_private;
         let message = match line {
             Some(line) => {
                 let prob_width = 66;
