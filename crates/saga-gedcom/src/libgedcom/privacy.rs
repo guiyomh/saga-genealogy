@@ -13,10 +13,19 @@ use super::tables::*;
 
 /// Whether the line says that what it is under is private. `RESN locked` only asks not to change it.
 pub(super) fn says_private(line: &GedLine) -> bool {
-    let text = line.data.to_str().trim().to_lowercase();
     match line.token {
-        TOKEN__PRIV => text != "n",
-        TOKEN_RESN => text.contains("confidential") || text.contains("privacy"),
+        TOKEN__PRIV => is_private_word("_PRIV", &line.data.to_str()),
+        TOKEN_RESN => is_private_word("RESN", &line.data.to_str()),
+        _ => false,
+    }
+}
+
+/// The same, from the word of the line and its text.
+pub(crate) fn is_private_word(tag: &str, text: &str) -> bool {
+    let text = text.trim().to_lowercase();
+    match tag {
+        "_PRIV" => text != "n",
+        "RESN" => text.contains("confidential") || text.contains("privacy"),
         _ => false,
     }
 }

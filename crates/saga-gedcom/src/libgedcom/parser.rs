@@ -93,6 +93,8 @@ pub struct ImportReport {
 pub struct Msgs {
     pub errors: Vec<String>,
     pub number_of_errors: i64,
+    /// Saga: some of those of the record read are about something private (`seven/read.rs`).
+    pub(crate) has_private: bool,
 }
 
 impl Msgs {
@@ -177,6 +179,8 @@ pub struct GedcomParser<'db> {
     pub witnesses: bool,
     /// Saga: read the words of its own exports (`own.rs`). `false` behaves as Gramps.
     pub own_tags: bool,
+    /// Saga: the lines of a file in 7.0 that are about something private, by their numbers.
+    pub(crate) private_lines: HashSet<usize>,
     /// Saga: what the citation just read says of itself for its event only.
     pub event_marks: Vec<saga_model::attribute::Attribute>,
     /// Saga: the texts of sources already read, by type, privacy and text: one that several citations have comes back as one note.
@@ -327,6 +331,7 @@ impl<'db> GedcomParser<'db> {
             warnings: Vec::new(),
             witnesses: false,
             own_tags: false,
+            private_lines: HashSet::new(),
             event_marks: Vec::new(),
             texts: HashMap::new(),
             family_witnesses: Vec::new(),
@@ -801,6 +806,7 @@ impl<'db> GedcomParser<'db> {
         if !problem.is_empty() {
             self.msgs.number_of_errors += 1;
         }
+        self.msgs.has_private |= line.is_some_and(|line| self.private_lines.contains(&line.line));
         let message = match line {
             Some(line) => {
                 let prob_width = 66;
@@ -851,6 +857,7 @@ impl<'db> GedcomParser<'db> {
             NoteType::CUSTOM,
             Some(&tr("GEDCOM import")),
         ))));
+        new_note.private = self.msgs.has_private;
         self.dbase.add_note(&mut new_note, &mut self.trans, true)?;
         if let Some(obj) = obj {
             obj.add_note(new_note.handle.as_deref().unwrap_or(""));
@@ -903,6 +910,7 @@ impl<'db> GedcomParser<'db> {
     /// `__parse_record`: the level 0 records.
     pub fn parse_record(&mut self) -> PResult {
         loop {
+            self.msgs.has_private = false;
             let mut line = self.get_next_line()?;
             let key = line.data.text().to_owned();
             if line.token == TOKEN_TRLR {

@@ -13,7 +13,7 @@ use saga_db::user::NoUser;
 use saga_model::person::Person;
 use saga_transcribe::{Model, TranscribeError};
 use saga_usecases::edit::{SaveError, gid};
-use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat};
+use saga_usecases::exchange::{self, Content, ExportChoice, ExportFormat, GedcomVersion};
 use saga_usecases::i18n::tr;
 use saga_usecases::labels::years;
 use saga_usecases::person::{self, Change, PersonEdit, VitalEdit};
@@ -77,6 +77,9 @@ struct ExportArgs {
     /// The file to write; its extension gives the format: .ged or .gramps
     #[arg(short, long, value_name = "FILE", value_hint = ValueHint::FilePath)]
     output: PathBuf,
+    /// The version of a GEDCOM file [default: 5.5.1]
+    #[arg(long, value_name = "VERSION", value_parser = GedcomVersion::ALL.map(GedcomVersion::name))]
+    gedcom_version: Option<String>,
     /// Leave out the records marked private [default: the export preferences]
     #[arg(long)]
     no_private: bool,
@@ -360,6 +363,12 @@ fn export(args: ExportArgs, out: &mut dyn Write) -> Result<(), Failure> {
                     .replace("%s", &args.output.display().to_string()),
             )
         })?;
+    if args.gedcom_version.is_some() && format != ExportFormat::Gedcom {
+        return Err(Failure(
+            2,
+            tr("--gedcom-version goes with a .ged file: a .gramps file has no version to choose."),
+        ));
+    }
     if args.output.exists() && !args.force {
         return Err(Failure(
             1,
@@ -375,8 +384,12 @@ fn export(args: ExportArgs, out: &mut dyn Write) -> Result<(), Failure> {
         (None, Some(name)) => Content::Filter(name),
         (None, None) => Content::Whole,
     };
+    let version = args.gedcom_version.as_deref();
     let mut choice = ExportChoice {
         format,
+        version: version
+            .and_then(GedcomVersion::from_name)
+            .unwrap_or_default(),
         content,
         ..ExportChoice::default()
     };

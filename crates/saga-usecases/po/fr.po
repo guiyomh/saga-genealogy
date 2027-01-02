@@ -2237,8 +2237,8 @@ msgstr "+ Règle"
 msgid "18* — any year 18xx"
 msgstr "18* — toute année 18xx"
 
-msgid "5.5.1, import, export"
-msgstr "5.5.1, import, export"
+msgid "5.5.1 and 7.0, import, export"
+msgstr "5.5.1 et 7.0, import, export"
 
 msgid "A file with this name exists already"
 msgstr "Un fichier de ce nom existe déjà"
@@ -2451,6 +2451,15 @@ msgstr "Ajuster à la fenêtre"
 msgid "For example: 3 March 1850, about 1850, between 1850 and 1855"
 msgstr "Par exemple : 3 mars 1850, vers 1850, entre 1850 et 1855"
 
+msgid "Version of GEDCOM"
+msgstr "Version de GEDCOM"
+
+msgid "Read by almost every program and site."
+msgstr "Lue par presque tous les logiciels et les sites."
+
+msgid "More complete, but few programs read it yet: check that the other one accepts it."
+msgstr "Plus complète, mais encore peu lue : vérifiez que l'autre logiciel l'accepte."
+
 msgid "For Geneanet: GEDCOM 5.5.1, witnesses as associations, living people left out."
 msgstr "Pour Geneanet : GEDCOM 5.5.1, témoins en associations, personnes vivantes exclues."
 
@@ -2468,9 +2477,6 @@ msgstr "Donnez un nom au filtre."
 
 msgid "Go to"
 msgstr "Aller à"
-
-msgid "Gramps XML"
-msgstr "XML Gramps"
 
 msgid "Help"
 msgstr "Aide"
@@ -3604,6 +3610,9 @@ msgid "The file to write must end with .ged or .gramps: “%s”."
 msgstr "Le fichier à écrire doit se terminer par .ged ou .gramps : « %s »."
 
 #. Saga: the commands of the command line
+msgid "--gedcom-version goes with a .ged file: a .gramps file has no version to choose."
+msgstr "--gedcom-version va avec un fichier .ged : un fichier .gramps n'a pas de version à choisir."
+
 msgid "The file “%s” exists already; --force overwrites it."
 msgstr "Le fichier « %s » existe déjà ; --force l'écrase."
 

@@ -8,11 +8,13 @@ use std::path::Path;
 use common::imported::import;
 use common::invented::{Invented, everyone, named, stored, tables, texts, tree};
 use common::written::dangling;
-use common::{TempDir, drawn};
+use common::{TempDir, drawn, standard70};
 use proptest::prelude::*;
 use saga_db::DbGeneric;
 use saga_db::user::NoUser;
-use saga_usecases::exchange::{Content, ExportChoice, ExportFormat, ExportReport, export_tree};
+use saga_usecases::exchange::{
+    Content, ExportChoice, ExportFormat, ExportReport, GedcomVersion, export_tree,
+};
 use toml::{Table, Value};
 
 const EXAMPLES: &str = include_str!("../../../docs/specs/examples/export.toml");
@@ -296,6 +298,23 @@ fn whatever_the_tree_the_file_is_well_formed_and_an_import_leaves_the_rest_alone
             let mut invented = Invented::new();
             invented.people(&people);
             let mut db = invented.done();
+            let notes_back = |version| {
+                let choice = ExportChoice {
+                    version,
+                    ..whole(ExportFormat::Gedcom)
+                };
+                let text = written(&dir, &db, &choice);
+                let mut back = DbGeneric::new();
+                import(&dir, &mut back, "back.ged", text.as_bytes()).unwrap();
+                let notes = back.iter_notes().map(|note| note.unwrap().get());
+                let mut notes: Vec<String> = notes.collect();
+                notes.sort();
+                (text, notes)
+            };
+            let (_, notes) = notes_back(GedcomVersion::V551);
+            let (seven, notes_of_seven) = notes_back(GedcomVersion::V70);
+            prop_assert_eq!(standard70::deviations(&seven), Vec::<String>::new());
+            prop_assert_eq!(notes_of_seven, notes);
             for (_, format) in FORMATS {
                 let choice = whole(format);
                 let text = written(&dir, &db, &choice);

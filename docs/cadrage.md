@@ -109,7 +109,7 @@ Décision (2026-12-21, étape 5) : un arbre est un fichier `.saga`, ouvert et en
 ## Questions ouvertes
 
 - Plateformes visées : macOS, Windows et Linux dès la première version, ou macOS d'abord. Les deux premiers sont ceux où Gramps est le moins confortable, donc ceux où Saga apporte le plus.
-- GEDCOM 7 : Gramps travaille surtout en GEDCOM 5.5.1. Faut-il viser aussi GEDCOM 7, et si oui, est-ce un écart assumé avec Gramps ?
+- GEDCOM 7 : Gramps travaille surtout en GEDCOM 5.5.1. Faut-il viser aussi GEDCOM 7, et si oui, est-ce un écart assumé avec Gramps ? Oui (2 janvier 2027) : Saga écrit et lit les deux versions, au choix à l'export.
 - Domaine : `sagagenealogy.org` est le choix recommandé (libre le 2026-12-21), avec éventuellement `sagagenealogy.com` et `saga-genealogy.org` pour se protéger. Rien n'est réservé.
 - Nom et marque : vérifier qu'aucun logiciel de généalogie existant n'utilise déjà « Saga » avant de communiquer.
 

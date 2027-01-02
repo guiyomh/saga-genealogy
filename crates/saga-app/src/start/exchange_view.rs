@@ -16,8 +16,8 @@ use crate::i18n::{gramps, tr};
 use crate::ui::form::{button, chip, label, link, text_input};
 use crate::ui::{fonts, theme};
 use saga_usecases::exchange::{
-    COUNTED, Content, ExportChoice, ExportFormat, ExportReport, Format, ImportReport, Message,
-    MessageKind, Progress, type_name,
+    COUNTED, Content, ExportChoice, ExportFormat, ExportReport, Format, GedcomVersion,
+    ImportReport, Message, MessageKind, Progress, type_name,
 };
 
 /// What the screen asks of the workspace.
@@ -510,14 +510,28 @@ impl ExchangePanel {
         let choice = &self.choice;
         let busy = self.job.is_some() || !self.tree_open;
         let format_chip = |id: &'static str, text: String, format: ExportFormat| {
-            chip(id, text, choice.format == format).on_click(cx.listener(move |this, _, _, cx| {
+            let chip = chip(id, text, choice.format == format).debug_selector(|| id.to_owned());
+            chip.on_click(cx.listener(move |this, _, _, cx| {
                 this.choice.format = format;
                 cx.notify();
             }))
         };
+        let version_chip = |version: GedcomVersion| {
+            let id = match version {
+                GedcomVersion::V551 => "export-version-551",
+                GedcomVersion::V70 => "export-version-70",
+            };
+            chip(id, version.name().to_owned(), choice.version == version)
+                .debug_selector(|| id.to_owned())
+                .on_click(cx.listener(move |this, _, _, cx| {
+                    this.choice.version = version;
+                    cx.notify();
+                }))
+        };
         let toggle = |id: &'static str, text: String, on: bool, set: fn(&mut ExportChoice)| {
             chip(id, format!("{} {text}", if on { "☑" } else { "☐" }), on)
                 .role(Role::CheckBox)
+                .debug_selector(|| id.to_owned())
                 .on_click(cx.listener(move |this, _, _, cx| {
                     set(&mut this.choice);
                     cx.notify();
@@ -563,9 +577,15 @@ impl ExchangePanel {
                 })),
             );
         }
-        card("export-card", tr("Export"))
-            .w(px(320.))
-            .when(busy, |d| d.opacity(0.6))
+        // In a low window, the choices scroll above the button.
+        let choices = div()
+            .id("export-choices")
+            .flex()
+            .flex_col()
+            .gap_3()
+            .flex_1()
+            .min_h_0()
+            .overflow_y_scroll()
             .child(label(gramps("Format")))
             .child(
                 div()
@@ -573,14 +593,14 @@ impl ExchangePanel {
                     .flex_wrap()
                     .gap_2()
                     .child(format_chip(
+                        "export-gedcom",
+                        Format::Gedcom.name(),
+                        ExportFormat::Gedcom,
+                    ))
+                    .child(format_chip(
                         "export-xml",
                         Format::GrampsXml.name(),
                         ExportFormat::GrampsXml,
-                    ))
-                    .child(format_chip(
-                        "export-gedcom",
-                        "GEDCOM 5.5.1".to_owned(),
-                        ExportFormat::Gedcom,
                     )),
             )
             .when(choice.format == ExportFormat::GrampsXml, |d| {
@@ -592,12 +612,27 @@ impl ExchangePanel {
                 ))
             })
             .when(choice.format == ExportFormat::Gedcom, |d| {
-                d.child(toggle(
-                    "export-witnesses",
-                    tr("Witnesses as associations (Geneanet)"),
-                    choice.witnesses,
-                    |c| c.witnesses = !c.witnesses,
-                ))
+                let is_old = choice.version == GedcomVersion::V551;
+                d.child(label(tr("Version of GEDCOM")))
+                    .child(
+                        div()
+                            .flex()
+                            .gap_2()
+                            .children(GedcomVersion::ALL.map(version_chip)),
+                    )
+                    .child(div().id("export-version-note").child(muted(if is_old {
+                        tr("Read by almost every program and site.")
+                    } else {
+                        tr("More complete, but few programs read it yet: check that the other one accepts it.")
+                    })))
+                    .when(is_old, |d| {
+                        d.child(toggle(
+                            "export-witnesses",
+                            tr("Witnesses as associations (Geneanet)"),
+                            choice.witnesses,
+                            |c| c.witnesses = !c.witnesses,
+                        ))
+                    })
             })
             .child(label(tr("Content")))
             .child(contents)
@@ -623,8 +658,11 @@ impl ExchangePanel {
                     .child(tr(
                         "For Geneanet: GEDCOM 5.5.1, witnesses as associations, living people left out.",
                     )),
-            )
-            .child(div().flex_1())
+            );
+        card("export-card", tr("Export"))
+            .w(px(320.))
+            .when(busy, |d| d.opacity(0.6))
+            .child(choices)
             .child(
                 button("export-run", tr("Export…"), true).on_click(cx.listener(
                     move |this, _, _, cx| {

@@ -245,6 +245,18 @@ fn export_writes_the_format_of_the_extension_and_filters() {
     assert!(db.get_from_saga_id::<Person>("I0044").unwrap().is_some());
     assert!(db.get_number_of_people() < 100);
 
+    let seven = s.path("seven.ged");
+    s.ok(&["export", &tree, "-o", &seven, "--gedcom-version", "7.0"]);
+    let text = std::fs::read_to_string(&seven).unwrap();
+    assert!(text.contains("\n1 GEDC\n2 VERS 7.0\n"));
+    let text = std::fs::read_to_string(&ged).unwrap();
+    assert!(text.contains("\n2 VERS 5.5.1\n"));
+    let version = ["--gedcom-version", "7.0", "--force"];
+    let (code, _, err) = s.run(&[&["export", &tree, "-o", &xml], &version[..]].concat());
+    assert!(code == 2 && err.contains("--gedcom-version"), "{err}");
+    let (code, ..) = s.run(&["export", &tree, "-o", &seven, "--gedcom-version", "6"]);
+    assert_eq!(code, 2);
+
     let (code, _, err) = s.run(&["export", &tree, "-o", &s.path("tree.txt")]);
     assert!(code == 2 && err.contains(".gramps"), "{err}");
     assert!(!Path::new(&s.path("tree.txt")).exists());

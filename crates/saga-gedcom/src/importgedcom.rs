@@ -8,6 +8,7 @@ use saga_db::user::{NoUser, User};
 
 use crate::libformatting::ImportInfo;
 use crate::libgedcom::parser::{GedcomParser, ImportReport, ParseError};
+use crate::libgedcom::readers::decode_cp1252;
 use crate::libgedcom::stageone::GedcomStageOne;
 use crate::tr;
 
@@ -42,6 +43,24 @@ pub fn import_data_with(
     import_data_with_user(database, filename, options, Box::new(NoUser))
 }
 
+/// The lines of a file in GEDCOM 7.0, as the parser reads them. The frames on its images are in pixels: their files tell how big they are.
+fn lines_of_seven(data: &[u8], filename: &str) -> Option<crate::seven::Lines> {
+    let folder = std::path::Path::new(filename).parent()?;
+    let size_of = |path: &str| {
+        let path = folder.join(path);
+        crate::seven::size_of(&saga_model::path::text(&path))
+    };
+    // 7.0 is always in UTF-8: a letter that is not is taken for one of Windows.
+    let text: String = data
+        .utf8_chunks()
+        .map(|chunk| chunk.valid().to_owned() + &decode_cp1252(chunk.invalid()))
+        .collect();
+    let mut lines = crate::seven::read(&text, &size_of)?;
+    // The mark of a text in UTF-8, which 7.0 always is.
+    lines.text.insert(0, '\u{FEFF}');
+    Some(lines)
+}
+
 /// [`import_data_with`], reporting progress to `user`, one step per line read, as Gramps' `GedcomParser` does through `UpdateCallback`. A user who cancels stops the parse, and the transaction rolls back as on an error.
 pub fn import_data_with_user(
     database: &mut DbGeneric,
@@ -59,6 +78,11 @@ pub fn import_data_with_user(
             ));
             return outcome;
         }
+    };
+    let seven = lines_of_seven(&data, filename).filter(|_| options.complete);
+    let (data, lines) = match seven {
+        Some(mut lines) => (std::mem::take(&mut lines.text).into_bytes(), lines),
+        None => (data, crate::seven::Lines::default()),
     };
     let mut stage_one = GedcomStageOne::new();
     if let Err(msg) = stage_one.parse(&data) {
@@ -112,6 +136,8 @@ pub fn import_data_with_user(
     };
     gedparse.witnesses = options.witnesses;
     gedparse.own_tags = options.complete;
+    gedparse.lexer.numbers = lines.numbers;
+    gedparse.private_lines = lines.private;
     gedparse.set_user(user);
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();

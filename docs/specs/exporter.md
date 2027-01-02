@@ -1,6 +1,6 @@
 # Exporter un arbre
 
-État : validée le 2 janvier 2027. La version 5.5.1 et sa relecture sont codées ; la version 7.0 et le choix de la version, à l'écran et en ligne de commande, sont à coder. Les critères non cochés disent ce qui reste.
+État : validée le 2 janvier 2027. Codée.
 
 ## Besoin
 
@@ -54,7 +54,9 @@ En 7.0, le contenu est le même, avec ces différences :
 - La norme a une place pour les attributs de famille (`FACT`), les témoins (`ASSO` et `ROLE`), le sexe « X », l'heure d'un événement, les liens de beau-fils ou d'un type libre (`PEDI OTHER`) et les cadres (`CROP`). Elle compte un cadre en pixels : quand la taille de l'image n'est pas connue, parce que le fichier manque, le cadre va en balise maison.
 - La transcription est un texte de la source, la traduction une note de la citation, toutes deux avec leur type en balise maison : la 7.0 n'a pas non plus de mot pour dire « transcription ». Leur langue n'est pas écrite, car Saga ne la connaît pas.
 - Un texte n'est jamais coupé, les notes partagées sont des fiches `SNOTE`, le format d'une image est son type MIME, PNG compris.
-- Chaque balise maison est déclarée dans l'en-tête (`SCHMA`), comme la norme le demande.
+- Chaque balise maison est déclarée dans l'en-tête (`SCHMA`), comme la norme le demande, avec l'adresse de la page qui l'explique : [docs/gedcom.md](../gedcom.md), en anglais.
+- L'en-tête ne dit ni le dossier ni le nom du fichier : la 7.0 n'a pas de place pour eux. L'adresse de chaque image, elle, est complète.
+- Un numéro de fiche que la 7.0 n'admet pas (elle veut des majuscules, des chiffres et « _ ») est remplacé, et l'ancien est gardé en balise maison : il revient à l'import.
 - Aucun écart à la norme : le téléphone, le courriel et le site web d'une personne vont en balise maison.
 
 Les exemples sont dans [examples/export.toml](examples/export.toml). En changer une réponse, c'est demander un changement de comportement.
@@ -86,9 +88,9 @@ Comportements connus, laissés tels quels.
 - [x] Étant donné une transcription gardée sur une image, quand elle revient d'un GEDCOM, alors elle est toujours une transcription de cette image.
 - [x] Étant donné un arbre où chaque champ est rempli, quand on l'exporte, alors chaque ligne suit la grammaire de la norme, balises maison et trois écarts voulus mis à part.
 - [x] Étant donné ce même arbre, quand il revient d'un GEDCOM, alors seules manquent les pertes connues, et le rapport d'import ne dit rien des balises de Saga.
-- [ ] Étant donné ce même arbre exporté en 7.0, alors chaque ligne suit la grammaire de la 7.0, sans aucun écart, et il revient avec les mêmes pertes, ou moins, qu'en 5.5.1.
-- [ ] Étant donné **GEDCOM** choisi, alors la version se choisit, et le fichier écrit annonce cette version ; avec **Gramps**, le choix de la version n'est pas montré.
-- [ ] Étant donné `saga export --gedcom-version 7.0`, alors le fichier est en 7.0 ; avec `.gramps`, c'est refusé avec la raison.
+- [x] Étant donné ce même arbre exporté en 7.0, alors chaque ligne suit la grammaire de la 7.0, sans aucun écart, et il revient avec les mêmes pertes, ou moins, qu'en 5.5.1.
+- [x] Étant donné **GEDCOM** choisi, alors la version se choisit, et le fichier écrit annonce cette version ; avec **Gramps**, le choix de la version n'est pas montré.
+- [x] Étant donné `saga export --gedcom-version 7.0`, alors le fichier est en 7.0 ; avec `.gramps`, c'est refusé avec la raison.
 - [ ] Les écrans sont conformes à la maquette : GEDCOM 5.5.1, GEDCOM 7.0, Gramps (à vérifier à l'œil).
 - [x] Étant donné une marque « Ce n'est pas l'acte » sur une citation ou sur un événement, quand l'arbre revient d'un GEDCOM, alors l'acte est toujours à trouver.
 - [x] Étant donné « Ne pas inclure les données privées », quand on exporte, alors aucune balise maison n'écrit ce qui est privé.
@@ -96,7 +98,7 @@ Comportements connus, laissés tels quels.
 
 ## Évolutions
 
-- 2 janvier 2027 : deux formats, GEDCOM et Gramps, et le choix de la version de GEDCOM, 5.5.1 ou 7.0 (à coder).
+- 2 janvier 2027 : deux formats, GEDCOM et Gramps, et le choix de la version de GEDCOM, 5.5.1 ou 7.0.
 - 2 janvier 2027 : le GEDCOM suit la norme de plus près et dit plus de choses : transcriptions, attributs, types d'union, cadres. Les attributs des événements et des citations se perdaient, et une transcription revenait en note ordinaire.
 
 ## Hors sujet
@@ -107,8 +109,8 @@ Ce que l'export cache des personnes vivantes et des données privées, décrit d
 
 ## Choix techniques
 
-Écriture dans `saga_gedcom::exportgedcom`, lecture dans `saga_gedcom::libgedcom`. Deux pull requests : la 5.5.1 et sa relecture, puis la 7.0, à l'export et à l'import, avec le choix à l'écran. Le format `.saga` et l'export `.gramps` ne changent pas. Les nouveautés passent par `GedcomOptions` : les tests venus de Gramps comparent toujours l'ancienne écriture. Les mots de `_TYPE`, `_ATTR` et `_REL` sont en anglais pour les types connus, comme dans `.gramps`, pour se relire dans toutes les langues. La marque « Ce n'est pas l'acte » d'un événement suit `source-ou-acte.md`. `import-gedcom.md`, `ne-rien-perdre.md`, le guide et les nouveautés changent en même temps.
+Écriture dans `saga_gedcom::exportgedcom`, lecture dans `saga_gedcom::libgedcom`. Deux pull requests : la 5.5.1 et sa relecture, puis la 7.0, à l'export et à l'import, avec le choix à l'écran. Le format `.saga` et l'export `.gramps` ne changent pas. Il n'y a qu'un écrivain et qu'un lecteur, ceux de la 5.5.1 : `saga_gedcom::seven` change leurs lignes en celles de la 7.0, et l'inverse. Les nouveautés passent par `GedcomOptions` : les tests venus de Gramps comparent toujours l'ancienne écriture. Les mots de `_TYPE`, `_ATTR` et `_REL` sont en anglais pour les types connus, comme dans `.gramps`, pour se relire dans toutes les langues. La marque « Ce n'est pas l'acte » d'un événement suit `source-ou-acte.md`. `import-gedcom.md`, `ne-rien-perdre.md`, le guide et les nouveautés changent en même temps.
 
 `crates/saga-usecases/tests/export_examples_test.rs` lit les exemples et tire les arbres au hasard.
 
-`crates/saga-usecases/tests/gedcom_complete_test.rs` exporte un arbre inventé où chaque champ est rempli, et vérifie chaque ligne avec la grammaire de la 5.5.1 (`common/standard551.rs`).
+`crates/saga-usecases/tests/gedcom_complete_test.rs` exporte un arbre inventé où chaque champ est rempli, et vérifie chaque ligne avec la grammaire de la 5.5.1 (`common/standard551.rs`) et celle de la 7.0 (`common/standard70.rs`).

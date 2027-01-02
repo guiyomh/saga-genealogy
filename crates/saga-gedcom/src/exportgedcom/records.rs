@@ -83,7 +83,9 @@ impl GedcomWriter<'_> {
         self.link(level, token, &src_gid);
         self.private(level + 1, citation.private);
         if !citation.page.is_empty() {
-            let page = if self.complete {
+            let page = if !self.cuts_pages {
+                citation.page.clone()
+            } else if self.complete {
                 own::page(&citation.page)
             } else {
                 citation.page.chars().take(248).collect()
