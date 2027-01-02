@@ -1,6 +1,6 @@
 //! What Saga writes in a GEDCOM file beyond Gramps (`GedcomOptions::complete`): each thing where the standard, 5.5.1, has a place for it, and the rest in words of its own, which start with "_" as the standard allows. Saga reads them back (`libgedcom/own.rs`); another program ignores them. The specification is `docs/specs/exporter.md`.
 //!
-//! - `_ATTR value`, with `TYPE`, `NOTE`, `SOUR`, `_PRIV`: an attribute of what the line is under; `_LINK Y` when it is that of the link to the event, not of the event.
+//! - `_ATTR value`, with `TYPE`, `NOTE`, `SOUR`, `_PRIV`: an attribute of what the line is under; `_LINK Y` when it is that of the link to the event, not of the event, or under a citation, when it says something of it for this event only ("Not the record").
 //! - `_FACT Y`, first under `EVEN` or `OCCU`: this event is an attribute.
 //! - `_NOTE @N1@`, `_SOUR @S1@`: a note and a citation where the standard has none.
 //! - `_TYPE`: the type of a note, of a text or of a web link; `_REL`, that of a union; `_TITL`, the description of an address; `_DATE`, the date of a name or an image; `_CROP left top right bottom`, a frame on an image, in percent; `_STATUS`, that of an LDS ordinance; `_MEDI`, a medium that is not one of the standard.
@@ -8,6 +8,7 @@
 //! The types are in English, as in `.gramps`, to be read in every language.
 
 use super::*;
+use saga_calc::records::is_record_mark;
 use saga_model::attrtype::AttributeType;
 use saga_model::childref::ChildRef;
 use saga_model::familyreltype::FamilyRelType;
@@ -288,6 +289,10 @@ impl GedcomWriter<'_> {
             (&event.attribute_list, false),
         ] {
             for attr in attributes {
+                // Written with the citation it is about.
+                if !of_link && is_record_mark(attr) && !attr.citation_list.is_empty() {
+                    continue;
+                }
                 let age = match attr.r#type.value() {
                     AttributeType::AGE if of_link && !of_family => Some("AGE"),
                     AttributeType::FATHER_AGE if of_family => Some("HUSB"),
@@ -315,6 +320,18 @@ impl GedcomWriter<'_> {
                     }
                     None => self.own_attribute(2, attr, of_link),
                 }
+            }
+        }
+    }
+
+    /// Under a citation of an event, whether it is the record of this event: the mark points to the citation, which has no number in the file.
+    pub(super) fn record_marks(&mut self, event: &Event, citation: &str) {
+        for mark in event.attribute_list.iter().filter(|a| is_record_mark(a)) {
+            if mark.citation_list.iter().any(|handle| handle == citation) {
+                self.w(3, "_ATTR", &mark.value);
+                self.kind(4, &mark.r#type);
+                self.w(4, "_LINK", "Y");
+                self.private(4, mark.private);
             }
         }
     }

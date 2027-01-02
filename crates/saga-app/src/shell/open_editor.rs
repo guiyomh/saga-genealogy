@@ -137,7 +137,7 @@ impl OpenEditor {
                     e.result(cx),
                     e.note_text(cx),
                     e.record_address(cx),
-                    e.changed_acts()
+                    e.changed_records()
                 )
             }
             OpenEditor::Reorder(e) => format!("{:?}", e.read(cx).reorder.result()),

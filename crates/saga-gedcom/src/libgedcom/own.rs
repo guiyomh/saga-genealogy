@@ -26,7 +26,7 @@ use super::tables::*;
 pub struct Own {
     /// The attribute of the level is one of `_ATTR`, whose type is in English.
     pub is_attribute: bool,
-    /// The attribute is that of the link to the event (`_LINK`).
+    /// The attribute is that of the link to the event, or to the citation (`_LINK`).
     pub of_link: bool,
     /// The type of the union (`_REL`).
     pub relation: Option<FamilyRelType>,
@@ -240,6 +240,7 @@ impl GedcomParser<'_> {
         }
         let (attr, of_link) = self.own_attribute(line, state)?;
         match map {
+            Tbl::CitationParseTbl if of_link => self.event_marks.push(attr),
             Tbl::CitationParseTbl => {
                 if let Some(citation) = &state.citation {
                     citation.borrow_mut().add_attribute(of_source(&attr));

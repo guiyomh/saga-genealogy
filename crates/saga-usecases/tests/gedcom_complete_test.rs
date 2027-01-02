@@ -7,6 +7,7 @@ use std::path::Path;
 
 use common::standard551::deviations;
 use common::{TempDir, example_db};
+use saga_calc::records::{Act, is_record};
 use saga_db::DbGeneric;
 use saga_db::dbconst::{ALL_KEYS, ObjKey};
 use saga_db::txn::DbTxn;
@@ -25,6 +26,7 @@ use saga_model::refbase::RefBase;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
 use saga_usecases::exchange::{ExportChoice, ExportFormat, ImportReport, export_tree, import_file};
+use saga_usecases::records::mark_record;
 use serde_json::Value;
 
 /// The tree of `data/every-field.gramps`.
@@ -435,6 +437,36 @@ fn a_transcription_that_three_records_have_stays_one_note() {
         assert_eq!(citation.note_list.len(), 1);
     }
     assert_eq!(back.get_number_of_citations(), 3);
+}
+
+#[test]
+fn a_citation_that_is_not_the_record_of_one_event_stays_so() {
+    let dir = TempDir::new("gedcom-not-the-record");
+    let mut db = with_notes(2, &[]);
+    let citation = db.iter_citations().next().unwrap().unwrap();
+    let mut trans = DbTxn::new("test", false);
+    for mut event in db.iter_events().map(Result::unwrap).collect::<Vec<_>>() {
+        event.set_type(EventType::from_value(EventType::BURIAL));
+        event.citation_list = vec![citation.handle.clone().unwrap()];
+        if event.saga_id.as_deref() == Some("E0000") {
+            mark_record(&db, &mut event, &citation, false);
+            assert_eq!(event.attribute_list.len(), 1);
+        }
+        db.commit_event(&mut event, &mut trans, None);
+    }
+    let text = written(&dir, &db, true);
+    assert!(deviations(&text).is_empty(), "{text}");
+    let (back, report) = read(&dir, &text);
+    assert_eq!(reported(&report), [""; 0]);
+    let mut found = Vec::new();
+    for event in back.iter_events().map(Result::unwrap) {
+        let citation = back
+            .get_citation_from_handle(&event.citation_list[0])
+            .unwrap();
+        assert!(citation.attribute_list.is_empty());
+        found.push(is_record(&back, &event, &citation, Act::Death));
+    }
+    assert_eq!(found.iter().filter(|is| **is).count(), 1, "{text}");
 }
 
 /// The notes of an image and of its record are often one.

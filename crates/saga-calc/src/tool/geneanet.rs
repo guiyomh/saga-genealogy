@@ -17,10 +17,10 @@ use saga_model::sagatype::SagaType;
 use saga_model::surnamebase::SurnameBase;
 use serde_json::Value;
 
-use super::comparetrees::first_record;
 use super::duplicaterecords::RecordKind;
 use super::normalizeplaces::key;
 use crate::dbread::ReadDb;
+use crate::records::first_record;
 use crate::utils_db::{get_birth_or_fallback, get_death_or_fallback};
 
 /// `FORMAT` and `VERSION` of `extension/geneanet/lib.js`.
@@ -560,7 +560,7 @@ fn planned(
                 Some((event, _)) => Place::Event {
                     event: event.handle.clone().unwrap_or_default(),
                     kind: event.r#type.to_string(),
-                    citation: first_record(db, &event.citation_list),
+                    citation: first_record(db, event),
                 },
                 None => Place::Person,
             };

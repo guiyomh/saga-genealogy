@@ -5,8 +5,8 @@ use super::*;
 use crate::todo::dialog_view::{DialogEvent, PeopleDialog, SearchDialog};
 use crate::todo::model::{Step as LevelStep, Subject, new_task};
 use crate::todo::view::TodoEvent;
+use saga_calc::records::Level;
 use saga_calc::records::search::Owner;
-use saga_calc::records::{Act, Level};
 use saga_model::eventbase::EventBase;
 
 /// The dialog of a record to find, over the window.
@@ -123,17 +123,17 @@ impl Workspace {
         cx.notify();
     }
 
-    /// Say on the sheet whether a source is the record of `act`.
+    /// Say on the sheet whether a source of an event is its record.
     pub fn set_is_record(
         &mut self,
+        event: &str,
         citation: &str,
-        act: Act,
         is: bool,
         window: &mut Window,
         cx: &mut Context<Self>,
     ) {
         if let Some(tree) = self.writable_tree() {
-            let result = saga_usecases::records::set_is_record(&mut tree.db, citation, act, is);
+            let result = saga_usecases::records::set_is_record(&mut tree.db, event, citation, is);
             self.saved(result, window, cx);
         }
     }

@@ -4,7 +4,15 @@ use gpui::prelude::*;
 use gpui::{Context, Entity, Role, div, px, rgb};
 use gpui_component::input::{Input, Textarea};
 use saga_calc::records::{Act, act_of, is_record};
+use saga_calc::tool::duplicaterecords::subjects;
 use saga_db::generic::DbGeneric;
+use saga_model::baseobj::Handle;
+use saga_model::datebase::get_date;
+use saga_model::event::Event;
+use saga_model::eventtype::EventType;
+use saga_model::sagatype::SagaType;
+use saga_usecases::comparetrees::of_name;
+use saga_usecases::labels::{event_of, people_names};
 
 use crate::i18n::{gramps, tr};
 use crate::media::record_picture::RecordPicture;
@@ -34,26 +42,56 @@ pub(super) fn picture_of(
     })
 }
 
-/// The records that the events of a citation are about, each once, with whether the citation is that record, twice: as it was, and as it is.
-pub(super) fn acts_of(db: &DbGeneric, record: &Record) -> Vec<(Act, bool, bool)> {
+/// An event of the citation, and whether the citation is its record.
+pub(super) struct EventOf {
+    event: Handle,
+    /// The box that says that it is not.
+    label: String,
+    /// When the editor opened.
+    was: bool,
+    is: bool,
+}
+
+/// The events of a citation whose record Saga looks for: the births, the marriages, then the deaths, the latest first: a record is most often the one of the latest event it tells.
+pub(super) fn events_of(db: &DbGeneric, record: &Record) -> Vec<EventOf> {
     let Record::Citation(citation) = record else {
         return Vec::new();
     };
     let Some(handle) = &citation.handle else {
         return Vec::new();
     };
-    let mut acts: Vec<Act> = db
-        .find_backlink_handles(handle, Some(&["Event"]))
+    let mut handles = db.find_backlink_handles(handle, Some(&["Event"]));
+    handles.sort();
+    handles.dedup();
+    let mut events: Vec<(Act, Event)> = handles
         .into_iter()
         .filter_map(|(_, event)| db.get_event_from_handle(&event).ok())
-        .filter_map(|event| act_of(&event.r#type))
+        .filter(|event| event.citation_list.contains(handle))
+        .filter_map(|event| Some((act_of(&event.r#type)?, event)))
         .collect();
-    acts.sort();
-    acts.dedup();
-    acts.into_iter()
-        .map(|act| {
-            let is = is_record(db, citation, act);
-            (act, is, is)
+    events.sort_by_key(|(act, event)| (*act, std::cmp::Reverse(event.date.get_sort_value())));
+    let subjects = subjects(db, handle);
+    let people = |event: &Event| {
+        let subject = subjects
+            .iter()
+            .find(|s| Some(&s.handle) == event.handle.as_ref());
+        subject.map(|s| people_names(&s.people)).unwrap_or_default()
+    };
+    let alone = |act: Act| events.iter().filter(|(a, _)| *a == act).count() == 1;
+    events
+        .iter()
+        .map(|(act, event)| {
+            let is = is_record(db, event, citation, *act);
+            EventOf {
+                event: event.handle.clone().unwrap_or_default(),
+                label: if alone(*act) {
+                    not_record_label(*act)
+                } else {
+                    not_record_of(event, &people(event))
+                },
+                was: is,
+                is,
+            }
         })
         .collect()
 }
@@ -67,13 +105,38 @@ fn not_record_label(act: Act) -> String {
     }
 }
 
+/// The same box when the citation has several events of that kind: whose it is, and when.
+fn not_record_of(event: &Event, people: &str) -> String {
+    let text = match event.r#type.value() {
+        EventType::BIRTH => tr("This is not the birth record of %s"),
+        EventType::BAPTISM => tr("This is not the baptism record of %s"),
+        EventType::MARRIAGE => tr("This is not the marriage record of %s"),
+        EventType::DEATH => tr("This is not the death record of %s"),
+        EventType::BURIAL => tr("This is not the burial record of %s"),
+        _ => String::new(),
+    };
+    let label = if text.is_empty() || people.is_empty() {
+        let what = if people.is_empty() {
+            event.r#type.to_string()
+        } else {
+            event_of(&event.r#type.to_string(), people)
+        };
+        format!("{} · {what}", tr("This is not the record"))
+    } else {
+        of_name(&text, people)
+    };
+    match get_date(event) {
+        date if date.is_empty() => label,
+        date => format!("{label} ({date})"),
+    }
+}
+
 impl RecordEditor {
-    /// What the user changed of the records the citation is.
-    pub fn changed_acts(&self) -> Vec<(Act, bool)> {
-        self.acts
-            .iter()
-            .filter(|(_, was, is)| was != is)
-            .map(|(act, _, is)| (*act, *is))
+    /// What the user changed: the events, and whether the citation is now their record.
+    pub fn changed_records(&self) -> Vec<(Handle, bool)> {
+        let changed = self.events.iter().filter(|event| event.was != event.is);
+        changed
+            .map(|event| (event.event.clone(), event.is))
             .collect()
     }
 
@@ -124,10 +187,10 @@ impl RecordEditor {
             .when(self.picture.is_none(), |d| {
                 d.child(div().flex().children(self.render_add_image(cx)))
             })
-            .children(self.acts.iter().enumerate().map(|(i, (act, _, is))| {
-                checkbox(format!("record-not-act{i}"), not_record_label(*act), !is).on_click(
+            .children(self.events.iter().enumerate().map(|(i, event)| {
+                checkbox(format!("record-not-act{i}"), event.label.clone(), !event.is).on_click(
                     cx.listener(move |this, _, _, cx| {
-                        let is = &mut this.acts[i].2;
+                        let is = &mut this.events[i].is;
                         *is = !*is;
                         cx.notify();
                     }),

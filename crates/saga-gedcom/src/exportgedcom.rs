@@ -982,7 +982,12 @@ impl<'a> GedcomWriter<'a> {
         }
         self.note_references(&event.note_list, 2);
         self.note_references(&event_ref.note_list, 2);
-        self.source_references(&event.citation_list, 2);
+        for handle in &event.citation_list {
+            self.source_ref_record(2, handle);
+            if self.complete {
+                self.record_marks(event, handle);
+            }
+        }
         self.source_references(&event_ref.citation_list, 2);
         self.photos(&event.media_list, 2);
         if let Some(place) = place {

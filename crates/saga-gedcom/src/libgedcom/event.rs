@@ -332,10 +332,15 @@ impl GedcomParser<'_> {
 
     /// `__event_source`.
     pub fn event_source(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
+        self.event_marks.clear();
         let citation_handle = self.handle_source(line, state.level, state)?;
-        Self::event(state)
-            .borrow_mut()
-            .add_citation(citation_handle);
+        let event = Self::event(state);
+        let mut event = event.borrow_mut();
+        for mut mark in self.event_marks.drain(..) {
+            mark.add_citation(citation_handle.clone());
+            event.add_attribute(mark);
+        }
+        event.add_citation(citation_handle);
         Ok(())
     }
 

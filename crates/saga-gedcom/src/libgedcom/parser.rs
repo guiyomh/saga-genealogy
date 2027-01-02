@@ -177,6 +177,8 @@ pub struct GedcomParser<'db> {
     pub witnesses: bool,
     /// Saga: read the words of its own exports (`own.rs`). `false` behaves as Gramps.
     pub own_tags: bool,
+    /// Saga: what the citation just read says of itself for its event only.
+    pub event_marks: Vec<saga_model::attribute::Attribute>,
     /// Saga: the texts of sources already read, by type, privacy and text: one that several citations have comes back as one note.
     pub texts: HashMap<(String, bool, String), String>,
     /// Saga: the witnesses of a family, resolved once every record is read.
@@ -325,6 +327,7 @@ impl<'db> GedcomParser<'db> {
             warnings: Vec::new(),
             witnesses: false,
             own_tags: false,
+            event_marks: Vec::new(),
             texts: HashMap::new(),
             family_witnesses: Vec::new(),
             progress: {

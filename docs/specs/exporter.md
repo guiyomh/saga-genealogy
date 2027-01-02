@@ -66,7 +66,7 @@ Comportements connus, laissés tels quels.
 - L'en-tête d'un GEDCOM donne le dossier de l'ordinateur où il a été écrit, et chaque image son chemin complet. Ces chemins contiennent souvent le nom de l'utilisateur de l'ordinateur.
 - GEDCOM n'a pas de fiche de citation : une citation partagée par trois événements est écrite trois fois, avec sa transcription. Au retour, elle devient trois citations, comme aujourd'hui, mais la transcription reste une seule note.
 - Un texte identique venu d'un autre logiciel, sans `_TYPE`, n'est pas réuni.
-- La marque « Pas l'acte » posée sur une citation est un attribut de la citation, donc écrite. Celle posée sur un événement désigne une citation : elle est écrite sous cette citation, à cet événement.
+- La marque « Ce n'est pas l'acte » posée sur une citation est un attribut de la citation, donc écrite. Celle posée sur un événement désigne une citation : elle est écrite sous cette citation, à cet événement.
 - Ne sont pas écrits : les étiquettes ; les autres noms, le type, le code, les sources et les liens web d'un lieu ; le surnom de la famille, le nom de regroupement, l'origine d'un nom et la particule du deuxième ; le type d'un dépôt et l'adresse de son catalogue. `.gramps` les garde.
 - Un lien web sans adresse n'est pas écrit.
 - Deux notes de même type et de même texte, chacune dans sa citation, reviennent en une seule note.
@@ -90,7 +90,7 @@ Comportements connus, laissés tels quels.
 - [ ] Étant donné **GEDCOM** choisi, alors la version se choisit, et le fichier écrit annonce cette version ; avec **Gramps**, le choix de la version n'est pas montré.
 - [ ] Étant donné `saga export --gedcom-version 7.0`, alors le fichier est en 7.0 ; avec `.gramps`, c'est refusé avec la raison.
 - [ ] Les écrans sont conformes à la maquette : GEDCOM 5.5.1, GEDCOM 7.0, Gramps (à vérifier à l'œil).
-- [ ] Étant donné une marque « Pas l'acte » sur une citation ou sur un événement, quand l'arbre revient d'un GEDCOM, alors l'acte est toujours à trouver.
+- [x] Étant donné une marque « Ce n'est pas l'acte » sur une citation ou sur un événement, quand l'arbre revient d'un GEDCOM, alors l'acte est toujours à trouver.
 - [x] Étant donné « Ne pas inclure les données privées », quand on exporte, alors aucune balise maison n'écrit ce qui est privé.
 - [x] Étant donné un dossier qui n'existe pas, quand on exporte, alors Saga donne une erreur et ne crée rien.
 
@@ -107,7 +107,7 @@ Ce que l'export cache des personnes vivantes et des données privées, décrit d
 
 ## Choix techniques
 
-Écriture dans `saga_gedcom::exportgedcom`, lecture dans `saga_gedcom::libgedcom`. Deux pull requests : la 5.5.1 et sa relecture, puis la 7.0, à l'export et à l'import, avec le choix à l'écran. Le format `.saga` et l'export `.gramps` ne changent pas. Les nouveautés passent par `GedcomOptions` : les tests venus de Gramps comparent toujours l'ancienne écriture. Les mots de `_TYPE`, `_ATTR` et `_REL` sont en anglais pour les types connus, comme dans `.gramps`, pour se relire dans toutes les langues. La marque « Ce n'est pas l'acte » d'un événement dépend de `source-ou-acte.md`, à fusionner avant. `import-gedcom.md`, `ne-rien-perdre.md`, le guide et les nouveautés changent en même temps.
+Écriture dans `saga_gedcom::exportgedcom`, lecture dans `saga_gedcom::libgedcom`. Deux pull requests : la 5.5.1 et sa relecture, puis la 7.0, à l'export et à l'import, avec le choix à l'écran. Le format `.saga` et l'export `.gramps` ne changent pas. Les nouveautés passent par `GedcomOptions` : les tests venus de Gramps comparent toujours l'ancienne écriture. Les mots de `_TYPE`, `_ATTR` et `_REL` sont en anglais pour les types connus, comme dans `.gramps`, pour se relire dans toutes les langues. La marque « Ce n'est pas l'acte » d'un événement suit `source-ou-acte.md`. `import-gedcom.md`, `ne-rien-perdre.md`, le guide et les nouveautés changent en même temps.
 
 `crates/saga-usecases/tests/export_examples_test.rs` lit les exemples et tire les arbres au hasard.
 
