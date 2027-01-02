@@ -7,6 +7,7 @@ What changes for you from one version to the next, the latest first. The files t
 ## Next version
 
 - **A GEDCOM file says more, and follows the standard more closely.** The transcriptions of your records are written in it as texts of their sources. The attributes of events, sources and images, the type of a union and the frames on images, which were lost, are there too, and Saga reads them back: a transcription comes back as one, no longer as a plain note. So does the box **This is not the record**. Another program may ignore what the standard has no place for.
+- **The search of the archives of the Seine-Maritime opens already filled in**, with the commune, the kind of register, the kind of record and the years. Saga chooses between parish and civil registers from the year of the event.
 - **An event in a hamlet without coordinates is on the map of the sheet**, at the commune that contains the hamlet. Move the mouse over the commune to see which hamlets it stands for. A place known only by its department stays off the map.
 - **The AI assistant knows your To do list.** Ask it what is left to find in a branch, a generation or for a person. It can also add a task, tick it **Done** and note where you looked for a record, always with your agreement.
 - **The AI assistant tells the record from a mere mention.** When it attaches a marriage record to the birth of the spouses or the death of a parent, it says that this is not their record, and theirs stay in **To do**. It can also correct it afterwards, always with your agreement.

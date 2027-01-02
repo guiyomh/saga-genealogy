@@ -35,7 +35,7 @@ En 5.5.1, à la place prévue par la norme :
 - Une date en texte libre est entre parenthèses : `(vers la Saint-Jean)`.
 - Un événement dont on ne sait rien dit « Y » quand la norme l'admet, sinon son type ; une profession ou un titre sans texte, que la norme n'admet pas, est un événement nommé (`EVEN` et `TYPE`).
 - Un lien web a son adresse, son format et son titre à leur place. L'image d'un site a toujours un format.
-- Chaque « @ » d'un texte est doublé. Sans nom de propriétaire, l'en-tête dit « Inconnu » et n'a pas de ligne de droits.
+- Chaque « @ » d'un texte est doublé. Sans nom de propriétaire, l'en-tête dit « Inconnu » et n'a pas de ligne de droits ; une ligne `_NONE` dit à Saga que ce mot n'est là que pour la norme.
 
 En 5.5.1, en balise maison :
 
@@ -71,7 +71,7 @@ Comportements connus, laissés tels quels.
 - Un lien web sans adresse n'est pas écrit.
 - Deux notes de même type et de même texte, chacune dans sa citation, reviennent en une seule note.
 - Une image sans titre prend son chemin pour titre au retour.
-- Une image peut citer une source, qui a elle-même des images : au-delà de deux niveaux, leurs attributs et leurs sources ne sont pas répétés.
+- Une image peut citer une source, qui a elle-même des images : au-delà de deux niveaux, leurs attributs, leurs notes et leurs sources ne sont pas répétés.
 - La norme ne nomme que quelques formats d'image, sans PNG : Saga écrit le vrai format.
 - La page d'une citation est coupée à 248 caractères dans un GEDCOM.
 - GEDCOM n'a qu'un mot pour « estimé vers » et ne connaît pas le calendrier persan : voir [ne-rien-perdre.md](ne-rien-perdre.md).

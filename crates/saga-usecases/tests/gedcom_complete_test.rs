@@ -12,6 +12,8 @@ use saga_db::DbGeneric;
 use saga_db::dbconst::{ALL_KEYS, ObjKey};
 use saga_db::txn::DbTxn;
 use saga_db::user::NoUser;
+use saga_model::attribute::Attribute;
+use saga_model::attrtype::AttributeType;
 use saga_model::citation::Citation;
 use saga_model::citationbase::CitationBase;
 use saga_model::event::Event;
@@ -23,8 +25,11 @@ use saga_model::note::Note;
 use saga_model::notetype::NoteType;
 use saga_model::person::Person;
 use saga_model::refbase::RefBase;
+use saga_model::repo::Repository;
+use saga_model::reporef::RepoRef;
 use saga_model::sagatype::SagaType;
 use saga_model::src::Source;
+use saga_model::srcmediatype::SourceMediaType;
 use saga_usecases::exchange::{ExportChoice, ExportFormat, ImportReport, export_tree, import_file};
 use saga_usecases::records::mark_record;
 use serde_json::Value;
@@ -448,9 +453,15 @@ fn a_citation_that_is_not_the_record_of_one_event_stays_so() {
     for mut event in db.iter_events().map(Result::unwrap).collect::<Vec<_>>() {
         event.set_type(EventType::from_value(EventType::BURIAL));
         event.citation_list = vec![citation.handle.clone().unwrap()];
+        event.set_description("Another".to_owned());
         if event.saga_id.as_deref() == Some("E0000") {
+            event.set_description("Marked".to_owned());
+            // Without its source it is not written, nor what the event says of it.
+            let mut lost = Citation::new();
+            db.add_citation(&mut lost, &mut trans, true).unwrap();
+            event.add_citation(lost.handle.clone().unwrap());
             mark_record(&db, &mut event, &citation, false);
-            assert_eq!(event.attribute_list.len(), 1);
+            mark_record(&db, &mut event, &lost, false);
         }
         db.commit_event(&mut event, &mut trans, None);
     }
@@ -458,15 +469,22 @@ fn a_citation_that_is_not_the_record_of_one_event_stays_so() {
     assert!(deviations(&text).is_empty(), "{text}");
     let (back, report) = read(&dir, &text);
     assert_eq!(reported(&report), [""; 0]);
-    let mut found = Vec::new();
+    assert_eq!(text.matches("_LINK Y").count(), 1);
+    let mut found = BTreeMap::new();
     for event in back.iter_events().map(Result::unwrap) {
         let citation = back
             .get_citation_from_handle(&event.citation_list[0])
             .unwrap();
         assert!(citation.attribute_list.is_empty());
-        found.push(is_record(&back, &event, &citation, Act::Death));
+        let is = is_record(&back, &event, &citation, Act::Death);
+        found.insert(event.description, is);
     }
-    assert_eq!(found.iter().filter(|is| **is).count(), 1, "{text}");
+    let wanted = [("Another", true), ("Marked", false)];
+    assert_eq!(
+        found,
+        wanted.map(|(what, is)| (what.to_owned(), is)).into(),
+        "{text}"
+    );
 }
 
 /// The notes of an image and of its record are often one.
@@ -543,8 +561,88 @@ fn without_private_data_no_word_of_saga_tells_them() {
 fn an_owner_without_a_name_is_unknown_and_has_no_rights() {
     let dir = TempDir::new("gedcom-owner");
     let text = written(&dir, &with_notes(1, &[]), true);
-    assert!(text.contains("0 @SUBM@ SUBM\n1 NAME Unknown\n"), "{text}");
+    assert!(
+        text.contains("0 @SUBM@ SUBM\n1 NAME Unknown\n1 _NONE Y\n"),
+        "{text}"
+    );
     assert!(!text.contains("COPR"));
     let (back, _) = read(&dir, &text);
     assert_eq!(back.get_researcher().get_name(), "");
+    let named = text.replace("1 _NONE Y\n", "");
+    let (back, _) = read(&dir, &named);
+    assert_eq!(back.get_researcher().get_name(), "Unknown");
+}
+
+#[test]
+fn a_description_that_repeats_the_type_of_the_event_stays() {
+    let dir = TempDir::new("gedcom-baptism");
+    for description in ["", "Baptism"] {
+        let mut db = with_notes(1, &[]);
+        let mut trans = DbTxn::new("test", false);
+        let mut event = db.iter_events().next().unwrap().unwrap();
+        event.set_type(EventType::from_value(EventType::BAPTISM));
+        event.set_description(description.to_owned());
+        event.citation_list.clear();
+        db.commit_event(&mut event, &mut trans, None);
+        let text = written(&dir, &db, true);
+        assert!(text.contains("2 TYPE Baptism\n"), "{text}");
+        assert!(deviations(&text).is_empty(), "{text}");
+        let (back, report) = read(&dir, &text);
+        assert_eq!(reported(&report), [""; 0]);
+        let event = back.iter_events().next().unwrap().unwrap();
+        assert_eq!(event.description, description);
+    }
+}
+
+#[test]
+fn a_nickname_keeps_its_note_and_its_source() {
+    let dir = TempDir::new("gedcom-nickname");
+    let mut db = with_notes(
+        1,
+        &[(note_type(NoteType::GENERAL), "Told by an aunt", false)],
+    );
+    let mut trans = DbTxn::new("test", false);
+    let mut person = db.iter_people().next().unwrap().unwrap();
+    let mut nickname = Attribute::new();
+    nickname.r#type = AttributeType::from_value(AttributeType::NICKNAME);
+    nickname.value = "Jeannot".to_owned();
+    nickname.note_list = vec![db.iter_notes().next().unwrap().unwrap().handle.unwrap()];
+    nickname.add_citation(db.iter_citations().next().unwrap().unwrap().handle.unwrap());
+    person.attribute_list.push(nickname);
+    db.commit_person(&mut person, &mut trans, None);
+    let (back, _) = read(&dir, &written(&dir, &db, true));
+    let person = back.iter_people().next().unwrap().unwrap();
+    assert_eq!(person.primary_name.nick, "Jeannot");
+    let [nickname] = &person.attribute_list[..] else {
+        panic!("{:?}", person.attribute_list);
+    };
+    assert_eq!(nickname.value, "Jeannot");
+    assert_eq!(
+        (nickname.note_list.len(), nickname.citation_list.len()),
+        (1, 1)
+    );
+}
+
+#[test]
+fn a_medium_that_is_not_known_stays_so() {
+    let dir = TempDir::new("gedcom-medium");
+    for number in ["", "Box 3"] {
+        let mut db = with_notes(1, &[]);
+        let mut trans = DbTxn::new("test", false);
+        let mut repository = Repository::new();
+        repository.set_name("Archives".to_owned());
+        db.add_repository(&mut repository, &mut trans, true)
+            .unwrap();
+        let mut link = RepoRef::new();
+        link.set_reference_handle(repository.handle);
+        link.set_call_number(number.to_owned());
+        link.set_media_type(SourceMediaType::from_value(SourceMediaType::UNKNOWN));
+        let mut source = db.iter_sources().next().unwrap().unwrap();
+        source.add_repo_reference(link);
+        db.commit_source(&mut source, &mut trans, None);
+        let (back, _) = read(&dir, &written(&dir, &db, true));
+        let source = back.iter_sources().next().unwrap().unwrap();
+        let medium = &source.reporef_list[0].media_type;
+        assert_eq!(medium.value(), SourceMediaType::UNKNOWN);
+    }
 }

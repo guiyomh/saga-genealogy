@@ -69,16 +69,16 @@ impl GedcomWriter<'_> {
         self.cited(level, "SOUR", citation_handle);
     }
 
-    /// `_source_ref_record`, under this word.
-    pub(super) fn cited(&mut self, level: usize, token: &str, citation_handle: &str) {
+    /// `_source_ref_record`, under this word. `false` when nothing was written, for a citation without its source.
+    pub(super) fn cited(&mut self, level: usize, token: &str, citation_handle: &str) -> bool {
         let Some(citation) = self.get::<Citation>(citation_handle) else {
-            return;
+            return false;
         };
         let Some(src_handle) = &citation.source_handle else {
-            return;
+            return false;
         };
         let Some(src_gid) = self.gid::<Source>(src_handle) else {
-            return;
+            return false;
         };
         self.link(level, token, &src_gid);
         self.private(level + 1, citation.private);
@@ -96,7 +96,7 @@ impl GedcomWriter<'_> {
         }
         if self.complete {
             self.citation_details(level + 1, &citation);
-            return;
+            return true;
         }
         if !citation.date.is_empty() {
             self.w(level + 1, "DATA", "");
@@ -153,6 +153,7 @@ impl GedcomWriter<'_> {
         {
             self.w(level + 1, "_APID", &apid.value);
         }
+        true
     }
 
     /// `_notes`.

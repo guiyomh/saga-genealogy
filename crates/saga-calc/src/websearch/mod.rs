@@ -6,6 +6,7 @@
 
 mod geneanet;
 pub mod registers;
+mod seine_maritime;
 mod spelling;
 pub mod store;
 
@@ -182,6 +183,8 @@ enum Key {
     Retronews,
     /// A parameter of Geneanet.
     Geneanet(geneanet::Part),
+    /// A parameter of the archives of the Seine-Maritime.
+    SeineMaritime(seine_maritime::Part),
     /// Known, but without a value in this search.
     Empty,
     Language,
@@ -189,7 +192,7 @@ enum Key {
 
 /// What `name` stands for in a search about `scope`; `None` for a key Saga does not know.
 ///
-/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, `year_around_from` and `year_around_to`, as wide, whatever the search is about, `Retronews.query` ([`retronews`]) and those of [`geneanet`]. `place_article_last` and its like are the commune in the [`Spelling`] of a site. The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
+/// The keys are those WebSearch has for people and places, and those of Saga: `year_from`, `year_to`, the years of the search whatever it is about, `place`, which WebSearch has for places only, `register_kind`, what French archives call the registers of the event, `given_first`, `birth_department` and the years `birth_around_from` and `birth_around_to`, two years wider than the event, with the same for the marriage and the death, `year_around_from` and `year_around_to`, as wide, whatever the search is about, `Retronews.query` ([`retronews`]) and those of [`geneanet`] and [`seine_maritime`]. `place_article_last` and its like are the commune in the [`Spelling`] of a site. The names of the middle names (`middle`) are in `given`, as WebSearch leaves them by default.
 fn key(name: &str, scope: Scope) -> Option<Key> {
     use Scope::{Birth, Death, Life, Marriage};
     let when = |scopes: &[Scope], field| {
@@ -205,6 +208,7 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "given_first" => Some(Key::Field(Field::FirstGiven)),
         "place" => Some(Key::Field(Field::Place)),
         "place_article_last" => Some(Key::Place(Spelling::ArticleLast)),
+        "place_without_article" => Some(Key::Place(Spelling::WithoutArticle)),
         "place_accented_capitals" => Some(Key::Place(Spelling::AccentedCapitals)),
         "place_capitals" => Some(Key::Place(Spelling::Capitals)),
         "place_capitals_article_last" => Some(Key::Place(Spelling::CapitalsArticleLast)),
@@ -239,7 +243,9 @@ fn key(name: &str, scope: Scope) -> Option<Key> {
         "locale" => Some(Key::Language),
         "middle" | "birth_root_place" | "death_root_place" | "birth_year_before"
         | "birth_year_after" | "death_year_before" | "death_year_after" => Some(Key::Empty),
-        _ => geneanet::Part::of(name).map(Key::Geneanet),
+        _ => geneanet::Part::of(name)
+            .map(Key::Geneanet)
+            .or_else(|| seine_maritime::Part::of(name).map(Key::SeineMaritime)),
     }
 }
 
@@ -320,6 +326,8 @@ pub struct Link {
     pub url: String,
     /// Each part once, in the order of [`Field`].
     pub sent: Vec<Field>,
+    /// The words sent for [`Field::RegisterKind`], when the site is asked for narrower ones than the usual.
+    pub kinds: Vec<&'static str>,
 }
 
 /// A website, with the address of its search.
@@ -370,6 +378,7 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
     let template = template.trim();
     check(template).ok()?;
     let mut sent: Vec<Field> = Vec::new();
+    let mut narrower = Vec::new();
     let mut keyed = false;
     // The text of a part of the address, or `None` when it has keys and no value.
     let mut part = |text: &str, kind: &str| -> Option<String> {
@@ -407,6 +416,16 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
                             if !value.is_empty() {
                                 values += 1;
                                 sent.extend(part.field());
+                                out.push_str(&encoded(&value));
+                            }
+                        }
+                        Key::SeineMaritime(part) => {
+                            let value = part.value(query);
+                            if !value.is_empty() {
+                                values += 1;
+                                sent.extend(part.fields());
+                                // The name and its code are one thing to read.
+                                narrower.extend(part.name(query).filter(|n| !narrower.contains(n)));
                                 out.push_str(&encoded(&value));
                             }
                         }
@@ -459,7 +478,11 @@ fn fill_with(template: &str, query: &Query, kinds: &Kinds) -> Option<Link> {
     }
     sent.sort_unstable();
     sent.dedup();
-    Some(Link { url, sent })
+    Some(Link {
+        url,
+        sent,
+        kinds: narrower,
+    })
 }
 
 impl Site {
@@ -490,6 +513,7 @@ pub fn takes(template: &str) -> Vec<Field> {
                     Some(Key::Place(_)) => vec![Field::Place],
                     Some(Key::Retronews) => vec![Field::Surname, Field::Given],
                     Some(Key::Geneanet(part)) => part.field().into_iter().collect(),
+                    Some(Key::SeineMaritime(part)) => part.fields().to_vec(),
                     _ => Vec::new(),
                 })
         })

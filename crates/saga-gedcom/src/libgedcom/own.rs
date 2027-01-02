@@ -75,6 +75,14 @@ impl GedcomParser<'_> {
                 state.own.relation = Some(FamilyRelType::from_xml_str(&text));
             }
             ("_DATE", Tbl::NameParseTbl) => self.name_date(&mut line.clone(), state)?,
+            ("_NONE", Tbl::EventParseTbl | Tbl::AdoptParseTbl) => match &state.event {
+                Some(event) => event.borrow_mut().set_description(String::new()),
+                None => return Ok(false),
+            },
+            ("_NONE", Tbl::SubmParseTbl) => match &state.res {
+                Some(owner) => owner.borrow_mut().set_name(String::new()),
+                None => return Ok(false),
+            },
             ("_STATUS", Tbl::LdsParseTbl) => self.lds_stat(&mut line.clone(), state)?,
             ("_NOTE" | "_SOUR", _) => {
                 let details = state.attr.clone().map(Obj::Attribute);

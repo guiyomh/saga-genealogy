@@ -407,6 +407,7 @@ impl<'a> GedcomWriter<'a> {
         self.w(0, "@SUBM@", "SUBM");
         if self.complete && py_strip(&name).is_empty() {
             self.w(1, "NAME", &tr("Unknown"));
+            self.w(1, "_NONE", "Y");
         } else {
             self.w(1, "NAME", &name);
         }
@@ -983,8 +984,7 @@ impl<'a> GedcomWriter<'a> {
         self.note_references(&event.note_list, 2);
         self.note_references(&event_ref.note_list, 2);
         for handle in &event.citation_list {
-            self.source_ref_record(2, handle);
-            if self.complete {
+            if self.cited(2, "SOUR", handle) && self.complete {
                 self.record_marks(event, handle);
             }
         }

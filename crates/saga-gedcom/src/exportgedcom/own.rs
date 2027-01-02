@@ -4,6 +4,7 @@
 //! - `_FACT Y`, first under `EVEN` or `OCCU`: this event is an attribute.
 //! - `_NOTE @N1@`, `_SOUR @S1@`: a note and a citation where the standard has none.
 //! - `_TYPE`: the type of a note, of a text or of a web link; `_REL`, that of a union; `_TITL`, the description of an address; `_DATE`, the date of a name or an image; `_CROP left top right bottom`, a frame on an image, in percent; `_STATUS`, that of an LDS ordinance; `_MEDI`, a medium that is not one of the standard.
+//! - `_NONE Y`: the line before is there for the standard only, which wants one: the type of an event of which nothing is known, the name of an owner without a name.
 //!
 //! The types are in English, as in `.gramps`, to be read in every language.
 
@@ -160,7 +161,9 @@ impl GedcomWriter<'_> {
             .filter(|_| py_strip(&person.primary_name.nick).is_empty());
         let mut once: Vec<String> = Vec::new();
         for (at, attr) in person.attribute_list.iter().enumerate() {
-            if in_name == Some(at) {
+            // `NICK` has no place for what the attribute cites.
+            let is_bare = attr.note_list.is_empty() && attr.citation_list.is_empty();
+            if in_name == Some(at) && is_bare {
                 continue;
             }
             let key = attr.r#type.xml_str();
@@ -272,6 +275,7 @@ impl GedcomWriter<'_> {
             self.w(2, "TYPE", &event.description);
         } else if !is_known && !may_say_yes {
             self.kind(2, &event.r#type);
+            self.w(2, "_NONE", "Y");
         }
     }
 
@@ -409,10 +413,8 @@ impl GedcomWriter<'_> {
     /// The medium of a source in a repository: one of the words of the standard, after the number it is kept under, or its own.
     pub(super) fn medium(&mut self, level: usize, reporef: &RepoRef) {
         let medium = &reporef.media_type;
-        if medium.value() == SourceMediaType::UNKNOWN {
-            return;
-        }
-        if reporef.call_number.is_empty() || medium.is_custom() {
+        let is_standard = !medium.is_custom() && medium.value() != SourceMediaType::UNKNOWN;
+        if reporef.call_number.is_empty() || !is_standard {
             self.w(level + 1, "_MEDI", &medium.xml_str());
         } else {
             self.w(level + 2, "MEDI", &medium.xml_str().to_lowercase());

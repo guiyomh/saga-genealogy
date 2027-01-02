@@ -67,8 +67,6 @@ impl GedcomParser<'_> {
                 None => EventType::from_tuple(Some((EventType::CUSTOM, Some(&data)))),
             };
             e.set_type(name);
-        } else if self.own_tags && data == e.get_type().xml_str() {
-            // An event of which nothing else is known.
         } else if get(GED_TO_GRAMPS_EVENT, data.as_str()).is_none() {
             match data.chars().next() {
                 // Gramps takes "Yearly feast" for a yes.
