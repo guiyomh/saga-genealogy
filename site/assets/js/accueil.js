@@ -44,7 +44,8 @@
   stop(wedges[0]);
   wheel.addEventListener("keydown", (event) => {
     const wedge = event.target.closest("[data-n]");
-    if (!wedge || !event.key.startsWith("Arrow")) return;
+    // With Alt, Ctrl or Command, the arrows belong to the browser: back, forward.
+    if (!wedge || !event.key.startsWith("Arrow") || event.altKey || event.ctrlKey || event.metaKey) return;
     const n = Number(wedge.dataset.n);
     const place = wedges.indexOf(wedge);
     const next = { ArrowUp: wedges.find((w) => Number(w.dataset.n) >> 1 === n), ArrowDown: wedges.find((w) => Number(w.dataset.n) === n >> 1), ArrowLeft: wedges[place - 1], ArrowRight: wedges[place + 1] }[event.key];
