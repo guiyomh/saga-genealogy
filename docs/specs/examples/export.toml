@@ -26,6 +26,7 @@ gedcom = '''
 1 TITL Register
 0 @H007@ NOTE First line
 1 CONT Second line
+1 _TYPE General
 '''
 gramps = '''
   <events>
@@ -185,7 +186,8 @@ gedcom = '''
 2 GIVN Paul
 2 SURN Martin
 1 SEX M
-1 OCCU
+1 EVEN
+2 TYPE Occupation
 2 RESN confidential
 2 DATE 1880
 '''
@@ -229,6 +231,7 @@ gedcom = '''
 1 SEX F
 1 NOTE @H002@
 0 @H002@ NOTE Tom & <Ann> @@ home
+1 _TYPE General
 '''
 gramps = '''
   <people>
@@ -249,7 +252,7 @@ gramps = '''
 '''
 
 [[example]]
-name = "Known, left as is: with '@#' in a text, its '@' are not protected in GEDCOM"
+name = "Each '@' of a text is protected, before a '#' too"
 tree = [
   { name = "Martin, Jean", note = "Tom @ home, see @#3" },
 ]
@@ -261,7 +264,8 @@ gedcom = '''
 2 SURN Martin
 1 SEX M
 1 NOTE @H002@
-0 @H002@ NOTE Tom @ home, see @#3
+0 @H002@ NOTE Tom @@ home, see @@#3
+1 _TYPE General
 '''
 gramps = '''
   <people>

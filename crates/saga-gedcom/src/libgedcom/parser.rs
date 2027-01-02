@@ -2,7 +2,7 @@
 //!
 //! The handlers of the records live in the sibling modules (`indi`, `fam`, `source`, `media`, `header`, `misc`), each an `impl GedcomParser` block; the parse tables are in [`super::dispatch`].
 
-use std::collections::HashSet;
+use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use indexmap::IndexMap;
@@ -175,6 +175,12 @@ pub struct GedcomParser<'db> {
     pub warnings: Vec<(String, String)>,
     /// Saga: read the witnesses Gramps drops (`witnesses.rs`). `false` behaves as Gramps.
     pub witnesses: bool,
+    /// Saga: read the words of its own exports (`own.rs`). `false` behaves as Gramps.
+    pub own_tags: bool,
+    /// Saga: what the citation just read says of itself for its event only.
+    pub event_marks: Vec<saga_model::attribute::Attribute>,
+    /// Saga: the texts of sources already read, by type, privacy and text: one that several citations have comes back as one note.
+    pub texts: HashMap<(String, bool, String), String>,
     /// Saga: the witnesses of a family, resolved once every record is read.
     pub family_witnesses: Vec<super::witnesses::FamilyWitness>,
     /// `UpdateCallback.__init__(self, user.callback)`, then `set_total(stage_one.get_line_count())`: one step per line read.
@@ -320,6 +326,9 @@ impl<'db> GedcomParser<'db> {
             report: None,
             warnings: Vec::new(),
             witnesses: false,
+            own_tags: false,
+            event_marks: Vec::new(),
+            texts: HashMap::new(),
             family_witnesses: Vec::new(),
             progress: {
                 let mut progress = UpdateCallback::default();
@@ -705,6 +714,9 @@ impl<'db> GedcomParser<'db> {
                 got_line = Some(line);
             } else if says_private(&line) {
                 state.private = true;
+            } else if let Some(details) = state.own.details.clone()
+                && self.own_detail(&line, &details, state)?
+            {
             } else {
                 self.add_msg(
                     &tr("Line ignored as not understood"),
@@ -866,6 +878,9 @@ impl<'db> GedcomParser<'db> {
                 return Ok(());
             }
             if says_private(&line) && self.mark_private(&line, last, map, state)? {
+                continue;
+            }
+            if self.own_line(&line, last, map, state)? {
                 continue;
             }
             last = line.token;

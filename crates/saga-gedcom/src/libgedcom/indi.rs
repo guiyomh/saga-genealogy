@@ -13,11 +13,13 @@ use saga_model::childreftype::ChildRefType;
 use saga_model::citationbase::CitationBase;
 use saga_model::eventbase::EventBase;
 use saga_model::eventref::EventRef;
+use saga_model::eventroletype::EventRoleType;
 use saga_model::eventtype::EventType;
 use saga_model::ldsord::LdsOrd;
 use saga_model::ldsordbase::LdsOrdBase;
 use saga_model::name::Name;
 use saga_model::nametype::NameType;
+use saga_model::notebase::NoteBase;
 use saga_model::personref::PersonRef;
 use saga_model::place::Place;
 use saga_model::primaryobj::BasicPrimaryObject;
@@ -44,6 +46,16 @@ fn capitalize(text: &str) -> String {
     match chars.next() {
         Some(first) => first.to_uppercase().collect::<String>() + &chars.as_str().to_lowercase(),
         None => String::new(),
+    }
+}
+
+/// Add to the link of a child what the file says of it.
+fn add_details(link: &mut ChildRef, read: &ChildRef) {
+    for note in &read.note_list {
+        link.add_note(note.clone());
+    }
+    for citation in &read.citation_list {
+        link.add_citation(citation.clone());
     }
 }
 
@@ -125,12 +137,18 @@ impl GedcomParser<'_> {
 
     /// `__fam_even`.
     pub fn fam_even(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
-        let event_ref = self.build_family_event_pair(
+        if self.is_own_fact(state.level + 1)? {
+            return self.own_family_fact(line, state);
+        }
+        let mut event_ref = self.build_family_event_pair(
             state,
             EventType::from_value(EventType::CUSTOM),
             Tbl::EventParseTbl,
             &line.data.to_str(),
         )?;
+        if self.own_tags {
+            event_ref.set_role(EventRoleType::from_value(EventRoleType::FAMILY));
+        }
         if let Some(family) = &state.family {
             family.borrow_mut().add_event_ref(event_ref);
         }
@@ -278,6 +296,12 @@ impl GedcomParser<'_> {
         let GedData::Event(event) = &line.data else {
             return Ok(());
         };
+        if event.r#type.value() == EventType::OCCUPATION && self.is_own_fact(state.level + 1)? {
+            let mut attr = Attribute::new();
+            attr.r#type = AttributeType::from_value(AttributeType::OCCUPATION);
+            event.get_description().clone_into(&mut attr.value);
+            return self.parse_person_attr(attr, Tbl::PersonAttrParseTbl, state);
+        }
         let mut event = (**event).clone();
         event.set_saga_id(Some(self.emapper.find_next()?));
         let event_ref = shared(EventRef::new());
@@ -483,6 +507,10 @@ impl GedcomParser<'_> {
             NameType::from_value(NameType::AKA)
         } else if ["_MAR", "_MARN", "_MARNM", "MARRIED"].contains(&upper.as_str()) {
             NameType::from_value(NameType::MARRIED)
+        } else if self.own_tags && upper == "BIRTH" {
+            NameType::from_value(NameType::BIRTH)
+        } else if self.own_tags {
+            NameType::from_xml_str(&data)
         } else {
             NameType::from_tuple(Some((NameType::CUSTOM, Some(&data))))
         };
@@ -718,7 +746,7 @@ impl GedcomParser<'_> {
             // The name in the language of Saga, else in English, which its own files are written in.
             let name = line.data.to_str();
             let mut kind = AttributeType::from_string(&name);
-            if kind.value() == AttributeType::CUSTOM {
+            if state.own.is_attribute || kind.value() == AttributeType::CUSTOM {
                 kind = AttributeType::from_xml_str(&name);
             }
             attr.borrow_mut().r#type = kind;
@@ -877,7 +905,13 @@ impl GedcomParser<'_> {
         sub_state.primary = false;
         let gid = self.fid(&line.data.to_str())?;
         let handle = self.find_family_handle(&gid);
+        // What the file says of the link, when Saga reads it as such.
+        let link = shared(ChildRef::new());
+        if self.own_tags {
+            sub_state.own.details = Some(Obj::ChildRef(link.clone()));
+        }
         self.parse_level(&mut sub_state, Tbl::FamcParseTbl, Self::undefined)?;
+        let link = link.borrow().clone();
         state.msg += &sub_state.msg;
         if !person
             .borrow()
@@ -905,6 +939,7 @@ impl GedcomParser<'_> {
             };
             let r = &mut family.child_ref_list[index];
             r.private |= sub_state.private;
+            add_details(r, &link);
             if let Some(ftype) = &sub_state.ftype {
                 r.set_mother_relation(ftype.clone());
                 r.set_father_relation(ftype.clone());
@@ -917,12 +952,20 @@ impl GedcomParser<'_> {
                 }
             }
             self.dbase.commit_family(&mut family, &mut self.trans, None);
-        } else if sub_state.private {
+        } else if sub_state.private || self.own_tags {
             // The adoption has already named the family.
             let mut family = self.find_or_create_family(&gid)?;
             let person_handle = person.borrow().handle.clone();
-            for r in &mut family.child_ref_list {
-                r.private |= r.get_reference_handle() == person_handle.as_ref();
+            let mut links = family.child_ref_list.iter_mut();
+            if let Some(r) = links.find(|r| r.get_reference_handle() == person_handle.as_ref()) {
+                r.private |= sub_state.private;
+                add_details(r, &link);
+                if let (Some(frel), Some(mrel)) = (&sub_state.frel, &sub_state.mrel)
+                    && self.own_tags
+                {
+                    r.set_father_relation(frel.clone());
+                    r.set_mother_relation(mrel.clone());
+                }
             }
             self.dbase.commit_family(&mut family, &mut self.trans, None);
         }
@@ -938,28 +981,38 @@ impl GedcomParser<'_> {
     }
 
     /// `PEDIGREE_TYPES.get(...)`, else a `ChildRefType` of the capitalized text.
-    fn relation(line: &GedLine) -> ChildRefType {
+    fn relation(&self, line: &GedLine) -> ChildRefType {
         let data = line.data.to_str();
-        match get(PEDIGREE_TYPES, py_strip(&data.to_lowercase())) {
-            Some(value) => ChildRefType::from_value(value),
-            None => ChildRefType::from_string(py_strip(&capitalize(&data))),
+        if let Some(value) = get(PEDIGREE_TYPES, py_strip(&data.to_lowercase())) {
+            return ChildRefType::from_value(value);
         }
+        let relation = ChildRefType::from_string(py_strip(&capitalize(&data)));
+        if self.own_tags && relation.is_custom() {
+            return ChildRefType::from_xml_str(py_strip(&data));
+        }
+        relation
     }
 
     /// `__person_famc_frel`.
     pub fn person_famc_frel(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
-        state.frel = Some(Self::relation(line));
+        state.frel = Some(self.relation(line));
         Ok(())
     }
 
     /// `__person_famc_mrel`.
     pub fn person_famc_mrel(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
-        state.mrel = Some(Self::relation(line));
+        state.mrel = Some(self.relation(line));
         Ok(())
     }
 
     /// `__person_famc_note`.
     pub fn person_famc_note(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
+        // Of the link in a file of Saga. From another program it stays on the person, where the user sees it: no screen shows the notes of a link.
+        if let Some(link) = state.own.details.clone()
+            && self.genby == "Saga"
+        {
+            return self.parse_note(line, &link, state);
+        }
         self.person_note(line, state)
     }
 

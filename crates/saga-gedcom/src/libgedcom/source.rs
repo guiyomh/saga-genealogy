@@ -18,6 +18,7 @@ use saga_model::reporef::RepoRef;
 use saga_model::sagatype::SagaType;
 use saga_model::srcattribute::SrcAttribute;
 use saga_model::srcattrtype::SrcAttributeType;
+use saga_model::srcmediatype::SourceMediaType;
 use saga_model::styledtext::StyledText;
 use saga_model::styledtexttag::StyledTextTag;
 use saga_model::styledtexttagtype::{StyleValue, StyledTextTagType};
@@ -128,10 +129,26 @@ impl GedcomParser<'_> {
 
     /// `__citation_data_text`.
     pub fn citation_data_text(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
-        let handle = self.add_text_note(
-            &line.data.to_str(),
-            NoteType::from_value(NoteType::SOURCE_TEXT),
-        )?;
+        let text = line.data.to_str();
+        let (kind, private) = self.own_text_details(line)?;
+        let key = kind.as_ref().map(|k| (k.xml_str(), private, text.clone()));
+        let known = key.as_ref().and_then(|key| self.texts.get(key).cloned());
+        let handle = match known {
+            Some(handle) => handle,
+            None => {
+                let kind = kind.unwrap_or_else(|| NoteType::from_value(NoteType::SOURCE_TEXT));
+                let handle = self.add_text_note(&text, kind)?;
+                if private {
+                    let mut note = self.dbase.get_note_from_handle(&handle)?;
+                    note.private = true;
+                    self.dbase.commit_note(&mut note, &mut self.trans, None);
+                }
+                if let Some(key) = key {
+                    self.texts.insert(key, handle.clone());
+                }
+                handle
+            }
+        };
         Self::citation(state).borrow_mut().add_note(handle);
         Ok(())
     }
@@ -323,8 +340,13 @@ impl GedcomParser<'_> {
     /// `__repo_ref_medi`.
     pub fn repo_ref_medi(&mut self, line: &mut GedLine, state: &mut CurrentState) -> PResult {
         if let Some(r) = &state.repo_ref {
-            r.borrow_mut()
-                .set_media_type(media_type(&line.data.to_str()));
+            let text = line.data.to_str();
+            let medium = if self.own_tags && text == "Unknown" {
+                SourceMediaType::from_value(SourceMediaType::UNKNOWN)
+            } else {
+                media_type(&text)
+            };
+            r.borrow_mut().set_media_type(medium);
         }
         Ok(())
     }

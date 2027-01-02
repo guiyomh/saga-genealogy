@@ -66,9 +66,13 @@ fn each_date_is_read_as_expected() {
         }
     }
     for rule in examples("text") {
-        for date in texts(&rule, "examples") {
-            let expected = (date.to_owned(), false);
-            assert_eq!(birth(&dir, date), expected, "{}", rule["name"]);
+        for example in rule["examples"].as_array().unwrap() {
+            let (file, shown) = match example.as_table() {
+                Some(example) => (texts(example, "file")[0], texts(example, "shown")[0]),
+                None => (example.as_str().unwrap(), example.as_str().unwrap()),
+            };
+            let expected = (shown.to_owned(), false);
+            assert_eq!(birth(&dir, file), expected, "{}", rule["name"]);
         }
     }
 }

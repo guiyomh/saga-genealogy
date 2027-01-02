@@ -221,7 +221,11 @@ impl GedcomParser<'_> {
         attr.r#type = AttributeType::from_string(&line.token_text);
         attr.value = line.data.to_str();
         state.private = false;
+        let attr = shared(attr);
+        state.own.details = Some(Obj::Attribute(attr.clone()));
         let sub = self.chk_subordinate(state.level + 1, state, TOKEN_TYPE)?;
+        state.own.details = None;
+        let mut attr = attr.borrow().clone();
         attr.private = std::mem::take(&mut state.private);
         if let Some(sub) = sub {
             let mut new_note = Note::new(&sub.data.to_str());
@@ -398,6 +402,7 @@ impl GedcomParser<'_> {
             let nid = self.nid("")?;
             new_note.set_saga_id(Some(nid));
             new_note.set_handle(Some(saga_db::id::create_id()));
+            new_note.set_type(NoteType::from_value(note_type));
             let new_note = shared(new_note);
             let mut sub_state = CurrentState::new(state.level + 1);
             sub_state.note = Some(new_note.clone());
@@ -406,7 +411,6 @@ impl GedcomParser<'_> {
             let note_obj = Obj::Note(new_note.clone());
             self.add_default_tag(&note_obj);
             let mut new_note = new_note.borrow().clone();
-            new_note.set_type(NoteType::from_value(note_type));
             let change = new_note.change;
             self.dbase
                 .commit_note(&mut new_note, &mut self.trans, Some(change as f64));
@@ -445,6 +449,7 @@ impl GedcomParser<'_> {
             let change = new_note.change;
             self.dbase
                 .commit_note(&mut new_note, &mut self.trans, Some(change as f64));
+            self.own_text_is_note(&new_note)?;
             let record = tr("NOTE Gramps ID %s").replacen(
                 "%s",
                 new_note.saga_id.as_deref().unwrap_or(""),

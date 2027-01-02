@@ -56,7 +56,7 @@ fn written(dir: &TempDir, db: &DbGeneric, choice: &ExportChoice) -> String {
 fn records(text: &str, format: ExportFormat) -> String {
     let (start, end, changed) = match format {
         ExportFormat::Gedcom => (
-            "0 @SUBM@ SUBM\n1 NAME\n",
+            "0 @SUBM@ SUBM\n1 NAME Unknown\n1 _NONE Y\n",
             "0 TRLR\n",
             "1 CHAN\n2 DATE 31 DEC 2026\n3 TIME 00:00:00\n",
         ),

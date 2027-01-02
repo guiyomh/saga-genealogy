@@ -111,6 +111,7 @@ pub fn import_data_with_user(
         }
     };
     gedparse.witnesses = options.witnesses;
+    gedparse.own_tags = options.complete;
     gedparse.set_user(user);
     let result = gedparse.parse_gedcom_file();
     outcome.report = gedparse.report.take();

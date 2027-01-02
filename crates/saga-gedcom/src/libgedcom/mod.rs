@@ -8,6 +8,7 @@ mod fam;
 mod header;
 mod indi;
 pub mod lexer;
+mod own;
 pub mod parser;
 mod privacy;
 pub mod readers;
