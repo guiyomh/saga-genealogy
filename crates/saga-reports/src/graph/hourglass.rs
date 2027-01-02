@@ -17,7 +17,7 @@ use crate::report::ReportError;
 use crate::report::options::OptionsClass;
 use crate::report::reportbase::{ReportBase, ReportLocale, report_locale};
 use crate::report::stdoptions;
-use crate::report::utils::find_marriage;
+use crate::report::utils::{find_marriage, find_spouse};
 use crate::tr;
 
 /// `_COLORS`.
@@ -198,6 +198,8 @@ struct HourGlassReport<'a> {
     locale: &'a ReportLocale,
     doc: &'a mut dyn GVDoc,
     used_people: HashSet<String>,
+    /// The parents already linked to their family going down, by person then family.
+    descendant_links: HashSet<(String, String)>,
     /// Families whose link to the father was made.
     family_father: HashSet<String>,
     /// Families whose link to the mother was made.
@@ -228,14 +230,15 @@ impl HourGlassReport<'_> {
             let family = self.db.get_family_from_handle(family_handle)?;
             self.add_family(&family)?;
             let family_id = saga_id(family.saga_id.as_ref());
-            self.doc.add_link(
-                &saga_id(person.saga_id.as_ref()),
-                &family_id,
-                "",
-                head,
-                tail,
-                "",
-            );
+            self.link_to_family(person, &family_id);
+            // Gramps leaves the spouse out (its bug 9628).
+            if let Some(spouse) = find_spouse(person, Some(&family)) {
+                let spouse = self.db.get_person_from_handle(&spouse)?;
+                if !(self.node_label).contains_key(&saga_id(spouse.saga_id.as_ref())) {
+                    self.add_person(&spouse, 0)?;
+                }
+                self.link_to_family(&spouse, &family_id);
+            }
             for child_ref in family.get_child_ref_list() {
                 let child_handle = child_ref.r#ref.clone().unwrap_or_default();
                 // Avoid going down paths twice when descendant cousins marry.
@@ -255,6 +258,17 @@ impl HourGlassReport<'_> {
             }
         }
         Ok(())
+    }
+
+    /// The link of a parent to their family, made once: cousins who marry are both met on the way down.
+    fn link_to_family(&mut self, parent: &Person, family_id: &str) {
+        let parent_id = saga_id(parent.saga_id.as_ref());
+        let link = (parent_id, family_id.to_owned());
+        if !self.descendant_links.contains(&link) {
+            let (head, tail) = (self.arrowheadstyle, self.arrowtailstyle);
+            self.doc.add_link(&link.0, family_id, "", head, tail, "");
+            self.descendant_links.insert(link);
+        }
     }
 
     /// `traverse_up`.
@@ -528,6 +542,7 @@ pub fn write_report(
         locale,
         doc,
         used_people: HashSet::new(),
+        descendant_links: HashSet::new(),
         family_father: HashSet::new(),
         family_mother: HashSet::new(),
         node_label: HashMap::new(),
@@ -600,7 +615,7 @@ fn direction(menu: &Menu) -> saga_chart::style::Direction {
     }
 }
 
-/// The graph as a Saga tree chart: the centre person, the descendants' half growing the graph's way and the ancestors' half mirrored, each family a box between parents and children. Every link of the report points from the older generation to the younger one; the ancestors are the nodes that lead to the centre person, the descendants those it leads to. A person reached twice (pedigree collapse) is drawn once, from the first path, with every link. Gramps' ranking hints (`add_samerank`, the invisible links of "Sort by Ahnentafel") only order Graphviz's ranks and are not used.
+/// The graph as a Saga tree chart: the centre person, the descendants' half growing the graph's way and the ancestors' half mirrored, each family a box between parents and children. Every link of the report points from the older generation to the younger one; the ancestors are the nodes that lead to the centre person, the descendants those it leads to. Each spouse of a descendant stands beside them. A person reached twice (pedigree collapse) is drawn once, from the first path, with every link. Gramps' ranking hints (`add_samerank`, the invisible links of "Sort by Ahnentafel") only order Graphviz's ranks and are not used.
 pub fn graph_chart(
     graph: &crate::graph::GraphCollector,
     database: &dyn ReadDb,
@@ -639,6 +654,16 @@ pub fn graph_chart(
             }
         }
     }
+    // A spouse who descends from nobody here stands beside the person whose family was reached.
+    let mut attach = vec![None; n];
+    for (spouse, family) in &edges {
+        let Some(person) = parent[*family].filter(|_| !reached[*spouse]) else {
+            continue;
+        };
+        reached[*spouse] = true;
+        attach[*spouse] = Some(person);
+        column[*spouse] = column[person];
+    }
     let boxes = graph
         .nodes
         .iter()
@@ -662,7 +687,7 @@ pub fn graph_chart(
                 id: node.id.clone(),
                 column: column[i],
                 parent: parent[i],
-                attach: None,
+                attach: attach[i],
                 mirrored: mirrored[i],
                 kind,
                 lines: node.lines(),

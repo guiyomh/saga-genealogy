@@ -155,9 +155,14 @@ impl Ancestors {
             parents: HashMap::new(),
             own_ancestors: IndexSet::new(),
         };
+        // Everyone met with all their parents, and where each loop closes.
+        let mut all_parents = HashMap::new();
+        let mut loops = IndexSet::new();
         // The lineage from the person to the one visited, each with the parents left to visit.
         let start = person.handle.clone().unwrap_or_default();
-        let mut lineage = IndexMap::from([(start, main_parents(db, person)?)]);
+        let parents = main_parents(db, person)?;
+        all_parents.insert(start.clone(), parents.clone());
+        let mut lineage = IndexMap::from([(start, parents)]);
         while let Some((child, to_visit)) = lineage.last_mut() {
             let child = child.clone();
             let Some(parent) = to_visit.pop() else {
@@ -165,20 +170,46 @@ impl Ancestors {
                 found.parents.entry(child).or_default().reverse();
                 continue;
             };
-            if let Some(at) = lineage.get_index_of(&parent) {
-                // From this parent down to the child, each is their own ancestor.
-                found.own_ancestors.extend(lineage.keys().skip(at).cloned());
+            if lineage.contains_key(&parent) {
+                loops.insert(parent);
                 continue;
             }
             let known = found.parents.contains_key(&parent);
             (found.parents.entry(child).or_default()).push(parent.clone());
             if !known {
                 let parents = main_parents(db, &db.get_person_from_handle(&parent)?)?;
+                all_parents.insert(parent.clone(), parents.clone());
                 lineage.insert(parent, parents);
             }
         }
+        // Each is their own ancestor who is both above and below where a loop closes.
+        let mut all_children: HashMap<Handle, Vec<Handle>> = HashMap::new();
+        for (child, parents) in &all_parents {
+            for parent in parents {
+                let children = all_children.entry(parent.clone()).or_default();
+                children.push(child.clone());
+            }
+        }
+        for person in &loops {
+            let below = reached(person, &all_children);
+            let above = reached(person, &all_parents);
+            let both = above.into_iter().filter(|one| below.contains(one));
+            found.own_ancestors.extend(both);
+        }
         Ok(found)
     }
+}
+
+/// Everyone met from a person by these links, the nearest first; the person too when the links come back to them.
+fn reached(person: &Handle, links: &HashMap<Handle, Vec<Handle>>) -> IndexSet<Handle> {
+    let of = |one: &Handle| links.get(one).into_iter().flatten().cloned();
+    let mut met: IndexSet<Handle> = of(person).collect();
+    let mut at = 0;
+    while let Some(one) = met.get_index(at).cloned() {
+        met.extend(of(&one));
+        at += 1;
+    }
+    met
 }
 
 /// The father, then the mother, of the main family of parents.

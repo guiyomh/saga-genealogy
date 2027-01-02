@@ -1632,8 +1632,8 @@ impl Span {
     pub fn new(date1: &Date, date2: &Date) -> Self {
         let mut span = Span {
             valid: date1.sortval != 0 && date2.sortval != 0,
-            date1: date1.clone(),
-            date2: date2.clone(),
+            date1: crate::ends::with_sure_ends(date1),
+            date2: crate::ends::with_sure_ends(date2),
             sort: (-9999, -9999),
             minmax: (9999, -9999),
             precision: 2,

@@ -60,14 +60,18 @@ fn days_of(date: &Date) -> Option<(Day, Day)> {
     if is_exact(date) {
         return Some((first, first));
     }
-    // The last month of a year may not be the twelfth, which the end of the year covers.
-    let (year, month) = match date.get_month() {
-        month @ 1..12 => (date.get_year(), month + 1),
-        _ => (date.get_year() + 1, 1),
+    let begins = |year, month| {
+        let mut next = date.clone();
+        next.set_yr_mon_day(year, month, 1, None).ok()?;
+        day_of(&next)
     };
-    let mut next = date.clone();
-    next.set_yr_mon_day(year, month, 1, None).ok()?;
-    Some((first, day_of(&next)? - 1))
+    // The last month of a year may not be the twelfth, which the end of the year covers. A Hebrew year may lack its sixth month, which then begins with the seventh.
+    let (year, month) = (date.get_year(), date.get_month());
+    let end = match month {
+        1..12 => (month + 1..=12).find_map(|month| begins(year, month).filter(|day| *day > first)),
+        _ => begins(year + 1, 1),
+    };
+    Some((first, end? - 1))
 }
 
 impl Recorded {

@@ -127,6 +127,27 @@ fn someone_who_is_their_own_father_too() {
 }
 
 #[test]
+fn everyone_of_two_loops_that_meet_is_named() {
+    // Jean is the son of Luc and Rose; Luc's mother is Rose, whose father is Jean.
+    let db = common::invented::tree(
+        &[
+            ("Luc", "Rose", &["Jean"]),
+            ("Marc", "Rose", &["Luc"]),
+            ("Jean", "", &["Rose"]),
+        ],
+        &[],
+    );
+    for center in ["Jean", "Luc", "Rose"] {
+        let report = number_of_ancestors(&db, center);
+        for name in ["Jean", "Luc", "Rose"] {
+            let line = format!("Relationship loop detected: , {name}");
+            assert_eq!(report.matches(&line).count(), 1, "{center}: {report}");
+        }
+        assert!(!report.contains("detected: , Marc"), "{report}");
+    }
+}
+
+#[test]
 fn a_tree_without_a_loop_says_nothing_of_it() {
     let db = tree(&[("Paul", "Jean"), ("Jean", "Luc")]);
     let report = number_of_ancestors(&db, "Paul");
